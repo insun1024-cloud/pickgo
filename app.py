@@ -26,7 +26,7 @@ except OSError:
     DATA_DIR = BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.0.0"
+APP_VERSION = "4.1.0"
 
 # 서비스워커 원문. 별도 .js 파일 없이 앱 코드 안에서 바로 내보냅니다.
 SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 두 번째 실행부터 빠르게 뜨게 합니다.
@@ -110,6 +110,8 @@ self.addEventListener("fetch", (event) => {
 });
 '''
 
+# 콜 예시는 일상에서 부담 없이 옮길 수 있는 물건만 씁니다.
+# (처방약·의약품처럼 취급이 제한되는 물품은 예시에서도 쓰지 않습니다.)
 SEED_CALLS = [
     {
         "id": "call_seed_1",
@@ -117,7 +119,10 @@ SEED_CALLS = [
         "owner_nick": "풍무맘",
         "from_loc": "김포 풍무역 2번 출구",
         "to_loc": "사우동 아이파크 정문",
-        "item": "닌텐도 스위치 · 손잡이 봉투 있음 · 한 손(1kg↓)",
+        "item": "중고 닌텐도 스위치",
+        "category": "digital",
+        "pack": "가방 필요",
+        "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽고페이",
         "price": 7000,
         "client_fee": 500,
@@ -135,9 +140,12 @@ SEED_CALLS = [
         "id": "call_seed_2",
         "owner_id": "seed_u2",
         "owner_nick": "마산이웃",
-        "from_loc": "구래동 이마트 앞",
+        "from_loc": "구래동 동네 빵집 앞",
         "to_loc": "마산동 반도유보라 경비실",
-        "item": "약국 처방약 봉투 · 손잡이 봉투 있음 · 한 손(1kg↓)",
+        "item": "딸기 케이크 상자",
+        "category": "bakery",
+        "pack": "손잡이 봉투 있음",
+        "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽고페이",
         "price": 5000,
         "client_fee": 500,
@@ -157,7 +165,10 @@ SEED_CALLS = [
         "owner_nick": "운양아빠",
         "from_loc": "장기동 라베니체 카페 앞",
         "to_loc": "운양동 한강신도시 모담마을",
-        "item": "원목 유아 의자 부품 박스 · 가방 필요 · 에코백(3kg↓)",
+        "item": "유아 의자 부품 박스",
+        "category": "parcel",
+        "pack": "두 손",
+        "weight": "에코백(3kg↓)",
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
         "price": 10000,
         "client_fee": 500,
@@ -181,7 +192,7 @@ DEMO_PICKS = [
     ("12.06", "장기동 라베니체 카페 앞", "운양동 모담마을 512동", "케이크 박스", 10000),
     ("12.06", "풍무동 CU", "풍무동 부영 1차", "우유·계란 봉투", 5000),
     ("12.06", "구래역 2번 출구", "장기동 라베니체", "우산 전달", 5000),
-    ("12.05", "구래동 이마트 앞", "마산동 반도유보라 경비실", "약국 처방약 봉투", 5000),
+    ("12.05", "구래동 동네 빵집", "마산동 반도유보라 경비실", "딸기 케이크 상자", 5000),
     ("12.05", "풍무역 2번 출구", "풍무동 한화 포레나", "화분 소형 2개", 7000),
     ("12.05", "구래동 올리브영", "마산동 e편한세상", "화장품 봉투", 5000),
     ("12.04", "사우동 홈플러스", "걸포동 오션빌", "세제 리필 3통", 7000),
@@ -189,7 +200,7 @@ DEMO_PICKS = [
     ("12.04", "사우동 베이커리", "풍무동 자이", "빵 박스", 7000),
     ("12.03", "운양역 1번 출구", "장기동 초록마을", "빵집 케이크", 15000),
     ("12.03", "풍무동 세탁소", "사우동 삼성아파트", "세탁물 봉투", 7000),
-    ("12.03", "구래동 약국", "구래동 힐스테이트", "영양제 봉투", 5000),
+    ("12.03", "구래동 카페", "구래동 힐스테이트", "텀블러 전달", 5000),
     ("12.02", "구래역 2번 출구", "구래동 대방노블랜드", "문구점 학용품", 5000),
     ("12.02", "마산동 파리바게뜨", "장기동 호반베르디움", "빵 2봉투", 7000),
     ("12.02", "사우동 김밥집", "마산동 중흥S클래스", "김밥 3줄", 7000),
@@ -222,7 +233,7 @@ DEMO_TALK = [
     {
         "call_id": "demo_talk_2",
         "partner": "마산이웃",
-        "from_loc": "구래동 이마트 앞",
+        "from_loc": "구래동 동네 빵집 앞",
         "to_loc": "마산동 반도유보라 경비실",
         "last": "감사합니다! 정산까지 확인했어요.",
         "time": "오후 6:40",
@@ -276,8 +287,8 @@ def get_db():
         CREATE TABLE IF NOT EXISTS users (
             user_id TEXT PRIMARY KEY,
             nickname TEXT NOT NULL,
-            verified INTEGER DEFAULT 1,
-            auth_method TEXT DEFAULT 'kakao_pass'
+            verified INTEGER DEFAULT 0,
+            auth_method TEXT DEFAULT 'demo'
         )
         """
     )
@@ -290,6 +301,9 @@ def get_db():
             from_loc TEXT NOT NULL,
             to_loc TEXT NOT NULL,
             item TEXT NOT NULL,
+            category TEXT DEFAULT 'box',
+            pack TEXT DEFAULT '',
+            weight TEXT DEFAULT '',
             mode TEXT NOT NULL,
             price INTEGER NOT NULL,
             client_fee INTEGER NOT NULL DEFAULT 500,
@@ -318,22 +332,32 @@ def get_db():
         )
         """
     )
+    # 이미 만들어진 DB(이전 버전)에도 새 컬럼을 조용히 더해 줍니다.
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(calls)").fetchall()}
+    for col, ddl in (
+        ("category", "TEXT DEFAULT 'box'"),
+        ("pack", "TEXT DEFAULT ''"),
+        ("weight", "TEXT DEFAULT ''"),
+    ):
+        if col not in existing:
+            conn.execute(f"ALTER TABLE calls ADD COLUMN {col} {ddl}")
+
     cnt = conn.execute("SELECT COUNT(*) FROM calls").fetchone()[0]
     if cnt == 0:
         for s in SEED_CALLS:
             conn.execute(
                 """
                 INSERT INTO calls (
-                    id, owner_id, owner_nick, from_loc, to_loc, item, mode,
+                    id, owner_id, owner_nick, from_loc, to_loc, item, category, pack, weight, mode,
                     price, client_fee, eta, nearby, walk, prepaid_ok,
                     status, step, picker_id, picker_nick, created_at
                 ) VALUES (
-                    :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :mode,
+                    :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :pack, :weight, :mode,
                     :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
                     :status, :step, :picker_id, :picker_nick, :created_at
                 )
                 """,
-                s,
+                {**s, "category": s.get("category", "box"), "pack": s.get("pack", ""), "weight": s.get("weight", "")},
             )
     chat_cnt = conn.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
     if chat_cnt == 0:
@@ -517,6 +541,7 @@ def mypickgo():
                 "price": price,
                 "net": _net(price),
                 "live": False,
+                "demo": True,
             }
             for date, f, t, item, price in DEMO_PICKS
         ]
@@ -535,11 +560,12 @@ def mypickgo():
                     "price": r["price"],
                     "net": _net(r["price"]),
                     "live": True,
+                    "demo": False,
                 },
             )
 
         posted = [
-            {"date": d, "from_loc": f, "to_loc": t, "item": item, "price": price, "status": s}
+            {"date": d, "from_loc": f, "to_loc": t, "item": item, "price": price, "status": s, "demo": True}
             for d, f, t, item, price, s in DEMO_POSTED
         ]
         status_label = {"open": "매칭 대기", "active": "진행 중", "done": "완료"}
@@ -555,6 +581,7 @@ def mypickgo():
                     "item": r["item"],
                     "price": r["price"],
                     "status": status_label.get(r["status"], r["status"]),
+                    "demo": False,
                 },
             )
 
@@ -601,6 +628,7 @@ def mypickgo():
             jsonify(
                 ok=True,
                 demo=True,
+                demo_note="체험 데모용 샘플 기록이에요. 실제 정산·출금과 연결되지 않습니다.",
                 profile={
                     "nickname": "김포 번개 픽커",
                     "level": "Lv.4",
@@ -628,6 +656,10 @@ def mypickgo():
 
 @app.post("/api/auth")
 def auth():
+    """체험용 닉네임 저장. 실제 본인인증(카카오·휴대폰)을 대신하지 않습니다.
+
+    데모에서는 닉네임만 이 브라우저에 묶어 두고, 인증 배지(verified)는 켜지지 않습니다.
+    """
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     nick = (data.get("nickname") or "").strip()[:16] or "동네이웃"
@@ -636,7 +668,7 @@ def auth():
         conn.execute(
             """
             INSERT INTO users (user_id, nickname, verified, auth_method)
-            VALUES (?, ?, 1, 'kakao_pass')
+            VALUES (?, ?, 0, 'demo')
             ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname
             """,
             (uid, nick),
@@ -654,8 +686,12 @@ def create_call():
     data = request.get_json(silent=True) or {}
     from_loc = (data.get("from_loc") or "").strip()
     to_loc = (data.get("to_loc") or "").strip()
-    item = (data.get("item") or "").strip()
+    item = (data.get("item") or "").strip()[:80]
+    category = (data.get("category") or "box").strip()[:20]
+    pack = (data.get("pack") or "").strip()[:24]
+    weight = (data.get("weight") or "").strip()[:24]
     mode = (data.get("mode") or "도어픽(문 앞 비대면) · 픽고페이").strip()
+    eta = (data.get("eta") or "방금 등록").strip()[:60]
     price = max(5000, int(data.get("price") or 5000))
     prepaid_ok = 1 if data.get("prepaid_ok") else 0
 
@@ -672,12 +708,12 @@ def create_call():
         conn.execute(
             """
             INSERT INTO calls (
-                id, owner_id, owner_nick, from_loc, to_loc, item, mode,
+                id, owner_id, owner_nick, from_loc, to_loc, item, category, pack, weight, mode,
                 price, client_fee, eta, nearby, walk, prepaid_ok,
                 status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 'open', 0, NULL, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 'open', 0, NULL, NULL, ?)
             """,
-            (cid, uid, nick, from_loc, to_loc, item, mode, price, "방금 등록 · 내 동네 추천", int(time.time())),
+            (cid, uid, nick, from_loc, to_loc, item, category, pack, weight, mode, price, eta, int(time.time())),
         )
         conn.commit()
         return jsonify(ok=True, id=cid, calls=serialize_calls(conn))

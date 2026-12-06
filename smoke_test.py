@@ -8,6 +8,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -66,6 +67,35 @@ def client_checks():
     check("자주 가는 곳 빠른 채우기(집·회사·자주 가는 곳)",
           all(k in body for k in ('id="qf-chips"', "자주 가는 곳", "집", "회사")))
     check("하단 탭 5개 + 가운데 부탁 올리기 버튼", body.count('role="tab"') == 5 and "tab-btn center" in body)
+
+    # ── v4.1 첫 화면 개편(루트 바 · 콜 카드) ────────────────
+    check("첫 화면: 큰 신뢰 배터리 패널·4아이콘 그리드 제거",
+          'class="trust-panel"' not in body and 'class="sig-grid"' not in body)
+    check("첫 화면: 내 가는 길 루트 바(출발·도착·매치 수)",
+          all(k in body for k in ('class="route-card"', 'id="route-from"', 'id="route-to"',
+                                  'id="route-match-count"', "내 가는 길 위의 콜")))
+    check("첫 화면: 신뢰 요약 한 줄 바", 'class="stat-strip"' in body and 'id="stat-battery"' in body)
+    check("콜 카드: 썸네일 + 경로 + 잡기(상세 시트 연결)",
+          all(k in body for k in ('cc-thumb', 'cc-route', 'cc-time', 'openCallSheet')))
+    check("콜 상세 시트 존재", 'id="call-sheet"' in body and 'id="call-sheet-body"' in body)
+    check("도어픽 2컷 인증(시그니처) 노출", "도어픽 2컷 인증" in body and "문 앞 컷" in body and "픽업 컷" in body)
+    check("경로 설정 시트", 'id="route-modal"' in body and "경로 변경" in body)
+    check("카드 내 중복 배지 제거(사진 2장·안심 88%는 상세로 이동)",
+          'class="review-tags"' not in body and 'class="rtag"' not in body)
+
+    # ── 체험 데모 고지 · 법적/UX 구멍 ──────────────────────
+    check("상단 체험 데모 배지", 'class="demo-badge"' in body and "체험 데모" in body)
+    check("050 안심통화: 실제 없는 번호로 걸지 않음", "tel:05000000000" not in body)
+    check("050 안심통화: 안내 모달로 대체", 'id="safecall-modal"' in body and "showSafeCallNotice" in body)
+    check("인증 모달: 실명·휴대폰 보관 문구 제거, 데모 안내",
+          "실명과 휴대폰 번호는 픽고 내부에만 보관" not in body
+          and "본인인증은 정식 출시 후 연결" in body and "체험 닉네임" in body)
+    check("필수 동의 체크박스 기본 미체크",
+          re.search(r'<input id="req-prepaid" type="checkbox"(?![^>]*\bchecked\b)', body) is not None)
+    check("미체크 제출 시 안내 문구", 'id="req-consent-err"' in body and "필수 동의" in body)
+    check("요금 구분: 요청자 부담 vs 픽커 수령(85%)",
+          all(k in body for k in ("요청자 부담", "픽커 수령", 'id="fs-pay"', 'id="fs-net"', "안심이용료 500원")))
+    check("마이 픽고 샘플 데이터 고지", "샘플" in body and "실제 정산·출금과 연결되지 않아요" in body)
     check("이모지 없는 화면(원문 유니코드 이모지 0개)",
           not any(ord(ch) > 0x1F000 for ch in body))
     check("pickgo_uid 쿠키 발급", "pickgo_uid" in r.headers.get("Set-Cookie", ""), r.headers.get("Set-Cookie", "")[:60])
@@ -74,6 +104,16 @@ def client_checks():
     data = r.get_json() or {}
     check("GET /api/load → 200", r.status_code == 200, f"{r.status_code}")
     check("시드 콜 3건", len(data.get("calls", [])) == 3, f"{len(data.get('calls', []))}건")
+    calls_seed = data.get("calls", [])
+    check("시드 콜에 처방약·의약품 예시 없음",
+          not any("처방" in str(x.get("item", "")) or "약국" in str(x.get("item", "")) for x in calls_seed))
+    check("시드 콜: 일상 물품으로 교체(딸기 케이크 상자)",
+          any("케이크" in str(x.get("item", "")) for x in calls_seed))
+    check("시드 콜: 카드용 구조 필드(category·pack·weight)",
+          all(x.get("category") and "pack" in x and "weight" in x for x in calls_seed),
+          str([(x.get("category"), x.get("pack")) for x in calls_seed]))
+    check("시드 콜: 경로 우회 시간(+N분) 표기 유지",
+          all("+" in str(x.get("eta", "")) for x in calls_seed))
 
     r = c.get("/api/me")
     me = r.get_json() or {}
@@ -91,6 +131,13 @@ def client_checks():
           and len(hub.get("talk", [])) >= 3
           and len(hub.get("ledger", {}).get("rows", [])) >= 1,
           f"수익 {hub.get('earnings')} · 픽 {len(hub.get('picks', []))}건 · 톡 {len(hub.get('talk', []))}개")
+    check("마이 픽고: 샘플 기록 구분(demo 플래그·안내문)",
+          hub.get("demo") is True and bool(hub.get("demo_note"))
+          and bool(hub.get("picks")) and hub["picks"][0].get("demo") is True,
+          str(hub.get("demo_note")))
+    check("샘플 활동에도 처방약·영양제 기록 없음",
+          not any("처방" in p.get("item", "") or "영양제" in p.get("item", "")
+                  for p in hub.get("picks", []) + hub.get("posted", [])))
     check("수익 가계부 합계 = 일자별 합계",
           hub.get("ledger", {}).get("total", {}).get("net")
           == sum(r["net"] for r in hub.get("ledger", {}).get("rows", [])),
@@ -101,11 +148,29 @@ def client_checks():
     check("픽고 톡 데모 대화 시드", r.status_code == 200 and len(demo_msgs) >= 3, f"{len(demo_msgs)}개")
 
     r = c.post("/api/calls", json={"from_loc": "김포 풍무역", "to_loc": "사우동 문 앞",
-                                   "item": "테스트 물건 · 손잡이 봉투", "price": 5000, "prepaid_ok": True})
+                                   "item": "테스트 물건", "category": "bakery",
+                                   "pack": "가방 필요", "weight": "한 손(1kg↓)",
+                                   "price": 5000, "prepaid_ok": True})
     created = r.get_json() or {}
     check("POST /api/calls → 200", r.status_code == 200 and created.get("ok") is True, f"{r.status_code}")
     new_id = created.get("id")
     check("콜 4건으로 증가", len(created.get("calls", [])) == 4, f"{len(created.get('calls', []))}건")
+    mine = next((x for x in created.get("calls", []) if x.get("id") == new_id), {})
+    check("내가 올린 콜: 구조 필드 저장(카테고리·포장·무게)",
+          mine.get("category") == "bakery" and mine.get("pack") == "가방 필요"
+          and mine.get("weight") == "한 손(1kg↓)" and mine.get("item") == "테스트 물건",
+          str({k: mine.get(k) for k in ("item", "category", "pack", "weight")}))
+
+    r = c.post("/api/calls", json={"from_loc": "김포 풍무역", "to_loc": "사우동 문 앞",
+                                   "item": "동의 없는 콜", "price": 5000})
+    check("필수 동의 없이 등록하면 400", r.status_code == 400, f"{r.status_code}")
+
+    r = c.post("/api/auth", json={"nickname": "테스트픽커"})
+    authed = r.get_json() or {}
+    check("닉네임 저장은 실제 인증을 켜지 않음(데모)",
+          r.status_code == 200 and (authed.get("user") or {}).get("verified") == 0
+          and (authed.get("user") or {}).get("auth_method") == "demo",
+          str(authed.get("user")))
 
     r = c.post(f"/api/calls/{new_id}/accept")
     check("POST accept → 200 (수락)", r.status_code == 200, f"{r.status_code}")
