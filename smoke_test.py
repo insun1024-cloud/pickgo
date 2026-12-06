@@ -69,6 +69,22 @@ def client_checks():
     check("하단 탭 5개 + 가운데 부탁 올리기 버튼", body.count('role="tab"') == 5 and "tab-btn center" in body)
 
     # ── v4.1 첫 화면 개편(루트 바 · 콜 카드) ────────────────
+    # ── v4.2.0 실물 사진·실지형 지도·헤더 정리 ──────────────
+    check("헤더: 음성 안내 스피커 버튼 제거", 'id="voice-pill"' not in body)
+    check("헤더: 로고+체험 데모·112·체험 닉네임 유지",
+          all(k in body for k in ('class="brand"', 'class="demo-badge"', "체험 데모",
+                                  'class="sos-pill"', 'id="user-pill"', "체험 닉네임")))
+    check("마이 픽고: AI 음성 안내 설정 행", 'id="voice-row"' in body and 'id="voice-switch"' in body)
+    check("콜 카드: 실물 사진 썸네일 경로 3종 연결",
+          all(f"{n}.jpg" in body for n in ("item_chair", "item_cake", "item_switch"))
+          and "thumbHtml" in body and "ITEM_PHOTO_BY_ID" in body)
+    check("픽존 지도: 실지형 벡터(김포골드라인 역 7개·한강)",
+          all(k in body for k in ("구래", "마산", "장기", "운양", "걸포북변", "사우", "풍무", "한강"))
+          and "김포골드라인" in body and 'id="map-route-layer"' in body)
+    check("픽존 지도: 내 루트 점선·핀 카드 상세 열기",
+          "map-route-live" in body and "openFromPinCard" in body and "openFromMap" in body)
+    check("빈 상태·루트 바 미니 픽커 마스코트", 'id="mascot-picker"' in body and "rc-mascot" in body and "empty-mascot" in body)
+
     check("첫 화면: 큰 신뢰 배터리 패널·4아이콘 그리드 제거",
           'class="trust-panel"' not in body and 'class="sig-grid"' not in body)
     check("첫 화면: 내 가는 길 루트 바(출발·도착·매치 수)",
@@ -112,6 +128,11 @@ def client_checks():
     check("시드 콜: 카드용 구조 필드(category·pack·weight)",
           all(x.get("category") and "pack" in x and "weight" in x for x in calls_seed),
           str([(x.get("category"), x.get("pack")) for x in calls_seed]))
+    photos = {x.get("id"): x.get("photo") for x in calls_seed}
+    check("시드 콜 3건 실물 사진 매핑",
+          photos.get("call_seed_1") == "item_switch.jpg"
+          and photos.get("call_seed_2") == "item_cake.jpg"
+          and photos.get("call_seed_3") == "item_chair.jpg", str(photos))
     check("시드 콜: 경로 우회 시간(+N분) 표기 유지",
           all("+" in str(x.get("eta", "")) for x in calls_seed))
 
@@ -142,6 +163,9 @@ def client_checks():
           hub.get("ledger", {}).get("total", {}).get("net")
           == sum(r["net"] for r in hub.get("ledger", {}).get("rows", [])),
           str(hub.get("ledger", {}).get("total")))
+
+    check("앱 버전 4.2.0", (c.get("/healthz").get_json() or {}).get("version") == "4.2.0",
+          str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
     demo_msgs = (r.get_json() or {}).get("messages", [])
@@ -214,6 +238,9 @@ def client_checks():
         ("/static/icon_map.png", "image/png"),
         ("/static/icon_talk.png", "image/png"),
         ("/static/icon_honey.png", "image/png"),
+        ("/static/item_chair.jpg", "image/jpeg"),
+        ("/static/item_cake.jpg", "image/jpeg"),
+        ("/static/item_switch.jpg", "image/jpeg"),
         ("/sw.js", "application/javascript"),
         ("/healthz", "application/json"),
     ):
@@ -223,8 +250,10 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickgo.SW_JS and "pickgo-shell-v2" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickgo.SW_JS and "pickgo-shell-v3" in sw_body,
           f"{len(sw_body)}자")
+    check("서비스워커 캐시에 실물 사진 포함",
+          all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_switch")))
 
     # Gmail 첨부 차단 방지: 패키지 안에 .js 등 실행/스크립트 확장자 파일이 하나도 없어야 함.
     blocked = []

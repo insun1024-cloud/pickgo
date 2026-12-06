@@ -276,7 +276,6 @@
     animation: pulse 2.2s ease-in-out infinite;
   }
 
- ────────────────────────────────── */
   /* ── Scroll area ───────────────────────────────────────── */
   .app-main {
     flex: 1;
@@ -320,6 +319,13 @@
     color: var(--ink);
   }
   .rc-title .ic { width: 15px; height: 15px; color: var(--gold-600); stroke-width: 2.2; }
+  .rc-mascot { display: inline-flex; width: 19px; height: 19px; margin-left: 1px; flex-shrink: 0; }
+  .rc-mascot .mascot { width: 19px; height: 19px; animation: mascotBob 2.8s ease-in-out infinite; }
+  .mascot { display: block; overflow: visible; }
+  @keyframes mascotBob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-1.8px) rotate(2deg); }
+  }
   .rc-edit {
     height: 26px;
     padding: 0 9px;
@@ -392,6 +398,7 @@
     text-align: left;
   }
   .stat-strip .ic { width: 14px; height: 14px; color: var(--muted-2); flex-shrink: 0; }
+  .stat-strip .ss-ico { width: 15px; height: 15px; border-radius: 4px; flex-shrink: 0; display: block; }
   .stat-strip b { color: var(--ink); font-weight: 800; }
   .ss-right {
     margin-left: auto;
@@ -491,6 +498,7 @@
     background: var(--surface-2);
   }
   .cc-thumb svg { display: block; width: 100%; height: 100%; }
+  .cc-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .cc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .cc-line1 { display: flex; align-items: baseline; gap: 8px; }
   .cc-name {
@@ -1653,8 +1661,8 @@
     border: 1px solid rgba(15, 31, 61, 0.1);
     box-shadow: var(--shadow-2);
   }
-  .map-canvas { position: relative; height: 336px; overflow: hidden; }
-  @media (max-width: 380px) { .map-canvas { height: 306px; } }
+  .map-canvas { position: relative; height: 348px; overflow: hidden; }
+  @media (max-width: 380px) { .map-canvas { height: 322px; } }
   .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .map-top {
     position: absolute;
@@ -1705,19 +1713,6 @@
     white-space: nowrap;
   }
   .map-tag .live-dot { width: 5px; height: 5px; }
-  .map-label {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    padding: 2px 6px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.78);
-    color: #5D6E86;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    pointer-events: none;
-  }
   .map-loc {
     position: absolute;
     z-index: 5;
@@ -1736,6 +1731,10 @@
     box-shadow: 0 0 0 4px rgba(42, 70, 117, 0.16);
   }
   .map-loc span {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
     padding: 1px 4px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.86);
@@ -1834,7 +1833,26 @@
     -webkit-backdrop-filter: blur(10px);
     animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .pin-card .pc-body { flex: 1; min-width: 0; }
+  .pin-card .pc-body {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pin-card .pc-thumb {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px rgba(15, 31, 61, 0.06);
+  }
+  .pin-card .pc-thumb svg, .pin-card .pc-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .pin-card .pc-route {
     display: flex;
     align-items: center;
@@ -1893,9 +1911,21 @@
     color: #6B7A93;
   }
   .map-legend i { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin-right: 3px; vertical-align: -3px; }
-  .map-legend .lg-pin { width: 11px; height: 11px; border-radius: 50% 50% 50% 0; background: #14191F; transform: rotate(-45deg); }
-  .map-legend .lg-shield { border-radius: 5px; background: #fff; border: 1.2px solid #1F2630; color: #1F2630; }
-  .map-legend .lg-shield .ic { width: 9px; height: 9px; }
+  .map-legend .lg-pin { width: 9px; height: 9px; border-radius: 50% 50% 50% 0; background: #14191F; transform: rotate(-45deg); }
+  .map-legend .lg-line { width: 13px; height: 0; border-top: 3px solid #E3A32C; border-radius: 2px; }
+  .map-legend .lg-route { width: 13px; height: 0; border-top: 2px dashed #D97706; }
+  .map-legend .lg-scale { margin-left: auto; gap: 4px; color: #A6B2C4; }
+  .map-legend .lg-scale i { width: 22px; height: 0; border-bottom: 2px solid #C4CFDE; border-radius: 1px; }
+  .map-svg text { font-family: inherit; }
+  .map-route-live {
+    stroke-dasharray: 7 5;
+    animation: routeDash 1.4s linear infinite;
+  }
+  @keyframes routeDash { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) {
+    .map-route-live { animation: none; }
+    .rc-mascot .mascot { animation: none; }
+  }
   .map-calls { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 0; }
   .mcall {
     display: flex;
@@ -1918,6 +1948,16 @@
     transform: translateY(-1px);
   }
   .mcall .mc-body { flex: 1; min-width: 0; }
+  .mcall .mc-thumb {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px rgba(15, 31, 61, 0.06);
+  }
+  .mcall .mc-thumb svg, .mcall .mc-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .mcall .mc-route {
     display: flex;
     align-items: center;
@@ -2046,7 +2086,8 @@
   .my-sub { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .my-sub .ic { width: 11px; height: 11px; color: var(--gold-300); flex-shrink: 0; }
   .my-bat { margin-top: 12px; }
-  .my-bat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.72); }
+  .my-bat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.72); }
+  .my-bat-row .bat-ico { width: 14px; height: 14px; border-radius: 4px; margin-right: 5px; vertical-align: -3px; display: inline-block; }
   .my-bat-row b { font-family: var(--font-display); font-size: 12px; font-weight: 800; color: #fff; }
   .my-bat .gauge { height: 6px; margin-top: 6px; }
   .my-earn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; }
@@ -2354,6 +2395,7 @@
   .sheet-hero { display: flex; align-items: center; gap: 12px; }
   .sh-thumb { width: 56px; height: 56px; flex-shrink: 0; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
   .sh-thumb svg { display: block; width: 100%; height: 100%; }
+  .sh-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .sh-body { flex: 1; min-width: 0; }
   .sh-name { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sh-meta { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
@@ -2378,6 +2420,7 @@
   .pf { padding: 11px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
   .pf-ico { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0 auto 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #FFC24B; }
   .pf-ico .ic { width: 15px; height: 15px; }
+  .pf-ico img { width: 19px; height: 19px; border-radius: 5px; display: block; }
   .pf b { display: block; font-size: 11.5px; font-weight: 700; color: #fff; }
   .pf span { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; color: rgba(255, 255, 255, 0.48); }
   .proof-note { margin-top: 10px; font-size: 10.5px; font-weight: 600; line-height: 1.5; color: rgba(255, 255, 255, 0.56); }
@@ -2415,6 +2458,21 @@
   .proof-strip { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
   .skel-card { display: flex; gap: 12px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
   .skel-thumb { width: 72px; height: 72px; border-radius: 14px; background: #F0F2F5; }
+
+  /* ── 빈 상태 미니 픽커 ───────────────────────────────── */
+  .empty-mascot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 11px;
+    border-radius: 23px;
+    background: linear-gradient(160deg, #FFF7E8, #FFFDF9);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    box-shadow: 0 10px 20px rgba(217, 119, 6, 0.1);
+  }
+  .empty-mascot .mascot { width: 42px; height: 42px; }
   .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
   .skel-lines i { display: block; height: 11px; border-radius: 6px; background: #F0F2F5; animation: skelPulse 1.4s ease-in-out infinite; }
   .skel-lines i:nth-child(1) { width: 60%; }
@@ -2493,7 +2551,12 @@
   <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.8"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0"/></symbol>
   <symbol id="ic-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
   <symbol id="ic-layers" viewBox="0 0 24 24"><path d="m12 3.5 9 4.6-9 4.6-9-4.6 9-4.6Z"/><path d="m3 12.4 9 4.6 9-4.6M3 16.6l9 4.6 9-4.6"/></symbol>
-  <symbol id="ic-people" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.4" cy="9.6" r="2.4"/><path d="M15 14.4a5.6 5.6 0 0 1 6.6 4.6"/></symbol>
+  <symbol id="mascot-picker" viewBox="0 0 48 48">
+    <path d="M6.6 44.4 6.6 12 6.69 11.03 6.94 10.08 7.35 9.2 7.91 8.4 8.6 7.71 9.4 7.15 10.28 6.74 11.23 6.49 12.2 6.4 27 6.4 28.23 6.47 29.44 6.7 30.62 7.06 31.74 7.57 32.79 8.21 33.76 8.97 34.63 9.84 35.39 10.81 36.03 11.86 36.54 12.98 36.9 14.16 37.13 15.37 37.2 16.6 37.13 17.83 36.9 19.04 36.54 20.22 36.03 21.34 35.39 22.39 34.63 23.36 33.76 24.23 32.79 24.99 31.74 25.63 30.62 26.14 29.44 26.5 28.23 26.73 27 26.8 17.6 26.8 16.6 44.4Z" fill="#FEBC0B" stroke="#032456" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M29.1 11.9 29.6 11.94 30.09 12.07 30.55 12.29 30.96 12.58 31.32 12.94 31.61 13.35 31.83 13.81 31.96 14.3 32 14.8 32 18.3 31.96 18.8 31.83 19.29 31.61 19.75 31.32 20.16 30.96 20.52 30.55 20.81 30.09 21.03 29.6 21.16 29.1 21.2 24.3 21.2 23.8 21.16 23.31 21.03 22.85 20.81 22.44 20.52 22.08 20.16 21.79 19.75 21.57 19.29 21.44 18.8 21.4 18.3 21.4 14.8 21.44 14.3 21.57 13.81 21.79 13.35 22.08 12.94 22.44 12.58 22.85 12.29 23.31 12.07 23.8 11.94 24.3 11.9Z" fill="#FFFFFF" stroke="#032456" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M7.2 37.6 15 32.2 29.4 32.2 29.4 26.8 45.8 36.4 29.4 46 29.4 40.6 15 40.6Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5.9" stroke-linejoin="round"/>
+    <path d="M7.2 37.6 15 32.2 29.4 32.2 29.4 26.8 45.8 36.4 29.4 46 29.4 40.6 15 40.6Z" fill="#FEBC0B" stroke="#032456" stroke-width="3.5" stroke-linejoin="round"/>
+  </symbol>
 </svg>
 
 <div class="device">
@@ -2503,14 +2566,10 @@
         <div class="logo-badge"><img src="/static/logo.png" alt="픽고 로고"></div>
         <div class="brand-text">
           <div class="brand-title">픽고<span class="brand-en">PickGo</span></div>
-          <div class="brand-tag"><span class="demo-badge">체험 데모</span><span class="bt-text">김포·검단·서해구 · 가는 길 위의 안심 픽업</span></div>
+          <div class="brand-tag"><span class="demo-badge">체험 데모</span></div>
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" id="voice-pill" class="icon-pill" onclick="toggleVoice()" aria-label="음성 안내" title="음성 ON">
-          <svg class="ic ico-on"><use href="#ic-sound"/></svg>
-          <svg class="ic ico-off"><use href="#ic-mute"/></svg>
-        </button>
         <button type="button" class="sos-pill" onclick="openSosModal()" aria-label="안전콜 112">
           <svg class="ic"><use href="#ic-phone"/></svg><span>112</span>
         </button>
@@ -2525,7 +2584,7 @@
       <!-- 내 가는 길 루트 · 픽고 시그니처 -->
       <div class="route-card">
         <div class="rc-top">
-          <span class="rc-title"><svg class="ic"><use href="#ic-route"/></svg>내 가는 길 위의 콜</span>
+          <span class="rc-title"><svg class="ic"><use href="#ic-route"/></svg>내 가는 길 위의 콜<span class="rc-mascot" aria-hidden="true"><svg class="mascot" viewBox="0 0 48 48"><use href="#mascot-picker"/></svg></span></span>
           <button type="button" class="rc-edit" onclick="openRouteSheet()">경로 변경</button>
         </div>
         <button type="button" class="rc-path" onclick="openRouteSheet('from')" aria-label="출발지 변경">
@@ -2546,7 +2605,7 @@
       </div>
 
       <button type="button" class="stat-strip" onclick="switchTab('mypickgo')" aria-label="픽커 신뢰 정보 보기">
-        <svg class="ic"><use href="#ic-shield"/></svg>
+        <img class="ss-ico" src="/static/icon_battery.png" alt="신뢰 배터리">
         <span>픽커 신뢰 <b id="stat-battery">88%</b> · Lv.4</span>
         <span class="ss-right">매칭 3분<svg class="ic"><use href="#ic-chevron"/></svg></span>
       </button>
@@ -2589,45 +2648,156 @@
           <div class="map-canvas" id="map-canvas">
             <svg class="map-svg" viewBox="0 0 360 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
-                <linearGradient id="mapLand" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#EFF4FA"/>
-                  <stop offset="100%" stop-color="#E7EEF7"/>
+                <linearGradient id="mapLand" x1="0" y1="0" x2="0.6" y2="1">
+                  <stop offset="0%" stop-color="#F5F8FC"/>
+                  <stop offset="60%" stop-color="#EFF4FA"/>
+                  <stop offset="100%" stop-color="#E9F0F8"/>
                 </linearGradient>
-                <linearGradient id="mapWater" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#D8EBF8"/>
-                  <stop offset="100%" stop-color="#C5DFF0"/>
+                <linearGradient id="mapWater" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D9EBFA"/>
+                  <stop offset="100%" stop-color="#C3DDF0"/>
+                </linearGradient>
+                <linearGradient id="mapPark" x1="0" y1="0" x2="0.4" y2="1">
+                  <stop offset="0%" stop-color="#E2EFDC"/>
+                  <stop offset="100%" stop-color="#D5E7CE"/>
                 </linearGradient>
               </defs>
+
+              <!-- 땅 -->
               <rect width="360" height="340" fill="url(#mapLand)"/>
-              <path d="M0 268 C60 252 96 286 150 300 C214 316 268 306 360 330 L360 340 L0 340 Z" fill="url(#mapWater)"/>
-              <path d="M0 268 C60 252 96 286 150 300 C214 316 268 306 360 330" fill="none" stroke="#B9D6EA" stroke-width="2"/>
-              <path d="M232 34 q26 -14 50 4 q14 24 -10 34 q-30 8 -44 -10 q-8 -16 4 -28 Z" fill="#DDEBD7"/>
-              <path d="M40 118 q22 -10 38 6 q10 18 -8 28 q-24 8 -36 -8 q-6 -14 6 -26 Z" fill="#DDEBD7"/>
-              <circle cx="300" cy="206" r="18" fill="#DDEBD7"/>
-              <g stroke="#D3DDEB" stroke-width="13" stroke-linecap="round" fill="none">
-                <path d="M-10 96 H370"/>
-                <path d="M-10 196 H370"/>
-                <path d="M-10 262 H370"/>
-                <path d="M96 -10 V350"/>
-                <path d="M214 -10 V350"/>
-                <path d="M300 -10 V350"/>
-                <path d="M-10 330 C70 296 140 236 214 196 C264 170 316 152 370 146"/>
+
+              <!-- 동네 블록(시가) -->
+              <g fill="#E7EEF7" opacity="0.55">
+                <path d="M14 16 q52 -10 68 12 q10 22 -8 34 q-42 12 -60 -6 q-12 -22 0 -40 Z"/>
+                <path d="M26 96 q40 -8 56 10 q10 20 -6 34 q-34 10 -50 -8 q-10 -20 0 -36 Z"/>
+                <path d="M150 40 q26 -8 36 8 q6 16 -8 24 q-24 6 -32 -8 q-6 -14 4 -24 Z"/>
+                <path d="M118 168 q34 -6 48 12 q8 18 -8 30 q-32 8 -44 -10 q-6 -18 4 -32 Z"/>
+                <path d="M236 96 q44 -10 60 16 q10 34 -6 62 q-8 26 -34 24 q-30 -4 -34 -34 q-4 -40 14 -68 Z"/>
+                <path d="M276 214 q26 -8 40 8 q8 16 -6 26 q-26 8 -38 -8 q-4 -16 4 -26 Z"/>
               </g>
-              <g stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" fill="none">
-                <path d="M-10 96 H370"/>
-                <path d="M-10 196 H370"/>
-                <path d="M-10 262 H370"/>
-                <path d="M96 -10 V350"/>
-                <path d="M214 -10 V350"/>
-                <path d="M300 -10 V350"/>
-                <path d="M-10 330 C70 296 140 236 214 196 C264 170 316 152 370 146"/>
+
+              <!-- 공원·녹지 -->
+              <g fill="url(#mapPark)">
+                <path d="M118 34 q26 -14 44 4 q12 20 -10 30 q-30 10 -42 -8 q-6 -16 8 -26 Z"/>
+                <ellipse cx="72" cy="78" rx="16" ry="8.4"/>
+                <ellipse cx="162" cy="64" rx="14" ry="8"/>
+                <ellipse cx="128" cy="102" rx="10" ry="6"/>
+                <path d="M198 148 q22 -16 40 2 q12 20 -6 32 q-26 10 -38 -12 q-5 -14 4 -22 Z"/>
+                <ellipse cx="96" cy="256" rx="24" ry="9"/>
+                <ellipse cx="274" cy="122" rx="19" ry="12"/>
               </g>
-              <g stroke="#F4F8FD" stroke-width="5" stroke-linecap="round" fill="none">
-                <path d="M40 96 V196"/>
-                <path d="M150 96 V262"/>
-                <path d="M260 196 V262"/>
-                <path d="M96 150 H214"/>
+
+              <!-- 라베니체 수로 -->
+              <path d="M4 64 C 20 60 30 68 38 78 C 46 88 58 92 70 88 C 82 84 93 86 101 94"
+                    fill="none" stroke="#CFE7F8" stroke-width="5" stroke-linecap="round"/>
+              <path d="M4 64 C 20 60 30 68 38 78 C 46 88 58 92 70 88 C 82 84 93 86 101 94"
+                    fill="none" stroke="#BBDCF1" stroke-width="1.4" stroke-linecap="round"/>
+
+              <!-- 검단 호수 -->
+              <ellipse cx="274" cy="122" rx="12" ry="7.4" fill="#CFE7F8"/>
+
+              <!-- 한강 -->
+              <path d="M-12 322 C 40 306 90 300 140 306 C 190 312 226 296 268 284 C 306 274 340 268 372 266 L 372 352 L -12 352 Z"
+                    fill="url(#mapWater)"/>
+              <path d="M-12 322 C 40 306 90 300 140 306 C 190 312 226 296 268 284 C 306 274 340 268 372 266"
+                    fill="none" stroke="#B3D3E9" stroke-width="1.4"/>
+              <ellipse cx="306" cy="322" rx="17" ry="6" fill="#DCEBD5" opacity="0.9"/>
+
+              <!-- 한강 자전거길 -->
+              <path d="M-12 314 C 40 298 90 292 140 298 C 190 304 226 288 268 276 C 306 266 340 260 372 258"
+                    fill="none" stroke="#A6CE9F" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.85"/>
+
+              <!-- 주요 도로 (케이싱 + 노면) -->
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <g stroke="#E2EAF4" stroke-width="8.4">
+                  <path d="M118 -12 L110 50 L100 110 L120 160 L150 205 L150 240 L142 300"/>
+                  <path d="M-12 74 L80 68 L160 78 L240 66 L372 72"/>
+                  <path d="M-12 108 L70 112 L140 124 L220 116 L372 122"/>
+                  <path d="M-12 168 L80 176 L160 186 L240 172 L372 180"/>
+                  <path d="M-12 232 L70 240 L150 250 L240 236 L372 244"/>
+                  <path d="M236 -12 L244 70 L252 150 L258 230 L262 300"/>
+                </g>
+                <g stroke="#FFFFFF" stroke-width="5.8">
+                  <path d="M118 -12 L110 50 L100 110 L120 160 L150 205 L150 240 L142 300"/>
+                  <path d="M-12 74 L80 68 L160 78 L240 66 L372 72"/>
+                  <path d="M-12 108 L70 112 L140 124 L220 116 L372 122"/>
+                  <path d="M-12 168 L80 176 L160 186 L240 172 L372 180"/>
+                  <path d="M-12 232 L70 240 L150 250 L240 236 L372 244"/>
+                  <path d="M236 -12 L244 70 L252 150 L258 230 L262 300"/>
+                </g>
+                <g stroke="#F7FAFE" stroke-width="2.6">
+                  <path d="M40 74 L44 112 L52 130 L60 168"/>
+                  <path d="M160 78 L166 124 L176 168 L186 232"/>
+                  <path d="M252 70 L268 66 L300 72"/>
+                  <path d="M252 150 L290 146 L320 152"/>
+                  <path d="M70 176 L96 200 L120 216"/>
+                  <path d="M220 116 L232 168 L258 230"/>
+                  <path d="M20 40 L56 44 L92 40"/>
+                  <path d="M84 96 L120 100 L152 96"/>
+                  <path d="M30 140 L64 146 L96 142"/>
+                  <path d="M190 196 L224 200 L252 196"/>
+                  <path d="M276 40 L300 36 L330 42"/>
+                  <path d="M286 96 L312 100"/>
+                  <path d="M290 190 L320 194"/>
+                  <path d="M96 284 L120 290"/>
+                </g>
               </g>
+
+              <!-- 김포골드라인 -->
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M44 84 L106 62 L96 126 L150 136 L152 190 L186 222 L128 266"
+                      stroke="#FFFFFF" stroke-width="6"/>
+                <path d="M44 84 L106 62 L96 126 L150 136 L152 190 L186 222 L128 266"
+                      stroke="#E3A32C" stroke-width="2.8"/>
+              </g>
+              <g fill="#FFFFFF" stroke="#D97706" stroke-width="2.1">
+                <circle cx="44" cy="84" r="3.7"/>
+                <circle cx="106" cy="62" r="3.7"/>
+                <circle cx="96" cy="126" r="3.7"/>
+                <circle cx="150" cy="136" r="3.7"/>
+                <circle cx="152" cy="190" r="3.7"/>
+                <circle cx="186" cy="222" r="3.7"/>
+                <circle cx="128" cy="266" r="3.7"/>
+              </g>
+              <g font-size="7.4" font-weight="800" fill="#A4690A">
+                <text x="38" y="87" text-anchor="end">구래</text>
+                <text x="111" y="60">마산</text>
+                <text x="90" y="129" text-anchor="end">장기</text>
+                <text x="155" y="139">운양</text>
+                <text x="158" y="193">걸포북변</text>
+                <text x="192" y="225">사우</text>
+                <text x="122" y="269" text-anchor="end">풍무</text>
+              </g>
+
+              <!-- 지역 이름 -->
+              <g fill="#5D7189" font-size="8.4" font-weight="800" letter-spacing="0.2" opacity="0.95">
+                <text x="44" y="152">장기동</text>
+                <text x="10" y="106">구래동</text>
+                <text x="168" y="112">운양동</text>
+                <text x="112" y="44">마산동</text>
+                <text x="104" y="198">걸포동</text>
+                <text x="196" y="254">사우동</text>
+                <text x="86" y="284">풍무동</text>
+                <text x="268" y="170">검단</text>
+                <text x="302" y="238">서해구</text>
+              </g>
+              <g font-size="8.2" font-weight="800" fill="#9AAFC6" letter-spacing="1.3" opacity="0.8">
+                <text x="20" y="26">김포 한강신도시</text>
+                <text x="226" y="92">인천 검단신도시</text>
+                <text x="252" y="304" font-size="12" letter-spacing="3.4" fill="#7FA6C4" transform="rotate(-4 252 304)">한강</text>
+              </g>
+
+              <!-- 김포대교 -->
+              <g stroke="#F7FAFE" stroke-width="5.4" stroke-linecap="round">
+                <path d="M142 300 L152 336"/>
+              </g>
+              <g stroke="#C7D6E6" stroke-width="1.2" stroke-linecap="round">
+                <path d="M138.8 300 L148.8 336"/>
+                <path d="M145.2 300 L155.2 336"/>
+              </g>
+
+              <!-- 콜 경로 · 내 루트 (스크립트가 그림) -->
+              <g id="map-route-layer"></g>
             </svg>
 
             <div class="map-top">
@@ -2637,16 +2807,16 @@
               <span class="map-tag"><i class="live-dot"></i><b id="map-live-count">0</b>건 실시간</span>
             </div>
 
-            <div id="map-labels"></div>
-            <div id="map-loc" class="map-loc" style="left:52%;top:49%"><i></i><span>내 동네</span></div>
+            <div id="map-loc" class="map-loc" style="left:36%;top:82%"><i></i><span>내 동네</span></div>
             <div id="map-spots"></div>
             <div id="map-pins"></div>
             <div id="map-pin-card" class="pin-card hidden"></div>
           </div>
           <div class="map-legend">
             <span><i class="lg-pin"></i>지금 뜬 콜</span>
-            <span><i class="lg-shield"><svg class="ic"><use href="#ic-shield"/></svg></i>안심 픽존(CCTV)</span>
-            <span style="margin-left:auto;color:#A6B2C4;">핀을 누르면 콜 카드가 켜져요</span>
+            <span><i class="lg-line"></i>김포골드라인</span>
+            <span><i class="lg-route"></i>내 루트</span>
+            <span class="lg-scale"><i></i>500m</span>
           </div>
         </div>
       </div>
@@ -2654,7 +2824,7 @@
       <div class="section-head">
         <div>
           <h2>지도 근처 콜</h2>
-          <p class="section-note">핀을 누르면 해당 콜 카드가 강조됩니다.</p>
+          <p class="section-note">핀을 누르면 아래 카드가 강조되고, 카드를 누르면 상세가 열려요.</p>
         </div>
         <span class="count-pill" id="map-call-count">0</span>
       </div>
@@ -3072,7 +3242,7 @@
           </div>
         </div>
         <div class="my-bat">
-          <div class="my-bat-row"><span>픽커 신뢰 배터리</span><b id="my-bat-pct">88%</b></div>
+          <div class="my-bat-row"><span><img class="bat-ico" src="/static/icon_battery.png" alt="">픽커 신뢰 배터리</span><b id="my-bat-pct">88%</b></div>
           <div class="gauge"><i id="my-bat-bar" style="width:88%"></i></div>
         </div>
         <div class="my-earn">
@@ -3145,6 +3315,11 @@
           <span class="ri"><svg class="ic"><use href="#ic-pin"/></svg></span>
           <span class="rb"><b>내 동네 설정</b><span id="area-row-sub">김포·검단·서해구 · 동네 인증 완료</span></span>
           <span class="chev"><svg class="ic"><use href="#ic-chevron"/></svg></span>
+        </button>
+        <button type="button" class="my-row" onclick="toggleVoice()" id="voice-row">
+          <span class="ri"><svg class="ic"><use href="#ic-sound"/></svg></span>
+          <span class="rb"><b>AI 음성 안내</b><span id="voice-row-sub">켜짐 · 알림·픽업 안내를 소리로</span></span>
+          <span class="switch on" id="voice-switch" aria-hidden="true"></span>
         </button>
         <button type="button" class="my-row" onclick="openCouponModal()">
           <span class="ri gold"><svg class="ic"><use href="#ic-ticket"/></svg></span>
@@ -3347,7 +3522,7 @@
       <button type="button" class="cphone-btn" onclick="showSafeCallNotice()"><svg class="ic"><use href="#ic-phone"/></svg>050 안심통화</button>
     </div>
     <div class="sheet-sub" id="chat-sub">번호 공유는 자동 차단 · 전화번호·계좌번호를 적으면 가려집니다.</div>
-    <div class="proof-line"><svg class="ic"><use href="#ic-camera"/></svg>도어픽 2컷 인증 · 픽업 컷과 문 앞 컷의 촬영 시각이 자동 기록돼요</div>
+    <div class="proof-line"><img src="/static/icon_photo.png" alt="" style="width:15px;height:15px;border-radius:4px;flex-shrink:0;">도어픽 2컷 인증 · 픽업 컷과 문 앞 컷의 촬영 시각이 자동 기록돼요</div>
     <div id="chat-log" class="chat-log"></div>
     <div class="chat-input-row">
       <input id="chat-input" type="text" placeholder="예: 문 앞에 잘 놓았습니다!">
@@ -3578,37 +3753,28 @@
   let myAreas = loadAreas();
 
   // 픽존 지도 구성
-  const MAP_LABELS = [
-    { x: 18, y: 15, t: "김포 장기동" },
-    { x: 63, y: 14, t: "김포 운양동" },
-    { x: 12, y: 27, t: "김포 구래동" },
-    { x: 67, y: 34, t: "김포 마산동" },
-    { x: 12, y: 44, t: "김포 풍무동" },
-    { x: 41, y: 72, t: "김포 사우동" },
-    { x: 77, y: 67, t: "인천 검단" },
-    { x: 86, y: 81, t: "인천 서해구" }
+  // 김포·검단 실지형 스타일 좌표(%): 김포골드라인 역 위치를 그대로 기준점으로 씁니다.
+  const MAP_DISTRICT_POS = [
+    { key: "구래", x: 12, y: 25 },
+    { key: "마산", x: 29, y: 19 },
+    { key: "장기", x: 27, y: 37 },
+    { key: "운양", x: 42, y: 40 },
+    { key: "걸포", x: 42, y: 56 },
+    { key: "사우", x: 52, y: 65 },
+    { key: "풍무", x: 36, y: 78 },
+    { key: "검단", x: 74, y: 52 },
+    { key: "서해", x: 86, y: 74 }
   ];
 
   const MAP_SAFE_SPOTS = [
-    { x: 13, y: 64, label: "풍무역" },
-    { x: 39, y: 65, label: "GS25 풍무점" },
-    { x: 37, y: 40, label: "CU 구래점" },
-    { x: 45, y: 14, label: "국민은행 장기" },
-    { x: 44, y: 58, label: "사우역" },
-    { x: 56, y: 76, label: "신한은행 사우" },
-    { x: 77, y: 36, label: "CU 마산점" },
-    { x: 84, y: 68, label: "검단 안심존" }
-  ];
-
-  const MAP_DISTRICT_POS = [
-    { key: "풍무", x: 26, y: 62 },
-    { key: "구래", x: 24, y: 46 },
-    { key: "장기", x: 34, y: 35 },
-    { key: "사우", x: 50, y: 68 },
-    { key: "운양", x: 62, y: 28 },
-    { key: "마산", x: 73, y: 42 },
-    { key: "검단", x: 81, y: 60 },
-    { key: "서해", x: 74, y: 76 }
+    { x: 33, y: 83, label: "풍무역" },
+    { x: 27, y: 70, label: "GS25 풍무점" },
+    { x: 8, y: 30, label: "CU 구래점" },
+    { x: 15, y: 45, label: "국민은행 장기" },
+    { x: 56, y: 69, label: "사우역" },
+    { x: 47, y: 61, label: "신한은행 사우" },
+    { x: 34, y: 24, label: "CU 마산점" },
+    { x: 70, y: 58, label: "검단 안심존" }
   ];
 
   /* ── 축하 폭죽 + 파이팅 배너 (가볍고 빠르게) ──────────── */
@@ -3652,12 +3818,29 @@
     cheer.classList.add("show");
   }
 
+  // 음성 안내: 헤더 버튼은 없어졌고, 설정(마이 픽고)에서만 켜고 끕니다.
+  // (예전 updateVoicePill() 호출은 그대로 두어도 오류가 나지 않습니다.)
   function updateVoicePill() {
-    const el = document.getElementById("voice-pill");
-    if (!el) return;
-    el.classList.toggle("is-off", !voiceEnabled);
-    el.setAttribute("aria-label", voiceEnabled ? "음성 안내 끄기" : "음성 안내 켜기");
-    el.setAttribute("title", voiceEnabled ? "음성 ON" : "음성 OFF");
+    const sw = document.getElementById("voice-switch");
+    if (sw) sw.classList.toggle("on", voiceEnabled);
+    const row = document.getElementById("voice-row");
+    if (row) {
+      row.classList.toggle("is-off", !voiceEnabled);
+      row.setAttribute("aria-label", voiceEnabled ? "AI 음성 안내 끄기" : "AI 음성 안내 켜기");
+    }
+    const sub = document.getElementById("voice-row-sub");
+    if (sub) {
+      sub.textContent = voiceEnabled
+        ? "켜짐 · 알림·픽업 안내를 소리로"
+        : "꺼짐 · 화면과 토스트로만 안내해요";
+    }
+    // 예전 버전 헤더 버튼이 남아 있는 화면을 만났을 때를 위한 안전 처리
+    const legacy = document.getElementById("voice-pill");
+    if (legacy) {
+      legacy.classList.toggle("is-off", !voiceEnabled);
+      legacy.setAttribute("aria-label", voiceEnabled ? "음성 안내 끄기" : "음성 안내 켜기");
+      legacy.setAttribute("title", voiceEnabled ? "음성 ON" : "음성 OFF");
+    }
   }
 
   function toggleVoice() {
@@ -4204,6 +4387,34 @@
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${THUMB_BG[key]}"/>${THUMB_ART[key] || THUMB_ART.box}</svg>`;
   }
 
+  // 시드 콜 3건은 실물 사진, 새로 등록되는 콜은 카테고리 일러스트로 폴백합니다.
+  const ITEM_PHOTO_BY_ID = {
+    call_seed_1: "item_switch.jpg",
+    call_seed_2: "item_cake.jpg",
+    call_seed_3: "item_chair.jpg"
+  };
+
+  function itemPhoto(c) {
+    if (!c) return "";
+    const file = c.photo || ITEM_PHOTO_BY_ID[c.id] || "";
+    if (!file) return "";
+    if (/^(https?:)?\/\//.test(file)) return file;
+    return "/static/" + String(file).replace(/^\/?static\//, "");
+  }
+
+  function thumbHtml(c, name) {
+    const src = itemPhoto(c);
+    if (src) {
+      return `<img src="${esc(src)}" alt="${esc(name || (c && c.item) || "")}" loading="lazy" decoding="async">`;
+    }
+    return thumbSvg(c);
+  }
+
+  // 픽고 미니 픽커(시그니처 마스코트) — 빈 상태에서만 절제해 씁니다.
+  function mascotHTML() {
+    return '<span class="empty-mascot" aria-hidden="true"><svg class="mascot" viewBox="0 0 48 48"><use href="#mascot-picker"/></svg></span>';
+  }
+
   function renderRouteBar() {
     setText("route-from", myRoute.from || "출발지를 정해 주세요");
     setText("route-to", myRoute.to || "도착지를 정해 주세요");
@@ -4288,6 +4499,7 @@
       const routeEmpty = currentFilter === "route";
       listEl.innerHTML = `
         <div class="card" style="padding:32px 18px;text-align:center;">
+          ${mascotHTML()}
           <div style="font-family:var(--font-display);font-size:14px;font-weight:800;color:var(--ink);">${routeEmpty ? "내 루트 위에 지금은 콜이 없어요" : "지금은 잠깐 쉬는 중이에요"}</div>
           <div style="margin-top:5px;font-size:11.5px;font-weight:500;color:var(--muted);line-height:1.6;">${routeEmpty ? "경로를 넓히거나 전체 콜에서 골라 보세요.<br>가는 길과 겹치는 콜이 뜨면 +N분으로 표시돼요." : "필터를 바꾸면 다른 동네 콜도 보여요.<br>새 콜이 올라오면 여기서 바로 잡을 수 있어요."}</div>
           ${routeEmpty ? `<button type="button" class="btn btn-secondary" style="height:40px;margin-top:12px;" onclick="resetFilter()">전체 콜 보기</button>` : ""}
@@ -4304,7 +4516,7 @@
       <article class="call-card${mine ? " mine" : ""}" onclick="openCallSheet('${c.id}')" role="button" tabindex="0"
         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCallSheet('${c.id}');}"
         aria-label="${esc(p.name)} ${c.price.toLocaleString()}원 콜 상세 보기">
-        <div class="cc-thumb">${thumbSvg(c)}</div>
+        <div class="cc-thumb">${thumbHtml(c, p.name)}</div>
         <div class="cc-main">
           <div class="cc-line1">
             <span class="cc-name">${esc(p.name)}</span>
@@ -4337,7 +4549,7 @@
     const spec = [p.weight, p.pack].filter(Boolean);
     body.innerHTML = `
       <div class="sheet-hero">
-        <div class="sh-thumb">${thumbSvg(c)}</div>
+        <div class="sh-thumb">${thumbHtml(c, p.name)}</div>
         <div class="sh-body">
           <div class="sh-name">${esc(p.name)}</div>
           <div class="sh-meta">${esc(c.owner_nick)} · ${esc(modeShort(c.mode))}${matched ? " · 내 루트 위" : ""}</div>
@@ -4373,8 +4585,8 @@
             <span class="proof-sub">픽업 1컷 + 문 앞 1컷</span>
           </div>
           <div class="proof-frames">
-            <div class="pf"><span class="pf-ico"><svg class="ic"><use href="#ic-camera"/></svg></span><b>픽업 컷</b><span>출발 시각 자동 기록</span></div>
-            <div class="pf"><span class="pf-ico"><svg class="ic"><use href="#ic-door"/></svg></span><b>문 앞 컷</b><span>전달 완료 증빙</span></div>
+            <div class="pf"><span class="pf-ico"><img src="/static/icon_photo.png" alt=""></span><b>픽업 컷</b><span>출발 시각 자동 기록</span></div>
+            <div class="pf"><span class="pf-ico"><img src="/static/icon_doorpick.png" alt=""></span><b>문 앞 컷</b><span>전달 완료 증빙</span></div>
           </div>
           <div class="proof-note">두 장의 사진과 시간이 완료·정산의 기준이에요. 사진으로 확인되지 않는 주장은 인정되기 어려워요.</div>
         </div>
@@ -4607,30 +4819,78 @@
     return h;
   }
 
+  // 장소 이름에서 지도 기준점(동네)을 찾습니다. 못 찾으면 해시로 흩뿌립니다.
+  function mapAnchor(loc) {
+    const src = String(loc || "");
+    const hit = MAP_DISTRICT_POS.find(d => src.includes(d.key));
+    if (hit) return { x: hit.x, y: hit.y };
+    const fallback = MAP_DISTRICT_POS[hashNum(src) % MAP_DISTRICT_POS.length];
+    return { x: fallback.x, y: fallback.y };
+  }
+
   function mapPosFor(call, idx) {
-    const src = String(call.from_loc || "");
-    let base = MAP_DISTRICT_POS.find(d => src.includes(d.key));
-    if (!base) base = MAP_DISTRICT_POS[hashNum(call.id) % MAP_DISTRICT_POS.length];
+    const base = mapAnchor(call.from_loc);
     const h = hashNum(call.id + "_" + idx);
-    const jx = ((h % 9) - 4) * 0.9;
-    const jy = (Math.floor(h / 7) % 7 - 3) * 1.0;
+    // 역·동네 중심에서 살짝 비켜 놓아 지도 라벨을 가리지 않게 합니다.
+    const jx = ((h % 9) - 4) * 0.8 + 1.6;
+    const jy = (Math.floor(h / 7) % 7 - 3) * 0.9 + 2.4;
     return {
       x: Math.min(90, Math.max(10, base.x + jx)),
       y: Math.min(86, Math.max(13, base.y + jy))
     };
   }
 
+  // % 좌표 → SVG viewBox(360x340) 좌표 + 부드러운 곡선 경로
+  function mapCurve(fromLoc, toLoc, bend) {
+    const a = mapAnchor(fromLoc);
+    const b = mapAnchor(toLoc);
+    const px = a.x * 3.6, py = a.y * 3.4;
+    const qx = b.x * 3.6, qy = b.y * 3.4;
+    const mx = (px + qx) / 2, my = (py + qy) / 2;
+    const dx = qx - px, dy = qy - py;
+    const len = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    const cx = mx + (-dy / len) * bend;
+    const cy = my + (dx / len) * bend;
+    return {
+      d: `M${px.toFixed(1)} ${py.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${qx.toFixed(1)} ${qy.toFixed(1)}`,
+      from: { x: px, y: py },
+      to: { x: qx, y: qy }
+    };
+  }
+
+  // 지도 위 이동 경로(점선) + 내 출발→도착 루트
+  function renderMapRoute(open) {
+    const layer = document.getElementById("map-route-layer");
+    if (!layer) return;
+    const parts = [];
+
+    open.forEach(c => {
+      const sel = c.id === selectedMapCall;
+      const curve = mapCurve(c.from_loc, c.to_loc, 13);
+      parts.push(`<path d="${curve.d}" fill="none" stroke="#FFFFFF" stroke-width="${sel ? 5.4 : 4}" stroke-linecap="round" opacity="0.7"/>`);
+      parts.push(`<path d="${curve.d}" fill="none" stroke="${sel ? "#D97706" : "#8CA4C2"}" stroke-width="${sel ? 2.1 : 1.4}" stroke-dasharray="${sel ? "5 4" : "3 4"}" stroke-linecap="round" opacity="${sel ? 0.95 : 0.55}"/>`);
+    });
+
+    if (myRoute.from && myRoute.to) {
+      const route = mapCurve(myRoute.from, myRoute.to, -16);
+      parts.push(`<path d="${route.d}" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.85"/>`);
+      parts.push(`<path class="map-route-live" d="${route.d}" fill="none" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>`);
+      parts.push(`<circle cx="${route.from.x.toFixed(1)}" cy="${route.from.y.toFixed(1)}" r="4.4" fill="#1F2630" stroke="#FFFFFF" stroke-width="2"/>`);
+      parts.push(`<circle cx="${route.to.x.toFixed(1)}" cy="${route.to.y.toFixed(1)}" r="4.4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>`);
+    }
+
+    layer.innerHTML = parts.join("");
+  }
+
   function renderMap() {
-    const labelsEl = document.getElementById("map-labels");
     const spotsEl = document.getElementById("map-spots");
     const pinsEl = document.getElementById("map-pins");
     const listEl = document.getElementById("map-call-list");
     const countEl = document.getElementById("map-call-count");
     const liveEl = document.getElementById("map-live-count");
-    if (!labelsEl || !spotsEl || !pinsEl) return;
+    if (!spotsEl || !pinsEl) return;
 
     const open = allCalls.filter(c => c.status === "open");
-    labelsEl.innerHTML = MAP_LABELS.map(l => `<div class="map-label" style="left:${l.x}%;top:${l.y}%">${l.t}</div>`).join("");
     spotsEl.innerHTML = showSafeZones
       ? MAP_SAFE_SPOTS.map(s =>
         `<div class="safe-spot" style="left:${s.x}%;top:${s.y}%"><i><svg class="ic"><use href="#ic-shield"/></svg></i><span>${s.label}</span></div>`
@@ -4638,6 +4898,13 @@
       : "";
 
     if (selectedMapCall && !open.some(c => c.id === selectedMapCall)) selectedMapCall = null;
+
+    const locEl = document.getElementById("map-loc");
+    if (locEl) {
+      const a = mapAnchor(myRoute.from);
+      locEl.style.left = a.x + "%";
+      locEl.style.top = Math.min(88, a.y + 1.5) + "%";
+    }
 
     pinsEl.innerHTML = open.map((c, i) => {
       const pos = mapPosFor(c, i);
@@ -4654,7 +4921,8 @@
       listEl.innerHTML = open.length
         ? open.map(c => {
           const sel = c.id === selectedMapCall ? " focus" : "";
-          return `<button type="button" class="mcall${sel}" onclick="focusMapCard('${c.id}')">
+          return `<button type="button" class="mcall${sel}" data-call="${c.id}" onclick="openFromMap('${c.id}')">
+            <span class="mc-thumb">${thumbHtml(c)}</span>
             <span class="mc-body">
               <span class="mc-route"><em>${esc(c.from_loc)}</em><svg class="ic"><use href="#ic-arrow"/></svg><em>${esc(c.to_loc)}</em></span>
               <span class="mc-item">${esc(c.item)}</span>
@@ -4662,9 +4930,10 @@
             <span class="mc-price"><b>${c.price.toLocaleString()}원</b><span>실수령 ${Math.round(c.price * 0.85).toLocaleString()}</span></span>
           </button>`;
         }).join("")
-        : `<div class="card" style="padding:30px 18px;text-align:center;"><div style="font-family:var(--font-display);font-size:13.5px;font-weight:800;color:var(--navy-800);">지금은 지도에 뜬 콜이 없어요!</div><div style="margin-top:5px;font-size:11px;font-weight:600;color:var(--muted-2);line-height:1.6;">새 콜이 올라오면 지도 핀으로 바로 보여드릴게요.</div></div>`;
+        : `<div class="card" style="padding:30px 18px;text-align:center;">${mascotHTML()}<div style="font-family:var(--font-display);font-size:13.5px;font-weight:800;color:var(--navy-800);">지금은 지도에 뜬 콜이 없어요!</div><div style="margin-top:5px;font-size:11px;font-weight:600;color:var(--muted-2);line-height:1.6;">새 콜이 올라오면 지도 핀으로 바로 보여드릴게요.</div></div>`;
     }
 
+    renderMapRoute(open);
     renderPinCard(open);
   }
 
@@ -4679,24 +4948,35 @@
     }
     el.classList.remove("hidden");
     el.innerHTML =
-      `<span class="pc-body">
+      `<span class="pc-thumb">${thumbHtml(c)}</span>
+      <button type="button" class="pc-body" onclick="openFromPinCard('${c.id}')" aria-label="콜 상세 열기">
         <span class="pc-route">${esc(c.from_loc)}<svg class="ic"><use href="#ic-arrow"/></svg>${esc(c.to_loc)}</span>
-        <span class="pc-meta">${c.price.toLocaleString()}원 · 실수령 ${Math.round(c.price * 0.85).toLocaleString()}원 · ${esc(String(c.mode || "도어픽").split(" · ")[0])}</span>
-      </span>
+        <span class="pc-meta">${c.price.toLocaleString()}원 · 실수령 ${Math.round(c.price * 0.85).toLocaleString()}원 · 상세 보기</span>
+      </button>
       <button type="button" class="pc-go" onclick="acceptFromMap()">잡기<svg class="ic"><use href="#ic-arrow"/></svg></button>
       <button type="button" class="pc-close" onclick="closePinCard()" aria-label="닫기"><svg class="ic"><use href="#ic-close"/></svg></button>`;
   }
 
+  // 핀을 누르면: 핀 강조 → 아래 카드 강조 + 그 위치로 스크롤 → 미리보기 카드
   function focusMapCall(id) {
     selectedMapCall = id;
     renderMap();
+    const row = document.querySelector(`.mcall[data-call="${id}"]`);
+    if (row && row.scrollIntoView) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function focusMapCard(id) {
+  // 미리보기 카드에서 바로 상세 시트를 엽니다.
+  function openFromPinCard(id) {
     selectedMapCall = id;
     renderMap();
-    const card = document.querySelector(".map-card");
-    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    openCallSheet(id);
+  }
+
+  // 지도 아래 목록: 누르면 핀 강조 + 상세 시트
+  function openFromMap(id) {
+    selectedMapCall = id;
+    renderMap();
+    openCallSheet(id);
   }
 
   function closePinCard() {

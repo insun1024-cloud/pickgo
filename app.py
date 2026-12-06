@@ -26,7 +26,7 @@ except OSError:
     DATA_DIR = BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.1.0"
+APP_VERSION = "4.2.0"
 
 # 서비스워커 원문. 별도 .js 파일 없이 앱 코드 안에서 바로 내보냅니다.
 SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 두 번째 실행부터 빠르게 뜨게 합니다.
@@ -34,7 +34,7 @@ SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickgo-shell-v2";
+const CACHE_NAME = "pickgo-shell-v3";
 const SHELL = [
   "/",
   "/terms",
@@ -54,7 +54,10 @@ const SHELL = [
   "/static/icon_ledger.png",
   "/static/icon_map.png",
   "/static/icon_talk.png",
-  "/static/icon_honey.png"
+  "/static/icon_honey.png",
+  "/static/item_chair.jpg",
+  "/static/item_cake.jpg",
+  "/static/item_switch.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -115,6 +118,7 @@ self.addEventListener("fetch", (event) => {
 SEED_CALLS = [
     {
         "id": "call_seed_1",
+        "photo": "item_switch.jpg",
         "owner_id": "seed_u1",
         "owner_nick": "풍무맘",
         "from_loc": "김포 풍무역 2번 출구",
@@ -138,6 +142,7 @@ SEED_CALLS = [
     },
     {
         "id": "call_seed_2",
+        "photo": "item_cake.jpg",
         "owner_id": "seed_u2",
         "owner_nick": "마산이웃",
         "from_loc": "구래동 동네 빵집 앞",
@@ -161,6 +166,7 @@ SEED_CALLS = [
     },
     {
         "id": "call_seed_3",
+        "photo": "item_chair.jpg",
         "owner_id": "seed_u3",
         "owner_nick": "운양아빠",
         "from_loc": "장기동 라베니체 카페 앞",
@@ -302,6 +308,7 @@ def get_db():
             to_loc TEXT NOT NULL,
             item TEXT NOT NULL,
             category TEXT DEFAULT 'box',
+            photo TEXT,
             pack TEXT DEFAULT '',
             weight TEXT DEFAULT '',
             mode TEXT NOT NULL,
@@ -336,11 +343,21 @@ def get_db():
     existing = {row[1] for row in conn.execute("PRAGMA table_info(calls)").fetchall()}
     for col, ddl in (
         ("category", "TEXT DEFAULT 'box'"),
+        ("photo", "TEXT"),
         ("pack", "TEXT DEFAULT ''"),
         ("weight", "TEXT DEFAULT ''"),
     ):
         if col not in existing:
             conn.execute(f"ALTER TABLE calls ADD COLUMN {col} {ddl}")
+
+    # 예전 버전에서 만들어진 DB에도 시드 콜 사진을 한 번만 채워 넣습니다.
+    for sid, photo in (("call_seed_1", "item_switch.jpg"),
+                       ("call_seed_2", "item_cake.jpg"),
+                       ("call_seed_3", "item_chair.jpg")):
+        conn.execute(
+            "UPDATE calls SET photo = ? WHERE id = ? AND (photo IS NULL OR photo = '')",
+            (photo, sid),
+        )
 
     cnt = conn.execute("SELECT COUNT(*) FROM calls").fetchone()[0]
     if cnt == 0:
@@ -348,16 +365,22 @@ def get_db():
             conn.execute(
                 """
                 INSERT INTO calls (
-                    id, owner_id, owner_nick, from_loc, to_loc, item, category, pack, weight, mode,
+                    id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                     price, client_fee, eta, nearby, walk, prepaid_ok,
                     status, step, picker_id, picker_nick, created_at
                 ) VALUES (
-                    :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :pack, :weight, :mode,
+                    :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :photo, :pack, :weight, :mode,
                     :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
                     :status, :step, :picker_id, :picker_nick, :created_at
                 )
                 """,
-                {**s, "category": s.get("category", "box"), "pack": s.get("pack", ""), "weight": s.get("weight", "")},
+                {
+                    **s,
+                    "category": s.get("category", "box"),
+                    "photo": s.get("photo"),
+                    "pack": s.get("pack", ""),
+                    "weight": s.get("weight", ""),
+                },
             )
     chat_cnt = conn.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
     if chat_cnt == 0:
