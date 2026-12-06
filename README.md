@@ -55,6 +55,14 @@ python app.py            # http://127.0.0.1:5000
 - `POST /api/calls`, `POST /api/calls/<id>/accept`, `POST /api/calls/<id>/step`
 - `GET|POST /api/calls/<id>/chat` (전화번호·계좌 자동 마스킹)
 
+## v4.3.3 변경 요약 — 카톡·SNS 링크 미리보기(OpenGraph) 새 로고 반영
+
+- **링크 미리보기 태그 추가**: `templates/index.html`의 `<head>`에 OpenGraph 메타 5종(`og:type`·`og:title`·`og:description`·`og:url`·`og:image`)과 이미지 보조 태그(`og:image:type`·`og:image:width`·`og:image:height`·`og:image:secure_url`·`og:image:alt`·`og:locale`)를 넣었습니다. 그전에는 태그가 아예 없어서 카톡이 사이트에서 임의로 긁은 옛 그림을 캐시해 두고 있었습니다.
+- **`og:image` = 새 `P + →` 로고**: `https://pickgo-3pb1.onrender.com/static/logo-512.png?v=433` (512×512 PNG, 22,778 bytes). 주소 뒤 `?v=433`은 카톡·페이스북이 예전 이미지를 캐시에서 계속 쓰는 것을 막는 용도로, 서버에는 같은 파일이 그대로 있습니다.
+- **텍스트**: `og:title` = `픽고 (PickGo) · 동네 가는 길 심부름`, `og:description` = `내 출퇴근길 그대로, 가는 길에 줍는 동네 심부름`, `og:url` = `https://pickgo-3pb1.onrender.com/`.
+- **버전 4.3.3**: `/healthz`·푸터·약관 헤더 4.3.3, 서비스워커 캐시 `pickgo-shell-v6`(새 HTML을 확실히 받도록 캐시 이름 갱신).
+- **검증**: `smoke_test.py`에 OG 태그 5종·이미지 주소·크기·`<head>` 위치·`logo-512.png` 실물 512×512 검사를 추가해 전체 통과.
+
 ## v4.3.2 변경 요약 — 안심센터(구 112 버튼) 2단계 오터치 방지
 
 - **헤더 버튼 명칭·톤 정리**: 빨간 `112` 상시 노출을 없애고 방패 아이콘 + **`안심센터`** 라벨의 차분한 민트 톤(`#F2F8F4` / `#22704B`)으로 바꿨습니다. 첫 화면이 위협적으로 보이지 않게 한 것이 목적입니다.

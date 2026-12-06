@@ -26,7 +26,7 @@ except OSError:
     DATA_DIR = BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.3.2"
+APP_VERSION = "4.3.3"
 
 # ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
 # 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
@@ -57,7 +57,7 @@ SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickgo-shell-v5";
+const CACHE_NAME = "pickgo-shell-v6";
 const SHELL = [
   "/",
   "/terms",

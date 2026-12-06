@@ -44,6 +44,34 @@ def client_checks():
     check("로고 경로 /static/logo.png", '/static/logo.png' in body)
     check("PWA manifest 연결", '/static/manifest.json' in body)
     check("apple-mobile-web-app-capable 메타", "apple-mobile-web-app-capable" in body)
+
+    # ── v4.3.3 카톡·SNS 링크 미리보기 (OpenGraph · 새 P+→ 로고) ──
+    head = body.split("</head>", 1)[0]
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=433"
+    check("OG: og:image = 새 P+→ 로고 + 캐시버스터 v=433",
+          f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
+    check("OG: 필수 5종(og:type·title·description·url·image)",
+          all(f'<meta property="og:{k}"' in head for k in
+              ("type", "title", "description", "url", "image")),
+          str([k for k in ("type", "title", "description", "url", "image")
+               if f'<meta property="og:{k}"' not in head]))
+    check("OG: og:title = 화면 제목",
+          '<meta property="og:title" content="픽고 (PickGo) · 동네 가는 길 심부름">' in head)
+    check("OG: og:url = 라이브 주소",
+          '<meta property="og:url" content="https://pickgo-3pb1.onrender.com/">' in head)
+    check("OG: og:image 크기 512×512 명시",
+          '<meta property="og:image:width" content="512">' in head
+          and '<meta property="og:image:height" content="512">' in head)
+    check("OG: 태그는 <head> 안·<title> 뒤에 위치",
+          0 < body.index('<meta property="og:image"') < body.index("</head>")
+          and body.index('<meta property="og:image"') > body.index("<title>"))
+    og_file = os.path.join(HERE, "static", "logo-512.png")
+    with open(og_file, "rb") as f:
+        png = f.read(33)
+    og_w = int.from_bytes(png[16:20], "big")
+    og_h = int.from_bytes(png[20:24], "big")
+    check("OG 이미지 파일 static/logo-512.png = 512×512 PNG",
+          png[:8] == b"\x89PNG\r\n\x1a\n" and (og_w, og_h) == (512, 512), f"{og_w}×{og_h}")
     check("이용약관 모달 버튼", "이용약관 및 운영수칙 보기" in body)
     check("픽고 소개 & 고객안내센터", "픽고 소개" in body and "고객안내센터" in body)
     check("FAQ 아코디언 5문항", body.count('class="faq-item"') >= 5, f"{body.count('class=\"faq-item\"')}개")
@@ -275,7 +303,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.3.2", (c.get("/healthz").get_json() or {}).get("version") == "4.3.2",
+    check("앱 버전 4.3.3", (c.get("/healthz").get_json() or {}).get("version") == "4.3.3",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -405,7 +433,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickgo.SW_JS and "pickgo-shell-v5" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickgo.SW_JS and "pickgo-shell-v6" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_switch")))
