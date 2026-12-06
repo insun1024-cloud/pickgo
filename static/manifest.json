@@ -8,11 +8,19 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait",
-  "background_color": "#F5F6FA",
-  "theme_color": "#122347",
-  "categories": ["shopping", "lifestyle", "utilities"],
+  "background_color": "#F4F6FA",
+  "theme_color": "#0B162C",
+  "categories": [
+    "shopping",
+    "lifestyle",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/static/logo-192.png",
@@ -38,13 +46,56 @@
       "name": "부탁 올리기",
       "short_name": "부탁",
       "url": "/?tab=request",
-      "icons": [{ "src": "/static/logo-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/static/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "픽존 지도",
+      "short_name": "지도",
+      "url": "/?tab=map",
+      "icons": [
+        {
+          "src": "/static/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "픽고 톡",
+      "short_name": "톡",
+      "url": "/?tab=talk",
+      "icons": [
+        {
+          "src": "/static/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "마이 픽고",
+      "short_name": "마이",
+      "url": "/?tab=mypickgo",
+      "icons": [
+        {
+          "src": "/static/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "이용약관·운영수칙",
       "short_name": "약관",
       "url": "/terms",
-      "icons": [{ "src": "/static/logo-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/static/logo-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

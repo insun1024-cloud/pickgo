@@ -26,7 +26,7 @@ except OSError:
     DATA_DIR = BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "1.0.0"
+APP_VERSION = "4.0.0"
 
 # 서비스워커 원문. 별도 .js 파일 없이 앱 코드 안에서 바로 내보냅니다.
 SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 두 번째 실행부터 빠르게 뜨게 합니다.
@@ -34,7 +34,7 @@ SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickgo-shell-v1";
+const CACHE_NAME = "pickgo-shell-v2";
 const SHELL = [
   "/",
   "/terms",
@@ -43,7 +43,18 @@ const SHELL = [
   "/static/logo-512.png",
   "/static/apple-touch-icon.png",
   "/static/favicon.png",
-  "/static/manifest.json"
+  "/static/manifest.json",
+  "/static/icon_depart.png",
+  "/static/icon_arrive.png",
+  "/static/icon_alert.png",
+  "/static/icon_fast.png",
+  "/static/icon_doorpick.png",
+  "/static/icon_photo.png",
+  "/static/icon_battery.png",
+  "/static/icon_ledger.png",
+  "/static/icon_map.png",
+  "/static/icon_talk.png",
+  "/static/icon_honey.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -106,7 +117,7 @@ SEED_CALLS = [
         "owner_nick": "풍무맘",
         "from_loc": "김포 풍무역 2번 출구",
         "to_loc": "사우동 아이파크 정문",
-        "item": "닌텐도 스위치 · 🛍️ 손잡이 봉투 있음 · 한 손(1kg↓)",
+        "item": "닌텐도 스위치 · 손잡이 봉투 있음 · 한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽고페이",
         "price": 7000,
         "client_fee": 500,
@@ -126,7 +137,7 @@ SEED_CALLS = [
         "owner_nick": "마산이웃",
         "from_loc": "구래동 이마트 앞",
         "to_loc": "마산동 반도유보라 경비실",
-        "item": "약국 처방약 봉투 · 🛍️ 손잡이 봉투 있음 · 한 손(1kg↓)",
+        "item": "약국 처방약 봉투 · 손잡이 봉투 있음 · 한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽고페이",
         "price": 5000,
         "client_fee": 500,
@@ -146,7 +157,7 @@ SEED_CALLS = [
         "owner_nick": "운양아빠",
         "from_loc": "장기동 라베니체 카페 앞",
         "to_loc": "운양동 한강신도시 모담마을",
-        "item": "원목 유아 의자 부품 박스 · 🎒 가방 필요 · 에코백(3kg↓)",
+        "item": "원목 유아 의자 부품 박스 · 가방 필요 · 에코백(3kg↓)",
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
         "price": 10000,
         "client_fee": 500,
@@ -161,6 +172,100 @@ SEED_CALLS = [
         "created_at": 1733480200,
     },
 ]
+
+
+# ── 내 활동 데모 데이터 (무료 테스트 버전 · 실제 정산·출금과 연결되지 않음) ──
+# 내가 뛴 픽 = 완료된 픽업 기록. (날짜, 픽업, 도착, 물건, 심부름비)
+DEMO_PICKS = [
+    ("12.06", "김포 풍무동 GS25", "사우동 아이파크 102동", "편의점 장보기 봉투", 7000),
+    ("12.06", "장기동 라베니체 카페 앞", "운양동 모담마을 512동", "케이크 박스", 10000),
+    ("12.06", "풍무동 CU", "풍무동 부영 1차", "우유·계란 봉투", 5000),
+    ("12.06", "구래역 2번 출구", "장기동 라베니체", "우산 전달", 5000),
+    ("12.05", "구래동 이마트 앞", "마산동 반도유보라 경비실", "약국 처방약 봉투", 5000),
+    ("12.05", "풍무역 2번 출구", "풍무동 한화 포레나", "화분 소형 2개", 7000),
+    ("12.05", "구래동 올리브영", "마산동 e편한세상", "화장품 봉투", 5000),
+    ("12.04", "사우동 홈플러스", "걸포동 오션빌", "세제 리필 3통", 7000),
+    ("12.04", "장기동 다이소", "운양동 진아레일시티", "생활용품 봉투", 7000),
+    ("12.04", "사우동 베이커리", "풍무동 자이", "빵 박스", 7000),
+    ("12.03", "운양역 1번 출구", "장기동 초록마을", "빵집 케이크", 15000),
+    ("12.03", "풍무동 세탁소", "사우동 삼성아파트", "세탁물 봉투", 7000),
+    ("12.03", "구래동 약국", "구래동 힐스테이트", "영양제 봉투", 5000),
+    ("12.02", "구래역 2번 출구", "구래동 대방노블랜드", "문구점 학용품", 5000),
+    ("12.02", "마산동 파리바게뜨", "장기동 호반베르디움", "빵 2봉투", 7000),
+    ("12.02", "사우동 김밥집", "마산동 중흥S클래스", "김밥 3줄", 7000),
+    ("12.01", "풍무동 이마트24", "사우동 주공아파트", "택배 소형 박스", 7000),
+    ("12.01", "장기동 스타벅스", "운양동 한강신도시 2차", "커피 2잔", 5000),
+    ("12.01", "운양동 꽃집", "장기동 자연앤", "꽃다발", 10000),
+    ("12.01", "풍무동 편의점", "풍무동 대원칸타빌", "생수 2병", 5000),
+]
+
+# 내가 올린 픽 = 내가 부탁한 심부름 기록. (날짜, 픽업, 도착, 물건, 심부름비, 상태)
+DEMO_POSTED = [
+    ("12.06", "김포 풍무역 2번 출구", "사우동 아이파크 102동", "유아 장난감 · 손잡이 봉투", 5000, "매칭 대기"),
+    ("12.03", "구래동 이마트 앞", "장기동 라베니체", "생필품 봉투 · 가방 필요", 7000, "완료"),
+    ("12.01", "장기동 라베니체 카페 앞", "운양동 모담마을", "케이크 박스 · 한 손", 10000, "완료"),
+]
+
+# 픽고 톡 데모 대화방 (진행 중·완료된 픽업 대화)
+DEMO_TALK = [
+    {
+        "call_id": "demo_talk_1",
+        "partner": "풍무맘",
+        "from_loc": "김포 풍무역 2번 출구",
+        "to_loc": "사우동 아이파크 정문",
+        "last": "문 앞에 잘 놓았습니다! 사진 확인해 주세요.",
+        "time": "오후 8:12",
+        "unread": 2,
+        "status": "active",
+        "price": 7000,
+    },
+    {
+        "call_id": "demo_talk_2",
+        "partner": "마산이웃",
+        "from_loc": "구래동 이마트 앞",
+        "to_loc": "마산동 반도유보라 경비실",
+        "last": "감사합니다! 정산까지 확인했어요.",
+        "time": "오후 6:40",
+        "unread": 0,
+        "status": "done",
+        "price": 5000,
+    },
+    {
+        "call_id": "demo_talk_3",
+        "partner": "운양아빠",
+        "from_loc": "장기동 라베니체 카페 앞",
+        "to_loc": "운양동 모담마을",
+        "last": "출발 사진 등록했습니다. 곧 출발할게요!",
+        "time": "어제",
+        "unread": 1,
+        "status": "done",
+        "price": 10000,
+    },
+]
+
+DEMO_CHATS = {
+    "demo_talk_1": [
+        ("seed_u1", "풍무맘", "안녕하세요! 편의점 앞에 도착했어요."),
+        ("me", "김포 번개 픽커", "네, 손잡이 있는 봉투로 부탁드려요."),
+        ("seed_u1", "풍무맘", "문 앞에 잘 놓았습니다! 사진 확인해 주세요."),
+    ],
+    "demo_talk_2": [
+        ("seed_u2", "마산이웃", "경비실에 맡겨 주시면 됩니다."),
+        ("me", "김포 번개 픽커", "네, 도착 사진 올렸습니다!"),
+        ("seed_u2", "마산이웃", "감사합니다! 정산까지 확인했어요."),
+    ],
+    "demo_talk_3": [
+        ("me", "김포 번개 픽커", "출발 사진 등록했습니다. 곧 출발할게요!"),
+    ],
+}
+
+# 이번 달 출금 완료 금액 (픽고 수익 잔액 = 누적 수익 − 출금액)
+DEMO_WITHDRAWN = 69600
+
+
+def _net(price):
+    """픽커 실수령액 (중개수수료 15% 제외)."""
+    return int(price) - round(int(price) * 0.15)
 
 
 def get_db():
@@ -230,6 +335,15 @@ def get_db():
                 """,
                 s,
             )
+    chat_cnt = conn.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
+    if chat_cnt == 0:
+        base_ts = int(time.time()) - 5400
+        for cid, msgs in DEMO_CHATS.items():
+            for i, (sender_id, sender_nick, message) in enumerate(msgs):
+                conn.execute(
+                    "INSERT INTO chats (call_id, sender_id, sender_nick, message, masked, created_at) VALUES (?, ?, ?, ?, 0, ?)",
+                    (cid, sender_id, sender_nick, message, base_ts + i * 60),
+                )
     conn.commit()
     return conn
 
@@ -381,6 +495,133 @@ def me():
         user = dict(row) if row else None
         calls = serialize_calls(conn)
         return jsonify(user=user, uid=uid, calls=calls)
+    finally:
+        conn.close()
+
+
+@app.get("/api/mypickgo")
+def mypickgo():
+    """마이 픽고 허브 데이터: 프로필·수익·스탬프·내가 뛴 픽·내가 올린 픽·수익 가계부·톡 방 목록.
+
+    데모 활동(무료 테스트 버전)과 이 브라우저의 실제 콜 기록을 합쳐 돌려줍니다.
+    """
+    uid = current_uid()
+    conn = get_db()
+    try:
+        picks = [
+            {
+                "date": date,
+                "from_loc": f,
+                "to_loc": t,
+                "item": item,
+                "price": price,
+                "net": _net(price),
+                "live": False,
+            }
+            for date, f, t, item, price in DEMO_PICKS
+        ]
+        live_picks = conn.execute(
+            "SELECT * FROM calls WHERE status = 'done' AND picker_id = ? ORDER BY created_at DESC",
+            (uid,),
+        ).fetchall()
+        for r in live_picks:
+            picks.insert(
+                0,
+                {
+                    "date": "오늘",
+                    "from_loc": r["from_loc"],
+                    "to_loc": r["to_loc"],
+                    "item": r["item"],
+                    "price": r["price"],
+                    "net": _net(r["price"]),
+                    "live": True,
+                },
+            )
+
+        posted = [
+            {"date": d, "from_loc": f, "to_loc": t, "item": item, "price": price, "status": s}
+            for d, f, t, item, price, s in DEMO_POSTED
+        ]
+        status_label = {"open": "매칭 대기", "active": "진행 중", "done": "완료"}
+        for r in conn.execute(
+            "SELECT * FROM calls WHERE owner_id = ? ORDER BY created_at DESC", (uid,)
+        ).fetchall():
+            posted.insert(
+                0,
+                {
+                    "date": "오늘",
+                    "from_loc": r["from_loc"],
+                    "to_loc": r["to_loc"],
+                    "item": r["item"],
+                    "price": r["price"],
+                    "status": status_label.get(r["status"], r["status"]),
+                },
+            )
+
+        talk = [dict(t) for t in DEMO_TALK]
+        for r in conn.execute(
+            "SELECT * FROM calls WHERE (picker_id = ? OR owner_id = ?) AND status IN ('active', 'done') "
+            "ORDER BY created_at DESC",
+            (uid, uid),
+        ).fetchall():
+            is_picker = r["picker_id"] == uid
+            talk.insert(
+                0,
+                {
+                    "call_id": r["id"],
+                    "partner": r["owner_nick"] if is_picker else (r["picker_nick"] or "이웃 픽커"),
+                    "from_loc": r["from_loc"],
+                    "to_loc": r["to_loc"],
+                    "last": r["item"],
+                    "time": "진행 중" if r["status"] == "active" else "정산 완료",
+                    "unread": 0,
+                    "status": r["status"],
+                    "price": r["price"],
+                },
+            )
+
+        buckets = {}
+        for p in picks:
+            b = buckets.setdefault(
+                p["date"], {"date": p["date"], "calls": 0, "gross": 0, "fee": 0, "net": 0}
+            )
+            b["calls"] += 1
+            b["gross"] += p["price"]
+            b["fee"] += p["price"] - p["net"]
+            b["net"] += p["net"]
+        ledger_rows = list(buckets.values())
+        total = {
+            "calls": sum(b["calls"] for b in ledger_rows),
+            "gross": sum(b["gross"] for b in ledger_rows),
+            "fee": sum(b["fee"] for b in ledger_rows),
+            "net": sum(b["net"] for b in ledger_rows),
+        }
+
+        return (
+            jsonify(
+                ok=True,
+                demo=True,
+                profile={
+                    "nickname": "김포 번개 픽커",
+                    "level": "Lv.4",
+                    "battery": 88,
+                    "areas": ["김포", "검단", "서해구"],
+                    "verified": True,
+                },
+                earnings={
+                    "month": total["net"],
+                    "balance": total["net"] - DEMO_WITHDRAWN,
+                    "withdrawn": DEMO_WITHDRAWN,
+                    "calls": total["calls"],
+                },
+                stamp={"count": 3, "goal": 5, "reward": "안심이용료 500원 면제 쿠폰"},
+                picks=picks,
+                posted=posted,
+                ledger={"month_label": "12월", "rows": ledger_rows, "total": total},
+                talk=talk,
+            ),
+            200,
+        )
     finally:
         conn.close()
 
