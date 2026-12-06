@@ -21,6 +21,14 @@ BASE = f"http://127.0.0.1:{PORT}"
 
 failures = []
 
+# 금지 상호 목록 — 화면·시드·약관에 이 이름이 한 건도 나오면 실패입니다.
+# (앱의 화면 문구에는 쓰지 않고, 검사 기준으로만 쓰는 값입니다.)
+BANNED_BRANDS = ("당근", "다이소", "쿠팡", "배민", "스타벅스", "닌텐도")
+
+
+def brand_hits(text):
+    return [b for b in BANNED_BRANDS if b in text]
+
 
 def check(name, cond, detail=""):
     mark = "PASS" if cond else "FAIL"
@@ -45,17 +53,22 @@ def client_checks():
     check("PWA manifest 연결", '/static/manifest.json' in body)
     check("apple-mobile-web-app-capable 메타", "apple-mobile-web-app-capable" in body)
 
-    # ── v4.4.0 픽런(PickRun) 리브랜딩 · 카톡·SNS 링크 미리보기 ──
+    # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=440"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=440",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=442"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=442",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.4.0 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.4.2 · 김포·검단·서해구" in body)
+    check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
+          not brand_hits(body), str(brand_hits(body)))
+    check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
+          "중고 직거래" in body and "중고 직거래</b><span>9,000원" in body
+          and "applyTemplate('junggo'" in body and "danggeun" not in body)
     check("슬로건: 픽하고 바로 달리는 동네 심부름",
           "픽하고 바로 달리는 동네 심부름" in body)
     check("시그니처 호칭 픽러너(정산·신뢰·활동)",
@@ -158,7 +171,7 @@ def client_checks():
     check("진행 중인 픽 요약을 2단계에 표시", "진행 중인 픽:" in body)
     check("마이 픽런: AI 음성 안내 설정 행", 'id="voice-row"' in body and 'id="voice-switch"' in body)
     check("픽 카드: 실물 사진 썸네일 경로 3종 연결",
-          all(f"{n}.jpg" in body for n in ("item_chair", "item_cake", "item_switch"))
+          all(f"{n}.jpg" in body for n in ("item_chair", "item_cake", "item_appliance"))
           and "thumbHtml" in body and "ITEM_PHOTO_BY_ID" in body)
     check("픽존 지도: 실지형 벡터(김포골드라인 역 7개·한강)",
           all(k in body for k in ("구래", "마산", "장기", "운양", "걸포북변", "사우", "풍무", "한강"))
@@ -205,9 +218,48 @@ def client_checks():
                                   ">+10,000원<", ">+50,000원<", "5,000원으로 초기화")))
     check("금액 패널: 빠른 선택 5,000·8,000·15,000·25,000",
           all(f'onclick="pickPrice({v}, this)">{v:,}</button>' in body for v in (5000, 8000, 15000, 25000)))
-    check("원터치 추천 템플릿 3종(커피 5,000·편의점 5,500·생필품 7,000)",
-          all(k in body for k in ("커피 사오기</b><span>5,000원", "편의점 픽업</b><span>5,500원",
-                                  "생필품</b><span>7,000원", "applyTemplate")))
+    # ── v4.4.1 현실 픽 템플릿 · 출발·도착 루트 히어로 카드 ──
+    check("원터치 추천 템플릿 4종(중고 9,000·빵집·반찬 5,500·차키 10,000·세탁 7,000)",
+          all(k in body for k in ("중고 직거래</b><span>9,000원", "단골 빵집·반찬</b><span>5,500원",
+                                  "차키·서류 급전</b><span>10,000원", "세탁·등기</b><span>7,000원",
+                                  "applyTemplate")))
+    check("픽 올리기: 옛 비현실 예시(커피 사오기·편의점 픽업) 제거",
+          "커피 사오기" not in body and "편의점 픽업" not in body
+          and "커피 사오기" not in body.split("<script", 1)[0])
+    check("출발·도착 루트 히어로 카드(첫 화면 상단 · 대형 2단)",
+          'class="route-hero"' in body and 'id="route-hero"' in body
+          and body.index('id="route-hero"') < body.index('class="card form-card"')
+          and 'class="rh-stop rh-from"' in body and 'class="rh-stop rh-to"' in body
+          and 'class="rh-field"' in body and 'class="rh-line"' in body)
+    check("루트 카드: 출발·도착 컬러 라벨 뱃지 + 17px 볼드 입력",
+          '>출발<span class="rh-sub"' in body and '>도착<span class="rh-sub"' in body
+          and ".rh-from .rh-label .dot { background: #FF6B4A" in body
+          and ".rh-to .rh-label .dot { background: #10B981" in body
+          and "font-size: 17px" in body and "font-weight: 800" in body
+          and "border: 2px solid transparent" in body)
+    check("루트 카드: 보기 쉬운 플레이스홀더 + 출발·도착 바꾸기",
+          'placeholder="예: 풍무동 중고 직거래 장소"' in body
+          and 'placeholder="예: 사우동 아이파크 102동 문 앞"' in body
+          and "swapRoute()" in body)
+    check("도착지 아래 받는 분 이름·연락처(선택) + 번호 비공개 안내",
+          'id="req-contact"' in body
+          and 'placeholder="본인 수령 시 비워 두세요 · 예: 김철수 010-0000-0000"' in body
+          and "실제 번호는 픽러너에게 공개되지 않고 끝자리·안심연결로만 보호돼요" in body)
+    check("v4.4.2 픽런 톡 우선 · 안심통화는 보조 버튼",
+          "픽런 톡으로 바로 연락" in body and "연결 안 될 때만 안심통화" in body
+          and "전화는 부재·긴급 상황에서만 050 안심번호로 연결돼요 (번호 비공개)" in body
+          and "function maskReceiverContact" in body and "function receiverDisplay" in body
+          and "function receiverPanelHtml" in body)
+    check("진행 중 미션 카드에도 픽런 톡·안심통화 연락 패널",
+          "receiverPanelHtml(m, { mission: true })" in body)
+    check("픽 올리기: 물건·픽업 사진 업로드(선택) + 미리보기 썸네일",
+          'id="req-photo"' in body and 'accept="image/*"' in body
+          and 'id="req-photo-preview"' in body and "clearPhoto()" in body
+          and "사진을 올리면 픽러너가 물건 크기를 보고 더 빨리 잡아요" in body)
+    check("사진 썸네일: 올린 사진을 카드 썸네일로 표시(itemPhoto·thumbHtml)",
+          "function itemPhoto" in body and "function thumbHtml" in body
+          and "c.photo || ITEM_PHOTO_BY_ID" in body
+          and "/^data:image\\//.test(file)" in body)
     check("단골가게·긴급 배지 + 긴급 우선 정렬", "단골가게" in body and "긴급 우선 노출" in body
           and "(b.urgent ? 1 : 0) - (a.urgent ? 1 : 0)" in body)
     check("신뢰 배터리 가드(3만원 이상 · 80% 미만 차단)", 'id="trust-guard-modal"' in body
@@ -248,14 +300,23 @@ def client_checks():
     calls_seed = data.get("calls", [])
     check("시드 픽에 처방약·의약품 예시 없음",
           not any("처방" in str(x.get("item", "")) or "약국" in str(x.get("item", "")) for x in calls_seed))
-    check("시드 픽: 일상 물품으로 교체(딸기 케이크 상자)",
-          any("케이크" in str(x.get("item", "")) for x in calls_seed))
+    check("시드 픽: 현실 수요 예시(빵집 포장·중고 직거래·이불·등기·차키)",
+          all(any(k in str(x.get("item", "")) for x in calls_seed)
+              for k in ("케이크", "중고", "이불", "등기", "차키")))
+    check("시드 데이터 전체에 타사 상호 0건",
+          not brand_hits(json.dumps(data, ensure_ascii=False)),
+          str(brand_hits(json.dumps(data, ensure_ascii=False))))
+    check("시드 버전 442(이미 만들어진 DB도 새 문구로 갱신)",
+          pickrun.SEED_VERSION == "442", pickrun.SEED_VERSION)
+    check("시드 픽: 배달앱과 겹치는 커피·편의점 예시 없음",
+          not any(k in str(x.get("item", "")) for x in calls_seed
+                  for k in ("커피", "아메리카노", "편의점")))
     check("시드 픽: 카드용 구조 필드(category·pack·weight)",
           all(x.get("category") and "pack" in x and "weight" in x for x in calls_seed),
           str([(x.get("category"), x.get("pack")) for x in calls_seed]))
     photos = {x.get("id"): x.get("photo") for x in calls_seed}
     check("시드 픽 3건 실물 사진 매핑",
-          photos.get("call_seed_1") == "item_switch.jpg"
+          photos.get("call_seed_1") == "item_appliance.jpg"
           and photos.get("call_seed_2") == "item_cake.jpg"
           and photos.get("call_seed_3") == "item_chair.jpg", str(photos))
     check("시드 픽: 경로 우회 시간(+N분) 표기 유지",
@@ -267,7 +328,7 @@ def client_checks():
     check("시드 픽: 법적 위험 품목(주류·담배·현금·처방) 없음",
           not any(k in str(x.get("item", "")) for x in calls_seed
                   for k in ("주류", "담배", "현금", "처방", "약국", "성인")))
-    check("시드 픽: 단골가게 고정 픽 3건(카페·반찬·세탁)",
+    check("시드 픽: 단골가게 고정 픽 3건(빵집·반찬·세탁)",
           sum(1 for x in calls_seed if x.get("regular")) == 3
           and all(x.get("shop") for x in calls_seed if x.get("regular")),
           str([(x.get("shop"), x.get("item")) for x in calls_seed if x.get("regular")]))
@@ -306,6 +367,9 @@ def client_checks():
     check("샘플 활동에도 처방약·영양제 기록 없음",
           not any("처방" in p.get("item", "") or "영양제" in p.get("item", "")
                   for p in hub.get("picks", []) + hub.get("posted", [])))
+    check("마이 픽런 데모 데이터에 타사 상호 0건",
+          not brand_hits(json.dumps(hub, ensure_ascii=False)),
+          str(brand_hits(json.dumps(hub, ensure_ascii=False))))
     check("수익 가계부 합계 = 일자별 합계",
           hub.get("ledger", {}).get("total", {}).get("net")
           == sum(r["net"] for r in hub.get("ledger", {}).get("rows", [])),
@@ -317,17 +381,19 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.4.0", (c.get("/healthz").get_json() or {}).get("version") == "4.4.0",
+    check("앱 버전 4.4.2", (c.get("/healthz").get_json() or {}).get("version") == "4.4.2",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
     demo_msgs = (r.get_json() or {}).get("messages", [])
     check("픽런 톡 데모 대화 시드", r.status_code == 200 and len(demo_msgs) >= 3, f"{len(demo_msgs)}개")
 
+    TINY_PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
     r = c.post("/api/calls", json={"from_loc": "김포 풍무역", "to_loc": "사우동 문 앞",
                                    "item": "테스트 물건", "category": "bakery",
                                    "pack": "가방 필요", "weight": "한 손(1kg↓)",
-                                   "price": 5000, "prepaid_ok": True})
+                                   "price": 5000, "prepaid_ok": True,
+                                   "contact": "김철수 010-0000-0000", "photo": TINY_PNG})
     created = r.get_json() or {}
     check("POST /api/calls → 200", r.status_code == 200 and created.get("ok") is True, f"{r.status_code}")
     new_id = created.get("id")
@@ -337,6 +403,21 @@ def client_checks():
           mine.get("category") == "bakery" and mine.get("pack") == "가방 필요"
           and mine.get("weight") == "한 손(1kg↓)" and mine.get("item") == "테스트 물건",
           str({k: mine.get(k) for k in ("item", "category", "pack", "weight")}))
+    check("올린 픽: 물건 사진 저장(static/uploads) + 카드 썸네일 경로",
+          str(mine.get("photo", "")).startswith("uploads/"), str(mine.get("photo")))
+    if str(mine.get("photo", "")).startswith("uploads/"):
+        rp = c.get("/static/" + mine["photo"])
+        check("올린 픽 사진 GET /static/uploads → 200", rp.status_code == 200
+              and rp.headers.get("Content-Type", "").startswith("image/"), f"{rp.status_code}")
+    check("올린 픽: 연락처는 요청자에게만 원문 + 가려진 표기 함께",
+          mine.get("contact") == "김철수 010-0000-0000"
+          and mine.get("contact_masked") == "김철수님 · 끝자리 0000",
+          str((mine.get("contact"), mine.get("contact_masked"))))
+    other = c.get("/api/load", headers={"X-User": "u_other_guest"}).get_json() or {}
+    other_mine = next((x for x in other.get("calls", []) if x.get("id") == new_id), {})
+    check("공개 목록(다른 사용자)에 연락처·마스킹 모두 미노출",
+          not other_mine.get("contact") and not other_mine.get("contact_masked"),
+          str((other_mine.get("contact"), other_mine.get("contact_masked"))))
 
     r = c.post("/api/calls", json={"from_loc": "김포 풍무역", "to_loc": "사우동 문 앞",
                                    "item": "3천원 픽", "price": 3000, "prepaid_ok": True})
@@ -361,6 +442,15 @@ def client_checks():
     check("본인 픽 자전거래 차단(403)", r.status_code == 403, f"{r.status_code}")
     r = c.post(f"/api/calls/{new_id}/accept", headers=PICKER)
     check("POST accept → 200 (다른 픽러너 수락)", r.status_code == 200, f"{r.status_code}")
+    picker_load = c.get("/api/load", headers=PICKER).get_json() or {}
+    picker_pick = next((x for x in picker_load.get("calls", []) if x.get("id") == new_id), {})
+    check("수락한 픽러너에게는 전체 번호 없이 이름·끝자리만",
+          not picker_pick.get("contact")
+          and picker_pick.get("contact_masked") == "김철수님 · 끝자리 0000",
+          str((picker_pick.get("contact"), picker_pick.get("contact_masked"))))
+    check("픽러너 응답 JSON 어디에도 전체 전화번호 없음",
+          "010-0000-0000" not in json.dumps(picker_load, ensure_ascii=False)
+          and "0000-0000" not in json.dumps(picker_load, ensure_ascii=False))
 
     # 오입력 안전장치 — 매칭 직후 취소 / 출발 후 취소 차단 / 대기 픽 철회
     r = c.post(f"/api/calls/{new_id}/step", json={"action": "cancel"})
@@ -400,8 +490,9 @@ def client_checks():
     check("청소년 보호·부정가입·크롤링·생성형 AI·구제기관 보강(v1.2)",
           all(k in terms for k in ("만 14세 미만", "청소년 유해물", "청소년 보호 담당자",
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
-    check("약관에 경쟁 서비스 명칭 없음",
-          not any(k in terms for k in ("배민", "당근", "쿠팡", "카카오T", "쿠팡이츠")))
+    check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
+          not brand_hits(terms), str(brand_hits(terms)))
+    check("약관 기준 버전 v4.4.2", "v4.4.2 기준" in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
                                    "전달할 수 있는 물품·금지 물품·고가품 제한",
@@ -443,7 +534,7 @@ def client_checks():
         ("/static/icon_honey.png", "image/png"),
         ("/static/item_chair.jpg", "image/jpeg"),
         ("/static/item_cake.jpg", "image/jpeg"),
-        ("/static/item_switch.jpg", "image/jpeg"),
+        ("/static/item_appliance.jpg", "image/jpeg"),
         ("/sw.js", "application/javascript"),
         ("/healthz", "application/json"),
     ):
@@ -453,10 +544,10 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v1" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v3" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
-          all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_switch")))
+          all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
 
     # Gmail 첨부 차단 방지: 패키지 안에 .js 등 실행/스크립트 확장자 파일이 하나도 없어야 함.
     blocked = []

@@ -8,6 +8,7 @@
 브라우저마다 pickgo_uid 쿠키로 임시 사용자 구분을 합니다(실제 본인인증 아님, 테스트용).
 """
 
+import base64
 import html as html_lib
 import os
 import re
@@ -25,8 +26,9 @@ try:
 except OSError:
     DATA_DIR = BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
+PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.4.0"
+APP_VERSION = "4.4.2"
 
 # ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
 # 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
@@ -57,7 +59,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v1";
+const CACHE_NAME = "pickrun-shell-v3";
 const SHELL = [
   "/",
   "/terms",
@@ -80,7 +82,7 @@ const SHELL = [
   "/static/icon_honey.png",
   "/static/item_chair.jpg",
   "/static/item_cake.jpg",
-  "/static/item_switch.jpg"
+  "/static/item_appliance.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -136,24 +138,28 @@ self.addEventListener("fetch", (event) => {
 });
 '''
 
-# 픽 예시는 일상에서 부담 없이 옮길 수 있는 물건만 씁니다.
-# (처방약·의약품, 주류·담배, 고액 현금처럼 취급이 제한되는 물품은 예시에서도 쓰지 않습니다.)
+# 픽 예시는 "돈을 내고도 직접 하기 어려운 일"만 씁니다. 커피·편의점처럼 배달앱과
+# 겹치는 예시는 쓰지 않습니다. (처방약·의약품, 주류·담배, 고액 현금도 예시에서 쓰지 않습니다.)
+#   ① 중고·동네 직거래 대리 픽업        ② 배달앱 미입점 단골 빵집·반찬가게 포장
+#   ③ 열쇠·차키·서류·충전기 긴급 전달    ④ 세탁소 이불·우체국 등기·무거운 장보기
 # 기본 루트(김포 구래역 → 인천 마전역) 위에 4건, 김포·검단 동네에 8건이 뜨도록 구성했습니다.
+# 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
+SEED_VERSION = "442"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
         "id": "call_seed_1",
-        "photo": "item_switch.jpg",
+        "photo": "item_appliance.jpg",
         "owner_id": "seed_u1",
         "owner_nick": "풍무맘",
-        "from_loc": "김포 풍무역 2번 출구",
+        "from_loc": "김포 풍무동 중고 직거래 장소",
         "to_loc": "사우동 아이파크 정문",
-        "item": "중고 닌텐도 스위치",
-        "category": "digital",
+        "item": "중고 직거래 소형 가전 박스 · 선입금 완료",
+        "category": "box",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 7000,
+        "price": 9000,
         "client_fee": 500,
         "eta": "도보 14분 · 내 경로 +6분",
         "nearby": 1,
@@ -170,19 +176,21 @@ SEED_CALLS = [
         "photo": "item_cake.jpg",
         "owner_id": "seed_u2",
         "owner_nick": "마산이웃",
-        "from_loc": "구래동 동네 빵집 앞",
+        "from_loc": "구래동 동네 빵집(배달앱 미입점) 앞",
         "to_loc": "마산동 반도유보라 경비실",
-        "item": "딸기 케이크 상자",
+        "item": "단골 빵집 딸기 생크림 케이크 포장",
         "category": "bakery",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 5000,
+        "price": 5500,
         "client_fee": 500,
         "eta": "자전거 9분 · 내 경로 +4분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
+        "regular": 1,
+        "shop": "구래 동네 빵집",
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -194,9 +202,9 @@ SEED_CALLS = [
         "photo": "item_chair.jpg",
         "owner_id": "seed_u3",
         "owner_nick": "운양아빠",
-        "from_loc": "장기동 라베니체 카페 앞",
+        "from_loc": "장기동 중고 직거래 아파트 정문",
         "to_loc": "운양동 한강신도시 모담마을",
-        "item": "유아 의자 부품 박스",
+        "item": "중고 직거래 유아 의자 부품 박스 · 상태 사진 확인",
         "category": "parcel",
         "pack": "두 손",
         "weight": "두 손(5kg↑)",
@@ -217,22 +225,20 @@ SEED_CALLS = [
         "id": "call_seed_4",
         "photo": None,
         "owner_id": "seed_u4",
-        "owner_nick": "구래커피러버",
-        "from_loc": "김포 구래동 카페 온기 앞",
+        "owner_nick": "구래9시출근",
+        "from_loc": "김포 구래동 집 앞 경비실",
         "to_loc": "인천 마전동 마전역 1번 출구",
-        "item": "아이스 아메리카노 2잔",
-        "category": "cafe",
-        "pack": "손잡이 봉투 있음",
+        "item": "집에 두고 온 차키 · 사무실 급히 전달",
+        "category": "parcel",
+        "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 6000,
+        "price": 10000,
         "client_fee": 500,
         "eta": "자전거 16분 · 내 경로 +3분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
-        "regular": 1,
-        "shop": "카페 온기",
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -244,9 +250,9 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u5",
         "owner_nick": "마전9시출근",
-        "from_loc": "인천 마전동 마전역 2번 출구",
+        "from_loc": "인천 마전동 우체국 앞",
         "to_loc": "김포 구래동 힐스테이트 102동",
-        "item": "등기 서류 봉투",
+        "item": "우체국 등기 대신 접수할 서류 봉투",
         "category": "parcel",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
@@ -268,12 +274,12 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u6",
         "owner_nick": "구래살림꾼",
-        "from_loc": "김포 구래동 다이소 앞",
+        "from_loc": "김포 구래동 세탁소 앞",
         "to_loc": "인천 마전동 마전 행복주택 105동",
-        "item": "다이소 생활용품(수납함)",
+        "item": "세탁소 겨울 이불(퀸) 찾아오기",
         "category": "box",
-        "pack": "두 손",
-        "weight": "에코백(3kg↓)",
+        "pack": "박스(두 손)",
+        "weight": "두 손(5kg↑)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 9000,
         "client_fee": 500,
@@ -281,6 +287,8 @@ SEED_CALLS = [
         "nearby": 0,
         "walk": 1,
         "prepaid_ok": 1,
+        "regular": 1,
+        "shop": "구래 세탁소",
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -292,14 +300,14 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u7",
         "owner_nick": "운양반찬맘",
-        "from_loc": "운양동 반찬가게 앞",
+        "from_loc": "운양동 반찬가게(배달앱 미입점) 앞",
         "to_loc": "운양동 모담마을 512동",
-        "item": "반찬 3팩 보냉 봉투",
+        "item": "반찬 3팩 보냉 봉투 · 저녁 6시 전에",
         "category": "grocery",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 6000,
+        "price": 5000,
         "client_fee": 500,
         "eta": "도보 9분 · 내 경로 +4분",
         "nearby": 1,
@@ -320,12 +328,12 @@ SEED_CALLS = [
         "owner_nick": "불로학부모",
         "from_loc": "인천 불로동 문구점 앞",
         "to_loc": "인천 원당동 원당마을 아파트",
-        "item": "초등 학용품·도서 봉투",
+        "item": "초등 준비물 문구점 픽업 · 내일 체험학습",
         "category": "book",
         "pack": "손잡이 봉투 있음",
         "weight": "에코백(3kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 12000,
+        "price": 9000,
         "client_fee": 500,
         "eta": "도보 11분 · 내 경로 +9분",
         "nearby": 1,
@@ -366,7 +374,7 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u10",
         "owner_nick": "당하주부",
-        "from_loc": "김포 사우동 홈플러스 앞",
+        "from_loc": "김포 사우동 동네 마트 앞",
         "to_loc": "인천 당하동 당하역 자이 108동",
         "item": "생수·세제 대형 장보기",
         "category": "box",
@@ -390,7 +398,7 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u11",
         "owner_nick": "운양두아이맘",
-        "from_loc": "김포 운양동 이마트 앞",
+        "from_loc": "김포 운양동 동네 마트 앞",
         "to_loc": "인천 불로동 불로마을 3단지",
         "item": "기저귀·생필품 박스",
         "category": "box",
@@ -414,21 +422,19 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u12",
         "owner_nick": "사우맞벌이",
-        "from_loc": "김포 사우동 세탁소",
+        "from_loc": "김포 사우동 사무실 앞",
         "to_loc": "풍무동 대원칸타빌",
-        "item": "와이셔츠 세탁물 봉투",
-        "category": "box",
+        "item": "노트북 충전기 급히 전달 · 오후 회의 전",
+        "category": "digital",
         "pack": "가방 필요",
-        "weight": "에코백(3kg↓)",
+        "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
-        "price": 6000,
+        "price": 8000,
         "client_fee": 500,
         "eta": "자전거 16분 · 내 경로 +11분",
         "nearby": 0,
         "walk": 1,
         "prepaid_ok": 1,
-        "regular": 1,
-        "shop": "사우 세탁소",
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -441,45 +447,45 @@ SEED_CALLS = [
 # ── 첫 화면 소셜 프루프: 방금 완료된 동네 픽 1줄 (시드 예시) ──
 # 화면에는 가장 최근 1건만 "방금 완료 · 장기동 카페 → 운양동 문 앞"처럼 보입니다.
 RECENT_DONE = [
-    {"from_loc": "장기동 라베니체 카페 앞", "to_loc": "운양동 모담마을 512동",
-     "item": "케이크 박스", "price": 10000, "minutes_ago": 3},
-    {"from_loc": "풍무동 GS25", "to_loc": "사우동 아이파크 102동",
-     "item": "편의점 장보기 봉투", "price": 7000, "minutes_ago": 9},
-    {"from_loc": "마전동 이마트24", "to_loc": "당하동 푸르지오 문 앞",
-     "item": "생수 2병", "price": 5000, "minutes_ago": 14},
+    {"from_loc": "구래동 동네 빵집 앞", "to_loc": "마산동 반도유보라 경비실",
+     "item": "생크림 케이크 포장", "price": 5500, "minutes_ago": 3},
+    {"from_loc": "풍무동 세탁소", "to_loc": "사우동 아이파크 102동",
+     "item": "겨울 이불 찾아오기", "price": 9000, "minutes_ago": 9},
+    {"from_loc": "마전동 중고 직거래 장소", "to_loc": "당하동 푸르지오 문 앞",
+     "item": "유아 장난감 박스", "price": 8000, "minutes_ago": 14},
 ]
 
 
 # ── 내 활동 데모 데이터 (무료 테스트 버전 · 실제 정산·출금과 연결되지 않음) ──
 # 내 픽러너 활동 = 완료된 픽업 기록. (날짜, 픽업, 도착, 물건, 심부름비)
 DEMO_PICKS = [
-    ("12.06", "김포 풍무동 GS25", "사우동 아이파크 102동", "편의점 장보기 봉투", 7000),
-    ("12.06", "장기동 라베니체 카페 앞", "운양동 모담마을 512동", "케이크 박스", 10000),
-    ("12.06", "풍무동 CU", "풍무동 부영 1차", "우유·계란 봉투", 5000),
+    ("12.06", "풍무동 세탁소", "사우동 아이파크 102동", "겨울 이불 픽업", 9000),
+    ("12.06", "구래동 동네 빵집", "마산동 반도유보라 경비실", "생크림 케이크 포장", 5500),
+    ("12.06", "풍무동 중고 직거래 장소", "풍무동 부영 1차", "에어프라이어 박스", 9000),
     ("12.06", "구래역 2번 출구", "장기동 라베니체", "우산 전달", 5000),
-    ("12.05", "구래동 동네 빵집", "마산동 반도유보라 경비실", "딸기 케이크 상자", 5000),
+    ("12.05", "마전동 우체국", "구래동 힐스테이트", "등기 서류 접수", 7000),
     ("12.05", "풍무역 2번 출구", "풍무동 한화 포레나", "화분 소형 2개", 7000),
-    ("12.05", "구래동 올리브영", "마산동 e편한세상", "화장품 봉투", 5000),
-    ("12.04", "사우동 홈플러스", "걸포동 오션빌", "세제 리필 3통", 7000),
-    ("12.04", "장기동 다이소", "운양동 진아레일시티", "생활용품 봉투", 7000),
-    ("12.04", "사우동 베이커리", "풍무동 자이", "빵 박스", 7000),
-    ("12.03", "운양역 1번 출구", "장기동 초록마을", "빵집 케이크", 15000),
-    ("12.03", "풍무동 세탁소", "사우동 삼성아파트", "세탁물 봉투", 7000),
-    ("12.03", "구래동 카페", "구래동 힐스테이트", "텀블러 전달", 5000),
+    ("12.05", "구래동 동네 직거래 장소", "마산동 e편한세상", "유아 장난감 박스", 8000),
+    ("12.04", "사우동 동네 마트", "걸포동 오션빌", "세제 리필 3통", 7000),
+    ("12.04", "사우동 문구점", "운양동 진아레일시티", "초등 준비물 봉투", 7000),
+    ("12.04", "사우동 베이커리", "풍무동 자이", "단골 빵집 빵 박스", 7000),
+    ("12.03", "장기동 중고 직거래 장소", "운양동 초록마을", "유아 의자 부품", 15000),
+    ("12.03", "풍무동 세탁소", "사우동 삼성아파트", "겨울 이불 봉투", 9000),
+    ("12.03", "사우동 사무실", "구래동 힐스테이트", "노트북 충전기 급전", 8000),
     ("12.02", "구래역 2번 출구", "구래동 대방노블랜드", "문구점 학용품", 5000),
-    ("12.02", "마산동 파리바게뜨", "장기동 호반베르디움", "빵 2봉투", 7000),
-    ("12.02", "사우동 김밥집", "마산동 중흥S클래스", "김밥 3줄", 7000),
-    ("12.01", "풍무동 이마트24", "사우동 주공아파트", "택배 소형 박스", 7000),
-    ("12.01", "장기동 스타벅스", "운양동 한강신도시 2차", "커피 2잔", 5000),
+    ("12.02", "마산동 동네 빵집", "장기동 호반베르디움", "빵 2봉투", 7000),
+    ("12.02", "운양동 반찬가게", "마산동 중흥S클래스", "반찬 3팩", 6000),
+    ("12.01", "풍무동 중고 직거래 장소", "사우동 주공아파트", "소형 가전 박스", 9000),
+    ("12.01", "사우동 사무실", "운양동 한강신도시 2차", "차키 급전", 10000),
     ("12.01", "운양동 꽃집", "장기동 자연앤", "꽃다발", 10000),
-    ("12.01", "풍무동 편의점", "풍무동 대원칸타빌", "생수 2병", 5000),
+    ("12.01", "마전동 우체국", "풍무동 대원칸타빌", "등기 접수", 7000),
 ]
 
 # 내가 올린 픽 = 내가 부탁한 심부름 기록. (날짜, 픽업, 도착, 물건, 심부름비, 상태)
 DEMO_POSTED = [
-    ("12.06", "김포 풍무역 2번 출구", "사우동 아이파크 102동", "유아 장난감 · 손잡이 봉투", 5000, "매칭 대기"),
-    ("12.03", "구래동 이마트 앞", "장기동 라베니체", "생필품 봉투 · 가방 필요", 7000, "완료"),
-    ("12.01", "장기동 라베니체 카페 앞", "운양동 모담마을", "케이크 박스 · 한 손", 10000, "완료"),
+    ("12.06", "풍무동 중고 직거래 장소", "사우동 아이파크 102동", "유아 장난감 · 손잡이 봉투", 5000, "매칭 대기"),
+    ("12.03", "사우동 동네 마트 앞", "장기동 라베니체", "생수·세제 장보기 · 가방 필요", 9000, "완료"),
+    ("12.01", "구래동 동네 빵집 앞", "운양동 모담마을", "생크림 케이크 포장 · 한 손", 5500, "완료"),
 ]
 
 # 픽런 톡 데모 대화방 (진행 중·완료된 픽업 대화)
@@ -487,13 +493,13 @@ DEMO_TALK = [
     {
         "call_id": "demo_talk_1",
         "partner": "풍무맘",
-        "from_loc": "김포 풍무역 2번 출구",
+        "from_loc": "풍무동 중고 직거래 장소",
         "to_loc": "사우동 아이파크 정문",
         "last": "문 앞에 잘 놓았습니다! 사진 확인해 주세요.",
         "time": "오후 8:12",
         "unread": 2,
         "status": "active",
-        "price": 7000,
+        "price": 9000,
     },
     {
         "call_id": "demo_talk_2",
@@ -504,24 +510,24 @@ DEMO_TALK = [
         "time": "오후 6:40",
         "unread": 0,
         "status": "done",
-        "price": 5000,
+        "price": 5500,
     },
     {
         "call_id": "demo_talk_3",
         "partner": "운양아빠",
-        "from_loc": "장기동 라베니체 카페 앞",
+        "from_loc": "장기동 중고 직거래 아파트 정문",
         "to_loc": "운양동 모담마을",
         "last": "출발 사진 등록했습니다. 곧 출발할게요!",
         "time": "어제",
         "unread": 1,
         "status": "done",
-        "price": 10000,
+        "price": 15000,
     },
 ]
 
 DEMO_CHATS = {
     "demo_talk_1": [
-        ("seed_u1", "풍무맘", "안녕하세요! 편의점 앞에 도착했어요."),
+        ("seed_u1", "풍무맘", "안녕하세요! 중고 직거래 장소 앞에 도착했어요."),
         ("me", "김포 번개 픽러너", "네, 손잡이 있는 봉투로 부탁드려요."),
         ("seed_u1", "풍무맘", "문 앞에 잘 놓았습니다! 사진 확인해 주세요."),
     ],
@@ -581,6 +587,7 @@ def get_db():
             shop TEXT DEFAULT '',
             urgent INTEGER DEFAULT 0,
             boost_fee INTEGER DEFAULT 0,
+            contact TEXT DEFAULT '',
             status TEXT DEFAULT 'open',
             step INTEGER DEFAULT 0,
             picker_id TEXT,
@@ -602,6 +609,14 @@ def get_db():
         )
         """
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS meta (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        )
+        """
+    )
     # 이미 만들어진 DB(이전 버전)에도 새 컬럼을 조용히 더해 줍니다.
     existing = {row[1] for row in conn.execute("PRAGMA table_info(calls)").fetchall()}
     for col, ddl in (
@@ -613,12 +628,13 @@ def get_db():
         ("shop", "TEXT DEFAULT ''"),
         ("urgent", "INTEGER DEFAULT 0"),
         ("boost_fee", "INTEGER DEFAULT 0"),
+        ("contact", "TEXT DEFAULT ''"),
     ):
         if col not in existing:
             conn.execute(f"ALTER TABLE calls ADD COLUMN {col} {ddl}")
 
     # 예전 버전에서 만들어진 DB에도 시드 콜 사진을 한 번만 채워 넣습니다.
-    for sid, photo in (("call_seed_1", "item_switch.jpg"),
+    for sid, photo in (("call_seed_1", "item_appliance.jpg"),
                        ("call_seed_2", "item_cake.jpg"),
                        ("call_seed_3", "item_chair.jpg")):
         conn.execute(
@@ -626,35 +642,71 @@ def get_db():
             (photo, sid),
         )
 
+    # 시드 예시는 버전(SEED_VERSION)이 바뀌면 이미 만들어진 DB에서도 새 예시로 다시 깝니다.
+    # 이미 누가 잡아서 진행 중인 시드 픽(status/step/picker 변경됨)은 건드리지 않습니다.
+    seed_row = conn.execute("SELECT value FROM meta WHERE key = 'seed_version'").fetchone()
+    seed_ver = seed_row[0] if seed_row else None
     cnt = conn.execute("SELECT COUNT(*) FROM calls").fetchone()[0]
-    if cnt == 0:
+    if cnt == 0 or seed_ver != SEED_VERSION:
         for s in SEED_CALLS:
-            conn.execute(
-                """
-                INSERT INTO calls (
-                    id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
-                    price, client_fee, eta, nearby, walk, prepaid_ok,
-                    regular, shop, urgent, boost_fee,
-                    status, step, picker_id, picker_nick, created_at
-                ) VALUES (
-                    :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :photo, :pack, :weight, :mode,
-                    :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
-                    :regular, :shop, :urgent, :boost_fee,
-                    :status, :step, :picker_id, :picker_nick, :created_at
+            params = {
+                **s,
+                "category": s.get("category", "box"),
+                "photo": s.get("photo"),
+                "pack": s.get("pack", ""),
+                "weight": s.get("weight", ""),
+                "regular": s.get("regular", 0),
+                "shop": s.get("shop", ""),
+                "urgent": s.get("urgent", 0),
+                "boost_fee": s.get("boost_fee", 0),
+            }
+            existing = conn.execute(
+                "SELECT status, step, picker_id FROM calls WHERE id = ?", (s["id"],)
+            ).fetchone()
+            if existing is None:
+                conn.execute(
+                    """
+                    INSERT INTO calls (
+                        id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
+                        price, client_fee, eta, nearby, walk, prepaid_ok,
+                        regular, shop, urgent, boost_fee,
+                        status, step, picker_id, picker_nick, created_at
+                    ) VALUES (
+                        :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :photo, :pack, :weight, :mode,
+                        :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
+                        :regular, :shop, :urgent, :boost_fee,
+                        :status, :step, :picker_id, :picker_nick, :created_at
+                    )
+                    """,
+                    params,
                 )
-                """,
-                {
-                    **s,
-                    "category": s.get("category", "box"),
-                    "photo": s.get("photo"),
-                    "pack": s.get("pack", ""),
-                    "weight": s.get("weight", ""),
-                    "regular": s.get("regular", 0),
-                    "shop": s.get("shop", ""),
-                    "urgent": s.get("urgent", 0),
-                    "boost_fee": s.get("boost_fee", 0),
-                },
-            )
+            elif (existing["status"] == "open" and int(existing["step"] or 0) == 0
+                  and not existing["picker_id"]):
+                conn.execute(
+                    """
+                    UPDATE calls SET
+                        owner_id = :owner_id, owner_nick = :owner_nick,
+                        from_loc = :from_loc, to_loc = :to_loc, item = :item,
+                        category = :category, photo = :photo, pack = :pack, weight = :weight,
+                        mode = :mode, price = :price, client_fee = :client_fee, eta = :eta,
+                        nearby = :nearby, walk = :walk, prepaid_ok = :prepaid_ok,
+                        regular = :regular, shop = :shop, urgent = :urgent, boost_fee = :boost_fee,
+                        status = :status, step = :step, picker_id = :picker_id,
+                        picker_nick = :picker_nick, created_at = :created_at
+                    WHERE id = :id
+                    """,
+                    params,
+                )
+        # 옛 예시(편의점 심부름·옛 상호 표기)가 남아 있던 데모 대화 인사 한 줄도 새 예시로 바꿉니다.
+        # (상대 시드 발신자의 '도착했어요' 인사만 골라 바꿔 사용자가 쓴 메시지는 건드리지 않습니다.)
+        conn.execute(
+            "UPDATE chats SET message = ? WHERE call_id = 'demo_talk_1' AND sender_id = 'seed_u1'"
+            " AND message LIKE '안녕하세요!%도착했어요%'",
+            (DEMO_CHATS["demo_talk_1"][0][2],),
+        )
+        conn.execute(
+            "INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', ?)", (SEED_VERSION,)
+        )
     chat_cnt = conn.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
     if chat_cnt == 0:
         base_ts = int(time.time()) - 5400
@@ -668,12 +720,19 @@ def get_db():
     return conn
 
 
+# 010-1234-5678 · 01012345678 · 010.1234.5678 같은 휴대폰 번호
+PHONE_RE = re.compile(r"01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}")
+# 02-123-4567 같은 유선번호까지 포함한 연락처용 번호 패턴
+CONTACT_PHONE_RE = re.compile(r"0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}")
+# '문 앞·경비실·102동'처럼 사람 이름이 아닌 받는 곳 표시에는 '님'을 붙이지 않습니다.
+RECEIVER_ROLE_SUFFIX = ("앞", "현관", "경비실", "관리실", "사무실", "가게", "매장", "집", "호", "동", "층")
+
+
 def mask_contacts(text):
     masked = False
     # Mask Korean phone numbers like 010-1234-5678, 01012345678, 02-123-4567
-    p1 = re.compile(r"01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}")
-    if p1.search(text):
-        text = p1.sub("[연락처 보호됨]", text)
+    if PHONE_RE.search(text):
+        text = PHONE_RE.sub("[연락처 보호됨]", text)
         masked = True
     # Mask obvious bank account patterns (10-14 digits with optional dashes)
     p2 = re.compile(r"\b\d{3,6}[-\s]?\d{2,6}[-\s]?\d{3,6}\b")
@@ -689,9 +748,95 @@ def current_uid():
     return uid[:40] or "owner"
 
 
+def mask_receiver_contact(contact):
+    """받는 분 연락처에서 실제 번호를 지우고 '성함 · 끝자리 5678'만 남깁니다.
+
+    픽러너에게는 이 값만 내려보내고, 전체 010 번호는 응답 JSON에 담지 않습니다.
+    번호만 적힌 경우에는 '받는 분 · 끝자리 5678'로 표시합니다.
+    """
+    text = re.sub(r"[\x00-\x1f]", " ", contact or "").strip()
+    if not text:
+        return ""
+    tail = ""
+    memo = ""
+    # 괄호 메모('문 앞' 등)는 이름과 분리해 끝에 붙입니다.
+    mb = re.search(r"[([][^)\]]{1,20}[)\]]", text)
+    if mb:
+        memo = mb.group(0)[1:-1].strip()
+        text = (text[: mb.start()] + " " + text[mb.end():]).strip()
+    m = CONTACT_PHONE_RE.search(text)
+    if m:
+        tail = re.sub(r"\D", "", m.group(0))[-4:]
+        text = (text[: m.start()] + " " + text[m.end():]).strip()
+    else:
+        m = re.search(r"끝자리\s*(\d{4})", text)
+        if m:
+            tail = m.group(1)
+            text = (text[: m.start()] + " " + text[m.end():]).strip()
+        else:
+            m = re.search(r"(\d{4})\s*$", text)
+            if m and len(re.sub(r"\D", "", text)) >= 7:
+                tail = m.group(1)
+                text = text[: m.start()].strip()
+    name = re.sub(r"[\s·⋅,/|:\-–—()\[\]]+", " ", text).strip()
+    name = re.sub(r"(님|씨)$", "", name).strip()
+    if not name:
+        name = "받는 분"
+    elif not (name.endswith(RECEIVER_ROLE_SUFFIX) or re.search(r"\d", name)):
+        name += "님"
+    parts = [name]
+    if tail:
+        parts.append(f"끝자리 {tail}")
+    if memo:
+        parts.append(memo)
+    return " · ".join(parts)
+
+
 def serialize_calls(conn):
+    """콜 목록 직렬화. 받는 분 연락처는 원문을 요청자 본인에게만 돌려줍니다.
+
+    매칭된 픽러너에게는 '성함 · 끝자리 4자리'(contact_masked)만 내려보내고,
+    전체 전화번호는 픽러너 응답 JSON 어디에도 담지 않습니다.
+    """
+    uid = current_uid()
     rows = conn.execute("SELECT * FROM calls ORDER BY created_at DESC").fetchall()
-    return [dict(r) for r in rows]
+    out = []
+    for r in rows:
+        d = dict(r)
+        contact = (d.pop("contact", "") or "").strip()
+        is_owner = d.get("owner_id") == uid
+        is_picker = bool(d.get("picker_id")) and d.get("picker_id") == uid and d.get("status") != "open"
+        if contact and is_owner:
+            d["contact"] = contact
+            d["contact_masked"] = mask_receiver_contact(contact)
+        elif contact and is_picker:
+            d["contact_masked"] = mask_receiver_contact(contact)
+        out.append(d)
+    return out
+
+
+def save_photo_data(data_uri, cid):
+    """픽 올리기에서 받은 사진(data URL)을 static/uploads에 저장하고 상대 경로를 돌려줍니다."""
+    if not isinstance(data_uri, str) or not data_uri:
+        return None
+    m = re.match(r"^data:image/(png|jpe?g|webp);base64,(.+)$", data_uri, re.S)
+    if not m:
+        return None
+    try:
+        raw = base64.b64decode(m.group(2), validate=True)
+    except Exception:
+        return None
+    if not raw or len(raw) > 2 * 1024 * 1024:
+        return None
+    ext = "jpg" if m.group(1) in ("jpeg", "jpg") else m.group(1)
+    try:
+        os.makedirs(PHOTO_DIR, exist_ok=True)
+        name = f"{re.sub(r'[^A-Za-z0-9_-]', '', cid)[:40]}.{ext}"
+        with open(os.path.join(PHOTO_DIR, name), "wb") as f:
+            f.write(raw)
+    except OSError:
+        return None
+    return "uploads/" + name
 
 
 def _inline(text):
@@ -706,10 +851,12 @@ def md_to_html(md):
     """약관 마크다운을 의존성 없이 HTML로 바꾸는 최소 변환기.
 
     지원: #~#### 제목, -/• 목록, 1. 번호목록, > 인용, --- 구분선, 문단.
+    인용은 빈 `>` 줄이나 빈 줄에서 끊어 카드 하나로 묶습니다(빈 카드는 만들지 않음).
     표는 쓰지 않고 목록으로 적는다(변환기를 단순하게 유지하려고).
     """
     out = []
     list_kind = None
+    in_quote = False
 
     def close_list():
         nonlocal list_kind
@@ -717,28 +864,47 @@ def md_to_html(md):
             out.append(f"</{list_kind}>")
             list_kind = None
 
+    def close_quote():
+        nonlocal in_quote
+        if in_quote:
+            out.append("</blockquote>")
+            in_quote = False
+
     for raw in md.splitlines():
         line = raw.rstrip()
         stripped = line.strip()
         if not stripped:
             close_list()
+            close_quote()
             continue
         m = re.match(r"^(#{1,4})\s+(.*)$", stripped)
         if m:
             close_list()
+            close_quote()
             level = len(m.group(1))
             out.append(f"<h{level}>{_inline(m.group(2))}</h{level}>")
             continue
         if re.match(r"^-{3,}$", stripped):
             close_list()
+            close_quote()
             out.append("<hr>")
             continue
         if stripped.startswith(">"):
             close_list()
-            out.append(f"<blockquote>{_inline(stripped.lstrip('>').strip())}</blockquote>")
+            quote = stripped.lstrip(">").strip()
+            if not quote:
+                # 빈 인용 줄은 문단 구분으로만 쓰고, 빈 박스는 만들지 않습니다.
+                close_quote()
+                continue
+            if in_quote:
+                out.append(f"<br>{_inline(quote)}")
+            else:
+                out.append(f"<blockquote>{_inline(quote)}")
+                in_quote = True
             continue
         m = re.match(r"^[-*•]\s+(.*)$", stripped)
         if m:
+            close_quote()
             if list_kind != "ul":
                 close_list()
                 out.append("<ul>")
@@ -747,6 +913,7 @@ def md_to_html(md):
             continue
         m = re.match(r"^\d+[.)]\s+(.*)$", stripped)
         if m:
+            close_quote()
             if list_kind != "ol":
                 close_list()
                 out.append("<ol>")
@@ -754,8 +921,10 @@ def md_to_html(md):
             out.append(f"<li>{_inline(m.group(1))}</li>")
             continue
         close_list()
+        close_quote()
         out.append(f"<p>{_inline(stripped)}</p>")
     close_list()
+    close_quote()
     return "\n".join(out)
 
 
@@ -995,6 +1164,8 @@ def create_call():
     weight = (data.get("weight") or "").strip()[:24]
     mode = (data.get("mode") or "도어픽(문 앞 비대면) · 픽런페이").strip()
     eta = (data.get("eta") or "방금 등록").strip()[:60]
+    # 받는 분 이름·연락처(선택). 공개 목록에는 내려가지 않고 요청자·매칭된 픽러너에게만 보입니다.
+    contact = re.sub(r"[\x00-\x1f]", "", (data.get("contact") or "")).strip()[:60]
     try:
         price = int(data.get("price") or 5000)
     except (TypeError, ValueError):
@@ -1016,17 +1187,18 @@ def create_call():
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "동네이웃"
         cid = f"call_{int(time.time() * 1000)}"
+        photo = save_photo_data(data.get("photo"), cid)
         conn.execute(
             """
             INSERT INTO calls (
-                id, owner_id, owner_nick, from_loc, to_loc, item, category, pack, weight, mode,
+                id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                 price, client_fee, eta, nearby, walk, prepaid_ok,
-                regular, shop, urgent, boost_fee,
+                regular, shop, urgent, boost_fee, contact,
                 status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, 'open', 0, NULL, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, ?, 'open', 0, NULL, NULL, ?)
             """,
-            (cid, uid, nick, from_loc, to_loc, item, category, pack, weight, mode, price, eta,
-             1 if data.get("urgent") else 0, 1000 if data.get("urgent") else 0, int(time.time())),
+            (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price, eta,
+             1 if data.get("urgent") else 0, 1000 if data.get("urgent") else 0, contact, int(time.time())),
         )
         conn.commit()
         return jsonify(ok=True, id=cid, calls=serialize_calls(conn))

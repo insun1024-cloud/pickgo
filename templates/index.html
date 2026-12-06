@@ -17,14 +17,14 @@
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <title>픽런 (PickRun) · 동네 가는 길 심부름</title>
-<!-- 카카오톡·SNS·메신저 링크 미리보기 (OpenGraph) — 새 P + → 로고 -->
+<!-- SNS·메신저 링크 미리보기 (OpenGraph) — 새 P + → 로고 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="픽런 (PickRun)">
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=440">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=440">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=442">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=442">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -852,6 +852,9 @@
   }
   .mission-route .ic { width: 14px; height: 14px; color: var(--muted-2); }
   .mission-item { margin-top: -8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .mission-receiver { display: flex; align-items: center; gap: 5px; margin-top: -2px; padding: 7px 10px; border-radius: 10px; background: #F5F8FC; border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .mission-receiver b { font-weight: 800; color: var(--navy-900); }
+  .mission-receiver .ic { width: 12px; height: 12px; color: #2F8B6C; }
   .tracker {
     padding: 12px 13px;
     border-radius: 15px;
@@ -954,6 +957,176 @@
     margin: 0 16px;
     padding: 20px 18px;
   }
+
+  /* ── v4.4.1 픽 올리기 · 출발→도착 루트 히어로 카드 ─────────── */
+  .route-hero {
+    position: relative;
+    margin: 2px 16px 0;
+    padding: 18px 16px 16px;
+    border-radius: 24px;
+    background:
+      radial-gradient(120% 88% at 100% 0%, rgba(255, 107, 74, 0.3) 0%, rgba(255, 107, 74, 0) 56%),
+      linear-gradient(158deg, #1A2F55 0%, #0F1F3D 58%, #0A1730 100%);
+    box-shadow: 0 18px 32px rgba(10, 22, 44, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #fff;
+    overflow: hidden;
+  }
+  .route-hero::after {
+    content: "";
+    position: absolute;
+    right: -52px;
+    top: -64px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  .rh-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+  .rh-head b {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    color: #fff;
+    line-height: 1.25;
+  }
+  .rh-head b em { font-style: normal; color: #FFC0A4; }
+  .rh-pill {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 10px;
+    font-weight: 800;
+    color: #EAF1FB;
+    letter-spacing: -0.01em;
+  }
+  .rh-pill i { width: 5px; height: 5px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 2.5px rgba(52, 211, 153, 0.24); }
+  .rh-stop { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 7px; }
+  .rh-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .rh-label .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .rh-label .rh-sub { margin-left: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; opacity: 0.72; }
+  .rh-from .rh-label { color: #FFC2AC; }
+  .rh-from .rh-label .dot { background: #FF6B4A; box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.3); }
+  .rh-to .rh-label { color: #8CEBC4; }
+  .rh-to .rh-label .dot { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3); }
+  .rh-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 62px;
+    padding: 0 14px;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid transparent;
+    box-shadow: 0 7px 16px rgba(5, 14, 30, 0.22);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .rh-from .rh-field:focus-within { border-color: #FF6B4A; box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.24); }
+  .rh-to .rh-field:focus-within { border-color: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.24); }
+  .rh-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    padding: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #0F1F3D;
+  }
+  .rh-field input::placeholder { color: #90A0B8; font-weight: 700; font-size: 14.5px; letter-spacing: -0.02em; }
+  .rh-mid { position: relative; z-index: 1; display: flex; align-items: center; justify-content: flex-end; height: 30px; margin: 2px 0; }
+  .rh-line { position: absolute; left: 4px; top: -3px; bottom: -3px; border-left: 2px dashed rgba(255, 255, 255, 0.34); }
+  .rh-swap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px 0 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #EAF1FB;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+  .rh-swap svg { width: 13px; height: 13px; }
+  .rh-swap:active { transform: scale(0.96); }
+  .route-hero .price-guide {
+    position: relative;
+    z-index: 1;
+    margin: 12px 0 0;
+    padding: 9px 11px;
+    background: rgba(245, 176, 65, 0.16);
+    border: 1px solid rgba(245, 176, 65, 0.4);
+    color: #FFD79A;
+  }
+  .route-hero .price-guide .ic { color: #FFC46B; }
+  .route-hero .price-guide .pg-apply { background: #FFD79A; border-color: #FFC46B; color: #6B3E00; }
+  .rh-recv {
+    position: relative;
+    z-index: 1;
+    margin-top: 12px;
+    padding: 10px 12px 11px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .rh-recv-top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .rh-recv-label { font-size: 11.5px; font-weight: 900; color: #E7EFFA; letter-spacing: -0.015em; }
+  .rh-recv-opt {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #D7E3F4;
+  }
+  .rh-recv input {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.97);
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #0F1F3D;
+  }
+  .rh-recv input::placeholder { color: #8D9CB3; font-weight: 600; font-size: 12.5px; letter-spacing: -0.02em; }
+  .rh-recv input:focus { border-color: #7DD3FC; box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.26); }
+  .rh-recv-note { display: flex; align-items: center; gap: 4px; margin-top: 7px; font-size: 10px; font-weight: 700; color: rgba(234, 241, 251, 0.74); }
+  .rh-recv-note .ic { width: 11px; height: 11px; }
+
   .form-intro { display: flex; flex-direction: column; gap: 3px; }
   .form-intro b { font-size: 16px; font-weight: 800; letter-spacing: -0.035em; color: var(--navy-900); }
   .form-intro span { font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -1069,6 +1242,30 @@
   .upload:active { background: #F2F7FE; }
   .upload img { width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(20, 25, 31, 0.12); }
   .upload-body { flex: 1; min-width: 0; }
+  .upload-thumb-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
+  .upload-thumb { width: 42px; height: 42px; border-radius: 11px; object-fit: cover; box-shadow: 0 4px 10px rgba(20, 25, 31, 0.16); }
+  .upload.has-photo .upload-thumb-wrap { width: 52px; height: 52px; }
+  .upload.has-photo .upload-thumb { width: 52px; height: 52px; }
+  .upload.has-photo #req-photo-icon { display: none; }
+  .opt-tag { margin-left: 3px; padding: 1px 6px; border-radius: 999px; background: #EEF2F8; color: #6B7B92; font-size: 9.5px; font-weight: 800; vertical-align: 1px; }
+  .photo-clear { align-self: flex-start; border: none; background: none; padding: 0; color: #B4432A; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .receiver-card { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: 13px; background: #F5F8FC; border: 1px solid var(--line); }
+  .receiver-card b { font-size: 14px; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em; }
+  .receiver-card span { font-size: 10.5px; font-weight: 600; color: var(--muted-2); }
+
+  /* ── v4.4.2 받는 분 연락 카드 · 픽런 톡 우선 · 번호 비공개 ───────── */
+  .receiver-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 15px; background: #F5F8FC; border: 1px solid var(--line); }
+  .receiver-panel .receiver-card { padding: 0; border: none; background: none; }
+  .receiver-panel .mission-receiver { margin-top: 0; background: #fff; }
+  .receiver-actions { display: flex; flex-direction: column; gap: 2px; }
+  .receiver-actions .btn { height: 46px; font-size: 13.5px; border-radius: 14px; }
+  .receiver-actions .btn .ic { width: 16px; height: 16px; }
+  .rp-safecall { display: flex; align-items: center; justify-content: center; gap: 4px; align-self: center; margin-top: 2px; padding: 5px 8px; border: none; background: none; color: #7A879B; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .rp-safecall .ic { width: 12px; height: 12px; }
+  .rp-safecall:active { color: #4E5968; }
+  .receiver-note { font-size: 10px; font-weight: 600; line-height: 1.45; color: #8A97AB; text-align: center; }
+  .receiver-own { font-size: 10.5px; font-weight: 700; color: #5B6B82; }
+  .receiver-own b { font-size: 10.5px; font-weight: 800; color: #23324C; }
   .upload-body b { display: block; font-size: 13px; font-weight: 800; color: var(--navy-900); }
   .upload-body span { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--muted-2); }
   .upload-pill {
@@ -1728,6 +1925,7 @@
     background: #F7F9FC;
     border: 1px dashed rgba(20, 39, 74, 0.18);
   }
+  .quickfill.qf-top { margin: 10px 16px 0; background: #F4F7FB; border-style: solid; border-color: rgba(20, 39, 74, 0.1); }
   .qf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .qf-head b { font-size: 10.5px; font-weight: 800; color: #4B5A73; letter-spacing: -0.02em; }
   .qf-edit { border: none; background: none; padding: 0; font-size: 10px; font-weight: 800; color: var(--gold-600); cursor: pointer; }
@@ -2690,8 +2888,9 @@
 
   /* 원터치 추천 템플릿 · 금액 입력 */
   .tpl-block { display: flex; flex-direction: column; gap: 7px; }
-  .tpl-title { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: -0.01em; }
-  .tpl-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tpl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tpl-title { font-size: 12px; font-weight: 900; color: var(--navy-800); letter-spacing: -0.02em; }
+  .tpl-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
   .tpl-chip {
     display: flex;
     flex-direction: column;
@@ -2705,8 +2904,10 @@
     text-align: left;
     cursor: pointer;
   }
-  .tpl-chip b { font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; }
-  .tpl-chip span { font-size: 10px; font-weight: 700; color: #7A879C; font-variant-numeric: tabular-nums; }
+  .tpl-chip b { font-size: 12px; font-weight: 900; letter-spacing: -0.025em; }
+  .tpl-chip span { font-size: 10px; font-weight: 800; color: #7A879C; font-variant-numeric: tabular-nums; }
+  .tpl-chip.tpl-coral { background: #FFF1EC; border-color: #FBD9CD; }
+  .tpl-chip.tpl-coral span { color: #C2492A; }
   .tpl-chip.tpl-amber { background: #FFF6E8; border-color: #FAE5C2; }
   .tpl-chip.tpl-amber span { color: #B4670B; }
   .tpl-chip.tpl-mint { background: #EFF8F3; border-color: #D8EDE2; }
@@ -3303,21 +3504,84 @@
         <p>가벼운 물건, 가는 길 픽러너에게 안심하고 맡기세요.</p>
       </div>
 
+      <!-- v4.4.1 출발·도착 루트 카드: 픽 올리기의 첫 화면 · 첫 시선 -->
+      <div class="route-hero" id="route-hero" aria-label="출발지와 도착지 입력">
+        <div class="rh-head">
+          <b>어디서 <em>어디로</em> 보낼까요?</b>
+          <span class="rh-pill"><i></i>1분이면 올려요</span>
+        </div>
+
+        <div class="rh-stop rh-from">
+          <label class="rh-label" for="req-from"><i class="dot"></i>출발<span class="rh-sub">어디서 받아올까요</span></label>
+          <div class="rh-field">
+            <img class="input-ico" src="/static/icon_depart.png" alt="">
+            <input id="req-from" type="text" placeholder="예: 풍무동 중고 직거래 장소" onfocus="setAddrTarget('from')" oninput="updatePriceGuide()">
+          </div>
+        </div>
+
+        <div class="rh-mid">
+          <i class="rh-line" aria-hidden="true"></i>
+          <button type="button" class="rh-swap" onclick="swapRoute()" aria-label="출발지와 도착지 바꾸기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13"/><path d="M4 14l3 3 3-3"/><path d="M17 20V7"/><path d="M14 10l3-3 3 3"/></svg>
+            출발·도착 바꾸기
+          </button>
+        </div>
+
+        <div class="rh-stop rh-to">
+          <label class="rh-label" for="req-to"><i class="dot"></i>도착<span class="rh-sub">어디로 갖다드릴까요</span></label>
+          <div class="rh-field">
+            <img class="input-ico" src="/static/icon_arrive.png" alt="">
+            <input id="req-to" type="text" placeholder="예: 사우동 아이파크 102동 문 앞" onfocus="setAddrTarget('to')" oninput="updatePriceGuide()">
+          </div>
+        </div>
+
+        <div class="rh-recv">
+          <div class="rh-recv-top">
+            <span class="rh-recv-label">받는 분 이름·연락처</span>
+            <span class="rh-recv-opt">선택</span>
+          </div>
+          <input id="req-contact" type="text" maxlength="60" autocomplete="off"
+                 placeholder="본인 수령 시 비워 두세요 · 예: 김철수 010-0000-0000">
+          <div class="rh-recv-note"><svg class="ic"><use href="#ic-lock"/></svg>실제 번호는 픽러너에게 공개되지 않고 끝자리·안심연결로만 보호돼요</div>
+        </div>
+
+        <div id="price-guide" class="price-guide hidden" aria-live="polite">
+          <svg class="ic"><use href="#ic-honey"/></svg>
+          <span id="price-guide-text"></span>
+          <button type="button" class="pg-apply" onclick="applyGuidePrice()">이 금액으로</button>
+        </div>
+      </div>
+
+      <div class="quickfill qf-top">
+        <div class="qf-head">
+          <b>자주 가는 곳 · 한 번에 채우기</b>
+          <button type="button" class="qf-edit" onclick="openPlacesModal()">주소 편집</button>
+        </div>
+        <div class="qf-chips" id="qf-chips"></div>
+        <div class="qf-hint">출발·도착 입력 칸을 먼저 누르면 그 칸에 채워져요 · 기본은 <b>도착지</b></div>
+      </div>
+
       <div class="card form-card">
         <div class="tpl-block">
-          <b class="tpl-title">원터치 추천 템플릿</b>
+          <div class="tpl-head">
+            <b class="tpl-title">무엇을 옮길까요? · 현실 픽 4가지</b>
+            <span class="tpl-hint">눌러서 채우기</span>
+          </div>
           <div class="tpl-row" id="tpl-chips">
-            <button type="button" class="tpl-chip tpl-amber" onclick="applyTemplate('coffee', this)">
-              <b>커피 사오기</b><span>5,000원</span>
+            <button type="button" class="tpl-chip tpl-coral" onclick="applyTemplate('junggo', this)">
+              <b>중고 직거래</b><span>9,000원</span>
             </button>
-            <button type="button" class="tpl-chip tpl-mint" onclick="applyTemplate('store', this)">
-              <b>편의점 픽업</b><span>5,500원</span>
+            <button type="button" class="tpl-chip tpl-mint" onclick="applyTemplate('bakery', this)">
+              <b>단골 빵집·반찬</b><span>5,500원</span>
             </button>
-            <button type="button" class="tpl-chip tpl-blue" onclick="applyTemplate('grocery', this)">
-              <b>생필품</b><span>7,000원</span>
+            <button type="button" class="tpl-chip tpl-blue" onclick="applyTemplate('urgent', this)">
+              <b>차키·서류 급전</b><span>10,000원</span>
+            </button>
+            <button type="button" class="tpl-chip tpl-amber" onclick="applyTemplate('laundry', this)">
+              <b>세탁·등기</b><span>7,000원</span>
             </button>
           </div>
-          <span class="tpl-hint">누르면 물건·추천 금액·포장이 한 번에 채워져요</span>
+          <span class="tpl-hint">중고 픽업·배달 안 되는 단골집·급한 전달·무거운 세탁물까지, 물건·금액·포장이 한 번에 채워져요</span>
         </div>
 
         <div class="divider"></div>
@@ -3329,53 +3593,26 @@
 
         <div class="divider"></div>
 
-        <div class="quickfill">
-          <div class="qf-head">
-            <b>자주 가는 곳 · 한 번에 채우기</b>
-            <button type="button" class="qf-edit" onclick="openPlacesModal()">주소 편집</button>
-          </div>
-          <div class="qf-chips" id="qf-chips"></div>
-          <div class="qf-hint">입력 칸을 먼저 누르면 그 칸에 채워져요 · 기본은 <b>도착지</b></div>
-        </div>
-
-        <div class="field">
-          <label for="req-from">어디서 받아올까요?</label>
-          <div class="input-wrap">
-            <img class="input-ico" src="/static/icon_depart.png" alt="">
-            <input id="req-from" type="text" placeholder="예: 김포 풍무역 2번 출구" onfocus="setAddrTarget('from')" oninput="updatePriceGuide()">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="req-to">어디로 갖다드릴까요?</label>
-          <div class="input-wrap">
-            <img class="input-ico" src="/static/icon_arrive.png" alt="">
-            <input id="req-to" type="text" placeholder="예: 사우동 아이파크 102동 문 앞" onfocus="setAddrTarget('to')" oninput="updatePriceGuide()">
-          </div>
-        </div>
-
-        <div id="price-guide" class="price-guide hidden" aria-live="polite">
-          <svg class="ic"><use href="#ic-honey"/></svg>
-          <span id="price-guide-text"></span>
-          <button type="button" class="pg-apply" onclick="applyGuidePrice()">이 금액으로</button>
-        </div>
-
         <div class="field">
           <label for="req-item">어떤 물건인가요?</label>
-          <input id="req-item" type="text" placeholder="예: 유아 장난감 · 선입금 완료">
+          <input id="req-item" type="text" placeholder="예: 중고 직거래 소형 가전 · 선입금 완료">
         </div>
 
         <div class="field">
-          <label>물건 사진</label>
-          <label class="upload" for="req-photo">
-            <img src="/static/icon_photo.png" alt="">
+          <label for="req-photo">물건·픽업 사진 올리기 <span class="opt-tag">선택</span></label>
+          <label class="upload" for="req-photo" id="photo-drop">
+            <span class="upload-thumb-wrap">
+              <img id="req-photo-preview" class="upload-thumb hidden" alt="올린 물건 사진 미리보기">
+              <img id="req-photo-icon" src="/static/icon_photo.png" alt="">
+            </span>
             <div class="upload-body">
-              <b>사진을 올리면 AI가 무게·도보 여부 판정</b>
-              <span>도보·자전거 픽업 적합도까지 자동 확인</span>
+              <b id="photo-title">사진을 올리면 픽러너가 물건 크기를 보고 더 빨리 잡아요</b>
+              <span id="photo-sub">선택 사항 · 실물 사진 1장이면 충분해요</span>
             </div>
-            <span class="upload-pill">사진 선택</span>
+            <span class="upload-pill" id="photo-pill">사진 올리기</span>
           </label>
           <input id="req-photo" class="visually-hidden" type="file" accept="image/*" onchange="analyzePhoto(this)">
+          <button type="button" id="photo-clear" class="photo-clear hidden" onclick="clearPhoto()">올린 사진 빼기</button>
           <div id="ai-size-badge" class="mini-note hidden"></div>
         </div>
 
@@ -3500,8 +3737,8 @@
           <div class="guide-item">
             <div class="guide-num">2</div>
             <div class="guide-body">
-              <b>출발·도착 사진 2장 &amp; 050 안심번호</b>
-              <p>채팅 내 번호 공유는 자동 차단되고, 부재 시 050 안심번호 통화 후 만료돼요.</p>
+              <b>출발·도착 사진 2장 &amp; 번호 비공개</b>
+              <p>연락은 픽런 톡으로 먼저 하고, 채팅 내 번호 공유는 자동 차단돼요. 부재·긴급할 때만 050 안심번호로 연결되고 통화 후 만료돼요.</p>
             </div>
           </div>
           <div class="guide-item">
@@ -3734,7 +3971,7 @@
       </div>
       <div class="talk-notice">
         <svg class="ic"><use href="#ic-lock"/></svg>
-        <span>번호·계좌는 자동으로 가려져요 · 연락이 필요하면 050 안심번호</span>
+        <span>연락은 픽런 톡으로 · 번호·계좌는 자동으로 가려지고, 연결이 안 될 때만 050 안심번호</span>
       </div>
       <div class="section-head" style="padding-top:16px;">
         <div>
@@ -3986,7 +4223,7 @@
         </div>
         <div class="hf-row">
           <label for="honey-keyword">키워드 (선택)</label>
-          <input id="honey-keyword" class="hf-select" type="text" maxlength="16" placeholder="예: 약국, 케이크">
+          <input id="honey-keyword" class="hf-select" type="text" maxlength="16" placeholder="예: 중고, 세탁소">
         </div>
         <button type="button" class="btn btn-primary" onclick="addHoneyAlert()"><svg class="ic"><use href="#ic-bell"/></svg>꿀픽 알림 등록</button>
       </div>
@@ -4052,10 +4289,10 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div class="sheet-title"><svg class="ic"><use href="#ic-chat"/></svg>안심 채팅</div>
-      <button type="button" class="cphone-btn" onclick="showSafeCallNotice()"><svg class="ic"><use href="#ic-phone"/></svg>050 안심통화</button>
+      <div class="sheet-title"><svg class="ic"><use href="#ic-chat"/></svg>픽런 톡</div>
+      <button type="button" class="cphone-btn" onclick="showSafeCallNotice()"><svg class="ic"><use href="#ic-phone"/></svg>연결 안 될 때만 안심통화</button>
     </div>
-    <div class="sheet-sub" id="chat-sub">번호 공유는 자동 차단 · 전화번호·계좌번호를 적으면 가려집니다.</div>
+    <div class="sheet-sub" id="chat-sub">번호 공유는 자동 차단 · 연락은 픽런 톡으로, 부재·긴급할 때만 050 안심통화</div>
     <div class="proof-line"><img src="/static/icon_photo.png" alt="" style="width:15px;height:15px;border-radius:4px;flex-shrink:0;">도어픽 2컷 인증 · 픽업 컷과 문 앞 컷의 촬영 시각이 자동 기록돼요</div>
     <div id="chat-log" class="chat-log"></div>
     <div class="chat-input-row">
@@ -4216,9 +4453,9 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="ic"><use href="#ic-phone"/></svg>050 안심통화</div>
-    <div class="sheet-sub">정식 서비스에서는 050 안심번호로 연결돼 서로의 실제 번호가 보이지 않고, 전달이 끝나면 번호가 자동 만료돼요.</div>
+    <div class="sheet-sub">부재·긴급 상황에서만 050 안심번호로 연결됩니다 (번호 비공개). 서로의 실제 번호는 보이지 않고, 전달이 끝나면 번호가 자동 만료돼요.</div>
     <div class="sheet-body">
-      <div class="mini-note"><svg class="ic"><use href="#ic-info"/></svg>안심번호 연결은 준비 중이에요. 지금은 앱 안 채팅으로 대화해 주세요. 번호 공유는 자동으로 차단됩니다.</div>
+      <div class="mini-note"><svg class="ic"><use href="#ic-info"/></svg>연락은 픽런 톡으로 먼저 해 주세요. 안심번호 연결은 준비 중이고, 번호 공유는 자동으로 차단됩니다.</div>
       <button type="button" class="btn btn-secondary" onclick="closeModal('safecall-modal'); openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>긴급 상황이면 안심센터 · 112</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('safecall-modal')">닫기</button>
     </div>
@@ -4290,6 +4527,7 @@
   let showSafeZones = true;
   let addrTarget = "to";
   let honeyPrice = 7000;
+  let selectedPhoto = "";  // 픽 올리기에서 고른 물건 사진(축소한 data URL)
 
   // 내 가는 길 루트 기본값 — loadRoute()가 처음 상태를 만들 때 바로 쓰이므로
   // 반드시 함수/상태 초기화보다 위에 있어야 합니다. (v4.1.0: 아래쪽에 선언되어 있어
@@ -4356,7 +4594,7 @@
 
   const MAP_SAFE_SPOTS = [
     { x: 33, y: 83, label: "풍무역" },
-    { x: 27, y: 70, label: "GS25 풍무점" },
+    { x: 27, y: 70, label: "편의점 풍무점" },
     { x: 8, y: 30, label: "CU 구래점" },
     { x: 15, y: 45, label: "국민은행 장기" },
     { x: 56, y: 69, label: "사우역" },
@@ -4691,9 +4929,10 @@
 
   // 원터치 추천 템플릿 — 물건·추천 금액·포장을 한 번에
   const PICK_TEMPLATES = {
-    coffee: { item: "커피 사오기 · 아이스 아메리카노 2잔 · 얼음 적게", price: 5000, packIdx: 0, weightIdx: 0, note: "커피 사오기 5,000원" },
-    store: { item: "편의점 픽업 · 우유·계란 봉투 · 봉투에 담아 주세요", price: 5500, packIdx: 0, weightIdx: 0, note: "편의점 픽업 5,500원" },
-    grocery: { item: "생필품 구매 · 휴지·세제 · 가방 필요", price: 7000, packIdx: 1, weightIdx: 1, note: "생필품 7,000원" }
+    junggo: { item: "중고 직거래 대신 받기 · 소형 가전/유아용품 · 선입금 완료", price: 9000, packIdx: 1, weightIdx: 0, note: "중고 직거래 9,000원" },
+    bakery: { item: "배달 안 되는 단골 빵집·반찬가게 포장 픽업 · 봉투에 담아 주세요", price: 5500, packIdx: 0, weightIdx: 0, note: "단골 빵집·반찬 5,500원" },
+    urgent: { item: "집에 두고 온 차키·서류·노트북 충전기 긴급 전달", price: 10000, packIdx: 0, weightIdx: 0, note: "차키·서류 급전 10,000원" },
+    laundry: { item: "세탁소 겨울 이불 픽업 · 우체국 등기 대신 접수", price: 7000, packIdx: 2, weightIdx: 2, note: "세탁·등기 7,000원" }
   };
   const TEMPLATE_PACKS = ["손잡이 봉투 있음", "가방 필요", "박스(두 손)"];
   const TEMPLATE_WEIGHTS = ["한 손(1kg↓)", "에코백(3kg↓)", "두 손(5kg↑)"];
@@ -4712,6 +4951,18 @@
     document.querySelectorAll(".tpl-chip").forEach(c => c.classList.toggle("active", c === el));
     updateFeeSummary();
     showToast(`${t.note} 템플릿을 채웠어요. 출발·도착지만 넣으면 돼요.`, "depart");
+  }
+
+  // 출발·도착 한 번에 바꾸기 (루트 카드)
+  function swapRoute() {
+    const f = document.getElementById("req-from");
+    const t = document.getElementById("req-to");
+    if (!f || !t) return;
+    const v = f.value;
+    f.value = t.value;
+    t.value = v;
+    updatePriceGuide();
+    showToast("출발지와 도착지를 바꿨어요.", "depart");
   }
 
   function setCustomPrice(el) {
@@ -4763,12 +5014,81 @@
     el.classList.add("active");
   }
 
+  // 물건·픽업 사진: 고른 사진을 미리보기로 띄우고, 전송용으로 줄여서 보관합니다.
   function analyzePhoto(input) {
     const box = document.getElementById("ai-size-badge");
-    if (!input.files || !input.files.length) { box.classList.add("hidden"); return; }
-    box.classList.remove("hidden");
-    box.innerHTML = '<svg class="ic"><use href="#ic-spark"/></svg>AI 판정 완료 · 도보·자전거 픽업 적합 (예상 1~2kg · 에코백/손잡이 권장)';
-    showToast("AI가 물건 부피·도보 적합도를 확인했어요!");
+    const wrap = document.getElementById("photo-drop");
+    const prev = document.getElementById("req-photo-preview");
+    const icon = document.getElementById("req-photo-icon");
+    const title = document.getElementById("photo-title");
+    const sub = document.getElementById("photo-sub");
+    const pill = document.getElementById("photo-pill");
+    const clear = document.getElementById("photo-clear");
+    if (!input.files || !input.files.length) return;
+    const file = input.files[0];
+    if (file.type && !file.type.startsWith("image/")) {
+      showToast("사진 파일(jpg·png)만 올릴 수 있어요.", "alert");
+      input.value = "";
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      showToast("사진은 12MB 이하만 올릴 수 있어요.", "alert");
+      input.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 720;
+        const scale = Math.min(1, max / Math.max(img.width || max, img.height || max));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round((img.width || max) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || max) * scale));
+        try {
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedPhoto = canvas.toDataURL("image/jpeg", 0.72);
+        } catch (e) {
+          selectedPhoto = String(reader.result || "");
+        }
+        if (prev) { prev.src = selectedPhoto; prev.classList.remove("hidden"); }
+        if (icon) icon.classList.add("hidden");
+        if (wrap) wrap.classList.add("has-photo");
+        if (title) title.textContent = "사진 첨부 완료 · 픽러너가 크기를 보고 더 빨리 잡아요";
+        if (sub) sub.textContent = "다시 눌러 바꿀 수 있어요";
+        if (pill) pill.textContent = "사진 변경";
+        if (clear) clear.classList.remove("hidden");
+        if (box) {
+          box.classList.remove("hidden");
+          box.innerHTML = '<svg class="ic"><use href="#ic-spark"/></svg>사진 올림 · 크기·포장 상태를 픽러너가 미리 확인해요';
+        }
+        showToast("물건 사진을 올렸어요. 픽러너가 크기를 보고 더 빨리 잡아요!", "depart");
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearPhoto() {
+    selectedPhoto = "";
+    const input = document.getElementById("req-photo");
+    const wrap = document.getElementById("photo-drop");
+    const prev = document.getElementById("req-photo-preview");
+    const icon = document.getElementById("req-photo-icon");
+    const title = document.getElementById("photo-title");
+    const sub = document.getElementById("photo-sub");
+    const pill = document.getElementById("photo-pill");
+    const clear = document.getElementById("photo-clear");
+    const box = document.getElementById("ai-size-badge");
+    if (input) input.value = "";
+    if (wrap) wrap.classList.remove("has-photo");
+    if (prev) { prev.removeAttribute("src"); prev.classList.add("hidden"); }
+    if (icon) icon.classList.remove("hidden");
+    if (title) title.textContent = "사진을 올리면 픽러너가 물건 크기를 보고 더 빨리 잡아요";
+    if (sub) sub.textContent = "선택 사항 · 실물 사진 1장이면 충분해요";
+    if (pill) pill.textContent = "사진 올리기";
+    if (clear) clear.classList.add("hidden");
+    if (box) box.classList.add("hidden");
   }
 
   async function submitRequest() {
@@ -4819,6 +5139,8 @@
     const modeText = selectedMode.includes("직접 대면")
       ? `${selectedMode} · ${selectedSafeZone} · ${selectedPay}`
       : `${selectedMode} · ${selectedPay}`;
+    const contactEl = document.getElementById("req-contact");
+    const contact = contactEl ? contactEl.value.trim() : "";
     const res = await fetch("api/calls", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -4831,6 +5153,8 @@
         mode: modeText,
         price: selectedPrice,
         urgent: selectedUrgent,
+        contact: contact,
+        photo: selectedPhoto || null,
         prepaid_ok: true
       })
     });
@@ -4840,6 +5164,8 @@
     document.getElementById("req-from").value = "";
     document.getElementById("req-to").value = "";
     document.getElementById("req-item").value = "";
+    if (contactEl) contactEl.value = "";
+    clearPhoto();
     document.getElementById("req-prepaid").checked = false;
     const urg = document.getElementById("req-urgent");
     if (urg) urg.checked = false;
@@ -4857,6 +5183,64 @@
 
   function getMyActiveCall() {
     return allCalls.find(c => c.status === "active" && (c.picker_id === myUid || c.owner_id === myUid));
+  }
+
+  // ── v4.4.2 번호 비공개 · 픽런 톡 우선 ─────────────────────────
+  // 서버는 픽러너에게 '성함 · 끝자리 5678'만 내려보냅니다. 혹시 원문이 섞여 와도
+  // 화면에서는 다시 한 번 가려서 전체 번호가 렌더되지 않게 합니다.
+  function maskReceiverContact(text) {
+    let s = String(text == null ? "" : text).trim();
+    if (!s) return "";
+    let tail = "";
+    let memo = "";
+    const mb = s.match(/[([][^)\]]{1,20}[)\]]/);
+    if (mb) { memo = mb[0].slice(1, -1).trim(); s = (s.slice(0, mb.index) + " " + s.slice(mb.index + mb[0].length)).trim(); }
+    const phone = s.match(/0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/);
+    if (phone) {
+      tail = phone[0].replace(/\D/g, "").slice(-4);
+      s = (s.slice(0, phone.index) + " " + s.slice(phone.index + phone[0].length)).trim();
+    } else {
+      const t = s.match(/끝자리\s*(\d{4})/);
+      if (t) { tail = t[1]; s = (s.slice(0, t.index) + " " + s.slice(t.index + t[0].length)).trim(); }
+      else {
+        const d = s.match(/(\d{4})\s*$/);
+        if (d && s.replace(/\D/g, "").length >= 7) { tail = d[1]; s = s.slice(0, d.index).trim(); }
+      }
+    }
+    let name = s.replace(/[·⋅,/|:\-()\[\]]/g, " ").replace(/\s+/g, " ").trim().replace(/(님|씨)$/, "").trim();
+    if (!name) name = "받는 분";
+    else if (!(/[앞관실가집호동층]$/.test(name) || /\d/.test(name))) name += "님";
+    const parts = [name];
+    if (tail) parts.push(`끝자리 ${tail}`);
+    if (memo) parts.push(memo);
+    return parts.join(" · ");
+  }
+
+  function receiverDisplay(c) {
+    if (!c) return "";
+    if (c.contact_masked) return c.contact_masked;
+    return c.contact ? maskReceiverContact(c.contact) : "";
+  }
+
+  function receiverPanelHtml(c, opts) {
+    const o = opts || {};
+    const line = receiverDisplay(c);
+    const isOwner = c.owner_id === myUid;
+    const canContact = !!c.picker_id && c.status !== "open";
+    const inner = o.mission
+      ? `<div class="mission-receiver"><svg class="ic"><use href="#ic-lock"/></svg>받는 분 <b>${esc(line)}</b></div>`
+      : `<div class="receiver-card"><b>${esc(line)}</b><span>${isOwner ? "픽러너에게는 이름·끝자리만 보여요" : "실제 번호는 서로에게 공개되지 않아요"}</span></div>`;
+    const own = isOwner && c.contact
+      ? `<div class="receiver-own">내가 적은 연락처 <b>${esc(c.contact)}</b></div>` : "";
+    const actions = (o.mission || canContact) ? `
+      <div class="receiver-actions">
+        <button type="button" class="btn btn-primary" onclick="${o.beforeTalk ? o.beforeTalk : ""}openChat('${c.id}')"><svg class="ic"><use href="#ic-chat"/></svg>픽런 톡으로 바로 연락</button>
+        <button type="button" class="rp-safecall" onclick="showSafeCallNotice()"><svg class="ic"><use href="#ic-phone"/></svg>연결 안 될 때만 안심통화</button>
+      </div>` : "";
+    const note = (o.mission || canContact)
+      ? "전화는 부재·긴급 상황에서만 050 안심번호로 연결돼요 (번호 비공개)"
+      : "매칭된 픽러너에게는 이름·끝자리만 보여요";
+    return `<div class="receiver-panel">${line ? inner : ""}${own}${actions}<div class="receiver-note">${note}</div></div>`;
   }
 
   // 픽 진행 4단계 타임라인 — 현재 단계까지 선명하게 점등
@@ -4905,6 +5289,7 @@
         </div>
         <div class="mission-route">${esc(m.from_loc)}<svg class="ic"><use href="#ic-arrow"/></svg>${esc(m.to_loc)}</div>
         <div class="mission-item">${esc(m.item)}</div>
+        ${receiverPanelHtml(m, { mission: true })}
         <div class="tracker">
           <div class="tracker-head">
             <span><img src="${m.step >= 2 ? PICKRUN_ICONS.arrive : PICKRUN_ICONS.depart}" alt="" style="width:15px;height:15px;border-radius:4px;">${statusLine}</span>
@@ -4933,7 +5318,6 @@
         <div class="mission-actions">
           <button class="btn btn-primary" onclick="advanceMission('${m.id}')">${actionText}<svg class="ic"><use href="#ic-arrow"/></svg></button>
           <div class="mission-sub-actions">
-            <button class="btn btn-secondary" onclick="openChat('${m.id}')"><svg class="ic"><use href="#ic-chat"/></svg>채팅</button>
             <button class="btn btn-secondary" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안심센터</button>
             ${m.step === 0 ? `<button class="btn btn-danger" onclick="cancelMission('${m.id}')">매칭 취소 (무료)</button>` : ""}
           </div>
@@ -5216,7 +5600,7 @@
     if (/(장보기|생필품|마트|편의점|우유|계란|채소|과일|세제)/.test(s)) return "grocery";
     if (/(꽃|화분|다발)/.test(s)) return "flower";
     if (/(박스|택배|부품|가구|의자)/.test(s)) return "parcel";
-    if (/(스위치|닌텐도|게임|노트북|태블릿|충전기|이어폰)/.test(s)) return "digital";
+    if (/(게임기|노트북|태블릿|충전기|이어폰)/.test(s)) return "digital";
     return "box";
   }
 
@@ -5227,7 +5611,7 @@
 
   // 시드 픽 3건은 실물 사진, 새로 등록되는 픽은 카테고리 일러스트로 폴백합니다.
   const ITEM_PHOTO_BY_ID = {
-    call_seed_1: "item_switch.jpg",
+    call_seed_1: "item_appliance.jpg",
     call_seed_2: "item_cake.jpg",
     call_seed_3: "item_chair.jpg"
   };
@@ -5236,6 +5620,7 @@
     if (!c) return "";
     const file = c.photo || ITEM_PHOTO_BY_ID[c.id] || "";
     if (!file) return "";
+    if (/^data:image\//.test(file)) return file;
     if (/^(https?:)?\/\//.test(file)) return file;
     return "/static/" + String(file).replace(/^\/?static\//, "");
   }
@@ -5432,6 +5817,10 @@
           </div>
         </div>
       </div>
+      ${receiverDisplay(c) ? `<div class="sheet-sec">
+        <div class="sheet-sec-title">받는 분 · 연락</div>
+        ${receiverPanelHtml(c, { beforeTalk: "closeModal('call-sheet'); " })}
+      </div>` : ""}
       <div class="sheet-sec">
         <div class="sheet-sec-title">금액</div>
         <div class="fee-table">
