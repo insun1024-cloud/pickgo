@@ -1,0 +1,50 @@
+{
+  "name": "픽고 (PickGo) · 동네 가는 길 심부름",
+  "short_name": "픽고",
+  "description": "가는 길 이웃이 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭. 기본 5,000원부터, 출발·도착 사진 2장으로 안심 정산.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#F5F6FA",
+  "theme_color": "#122347",
+  "categories": ["shopping", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/static/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "부탁 올리기",
+      "short_name": "부탁",
+      "url": "/?tab=request",
+      "icons": [{ "src": "/static/logo-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "이용약관·운영수칙",
+      "short_name": "약관",
+      "url": "/terms",
+      "icons": [{ "src": "/static/logo-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

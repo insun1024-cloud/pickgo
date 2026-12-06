@@ -1,0 +1,30 @@
+# Render Blueprint · 픽고(PickGo) 무료 배포용 (0원)
+#
+# 사용법 A — 가장 쉬움 (저장소 루트에 webapp 안의 파일들을 올린 경우)
+#   Render 대시보드 → New → Blueprint → 이 저장소 선택 → 그대로 배포
+#
+# 사용법 B — 저장소에 webapp 폴더째 올린 경우
+#   아래 services 항목에 `rootDir: webapp` 한 줄을 추가하거나,
+#   Render 화면에서 New → Web Service 로 만들고 Root Directory 에 webapp 을 입력.
+#
+# 사용법 C — Blueprint 없이 손으로 만들기
+#   Language: Python / Build: pip install -r requirements.txt
+#   Start: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 60
+#   Instance Type: Free / 환경변수 DATA_DIR=/tmp/pickgo-data
+services:
+  - type: web
+    name: pickgo
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 60
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      # 무료 플랜은 디스크가 사라지므로 DB를 /tmp에 둡니다 (재배포·슬립 후 초기화됨)
+      - key: DATA_DIR
+        value: /tmp/pickgo-data
+      - key: FLASK_ENV
+        value: production

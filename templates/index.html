@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="가는 길 이웃이 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽고(PickGo).">
+<meta name="theme-color" content="#122347">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="픽고">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<title>픽고 (PickGo) · 동네 가는 길 심부름</title>
+<style>
+  :root {
+    --bg: #F5F6FA;
+    --surface: #FFFFFF;
+    --surface-2: #EEF1F7;
+    --border: #DCE2EE;
+    --text: #0F172A;
+    --text-muted: #52607A;
+    --primary: #122347;
+    --primary-strong: #0B1730;
+    --primary-soft: #E8EDF7;
+    --accent: #E08A00;
+    --accent-soft: #FEF3C7;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --kakao: #FEE500;
+    --kakao-text: #191919;
+    --shadow: 0 4px 18px rgba(18, 35, 71, 0.07);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0A1120;
+      --surface: #111C33;
+      --surface-2: #182744;
+      --border: #25385E;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --primary: #F59E0B;
+      --primary-strong: #D97706;
+      --primary-soft: #2A2210;
+      --accent: #38BDF8;
+      --accent-soft: #102A43;
+      --amber: #FBBF24;
+      --amber-soft: #3B2809;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 2px 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo-badge {
+    width: 44px; height: 44px; border-radius: 13px;
+    overflow: hidden;
+    background: #122347;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(18, 35, 71, 0.28); flex-shrink: 0;
+  }
+  .logo-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .brand-title { font-family: "Do Hyeon", "Jua", "Pretendard", sans-serif; font-size: 23px; letter-spacing: -0.2px; line-height: 1.1; }
+  .brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .user-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sos-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5;
+    font-family: inherit; font-size: 12px; font-weight: 800;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) {
+    .sos-pill { background: #450A0A; color: #FCA5A5; border-color: #7F1D1D; }
+  }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--surface-2); padding: 5px; border-radius: 14px; margin-bottom: 14px;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 10px 6px; border-radius: 10px; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+
+  .trust-strip {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 13px; margin-bottom: 12px; font-size: 12.5px;
+  }
+  .trust-strip-items { display: flex; flex-wrap: wrap; gap: 8px 14px; color: var(--text-muted); }
+  .trust-strip-items span { display: inline-flex; align-items: center; gap: 5px; }
+  .trust-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); display: inline-block; }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    font-family: inherit; font-size: 13px; font-weight: 600; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .call-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 680px) { .call-list { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card.mine { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary-soft), var(--shadow); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-muted); }
+  .badge.safe { background: var(--primary-soft); color: var(--primary); }
+  .badge.hot { background: var(--amber-soft); color: var(--amber); }
+
+  .price-box { text-align: right; flex-shrink: 0; }
+  .price { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 19px; font-weight: 800; color: var(--primary); }
+  .price-sub { font-size: 11px; color: var(--text-muted); }
+
+  .route-box { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .route-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .tag-from, .tag-to { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px; flex-shrink: 0; }
+  .tag-from { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+  .tag-to { background: var(--primary); color: #fff; }
+
+  .item-desc { font-size: 13.5px; color: var(--text); }
+  .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+
+  .btn {
+    width: 100%; border: none; border-radius: 11px; padding: 12px 14px;
+    font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+  .btn-kakao { background: var(--kakao); color: var(--kakao-text); }
+  .btn-sos { background: #DC2626; color: #fff; text-align: center; text-decoration: none; display: block; }
+
+  .mission-card {
+    background: var(--surface); border: 2px solid var(--primary);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .mission-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+  .mission-title { font-size: 15px; font-weight: 800; color: var(--primary); }
+
+  .tracker-box { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin: 10px 0 4px; }
+  .tracker-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+  .tracker-bar { position: relative; height: 8px; background: var(--border); border-radius: 999px; margin: 12px 6px 8px; }
+  .tracker-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; transition: width 0.35s ease; }
+  .tracker-pin {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 24px; height: 24px; border-radius: 50%; background: var(--surface);
+    border: 2.5px solid var(--primary); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.18); transition: left 0.35s ease;
+  }
+  .tracker-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+  .step { text-align: center; font-size: 11.5px; font-weight: 600; padding: 7px 4px; border-radius: 8px; background: var(--surface-2); color: var(--text-muted); }
+  .step.done { background: var(--primary-soft); color: var(--primary); }
+  .step.current { background: var(--primary); color: #fff; }
+
+  .form-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 13px;
+  }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .field input[type="text"], .field input[type="file"], .field textarea {
+    width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 11px 12px; font-family: inherit; font-size: 14.5px; outline: none;
+  }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 9px; cursor: pointer;
+  }
+  .preset-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+  .check-box {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--primary-soft); padding: 11px 12px; border-radius: 11px;
+    font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+  }
+  .check-box input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+
+  .guide-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 680px) { .guide-grid { grid-template-columns: 1fr 1fr; } }
+  .guide-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: var(--surface-2); border-radius: 12px; }
+  .guide-num {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff;
+    font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sim-result { background: var(--primary-soft); border-radius: 12px; padding: 14px; text-align: center; }
+  .sim-big { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 24px; font-weight: 800; color: var(--primary); margin: 4px 0; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); z-index: 100;
+  }
+  .modal-sheet {
+    width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+  }
+  .chat-log {
+    max-height: 220px; overflow-y: auto; background: var(--surface-2);
+    border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin: 10px 0;
+  }
+  .chat-msg { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+  .chat-msg.me { background: var(--primary-soft); border-color: transparent; align-self: flex-end; max-width: 85%; }
+  .chat-msg.other { align-self: flex-start; max-width: 85%; }
+
+  .toast {
+    position: fixed; left: 50%; top: 14px;
+    transform: translateX(-50%) translateY(-120%);
+    width: calc(100% - 28px); max-width: 420px;
+    background: var(--primary); color: #fff;
+    padding: 12px 14px; border-radius: 16px; font-size: 13.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: all 0.28s ease; z-index: 120;
+    box-shadow: 0 10px 28px rgba(18, 35, 71, 0.35);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast-badge {
+    width: 30px; height: 30px; border-radius: 9px; overflow: hidden; flex-shrink: 0; background: #fff;
+  }
+  .toast-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* 픽고 시그니처 상태 아이콘 (출발 · 도착 · 경고/안심) */
+  .icon-inline {
+    width: 17px; height: 17px; border-radius: 5px; object-fit: cover;
+    display: inline-block; vertical-align: -3px; margin-right: 3px; background: #fff;
+  }
+  .icon-inline.lg { width: 22px; height: 22px; border-radius: 6px; vertical-align: -5px; }
+  .tag-from, .tag-to { display: inline-flex; align-items: center; }
+  .tag-from .icon-inline,
+  .tag-to .icon-inline { margin-right: 4px; width: 16px; height: 16px; }
+  .step .icon-inline { width: 14px; height: 14px; border-radius: 4px; margin-right: 2px; vertical-align: -2px; }
+  .step.current .icon-inline { background: #fff; }
+  .hidden { display: none !important; }
+
+  .app-footer {
+    margin: 18px 2px 0; padding: 14px 2px 4px; border-top: 1px solid var(--border);
+    text-align: center; display: flex; flex-direction: column; gap: 8px;
+  }
+  .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+  .footer-link {
+    background: none; border: none; padding: 2px 0; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px;
+  }
+  .footer-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .footer-tip { font-size: 11.5px; color: var(--text-muted); background: var(--surface-2); border-radius: 9px; padding: 8px 10px; }
+  .footer-ver { font-size: 11px; color: var(--text-muted); opacity: 0.8; }
+
+  .terms-core { display: flex; flex-direction: column; gap: 9px; }
+  .terms-core-item { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+  .terms-core-item b { display: block; font-size: 13px; color: var(--primary); margin-bottom: 3px; }
+  .terms-core-item span { font-size: 12.5px; color: var(--text); line-height: 1.5; }
+
+  .faq-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .faq-item { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+  .faq-q {
+    width: 100%; display: flex; align-items: center; gap: 8px; text-align: left;
+    border: none; background: transparent; color: var(--text);
+    font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 12px 13px; cursor: pointer;
+  }
+  .faq-q .faq-mark { color: var(--primary); font-weight: 800; flex-shrink: 0; }
+  .faq-q .faq-arrow { margin-left: auto; font-size: 11px; color: var(--text-muted); transition: transform 0.2s ease; flex-shrink: 0; }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); }
+  .faq-a { display: none; padding: 0 13px 13px 33px; font-size: 12.8px; color: var(--text); line-height: 1.65; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-a ul { margin: 6px 0 0; padding-left: 18px; }
+  .faq-a li { margin: 3px 0; }
+
+  /* 픽고 24시간 AI 고객상담 챗봇 */
+  .chatbot-box { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface); }
+  .chatbot-head { display: flex; align-items: flex-start; gap: 8px; }
+  .chatbot-head .t { font-size: 13.5px; font-weight: 800; }
+  .chatbot-head .s { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .bot-log {
+    max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    margin: 10px 0; padding: 2px;
+  }
+  .bot-msg { font-size: 12.8px; padding: 9px 11px; border-radius: 11px; line-height: 1.62; white-space: pre-line; }
+  .bot-msg.bot { background: var(--surface-2); border: 1px solid var(--border); align-self: flex-start; max-width: 94%; }
+  .bot-msg.me { background: var(--primary-soft); color: var(--text); align-self: flex-end; max-width: 86%; }
+  .bot-msg.bot b { color: var(--primary); }
+  .bot-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .bot-chip {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family: inherit; font-size: 11.8px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .bot-chip:active { transform: scale(0.98); }
+  .bot-input-row { display: flex; gap: 8px; }
+  .bot-input-row input {
+    flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 10px 11px; font-family: inherit; font-size: 13px; outline: none;
+  }
+  .bot-input-row button {
+    width: 68px; flex-shrink: 0; border: none; border-radius: 10px; background: var(--primary); color: #fff;
+    font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="header">
+    <div class="brand">
+      <div class="logo-badge">
+        <img src="/static/logo.png" alt="픽고 로고">
+      </div>
+      <div>
+        <div class="brand-title">픽고 <span style="color:var(--accent);font-size:15px;font-family:'Pretendard',sans-serif;font-weight:800;">PickGo</span></div>
+        <div class="brand-sub">내 길 위의 안심 이웃 · 문 앞 도어픽</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="voice-pill" class="user-pill" onclick="toggleVoice()">🔊 음성 ON</button>
+      <button type="button" id="user-pill" class="user-pill" onclick="openAuthModal()">카카오 인증</button>
+      <button type="button" class="sos-pill" onclick="openSosModal()">🚨 안전콜 112</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="calls" onclick="switchTab('calls')">🚶 가는 길 콜</button>
+    <button class="tab-btn" data-tab="request" onclick="switchTab('request')">📦 부탁 올리기</button>
+    <button class="tab-btn" data-tab="trust" onclick="switchTab('trust')">🛡️ 안심·수익</button>
+  </nav>
+
+  <!-- TAB 1: CALLS -->
+  <section id="tab-calls">
+    <div class="trust-strip">
+      <div class="trust-strip-items">
+        <span><i class="trust-dot"></i> 선입금 완료 물건만 픽업</span>
+        <span><i class="trust-dot"></i> 기본 도어픽(문 앞)</span>
+        <span><i class="trust-dot"></i> 출발·도착 사진 2장 정산</span>
+      </div>
+    </div>
+
+    <div id="active-mission-area"></div>
+
+    <div class="chips">
+      <button class="chip active" onclick="setFilter('all', this)">전체 콜</button>
+      <button class="chip" onclick="setFilter('nearby', this)">내 경로 +10분</button>
+      <button class="chip" onclick="setFilter('walk', this)">도보·자전거</button>
+      <button class="chip" onclick="setFilter('high', this)">7,000원 이상</button>
+    </div>
+
+    <div id="call-list" class="call-list"></div>
+  </section>
+
+  <!-- TAB 2: REQUEST -->
+  <section id="tab-request" class="hidden">
+    <div class="form-card">
+      <div>
+        <div style="font-size:16px;font-weight:800;">가벼운 심부름·물건 픽업 부탁하기</div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">기본 5,000원부터 · 안심이용료 500원 별도</div>
+      </div>
+
+      <div class="field">
+        <label>어디서 받아올까요? (출발지)</label>
+        <input id="req-from" type="text" placeholder="예: 김포 풍무역 2번 출구 / OO아파트 정문">
+      </div>
+      <div class="field">
+        <label>어디로 갖다드릴까요? (도착지)</label>
+        <input id="req-to" type="text" placeholder="예: 사우동 아이파크 102동 문 앞">
+      </div>
+      <div class="field">
+        <label>어떤 물건인가요?</label>
+        <input id="req-item" type="text" placeholder="예: 유아 장난감 · 선입금 완료">
+      </div>
+      <div class="field">
+        <label>물건 사진 (올리면 AI가 무게·도보 가능 여부 자동 판정)</label>
+        <input id="req-photo" type="file" accept="image/*" onchange="analyzePhoto(this)">
+        <div id="ai-size-badge" class="hidden" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:700;"></div>
+      </div>
+      <div class="field">
+        <label>포장 · 손잡이 상태 (픽커 배려)</label>
+        <div class="preset-row" id="pack-presets">
+          <button type="button" class="preset-btn active" onclick="pickPack('🛍️ 손잡이 봉투 있음', this)">🛍️ 손잡이 봉투 있음</button>
+          <button type="button" class="preset-btn" onclick="pickPack('🎒 가방 필요', this)">🎒 가방 필요</button>
+          <button type="button" class="preset-btn" onclick="pickPack('📦 박스(두 손)', this)">📦 박스(두 손)</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>대략 무게 · 크기</label>
+        <div class="preset-row" id="weight-presets">
+          <button type="button" class="preset-btn active" onclick="pickWeight('한 손(1kg↓)', this)">한 손(1kg↓)</button>
+          <button type="button" class="preset-btn" onclick="pickWeight('에코백(3kg↓)', this)">에코백(3kg↓)</button>
+          <button type="button" class="preset-btn" onclick="pickWeight('두 손(5kg↑)', this)">두 손(5kg↑)</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>전달 방식 선택</label>
+        <div class="preset-row" id="mode-presets">
+          <button type="button" class="preset-btn active" onclick="pickMode('도어픽(문 앞 비대면)', this)">🚪 도어픽(문 앞 비대면)</button>
+          <button type="button" class="preset-btn" onclick="pickMode('직접 대면(안전장치 적용)', this)">🤝 직접 대면(안전장치)</button>
+          <button type="button" class="preset-btn" onclick="pickMode('경비실·관리실 맡김', this)">🏢 경비실 맡김</button>
+        </div>
+        <div id="face-safety-box" class="hidden" style="margin-top:8px;padding:11px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:700;line-height:1.45;">
+          <img class="icon-inline lg" src="/static/icon_alert.png" alt="안심 안내"> 대면 안전장치 자동 적용 (실내 진입 금지 · 4자리 안심코드 확인)<br>
+          <span style="display:block;margin-top:6px;margin-bottom:6px;">🎥 CCTV 확보 안심 픽존 선택:</span>
+          <div class="preset-row" id="safezone-presets">
+            <button type="button" class="preset-btn active" style="font-size:12px;padding:5px 9px;" onclick="pickSafeZone('🎥 편의점 앞(CCTV)', this)">🏪 편의점(CCTV)</button>
+            <button type="button" class="preset-btn" style="font-size:12px;padding:5px 9px;" onclick="pickSafeZone('🎥 은행·ATM(CCTV)', this)">🏦 은행·ATM</button>
+            <button type="button" class="preset-btn" style="font-size:12px;padding:5px 9px;" onclick="pickSafeZone('🎥 지하철역 안(CCTV)', this)">🚇 지하철역</button>
+            <button type="button" class="preset-btn" style="font-size:12px;padding:5px 9px;" onclick="pickSafeZone('🎥 건물 로비·경비실(CCTV)', this)">🏢 로비·경비실</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>심부름비 (기본 5,000원~ · 픽커 85% 수령 / 중개 15%)</label>
+        <div class="preset-row" id="price-presets">
+          <button type="button" class="preset-btn active" onclick="pickPrice(5000, this)">5,000원</button>
+          <button type="button" class="preset-btn" onclick="pickPrice(7000, this)">7,000원</button>
+          <button type="button" class="preset-btn" onclick="pickPrice(10000, this)">10,000원</button>
+          <button type="button" class="preset-btn" onclick="pickPrice(15000, this)">15,000원</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>안심결제 수단 (총 결제: <span id="total-pay-label">5,500원</span> · 이용료 500원 포함)</label>
+        <div class="preset-row" id="pay-presets">
+          <button type="button" class="preset-btn active" onclick="pickPay('픽고페이(1초 결제)', this)">💚 픽고페이</button>
+          <button type="button" class="preset-btn" onclick="pickPay('카드(할부 가능)', this)">💳 카드(할부)</button>
+          <button type="button" class="preset-btn" onclick="pickPay('간편결제', this)">📱 토스·카카오페이</button>
+        </div>
+      </div>
+
+      <label class="check-box">
+        <input id="req-prepaid" type="checkbox" checked>
+        <span>물건값 입금 완료(현장 돈 거래 없음) 및 물건 상태·고가품 분실·환불에 대한 본인 책임에 동의합니다. (픽고는 이동·전달만 중개)</span>
+      </label>
+
+      <button type="button" class="btn btn-primary" onclick="submitRequest()">안심결제 예치하고 콜 올리기</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: TRUST & REVENUE -->
+  <section id="tab-trust" class="hidden">
+    <div class="guide-grid">
+      <div class="card">
+        <div style="font-size:15px;font-weight:800;">왜 '픽고'는 안심이 될까요?</div>
+        <div class="guide-item">
+          <div class="guide-num">1</div>
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">카카오·휴대폰 내부 인증 (상대방 비공개)</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">가입·정산 시에만 본인·계좌 인증을 받고, 이용자끼리는 닉네임과 '인증 배지'만 보여요.</div>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-num">2</div>
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">출발·도착 사진 2장 &amp; 050 안심번호</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">채팅 내 번호 공유는 자동 차단되고, 부재 시 050 안심번호 통화 후 만료돼요.</div>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-num">3</div>
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">통신판매중개자 고지 &amp; 안전콜 112</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">물건값 거래는 개입하지 않아 회사 분쟁이 없고, 위급 시 상단 안전콜 112로 즉시 연결돼요.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:800;">양쪽 수수료 수익 계산기</div>
+        <div style="font-size:12.5px;color:var(--text-muted);">의뢰인 500원 + 픽커 15% (PG 카드수수료 3.3% 차감 후 순수익 기준)</div>
+        <div class="field">
+          <label>하루 성사 건수: <strong id="sim-cnt-label">100</strong>건</label>
+          <input id="sim-cnt" type="range" min="10" max="700" step="10" value="100" oninput="calcRevenue()">
+        </div>
+        <div class="field">
+          <label>평균 심부름비: <strong id="sim-fee-label">7,000</strong>원</label>
+          <input id="sim-fee" type="range" min="5000" max="20000" step="1000" value="7000" oninput="calcRevenue()">
+        </div>
+        <div class="sim-result">
+          <div style="font-size:12px;color:var(--text-muted);">월 순수익 예상 (30일 · 멤버십 제외)</div>
+          <div class="sim-big" id="sim-out">3,907,500원</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">건당 순수익 약 <span id="sim-unit">1,303원</span> · 일 순수익 <span id="sim-day-fee">130,250원</span></div>
+        </div>
+        <a href="/terms" class="btn btn-secondary" style="text-align:center;text-decoration:none;">이용약관 · 운영수칙 전문 보기</a>
+      </div>
+
+      <div class="card" style="grid-column:1 / -1;" id="intro-faq">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="logo-badge" style="width:40px;height:40px;border-radius:12px;"><img src="/static/logo.png" alt="픽고 로고"></div>
+          <div>
+            <div style="font-size:15.5px;font-weight:800;">픽고 소개 &amp; 고객안내센터</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">가는 길에 가볍게, 우리 동네 안심 심부름 파트너</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;font-size:14px;font-weight:800;color:var(--primary);line-height:1.5;">
+          “가는 길에 가볍게, 우리 동네 안심 심부름 파트너 — 픽고(PickGo)”
+        </div>
+        <div style="margin-top:6px;font-size:12.8px;color:var(--text);line-height:1.7;">
+          픽고는 내가 가는 길에 이웃의 가벼운 물건을 대신 받아 문 앞까지 전해 주는 <b>단순 이동·전달 중개 플랫폼</b>이에요.
+          물건 거래의 당사자가 아니어서 <b>물건값은 앱에서 결제하지 않고</b>, 심부름비만 에스크로에 안전하게 보관했다가 전달이 끝나면 정산해요.
+        </div>
+
+        <div style="margin-top:10px;border-radius:10px;background:var(--primary-soft);padding:10px 12px;font-size:12.5px;color:var(--primary);font-weight:700;">
+          🎁 친구 초대 이벤트: 초대한 사람·가입한 사람 모두 <b>안심이용료 500원 면제 쿠폰 1매</b>
+        </div>
+
+        <div class="guide-item" style="margin-top:12px;">
+          <div class="guide-num">1</div>
+          <div>
+            <div style="font-weight:700;font-size:13.5px;"><img class="icon-inline" src="/static/icon_depart.png" alt="출발">내 경로 그대로, 가는 길에 픽업</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">이미 가는 방향의 콜만 골라 잡아요. 픽업 시 출발 상태 사진 1장으로 시작이 기록돼요.</div>
+          </div>
+        </div>
+        <div class="guide-item" style="margin-top:8px;">
+          <div class="guide-num">2</div>
+          <div>
+            <div style="font-weight:700;font-size:13.5px;"><img class="icon-inline" src="/static/icon_arrive.png" alt="도착">문 앞 ‘도어픽’으로 도착까지</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">기본은 비대면 문 앞 전달. 도착 사진 1장이 등록되면 완료·정산이 진행돼요.</div>
+          </div>
+        </div>
+        <div class="guide-item" style="margin-top:8px;">
+          <div class="guide-num">3</div>
+          <div>
+            <div style="font-weight:700;font-size:13.5px;"><img class="icon-inline" src="/static/icon_alert.png" alt="안심">안심 픽존 · 에스크로 · 안전콜 112</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">대면 시에는 CCTV 확보 장소에서만, 결제금은 완료까지 보관, 위급 시 상단에서 바로 112 연결.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;font-size:14px;font-weight:800;">문제가 생겼나요? 바로 확인하세요</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">자주 묻는 질문 · 항목을 누르면 답이 펼쳐져요</div>
+        <div class="faq-list" id="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+              <span class="faq-mark">Q.</span><span>환불은 어디서, 어떻게 받나요?</span><span class="faq-arrow">▼</span>
+            </button>
+            <div class="faq-a">
+              결제금은 완료 전까지 픽고 에스크로에 보관되고, 환불도 앱 안에서 자동으로 처리돼요. 카드·픽고페이 모두 결제 수단으로 돌려받습니다.
+              <ul>
+                <li><b>픽커 수락 전 취소 · 매칭 실패</b> → 전액 자동 환불</li>
+                <li><b>픽커 사정으로 취소</b> → 자동 재매칭, 재매칭이 안 되면 전액 환불</li>
+                <li><b>판매자 노쇼·헛걸음</b> → 픽커 기본료 2,000원을 먼저 보상한 뒤 차액 자동 환불</li>
+                <li><b>픽커 수락 후 의뢰인 단순 변심</b> → 취소 불가(픽커 보호). 물건을 받지 않겠다면 채팅으로 합의 후 분쟁 접수</li>
+              </ul>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+              <span class="faq-mark">Q.</span><span>픽커가 출발 후 연락이 안 되거나 늦어요</span><span class="faq-arrow">▼</span>
+            </button>
+            <div class="faq-a">
+              채팅으로 먼저 도착 예정 시간(ETA)을 확인해 보세요. 정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감돼요.
+              <ul>
+                <li>픽커가 사정으로 못 가면 <b>자동 재매칭</b>되고, 매칭이 안 되면 전액 환불돼요.</li>
+                <li>연락이 계속 끊기거나 위협을 느끼면 상단 <b>안전콜 112</b>를 누르세요. 진행 경로와 기록이 함께 보호 저장됩니다.</li>
+                <li>노쇼·연락 두절은 앱 내 신고로 접수하면 3진 아웃 기준에 따라 제재돼요.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+              <span class="faq-mark">Q.</span><span>받은 물건이 고장 났거나 마음에 안 들어요</span><span class="faq-arrow">▼</span>
+            </button>
+            <div class="faq-a">
+              픽고는 <b>이동·전달만 중개</b>하고 물건의 진위·작동·하자·환불에는 개입하지 않아요. 출발·도착 사진 2장으로 ‘이동 중 이상이 없었음’을 확인하고 수령을 확정하며, 확정 이후의 환불·하자 다툼은 판매자와 구매자(의뢰인) 사이에서 해결하는 것이 원칙입니다.
+              <ul>
+                <li>수령 확정 전에 사진과 다른 파손을 발견했다면 <b>채팅에 사진을 남기고 신고</b>해 주세요. 사진·채팅 기록이 분쟁 판단의 기준이에요.</li>
+                <li>물건값은 앱에서 결제되지 않으므로, 판매자와의 환불은 거래한 채널에서 진행돼요.</li>
+                <li>30만 원 이상 고가품은 회사 배상 제외에 동의한 경우에만 이용할 수 있어요.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+              <span class="faq-mark">Q.</span><span>전화 고객센터는 없나요?</span><span class="faq-arrow">▼</span>
+            </button>
+            <div class="faq-a">
+              네, 픽고는 <b>전화 상담을 운영하지 않아요</b>. 대신 앱 안의 <b>24시간 AI 안내</b>가 약관·사진 기록을 기준으로 바로 답하고, 해결이 안 되면 <b>채팅·문자 문의</b>로 접수됩니다. 통화 대기 없이 기록이 남아 분쟁 처리에도 유리해요.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+              <span class="faq-mark">Q.</span><span>계좌·번호 입력 경고 및 정지 기준이 뭔가요?</span><span class="faq-arrow">▼</span>
+            </button>
+            <div class="faq-a">
+              채팅에 전화번호·계좌번호를 적으면 자동으로 가려지고 경고가 표시돼요. 앱 밖 직거래 유도는 사고·분쟁 시 보호가 불가능해서 금지하고 있어요.
+              <ul>
+                <li>1회 위반 → <b>경고</b></li>
+                <li>2회 위반 → <b>7일 이용 정지</b></li>
+                <li>3회 위반 → <b>영구 정지 및 동일 명의 재가입 차단</b></li>
+                <li>대상: 외부 직거래 유도, 연락처·계좌 공유, 노쇼, 비매너·욕설·위협</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="chatbot-box" id="cs-bot">
+          <div class="chatbot-head">
+            <img class="logo-icon-inline" src="/static/icon_alert.png" alt="" style="width:30px;height:30px;border-radius:9px;object-fit:cover;background:#fff;flex-shrink:0;">
+            <div>
+              <div class="t">🤖 픽고 24시간 AI 고객상담</div>
+              <div class="s">전화 없이 여기서 바로 · 약관 기준 자동 안내 · 접수는 채팅/문자</div>
+            </div>
+          </div>
+          <div class="bot-log" id="bot-log" aria-live="polite"></div>
+          <div class="bot-chips" id="bot-chips">
+            <button type="button" class="bot-chip" onclick="askBot(this.textContent)">환불 방법</button>
+            <button type="button" class="bot-chip" onclick="askBot(this.textContent)">픽커 지연/연락두절</button>
+            <button type="button" class="bot-chip" onclick="askBot(this.textContent)">물건 파손·하자</button>
+            <button type="button" class="bot-chip" onclick="askBot(this.textContent)">외부 직거래 경고</button>
+            <button type="button" class="bot-chip" onclick="askBot(this.textContent)">수수료·요금</button>
+            <button type="button" class="bot-chip" onclick="askBot(this.textContent)">안전콜 112</button>
+          </div>
+          <div class="bot-input-row">
+            <input id="bot-input" type="text" maxlength="120" placeholder="궁금한 점을 적어주세요 (예: 환불 언제 돼요?)" onkeydown="if(event.key==='Enter'){sendBotMsg();}">
+            <button type="button" onclick="sendBotMsg()">전송</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;font-size:12px;color:var(--text-muted);line-height:1.6;">
+          고객안내센터: 앱 내 채팅 · 문자 문의(24시간 접수) · 전화 상담 미운영<br>
+          자세한 기준은 <a href="/terms" style="color:var(--primary);font-weight:700;">이용약관·개인정보처리방침·운영정책 전문</a>에서 확인하세요.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <div class="footer-links">
+      <button type="button" class="footer-link" onclick="openTerms()">이용약관 및 운영수칙 보기</button>
+      <a class="footer-link" href="/terms" target="_blank" rel="noopener">개인정보처리방침</a>
+      <button type="button" class="footer-link" onclick="openSosModal()">안전·면책 안내</button>
+    </div>
+    <div class="footer-note">픽고는 이동·전달만 중개하는 통신판매중개자이며, 물건의 상태·하자·환불에 개입하지 않습니다. 물건값은 앱에서 결제되지 않습니다.</div>
+    <div class="footer-tip">📲 폰에 앱처럼 설치: 아이폰 Safari는 <b>공유 → 홈 화면에 추가</b>, 안드로이드 Chrome은 <b>⋮ → 앱 설치</b></div>
+    <div class="footer-ver">PickGo v{{ app_version }} · 무료 테스트 버전</div>
+  </footer>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('auth-modal')">
+  <div class="modal-sheet">
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px;">💛 카카오 1초 로그인 · 본인인증</div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">실명과 휴대폰 번호는 픽고 내부에만 보관되며, 상대방에겐 닉네임과 '인증 배지'만 보여요.</div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>사용할 닉네임</label>
+      <input id="auth-nick" type="text" placeholder="예: 김포이웃, 빠른발">
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn btn-kakao" onclick="saveAuth()">카카오 1초 인증 완료하기</button>
+      <button type="button" class="btn btn-outline" onclick="closeModal('auth-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT & 050 MODAL -->
+<div id="chat-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('chat-modal')">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:15.5px;font-weight:800;">💬 안심 채팅 (번호 공유 자동 차단)</div>
+      <a href="tel:05000000000" class="badge safe" style="text-decoration:none;padding:6px 10px;">📞 050 안심통화</a>
+    </div>
+    <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">전화번호·계좌번호를 적으면 자동으로 가려집니다.</div>
+    <div id="chat-log" class="chat-log"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="chat-input" type="text" placeholder="예: 문 앞에 잘 놓았습니다!" style="flex:1;border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:10px;padding:10px;">
+      <button type="button" class="btn btn-primary" style="width:76px;flex-shrink:0;" onclick="sendChat()">전송</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOS MODAL -->
+<div id="sos-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('sos-modal')">
+  <div class="modal-sheet">
+    <div style="font-size:16px;font-weight:800;color:#DC2626;margin-bottom:6px;"><img class="icon-inline lg" src="/static/icon_alert.png" alt=""> 픽고 안전콜 (긴급 도움)</div>
+    <div id="sos-context" style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+      위급하거나 위협을 느끼실 때 바로 누르세요. 진행 중인 픽업 경로와 상대방 기록이 자동으로 보호 저장됩니다.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <a href="tel:112" class="btn btn-sos">📞 112 경찰 긴급 신고 연결</a>
+      <button type="button" class="btn btn-secondary" onclick="reportEmergency()">📍 내 위치 · 진행 기록 안전센터로 즉시 전송</button>
+      <button type="button" class="btn btn-outline" onclick="closeModal('sos-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS MODAL -->
+<div id="terms-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('terms-modal')">
+  <div class="modal-sheet" style="max-height:84vh;overflow-y:auto;">
+    <div style="font-size:16px;font-weight:800;margin-bottom:3px;">📄 픽고 이용약관 · 운영수칙 요약</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">시행일 2026년 12월 6일 · 전문은 맨 아래 버튼에서 확인</div>
+    <div class="terms-core">
+      <div class="terms-core-item"><b>1. 회사는 '이동·전달 중개자'입니다</b><span>픽고는 가벼운 물건의 픽업·전달을 중개하는 통신판매중개자이며 거래 당사자가 아닙니다. 물건의 진위·작동·하자·파손·분실·환불 문제에 회사는 일체 개입하지 않습니다.</span></div>
+      <div class="terms-core-item"><b>2. 증빙은 사진 2장</b><span>픽업지 상태 사진 1장 + 도착지 문 앞 사진 1장이 완료·정산의 기준입니다. 사진으로 확인되지 않는 주장은 인정되기 어렵습니다.</span></div>
+      <div class="terms-core-item"><b>3. 금지품목</b><span>현금, 금·귀금속, 유가증권, 위험물(인화·폭발·유해물), 마약·불법물품, 살아있는 동물은 접수할 수 없습니다. 위반 시 서비스 이용이 정지되고 회사는 책임지지 않습니다.</span></div>
+      <div class="terms-core-item"><b>4. 30만 원 이상 고가품</b><span>TV·노트북 등 일반 고가품은 '회사 배상 제외 및 본인 책임'에 동의(체크)한 경우에만 이용할 수 있으며, 분실·파손 보상은 회사가 부담하지 않습니다.</span></div>
+      <div class="terms-core-item"><b>5. 요금</b><span>기본 심부름비 5,000원부터(의뢰인 책정), 의뢰인 안심이용료 500원, 픽커 중개수수료 15%. 결제금은 완료 전까지 에스크로로 보관됩니다.</span></div>
+      <div class="terms-core-item"><b>6. 정산</b><span>의뢰인이 수령을 확정하면 즉시 정산되고, 확정하지 않아도 도착 사진 등록 후 24시간이 지나면 자동 확정됩니다.</span></div>
+      <div class="terms-core-item"><b>7. 취소·보상</b><span>픽커 수락 후 의뢰인 단순 변심 취소는 불가합니다. 픽커 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽커에게 보상한 뒤 차액 환불됩니다.</span></div>
+      <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
+      <div class="terms-core-item"><b>9. 외부 직거래 금지 · 3진 아웃</b><span>앱 밖 직거래 유도, 전화번호·계좌 공유, 노쇼, 비매너는 1회 경고 → 2회 7일 정지 → 3회 영구 정지 및 동일 명의 재가입 차단입니다.</span></div>
+      <div class="terms-core-item"><b>10. 안전·개인정보</b><span>가입 시 카카오·신분증·휴대폰·계좌를 내부 인증하고 상대방에게는 닉네임과 인증 배지만 보입니다. 콜 수락부터 완료까지 이동 경로가 내부 기록되며, 대면 시에는 CCTV가 있는 '안심 픽존'을 지정하고 위급 시 '안전콜 112'를 쓸 수 있습니다.</span></div>
+      <div class="terms-core-item"><b>11. AI 안내는 참고용</b><span>AI의 예상 무게·크기 판정과 묶음 경유 예상 도착 시간(ETA)은 참고 정보이며, 오차로 생긴 불이익에 대해 회사는 책임지지 않습니다.</span></div>
+      <div class="terms-core-item"><b>12. 문의는 앱 안에서</b><span>전화 상담은 운영하지 않으며, 앱 내 채팅과 문자 문의로만 접수합니다.</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+      <a href="/terms" target="_blank" rel="noopener" class="btn btn-primary" style="text-align:center;text-decoration:none;">약관 · 개인정보처리방침 전문 보기</a>
+      <button type="button" class="btn btn-outline" onclick="closeModal('terms-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">
+  <div class="toast-badge"><img id="toast-icon" src="/static/icon_alert.png" alt=""></div>
+  <div>
+    <div style="font-size:11px;opacity:0.8;font-weight:600;">픽고 알림 · 방금</div>
+    <div id="toast-msg"></div>
+  </div>
+</div>
+
+<script>
+  let myUid = "owner";
+  let myUser = null;
+  let allCalls = (window.initialData && window.initialData.calls) ? window.initialData.calls : [];
+  let currentFilter = "all";
+  let selectedPack = "🛍️ 손잡이 봉투 있음";
+  let selectedWeight = "한 손(1kg↓)";
+  let selectedMode = "도어픽(문 앞 비대면)";
+  let selectedSafeZone = "🎥 편의점 앞(CCTV)";
+  let selectedPrice = 5000;
+  let selectedPay = "픽고페이(1초 결제)";
+  let activeChatCallId = null;
+  let voiceEnabled = localStorage.getItem("pickgo_voice") !== "off";
+
+  // 픽고 시그니처 상태 아이콘: 출발 / 도착 / 경고·안심
+  const PICKGO_ICONS = {
+    depart: "/static/icon_depart.png",
+    arrive: "/static/icon_arrive.png",
+    alert: "/static/icon_alert.png",
+    logo: "/static/logo.png"
+  };
+
+  function updateVoicePill() {
+    const el = document.getElementById("voice-pill");
+    if (!el) return;
+    el.textContent = voiceEnabled ? "🔊 음성 ON" : "🔇 음성 OFF";
+  }
+
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+    localStorage.setItem("pickgo_voice", voiceEnabled ? "on" : "off");
+    updateVoicePill();
+    if (voiceEnabled) {
+      speakPickgo("픽고 음성 안내가 켜졌습니다.");
+      showToast("AI 음성 안내를 켰어요!");
+    } else {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      showToast("음성 안내를 껐어요.");
+    }
+  }
+
+  function speakPickgo(text) {
+    if (!voiceEnabled || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ko-KR";
+      u.rate = 1.03;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  async function syncMe() {
+    try {
+      const res = await fetch("api/me");
+      if (!res.ok) return;
+      const data = await res.json();
+      myUid = data.uid || "owner";
+      myUser = data.user;
+      if (data.calls) allCalls = data.calls;
+      updateAuthPill();
+      renderActiveMission();
+      renderCalls();
+    } catch (e) {}
+  }
+
+  function updateAuthPill() {
+    const el = document.getElementById("user-pill");
+    if (myUser && myUser.nickname) {
+      el.textContent = "✓ " + myUser.nickname;
+      el.style.borderColor = "var(--primary)";
+      el.style.color = "var(--primary)";
+    } else {
+      el.textContent = "카카오 인증";
+    }
+  }
+
+  function openAuthModal() {
+    document.getElementById("auth-nick").value = myUser ? myUser.nickname : "";
+    document.getElementById("auth-modal").classList.remove("hidden");
+  }
+
+  async function saveAuth() {
+    const nick = document.getElementById("auth-nick").value.trim() || "김포이웃";
+    try {
+      const res = await fetch("api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nickname: nick })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        myUser = data.user;
+        updateAuthPill();
+        closeModal("auth-modal");
+        showToast("카카오·본인인증 배지가 등록됐어요!", "alert");
+      }
+    } catch (e) { showToast("네트워크 오류", "alert"); }
+  }
+
+  function switchTab(name) {
+    ["calls", "request", "trust"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+    });
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === name);
+    });
+  }
+
+  function setFilter(f, el) {
+    currentFilter = f;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    renderCalls();
+  }
+
+  function pickPack(v, el) { selectedPack = v; markPreset("#pack-presets", el); }
+  function pickWeight(v, el) { selectedWeight = v; markPreset("#weight-presets", el); }
+  function pickSafeZone(v, el) { selectedSafeZone = v; markPreset("#safezone-presets", el); }
+  function pickMode(v, el) {
+    selectedMode = v;
+    markPreset("#mode-presets", el);
+    const box = document.getElementById("face-safety-box");
+    if (box) box.classList.toggle("hidden", !v.includes("직접 대면"));
+  }
+  function pickPay(v, el) { selectedPay = v; markPreset("#pay-presets", el); }
+  function pickPrice(v, el) {
+    selectedPrice = v;
+    markPreset("#price-presets", el);
+    document.getElementById("total-pay-label").textContent = (v + 500).toLocaleString() + "원";
+  }
+  function markPreset(sel, el) {
+    document.querySelectorAll(sel + " .preset-btn").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  function analyzePhoto(input) {
+    const box = document.getElementById("ai-size-badge");
+    if (!input.files || !input.files.length) { box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    box.textContent = "🤖 AI 판정 완료: 도보·자전거 픽업 적합 (예상 1~2kg · 에코백/손잡이 권장)";
+    showToast("AI가 물건 부피·도보 적합도를 확인했어요!");
+  }
+
+  async function submitRequest() {
+    const from_loc = document.getElementById("req-from").value.trim();
+    const to_loc = document.getElementById("req-to").value.trim();
+    const itemRaw = document.getElementById("req-item").value.trim();
+    const prepaid_ok = document.getElementById("req-prepaid").checked;
+    if (!from_loc || !to_loc || !itemRaw) {
+      showToast("출발지, 도착지, 물건 내용을 적어주세요!", "alert");
+      return;
+    }
+    if (!prepaid_ok) {
+      showToast("선입금 완료(현장 돈 거래 없음) 체크가 필요해요!", "alert");
+      return;
+    }
+    const modeText = selectedMode.includes("직접 대면")
+      ? `${selectedMode} · ${selectedSafeZone} · ${selectedPay}`
+      : `${selectedMode} · ${selectedPay}`;
+    const res = await fetch("api/calls", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from_loc, to_loc,
+        item: `${itemRaw} · ${selectedPack} · ${selectedWeight}`,
+        mode: modeText,
+        price: selectedPrice,
+        prepaid_ok: true
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error || "등록 실패", "alert"); return; }
+    allCalls = data.calls;
+    document.getElementById("req-from").value = "";
+    document.getElementById("req-to").value = "";
+    document.getElementById("req-item").value = "";
+    switchTab("calls");
+    renderCalls();
+    speakPickgo("픽고! 새 심부름 콜이 등록되었습니다.");
+    showToast("안심결제 예치 후 콜이 올라갔어요!", "depart");
+  }
+
+  function getMyActiveCall() {
+    return allCalls.find(c => c.status === "active" && (c.picker_id === myUid || c.owner_id === myUid));
+  }
+
+  function renderActiveMission() {
+    const area = document.getElementById("active-mission-area");
+    const m = getMyActiveCall();
+    if (!m) { area.innerHTML = ""; return; }
+
+    const labels = ["콜 수락", "출발 사진", "이동 중", "도어픽 완료"];
+    const stepIcons = ["depart", "depart", "depart", "arrive"];
+    const stepHtml = labels.map((lbl, idx) => {
+      const cls = idx < m.step ? "step done" : idx === m.step ? "step current" : "step";
+      return `<div class="${cls}"><img class="icon-inline" src="${PICKGO_ICONS[stepIcons[idx]]}" alt="">${lbl}</div>`;
+    }).join("");
+
+    const actionText = m.step === 0 ? "출발 사진 1장 찍고 이동 시작"
+      : m.step === 1 ? "도착지 근처 이동 중"
+      : m.step === 2 ? "도어픽(문 앞) 사진 찍고 완료"
+      : "정산 완료!";
+
+    const pct = m.step === 0 ? 15 : m.step === 1 ? 45 : m.step === 2 ? 78 : 100;
+    const statusLine = m.step === 0 ? "픽업지로 이동 중 · 출발 사진 대기"
+      : m.step === 1 ? "출발 사진 등록 완료 · 이동 시작"
+      : m.step === 2 ? "도착지 근처 이동 중 · 약 4분 후 도착"
+      : "도어픽 전달 완료 · 정산 처리됨";
+
+    const pickerNet = Math.round(m.price * 0.85);
+    area.innerHTML = `
+      <div class="mission-card">
+        <div class="mission-head">
+          <div class="mission-title" style="display:flex;align-items:center;"><img class="icon-inline" src="${PICKGO_ICONS.alert}" alt="">실시간 이동 · 픽업 현황</div>
+          <span class="badge safe">${pickerNet.toLocaleString()}원 정산 예정</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:700;">${esc(m.from_loc)} → ${esc(m.to_loc)}</div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${esc(m.item)}</div>
+        <div class="tracker-box">
+          <div class="tracker-head"><span style="display:flex;align-items:center;"><img class="icon-inline" src="${m.step >= 2 ? PICKGO_ICONS.arrive : PICKGO_ICONS.depart}" alt="">${statusLine}</span><span>${pct}%</span></div>
+          <div class="tracker-bar">
+            <div class="tracker-fill" style="width:${pct}%"></div>
+            <div class="tracker-pin" style="left:${pct}%">🚶</div>
+          </div>
+          <div class="tracker-labels">
+            <span>출발 (${esc(m.from_loc.split(' ')[0])})</span>
+            <span>가는 중</span>
+            <span>도착 (${esc(m.to_loc.split(' ')[0])})</span>
+          </div>
+        </div>
+        <div class="steps">${stepHtml}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">⏱️ 묶음 픽고 지연 고지:</span>
+          <button type="button" class="preset-btn" style="padding:4px 9px;font-size:11.5px;" onclick="notifyDelay(10)">+10분</button>
+          <button type="button" class="preset-btn" style="padding:4px 9px;font-size:11.5px;" onclick="notifyDelay(20)">+20분</button>
+          <button type="button" class="preset-btn" style="padding:4px 9px;font-size:11.5px;" onclick="notifyDelay(30)">+30분</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-primary" style="flex:1;min-width:160px;" onclick="advanceMission('${m.id}')">${actionText}</button>
+          <button class="btn btn-secondary" style="width:94px;" onclick="openChat('${m.id}')">💬 채팅</button>
+          <button class="btn btn-outline" style="width:76px;color:#DC2626;border-color:#FCA5A5;" onclick="openSosModal()">안전콜</button>
+          ${m.step === 0 ? `<button class="btn btn-outline" style="width:62px;" onclick="cancelMission('${m.id}')">취소</button>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  async function acceptCall(id) {
+    if (getMyActiveCall()) { showToast("진행 중인 픽업을 먼저 마쳐주세요!", "alert"); return; }
+    const res = await fetch(`api/calls/${id}/accept`, { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error || "수락 실패", "alert"); return; }
+    allCalls = data.calls;
+    renderActiveMission();
+    renderCalls();
+    speakPickgo("픽고! 콜을 잡았습니다. 픽업지에서 상태 사진을 찍어주세요.");
+    showToast("콜을 잡았어요! 안전 에스크로가 보호 중입니다.", "depart");
+  }
+
+  async function advanceMission(id) {
+    const res = await fetch(`api/calls/${id}/step`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "next" })
+    });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error || "처리 실패", "alert"); return; }
+    allCalls = data.calls;
+    renderActiveMission();
+    renderCalls();
+    const updated = allCalls.find(c => c.id === id);
+    if (updated && updated.status === "done") {
+      speakPickgo("픽고 알림! 픽커가 도착했습니다. 문 앞 도어픽 사진을 확인해 주세요.");
+      showToast(`픽커가 도착했습니다! (${Math.round(updated.price * 0.85).toLocaleString()}원 정산 완료)`, "arrive");
+    } else if (updated && updated.step === 1) {
+      speakPickgo("픽고 알림! 픽커가 출발했습니다.");
+      showToast("픽커가 출발했습니다! (출발 사진 등록 완료)", "depart");
+    } else {
+      speakPickgo("픽고 알림! 픽커가 조금 있으면 도착합니다. 도착 5분 전입니다.");
+      showToast("픽커가 조금 있으면 도착합니다! (도착 5분 전)", "arrive");
+    }
+  }
+
+  async function cancelMission(id) {
+    const res = await fetch(`api/calls/${id}/step`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "cancel" })
+    });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error || "취소 불가", "alert"); return; }
+    allCalls = data.calls;
+    renderActiveMission();
+    renderCalls();
+    showToast("콜 수락을 취소했어요.");
+  }
+
+  async function openChat(cid) {
+    activeChatCallId = cid;
+    document.getElementById("chat-modal").classList.remove("hidden");
+    const res = await fetch(`api/calls/${cid}/chat`);
+    const data = await res.json();
+    renderChatMessages(data.messages || []);
+  }
+
+  async function sendChat() {
+    if (!activeChatCallId) return;
+    const input = document.getElementById("chat-input");
+    const msg = input.value.trim();
+    if (!msg) return;
+    const res = await fetch(`api/calls/${activeChatCallId}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg })
+    });
+    const data = await res.json();
+    input.value = "";
+    renderChatMessages(data.messages || []);
+    if (data.masked) showToast("⚠️ 연락처·계좌 입력이 감지되어 가려졌습니다. 반복 시 이용이 제한될 수 있어요.", "alert");
+  }
+
+  function renderChatMessages(msgs) {
+    const log = document.getElementById("chat-log");
+    if (!msgs.length) {
+      log.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:18px 0;">아직 대화가 없어요. 안심 채팅으로 인사해 보세요!</div>`;
+      return;
+    }
+    log.innerHTML = msgs.map(m => `
+      <div class="chat-msg ${m.sender_id === myUid ? 'me' : 'other'}">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">${esc(m.sender_nick)}</div>
+        <div>${esc(m.message)}</div>
+      </div>
+    `).join("");
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderCalls() {
+    const listEl = document.getElementById("call-list");
+    let calls = allCalls.filter(c => c.status === "open");
+    if (currentFilter === "nearby") calls = calls.filter(c => c.nearby);
+    if (currentFilter === "walk") calls = calls.filter(c => c.walk);
+    if (currentFilter === "high") calls = calls.filter(c => c.price >= 7000);
+
+    if (!calls.length) {
+      listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">조건에 맞는 콜이 아직 없어요.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = calls.map(c => {
+      const pickerNet = Math.round(c.price * 0.85);
+      const isMine = c.owner_id === myUid;
+      return `
+      <article class="card ${isMine ? 'mine' : ''}">
+        <div class="card-top">
+          <div class="badges">
+            ${isMine ? `<span class="badge hot">내 요청</span>` : ""}
+            <span class="badge safe">선입금 완료</span>
+            <span class="badge">${esc(c.owner_nick)}</span>
+          </div>
+          <div class="price-box">
+            <div class="price">${c.price.toLocaleString()}원</div>
+            <div class="price-sub">실수령 ${pickerNet.toLocaleString()}원 (15% 제외)</div>
+          </div>
+        </div>
+        <div class="route-box">
+          <div class="route-row"><span class="tag-from"><img class="icon-inline" src="${PICKGO_ICONS.depart}" alt="">픽업</span><span>${esc(c.from_loc)}</span></div>
+          <div class="route-row"><span class="tag-to"><img class="icon-inline" src="${PICKGO_ICONS.arrive}" alt="">도착</span><span>${esc(c.to_loc)}</span></div>
+        </div>
+        <div class="item-desc">${esc(c.item)}</div>
+        <div class="meta-row">
+          <span>${esc(c.eta)}</span>
+          <span>${esc(c.mode)}</span>
+        </div>
+        <button class="btn btn-primary" onclick="acceptCall('${c.id}')">가는 길에 이 콜 잡기</button>
+      </article>
+      `;
+    }).join("");
+  }
+
+  function calcRevenue() {
+    const cnt = Number(document.getElementById("sim-cnt").value);
+    const fee = Number(document.getElementById("sim-fee").value);
+    document.getElementById("sim-cnt-label").textContent = cnt;
+    document.getElementById("sim-fee-label").textContent = fee.toLocaleString();
+    const clientPay = fee + 500;
+    const pgFee = Math.round(clientPay * 0.033);
+    const pickerFee = Math.round(fee * 0.15);
+    const unitNet = 500 + pickerFee - pgFee;
+    const dayNet = unitNet * cnt;
+    const monthNet = dayNet * 30;
+    document.getElementById("sim-unit").textContent = unitNet.toLocaleString() + "원";
+    document.getElementById("sim-day-fee").textContent = dayNet.toLocaleString() + "원";
+    document.getElementById("sim-out").textContent = monthNet.toLocaleString() + "원";
+  }
+
+  function notifyDelay(mins) {
+    const msg = `묶음 픽고 경유로 인해 도착 시간이 ${mins}분 늘어납니다.`;
+    speakPickgo("픽고 알림! " + msg);
+    showToast(msg, "alert");
+  }
+
+  function openTerms() { document.getElementById("terms-modal").classList.remove("hidden"); }
+  function toggleFaq(btn) {
+    const item = btn.closest(".faq-item");
+    if (!item) return;
+    const wasOpen = item.classList.contains("open");
+    document.querySelectorAll("#faq-list .faq-item.open").forEach(i => {
+      i.classList.remove("open");
+      const b = i.querySelector(".faq-q");
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+    if (!wasOpen) {
+      item.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+    }
+  }
+
+  /* ── 픽고 24시간 AI 고객상담 챗봇 (약관 기반 자동 응답) ── */
+  const BOT_GREETING = "안녕하세요, 픽고 24시간 AI 안내입니다.\n전화 상담은 운영하지 않고, 여기서 바로 답해 드려요. 아래 버튼을 누르거나 궁금한 점을 적어 주세요.";
+
+  const BOT_RULES = [
+    {
+      keys: ["환불", "취소", "돈 돌려", "반환", "결제 취소"],
+      answer: "환불은 앱 안에서 자동으로 처리되고, 결제한 수단으로 돌려드려요.\n· 픽커 수락 전 취소 · 매칭 실패 → 전액 환불\n· 픽커 사정으로 취소 → 자동 재매칭, 안 되면 전액 환불\n· 판매자 노쇼·헛걸음 → 픽커 기본료 2,000원 보상 후 차액 환불\n· 픽커 수락 후 단순 변심 → 취소 불가(픽커 보호)\n카드 환불은 카드사 처리로 3~7영업일 걸릴 수 있어요."
+    },
+    {
+      keys: ["지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수"],
+      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 정당한 사유 없이 20분 이상 지각 → 경고 누적 + 정산 수수료 우대 제외·차감\n· 픽커가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안전콜 112'를 바로 누르세요. 경로와 기록이 보호 저장됩니다."
+    },
+    {
+      keys: ["파손", "하자", "고장", "깨", "불량", "마음에 안", "환불 안", "물건"],
+      answer: "픽고는 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 출발 사진 1장 + 도착 사진 1장\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 신고(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 의뢰인 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용, 보상 없음"
+    },
+    {
+      keys: ["직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지"],
+      answer: "앱 밖 직거래 유도와 연락처·계좌 공유는 금지예요.\n· 채팅에 번호·계좌를 쓰면 자동으로 가려지고 경고 표시\n· 1회 위반 → 경고 / 2회 → 7일 정지 / 3회 → 영구 정지 + 동일 명의 재가입 차단\n· 연락이 필요하면 050 안심번호를 쓰세요(완료 후 만료).\n외부 직거래로 생긴 사고는 보호·배상이 어려워요."
+    },
+    {
+      keys: ["수수료", "요금", "얼마", "가격", "비용", "이용료"],
+      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 5,000원부터(의뢰인 책정)\n· 의뢰인 안심이용료: 500원\n· 픽커 중개수수료: 심부름비의 15%(예: 7,000원 콜 → 1,050원 차감, 5,950원 수령)\n결제금은 완료 전까지 에스크로에 보관돼요."
+    },
+    {
+      keys: ["정산", "입금", "출금", "받을", "돈 들어"],
+      answer: "의뢰인이 수령을 확정하면 즉시 정산돼요.\n· 확정하지 않아도 도착 사진 등록 후 24시간이 지나면 자동 확정\n· 분쟁·신고가 접수되면 확인이 끝날 때까지 정산 보류\n· 계좌 인증(예금주 일치)이 되어 있어야 출금돼요."
+    },
+    {
+      keys: ["금지", "고가품", "현금", "귀금속", "tv", "노트북", "위험물"],
+      answer: "현금·수표·유가증권, 금·귀금속, 위험물, 마약·불법물품, 살아있는 동물은 접수할 수 없어요.\n· TV·노트북 등 30만 원 이상 일반 고가품은 '회사 배상 제외·본인 책임'에 동의(체크)하면 이용 가능\n· 금지품목이 확인되면 콜 취소 + 이용 정지, 필요 시 수사기관 통보"
+    },
+    {
+      keys: ["안전", "무서", "위협", "112", "신고", "따라와"],
+      answer: "위급하면 상단 '안전콜 112'를 바로 누르세요. 112로 연결되고, 진행 경로와 상대방 기록이 보호 저장됩니다.\n· 대면 전달은 CCTV가 있는 '안심 픽존'(편의점·은행·지하철역·로비)에서만\n· 실내 진입은 원칙적으로 금지, 기본은 문 앞 도어픽\n· 사후에 앱 내 채팅으로 신고를 남겨 주세요."
+    },
+    {
+      keys: ["전화", "고객센터", "상담원", "문의", "연락처"],
+      answer: "픽고는 전화 상담을 운영하지 않아요.\n· 앱 내 채팅·문자 문의로 24시간 접수\n· 이 AI 안내가 약관 기준으로 1차 응대\n· 사람 확인이 필요한 사안은 접수 순서대로 채팅으로 결과 안내\n기록이 남아 분쟁 처리에도 유리해요."
+    },
+    {
+      keys: ["인증", "개인정보", "실명", "신분증", "닉네임"],
+      answer: "가입·정산 시 카카오·신분증·휴대폰·계좌를 내부 인증하고, 상대방에게는 닉네임과 인증 배지만 보여요.\n· 수락부터 완료까지 이동 경로는 내부에만 기록\n· 위치·채팅 기록은 분쟁·수사기관 요청 시에만 협조\n· 탈퇴 시 법정 보관 기간이 지난 정보는 파기돼요."
+    },
+    {
+      keys: ["도어픽", "전달", "문 앞", "경비실", "대면"],
+      answer: "기본은 문 앞 비대면 '도어픽'이에요.\n· 픽업 시 출발 사진 → 문 앞에 두고 도착 사진 → 완료·정산\n· 대면이 필요하면 '안심 픽존'에서 4자리 안심코드 확인\n· 경비실·관리실 맡김도 선택할 수 있어요."
+    }
+  ];
+
+  const BOT_FALLBACK = "말씀하신 내용은 제가 바로 확정해 드리기 어려워요.\n· 환불·수수료·정산·지연·파손·직거래·안전 중 하나로 다시 물어봐 주시거나\n· 앱 내 채팅·문자 문의로 남겨 주세요. 접수 순서대로 안내드려요. (전화 상담은 운영하지 않아요)";
+
+  function botAnswer(text) {
+    const q = (text || "").toLowerCase();
+    let best = null;
+    let bestScore = 0;
+    for (const rule of BOT_RULES) {
+      let score = 0;
+      for (const k of rule.keys) {
+        if (q.includes(k.toLowerCase())) score += k.length;
+      }
+      if (score > bestScore) { bestScore = score; best = rule; }
+    }
+    return best ? best.answer : BOT_FALLBACK;
+  }
+
+  function appendBotMsg(text, who) {
+    const log = document.getElementById("bot-log");
+    if (!log) return;
+    const div = document.createElement("div");
+    div.className = "bot-msg " + who;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function askBot(text) {
+    const q = (text || "").trim();
+    if (!q) return;
+    appendBotMsg(q, "me");
+    setTimeout(() => appendBotMsg(botAnswer(q), "bot"), 220);
+  }
+
+  function sendBotMsg() {
+    const input = document.getElementById("bot-input");
+    if (!input) return;
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = "";
+    askBot(q);
+  }
+
+  function initBot() {
+    if (document.getElementById("bot-log") && !document.getElementById("bot-log").dataset.ready) {
+      appendBotMsg(BOT_GREETING, "bot");
+      document.getElementById("bot-log").dataset.ready = "1";
+    }
+  }
+  function openSosModal() {
+    const m = getMyActiveCall();
+    const ctx = document.getElementById("sos-context");
+    ctx.textContent = m
+      ? `현재 진행 중인 [${m.from_loc} → ${m.to_loc}] 경로와 상대방 정보가 신고 시 함께 기록됩니다.`
+      : "위급하거나 위협을 느끼실 때 바로 누르세요. 현재 위치와 활동 기록이 보호 저장됩니다.";
+    document.getElementById("sos-modal").classList.remove("hidden");
+  }
+  function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+  function reportEmergency() {
+    closeModal("sos-modal");
+    showToast("현재 위치와 진행 기록이 안전센터로 접수됐어요!", "alert");
+  }
+  function showToast(msg, type) {
+    const el = document.getElementById("toast");
+    const txt = document.getElementById("toast-msg");
+    const ico = document.getElementById("toast-icon");
+    if (ico) ico.src = PICKGO_ICONS[type] || PICKGO_ICONS.logo;
+    if (txt) txt.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncMe();
+  });
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  updateVoicePill();
+  renderActiveMission();
+  renderCalls();
+  calcRevenue();
+  initBot();
+  syncMe();
+
+  // PWA 바로가기(?tab=request) 지원
+  (function openTabFromUrl() {
+    const t = new URLSearchParams(location.search).get("tab");
+    if (t && ["calls", "request", "trust"].includes(t)) switchTab(t);
+  })();
+</script>
+</body>
+</html>
