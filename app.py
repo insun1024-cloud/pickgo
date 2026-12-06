@@ -1,4 +1,4 @@
-"""픽고(PickGo) · 외부 배포용 웹앱 (Flask + SQLite, 0원 배포 가능)
+"""픽런(PickRun) · 외부 배포용 웹앱 (Flask + SQLite, 0원 배포 가능)
 
 - GET  /                     : 앱 화면 (PWA)
 - GET  /terms                : 이용약관·개인정보처리방침·운영정책 전문
@@ -26,7 +26,7 @@ except OSError:
     DATA_DIR = BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.3.3"
+APP_VERSION = "4.4.0"
 
 # ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
 # 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
@@ -52,12 +52,12 @@ def integration_status():
     }
 
 # 서비스워커 원문. 별도 .js 파일 없이 앱 코드 안에서 바로 내보냅니다.
-SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 두 번째 실행부터 빠르게 뜨게 합니다.
+SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 두 번째 실행부터 빠르게 뜨게 합니다.
    - 화면(HTML)은 네트워크 우선(항상 최신), 실패하면 캐시
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickgo-shell-v6";
+const CACHE_NAME = "pickrun-shell-v1";
 const SHELL = [
   "/",
   "/terms",
@@ -152,7 +152,7 @@ SEED_CALLS = [
         "category": "digital",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 7000,
         "client_fee": 500,
         "eta": "도보 14분 · 내 경로 +6분",
@@ -176,7 +176,7 @@ SEED_CALLS = [
         "category": "bakery",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 5000,
         "client_fee": 500,
         "eta": "자전거 9분 · 내 경로 +4분",
@@ -224,7 +224,7 @@ SEED_CALLS = [
         "category": "cafe",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 6000,
         "client_fee": 500,
         "eta": "자전거 16분 · 내 경로 +3분",
@@ -274,7 +274,7 @@ SEED_CALLS = [
         "category": "box",
         "pack": "두 손",
         "weight": "에코백(3kg↓)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 9000,
         "client_fee": 500,
         "eta": "자전거 24분 · 내 경로 +13분",
@@ -298,7 +298,7 @@ SEED_CALLS = [
         "category": "grocery",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 6000,
         "client_fee": 500,
         "eta": "도보 9분 · 내 경로 +4분",
@@ -324,7 +324,7 @@ SEED_CALLS = [
         "category": "book",
         "pack": "손잡이 봉투 있음",
         "weight": "에코백(3kg↓)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 12000,
         "client_fee": 500,
         "eta": "도보 11분 · 내 경로 +9분",
@@ -372,7 +372,7 @@ SEED_CALLS = [
         "category": "box",
         "pack": "박스(두 손)",
         "weight": "두 손(5kg↑)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 25000,
         "client_fee": 500,
         "eta": "자전거 38분 · 내 경로 +24분",
@@ -396,7 +396,7 @@ SEED_CALLS = [
         "category": "box",
         "pack": "박스(두 손)",
         "weight": "두 손(5kg↑)",
-        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 18000,
         "client_fee": 500,
         "eta": "자전거 32분 · 내 경로 +19분",
@@ -451,7 +451,7 @@ RECENT_DONE = [
 
 
 # ── 내 활동 데모 데이터 (무료 테스트 버전 · 실제 정산·출금과 연결되지 않음) ──
-# 내가 뛴 픽 = 완료된 픽업 기록. (날짜, 픽업, 도착, 물건, 심부름비)
+# 내 픽러너 활동 = 완료된 픽업 기록. (날짜, 픽업, 도착, 물건, 심부름비)
 DEMO_PICKS = [
     ("12.06", "김포 풍무동 GS25", "사우동 아이파크 102동", "편의점 장보기 봉투", 7000),
     ("12.06", "장기동 라베니체 카페 앞", "운양동 모담마을 512동", "케이크 박스", 10000),
@@ -482,7 +482,7 @@ DEMO_POSTED = [
     ("12.01", "장기동 라베니체 카페 앞", "운양동 모담마을", "케이크 박스 · 한 손", 10000, "완료"),
 ]
 
-# 픽고 톡 데모 대화방 (진행 중·완료된 픽업 대화)
+# 픽런 톡 데모 대화방 (진행 중·완료된 픽업 대화)
 DEMO_TALK = [
     {
         "call_id": "demo_talk_1",
@@ -522,25 +522,25 @@ DEMO_TALK = [
 DEMO_CHATS = {
     "demo_talk_1": [
         ("seed_u1", "풍무맘", "안녕하세요! 편의점 앞에 도착했어요."),
-        ("me", "김포 번개 픽커", "네, 손잡이 있는 봉투로 부탁드려요."),
+        ("me", "김포 번개 픽러너", "네, 손잡이 있는 봉투로 부탁드려요."),
         ("seed_u1", "풍무맘", "문 앞에 잘 놓았습니다! 사진 확인해 주세요."),
     ],
     "demo_talk_2": [
         ("seed_u2", "마산이웃", "경비실에 맡겨 주시면 됩니다."),
-        ("me", "김포 번개 픽커", "네, 도착 사진 올렸습니다!"),
+        ("me", "김포 번개 픽러너", "네, 도착 사진 올렸습니다!"),
         ("seed_u2", "마산이웃", "감사합니다! 정산까지 확인했어요."),
     ],
     "demo_talk_3": [
-        ("me", "김포 번개 픽커", "출발 사진 등록했습니다. 곧 출발할게요!"),
+        ("me", "김포 번개 픽러너", "출발 사진 등록했습니다. 곧 출발할게요!"),
     ],
 }
 
-# 이번 달 출금 완료 금액 (픽고 수익 잔액 = 누적 수익 − 출금액)
+# 이번 달 출금 완료 금액 (픽런 수익 잔액 = 누적 수익 − 출금액)
 DEMO_WITHDRAWN = 69600
 
 
 def _net(price):
-    """픽커 실수령액 (중개수수료 15% 제외)."""
+    """픽러너 실수령액 (중개수수료 15% 제외)."""
     return int(price) - round(int(price) * 0.15)
 
 
@@ -828,7 +828,7 @@ def me():
 
 @app.get("/api/mypickgo")
 def mypickgo():
-    """마이 픽고 허브 데이터: 프로필·수익·스탬프·내가 뛴 픽·내가 올린 픽·수익 가계부·톡 방 목록.
+    """마이 픽런 허브 데이터: 프로필·수익·스탬프·내 픽러너 활동·내가 올린 픽·수익 가계부·톡 방 목록.
 
     데모 활동(무료 테스트 버전)과 이 브라우저의 실제 콜 기록을 합쳐 돌려줍니다.
     """
@@ -899,7 +899,7 @@ def mypickgo():
                 0,
                 {
                     "call_id": r["id"],
-                    "partner": r["owner_nick"] if is_picker else (r["picker_nick"] or "이웃 픽커"),
+                    "partner": r["owner_nick"] if is_picker else (r["picker_nick"] or "픽러너"),
                     "from_loc": r["from_loc"],
                     "to_loc": r["to_loc"],
                     "last": r["item"],
@@ -933,7 +933,7 @@ def mypickgo():
                 demo=True,
                 demo_note="체험 데모용 샘플 기록이에요. 실제 정산·출금과 연결되지 않습니다.",
                 profile={
-                    "nickname": "김포 번개 픽커",
+                    "nickname": "김포 번개 픽러너",
                     "level": "Lv.4",
                     "battery": 88,
                     "areas": ["김포", "검단", "서해구"],
@@ -993,7 +993,7 @@ def create_call():
     category = (data.get("category") or "box").strip()[:20]
     pack = (data.get("pack") or "").strip()[:24]
     weight = (data.get("weight") or "").strip()[:24]
-    mode = (data.get("mode") or "도어픽(문 앞 비대면) · 픽고페이").strip()
+    mode = (data.get("mode") or "도어픽(문 앞 비대면) · 픽런페이").strip()
     eta = (data.get("eta") or "방금 등록").strip()[:60]
     try:
         price = int(data.get("price") or 5000)
@@ -1040,15 +1040,15 @@ def accept_call(cid):
     conn = get_db()
     try:
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
-        nick = u["nickname"] if u else "인증픽커"
+        nick = u["nickname"] if u else "인증 픽러너"
         row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
         if not row:
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
         # 자전거래(어뷰징) 방지: 본인이 올린 픽은 본인 세션으로 잡을 수 없습니다.
         if row["owner_id"] == uid:
-            return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 이웃 픽커에게 맡겨 주세요."), 403
+            return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요."), 403
         if row["status"] != "open":
-            return jsonify(ok=False, error="이미 다른 픽커가 수락한 픽이에요."), 409
+            return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
         conn.execute(
             "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ? WHERE id = ?",
             (uid, nick, cid),

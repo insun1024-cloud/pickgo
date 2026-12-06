@@ -3,32 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="가는 길 이웃이 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽고(PickGo).">
+<meta name="description" content="가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽런(PickRun). 픽하고 바로 달려, 기본 5,000원부터.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="픽고">
+<meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
 <link rel="manifest" href="/static/manifest.json">
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-<title>픽고 (PickGo) · 동네 가는 길 심부름</title>
+<title>픽런 (PickRun) · 동네 가는 길 심부름</title>
 <!-- 카카오톡·SNS·메신저 링크 미리보기 (OpenGraph) — 새 P + → 로고 -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="픽고 (PickGo)">
-<meta property="og:title" content="픽고 (PickGo) · 동네 가는 길 심부름">
-<meta property="og:description" content="내 출퇴근길 그대로, 가는 길에 줍는 동네 심부름">
+<meta property="og:site_name" content="픽런 (PickRun)">
+<meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
+<meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=433">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=433">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=440">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=440">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="픽고 P + → 로고">
+<meta property="og:image:alt" content="픽런 P + → 로고">
 <meta property="og:locale" content="ko_KR">
 <style>
   /* ── 디스플레이 서체 · Gmarket Sans (동글동글 + 힘 있는) ── */
@@ -48,7 +48,7 @@
   }
 
   :root {
-    /* ── PickGo tone · 뉴트럴 그레이 + 앰버 포인트 하나 ───────── */
+    /* ── PickRun tone · 뉴트럴 그레이 + 앰버 포인트 하나 ───────── */
     --navy-950: #0F1319;
     --navy-900: #191F28;
     --navy-800: #2B3442;
@@ -339,7 +339,7 @@
   .page-head h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.045em; color: var(--navy-900); }
   .page-head p { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
-  /* ── 내 가는 길 루트 (PickGo signature) ─────────────────── */
+  /* ── 내 가는 길 루트 (PickRun signature) ─────────────────── */
   .route-card {
     margin: 12px 16px 0;
     padding: 13px 15px 11px;
@@ -423,7 +423,7 @@
   .rc-foot b { color: var(--ink); font-weight: 800; }
   .rc-plus { margin-left: auto; color: var(--gold-600); font-weight: 700; }
 
-  /* ── 픽커 신뢰 요약 (한 줄) ────────────────────────────── */
+  /* ── 픽러너 신뢰 요약 (한 줄) ────────────────────────────── */
   .stat-strip {
     display: flex;
     align-items: center;
@@ -1680,7 +1680,7 @@
     100% { opacity: 0; transform: translate(-50%, -76%) scale(0.96); }
   }
   /* ══════════════════════════════════════════════════════════
-     v4 완전체 · 5탭 · 픽존 지도 · 픽고 톡 · 마이 픽고
+     v4 완전체 · 5탭 · 픽존 지도 · 픽런 톡 · 마이 픽런
      ══════════════════════════════════════════════════════════ */
   .app-main { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 
@@ -2078,7 +2078,7 @@
   .mcall .mc-price b { display: block; font-family: var(--font-display); font-size: 14.5px; font-weight: 800; color: var(--navy-900); letter-spacing: -0.03em; }
   .mcall .mc-price span { display: block; font-size: 8.5px; font-weight: 700; color: var(--muted-2); }
 
-  /* ── 픽고 톡 ──────────────────────────────────────────── */
+  /* ── 픽런 톡 ──────────────────────────────────────────── */
   .talk-notice {
     display: flex;
     align-items: center;
@@ -2152,7 +2152,7 @@
   .status-chip.active { background: #FFF4DE; color: #A15C00; }
   .status-chip.done { background: #EEF2F9; color: #4B5A73; }
 
-  /* ── 마이 픽고 ────────────────────────────────────────── */
+  /* ── 마이 픽런 ────────────────────────────────────────── */
   .my-hero {
     position: relative;
     margin: 14px 16px 0;
@@ -2358,7 +2358,7 @@
   .my-foot p { font-size: 9.5px; font-weight: 500; color: var(--muted-2); line-height: 1.65; }
   .my-foot b { display: block; margin-bottom: 3px; font-size: 10px; font-weight: 800; color: #6B7A93; }
 
-  /* ── 마이 픽고 하위 화면 ─────────────────────────────── */
+  /* ── 마이 픽런 하위 화면 ─────────────────────────────── */
   .sub-head { display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 16px 6px; }
   .sub-back {
     display: flex;
@@ -2563,7 +2563,7 @@
   .skel-card { display: flex; gap: 12px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
   .skel-thumb { width: 72px; height: 72px; border-radius: 14px; background: #F0F2F5; }
 
-  /* ── 빈 상태 미니 픽커 ───────────────────────────────── */
+  /* ── 빈 상태 미니 픽러너 ───────────────────────────────── */
   .empty-mascot {
     display: flex;
     align-items: center;
@@ -3015,9 +3015,9 @@
   <header class="app-header">
     <div class="header-row">
       <div class="brand">
-        <div class="logo-badge"><img src="/static/logo.png" alt="픽고 로고"></div>
+        <div class="logo-badge"><img src="/static/logo.png" alt="픽런 로고"></div>
         <div class="brand-text">
-          <div class="brand-title">픽고<span class="brand-en">PickGo</span></div>
+          <div class="brand-title">픽런<span class="brand-en">PickRun</span></div>
           <div class="brand-tag"><span class="demo-badge">김포·검단 오픈</span></div>
         </div>
       </div>
@@ -3034,12 +3034,12 @@
     <!-- ── TAB 1 · 가는 길 픽 ───────────────────────────── -->
     <section id="tab-calls">
       <!-- 첫 방문 10초 정체성 훅 · 얇은 1줄 배너 -->
-      <div class="hook-banner" role="note" aria-label="픽고 소개">
+      <div class="hook-banner" role="note" aria-label="픽런 소개">
         <span class="hb-ico"><svg class="ic"><use href="#ic-route"/></svg></span>
-        <p><b>내 출퇴근길 그대로</b><span class="hb-dot">·</span>가는 길에 줍는 동네 심부름</p>
+        <p><b>내 출퇴근길 그대로</b><span class="hb-dot">·</span>픽하고 바로 달리는 동네 심부름</p>
       </div>
 
-      <!-- 내 가는 길 루트 · 픽고 시그니처 -->
+      <!-- 내 가는 길 루트 · 픽런 시그니처 -->
       <div class="route-card">
         <div class="rc-top">
           <span class="rc-title"><svg class="ic"><use href="#ic-route"/></svg>내 가는 길 위의 픽</span>
@@ -3062,9 +3062,9 @@
         </div>
       </div>
 
-      <button type="button" class="stat-strip" onclick="switchTab('mypickgo')" aria-label="픽커 신뢰 정보 보기">
+      <button type="button" class="stat-strip" onclick="switchTab('mypickgo')" aria-label="픽러너 신뢰 정보 보기">
         <img class="ss-ico" src="/static/icon_battery.png" alt="신뢰 배터리">
-        <span>픽커 신뢰 <b id="stat-battery">88%</b> · Lv.4</span>
+        <span>픽러너 신뢰 <b id="stat-battery">88%</b> · Lv.4</span>
         <span class="ss-right">매칭 3분<svg class="ic"><use href="#ic-chevron"/></svg></span>
       </button>
 
@@ -3300,7 +3300,7 @@
     <section id="tab-request" class="hidden">
       <div class="page-head">
         <h1>픽 올리기</h1>
-        <p>가벼운 물건, 가는 길 이웃에게 안심하고 맡기세요.</p>
+        <p>가벼운 물건, 가는 길 픽러너에게 안심하고 맡기세요.</p>
       </div>
 
       <div class="card form-card">
@@ -3380,7 +3380,7 @@
         </div>
 
         <div class="field">
-          <label>포장 · 손잡이 상태 (픽커 배려)</label>
+          <label>포장 · 손잡이 상태 (픽러너 배려)</label>
           <div class="preset-row" id="pack-presets">
             <button type="button" class="preset-btn active" onclick="pickPack('손잡이 봉투 있음', this)"><svg class="ic"><use href="#ic-bag"/></svg>손잡이 봉투</button>
             <button type="button" class="preset-btn" onclick="pickPack('가방 필요', this)"><svg class="ic"><use href="#ic-box"/></svg>가방 필요</button>
@@ -3449,7 +3449,7 @@
           </label>
 
           <div class="amount-summary" id="amount-summary" aria-live="polite">
-            총 결제금액 <b id="fs-pay">5,500원</b><span class="as-sep">·</span>픽커 정산 <b id="fs-net">4,250원</b><span class="as-sep">·</span>플랫폼 수수료·이용료 <b id="sum-fee">1,250원</b>
+            총 결제금액 <b id="fs-pay">5,500원</b><span class="as-sep">·</span>픽러너 정산 <b id="fs-net">4,250원</b><span class="as-sep">·</span>플랫폼 수수료·이용료 <b id="sum-fee">1,250원</b>
             <em id="sum-note">중개 15% + 안심이용료 500원</em>
           </div>
         </div>
@@ -3457,7 +3457,7 @@
         <div class="field">
           <label>안심결제 수단</label>
           <div class="preset-row" id="pay-presets">
-            <button type="button" class="preset-btn active" onclick="pickPay('픽고페이(1초 결제)', this)"><svg class="ic"><use href="#ic-bolt"/></svg>픽고페이</button>
+            <button type="button" class="preset-btn active" onclick="pickPay('픽런페이(1초 결제)', this)"><svg class="ic"><use href="#ic-bolt"/></svg>픽런페이</button>
             <button type="button" class="preset-btn" onclick="pickPay('카드(할부 가능)', this)"><svg class="ic"><use href="#ic-wallet"/></svg>카드(할부)</button>
             <button type="button" class="preset-btn" onclick="pickPay('간편결제', this)"><svg class="ic"><use href="#ic-phone"/></svg>토스·카카오페이</button>
           </div>
@@ -3469,7 +3469,7 @@
 
         <label class="check-box" id="req-consent-box">
           <input id="req-prepaid" type="checkbox" onchange="clearConsentError()">
-          <span><b>필수 동의</b> · 물건값 입금 완료(현장 돈 거래 없음)와 물건 상태·고가품 분실·환불에 대한 본인 책임에 동의합니다. (픽고는 이동·전달만 중개)</span>
+          <span><b>필수 동의</b> · 물건값 입금 완료(현장 돈 거래 없음)와 물건 상태·고가품 분실·환불에 대한 본인 책임에 동의합니다. (픽런은 이동·전달만 중개)</span>
         </label>
         <div id="req-consent-err" class="field-err hidden">필수 동의 항목이에요. 체크해야 픽을 올릴 수 있어요.</div>
 
@@ -3480,16 +3480,16 @@
     <!-- ── SUB · 안심·수익 안내 & 수익 계산기 ─────────────── -->
     <section id="sub-trust" class="hidden">
       <div class="sub-head">
-        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽고로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽런으로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
         <div class="sub-title">
           <h1>안심·수익 안내</h1>
-          <p>왜 픽고가 안심인지, 수수료가 어떻게 계산되는지</p>
+          <p>왜 픽런이 안심인지, 수수료가 어떻게 계산되는지</p>
         </div>
       </div>
 
       <div class="stack">
         <div class="card block-card">
-          <div class="block-title"><svg class="ic"><use href="#ic-shield"/></svg>왜 '픽고'는 안심이 될까요?</div>
+          <div class="block-title"><svg class="ic"><use href="#ic-shield"/></svg>왜 '픽런'는 안심이 될까요?</div>
           <div class="guide-item">
             <div class="guide-num">1</div>
             <div class="guide-body">
@@ -3514,8 +3514,8 @@
         </div>
 
         <div class="card block-card">
-          <div class="block-title"><svg class="ic"><use href="#ic-spark"/></svg>픽고 시그니처</div>
-          <div class="block-sub">픽커가 실제로 체감하는 네 가지 약속이에요.</div>
+          <div class="block-title"><svg class="ic"><use href="#ic-spark"/></svg>픽런 시그니처</div>
+          <div class="block-sub">픽러너가 실제로 체감하는 네 가지 약속이에요.</div>
           <div class="sig-cards">
             <div class="sig-card"><img src="/static/icon_fast.png" alt=""><b>빠른 매칭</b><span>평균 3분 컷, 가는 길에 바로</span></div>
             <div class="sig-card"><img src="/static/icon_doorpick.png" alt=""><b>문 앞 도어픽</b><span>비대면 전달이 기본값</span></div>
@@ -3526,7 +3526,7 @@
 
         <div class="card block-card">
           <div class="block-title"><svg class="ic"><use href="#ic-wallet"/></svg>양쪽 수수료 수익 계산기</div>
-          <div class="block-sub">의뢰인 500원 + 픽커 15% (PG 카드수수료 3.3% 차감 후 순수익 기준)</div>
+          <div class="block-sub">의뢰인 500원 + 픽러너 15% (PG 카드수수료 3.3% 차감 후 순수익 기준)</div>
           <div class="range-field">
             <label for="sim-cnt">하루 성사 건수 <strong id="sim-cnt-label">100</strong></label>
             <input id="sim-cnt" type="range" min="10" max="700" step="10" value="100" oninput="calcRevenue()">
@@ -3548,7 +3548,7 @@
     <!-- ── SUB · 고객안내센터(FAQ) · AI 챗봇 ─────────────── -->
     <section id="sub-cs" class="hidden">
       <div class="sub-head">
-        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽고로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽런으로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
         <div class="sub-title">
           <h1>고객안내센터</h1>
           <p>자주 묻는 질문 · 24시간 AI 안내 · 전화 상담 미운영</p>
@@ -3559,16 +3559,16 @@
 
         <div class="card block-card" id="intro-faq">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div class="logo-badge" style="width:40px;height:40px;border-radius:12px;box-shadow:0 4px 12px rgba(11,22,44,.16);"><img src="/static/logo.png" alt="픽고 로고"></div>
+            <div class="logo-badge" style="width:40px;height:40px;border-radius:12px;box-shadow:0 4px 12px rgba(11,22,44,.16);"><img src="/static/logo.png" alt="픽런 로고"></div>
             <div>
-              <div style="font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--navy-900);">픽고 소개 &amp; 고객안내센터</div>
-              <div style="font-size:11px;font-weight:600;color:var(--muted-2);">가는 길에 가볍게, 우리 동네 안심 심부름 파트너</div>
+              <div style="font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--navy-900);">픽런 소개 &amp; 고객안내센터</div>
+              <div style="font-size:11px;font-weight:600;color:var(--muted-2);">픽하고 바로 달리는, 우리 동네 안심 심부름 파트너</div>
             </div>
           </div>
 
-          <div class="intro-quote">“가는 길에 가볍게, 우리 동네 안심 심부름 파트너 — 픽고(PickGo)”</div>
+          <div class="intro-quote">“픽하고 바로 달리는, 우리 동네 안심 심부름 파트너 — 픽런(PickRun)”</div>
           <div class="intro-body">
-            픽고는 내가 가는 길에 이웃의 가벼운 물건을 대신 받아 문 앞까지 전해 주는 <b>단순 이동·전달 중개 플랫폼</b>이에요.
+            픽런은 내가 가는 길에 이웃의 가벼운 물건을 대신 받아 문 앞까지 전해 주는 <b>단순 이동·전달 중개 플랫폼</b>이에요.
             물건 거래의 당사자가 아니어서 <b>물건값은 앱에서 결제하지 않고</b>, 심부름비만 에스크로에 안전하게 보관했다가 전달이 끝나면 정산해요.
           </div>
 
@@ -3613,24 +3613,24 @@
                 <span class="faq-arrow"><svg class="ic"><use href="#ic-chevron"/></svg></span>
               </button>
               <div class="faq-a">
-                결제금은 완료 전까지 픽고 에스크로에 보관되고, 환불도 앱 안에서 자동으로 처리돼요. 카드·픽고페이 모두 결제 수단으로 돌려받습니다.
+                결제금은 완료 전까지 픽런 에스크로에 보관되고, 환불도 앱 안에서 자동으로 처리돼요. 카드·픽런페이 모두 결제 수단으로 돌려받습니다.
                 <ul>
-                  <li><b>픽커 수락 전 취소 · 매칭 실패</b> → 전액 자동 환불</li>
-                  <li><b>픽커 사정으로 취소</b> → 자동 재매칭, 재매칭이 안 되면 전액 환불</li>
-                  <li><b>판매자 노쇼·헛걸음</b> → 픽커 기본료 2,000원을 먼저 보상한 뒤 차액 자동 환불</li>
-                  <li><b>픽커 수락 후 의뢰인 단순 변심</b> → 취소 불가(픽커 보호). 물건을 받지 않겠다면 채팅으로 합의 후 분쟁 접수</li>
+                  <li><b>픽러너 수락 전 취소 · 매칭 실패</b> → 전액 자동 환불</li>
+                  <li><b>픽러너 사정으로 취소</b> → 자동 재매칭, 재매칭이 안 되면 전액 환불</li>
+                  <li><b>판매자 노쇼·헛걸음</b> → 픽러너 기본료 2,000원을 먼저 보상한 뒤 차액 자동 환불</li>
+                  <li><b>픽러너 수락 후 의뢰인 단순 변심</b> → 취소 불가(픽러너 보호). 물건을 받지 않겠다면 채팅으로 합의 후 분쟁 접수</li>
                 </ul>
               </div>
             </div>
             <div class="faq-item">
               <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
-                <span class="faq-mark">Q.</span><span>픽커가 출발 후 연락이 안 되거나 늦어요</span>
+                <span class="faq-mark">Q.</span><span>픽러너가 출발 후 연락이 안 되거나 늦어요</span>
                 <span class="faq-arrow"><svg class="ic"><use href="#ic-chevron"/></svg></span>
               </button>
               <div class="faq-a">
                 채팅으로 먼저 도착 예정 시간(ETA)을 확인해 보세요. 정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감돼요.
                 <ul>
-                  <li>픽커가 사정으로 못 가면 <b>자동 재매칭</b>되고, 매칭이 안 되면 전액 환불돼요.</li>
+                  <li>픽러너가 사정으로 못 가면 <b>자동 재매칭</b>되고, 매칭이 안 되면 전액 환불돼요.</li>
                   <li>연락이 계속 끊기거나 위협을 느끼면 상단 <b>안심센터</b>를 누르세요. 위급 여부를 한 번 확인한 뒤 112로 연결되고, 진행 경로와 기록이 함께 보호 저장됩니다.</li>
                   <li>노쇼·연락 두절은 앱 내 신고로 접수하면 3진 아웃 기준에 따라 제재돼요.</li>
                 </ul>
@@ -3642,7 +3642,7 @@
                 <span class="faq-arrow"><svg class="ic"><use href="#ic-chevron"/></svg></span>
               </button>
               <div class="faq-a">
-                픽고는 <b>이동·전달만 중개</b>하고 물건의 진위·작동·하자·환불에는 개입하지 않아요. 출발·도착 사진 2장으로 ‘이동 중 이상이 없었음’을 확인하고 수령을 확정하며, 확정 이후의 환불·하자 다툼은 판매자와 구매자(의뢰인) 사이에서 해결하는 것이 원칙입니다.
+                픽런은 <b>이동·전달만 중개</b>하고 물건의 진위·작동·하자·환불에는 개입하지 않아요. 출발·도착 사진 2장으로 ‘이동 중 이상이 없었음’을 확인하고 수령을 확정하며, 확정 이후의 환불·하자 다툼은 판매자와 구매자(의뢰인) 사이에서 해결하는 것이 원칙입니다.
                 <ul>
                   <li>수령 확정 전에 사진과 다른 파손을 발견했다면 <b>채팅에 사진을 남기고 신고</b>해 주세요. 사진·채팅 기록이 분쟁 판단의 기준이에요.</li>
                   <li>물건값은 앱에서 결제되지 않으므로, 판매자와의 환불은 거래한 채널에서 진행돼요.</li>
@@ -3656,7 +3656,7 @@
                 <span class="faq-arrow"><svg class="ic"><use href="#ic-chevron"/></svg></span>
               </button>
               <div class="faq-a">
-                네, 픽고는 <b>전화 상담을 운영하지 않아요</b>. 대신 앱 안의 <b>24시간 AI 안내</b>가 약관·사진 기록을 기준으로 바로 답하고, 해결이 안 되면 <b>채팅·문자 문의</b>로 접수됩니다. 통화 대기 없이 기록이 남아 분쟁 처리에도 유리해요.
+                네, 픽런은 <b>전화 상담을 운영하지 않아요</b>. 대신 앱 안의 <b>24시간 AI 안내</b>가 약관·사진 기록을 기준으로 바로 답하고, 해결이 안 되면 <b>채팅·문자 문의</b>로 접수됩니다. 통화 대기 없이 기록이 남아 분쟁 처리에도 유리해요.
               </div>
             </div>
             <div class="faq-item">
@@ -3682,7 +3682,7 @@
               <div class="faq-a">
                 월정액 픽은 동네 가게 사장님을 위한 월정액 상품이에요. 결제일부터 30일 동안 <b>단골손님 픽 다시 부르기 · 단골가게 배지 · 우선 노출 3회</b>를 쓰고, 해지하지 않으면 매월 자동으로 갱신돼요.
                 <ul>
-                  <li><b>해지</b> → 마이 픽고 → 월정액 픽 → 해지. 다음 결제일부터 과금되지 않고, 이미 결제한 기간은 끝까지 써요.</li>
+                  <li><b>해지</b> → 마이 픽런 → 월정액 픽 → 해지. 다음 결제일부터 과금되지 않고, 이미 결제한 기간은 끝까지 써요.</li>
                   <li><b>환불</b> → 결제 후 7일 이내에 혜택을 쓰지 않았으면 전액, 그 뒤에는 남은 기간을 일할 계산(월 9,900원 ÷ 30 × 남은 일수)해 돌려드려요.</li>
                   <li>결제가 3일 넘게 계속 실패하면 혜택이 잠시 멈추고, 그 기간은 환불되지 않아요.</li>
                 </ul>
@@ -3694,14 +3694,14 @@
             <div class="chatbot-head">
               <img src="/static/icon_alert.png" alt="">
               <div>
-                <div class="t">픽고 24시간 AI 고객상담</div>
+                <div class="t">픽런 24시간 AI 고객상담</div>
                 <div class="s">전화 없이 여기서 바로 · 약관 기준 자동 안내 · 접수는 채팅/문자</div>
               </div>
             </div>
             <div class="bot-log" id="bot-log" aria-live="polite"></div>
             <div class="bot-chips" id="bot-chips">
               <button type="button" class="bot-chip" onclick="askBot(this.textContent)">환불 방법</button>
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">픽커 지연/연락두절</button>
+              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">픽러너 지연/연락두절</button>
               <button type="button" class="bot-chip" onclick="askBot(this.textContent)">물건 파손·하자</button>
               <button type="button" class="bot-chip" onclick="askBot(this.textContent)">외부 직거래 경고</button>
               <button type="button" class="bot-chip" onclick="askBot(this.textContent)">수수료·요금</button>
@@ -3721,13 +3721,13 @@
       </div>
     </section>
 
-    <!-- ── TAB 4 · 픽고 톡 ─────────────────────────────── -->
+    <!-- ── TAB 4 · 픽런 톡 ─────────────────────────────── -->
     <section id="tab-talk" class="hidden">
       <div class="page-head">
         <div style="display:flex;align-items:center;gap:10px;">
           <img src="/static/icon_talk.png" alt="" style="width:32px;height:32px;border-radius:9px;display:block;box-shadow:0 3px 9px rgba(11,22,44,.16);">
           <div>
-            <h1>픽고 톡</h1>
+            <h1>픽런 톡</h1>
             <p>진행 중·완료된 픽업 대화를 한곳에서 확인해요.</p>
           </div>
         </div>
@@ -3746,13 +3746,13 @@
       <div id="talk-list" class="talk-list"></div>
     </section>
 
-    <!-- ── TAB 5 · 마이 픽고 ───────────────────────────── -->
+    <!-- ── TAB 5 · 마이 픽런 ───────────────────────────── -->
     <section id="tab-mypickgo" class="hidden">
       <div class="page-head">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div class="logo-badge" style="width:32px;height:32px;border-radius:9px;"><img src="/static/logo.png" alt="픽고"></div>
+          <div class="logo-badge" style="width:32px;height:32px;border-radius:9px;"><img src="/static/logo.png" alt="픽런"></div>
           <div>
-            <h1>마이 픽고</h1>
+            <h1>마이 픽런</h1>
             <p>내 수익과 활동, 설정을 한곳에서 관리해요.</p>
           </div>
         </div>
@@ -3760,19 +3760,19 @@
 
       <div class="my-hero">
         <div class="my-top">
-          <div class="my-avatar"><img src="/static/logo.png" alt="픽고 프로필"></div>
+          <div class="my-avatar"><img src="/static/logo.png" alt="픽런 프로필"></div>
           <div class="my-id">
-            <div class="my-name"><span id="my-nick">김포 번개 픽커</span><span class="lv-badge" id="my-level"><svg class="ic"><use href="#ic-star"/></svg>Lv.4</span></div>
+            <div class="my-name"><span id="my-nick">김포 번개 픽러너</span><span class="lv-badge" id="my-level"><svg class="ic"><use href="#ic-star"/></svg>Lv.4</span></div>
             <div class="my-sub"><svg class="ic"><use href="#ic-check"/></svg><span id="my-areas">동네 인증 완료 · 김포·검단·서해구</span></div>
           </div>
         </div>
         <div class="my-bat">
-          <div class="my-bat-row"><span><img class="bat-ico" src="/static/icon_battery.png" alt="">픽커 신뢰 배터리</span><b id="my-bat-pct">88%</b></div>
+          <div class="my-bat-row"><span><img class="bat-ico" src="/static/icon_battery.png" alt="">픽러너 신뢰 배터리</span><b id="my-bat-pct">88%</b></div>
           <div class="gauge"><i id="my-bat-bar" style="width:88%"></i></div>
         </div>
         <div class="my-earn">
           <div class="earn-box">
-            <span class="cap">픽고 수익 잔액</span>
+            <span class="cap">픽런 수익 잔액</span>
             <b><span id="my-balance">47,700</span><em>원</em></b>
             <i>출금 가능 금액</i>
           </div>
@@ -3786,13 +3786,13 @@
           <button type="button" class="btn btn-gold" onclick="requestPayout()"><svg class="ic"><use href="#ic-wallet"/></svg>수익 출금</button>
           <button type="button" class="btn btn-ghost" onclick="openSub('ledger')"><svg class="ic"><use href="#ic-receipt"/></svg>수익 가계부</button>
         </div>
-        <div class="my-demo-note">이번 달 픽 활동 요약이에요 · 완료한 픽과 수익을 한눈에 볼 수 있어요</div>
+        <div class="my-demo-note">이번 달 픽러너 활동 요약이에요 · 완료한 픽과 수익을 한눈에 볼 수 있어요</div>
       </div>
 
       <div class="stamp-card">
         <div class="stamp-head">
           <img src="/static/icon_fast.png" alt="">
-          <span class="stamp-title">픽고 스탬프</span>
+          <span class="stamp-title">픽런 스탬프</span>
           <span class="stamp-count" id="stamp-count">3 / 5</span>
         </div>
         <div class="stamp-slots" id="stamp-slots"></div>
@@ -3802,7 +3802,7 @@
       <div class="tile-grid">
         <button type="button" class="tile" onclick="openSub('run')">
           <img src="/static/icon_fast.png" alt="">
-          <b>내가 뛴 픽</b>
+          <b>내 픽러너 활동</b>
           <span id="tile-run">완료 20건 · 실수령 117,300원</span>
           <span class="tile-badge"><svg class="ic" style="width:11px;height:11px;"><use href="#ic-arrow"/></svg>지난 기록 보기</span>
         </button>
@@ -3814,7 +3814,7 @@
         </button>
         <button type="button" class="tile" onclick="openSub('ledger')">
           <img src="/static/icon_ledger.png" alt="">
-          <b>픽고 수익 가계부</b>
+          <b>픽런 수익 가계부</b>
           <span id="tile-ledger">12월 · 20건 · 117,300원</span>
           <span class="pill-gold">월 300건 수익 시뮬</span>
         </button>
@@ -3829,8 +3829,8 @@
       <div class="biz-card">
         <span class="biz-mark"><svg class="ic"><use href="#ic-store"/></svg></span>
         <div class="biz-body">
-          <b>사장님 픽고 비즈니스</b>
-          <span>동네 가게·꽃집·빵집 사장님, 단골 배달도 픽고로!</span>
+          <b>사장님 픽런 비즈니스</b>
+          <span>동네 가게·꽃집·빵집 사장님, 단골 배달도 픽런으로!</span>
         </div>
         <button type="button" class="biz-btn" onclick="askBusiness()">문의</button>
       </div>
@@ -3895,16 +3895,16 @@
       </div>
 
       <div class="my-foot">
-        <b>픽고 사업자 정보</b>
-        <p>통신판매중개자 고지 · 픽고는 물건값 거래 당사자가 아니며 배달(이동·전달) 중개만 담당합니다.<br>대표 신인선 · 경기 김포시 · 사업자등록 준비 중 · 전화 상담 미운영 · 앱 내 채팅/문자 문의</p>
+        <b>픽런 사업자 정보</b>
+        <p>통신판매중개자 고지 · 픽런은 물건값 거래 당사자가 아니며 배달(이동·전달) 중개만 담당합니다.<br>대표 신인선 · 경기 김포시 · 사업자등록 준비 중 · 전화 상담 미운영 · 앱 내 채팅/문자 문의</p>
       </div>
     </section>
 
-    <!-- ── SUB · 내가 뛴 픽 ─────────────────────────────── -->
+    <!-- ── SUB · 내 픽러너 활동 ─────────────────────────────── -->
     <section id="sub-run" class="hidden">
       <div class="sub-head">
-        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽고로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
-        <div class="sub-title"><h1>내가 뛴 픽</h1><p>완료된 픽업 기록과 실제 받은 금액</p></div>
+        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽런으로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+        <div class="sub-title"><h1>내 픽러너 활동</h1><p>완료된 픽업 기록과 실제 받은 금액</p></div>
       </div>
       <div class="kpi-row">
         <div class="kpi"><span>완료한 픽</span><b><span id="run-count">20</span><em>건</em></b></div>
@@ -3917,7 +3917,7 @@
     <!-- ── SUB · 내가 올린 픽 ───────────────────────────── -->
     <section id="sub-post" class="hidden">
       <div class="sub-head">
-        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽고로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽런으로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
         <div class="sub-title"><h1>내가 올린 픽</h1><p>내가 올린 심부름과 진행 상태</p></div>
       </div>
       <div class="kpi-row">
@@ -3925,14 +3925,14 @@
         <div class="kpi"><span>매칭 대기</span><b><span id="post-wait">1</span><em>건</em></b></div>
       </div>
       <div class="rows" id="post-list"></div>
-      <div class="list-note">결제금은 완료 전까지 에스크로에 보관돼요. 진행 중인 픽은 픽고 톡에서 대화를 이어갈 수 있습니다.</div>
+      <div class="list-note">결제금은 완료 전까지 에스크로에 보관돼요. 진행 중인 픽은 픽런 톡에서 대화를 이어갈 수 있습니다.</div>
     </section>
 
-    <!-- ── SUB · 픽고 수익 가계부 ──────────────────────── -->
+    <!-- ── SUB · 픽런 수익 가계부 ──────────────────────── -->
     <section id="sub-ledger" class="hidden">
       <div class="sub-head">
-        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽고로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
-        <div class="sub-title"><h1>픽고 수익 가계부</h1><p>이번 달 일자별 실수령과 수수료</p></div>
+        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽런으로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+        <div class="sub-title"><h1>픽런 수익 가계부</h1><p>이번 달 일자별 실수령과 수수료</p></div>
       </div>
       <div class="ledger-sum">
         <div class="cap">이번 달 누적 수익 · <span id="ledger-month">12월</span></div>
@@ -3959,7 +3959,7 @@
     <!-- ── SUB · 꿀픽 알림 ─────────────────────────────── -->
     <section id="sub-honey" class="hidden">
       <div class="sub-head">
-        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽고로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
+        <button type="button" class="sub-back" onclick="backToMy()" aria-label="마이 픽런으로 돌아가기"><svg class="ic"><use href="#ic-arrow-left"/></svg></button>
         <div class="sub-title"><h1>꿀픽 알림</h1><p>원하는 동네·금액 픽이 뜨면 바로 알려드려요</p></div>
       </div>
       <div class="honey-form">
@@ -4004,9 +4004,9 @@
         <a class="footer-link" href="/terms" target="_blank" rel="noopener"><svg class="ic"><use href="#ic-lock"/></svg>개인정보처리방침</a>
         <button type="button" class="footer-link" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안심 보호 · 면책 안내</button>
       </div>
-      <div class="footer-note">픽고는 이동·전달만 중개하는 통신판매중개자이며, 물건의 상태·하자·환불에 개입하지 않습니다. 물건값은 앱에서 결제되지 않습니다.</div>
+      <div class="footer-note">픽런은 이동·전달만 중개하는 통신판매중개자이며, 물건의 상태·하자·환불에 개입하지 않습니다. 물건값은 앱에서 결제되지 않습니다.</div>
       <div class="footer-tip"><svg class="ic"><use href="#ic-phone"/></svg>홈 화면에 추가하면 앱처럼 열려요</div>
-      <div class="footer-ver">PickGo v{{ app_version }} · 김포·검단·서해구</div>
+      <div class="footer-ver">PickRun v{{ app_version }} · 김포·검단·서해구</div>
     </footer>
   </main>
 
@@ -4021,10 +4021,10 @@
       <span class="fab"><svg class="ic"><use href="#ic-plus"/></svg></span><span>픽 올리기</span>
     </button>
     <button type="button" class="tab-btn" data-tab="talk" role="tab" aria-selected="false" onclick="switchTab('talk')">
-      <svg class="ic"><use href="#ic-chatlist"/></svg><span>픽고 톡</span>
+      <svg class="ic"><use href="#ic-chatlist"/></svg><span>픽런 톡</span>
     </button>
     <button type="button" class="tab-btn" data-tab="mypickgo" role="tab" aria-selected="false" onclick="switchTab('mypickgo')">
-      <svg class="ic"><use href="#ic-user"/></svg><span>마이 픽고</span>
+      <svg class="ic"><use href="#ic-user"/></svg><span>마이 픽런</span>
     </button>
   </nav>
 </div>
@@ -4072,9 +4072,9 @@
 
     <!-- 1단계 · 왜 있는 기능인지 안내 + 위급 여부 확인 -->
     <div id="sos-step-1" class="sos-step">
-      <div class="sheet-title"><svg class="ic" style="color:#22704B;"><use href="#ic-shield"/></svg>픽고 안심 보호</div>
+      <div class="sheet-title"><svg class="ic" style="color:#22704B;"><use href="#ic-shield"/></svg>픽런 안심 보호</div>
       <div class="sos-guide">
-        <b>픽고 안심 보호 안내</b>
+        <b>픽런 안심 보호 안내</b>
         <p>대면 전달 중 위협·사고 등 만일의 위급 상황에 대비해 즉시 도움을 요청할 수 있는 보호 기능입니다.</p>
       </div>
       <div class="sos-ask">정말 급박한 위급 상황인가요?</div>
@@ -4104,16 +4104,16 @@
 <div id="terms-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('terms-modal')">
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
-    <div class="sheet-title"><svg class="ic"><use href="#ic-doc"/></svg>픽고 이용약관 · 운영수칙 요약</div>
+    <div class="sheet-title"><svg class="ic"><use href="#ic-doc"/></svg>픽런 이용약관 · 운영수칙 요약</div>
     <div class="sheet-sub">시행일 2026년 12월 7일 · 문서 v1.3 · 전문은 맨 아래 버튼에서 확인</div>
     <div class="terms-core">
-      <div class="terms-core-item"><b>1. 회사는 '이동·전달 중개자'입니다</b><span>픽고는 가벼운 물건의 픽업·전달을 중개하는 통신판매중개자이며 거래 당사자가 아닙니다. 물건의 진위·작동·하자·파손·분실·환불 문제에 회사는 일체 개입하지 않습니다.</span></div>
+      <div class="terms-core-item"><b>1. 회사는 '이동·전달 중개자'입니다</b><span>픽런은 가벼운 물건의 픽업·전달을 중개하는 통신판매중개자이며 거래 당사자가 아닙니다. 물건의 진위·작동·하자·파손·분실·환불 문제에 회사는 일체 개입하지 않습니다.</span></div>
       <div class="terms-core-item"><b>2. 증빙은 사진 2장</b><span>픽업지 상태 사진 1장 + 도착지 문 앞 사진 1장이 완료·정산의 기준입니다. 사진으로 확인되지 않는 주장은 인정되기 어렵습니다.</span></div>
       <div class="terms-core-item"><b>3. 금지품목</b><span>현금, 금·귀금속, 유가증권, 위험물(인화·폭발·유해물), 마약·불법물품, 살아있는 동물은 접수할 수 없습니다. 위반 시 서비스 이용이 정지되고 회사는 책임지지 않습니다.</span></div>
       <div class="terms-core-item"><b>4. 30만 원 이상 고가품</b><span>TV·노트북 등 일반 고가품은 '회사 배상 제외 및 본인 책임'에 동의(체크)한 경우에만 이용할 수 있으며, 분실·파손 보상은 회사가 부담하지 않습니다.</span></div>
-      <div class="terms-core-item"><b>5. 요금</b><span>기본 심부름비 5,000원부터(의뢰인 책정), 의뢰인 안심이용료 500원, 픽커 중개수수료 15%. 결제금은 완료 전까지 에스크로로 보관됩니다.</span></div>
+      <div class="terms-core-item"><b>5. 요금</b><span>기본 심부름비 5,000원부터(의뢰인 책정), 의뢰인 안심이용료 500원, 픽러너 중개수수료 15%. 결제금은 완료 전까지 에스크로로 보관됩니다.</span></div>
       <div class="terms-core-item"><b>6. 정산</b><span>의뢰인이 수령을 확정하면 즉시 정산되고, 확정하지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정됩니다. 2시간 안에 이의를 제기하면 정산이 자동으로 보류됩니다.</span></div>
-      <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽커 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽커에게 보상한 뒤 차액 환불됩니다.</span></div>
+      <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽러너 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽러너에게 보상한 뒤 차액 환불됩니다.</span></div>
       <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
       <div class="terms-core-item"><b>9. 외부 직거래 금지 · 3진 아웃</b><span>앱 밖 직거래 유도, 전화번호·계좌 공유, 노쇼, 비매너는 1회 경고 → 2회 7일 정지 → 3회 영구 정지 및 동일 명의 재가입 차단입니다.</span></div>
       <div class="terms-core-item"><b>10. 안전·개인정보</b><span>가입 시 카카오·신분증·휴대폰·계좌를 내부 인증하고 상대방에게는 닉네임과 인증 배지만 보입니다. 픽 수락부터 완료까지 이동 경로가 내부 기록되며, 대면 시에는 CCTV가 있는 '안심 픽존'을 지정하고 위급 시 '안심센터'에서 확인 후 112로 연결할 수 있습니다.</span></div>
@@ -4121,7 +4121,7 @@
       <div class="terms-core-item"><b>12. 리뷰·신뢰 배터리</b><span>실제 완료된 픽업·부탁 1건당 1리뷰만 작성할 수 있습니다. 허위·어뷰징·욕설·협박·개인정보 노출 리뷰는 자동 차단·삭제되고, 권리침해 신고가 접수되면 최대 30일간 임시 게시중단될 수 있습니다.</span></div>
       <div class="terms-core-item"><b>13. AI 안내는 참고용</b><span>AI의 예상 무게·크기 판정과 묶음 경유 예상 도착 시간(ETA)은 참고 정보이며, 오차로 생긴 불이익에 대해 회사는 책임지지 않습니다.</span></div>
       <div class="terms-core-item"><b>14. 문의는 앱 안에서</b><span>전화 상담은 운영하지 않으며, 앱 내 채팅과 문자 문의로만 접수합니다.</span></div>
-      <div class="terms-core-item"><b>15. 분쟁은 기록으로 자동 정리</b><span>분쟁이 접수되면 2컷 사진·촬영 시각·채팅 로그·이동 경로를 한 묶음으로 모아 24시간 안에 1차 자동 판정하고, 사람 확인이 필요하면 3영업일 안에 결과를 알려드립니다. 픽커의 고의·중과실로 인한 파손·분실은 실제 손해액 기준 1건당 30만 원까지 배상하며, 허위 신고는 신뢰 배터리 차감·이용 제한 대상입니다.</span></div>
+      <div class="terms-core-item"><b>15. 분쟁은 기록으로 자동 정리</b><span>분쟁이 접수되면 2컷 사진·촬영 시각·채팅 로그·이동 경로를 한 묶음으로 모아 24시간 안에 1차 자동 판정하고, 사람 확인이 필요하면 3영업일 안에 결과를 알려드립니다. 픽러너의 고의·중과실로 인한 파손·분실은 실제 손해액 기준 1건당 30만 원까지 배상하며, 허위 신고는 신뢰 배터리 차감·이용 제한 대상입니다.</span></div>
       <div class="terms-core-item"><b>16. 월정액 픽 (월 9,900원)</b><span>동네 사장님 단골배송·단골가게 배지·우선 노출 3회를 담은 월정액 상품입니다. 결제일부터 30일이고 해지하지 않으면 매월 자동 갱신됩니다. 앱에서 언제든지 해지할 수 있고 다음 결제일부터 과금되지 않으며, 결제 후 7일 이내·혜택 미사용이면 전액 환불, 그 뒤에는 남은 기간을 일할 계산해 환불합니다.</span></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
@@ -4156,7 +4156,7 @@
         <div class="cc-cap"><svg class="ic"><use href="#ic-gift"/></svg>친구 초대 이벤트 · 1매</div>
         <div class="cc-main">안심이용료 500원 면제</div>
         <div class="cc-sub">심부름비 7,000원 이상 픽 결제 시 1회 사용 · 다른 할인과 중복 불가<br>유효기간 2026.12.06 ~ 2027.01.05</div>
-        <span class="cc-code">PICKGO-500</span>
+        <span class="cc-code">PICKRUN-500</span>
       </div>
       <div class="mini-note"><svg class="ic"><use href="#ic-info"/></svg>쿠폰은 현금 환급·양도가 되지 않고, 부정 사용이 확인되면 회수될 수 있어요.</div>
       <button type="button" class="btn btn-outline" onclick="closeModal('coupon-modal')">닫기</button>
@@ -4264,7 +4264,7 @@
 <div id="toast" class="toast">
   <div class="toast-badge"><img id="toast-icon" src="/static/icon_alert.png" alt=""></div>
   <div>
-    <div class="toast-cap">픽고 알림 · 방금</div>
+    <div class="toast-cap">픽런 알림 · 방금</div>
     <div id="toast-msg" class="toast-msg"></div>
   </div>
 </div>
@@ -4280,11 +4280,11 @@
   let selectedSafeZone = "편의점 앞(CCTV)";
   let selectedPrice = 5000;
   let selectedUrgent = false;
-  let selectedPay = "픽고페이(1초 결제)";
+  let selectedPay = "픽런페이(1초 결제)";
   let activeChatCallId = null;
   let voiceEnabled = localStorage.getItem("pickgo_voice") !== "off";
 
-  // 마이 픽고 · 픽존 지도 · 픽고 톡 상태
+  // 마이 픽런 · 픽존 지도 · 픽런 톡 상태
   let myData = null;
   let selectedMapCall = null;
   let showSafeZones = true;
@@ -4301,8 +4301,8 @@
   let routeTarget = "from";
   let callsLoaded = false;
 
-  // 픽고 시그니처 아이콘 11종
-  const PICKGO_ICONS = {
+  // 픽런 시그니처 아이콘 11종
+  const PICKRUN_ICONS = {
     depart: "/static/icon_depart.png",
     arrive: "/static/icon_arrive.png",
     alert: "/static/icon_alert.png",
@@ -4393,10 +4393,10 @@
       setTimeout(() => layer.remove(), 1900);
     }
 
-    let cheer = document.getElementById("pickgo-cheer");
+    let cheer = document.getElementById("pickrun-cheer");
     if (!cheer) {
       cheer = document.createElement("div");
-      cheer.id = "pickgo-cheer";
+      cheer.id = "pickrun-cheer";
       cheer.className = "cheer";
       device.appendChild(cheer);
     }
@@ -4406,7 +4406,7 @@
     cheer.classList.add("show");
   }
 
-  // 음성 안내: 헤더 버튼은 없어졌고, 설정(마이 픽고)에서만 켜고 끕니다.
+  // 음성 안내: 헤더 버튼은 없어졌고, 설정(마이 픽런)에서만 켜고 끕니다.
   // (예전 updateVoicePill() 호출은 그대로 두어도 오류가 나지 않습니다.)
   function updateVoicePill() {
     const sw = document.getElementById("voice-switch");
@@ -4436,7 +4436,7 @@
     localStorage.setItem("pickgo_voice", voiceEnabled ? "on" : "off");
     updateVoicePill();
     if (voiceEnabled) {
-      speakPickgo("픽고 음성 안내가 켜졌습니다.");
+      speakPickrun("픽런 음성 안내가 켜졌습니다.");
       showToast("AI 음성 안내를 켰어요!");
     } else {
       if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -4444,7 +4444,7 @@
     }
   }
 
-  function speakPickgo(text) {
+  function speakPickrun(text) {
     if (!voiceEnabled || !("speechSynthesis" in window)) return;
     try {
       window.speechSynthesis.cancel();
@@ -4850,8 +4850,8 @@
     renderCalls();
     renderMap();
     loadMyPickgo();
-    speakPickgo("픽고! 새 픽이 등록되었습니다.");
-    celebrate("픽 올렸어요! 이웃이 곧 달려갑니다!");
+    speakPickrun("픽런! 새 픽이 등록되었습니다.");
+    celebrate("픽 올렸어요! 픽러너가 곧 달려갑니다!");
     showToast("안심결제 예치 후 픽이 올라갔어요!", "depart");
   }
 
@@ -4907,7 +4907,7 @@
         <div class="mission-item">${esc(m.item)}</div>
         <div class="tracker">
           <div class="tracker-head">
-            <span><img src="${m.step >= 2 ? PICKGO_ICONS.arrive : PICKGO_ICONS.depart}" alt="" style="width:15px;height:15px;border-radius:4px;">${statusLine}</span>
+            <span><img src="${m.step >= 2 ? PICKRUN_ICONS.arrive : PICKRUN_ICONS.depart}" alt="" style="width:15px;height:15px;border-radius:4px;">${statusLine}</span>
             <span class="tracker-pct">${pct}%</span>
           </div>
           <div class="tracker-bar">
@@ -4925,7 +4925,7 @@
           <span class="ps-shot${m.step >= 2 ? " done" : ""}">문 앞 컷</span>
         </div>
         <div class="delay-row">
-          <span>묶음 픽고 지연 고지</span>
+          <span>묶음 픽런 지연 고지</span>
           <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
           <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
           <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
@@ -4937,7 +4937,7 @@
             <button class="btn btn-secondary" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안심센터</button>
             ${m.step === 0 ? `<button class="btn btn-danger" onclick="cancelMission('${m.id}')">매칭 취소 (무료)</button>` : ""}
           </div>
-          <div class="mission-cancel-note">${m.step === 0 ? "출발 전에는 무료로 취소할 수 있어요. 출발 후에는 픽커 보호를 위해 취소가 제한돼요." : "출발 후에는 픽커 보호를 위해 취소할 수 없어요. 채팅으로 조정해 주세요."}</div>
+          <div class="mission-cancel-note">${m.step === 0 ? "출발 전에는 무료로 취소할 수 있어요. 출발 후에는 픽러너 보호를 위해 취소가 제한돼요." : "출발 후에는 픽러너 보호를 위해 취소할 수 없어요. 채팅으로 조정해 주세요."}</div>
         </div>
       </div>
     `;
@@ -4965,7 +4965,7 @@
     if (getMyActiveCall()) { showToast("진행 중인 픽업을 먼저 마쳐주세요!", "alert"); return; }
     const target = allCalls.find(x => x.id === id);
     if (target && target.owner_id === myUid) {
-      showToast("본인이 올린 픽은 직접 잡을 수 없어요. 이웃 픽커에게 맡겨 주세요.", "alert");
+      showToast("본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요.", "alert");
       return;
     }
     if (target && guardHighValue(target)) return;
@@ -4978,7 +4978,7 @@
     renderMap();
     loadMyPickgo();
     closeModal("call-sheet");
-    speakPickgo("픽고! 픽을 잡았습니다. 픽업지에서 상태 사진을 찍어주세요.");
+    speakPickrun("픽런! 픽을 잡았습니다. 픽업지에서 상태 사진을 찍어주세요.");
     celebrate("나이스! 오늘도 가볍게 한 건 출발!");
     showToast("픽 잡았어요! 안전 에스크로가 지켜드려요.", "depart");
   }
@@ -4998,15 +4998,15 @@
     loadMyPickgo();
     const updated = allCalls.find(c => c.id === id);
     if (updated && updated.status === "done") {
-      speakPickgo("픽고 알림! 픽커가 도착했습니다. 문 앞 도어픽 사진을 확인해 주세요.");
+      speakPickrun("픽런 알림! 픽러너가 도착했습니다. 문 앞 도어픽 사진을 확인해 주세요.");
       celebrate("도어픽 완료! 정산까지 시원하게!");
-      showToast(`픽커가 도착했습니다! (${Math.round(updated.price * 0.85).toLocaleString()}원 정산 완료)`, "arrive");
+      showToast(`픽러너가 도착했습니다! (${Math.round(updated.price * 0.85).toLocaleString()}원 정산 완료)`, "arrive");
     } else if (updated && updated.step === 1) {
-      speakPickgo("픽고 알림! 픽커가 출발했습니다.");
-      showToast("픽커가 출발했습니다! (출발 사진 등록 완료)", "depart");
+      speakPickrun("픽런 알림! 픽러너가 출발했습니다.");
+      showToast("픽러너가 출발했습니다! (출발 사진 등록 완료)", "depart");
     } else {
-      speakPickgo("픽고 알림! 픽커가 조금 있으면 도착합니다. 도착 5분 전입니다.");
-      showToast("픽커가 조금 있으면 도착합니다! (도착 5분 전)", "arrive");
+      speakPickrun("픽런 알림! 픽러너가 조금 있으면 도착합니다. 도착 5분 전입니다.");
+      showToast("픽러너가 조금 있으면 도착합니다! (도착 5분 전)", "arrive");
     }
   }
 
@@ -5097,7 +5097,7 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  /* ── 내 가는 길 루트 (PickGo signature #1) ─────────────── */
+  /* ── 내 가는 길 루트 (PickRun signature #1) ─────────────── */
   // ROUTE_DEFAULT · ROUTE_KEYS는 스크립트 맨 위(상태 초기화부)에서 선언합니다.
   function loadRoute() {
     try {
@@ -5168,7 +5168,7 @@
     return { name, pack, weight };
   }
 
-  /* ── 물건 썸네일 (픽고 일러스트) ───────────────────────── */
+  /* ── 물건 썸네일 (픽런 일러스트) ───────────────────────── */
   const THUMB_BG = {
     bakery: "#FFF3E6", cafe: "#EDF2F9", book: "#F1F0FA", grocery: "#EFF6EF",
     parcel: "#F4F1EC", digital: "#EEF1F5", flower: "#FDF0F3", box: "#F2F4F6"
@@ -5248,7 +5248,7 @@
     return thumbSvg(c);
   }
 
-  // 픽고 미니 픽커(시그니처 마스코트) — 빈 상태에서만 절제해 씁니다.
+  // 픽런 미니 픽러너(시그니처 마스코트) — 빈 상태에서만 절제해 씁니다.
   function mascotHTML() {
     return '<span class="empty-mascot" aria-hidden="true"><svg class="mascot" viewBox="0 0 48 48"><use href="#mascot-picker"/></svg></span>';
   }
@@ -5435,9 +5435,9 @@
       <div class="sheet-sec">
         <div class="sheet-sec-title">금액</div>
         <div class="fee-table">
-          <div class="fee-row head">요청자와 픽커가 내는 금액이 달라요</div>
+          <div class="fee-row head">요청자와 픽러너가 내는 금액이 달라요</div>
           <div class="fee-row"><span>심부름비 <em>· 요청자가 정한 금액</em></span><b>${c.price.toLocaleString()}원</b></div>
-          <div class="fee-row accent"><span>픽커 수령 <em>· 심부름비의 85%</em></span><b>${net.toLocaleString()}원</b></div>
+          <div class="fee-row accent"><span>픽러너 수령 <em>· 심부름비의 85%</em></span><b>${net.toLocaleString()}원</b></div>
           <div class="fee-row"><span>중개수수료 <em>· 심부름비의 15%</em></span><b>${fee.toLocaleString()}원</b></div>
           ${c.urgent ? `<div class="fee-row"><span>긴급 우선 노출 <em>· 맨 위에 먼저 노출</em></span><b>${Number(c.boost_fee || 1000).toLocaleString()}원</b></div>` : ""}
           <div class="fee-row"><span>요청자 부담 <em>· 심부름비 + 안심이용료 500원${c.urgent ? " + 긴급 노출" : ""}</em></span><b>${(c.price + 500 + (c.urgent ? 1000 : 0)).toLocaleString()}원</b></div>
@@ -5632,7 +5632,7 @@
     }
     el.innerHTML = honeyAlerts.map(a =>
       `<div class="honey-item">
-        <img src="${PICKGO_ICONS.honey}" alt="">
+        <img src="${PICKRUN_ICONS.honey}" alt="">
         <span class="honey-body"><b>${esc(a.area)} · ${Number(a.price).toLocaleString()}원 이상</b>` +
         `<span>${a.keyword ? `키워드 "${esc(a.keyword)}" · ` : ""}${a.on ? "알림 켜짐" : "알림 꺼짐"}</span></span>
         <button type="button" class="switch${a.on ? " on" : ""}" onclick="toggleHoney('${a.id}')" aria-label="알림 켜기 또는 끄기"></button>
@@ -5891,7 +5891,7 @@
     showToast(showSafeZones ? "안심 픽존(CCTV)을 표시해요." : "안심 픽존 표시를 껐어요.");
   }
 
-  /* ── 픽고 톡 ───────────────────────────────────────── */
+  /* ── 픽런 톡 ───────────────────────────────────────── */
   function renderTalk() {
     const el = document.getElementById("talk-list");
     const cnt = document.getElementById("talk-count");
@@ -5917,7 +5917,7 @@
     }).join("");
   }
 
-  /* ── 마이 픽고 ─────────────────────────────────────── */
+  /* ── 마이 픽런 ─────────────────────────────────────── */
   async function loadMyPickgo() {
     try {
       const res = await fetch("api/mypickgo");
@@ -6041,7 +6041,7 @@
   }
 
   function askBusiness() {
-    showToast("사장님 픽고 비즈니스 문의가 접수됐어요! 앱 내 채팅으로 안내드릴게요.", "honey");
+    showToast("사장님 픽런 비즈니스 문의가 접수됐어요! 앱 내 채팅으로 안내드릴게요.", "honey");
   }
 
   function toggleNotices(btn) {
@@ -6080,8 +6080,8 @@
   }
 
   function notifyDelay(mins) {
-    const msg = `묶음 픽고 경유로 인해 도착 시간이 ${mins}분 늘어납니다.`;
-    speakPickgo("픽고 알림! " + msg);
+    const msg = `묶음 픽런 경유로 인해 도착 시간이 ${mins}분 늘어납니다.`;
+    speakPickrun("픽런 알림! " + msg);
     showToast(msg, "alert");
   }
 
@@ -6101,21 +6101,21 @@
     }
   }
 
-  /* ── 픽고 24시간 AI 고객상담 챗봇 (약관 기반 자동 응답) ── */
-  const BOT_GREETING = "안녕하세요, 픽고 24시간 AI 안내입니다.\n전화 상담은 운영하지 않고, 여기서 바로 답해 드려요. 아래 버튼을 누르거나 궁금한 점을 적어 주세요.";
+  /* ── 픽런 24시간 AI 고객상담 챗봇 (약관 기반 자동 응답) ── */
+  const BOT_GREETING = "안녕하세요, 픽런 24시간 AI 안내입니다.\n전화 상담은 운영하지 않고, 여기서 바로 답해 드려요. 아래 버튼을 누르거나 궁금한 점을 적어 주세요.";
 
   const BOT_RULES = [
     {
       keys: ["환불", "취소", "돈 돌려", "반환", "결제 취소"],
-      answer: "환불은 앱 안에서 자동으로 처리되고, 결제한 수단으로 돌려드려요.\n· 픽커 수락 전 취소 · 매칭 실패 → 전액 환불\n· 매칭 직후·픽업 출발 전 실수 취소 → 무료·전액 환불\n· 출발 후 취소 → 제한(승인 시 기본료 2,000원 + 이동 구간 50% 보상)\n· 판매자 노쇼·헛걸음 → 픽커 기본료 2,000원 보상 후 차액 환불\n· 매칭 후 15분 미출발 → 자동 취소·전액 환불\n· 월정액 픽 → 결제 후 7일 이내·미사용 전액, 그 뒤에는 잔여 기간 일할 계산\n카드 환불은 카드사 처리로 3~7영업일 걸릴 수 있어요."
+      answer: "환불은 앱 안에서 자동으로 처리되고, 결제한 수단으로 돌려드려요.\n· 픽러너 수락 전 취소 · 매칭 실패 → 전액 환불\n· 매칭 직후·픽업 출발 전 실수 취소 → 무료·전액 환불\n· 출발 후 취소 → 제한(승인 시 기본료 2,000원 + 이동 구간 50% 보상)\n· 판매자 노쇼·헛걸음 → 픽러너 기본료 2,000원 보상 후 차액 환불\n· 매칭 후 15분 미출발 → 자동 취소·전액 환불\n· 월정액 픽 → 결제 후 7일 이내·미사용 전액, 그 뒤에는 잔여 기간 일할 계산\n카드 환불은 카드사 처리로 3~7영업일 걸릴 수 있어요."
     },
     {
       keys: ["지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수"],
-      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 정당한 사유 없이 20분 이상 지각 → 경고 누적 + 정산 수수료 우대 제외·차감\n· 픽커가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안심센터'를 누르고 '네, 위급 상황입니다'를 선택하세요. 112로 연결되며 경로와 기록이 보호 저장됩니다."
+      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 정당한 사유 없이 20분 이상 지각 → 경고 누적 + 정산 수수료 우대 제외·차감\n· 픽러너가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안심센터'를 누르고 '네, 위급 상황입니다'를 선택하세요. 112로 연결되며 경로와 기록이 보호 저장됩니다."
     },
     {
       keys: ["파손", "하자", "고장", "깨", "불량", "마음에 안", "환불 안", "물건"],
-      answer: "픽고는 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 출발 사진 1장 + 도착 사진 1장\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 신고(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 의뢰인 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용, 보상 없음"
+      answer: "픽런은 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 출발 사진 1장 + 도착 사진 1장\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 신고(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 의뢰인 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용, 보상 없음"
     },
     {
       keys: ["직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지"],
@@ -6123,11 +6123,11 @@
     },
     {
       keys: ["수수료", "요금", "얼마", "가격", "비용", "이용료"],
-      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 5,000원부터(의뢰인 책정)\n· 의뢰인 안심이용료: 500원\n· 픽커 중개수수료: 심부름비의 15%(예: 7,000원 픽 → 1,050원 차감, 5,950원 수령)\n결제금은 완료 전까지 에스크로에 보관돼요."
+      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 5,000원부터(의뢰인 책정)\n· 의뢰인 안심이용료: 500원\n· 픽러너 중개수수료: 심부름비의 15%(예: 7,000원 픽 → 1,050원 차감, 5,950원 수령)\n결제금은 완료 전까지 에스크로에 보관돼요."
     },
     {
       keys: ["월정액", "구독", "정기결제", "9,900"],
-      answer: "월정액 픽은 월 9,900원(부가세 포함) 상품이에요.\n· 혜택: 단골손님 픽 다시 부르기 · 단골가게 배지 · 우선 노출 3회(월)\n· 기간: 결제일부터 30일, 해지하지 않으면 매월 자동 갱신(갱신 3일 전 알림)\n· 해지: 마이 픽고 → 월정액 픽 → 해지. 다음 결제일부터 과금 없음\n· 환불: 결제 후 7일 이내·미사용 전액, 그 뒤에는 잔여 일수 일할 계산"
+      answer: "월정액 픽은 월 9,900원(부가세 포함) 상품이에요.\n· 혜택: 단골손님 픽 다시 부르기 · 단골가게 배지 · 우선 노출 3회(월)\n· 기간: 결제일부터 30일, 해지하지 않으면 매월 자동 갱신(갱신 3일 전 알림)\n· 해지: 마이 픽런 → 월정액 픽 → 해지. 다음 결제일부터 과금 없음\n· 환불: 결제 후 7일 이내·미사용 전액, 그 뒤에는 잔여 일수 일할 계산"
     },
     {
       keys: ["정산", "입금", "출금", "받을", "돈 들어"],
@@ -6143,7 +6143,7 @@
     },
     {
       keys: ["전화", "고객센터", "상담원", "문의", "연락처"],
-      answer: "픽고는 전화 상담을 운영하지 않아요.\n· 앱 내 채팅·문자 문의로 24시간 접수\n· 이 AI 안내가 약관 기준으로 1차 응대\n· 사람 확인이 필요한 사안은 접수 순서대로 채팅으로 결과 안내\n기록이 남아 분쟁 처리에도 유리해요."
+      answer: "픽런은 전화 상담을 운영하지 않아요.\n· 앱 내 채팅·문자 문의로 24시간 접수\n· 이 AI 안내가 약관 기준으로 1차 응대\n· 사람 확인이 필요한 사안은 접수 순서대로 채팅으로 결과 안내\n기록이 남아 분쟁 처리에도 유리해요."
     },
     {
       keys: ["인증", "개인정보", "실명", "신분증", "닉네임"],
@@ -6245,7 +6245,7 @@
     const el = document.getElementById("toast");
     const txt = document.getElementById("toast-msg");
     const ico = document.getElementById("toast-icon");
-    if (ico) ico.src = PICKGO_ICONS[type] || PICKGO_ICONS.logo;
+    if (ico) ico.src = PICKRUN_ICONS[type] || PICKRUN_ICONS.logo;
     if (txt) txt.textContent = msg;
     el.classList.add("show");
     clearTimeout(window._t);

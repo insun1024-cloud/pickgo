@@ -1,4 +1,4 @@
-# Render Blueprint · 픽고(PickGo) 무료 배포용 (0원)
+# Render Blueprint · 픽런(PickRun) 무료 배포용 (0원)
 #
 # 사용법 A — 가장 쉬움 (저장소 루트에 webapp 안의 파일들을 올린 경우)
 #   Render 대시보드 → New → Blueprint → 이 저장소 선택 → 그대로 배포
@@ -13,6 +13,7 @@
 #   Instance Type: Free / 환경변수 DATA_DIR=/tmp/pickgo-data
 services:
   - type: web
+    # 기존 Render 서비스 이름 그대로 — 라이브 주소(pickgo-3pb1.onrender.com) 유지용
     name: pickgo
     runtime: python
     plan: free

@@ -1,4 +1,4 @@
-"""픽고(PickGo) 배포 패키지 스모크 테스트 (외부 의존성 없음)
+"""픽런(PickRun) 배포 패키지 스모크 테스트 (외부 의존성 없음)
 
 1) Flask 테스트 클라이언트로 주요 페이지·API·정적 파일 응답 확인
 2) 실제 개발 서버를 임시 포트로 띄워 GET / , GET /api/load 가 200인지 확인 후 종료
@@ -30,33 +30,47 @@ def check(name, cond, detail=""):
 
 
 def client_checks():
-    os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="pickgo-test-")
+    os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="pickrun-test-")
     sys.path.insert(0, HERE)
-    import app as pickgo  # noqa: E402
+    import app as pickrun  # noqa: E402
 
-    pickgo.app.config.update(TESTING=True)
-    c = pickgo.app.test_client()
+    pickrun.app.config.update(TESTING=True)
+    c = pickrun.app.test_client()
 
     r = c.get("/")
     body = r.get_data(as_text=True)
     check("GET / → 200", r.status_code == 200, f"{r.status_code}")
-    check("메인 화면에 브랜드 표기", "픽고" in body and "PickGo" in body)
+    check("메인 화면에 브랜드 표기", "픽런" in body and "PickRun" in body)
     check("로고 경로 /static/logo.png", '/static/logo.png' in body)
     check("PWA manifest 연결", '/static/manifest.json' in body)
     check("apple-mobile-web-app-capable 메타", "apple-mobile-web-app-capable" in body)
 
-    # ── v4.3.3 카톡·SNS 링크 미리보기 (OpenGraph · 새 P+→ 로고) ──
+    # ── v4.4.0 픽런(PickRun) 리브랜딩 · 카톡·SNS 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=433"
-    check("OG: og:image = 새 P+→ 로고 + 캐시버스터 v=433",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=440"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=440",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
+    check("OG: og:image:alt = 픽런(PickRun) 로고",
+          '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
+    check("화면에 옛 브랜드명(픽고·PickGo) 없음",
+          "픽고" not in body and "PickGo" not in body,
+          str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
+    check("푸터 브랜드·버전 표기", "PickRun v4.4.0 · 김포·검단·서해구" in body)
+    check("슬로건: 픽하고 바로 달리는 동네 심부름",
+          "픽하고 바로 달리는 동네 심부름" in body)
+    check("시그니처 호칭 픽러너(정산·신뢰·활동)",
+          all(k in body for k in ("픽러너 정산", "픽러너 신뢰", "픽러너 활동")))
+    check("화면에 옛 호칭(픽커) 없음", "픽커" not in body,
+          str([l.strip()[:40] for l in body.splitlines() if "픽커" in l][:3]))
+    check("PWA 홈화면 이름 = 픽런",
+          '<meta name="apple-mobile-web-app-title" content="픽런">' in head)
     check("OG: 필수 5종(og:type·title·description·url·image)",
           all(f'<meta property="og:{k}"' in head for k in
               ("type", "title", "description", "url", "image")),
           str([k for k in ("type", "title", "description", "url", "image")
                if f'<meta property="og:{k}"' not in head]))
     check("OG: og:title = 화면 제목",
-          '<meta property="og:title" content="픽고 (PickGo) · 동네 가는 길 심부름">' in head)
+          '<meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">' in head)
     check("OG: og:url = 라이브 주소",
           '<meta property="og:url" content="https://pickgo-3pb1.onrender.com/">' in head)
     check("OG: og:image 크기 512×512 명시",
@@ -73,28 +87,28 @@ def client_checks():
     check("OG 이미지 파일 static/logo-512.png = 512×512 PNG",
           png[:8] == b"\x89PNG\r\n\x1a\n" and (og_w, og_h) == (512, 512), f"{og_w}×{og_h}")
     check("이용약관 모달 버튼", "이용약관 및 운영수칙 보기" in body)
-    check("픽고 소개 & 고객안내센터", "픽고 소개" in body and "고객안내센터" in body)
+    check("픽런 소개 & 고객안내센터", "픽런 소개" in body and "고객안내센터" in body)
     check("FAQ 아코디언 5문항", body.count('class="faq-item"') >= 5, f"{body.count('class=\"faq-item\"')}개")
-    check("AI 고객상담 챗봇 위젯", "픽고 24시간 AI 고객상담" in body and 'id="bot-log"' in body)
+    check("AI 고객상담 챗봇 위젯", "픽런 24시간 AI 고객상담" in body and 'id="bot-log"' in body)
     check("상태 아이콘 사용(출발/도착/경고)",
           "/static/icon_depart.png" in body and "/static/icon_arrive.png" in body and "/static/icon_alert.png" in body)
     check("시그니처 아이콘 11종 모두 UI에 사용",
           all(f"/static/icon_{n}.png" in body for n in
               ("depart", "arrive", "alert", "fast", "doorpick", "photo", "battery",
                "ledger", "map", "talk", "honey")))
-    check("5탭 네비게이션(가는 길 픽·픽존 지도·픽 올리기·픽고 톡·마이 픽고)",
-          all(t in body for t in ("가는 길 픽", "픽존 지도", "픽 올리기", "픽고 톡", "마이 픽고"))
+    check("5탭 네비게이션(가는 길 픽·픽존 지도·픽 올리기·픽런 톡·마이 픽런)",
+          all(t in body for t in ("가는 길 픽", "픽존 지도", "픽 올리기", "픽런 톡", "마이 픽런"))
           and body.count('class="tab-btn') == 5, f"{body.count('class=\"tab-btn')}개")
     check("픽존 지도 화면(핀·안심 픽존·지도 카드)",
           all(k in body for k in ('id="map-canvas"', "안심 픽존", 'id="map-pins"', 'id="map-call-list"')))
-    check("픽고 톡 화면(대화 목록)", 'id="talk-list"' in body and "픽고 톡" in body)
+    check("픽런 톡 화면(대화 목록)", 'id="talk-list"' in body and "픽런 톡" in body)
     check("브랜드 용어: '지금 뜬 픽'·'이 경로 위 픽' 사용",
           "지금 뜬 픽" in body and "이 경로 위 픽" in body)
     check("브랜드 용어: 화면에 옛 '콜' 용어 없음",
           "콜" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "콜" in l][:3]))
     check("첫 화면: 1줄 정체성 훅 배너",
-          'class="hook-banner"' in body and "가는 길에 줍는 동네 심부름" in body)
+          'class="hook-banner"' in body and "픽하고 바로 달리는 동네 심부름" in body)
     check("첫 화면: 기본 루트 김포 구래역 → 인천 마전역",
           'id="route-from">김포 구래역' in body and 'id="route-to">인천 마전역' in body)
     check("픽 진행 4단계 타임라인 라벨",
@@ -104,10 +118,10 @@ def client_checks():
     check("금액·시간 숫자 고정폭(tabular-nums)", "font-variant-numeric: tabular-nums" in body)
     check("터치 프레스 피드백(scale 0.97 · 커스텀 이징)",
           "scale(0.97)" in body and "cubic-bezier(0.2, 0.8, 0.2, 1)" in body)
-    check("마이 픽고 허브(프로필·스탬프·4타일·설정·공지·비즈니스)",
-          all(k in body for k in ('id="my-areas"', 'id="stamp-slots"', "픽고 스탬프", "내가 뛴 픽",
-                                  "내가 올린 픽", "픽고 수익 가계부", "꿀픽 알림", "공지사항",
-                                  "사장님 픽고 비즈니스", "월 300건 수익 시뮬")))
+    check("마이 픽런 허브(프로필·스탬프·4타일·설정·공지·비즈니스)",
+          all(k in body for k in ('id="my-areas"', 'id="stamp-slots"', "픽런 스탬프", "내 픽러너 활동",
+                                  "내가 올린 픽", "픽런 수익 가계부", "꿀픽 알림", "공지사항",
+                                  "사장님 픽런 비즈니스", "월 300건 수익 시뮬")))
     check("자주 가는 곳 빠른 채우기(집·회사·자주 가는 곳)",
           all(k in body for k in ('id="qf-chips"', "자주 가는 곳", "집", "회사")))
     check("하단 탭 5개 + 가운데 픽 올리기 버튼", body.count('role="tab"') == 5 and "tab-btn center" in body)
@@ -124,7 +138,7 @@ def client_checks():
     # ── v4.3.2 안심센터(112) 2단계 오터치 방지 ─────────────
     step1 = body.split('id="sos-step-1"', 1)[-1].split('id="sos-step-2"', 1)[0]
     check("안심센터 1단계: 왜 있는 기능인지 안내",
-          "픽고 안심 보호 안내" in step1
+          "픽런 안심 보호 안내" in step1
           and "대면 전달 중 위협·사고 등 만일의 위급 상황에 대비해 즉시 도움을 요청할 수 있는 보호 기능입니다" in step1)
     check("안심센터 1단계: 위급 여부 확인 문구·두 버튼",
           "정말 급박한 위급 상황인가요?" in step1
@@ -142,7 +156,7 @@ def client_checks():
     check("닫기는 1단계로 초기화(closeSosModal)",
           "function closeSosModal()" in body and "sosSetStep(1)" in body)
     check("진행 중인 픽 요약을 2단계에 표시", "진행 중인 픽:" in body)
-    check("마이 픽고: AI 음성 안내 설정 행", 'id="voice-row"' in body and 'id="voice-switch"' in body)
+    check("마이 픽런: AI 음성 안내 설정 행", 'id="voice-row"' in body and 'id="voice-switch"' in body)
     check("픽 카드: 실물 사진 썸네일 경로 3종 연결",
           all(f"{n}.jpg" in body for n in ("item_chair", "item_cake", "item_switch"))
           and "thumbHtml" in body and "ITEM_PHOTO_BY_ID" in body)
@@ -178,13 +192,13 @@ def client_checks():
     check("050 안심통화: 실제 없는 번호로 걸지 않음", "tel:05000000000" not in body)
     check("050 안심통화: 안내 모달로 대체", 'id="safecall-modal"' in body and "showSafeCallNotice" in body)
     check("닉네임 모달: 개인정보 최소 보관·인증 배지 안내",
-          "실명과 휴대폰 번호는 픽고 내부에만 보관" not in body
+          "실명과 휴대폰 번호는 픽런 내부에만 보관" not in body
           and "닉네임은 이 기기에 저장되고" in body and "인증 배지" in body)
     check("필수 동의 체크박스 기본 미체크",
           re.search(r'<input id="req-prepaid" type="checkbox"(?![^>]*\bchecked\b)', body) is not None)
     check("미체크 제출 시 안내 문구", 'id="req-consent-err"' in body and "필수 동의" in body)
-    check("요금 요약: 총 결제금액 vs 픽커 정산(85%) vs 플랫폼 몫",
-          all(k in body for k in ("총 결제금액", "픽커 정산", "플랫폼 수수료·이용료",
+    check("요금 요약: 총 결제금액 vs 픽러너 정산(85%) vs 플랫폼 몫",
+          all(k in body for k in ("총 결제금액", "픽러너 정산", "플랫폼 수수료·이용료",
                                   'id="fs-pay"', 'id="fs-net"', 'id="sum-fee"', "안심이용료 500원")))
     check("금액 패널: 큰 금액 표시 + 직접 입력 + 누적 버튼 4종 + 초기화",
           all(k in body for k in ('class="amount-input"', ">+1,000원<", ">+5,000원<",
@@ -210,15 +224,15 @@ def client_checks():
           and "이 구간 추천 금액" in body)
     check("본인 픽 잡기 차단 안내(자전거래 방지)",
           "본인이 올린 픽은 직접 잡을 수 없어요" in body)
-    check("마이 픽고 월정액 픽 안내", "월정액 픽" in body and "월 9,900원" in body)
+    check("마이 픽런 월정액 픽 안내", "월정액 픽" in body and "월 9,900원" in body)
     check("고액(3만원 이상) 픽 2차 확인 모달", 'id="confirm-modal"' in body and "오입력 여부를 한 번 더 확인" in body
           and "selectedPrice >= 30000" in body)
     check("대기·매칭 직후 취소 안전장치(무료 취소 버튼·출발 후 제한 안내)",
           "올린 픽 취소 (매칭 전 무료)" in body and "매칭 취소 (무료)" in body
-          and "출발 후에는 픽커 보호를 위해 취소가 제한돼요" in body)
+          and "출발 후에는 픽러너 보호를 위해 취소가 제한돼요" in body)
     check("금액 상한 안내(5,000 ~ 500,000원)",
           "5,000원 ~ 500,000원" in body and 'maxlength="7"' in body)
-    check("마이 픽고 이번 달 활동 요약 안내", "이번 달 픽 활동 요약" in body)
+    check("마이 픽런 이번 달 활동 요약 안내", "이번 달 픽러너 활동 요약" in body)
     check("이모지 없는 화면(원문 유니코드 이모지 0개)",
           not any(ord(ch) > 0x1F000 for ch in body))
     check("pickgo_uid 쿠키 발급", "pickgo_uid" in r.headers.get("Set-Cookie", ""), r.headers.get("Set-Cookie", "")[:60])
@@ -277,7 +291,7 @@ def client_checks():
     r = c.get("/api/mypickgo")
     hub = r.get_json() or {}
     check("GET /api/mypickgo → 200", r.status_code == 200 and hub.get("ok") is True, f"{r.status_code}")
-    check("마이 픽고 수익·스탬프·활동 데이터",
+    check("마이 픽런 수익·스탬프·활동 데이터",
           bool(hub.get("earnings", {}).get("balance") is not None)
           and hub.get("stamp", {}).get("goal") == 5
           and len(hub.get("picks", [])) >= 20
@@ -285,7 +299,7 @@ def client_checks():
           and len(hub.get("talk", [])) >= 3
           and len(hub.get("ledger", {}).get("rows", [])) >= 1,
           f"수익 {hub.get('earnings')} · 픽 {len(hub.get('picks', []))}건 · 톡 {len(hub.get('talk', []))}개")
-    check("마이 픽고: 샘플 기록 구분(demo 플래그·안내문)",
+    check("마이 픽런: 샘플 기록 구분(demo 플래그·안내문)",
           hub.get("demo") is True and bool(hub.get("demo_note"))
           and bool(hub.get("picks")) and hub["picks"][0].get("demo") is True,
           str(hub.get("demo_note")))
@@ -303,12 +317,12 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.3.3", (c.get("/healthz").get_json() or {}).get("version") == "4.3.3",
+    check("앱 버전 4.4.0", (c.get("/healthz").get_json() or {}).get("version") == "4.4.0",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
     demo_msgs = (r.get_json() or {}).get("messages", [])
-    check("픽고 톡 데모 대화 시드", r.status_code == 200 and len(demo_msgs) >= 3, f"{len(demo_msgs)}개")
+    check("픽런 톡 데모 대화 시드", r.status_code == 200 and len(demo_msgs) >= 3, f"{len(demo_msgs)}개")
 
     r = c.post("/api/calls", json={"from_loc": "김포 풍무역", "to_loc": "사우동 문 앞",
                                    "item": "테스트 물건", "category": "bakery",
@@ -335,7 +349,7 @@ def client_checks():
                                    "item": "동의 없는 픽", "price": 5000})
     check("필수 동의 없이 등록하면 400", r.status_code == 400, f"{r.status_code}")
 
-    r = c.post("/api/auth", json={"nickname": "테스트픽커"})
+    r = c.post("/api/auth", json={"nickname": "테스트픽러너"})
     authed = r.get_json() or {}
     check("닉네임 저장은 실제 인증을 켜지 않음(데모)",
           r.status_code == 200 and (authed.get("user") or {}).get("verified") == 0
@@ -346,7 +360,7 @@ def client_checks():
     r = c.post(f"/api/calls/{new_id}/accept")
     check("본인 픽 자전거래 차단(403)", r.status_code == 403, f"{r.status_code}")
     r = c.post(f"/api/calls/{new_id}/accept", headers=PICKER)
-    check("POST accept → 200 (다른 픽커 수락)", r.status_code == 200, f"{r.status_code}")
+    check("POST accept → 200 (다른 픽러너 수락)", r.status_code == 200, f"{r.status_code}")
 
     # 오입력 안전장치 — 매칭 직후 취소 / 출발 후 취소 차단 / 대기 픽 철회
     r = c.post(f"/api/calls/{new_id}/step", json={"action": "cancel"})
@@ -357,7 +371,7 @@ def client_checks():
     c.post(f"/api/calls/{new_id}/accept", headers=PICKER)
     c.post(f"/api/calls/{new_id}/step", json={"action": "next"}, headers=PICKER)
     r = c.post(f"/api/calls/{new_id}/step", json={"action": "cancel"})
-    check("픽업 출발 이후 취소 차단(픽커 보호)", r.status_code == 400, f"{r.status_code}")
+    check("픽업 출발 이후 취소 차단(픽러너 보호)", r.status_code == 400, f"{r.status_code}")
     r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역 1번 출구",
                                    "item": "취소 테스트 픽", "price": 25000, "prepaid_ok": True})
     cancel_id = (r.get_json() or {}).get("id")
@@ -402,6 +416,12 @@ def client_checks():
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
     check("약관 문서 버전 v1.3 반영", "문서 버전 v1.3" in terms and "v1.3 (2026-12-07)" in terms)
+    check("약관 서비스명·상호 = 픽런(PickRun)", "서비스명: 픽런 (PickRun)" in terms
+          and "운영자(이하 \"회사\"): 픽런(PickRun)" in terms)
+    check("약관에 픽러너 호칭 명시", "픽러너(PickRunner)" in terms and "픽러너 수수료" in terms)
+    check("약관에 옛 호칭(픽커) 없음", "픽커" not in terms)
+    check("약관에 옛 브랜드명(픽고·PickGo) 없음", "픽고" not in terms and "PickGo" not in terms,
+          str([l.strip()[:40] for l in terms.splitlines() if "픽고" in l or "PickGo" in l][:3]))
     check("마크다운 → HTML 변환(제목 태그)", "<h1>" in terms and "<h2>" in terms)
 
     for path, ctype in (
@@ -433,7 +453,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickgo.SW_JS and "pickgo-shell-v6" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v1" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_switch")))
@@ -448,13 +468,14 @@ def client_checks():
 
     mf = c.get("/static/manifest.json").get_json() or {}
     check("manifest 이름/시작주소/아이콘",
-          mf.get("short_name") == "픽고" and mf.get("start_url") == "/" and len(mf.get("icons", [])) >= 3,
+          mf.get("short_name") == "픽런" and mf.get("name", "").startswith("픽런 (PickRun)")
+          and mf.get("start_url") == "/" and len(mf.get("icons", [])) >= 3,
           json.dumps({k: mf.get(k) for k in ("name", "start_url")}, ensure_ascii=False))
 
 
 def server_checks():
     env = dict(os.environ)
-    env["DATA_DIR"] = tempfile.mkdtemp(prefix="pickgo-serve-")
+    env["DATA_DIR"] = tempfile.mkdtemp(prefix="pickrun-serve-")
     env["PORT"] = str(PORT)
     proc = subprocess.Popen([sys.executable, os.path.join(HERE, "app.py")],
                             cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
