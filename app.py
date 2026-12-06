@@ -26,7 +26,30 @@ except OSError:
     DATA_DIR = BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.2.0"
+APP_VERSION = "4.3.1"
+
+# ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
+# 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
+# 일어나는 것처럼 보이게 하지 않습니다. 키를 넣으면 해당 기능의 실제 연결 지점만 켜집니다.
+# 자세한 발급·연결 순서는 README.md의 "정식 출시 연동 준비"를 보세요.
+INTEGRATIONS = {
+    "portone": {"env": "PORTONE_API_KEY", "label": "실결제(PG·에스크로)", "demo": "결제 없이 화면 금액만 표시"},
+    "kakao_map": {"env": "KAKAO_MAP_KEY", "label": "카카오맵·GPS", "demo": "김포·검단 벡터 지도로 대체"},
+    "pass_auth": {"env": "PASS_AUTH_KEY", "label": "PASS 본인인증", "demo": "닉네임 체험 계정(미인증)"},
+    "safe_number": {"env": "SAFE_NUMBER_KEY", "label": "050 안심번호", "demo": "안내 모달만 표시(통화 연결 없음)"},
+}
+
+
+def integration_status():
+    return {
+        key: {
+            "label": meta["label"],
+            "configured": bool(os.environ.get(meta["env"])),
+            "env": meta["env"],
+            "demo": meta["demo"] if not os.environ.get(meta["env"]) else None,
+        }
+        for key, meta in INTEGRATIONS.items()
+    }
 
 # 서비스워커 원문. 별도 .js 파일 없이 앱 코드 안에서 바로 내보냅니다.
 SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 두 번째 실행부터 빠르게 뜨게 합니다.
@@ -34,7 +57,7 @@ SW_JS = '''/* 픽고(PickGo) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickgo-shell-v3";
+const CACHE_NAME = "pickgo-shell-v4";
 const SHELL = [
   "/",
   "/terms",
@@ -113,8 +136,10 @@ self.addEventListener("fetch", (event) => {
 });
 '''
 
-# 콜 예시는 일상에서 부담 없이 옮길 수 있는 물건만 씁니다.
-# (처방약·의약품처럼 취급이 제한되는 물품은 예시에서도 쓰지 않습니다.)
+# 픽 예시는 일상에서 부담 없이 옮길 수 있는 물건만 씁니다.
+# (처방약·의약품, 주류·담배, 고액 현금처럼 취급이 제한되는 물품은 예시에서도 쓰지 않습니다.)
+# 기본 루트(김포 구래역 → 인천 마전역) 위에 4건, 김포·검단 동네에 8건이 뜨도록 구성했습니다.
+_SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
         "id": "call_seed_1",
@@ -138,7 +163,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "created_at": 1733480000,
+        "created_at": _SEED_NOW - 95 * 60,
     },
     {
         "id": "call_seed_2",
@@ -162,7 +187,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "created_at": 1733480100,
+        "created_at": _SEED_NOW - 88 * 60,
     },
     {
         "id": "call_seed_3",
@@ -174,11 +199,11 @@ SEED_CALLS = [
         "item": "유아 의자 부품 박스",
         "category": "parcel",
         "pack": "두 손",
-        "weight": "에코백(3kg↓)",
+        "weight": "두 손(5kg↑)",
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
-        "price": 10000,
+        "price": 15000,
         "client_fee": 500,
-        "eta": "대중교통 12분 · 내 경로 +8분",
+        "eta": "대중교통 26분 · 내 경로 +14분",
         "nearby": 0,
         "walk": 0,
         "prepaid_ok": 1,
@@ -186,8 +211,242 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "created_at": 1733480200,
+        "created_at": _SEED_NOW - 80 * 60,
     },
+    {
+        "id": "call_seed_4",
+        "photo": None,
+        "owner_id": "seed_u4",
+        "owner_nick": "구래커피러버",
+        "from_loc": "김포 구래동 카페 온기 앞",
+        "to_loc": "인천 마전동 마전역 1번 출구",
+        "item": "아이스 아메리카노 2잔",
+        "category": "cafe",
+        "pack": "손잡이 봉투 있음",
+        "weight": "한 손(1kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "price": 6000,
+        "client_fee": 500,
+        "eta": "자전거 16분 · 내 경로 +3분",
+        "nearby": 1,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "regular": 1,
+        "shop": "카페 온기",
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 3 * 60,
+    },
+    {
+        "id": "call_seed_5",
+        "photo": None,
+        "owner_id": "seed_u5",
+        "owner_nick": "마전9시출근",
+        "from_loc": "인천 마전동 마전역 2번 출구",
+        "to_loc": "김포 구래동 힐스테이트 102동",
+        "item": "등기 서류 봉투",
+        "category": "parcel",
+        "pack": "가방 필요",
+        "weight": "한 손(1kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
+        "price": 7000,
+        "client_fee": 500,
+        "eta": "대중교통 18분 · 내 경로 +2분",
+        "nearby": 1,
+        "walk": 0,
+        "prepaid_ok": 1,
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 9 * 60,
+    },
+    {
+        "id": "call_seed_6",
+        "photo": None,
+        "owner_id": "seed_u6",
+        "owner_nick": "구래살림꾼",
+        "from_loc": "김포 구래동 다이소 앞",
+        "to_loc": "인천 마전동 마전 행복주택 105동",
+        "item": "다이소 생활용품(수납함)",
+        "category": "box",
+        "pack": "두 손",
+        "weight": "에코백(3kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "price": 9000,
+        "client_fee": 500,
+        "eta": "자전거 24분 · 내 경로 +13분",
+        "nearby": 0,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 17 * 60,
+    },
+    {
+        "id": "call_seed_7",
+        "photo": None,
+        "owner_id": "seed_u7",
+        "owner_nick": "운양반찬맘",
+        "from_loc": "운양동 반찬가게 앞",
+        "to_loc": "운양동 모담마을 512동",
+        "item": "반찬 3팩 보냉 봉투",
+        "category": "grocery",
+        "pack": "손잡이 봉투 있음",
+        "weight": "한 손(1kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "price": 6000,
+        "client_fee": 500,
+        "eta": "도보 9분 · 내 경로 +4분",
+        "nearby": 1,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "regular": 1,
+        "shop": "운양 반찬가게",
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 25 * 60,
+    },
+    {
+        "id": "call_seed_8",
+        "photo": None,
+        "owner_id": "seed_u8",
+        "owner_nick": "불로학부모",
+        "from_loc": "인천 불로동 문구점 앞",
+        "to_loc": "인천 원당동 원당마을 아파트",
+        "item": "초등 학용품·도서 봉투",
+        "category": "book",
+        "pack": "손잡이 봉투 있음",
+        "weight": "에코백(3kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "price": 12000,
+        "client_fee": 500,
+        "eta": "도보 11분 · 내 경로 +9분",
+        "nearby": 1,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 32 * 60,
+    },
+    {
+        "id": "call_seed_9",
+        "photo": None,
+        "owner_id": "seed_u9",
+        "owner_nick": "사우꽃집이웃",
+        "from_loc": "김포 사우동 꽃집 앞",
+        "to_loc": "풍무동 자이 1차 정문",
+        "item": "꽃다발 한 단",
+        "category": "flower",
+        "pack": "손잡이 봉투 있음",
+        "weight": "한 손(1kg↓)",
+        "mode": "직접 대면 · 안심 픽존(사우역) · 카드(할부 가능)",
+        "price": 10000,
+        "client_fee": 500,
+        "eta": "자전거 13분 · 내 경로 +8분",
+        "nearby": 1,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 41 * 60,
+    },
+    {
+        "id": "call_seed_10",
+        "photo": None,
+        "owner_id": "seed_u10",
+        "owner_nick": "당하주부",
+        "from_loc": "김포 사우동 홈플러스 앞",
+        "to_loc": "인천 당하동 당하역 자이 108동",
+        "item": "생수·세제 대형 장보기",
+        "category": "box",
+        "pack": "박스(두 손)",
+        "weight": "두 손(5kg↑)",
+        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "price": 25000,
+        "client_fee": 500,
+        "eta": "자전거 38분 · 내 경로 +24분",
+        "nearby": 0,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 52 * 60,
+    },
+    {
+        "id": "call_seed_11",
+        "photo": None,
+        "owner_id": "seed_u11",
+        "owner_nick": "운양두아이맘",
+        "from_loc": "김포 운양동 이마트 앞",
+        "to_loc": "인천 불로동 불로마을 3단지",
+        "item": "기저귀·생필품 박스",
+        "category": "box",
+        "pack": "박스(두 손)",
+        "weight": "두 손(5kg↑)",
+        "mode": "도어픽(문 앞 비대면) · 픽고페이",
+        "price": 18000,
+        "client_fee": 500,
+        "eta": "자전거 32분 · 내 경로 +19분",
+        "nearby": 0,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 63 * 60,
+    },
+    {
+        "id": "call_seed_12",
+        "photo": None,
+        "owner_id": "seed_u12",
+        "owner_nick": "사우맞벌이",
+        "from_loc": "김포 사우동 세탁소",
+        "to_loc": "풍무동 대원칸타빌",
+        "item": "와이셔츠 세탁물 봉투",
+        "category": "box",
+        "pack": "가방 필요",
+        "weight": "에코백(3kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
+        "price": 6000,
+        "client_fee": 500,
+        "eta": "자전거 16분 · 내 경로 +11분",
+        "nearby": 0,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "regular": 1,
+        "shop": "사우 세탁소",
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 72 * 60,
+    },
+]
+
+
+# ── 첫 화면 소셜 프루프: 방금 완료된 동네 픽 1줄 (시드 예시) ──
+# 화면에는 가장 최근 1건만 "방금 완료 · 장기동 카페 → 운양동 문 앞"처럼 보입니다.
+RECENT_DONE = [
+    {"from_loc": "장기동 라베니체 카페 앞", "to_loc": "운양동 모담마을 512동",
+     "item": "케이크 박스", "price": 10000, "minutes_ago": 3},
+    {"from_loc": "풍무동 GS25", "to_loc": "사우동 아이파크 102동",
+     "item": "편의점 장보기 봉투", "price": 7000, "minutes_ago": 9},
+    {"from_loc": "마전동 이마트24", "to_loc": "당하동 푸르지오 문 앞",
+     "item": "생수 2병", "price": 5000, "minutes_ago": 14},
 ]
 
 
@@ -318,6 +577,10 @@ def get_db():
             nearby INTEGER DEFAULT 1,
             walk INTEGER DEFAULT 1,
             prepaid_ok INTEGER DEFAULT 1,
+            regular INTEGER DEFAULT 0,
+            shop TEXT DEFAULT '',
+            urgent INTEGER DEFAULT 0,
+            boost_fee INTEGER DEFAULT 0,
             status TEXT DEFAULT 'open',
             step INTEGER DEFAULT 0,
             picker_id TEXT,
@@ -346,6 +609,10 @@ def get_db():
         ("photo", "TEXT"),
         ("pack", "TEXT DEFAULT ''"),
         ("weight", "TEXT DEFAULT ''"),
+        ("regular", "INTEGER DEFAULT 0"),
+        ("shop", "TEXT DEFAULT ''"),
+        ("urgent", "INTEGER DEFAULT 0"),
+        ("boost_fee", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
             conn.execute(f"ALTER TABLE calls ADD COLUMN {col} {ddl}")
@@ -367,10 +634,12 @@ def get_db():
                 INSERT INTO calls (
                     id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                     price, client_fee, eta, nearby, walk, prepaid_ok,
+                    regular, shop, urgent, boost_fee,
                     status, step, picker_id, picker_nick, created_at
                 ) VALUES (
                     :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :photo, :pack, :weight, :mode,
                     :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
+                    :regular, :shop, :urgent, :boost_fee,
                     :status, :step, :picker_id, :picker_nick, :created_at
                 )
                 """,
@@ -380,6 +649,10 @@ def get_db():
                     "photo": s.get("photo"),
                     "pack": s.get("pack", ""),
                     "weight": s.get("weight", ""),
+                    "regular": s.get("regular", 0),
+                    "shop": s.get("shop", ""),
+                    "urgent": s.get("urgent", 0),
+                    "boost_fee": s.get("boost_fee", 0),
                 },
             )
     chat_cnt = conn.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
@@ -504,6 +777,13 @@ def healthz():
     return jsonify(ok=True, version=APP_VERSION)
 
 
+@app.get("/api/integrations")
+def api_integrations():
+    """정식 출시 연동 상태. 키가 없으면 demo=True로 알려 주고, 화면은 데모임을 가장하지 않습니다."""
+    items = integration_status()
+    return jsonify(ok=True, demo_mode=not any(v["configured"] for v in items.values()), items=items)
+
+
 @app.get("/sw.js")
 def service_worker():
     resp = Response(SW_JS, mimetype="application/javascript")
@@ -528,7 +808,7 @@ def load():
     conn = get_db()
     try:
         calls = serialize_calls(conn)
-        return jsonify(calls=calls)
+        return jsonify(calls=calls, recent_done=RECENT_DONE)
     finally:
         conn.close()
 
@@ -541,7 +821,7 @@ def me():
         row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
         user = dict(row) if row else None
         calls = serialize_calls(conn)
-        return jsonify(user=user, uid=uid, calls=calls)
+        return jsonify(user=user, uid=uid, calls=calls, recent_done=RECENT_DONE)
     finally:
         conn.close()
 
@@ -715,11 +995,19 @@ def create_call():
     weight = (data.get("weight") or "").strip()[:24]
     mode = (data.get("mode") or "도어픽(문 앞 비대면) · 픽고페이").strip()
     eta = (data.get("eta") or "방금 등록").strip()[:60]
-    price = max(5000, int(data.get("price") or 5000))
+    try:
+        price = int(data.get("price") or 5000)
+    except (TypeError, ValueError):
+        price = 0
     prepaid_ok = 1 if data.get("prepaid_ok") else 0
 
     if not from_loc or not to_loc or not item:
         return jsonify(ok=False, error="출발지, 도착지, 물건 내용을 모두 입력해주세요."), 400
+    # 손익 안전장치: 5,000원 미만(적자 구간)과 500,000원 초과는 받지 않습니다.
+    if price < 5000:
+        return jsonify(ok=False, error="최소 심부름비는 5,000원이에요. 5,000원 이상으로 올려 주세요."), 400
+    if price > 500000:
+        return jsonify(ok=False, error="심부름비는 최대 500,000원까지 올릴 수 있어요."), 400
     if not prepaid_ok:
         return jsonify(ok=False, error="물건값 입금 완료(현장 결제 없음) 확인이 필요해요."), 400
 
@@ -733,10 +1021,12 @@ def create_call():
             INSERT INTO calls (
                 id, owner_id, owner_nick, from_loc, to_loc, item, category, pack, weight, mode,
                 price, client_fee, eta, nearby, walk, prepaid_ok,
+                regular, shop, urgent, boost_fee,
                 status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 'open', 0, NULL, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, 'open', 0, NULL, NULL, ?)
             """,
-            (cid, uid, nick, from_loc, to_loc, item, category, pack, weight, mode, price, eta, int(time.time())),
+            (cid, uid, nick, from_loc, to_loc, item, category, pack, weight, mode, price, eta,
+             1 if data.get("urgent") else 0, 1000 if data.get("urgent") else 0, int(time.time())),
         )
         conn.commit()
         return jsonify(ok=True, id=cid, calls=serialize_calls(conn))
@@ -753,9 +1043,12 @@ def accept_call(cid):
         nick = u["nickname"] if u else "인증픽커"
         row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
         if not row:
-            return jsonify(ok=False, error="콜을 찾을 수 없어요."), 404
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        # 자전거래(어뷰징) 방지: 본인이 올린 픽은 본인 세션으로 잡을 수 없습니다.
+        if row["owner_id"] == uid:
+            return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 이웃 픽커에게 맡겨 주세요."), 403
         if row["status"] != "open":
-            return jsonify(ok=False, error="이미 다른 픽커가 수락한 콜이에요."), 409
+            return jsonify(ok=False, error="이미 다른 픽커가 수락한 픽이에요."), 409
         conn.execute(
             "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ? WHERE id = ?",
             (uid, nick, cid),
@@ -775,10 +1068,22 @@ def step_call(cid):
     try:
         row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
         if not row:
-            return jsonify(ok=False, error="콜을 찾을 수 없어요."), 404
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
         if action == "cancel":
+            is_owner = row["owner_id"] == uid
+            is_picker = row["picker_id"] == uid
+            # 아직 매칭 전(open)이면 요청자가 올린 픽을 바로 내릴 수 있습니다. (결제금 전액 환불)
+            if row["status"] == "open":
+                if not is_owner:
+                    return jsonify(ok=False, error="올린 사람만 취소할 수 있어요."), 403
+                conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
+                conn.commit()
+                return jsonify(ok=True, refunded=True, calls=serialize_calls(conn))
+            if not (is_owner or is_picker):
+                return jsonify(ok=False, error="이 픽을 취소할 권한이 없어요."), 403
+            # 매칭 직후라도 픽업 출발(step 1) 전이면 실수 취소를 받아 줍니다.
             if row["step"] >= 1:
-                return jsonify(ok=False, error="물건 픽업 이후에는 취소할 수 없어요."), 400
+                return jsonify(ok=False, error="픽업 출발 이후에는 취소할 수 없어요. 채팅으로 조정해 주세요."), 400
             conn.execute(
                 "UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL WHERE id = ?",
                 (cid,),
