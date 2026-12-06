@@ -62,9 +62,9 @@ def client_checks():
     check("픽고 톡 화면(대화 목록)", 'id="talk-list"' in body and "픽고 톡" in body)
     check("브랜드 용어: '지금 뜬 픽'·'이 경로 위 픽' 사용",
           "지금 뜬 픽" in body and "이 경로 위 픽" in body)
-    check("브랜드 용어: 화면의 '콜'은 안전콜 112에만 남음",
-          "콜" not in body.replace("안전콜", ""),
-          str([l.strip()[:40] for l in body.splitlines() if "콜" in l.replace("안전콜", "")][:3]))
+    check("브랜드 용어: 화면에 옛 '콜' 용어 없음",
+          "콜" not in body,
+          str([l.strip()[:40] for l in body.splitlines() if "콜" in l][:3]))
     check("첫 화면: 1줄 정체성 훅 배너",
           'class="hook-banner"' in body and "가는 길에 줍는 동네 심부름" in body)
     check("첫 화면: 기본 루트 김포 구래역 → 인천 마전역",
@@ -87,9 +87,33 @@ def client_checks():
     # ── v4.1 첫 화면 개편(루트 바 · 픽 카드) ────────────────
     # ── v4.2.0 실물 사진·실지형 지도·헤더 정리 ──────────────
     check("헤더: 음성 안내 스피커 버튼 제거", 'id="voice-pill"' not in body)
-    check("헤더: 로고+지역 배지·112·내 닉네임",
+    check("헤더: 로고+지역 배지·안심센터·내 닉네임",
           all(k in body for k in ('class="brand"', 'class="demo-badge"', "김포·검단 오픈",
-                                  'class="sos-pill"', 'id="user-pill"', "내 닉네임")))
+                                  'id="sos-pill"', 'id="user-pill"', "내 닉네임", "안심센터")))
+    check("헤더: 빨간 112 상시 노출 없음",
+          'aria-label="안전콜 112"' not in body and "<span>112</span>" not in body)
+
+    # ── v4.3.2 안심센터(112) 2단계 오터치 방지 ─────────────
+    step1 = body.split('id="sos-step-1"', 1)[-1].split('id="sos-step-2"', 1)[0]
+    check("안심센터 1단계: 왜 있는 기능인지 안내",
+          "픽고 안심 보호 안내" in step1
+          and "대면 전달 중 위협·사고 등 만일의 위급 상황에 대비해 즉시 도움을 요청할 수 있는 보호 기능입니다" in step1)
+    check("안심센터 1단계: 위급 여부 확인 문구·두 버튼",
+          "정말 급박한 위급 상황인가요?" in step1
+          and "네, 위급 상황입니다" in step1 and "실수로 눌렀어요" in step1)
+    check("안심센터 1단계: tel: 링크 없음(오터치 방지)",
+          'href="tel:' not in step1 and "onclick=\"sosToStep2()\"" in step1)
+    check("안심센터 2단계: 최종 확인 문구",
+          "112 긴급 신고 통화로 연결할까요?" in body and 'id="sos-step-2"' in body)
+    check("안심센터 2단계: 오신고 주의 1줄", "오신고" in body and "과태료" in body)
+    check("tel:112 링크는 화면에 1개(2단계 버튼)뿐", body.count('href="tel:112"') == 1,
+          str(body.count('href="tel:112"')))
+    step2 = body.split('id="sos-step-2"', 1)[-1]
+    check("2단계에 112 통화 연결·취소 버튼",
+          'href="tel:112"' in step2 and "112 통화 연결" in step2 and "취소" in step2)
+    check("닫기는 1단계로 초기화(closeSosModal)",
+          "function closeSosModal()" in body and "sosSetStep(1)" in body)
+    check("진행 중인 픽 요약을 2단계에 표시", "진행 중인 픽:" in body)
     check("마이 픽고: AI 음성 안내 설정 행", 'id="voice-row"' in body and 'id="voice-switch"' in body)
     check("픽 카드: 실물 사진 썸네일 경로 3종 연결",
           all(f"{n}.jpg" in body for n in ("item_chair", "item_cake", "item_switch"))
@@ -251,7 +275,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.3.1", (c.get("/healthz").get_json() or {}).get("version") == "4.3.1",
+    check("앱 버전 4.3.2", (c.get("/healthz").get_json() or {}).get("version") == "4.3.2",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -381,7 +405,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickgo.SW_JS and "pickgo-shell-v4" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickgo.SW_JS and "pickgo-shell-v5" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_switch")))

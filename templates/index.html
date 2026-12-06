@@ -240,16 +240,48 @@
     height: 34px;
     padding: 0 10px 0 8px;
     border-radius: 10px;
-    border: 1px solid #F6D5D5;
-    background: #FFF5F5;
-    color: #D14343;
+    border: 1px solid rgba(34, 112, 75, 0.16);
+    background: #F2F8F4;
+    color: #22704B;
     font-size: 11.5px;
     font-weight: 700;
+    letter-spacing: -0.01em;
     cursor: pointer;
-    transition: transform 0.14s ease;
+    transition: transform 0.14s ease, background 0.14s ease;
   }
-  .sos-pill:active { transform: scale(0.95); }
+  .sos-pill:active { transform: scale(0.95); background: #E7F2EB; }
   .sos-pill .ic { width: 14px; height: 14px; stroke-width: 2.2; }
+
+  /* 안심센터 · 2단계 확인 시트 */
+  .sos-step { display: flex; flex-direction: column; }
+  .sos-guide {
+    margin: 12px 0 14px;
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: #F2F8F4;
+    border: 1px solid rgba(34, 112, 75, 0.12);
+  }
+  .sos-guide b { display: block; margin-bottom: 4px; font-size: 12.5px; color: #1B5E40; letter-spacing: -0.01em; }
+  .sos-guide p { font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+  .sos-ask {
+    margin: 2px 0 0;
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .sos-caution {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--gold-soft);
+    border: 1px solid #FBE0B8;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #8A5A00;
+  }
+  .sos-note { margin-top: 10px; text-align: center; font-size: 11px; line-height: 1.5; color: var(--muted); }
 
   .user-pill {
     max-width: 92px;
@@ -2977,8 +3009,8 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="sos-pill" onclick="openSosModal()" aria-label="안전콜 112">
-          <svg class="ic"><use href="#ic-phone"/></svg><span>112</span>
+        <button type="button" class="sos-pill" id="sos-pill" onclick="openSosModal()" aria-label="안심센터 · 위급 상황 긴급 도움">
+          <svg class="ic"><use href="#ic-shield"/></svg><span>안심센터</span>
         </button>
         <button type="button" id="user-pill" class="user-pill" onclick="openAuthModal()">내 닉네임</button>
       </div>
@@ -3462,8 +3494,8 @@
           <div class="guide-item">
             <div class="guide-num">3</div>
             <div class="guide-body">
-              <b>통신판매중개자 고지 &amp; 안전콜 112</b>
-              <p>물건값 거래는 개입하지 않아 회사 분쟁이 없고, 위급 시 상단 안전콜 112로 즉시 연결돼요.</p>
+              <b>통신판매중개자 고지 &amp; 안심센터</b>
+              <p>물건값 거래는 개입하지 않아 회사 분쟁이 없고, 위급 시 상단 안심센터에서 확인 후 112로 연결돼요.</p>
             </div>
           </div>
         </div>
@@ -3549,8 +3581,8 @@
           <div class="guide-item">
             <div class="guide-num">3</div>
             <div class="guide-body">
-              <b><img src="/static/icon_alert.png" alt="안심">안심 픽존 · 에스크로 · 안전콜 112</b>
-              <p>대면 시에는 CCTV 확보 장소에서만, 결제금은 완료까지 보관, 위급 시 상단에서 바로 112 연결.</p>
+              <b><img src="/static/icon_alert.png" alt="안심">안심 픽존 · 에스크로 · 안심센터</b>
+              <p>대면 시에는 CCTV 확보 장소에서만, 결제금은 완료까지 보관, 위급 시 상단 안심센터에서 112 연결.</p>
             </div>
           </div>
 
@@ -3586,7 +3618,7 @@
                 채팅으로 먼저 도착 예정 시간(ETA)을 확인해 보세요. 정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감돼요.
                 <ul>
                   <li>픽커가 사정으로 못 가면 <b>자동 재매칭</b>되고, 매칭이 안 되면 전액 환불돼요.</li>
-                  <li>연락이 계속 끊기거나 위협을 느끼면 상단 <b>안전콜 112</b>를 누르세요. 진행 경로와 기록이 함께 보호 저장됩니다.</li>
+                  <li>연락이 계속 끊기거나 위협을 느끼면 상단 <b>안심센터</b>를 누르세요. 위급 여부를 한 번 확인한 뒤 112로 연결되고, 진행 경로와 기록이 함께 보호 저장됩니다.</li>
                   <li>노쇼·연락 두절은 앱 내 신고로 접수하면 3진 아웃 기준에 따라 제재돼요.</li>
                 </ul>
               </div>
@@ -3660,7 +3692,7 @@
               <button type="button" class="bot-chip" onclick="askBot(this.textContent)">물건 파손·하자</button>
               <button type="button" class="bot-chip" onclick="askBot(this.textContent)">외부 직거래 경고</button>
               <button type="button" class="bot-chip" onclick="askBot(this.textContent)">수수료·요금</button>
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">안전콜 112</button>
+              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">안심센터 112</button>
             </div>
             <div class="bot-input-row">
               <input id="bot-input" type="text" maxlength="120" placeholder="궁금한 점을 적어주세요 (예: 환불 언제 돼요?)" onkeydown="if(event.key==='Enter'){sendBotMsg();}">
@@ -3957,7 +3989,7 @@
       <div class="footer-links">
         <button type="button" class="footer-link" onclick="openTerms()"><svg class="ic"><use href="#ic-doc"/></svg>이용약관 및 운영수칙 보기</button>
         <a class="footer-link" href="/terms" target="_blank" rel="noopener"><svg class="ic"><use href="#ic-lock"/></svg>개인정보처리방침</a>
-        <button type="button" class="footer-link" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안전·면책 안내</button>
+        <button type="button" class="footer-link" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안심 보호 · 면책 안내</button>
       </div>
       <div class="footer-note">픽고는 이동·전달만 중개하는 통신판매중개자이며, 물건의 상태·하자·환불에 개입하지 않습니다. 물건값은 앱에서 결제되지 않습니다.</div>
       <div class="footer-tip"><svg class="ic"><use href="#ic-phone"/></svg>홈 화면에 추가하면 앱처럼 열려요</div>
@@ -4020,18 +4052,37 @@
   </div>
 </div>
 
-<!-- SOS MODAL -->
-<div id="sos-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('sos-modal')">
+<!-- 안심센터 MODAL: 1단계 위급 여부 확인 → 2단계 112 연결 확인 -->
+<div id="sos-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSosModal()">
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
-    <div class="sheet-title" style="color:#B91C1C;"><img src="/static/icon_alert.png" alt="" style="width:24px;height:24px;border-radius:7px;">픽고 안전콜 (긴급 도움)</div>
-    <div id="sos-context" class="sheet-sub">
-      위급하거나 위협을 느끼실 때 바로 누르세요. 진행 중인 픽업 경로와 상대방 기록이 자동으로 보호 저장됩니다.
+
+    <!-- 1단계 · 왜 있는 기능인지 안내 + 위급 여부 확인 -->
+    <div id="sos-step-1" class="sos-step">
+      <div class="sheet-title"><svg class="ic" style="color:#22704B;"><use href="#ic-shield"/></svg>픽고 안심 보호</div>
+      <div class="sos-guide">
+        <b>픽고 안심 보호 안내</b>
+        <p>대면 전달 중 위협·사고 등 만일의 위급 상황에 대비해 즉시 도움을 요청할 수 있는 보호 기능입니다.</p>
+      </div>
+      <div class="sos-ask">정말 급박한 위급 상황인가요?</div>
+      <div class="sheet-body">
+        <button type="button" id="sos-next-btn" class="btn btn-sos" onclick="sosToStep2()"><svg class="ic"><use href="#ic-phone"/></svg>네, 위급 상황입니다 · 112 연결</button>
+        <button type="button" class="btn btn-outline" onclick="closeSosModal()">실수로 눌렀어요</button>
+      </div>
+      <p class="sos-note">이 화면에서는 전화가 걸리지 않습니다. 한 번 더 확인한 뒤에만 112로 연결됩니다.</p>
     </div>
-    <div class="sheet-body">
-      <a href="tel:112" class="btn btn-sos"><svg class="ic"><use href="#ic-phone"/></svg>112 경찰 긴급 신고 연결</a>
-      <button type="button" class="btn btn-secondary" onclick="reportEmergency()"><svg class="ic"><use href="#ic-pin"/></svg>내 위치 · 진행 기록 안전센터로 전송</button>
-      <button type="button" class="btn btn-outline" onclick="closeModal('sos-modal')">닫기</button>
+
+    <!-- 2단계 · 최종 확인 후 tel:112 -->
+    <div id="sos-step-2" class="sos-step hidden">
+      <div class="sheet-title"><img src="/static/icon_alert.png" alt="" style="width:24px;height:24px;border-radius:7px;">112 긴급 신고</div>
+      <div class="sos-ask" style="margin-top:10px;">112 긴급 신고 통화로 연결할까요?</div>
+      <div id="sos-context" class="sheet-sub">현재 위치와 최근 활동 기록이 신고 시 함께 보호 저장됩니다.</div>
+      <div class="sos-caution">오신고·장난 전화는 실제 출동을 늦추고, 경범죄처벌법에 따라 과태료가 부과될 수 있어요.</div>
+      <div class="sheet-body">
+        <a href="tel:112" id="sos-dial-btn" class="btn btn-sos" onclick="sosDialNow()"><svg class="ic"><use href="#ic-phone"/></svg>112 통화 연결</a>
+        <button type="button" class="btn btn-secondary" onclick="reportEmergency()"><svg class="ic"><use href="#ic-pin"/></svg>내 위치 · 진행 기록 안전센터로 전송</button>
+        <button type="button" class="btn btn-outline" onclick="sosBackToStep1()">취소</button>
+      </div>
     </div>
   </div>
 </div>
@@ -4052,7 +4103,7 @@
       <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽커 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽커에게 보상한 뒤 차액 환불됩니다.</span></div>
       <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
       <div class="terms-core-item"><b>9. 외부 직거래 금지 · 3진 아웃</b><span>앱 밖 직거래 유도, 전화번호·계좌 공유, 노쇼, 비매너는 1회 경고 → 2회 7일 정지 → 3회 영구 정지 및 동일 명의 재가입 차단입니다.</span></div>
-      <div class="terms-core-item"><b>10. 안전·개인정보</b><span>가입 시 카카오·신분증·휴대폰·계좌를 내부 인증하고 상대방에게는 닉네임과 인증 배지만 보입니다. 픽 수락부터 완료까지 이동 경로가 내부 기록되며, 대면 시에는 CCTV가 있는 '안심 픽존'을 지정하고 위급 시 '안전콜 112'를 쓸 수 있습니다.</span></div>
+      <div class="terms-core-item"><b>10. 안전·개인정보</b><span>가입 시 카카오·신분증·휴대폰·계좌를 내부 인증하고 상대방에게는 닉네임과 인증 배지만 보입니다. 픽 수락부터 완료까지 이동 경로가 내부 기록되며, 대면 시에는 CCTV가 있는 '안심 픽존'을 지정하고 위급 시 '안심센터'에서 확인 후 112로 연결할 수 있습니다.</span></div>
       <div class="terms-core-item"><b>11. 위치기반 서비스</b><span>GPS·통신망 오차로 안내가 실제와 달라질 수 있으며, 회사의 고의·중과실이 없는 한 책임지지 않습니다. 개인위치정보는 동의·법령상 수사기관 요청·긴급한 생명·신체 보호 등 예외를 빼고 제3자에게 제공하지 않고, 위치정보 관리책임자를 두며 분쟁은 위치정보 분쟁조정위원회에 조정을 신청할 수 있습니다.</span></div>
       <div class="terms-core-item"><b>12. 리뷰·신뢰 배터리</b><span>실제 완료된 픽업·부탁 1건당 1리뷰만 작성할 수 있습니다. 허위·어뷰징·욕설·협박·개인정보 노출 리뷰는 자동 차단·삭제되고, 권리침해 신고가 접수되면 최대 30일간 임시 게시중단될 수 있습니다.</span></div>
       <div class="terms-core-item"><b>13. AI 안내는 참고용</b><span>AI의 예상 무게·크기 판정과 묶음 경유 예상 도착 시간(ETA)은 참고 정보이며, 오차로 생긴 불이익에 대해 회사는 책임지지 않습니다.</span></div>
@@ -4155,7 +4206,7 @@
     <div class="sheet-sub">정식 서비스에서는 050 안심번호로 연결돼 서로의 실제 번호가 보이지 않고, 전달이 끝나면 번호가 자동 만료돼요.</div>
     <div class="sheet-body">
       <div class="mini-note"><svg class="ic"><use href="#ic-info"/></svg>안심번호 연결은 준비 중이에요. 지금은 앱 안 채팅으로 대화해 주세요. 번호 공유는 자동으로 차단됩니다.</div>
-      <button type="button" class="btn btn-secondary" onclick="closeModal('safecall-modal'); openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>긴급 상황이면 안전콜 112</button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('safecall-modal'); openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>긴급 상황이면 안심센터 · 112</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('safecall-modal')">닫기</button>
     </div>
   </div>
@@ -4870,7 +4921,7 @@
           <button class="btn btn-primary" onclick="advanceMission('${m.id}')">${actionText}<svg class="ic"><use href="#ic-arrow"/></svg></button>
           <div class="mission-sub-actions">
             <button class="btn btn-secondary" onclick="openChat('${m.id}')"><svg class="ic"><use href="#ic-chat"/></svg>채팅</button>
-            <button class="btn btn-secondary" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안전콜</button>
+            <button class="btn btn-secondary" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안심센터</button>
             ${m.step === 0 ? `<button class="btn btn-danger" onclick="cancelMission('${m.id}')">매칭 취소 (무료)</button>` : ""}
           </div>
           <div class="mission-cancel-note">${m.step === 0 ? "출발 전에는 무료로 취소할 수 있어요. 출발 후에는 픽커 보호를 위해 취소가 제한돼요." : "출발 후에는 픽커 보호를 위해 취소할 수 없어요. 채팅으로 조정해 주세요."}</div>
@@ -6047,7 +6098,7 @@
     },
     {
       keys: ["지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수"],
-      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 정당한 사유 없이 20분 이상 지각 → 경고 누적 + 정산 수수료 우대 제외·차감\n· 픽커가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안전콜 112'를 바로 누르세요. 경로와 기록이 보호 저장됩니다."
+      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 정당한 사유 없이 20분 이상 지각 → 경고 누적 + 정산 수수료 우대 제외·차감\n· 픽커가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안심센터'를 누르고 '네, 위급 상황입니다'를 선택하세요. 112로 연결되며 경로와 기록이 보호 저장됩니다."
     },
     {
       keys: ["파손", "하자", "고장", "깨", "불량", "마음에 안", "환불 안", "물건"],
@@ -6075,7 +6126,7 @@
     },
     {
       keys: ["안전", "무서", "위협", "112", "신고", "따라와"],
-      answer: "위급하면 상단 '안전콜 112'를 바로 누르세요. 112로 연결되고, 진행 경로와 상대방 기록이 보호 저장됩니다.\n· 대면 전달은 CCTV가 있는 '안심 픽존'(편의점·은행·지하철역·로비)에서만\n· 실내 진입은 원칙적으로 금지, 기본은 문 앞 도어픽\n· 사후에 앱 내 채팅으로 신고를 남겨 주세요."
+      answer: "위급하면 상단 '안심센터'를 누르세요. '정말 급박한 위급 상황인가요?'에 '네, 위급 상황입니다'를 고르면 '112 긴급 신고 통화로 연결할까요?' 확인을 한 번 더 거쳐 112로 연결됩니다. 진행 경로와 상대방 기록이 보호 저장됩니다.\n· 대면 전달은 CCTV가 있는 '안심 픽존'(편의점·은행·지하철역·로비)에서만\n· 실내 진입은 원칙적으로 금지, 기본은 문 앞 도어픽\n· 사후에 앱 내 채팅으로 신고를 남겨 주세요."
     },
     {
       keys: ["전화", "고객센터", "상담원", "문의", "연락처"],
@@ -6139,17 +6190,42 @@
       document.getElementById("bot-log").dataset.ready = "1";
     }
   }
-  function openSosModal() {
+  // 안심센터 · 2단계 확인 (1단계 위급 여부 → 2단계 112 연결 확인 → tel:112)
+  function sosSetStep(n) {
+    const step = n === 2 ? 2 : 1;
+    const s1 = document.getElementById("sos-step-1");
+    const s2 = document.getElementById("sos-step-2");
+    if (s1) s1.classList.toggle("hidden", step !== 1);
+    if (s2) s2.classList.toggle("hidden", step !== 2);
+    if (step === 2) sosFillContext();
+    return step;
+  }
+  function sosFillContext() {
     const m = getMyActiveCall();
     const ctx = document.getElementById("sos-context");
+    if (!ctx) return;
     ctx.textContent = m
-      ? `현재 진행 중인 [${m.from_loc} → ${m.to_loc}] 경로와 상대방 정보가 신고 시 함께 기록됩니다.`
-      : "위급하거나 위협을 느끼실 때 바로 누르세요. 현재 위치와 활동 기록이 보호 저장됩니다.";
+      ? `진행 중인 픽: [${m.from_loc} → ${m.to_loc}] · ${m.item || "물건"} / 상대방 정보와 이동 경로가 신고 시 함께 기록됩니다.`
+      : "현재 위치와 최근 활동 기록이 신고 시 함께 보호 저장됩니다.";
+  }
+  function openSosModal() {
+    sosSetStep(1);
+    sosFillContext();
     document.getElementById("sos-modal").classList.remove("hidden");
+  }
+  function sosToStep2() { sosSetStep(2); }
+  function sosBackToStep1() { sosSetStep(1); }
+  function closeSosModal() {
+    closeModal("sos-modal");
+    sosSetStep(1);
+  }
+  function sosDialNow() {
+    closeSosModal();
+    showToast("112 연결을 시작합니다. 통화 연결을 확인해 주세요.", "alert");
   }
   function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
   function reportEmergency() {
-    closeModal("sos-modal");
+    closeSosModal();
     showToast("현재 위치와 진행 기록이 안전센터로 접수됐어요!", "alert");
   }
   function showToast(msg, type) {
