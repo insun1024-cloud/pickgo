@@ -28,7 +28,11 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.4.2"
+APP_VERSION = "4.5.5"
+
+# 진행 중인 픽·코스가 있으면 새 픽을 잡거나 코스에 담을 수 없습니다. (정시 도착 보호)
+COURSE_LOCK_MESSAGE = "진행 중인 코스를 마친 뒤 새로 담을 수 있어요 — 정시 도착 보호"
+COURSE_MAX = 3
 
 # ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
 # 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
@@ -59,7 +63,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v3";
+const CACHE_NAME = "pickrun-shell-v9";
 const SHELL = [
   "/",
   "/terms",
@@ -80,6 +84,9 @@ const SHELL = [
   "/static/icon_map.png",
   "/static/icon_talk.png",
   "/static/icon_honey.png",
+  "/static/icon_walk.png",
+  "/static/icon_bike.png",
+  "/static/icon_car.png",
   "/static/item_chair.jpg",
   "/static/item_cake.jpg",
   "/static/item_appliance.jpg"
@@ -588,10 +595,16 @@ def get_db():
             urgent INTEGER DEFAULT 0,
             boost_fee INTEGER DEFAULT 0,
             contact TEXT DEFAULT '',
+            course_id TEXT DEFAULT '',
+            course_pos INTEGER DEFAULT 0,
+            course_mode TEXT DEFAULT '',
             status TEXT DEFAULT 'open',
             step INTEGER DEFAULT 0,
             picker_id TEXT,
             picker_nick TEXT,
+            receipt_confirmed INTEGER DEFAULT 0,
+            receipt_at INTEGER DEFAULT 0,
+            done_at INTEGER DEFAULT 0,
             created_at INTEGER NOT NULL
         )
         """
@@ -628,7 +641,13 @@ def get_db():
         ("shop", "TEXT DEFAULT ''"),
         ("urgent", "INTEGER DEFAULT 0"),
         ("boost_fee", "INTEGER DEFAULT 0"),
+        ("receipt_confirmed", "INTEGER DEFAULT 0"),
+        ("receipt_at", "INTEGER DEFAULT 0"),
+        ("done_at", "INTEGER DEFAULT 0"),
         ("contact", "TEXT DEFAULT ''"),
+        ("course_id", "TEXT DEFAULT ''"),
+        ("course_pos", "INTEGER DEFAULT 0"),
+        ("course_mode", "TEXT DEFAULT ''"),
     ):
         if col not in existing:
             conn.execute(f"ALTER TABLE calls ADD COLUMN {col} {ddl}")
@@ -793,12 +812,13 @@ def mask_receiver_contact(contact):
 
 
 def serialize_calls(conn):
-    """콜 목록 직렬화. 받는 분 연락처는 원문을 요청자 본인에게만 돌려줍니다.
+    """콜 목록 직렬화. 받는 분 연락처는 원문을 픽 요청자 본인에게만 돌려줍니다.
 
     매칭된 픽러너에게는 '성함 · 끝자리 4자리'(contact_masked)만 내려보내고,
     전체 전화번호는 픽러너 응답 JSON 어디에도 담지 않습니다.
     """
     uid = current_uid()
+    auto_confirm_receipts(conn)
     rows = conn.execute("SELECT * FROM calls ORDER BY created_at DESC").fetchall()
     out = []
     for r in rows:
@@ -813,6 +833,20 @@ def serialize_calls(conn):
             d["contact_masked"] = mask_receiver_contact(contact)
         out.append(d)
     return out
+
+
+RECEIPT_AUTO_CONFIRM_SEC = 2 * 60 * 60  # 도어픽 2컷 완료 후 미응답 시 2시간 뒤 자동 확정
+
+
+def auto_confirm_receipts(conn):
+    """도어픽 2컷 완료(done) 후 2시간이 지나도록 응답이 없으면 수령 확인으로 자동 확정합니다."""
+    now = int(time.time())
+    conn.execute(
+        "UPDATE calls SET receipt_confirmed = 1, receipt_at = done_at + ? "
+        "WHERE status = 'done' AND receipt_confirmed = 0 AND done_at > 0 AND done_at + ? <= ?",
+        (RECEIPT_AUTO_CONFIRM_SEC, RECEIPT_AUTO_CONFIRM_SEC, now),
+    )
+    conn.commit()
 
 
 def save_photo_data(data_uri, cid):
@@ -1004,6 +1038,7 @@ def mypickgo():
     uid = current_uid()
     conn = get_db()
     try:
+        auto_confirm_receipts(conn)
         picks = [
             {
                 "date": date,
@@ -1040,19 +1075,23 @@ def mypickgo():
             {"date": d, "from_loc": f, "to_loc": t, "item": item, "price": price, "status": s, "demo": True}
             for d, f, t, item, price, s in DEMO_POSTED
         ]
-        status_label = {"open": "매칭 대기", "active": "진행 중", "done": "완료"}
+        status_label = {"open": "매칭 대기", "active": "진행 중", "done": "정산 확정", "canceled": "취소"}
         for r in conn.execute(
             "SELECT * FROM calls WHERE owner_id = ? ORDER BY created_at DESC", (uid,)
         ).fetchall():
+            receipt_ready = r["status"] == "done" and not r["receipt_confirmed"]
             posted.insert(
                 0,
                 {
+                    "call_id": r["id"],
                     "date": "오늘",
                     "from_loc": r["from_loc"],
                     "to_loc": r["to_loc"],
                     "item": r["item"],
                     "price": r["price"],
-                    "status": status_label.get(r["status"], r["status"]),
+                    "status": "수령 확인 대기" if receipt_ready else status_label.get(r["status"], r["status"]),
+                    "receipt_ready": receipt_ready,
+                    "receipt_confirmed": 1 if r["receipt_confirmed"] else 0,
                     "demo": False,
                 },
             )
@@ -1152,6 +1191,14 @@ def auth():
         conn.close()
 
 
+def _active_call_for(conn, uid):
+    """내가 픽러너이거나 픽 요청자인 진행 중 픽 1건. 있으면 새 픽·코스를 시작할 수 없습니다."""
+    return conn.execute(
+        "SELECT id FROM calls WHERE status = 'active' AND (picker_id = ? OR owner_id = ?) LIMIT 1",
+        (uid, uid),
+    ).fetchone()
+
+
 @app.post("/api/calls")
 def create_call():
     uid = current_uid()
@@ -1164,7 +1211,7 @@ def create_call():
     weight = (data.get("weight") or "").strip()[:24]
     mode = (data.get("mode") or "도어픽(문 앞 비대면) · 픽런페이").strip()
     eta = (data.get("eta") or "방금 등록").strip()[:60]
-    # 받는 분 이름·연락처(선택). 공개 목록에는 내려가지 않고 요청자·매칭된 픽러너에게만 보입니다.
+    # 받는 분 이름·연락처(선택). 공개 목록에는 내려가지 않고 픽 요청자·매칭된 픽러너에게만 보입니다.
     contact = re.sub(r"[\x00-\x1f]", "", (data.get("contact") or "")).strip()[:60]
     try:
         price = int(data.get("price") or 5000)
@@ -1221,12 +1268,75 @@ def accept_call(cid):
             return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요."), 403
         if row["status"] != "open":
             return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
+        # 출발 후 중간 추가 금지: 진행 중인 픽·코스가 있으면 새로 잡을 수 없습니다.
+        if _active_call_for(conn, uid):
+            return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
         conn.execute(
-            "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ? WHERE id = ?",
+            "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
+            "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?",
             (uid, nick, cid),
         )
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn))
+    finally:
+        conn.close()
+
+
+@app.post("/api/course/start")
+def start_course():
+    """내 코스(최대 3건)를 순서대로 한 번에 수락하고 진행 상태로 바꿉니다."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    mode = (data.get("mode") or "walk").strip()
+    if mode not in ("walk", "bike", "car"):
+        mode = "walk"
+    raw_ids = data.get("ids")
+    if not isinstance(raw_ids, list):
+        return jsonify(ok=False, error="코스에 담은 픽이 없어요."), 400
+    ids = []
+    for value in raw_ids:
+        cid = str(value or "").strip()[:60]
+        if cid and cid not in ids:
+            ids.append(cid)
+    if not ids:
+        return jsonify(ok=False, error="코스에 담은 픽이 없어요."), 400
+    if len(ids) > COURSE_MAX:
+        return jsonify(ok=False, error="안전과 정시 도착을 위해 코스는 최대 3건까지만 담을 수 있어요"), 400
+
+    conn = get_db()
+    try:
+        # 출발 후 중간 추가 금지: 이미 진행 중인 픽·코스가 있으면 새 코스를 시작할 수 없습니다.
+        if _active_call_for(conn, uid):
+            return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
+
+        marks = ",".join("?" for _ in ids)
+        rows = conn.execute(f"SELECT * FROM calls WHERE id IN ({marks})", ids).fetchall()
+        by_id = {row["id"]: row for row in rows}
+        missing = [cid for cid in ids if cid not in by_id]
+        if missing:
+            return jsonify(ok=False, error="코스에 담은 픽을 찾을 수 없어요. 목록을 새로 고쳐 주세요."), 404
+        for cid in ids:
+            row = by_id[cid]
+            if row["owner_id"] == uid:
+                return jsonify(ok=False, error="본인이 올린 픽은 코스에 담을 수 없어요. 픽러너에게 맡겨 주세요."), 403
+            if row["status"] != "open":
+                return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이 있어 코스를 시작할 수 없어요."), 409
+
+        u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
+        nick = u["nickname"] if u else "인증 픽러너"
+        course_id = f"course_{int(time.time() * 1000)}"
+        for pos, cid in enumerate(ids, 1):
+            conn.execute(
+                "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
+                "course_id = ?, course_pos = ?, course_mode = ? WHERE id = ?",
+                (uid, nick, course_id, pos, mode, cid),
+            )
+        conn.commit()
+        return jsonify(
+            ok=True,
+            course={"id": course_id, "mode": mode, "count": len(ids), "ids": ids},
+            calls=serialize_calls(conn),
+        )
     finally:
         conn.close()
 
@@ -1244,10 +1354,10 @@ def step_call(cid):
         if action == "cancel":
             is_owner = row["owner_id"] == uid
             is_picker = row["picker_id"] == uid
-            # 아직 매칭 전(open)이면 요청자가 올린 픽을 바로 내릴 수 있습니다. (결제금 전액 환불)
+            # 아직 매칭 전(open)이면 픽 요청자가 올린 픽을 바로 내릴 수 있습니다. (결제금 전액 환불)
             if row["status"] == "open":
                 if not is_owner:
-                    return jsonify(ok=False, error="올린 사람만 취소할 수 있어요."), 403
+                    return jsonify(ok=False, error="픽 요청자만 취소할 수 있어요."), 403
                 conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
                 conn.commit()
                 return jsonify(ok=True, refunded=True, calls=serialize_calls(conn))
@@ -1257,18 +1367,52 @@ def step_call(cid):
             if row["step"] >= 1:
                 return jsonify(ok=False, error="픽업 출발 이후에는 취소할 수 없어요. 채팅으로 조정해 주세요."), 400
             conn.execute(
-                "UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL WHERE id = ?",
+                "UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL, "
+                "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?",
                 (cid,),
             )
         else:
             next_step = min(3, int(row["step"]) + 1)
             new_status = "done" if next_step == 3 else "active"
-            conn.execute(
-                "UPDATE calls SET step = ?, status = ? WHERE id = ?",
-                (next_step, new_status, cid),
-            )
+            if new_status == "done":
+                conn.execute(
+                    "UPDATE calls SET step = ?, status = ?, done_at = ? WHERE id = ?",
+                    (next_step, new_status, int(time.time()), cid),
+                )
+            else:
+                conn.execute(
+                    "UPDATE calls SET step = ?, status = ? WHERE id = ?",
+                    (next_step, new_status, cid),
+                )
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/confirm-receipt")
+def confirm_receipt(cid):
+    """수령인(픽 요청자)이 [픽 받았어요]를 누르면 2시간 대기 없이 정산을 바로 확정합니다."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["owner_id"] != uid:
+            return jsonify(ok=False, error="물건을 받는 픽 요청자만 수령 확인을 누를 수 있어요."), 403
+        if row["status"] == "canceled":
+            return jsonify(ok=False, error="취소된 픽은 수령 확인을 할 수 없어요."), 400
+        if row["status"] != "done":
+            return jsonify(ok=False, error="도어픽 2컷이 완료된 뒤에 [픽 받았어요]를 누를 수 있어요."), 400
+        if row["receipt_confirmed"]:
+            return jsonify(ok=True, already=True, receipt_confirmed=1, receipt_at=row["receipt_at"],
+                           settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn))
+        now = int(time.time())
+        conn.execute("UPDATE calls SET receipt_confirmed = 1, receipt_at = ? WHERE id = ?", (now, cid))
+        conn.commit()
+        return jsonify(ok=True, already=False, receipt_confirmed=1, receipt_at=now,
+                       settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn))
     finally:
         conn.close()
 

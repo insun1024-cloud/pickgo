@@ -55,15 +55,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=442"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=442",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=455"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=455",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.4.2 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.5 · 김포·검단·서해구" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
@@ -109,8 +109,8 @@ def client_checks():
           all(f"/static/icon_{n}.png" in body for n in
               ("depart", "arrive", "alert", "fast", "doorpick", "photo", "battery",
                "ledger", "map", "talk", "honey")))
-    check("5탭 네비게이션(가는 길 픽·픽존 지도·픽 올리기·픽런 톡·마이 픽런)",
-          all(t in body for t in ("가는 길 픽", "픽존 지도", "픽 올리기", "픽런 톡", "마이 픽런"))
+    check("5탭 네비게이션(픽 잡기·픽존 지도·픽 올리기·픽런 톡·마이 픽런)",
+          all(t in body for t in ("픽 잡기", "픽존 지도", "픽 올리기", "픽런 톡", "마이 픽런"))
           and body.count('class="tab-btn') == 5, f"{body.count('class=\"tab-btn')}개")
     check("픽존 지도 화면(핀·안심 픽존·지도 카드)",
           all(k in body for k in ('id="map-canvas"', "안심 픽존", 'id="map-pins"', 'id="map-call-list"')))
@@ -189,11 +189,79 @@ def client_checks():
           all(k in body for k in ('class="route-card"', 'id="route-from"', 'id="route-to"',
                                   'id="route-match-count"', "내 가는 길 위의 픽")))
     check("첫 화면: 신뢰 요약 한 줄 바", 'class="stat-strip"' in body and 'id="stat-battery"' in body)
-    check("픽 카드: 썸네일 + 경로 + 잡기(상세 시트 연결)",
-          all(k in body for k in ('cc-thumb', 'cc-route', 'cc-time', 'openCallSheet')))
+    check("픽 카드: 썸네일 + 동선 바 + 잡기(상세 시트 연결)",
+          all(k in body for k in ('cc-thumb', 'cc-path', 'ccp-rail', 'cc-time', 'openCallSheet')))
+    # ── v4.5.2 픽 잡기 시그니처·비주얼 경로 ──
+    check("내 가는 길 미니 경로 트랙(출발핀·이동수단·경로 위 N건 칩·도착핀)",
+          all(k in body for k in ('class="rc-track"', 'rct-pin from', 'rct-pin to',
+                                  'id="route-mode-badge"', 'id="route-track-count"',
+                                  '경로 위 ', 'id="route-extra"')))
+    check("이동수단 3종 = 시그니처 컬러 PNG(도보·자전거·차량)",
+          all(f'/static/icon_{m}.png' in body for m in ("walk", "bike", "car"))
+          and all(f'<img src="/static/icon_{m}.png"' in body for m in ("walk", "bike", "car")))
+    check("경로 핀 2종 = 기존 시그니처 컬러 PNG(출발·도착)",
+          '<img class="rct-pin from" src="/static/icon_depart.png"' in body
+          and '<img class="rct-pin to" src="/static/icon_arrive.png"' in body)
+    check("얇은 단색 선화 SVG 폐기(ic-mode-*·ic-pin-start/end 심볼 없음)",
+          not any(k in body for k in ("ic-mode-walk", "ic-mode-bike", "ic-mode-car",
+                                      "ic-pin-start", "ic-pin-end")))
+    check("기존 시그니처 아이콘 11종 + 신규 3종이 픽 잡기 화면에 살아 있음",
+          all(f'/static/icon_{n}.png' in body for n in (
+              "depart", "arrive", "battery", "fast", "map", "talk", "ledger",
+              "honey", "alert", "doorpick", "photo", "walk", "bike", "car")))
+    check("내 코스 세로 타임라인 커넥터(1→2→3 · 블루 점선 + 앰버 번호)",
+          "1 → 2 → 3 순서를 잇는 세로 점선 타임라인 커넥터" in body
+          and "#A9C4F7 0 4px, transparent 4px 9px" in body and 'class="cp-card"' in body)
+    check("픽 카드 수익 우측 정렬 위계(금액 + 내 수령)",
+          'class="cc-amt"' in body and 'class="cc-net"' in body and "내 수령 " in body)
+    check("픽 카드 우회 시간 필(etaChip)",
+          "function etaChip(" in body and 'class="ccp-rail"' in body)
     check("픽 상세 시트 존재", 'id="call-sheet"' in body and 'id="call-sheet-body"' in body)
     check("도어픽 2컷 인증(시그니처) 노출", "도어픽 2컷 인증" in body and "문 앞 컷" in body and "픽업 컷" in body)
     check("경로 설정 시트", 'id="route-modal"' in body and "경로 변경" in body)
+
+    # ── v4.5.0 픽 잡기(수익 화면) · 이동수단 · 최대 3건 코스 ──
+    check("첫 탭 이름 = '픽 잡기'(가운데 픽 올리기와 역할 대칭)",
+          '<span>픽 잡기</span>' in body and "돈 벌 사람" not in body)
+    check("수작업 톤: 설명 카드·단계 알약 제거(1줄 카피만)",
+          'class="role-guide"' not in body and not any(k in body for k in ("①", "②", "③"))
+          and "내가 갈 곳 + 이동수단" not in body)
+    check("이동수단 3종 칩(도보·자전거·차량) + setTransit",
+          body.count('class="rc-mode') >= 3
+          and all(f'data-mode="{m}"' in body for m in ("walk", "bike", "car"))
+          and "function setTransit(" in body and "pickgo_transit" in body)
+    check("내 코스 장바구니 패널(최대 3건·순서·총 시간·총 수익)",
+          all(k in body for k in ('id="course-panel"', 'id="course-list"', 'id="course-count"',
+                                  'id="course-time"', 'id="course-earn"', 'id="course-mode-estimates"',
+                                  'id="course-start-btn"', "이 코스로 출발하기")))
+    check("코스 한 줄 안내(순서 변경 · 출발 후 추가 불가)",
+          '<div class="cp-hint">↑↓로 순서 변경 · 출발 후 추가 불가</div>' in body
+          and "출발하면 다른 픽은 목록에서 잠겨요" not in body)
+    check("픽 올리기: 물품 대금 사전 정산 안내(픽러너 미관여)",
+          'class="pay-guard"' in body
+          and "픽러너는 물품 대금(송금·수금·입금 확인·흥정)에 일절 관여하지 않으며, 사전 정산이 끝난 물건만 전달합니다" in body
+          and "물품 대금 사전 정산 완료(현장 수금·입금 대기 없음)" in body)
+    check("진행 카드·픽 상세: '배송만 대행 · 물품 대금·미입금 분쟁 무관' 1줄",
+          body.count("배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)") >= 3)
+    check("시그니처 수령 확인 [픽 받았어요 ✓] 버튼·API",
+          "픽 받았어요 ✓" in body and "confirm-receipt" in body
+          and "function confirmReceipt(" in body and "수령 확인 완료 · 정산 확정" in body)
+    check("문 앞 도착 → 첫 화면 수령 확인 카드(2시간 안내)",
+          "문 앞 도착 · 수령 확인 대기" in body and "function getMyReceiptCall(" in body
+          and "누르지 않아도 2시간 뒤 자동 확정됩니다" in body)
+    check("코스 최대 3건·잠금 안내 문구",
+          "안전과 정시 도착을 위해 코스는 최대 3건까지만 담을 수 있어요" in body
+          and "진행 중인 코스를 마친 뒤 새로 담을 수 있어요 — 정시 도착 보호" in body
+          and "출발 중 추가 불가" in body)
+    check("코스 JS(담기·순서·빼기·출발·이동수단별 시간)",
+          all(k in body for k in ("function addToCourse(", "function moveCourse(",
+                                  "function removeFromCourse(", "function startCourse(",
+                                  "function courseMinutes(", "function renderCoursePanel(",
+                                  "api/course/start")))
+    check("지금 뜬 픽 부제 = 1줄(내 경로 위 픽 · 최대 3건)",
+          '<p class="section-note">내 경로 위 픽 · 최대 3건</p>' in body)
+    check("카드에 + 코스 담기 · 경로 추천 배지",
+          "+ 코스 담기" in body and "담김 ✓" in body and "경로 추천" in body)
     check("카드 내 중복 배지 제거(사진 2장·안심 88%는 상세로 이동)",
           'class="review-tags"' not in body and 'class="rtag"' not in body)
 
@@ -236,7 +304,7 @@ def client_checks():
           and ".rh-from .rh-label .dot { background: #FF6B4A" in body
           and ".rh-to .rh-label .dot { background: #10B981" in body
           and "font-size: 17px" in body and "font-weight: 800" in body
-          and "border: 2px solid transparent" in body)
+          and "border: 1.5px solid #E9EEF3" in body)
     check("루트 카드: 보기 쉬운 플레이스홀더 + 출발·도착 바꾸기",
           'placeholder="예: 풍무동 중고 직거래 장소"' in body
           and 'placeholder="예: 사우동 아이파크 102동 문 앞"' in body
@@ -266,8 +334,8 @@ def client_checks():
           and "battery >= 80" in body and "guardHighValue" in body)
     check("월정액 픽 안내(구 패스 명칭 제거)", "월정액 픽" in body and "월 9,900원" in body)
     check("구 명칭(동네 사장님 단골배송 패스) 미노출", "동네 사장님 단골배송 패스" not in body)
-    check("지금 뜬 픽 부제: 가는 길에 하나만 잡아도 바로 수익",
-          "가는 길에 하나만 잡아도 바로 수익" in body)
+    check("지금 뜬 픽 부제: 1줄(내 경로 위 픽 · 최대 3건)",
+          '<p class="section-note">내 경로 위 픽 · 최대 3건</p>' in body)
     check("방금 완료된 동네 픽 소셜 프루프 1줄",
           'id="social-proof"' in body and "방금 완료" in body and 'id="social-proof-text"' in body
           and "renderSocialProof" in body)
@@ -277,8 +345,50 @@ def client_checks():
     check("본인 픽 잡기 차단 안내(자전거래 방지)",
           "본인이 올린 픽은 직접 잡을 수 없어요" in body)
     check("마이 픽런 월정액 픽 안내", "월정액 픽" in body and "월 9,900원" in body)
-    check("고액(3만원 이상) 픽 2차 확인 모달", 'id="confirm-modal"' in body and "오입력 여부를 한 번 더 확인" in body
-          and "selectedPrice >= 30000" in body)
+    # ── v4.5.5 픽 요청하기 · 물건값 사전 정산 확인창 ──
+    check("픽 올리기 최종 버튼 = '픽 요청하기 · 금액'",
+          'id="req-submit-btn"' in body and "픽 요청하기 · " in body
+          and 'id="req-submit-text"' in body and 'setText("req-submit-text", "픽 요청하기 · "' in body)
+    check("최종 확인창 제목 = 잠깐! 물건값은 미리 정산하셨나요?",
+          "잠깐! 물건값은 미리 정산하셨나요?" in body)
+    check("최종 확인창 본문 = 픽러너 미관여 · 현장 착불/입금 대기 금지 고지",
+          "픽러너는 물건 배달만 수행하며, 물건값 수금·입금 확인·거래 대금 분쟁에는 일절 관여하지 않습니다."
+          " 현장 착불이나 입금 대기를 요구하지 않으시겠습니까?" in body)
+    check("최종 확인창 두 버튼 = [아니요] · [예, 픽 요청하기]",
+          "onclick=\"cancelConfirmRequest()\">아니요<" in body
+          and "onclick=\"confirmRequest()\">예, 픽 요청하기<" in body)
+    check("아니요 = 등록 없이 닫기(서버 등록 함수 미호출)",
+          "function cancelConfirmRequest() {" in body
+          and "function cancelConfirmRequest() {\n    closeModal(\"confirm-modal\");\n    showToast(" in body
+          and body.split("function cancelConfirmRequest() {")[1].split("}")[0].count("postRequest") == 0)
+    check("예, 픽 요청하기 = 등록 실행 + 완료 토스트",
+          "function confirmRequest() {" in body
+          and "await postRequest();" in body.split("function confirmRequest() {")[1].split("}")[0]
+          and "픽 요청이 완료됐어요! 지금 뜬 픽에 올라갔습니다." in body)
+    check("고액(3만원 이상) 확인은 같은 창에 통합(이중 팝업 없음)",
+          'id="confirm-high-note"' in body and "selectedPrice >= 30000" in body
+          and body.count('class="modal-backdrop hidden"') >= 4
+          and "confirmHighValue" not in body)
+    check("화면·약관 호칭 통일: 픽 요청자 (의뢰인 0건)",
+          "픽 요청자" in body and "의뢰인" not in body,
+          str([l.strip()[:40] for l in body.splitlines() if "의뢰인" in l][:3]))
+    # ── v4.5.5 픽존 지도 밝은 시그니처 핀 ──
+    check("지도 가격 핀 = 흰 카드 + 네이비 글씨 + 앰버 테두리",
+          ".map-pin .cap {" in body and "background: #FFFFFF;" in body
+          and "border: 1.5px solid #FEBC0B;" in body and "color: #032456;" in body)
+    pin_css = body.split(".map-pin .cap {", 1)[1].split(".safe-spot", 1)[0]
+    check("지도 가격 핀 옛 검정 알약 제거",
+          "linear-gradient" not in pin_css and "#FCD34D" not in pin_css
+          and "background: #14191F; border-color: #14191F" not in body)
+    check("지도 탭 인기 필터 = 밝은 화이트 + 앰버 테두리",
+          ".map-chip.active {\n    background: #FFFFFF;\n    border: 1.5px solid #FEBC0B;" in body)
+    check("지도 실시간 배지 = 흰 알약 + 네이비 글씨",
+          ".map-tag {\n    display: inline-flex;" in body
+          and ".map-tag b { font-weight: 800; color: #032456; }" in body)
+    check("지도 핀 포인트 컬러(에메랄드·코랄) + 선택 앰버",
+          ".map-pin.acc-emerald .cap { border-color: #10B981; }" in body
+          and ".map-pin.acc-coral .cap { border-color: #F97316; }" in body
+          and ".map-pin.sel .cap {\n    background: #FEBC0B;" in body)
     check("대기·매칭 직후 취소 안전장치(무료 취소 버튼·출발 후 제한 안내)",
           "올린 픽 취소 (매칭 전 무료)" in body and "매칭 취소 (무료)" in body
           and "출발 후에는 픽러너 보호를 위해 취소가 제한돼요" in body)
@@ -381,7 +491,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.4.2", (c.get("/healthz").get_json() or {}).get("version") == "4.4.2",
+    check("앱 버전 4.5.5", (c.get("/healthz").get_json() or {}).get("version") == "4.5.5",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -472,6 +582,113 @@ def client_checks():
           and any(x["id"] == cancel_id and x["status"] == "canceled" for x in cancelled.get("calls", [])),
           f"{r.status_code}")
 
+    # ── v4.5.0 최대 3건 코스 일괄 수락 · 순서 · 출발 후 잠금 ──
+    COURSE_PICKER = {"X-User": "u_course_picker"}
+    r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역 1번 출구",
+                                   "item": "코스 테스트 본인 픽", "price": 9000,
+                                   "prepaid_ok": True}, headers=COURSE_PICKER)
+    own_course_id = (r.get_json() or {}).get("id")
+    r = c.post("/api/course/start", json={"ids": [own_course_id]}, headers=COURSE_PICKER)
+    check("코스: 본인이 올린 픽은 담기/출발 차단(403)", r.status_code == 403, f"{r.status_code}")
+    r = c.post("/api/course/start", json={"ids": [], "mode": "walk"}, headers=COURSE_PICKER)
+    check("코스: 빈 코스 검증(400)", r.status_code == 400, f"{r.status_code}")
+
+    r = c.post("/api/course/start", json={"ids": ["call_seed_1", "call_seed_2",
+                                                   "call_seed_3", "call_seed_4"],
+                                          "mode": "bike"}, headers=COURSE_PICKER)
+    check("코스: 4건은 최대 3건 안내와 함께 거절(400)",
+          r.status_code == 400 and "최대 3건까지만" in (r.get_json() or {}).get("error", ""),
+          f"{r.status_code} {(r.get_json() or {}).get('error')}")
+
+    r = c.post("/api/course/start", json={"ids": ["call_seed_1", "call_seed_2", "call_seed_3"],
+                                          "mode": "bike"}, headers=COURSE_PICKER)
+    course_data = r.get_json() or {}
+    course_calls = course_data.get("calls", [])
+    picked = [x for x in course_calls if x.get("id") in ("call_seed_1", "call_seed_2", "call_seed_3")]
+    picked_sorted = sorted(picked, key=lambda x: x.get("course_pos") or 0)
+    check("POST /api/course/start → 200 · 3건 일괄 수락",
+          r.status_code == 200 and course_data.get("ok") is True
+          and (course_data.get("course") or {}).get("count") == 3,
+          f"{r.status_code} {course_data.get('course')}")
+    check("코스: 담은 순서대로 1·2·3 저장 · 이동수단 저장",
+          [x["id"] for x in picked_sorted] == ["call_seed_1", "call_seed_2", "call_seed_3"]
+          and all(x.get("status") == "active" and x.get("step") == 0 for x in picked_sorted)
+          and all(x.get("course_mode") == "bike" for x in picked_sorted)
+          and len({x.get("course_id") for x in picked_sorted}) == 1,
+          str([(x["id"], x.get("course_pos"), x.get("status")) for x in picked_sorted]))
+    load_course = c.get("/api/load", headers=COURSE_PICKER).get_json() or {}
+    check("코스: 다시 불러와도 순서·이동수단 유지",
+          all(any(x["id"] == cid and x.get("course_pos") == pos and x.get("course_mode") == "bike"
+                  for x in load_course.get("calls", []))
+              for cid, pos in (("call_seed_1", 1), ("call_seed_2", 2), ("call_seed_3", 3))))
+
+    r = c.post("/api/course/start", json={"ids": ["call_seed_4"]}, headers=COURSE_PICKER)
+    check("코스: 출발 후 새 코스 시작 차단(409)",
+          r.status_code == 409 and "진행 중인 코스를 마친 뒤 새로 담을 수 있어요" in (r.get_json() or {}).get("error", ""),
+          f"{r.status_code} {(r.get_json() or {}).get('error')}")
+    r = c.post("/api/calls/call_seed_4/accept", headers=COURSE_PICKER)
+    check("코스: 진행 중 단건 잡기도 같은 잠금 안내(409)",
+          r.status_code == 409 and "진행 중인 코스" in (r.get_json() or {}).get("error", ""),
+          f"{r.status_code}")
+
+    # 첫 번째 코스 취소 → 순서 필드 정리, 나머지 2건은 코스로 계속 진행
+    r = c.post("/api/calls/call_seed_1/step", json={"action": "cancel"}, headers=COURSE_PICKER)
+    after_cancel = r.get_json() or {}
+    canceled_seed = next((x for x in after_cancel.get("calls", []) if x["id"] == "call_seed_1"), {})
+    check("코스: 출발 전 1번 취소 → 대기 복귀·코스에서 제외",
+          r.status_code == 200 and canceled_seed.get("status") == "open"
+          and not canceled_seed.get("course_id") and not canceled_seed.get("course_pos"),
+          str((canceled_seed.get("status"), canceled_seed.get("course_id"))))
+    for cid in ("call_seed_2", "call_seed_3"):
+        for _ in range(3):
+            c.post(f"/api/calls/{cid}/step", json={"action": "next"}, headers=COURSE_PICKER)
+    r = c.post("/api/course/start", json={"ids": ["call_seed_4", "call_seed_5"],
+                                          "mode": "car"}, headers=COURSE_PICKER)
+    check("코스: 모두 완료하면 새 코스 시작 가능(잠금 해제)", r.status_code == 200,
+          f"{r.status_code} {(r.get_json() or {}).get('error')}")
+
+    # ── v4.5.4 시그니처 수령 확인 [픽 받았어요] ──
+    RECEIPT_PICKER = {"X-User": "u_receipt_picker"}
+    r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역 1번 출구",
+                                   "item": "수령 확인 픽", "price": 9000, "prepaid_ok": True})
+    receipt_id = (r.get_json() or {}).get("id")
+    r = c.post(f"/api/calls/{receipt_id}/confirm-receipt")
+    check("수령 확인: 도어픽 2컷 완료 전에는 누를 수 없음(400)", r.status_code == 400, f"{r.status_code}")
+    r = c.post(f"/api/calls/{receipt_id}/accept", headers=RECEIPT_PICKER)
+    check("수령 확인: 픽러너 수락", r.status_code == 200, f"{r.status_code}")
+    r = c.post(f"/api/calls/{receipt_id}/confirm-receipt", headers=RECEIPT_PICKER)
+    check("수령 확인: 물건 받는 요청자만 누를 수 있음(403)", r.status_code == 403, f"{r.status_code}")
+    for _ in range(3):
+        c.post(f"/api/calls/{receipt_id}/step", json={"action": "next"}, headers=RECEIPT_PICKER)
+    before = next((x for x in (c.get("/api/load").get_json() or {}).get("calls", [])
+                   if x["id"] == receipt_id), {})
+    check("도어픽 2컷 완료 → 수령 확인 대기(미확정)",
+          before.get("status") == "done" and not before.get("receipt_confirmed")
+          and bool(before.get("done_at")), str((before.get("status"), before.get("receipt_confirmed"))))
+    hub_wait = c.get("/api/mypickgo").get_json() or {}
+    posted_wait = next((p for p in hub_wait.get("posted", []) if p.get("call_id") == receipt_id), {})
+    check("내가 올린 픽: 버튼 노출 상태(수령 확인 대기)",
+          posted_wait.get("status") == "수령 확인 대기" and posted_wait.get("receipt_ready") is True,
+          str(posted_wait.get("status")))
+    r = c.post(f"/api/calls/{receipt_id}/confirm-receipt")
+    data = r.get_json() or {}
+    check("POST confirm-receipt → 2시간 대기 없이 즉시 정산 확정",
+          r.status_code == 200 and data.get("receipt_confirmed") == 1
+          and data.get("already") is False and data.get("settled") == "수령 확인 완료 · 정산 확정",
+          f"{r.status_code} {data.get('settled')}")
+    confirmed = next((x for x in data.get("calls", []) if x["id"] == receipt_id), {})
+    check("수령 확인 시각 기록", bool(confirmed.get("receipt_confirmed")) and bool(confirmed.get("receipt_at")),
+          str(confirmed.get("receipt_at")))
+    r = c.post(f"/api/calls/{receipt_id}/confirm-receipt")
+    check("수령 확인 두 번 눌러도 한 번만 확정(already)", (r.get_json() or {}).get("already") is True)
+    hub_done = c.get("/api/mypickgo").get_json() or {}
+    posted_done = next((p for p in hub_done.get("posted", []) if p.get("call_id") == receipt_id), {})
+    check("내가 올린 픽: 정산 확정 표시",
+          posted_done.get("status") == "정산 확정" and posted_done.get("receipt_confirmed") == 1,
+          str(posted_done.get("status")))
+    check("수령 확인 자동 확정 기준 = 2시간(7,200초)", pickrun.RECEIPT_AUTO_CONFIRM_SEC == 7200,
+          str(pickrun.RECEIPT_AUTO_CONFIRM_SEC))
+
     r = c.post(f"/api/calls/{new_id}/chat", json={"message": "010-1234-5678 계좌 110-123-456789"})
     chat = r.get_json() or {}
     msg = (chat.get("messages") or [{}])[-1].get("message", "")
@@ -492,7 +709,8 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.4.2", "v4.4.2 기준" in terms)
+    check("약관 기준 버전 v4.5.5", "v4.5.5 기준" in terms and "문서 버전 v1.5" in terms)
+    check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
                                    "전달할 수 있는 물품·금지 물품·고가품 제한",
@@ -506,7 +724,21 @@ def client_checks():
     check("월정액 픽 상품 조항(월 9,900원·30일·자동 갱신·해지·7일 전액 환불·일할 계산)",
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
-    check("약관 문서 버전 v1.3 반영", "문서 버전 v1.3" in terms and "v1.3 (2026-12-07)" in terms)
+    check("약관 문서 버전 v1.5 반영", "문서 버전 v1.5" in terms and "v1.5 (2026-12-07)" in terms)
+    check("코스 운영 기준(최대 3건·순서·출발 후 추가 금지) 약관 명시",
+          all(k in terms for k in ("코스(최대 3건 묶음 픽)", "도보·자전거·차량",
+                                   "출발 후에는 안전과 정시 도착을 위해", "최대 3건까지")))
+    check("약관 제17조 물품 대금 미관여·현장 대리 수금 금지 신설",
+          all(k in terms for k in ("제17조 (물품 대금 미관여 및 현장 대리 수금 금지)",
+                                   "픽러너는 운송 심부름만 수행합니다",
+                                   "현장 착불·입금 확인 대기 금지",
+                                   "현장 대리 수금", "정상 수수료를 정산",
+                                   "이동 제한·책임 추궁 금지", "사전 정산 원칙")))
+    check("약관 제17조 뒤 조항 번호 정리(지식재산권=제18조·문의=제21조)",
+          "제18조 (지식재산권)" in terms and "제17조 (지식재산권)" not in terms
+          and "제21조 (문의)" in terms)
+    check("약관 수령 확인: [픽 받았어요] 즉시 확정 + 2시간 자동 확정",
+          "[픽 받았어요]" in terms and "즉시 정산이 확정" in terms and "2시간" in terms)
     check("약관 서비스명·상호 = 픽런(PickRun)", "서비스명: 픽런 (PickRun)" in terms
           and "운영자(이하 \"회사\"): 픽런(PickRun)" in terms)
     check("약관에 픽러너 호칭 명시", "픽러너(PickRunner)" in terms and "픽러너 수수료" in terms)
@@ -532,6 +764,9 @@ def client_checks():
         ("/static/icon_map.png", "image/png"),
         ("/static/icon_talk.png", "image/png"),
         ("/static/icon_honey.png", "image/png"),
+        ("/static/icon_walk.png", "image/png"),
+        ("/static/icon_bike.png", "image/png"),
+        ("/static/icon_car.png", "image/png"),
         ("/static/item_chair.jpg", "image/jpeg"),
         ("/static/item_cake.jpg", "image/jpeg"),
         ("/static/item_appliance.jpg", "image/jpeg"),
@@ -544,7 +779,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v3" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v9" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))

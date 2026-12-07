@@ -23,8 +23,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=442">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=442">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=455">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=455">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -341,12 +341,13 @@
 
   /* ── 내 가는 길 루트 (PickRun signature) ─────────────────── */
   .route-card {
+    position: relative;
     margin: 12px 16px 0;
-    padding: 13px 15px 11px;
+    padding: 13px 15px 12px;
     border-radius: 18px;
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    box-shadow: var(--shadow-1);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF7 100%);
+    border: 1px solid #F3E7CE;
+    box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03), 0 10px 24px rgba(25, 31, 40, 0.05);
   }
   .rc-top {
     display: flex;
@@ -365,6 +366,7 @@
     color: var(--ink);
   }
   .rc-title .ic { width: 15px; height: 15px; color: var(--gold-600); stroke-width: 2.2; }
+  .rc-title .rc-ico { display: block; width: 18px; height: 18px; flex-shrink: 0; border-radius: 5px; box-shadow: 0 0 0 1px #EDF1F7; }
   .mascot { display: block; overflow: visible; }
   @keyframes mascotBob {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -381,34 +383,111 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .rc-path {
+  /* ── v4.5.3 경로 시그니처 트랙 (컬러 아이콘 · 포인트 컬러) ─────── */
+  .rc-track {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
     width: 100%;
-    height: 32px;
+    margin-top: 11px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+  .rct-pin { display: block; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; object-fit: contain; }
+  .rct-pin.from { filter: drop-shadow(0 2px 4px rgba(249, 115, 22, 0.22)); }
+  .rct-pin.to { filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.22)); }
+  .rct-seg {
+    flex: 1 1 8px;
+    min-width: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background-image: repeating-linear-gradient(90deg, #CFD7E1 0 4px, transparent 4px 8px);
+  }
+  .rct-mode {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1.5px solid #E4EBF6;
+    box-shadow: 0 3px 9px rgba(3, 36, 86, 0.10);
+    color: #B26A00;
+  }
+  .rct-mode img { display: block; width: 26px; height: 26px; border-radius: 50%; }
+  .rct-chip {
+    display: inline-block;
+    flex: 0 0 auto;
+    height: 23px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: #EEF4FF;
+    border: 1px solid #C9D9FF;
+    color: #2456C9;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 21px;
+    white-space: nowrap;
+  }
+  .rct-chip::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: #FEBC0B;
+    vertical-align: 1px;
+  }
+  .rct-chip b { font-size: 11.5px; font-weight: 800; color: #032456; letter-spacing: -0.02em; }
+  .rc-ends { display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; }
+  .rc-end {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
     padding: 0;
     border: none;
     background: none;
     text-align: left;
     cursor: pointer;
   }
-  .rc-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-  .rc-dot.from { background: #fff; border: 2px solid #8B95A1; }
-  .rc-dot.to { background: var(--gold-500); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
-  .rc-label { flex-shrink: 0; width: 25px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .rc-end.to { align-items: flex-end; text-align: right; }
+  .rc-end-k {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #F97316;
+  }
+  .rc-end-k::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #F97316;
+    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16);
+  }
+  .rc-end.to .rc-end-k { color: #047857; }
+  .rc-end.to .rc-end-k::before { background: #10B981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16); }
   .rc-place {
-    flex: 1;
-    min-width: 0;
-    font-size: 14.5px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    max-width: 100%;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .rc-line { display: block; margin-left: 4px; width: 1px; height: 9px; border-left: 1px dashed #D5DAE0; }
   .rc-foot {
     display: flex;
     align-items: center;
@@ -420,8 +499,339 @@
     font-weight: 600;
     color: var(--muted);
   }
-  .rc-foot b { color: var(--ink); font-weight: 800; }
-  .rc-plus { margin-left: auto; color: var(--gold-600); font-weight: 700; }
+  .rc-foot b { color: #1D4ED8; font-weight: 800; }
+  .rc-plus { margin-left: auto; color: #B4670B; font-weight: 700; }
+
+  .rc-modes {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 11px;
+    padding: 3px;
+    border-radius: 12px;
+    background: #F2F5F9;
+    border: 1px solid #EBEFF4;
+  }
+  .rc-modes-label {
+    margin-right: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted-2);
+    letter-spacing: -0.01em;
+  }
+  .rc-mode {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 4px 0 3px;
+    border-radius: 11px;
+    border: none;
+    background: transparent;
+    color: #6B7684;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .rc-mode .m-ico {
+    display: grid;
+    place-items: center;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 1px #E4EBF6;
+  }
+  .rc-mode .m-ico img { display: block; width: 21px; height: 21px; border-radius: 50%; }
+  .rc-mode.active {
+    background: #FEBC0B;
+    border-color: #FEBC0B;
+    color: #032456;
+    font-weight: 800;
+    box-shadow: 0 3px 9px rgba(254, 188, 11, 0.28);
+  }
+  .rc-mode.active .m-ico { box-shadow: 0 0 0 1px rgba(3, 36, 86, 0.12); }
+
+  /* ── 내 코스 장바구니 (최대 3건 · 순서 조정) ────────────── */
+  .course-panel {
+    margin: 12px 16px 0;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 1.5px solid #DCE7FA;
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03), 0 14px 32px rgba(25, 31, 40, 0.07);
+    overflow: hidden;
+  }
+  .cp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 16px 12px;
+    background: linear-gradient(180deg, #F2F7FF 0%, #F8FBFF 58%, #FFFFFF 100%);
+    border-bottom: 1px solid #E2EBFA;
+  }
+  .cp-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #191F28;
+  }
+  .cp-title .ic { width: 15px; height: 15px; color: #F0A500; stroke-width: 2.1; }
+  .cp-title .cp-ico { display: block; width: 19px; height: 19px; flex-shrink: 0; border-radius: 5px; box-shadow: 0 0 0 1px #E1E9F7; }
+  .cp-count { display: inline-flex; align-items: baseline; font-size: 12.5px; font-weight: 700; color: #A7B0BC; letter-spacing: 0; }
+  .cp-count b { color: #191F28; font-weight: 800; }
+  .cp-clear {
+    flex-shrink: 0;
+    padding: 4px 0 4px 8px;
+    border: none;
+    background: none;
+    color: #8B95A1;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+  }
+  .cp-clear:active { color: #6B7684; }
+  .cp-body { padding: 13px 14px 14px; }
+  .cp-list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  /* 1 → 2 → 3 순서를 잇는 세로 점선 타임라인 커넥터 */
+  .cp-list::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 21px;
+    bottom: 21px;
+    width: 2px;
+    background-image: linear-gradient(180deg, #A9C4F7 0 4px, transparent 4px 9px);
+    background-size: 2px 9px;
+    background-repeat: repeat-y;
+    border-radius: 2px;
+    z-index: 0;
+  }
+  .cp-list.single::before { display: none; }
+  .cp-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 11px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #9AA3AF;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .cp-hint::before {
+    content: "";
+    flex-shrink: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #2563EB;
+  }
+  .cp-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .cp-num {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FEBC0B;
+    color: #032456;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 3.5px #FFFFFF;
+  }
+  .cp-card {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 8px 8px 10px;
+    border-radius: 13px;
+    background: #F8FAFC;
+    border: 1px solid #EEF2F6;
+  }
+  .cp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .cp-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #191F28;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cp-sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: #8B95A1;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cp-btn {
+    flex: 0 0 auto;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #6B7684;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 1px rgba(25, 31, 40, 0.05), 0 1px 2px rgba(25, 31, 40, 0.06);
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .cp-btn:active { background: #EEF2F6; color: #191F28; }
+  .cp-btn.del { color: #F0766E; font-size: 13px; }
+  .cp-stats {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid #EEF2F6;
+  }
+  .cp-time,
+  .cp-earn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    line-height: 1.15;
+  }
+  .cp-k { font-size: 10.5px; font-weight: 600; color: #9AA3AF; letter-spacing: -0.02em; white-space: nowrap; }
+  .cp-v { font-size: 16px; font-weight: 800; color: #191F28; letter-spacing: -0.04em; white-space: nowrap; }
+  .cp-earn .cp-v { color: #047857; }
+  .cp-mode-estimates { display: flex; gap: 6px; margin-top: 12px; }
+  .cp-mode {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 34px;
+    padding: 0 4px;
+    border: none;
+    border-radius: 10px;
+    background: #F1F5F9;
+    color: #6B7684;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .cp-mode .cpm-ico { display: block; width: 17px; height: 17px; flex-shrink: 0; border-radius: 50%; }
+  .cp-mode.on {
+    background: #E8F0FF;
+    color: #1D4ED8;
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1px #C9D9FF;
+  }
+  .course-panel .cp-start {
+    width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 14px;
+    background: #FEBC0B;
+    color: #032456;
+    box-shadow: 0 6px 14px rgba(254, 188, 11, 0.22);
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .course-panel .cp-start:active { background: #F2B000; }
+
+  /* ── 진행 중 코스(1→2→3) ───────────────────────────────── */
+  .course-run { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; }
+  .cr-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 8px;
+    border-radius: 11px;
+    background: #F5F8FC;
+    border: 1px solid var(--line);
+  }
+  .cr-item.current { background: #FFF7EA; border-color: #F6D48A; }
+  .cr-item.done { opacity: 0.62; }
+  .cr-num {
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #DDE3EA;
+    color: #3B4654;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cr-item.current .cr-num { background: #FEBC0B; color: #032456; }
+  .cr-item.done .cr-num { background: #2F8B6C; color: #fff; }
+  .cr-main { flex: 1; min-width: 0; }
+  .cr-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cr-route {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cr-state { flex-shrink: 0; font-size: 9.5px; font-weight: 800; color: var(--muted); }
+  .cr-item.current .cr-state { color: #B26A00; }
+  .cr-item.done .cr-state { color: #2F8B6C; }
 
   /* ── 픽러너 신뢰 요약 (한 줄) ────────────────────────────── */
   .stat-strip {
@@ -442,7 +852,7 @@
     text-align: left;
   }
   .stat-strip .ic { width: 14px; height: 14px; color: var(--muted-2); flex-shrink: 0; }
-  .stat-strip .ss-ico { width: 15px; height: 15px; border-radius: 4px; flex-shrink: 0; display: block; }
+  .stat-strip .ss-ico { width: 19px; height: 19px; border-radius: 5px; flex-shrink: 0; display: block; box-shadow: 0 0 0 1px #E7EBF0; }
   .stat-strip b { color: var(--ink); font-weight: 800; }
   .ss-right {
     margin-left: auto;
@@ -464,7 +874,8 @@
     gap: 10px;
     padding: 18px 18px 10px;
   }
-  .section-head h2 { font-size: 17.5px; font-weight: 800; letter-spacing: -0.04em; color: var(--navy-900); }
+  .section-head h2 { font-size: 17.5px; font-weight: 800; letter-spacing: -0.04em; color: var(--navy-900); display: flex; align-items: center; gap: 6px; }
+  .section-head h2 .sh-ico { display: block; width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; box-shadow: 0 0 0 1px #EDF1F7; }
   .section-note { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
 
   /* ── 방금 완료된 동네 픽 (소셜 프루프 1줄) ──────────────── */
@@ -474,7 +885,7 @@
     gap: 6px;
     width: calc(100% - 32px);
     margin: 7px 16px 0;
-    padding: 0 11px;
+    padding: 0 10px 0 8px;
     height: 30px;
     border-radius: 10px;
     background: rgba(16, 185, 129, 0.08);
@@ -486,11 +897,7 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .social-proof .sp-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #10B981; flex-shrink: 0;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
-  }
+  .social-proof .sp-ico { display: block; width: 18px; height: 18px; flex-shrink: 0; border-radius: 5px; }
   .social-proof b { font-weight: 800; flex-shrink: 0; }
   .social-proof #social-proof-text {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -534,13 +941,13 @@
     height: 22px;
     padding: 0 9px;
     border-radius: 999px;
-    background: var(--gold-soft);
-    border: 1px solid rgba(245, 158, 11, 0.22);
-    color: #A15C00;
+    background: #EEF4FF;
+    border: 1px solid #C9D9FF;
+    color: #1D4ED8;
     font-size: 11px;
     font-weight: 800;
   }
-  .section-head .count-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold-600); }
+  .section-head .count-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #FEBC0B; }
 
   .chips {
     display: flex;
@@ -571,20 +978,20 @@
     box-shadow: 0 6px 14px rgba(20, 25, 31, 0.22);
   }
 
-  /* ── 픽 카드 (한눈에 스캔되는 리스트) ─────────────────── */
+  /* ── 픽 카드 (미니 동선 바 + 수익 우측 정렬) ─────────── */
   .call-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     padding: 8px 16px 0;
   }
   .call-card {
     position: relative;
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    gap: 8px;
     width: 100%;
-    padding: 12px;
+    padding: 12px 12px 11px;
     border-radius: 18px;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -595,10 +1002,12 @@
   }
   .call-card:active { transform: scale(0.99); border-color: var(--line-strong); }
   .call-card.mine { border-color: #FBE0B8; }
+  .call-card.on-route { border-color: #D8E4FF; box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04), 0 6px 16px rgba(37, 99, 235, 0.10); }
+  .cc-top { display: flex; align-items: center; gap: 11px; }
   .cc-thumb {
-    width: 72px; height: 72px;
-    flex: 0 0 72px;
-    border-radius: 14px;
+    width: 58px; height: 58px;
+    flex: 0 0 58px;
+    border-radius: 13px;
     overflow: hidden;
     background: var(--surface-2);
   }
@@ -609,56 +1018,140 @@
   .cc-name {
     flex: 1;
     min-width: 0;
-    font-size: 14.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: -0.03em;
     color: var(--ink);
+    line-height: 1.3;
+    overflow: hidden;
+  }
+  .cc-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #9AA3AF;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
   }
+  .cc-meta .cc-who { overflow: hidden; text-overflow: ellipsis; }
+  .cc-meta .badge { height: 18px; padding: 0 5px; border-radius: 6px; font-size: 9.5px; gap: 3px; }
+  .badge.route { background: #E9F0FF; color: #1E40AF; }
+  .badge.route::before { content: ""; width: 4.5px; height: 4.5px; border-radius: 50%; background: #FEBC0B; flex-shrink: 0; }
   .cc-price {
     display: inline-flex;
-    align-items: baseline;
+    flex-direction: column;
+    align-items: flex-end;
     gap: 1px;
     flex-shrink: 0;
     color: var(--ink);
     font-weight: 800;
     letter-spacing: -0.04em;
-    line-height: 1.1;
+    line-height: 1.05;
   }
-  .cc-price .num { font-size: 16.5px; }
+  .cc-amt { display: inline-flex; align-items: baseline; gap: 1px; }
+  .cc-price .num { font-size: 18px; }
   .cc-price .won { font-size: 11px; font-weight: 700; color: var(--ink-2); }
-  .cc-route {
+  .cc-net { font-size: 9.5px; font-weight: 700; color: #5F8A7C; letter-spacing: -0.02em; font-family: var(--font); }
+  .cc-net b { font-weight: 800; color: #047857; font-variant-numeric: tabular-nums; }
+  /* 미니 동선 바: 출발동네 ──→ 도착동네 + 우회 필 */
+  .cc-foot { display: flex; align-items: center; gap: 7px; }
+  .cc-path {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 3px;
-    min-width: 0;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: #6B7684;
-    white-space: nowrap;
+    gap: 5px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: #F6F8FB;
+    border: 1px solid #EEF2F6;
+    font-size: 11px;
+    font-weight: 700;
+    color: #4E5968;
+    letter-spacing: -0.02em;
   }
-  .cc-route .place { overflow: hidden; text-overflow: ellipsis; }
-  .cc-route .ic { width: 11px; height: 11px; flex-shrink: 0; color: var(--muted-2); }
+  .ccp-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; }
+  .ccp-dot.from { background: #F97316; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16); }
+  .ccp-dot.to { background: #10B981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16); }
+  .ccp-place {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 84px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ccp-rail {
+    position: relative;
+    flex: 1 1 14px;
+    min-width: 12px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #60A5FA 0%, #2563EB 46%, #032456 100%);
+    opacity: 0.92;
+  }
+  .ccp-rail::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 4.5px;
+    height: 4.5px;
+    border-top: 1.5px solid #10B981;
+    border-right: 1.5px solid #10B981;
+    transform: translateY(-50%) rotate(45deg);
+    border-radius: 1px;
+  }
   .cc-time {
     display: inline-flex;
     align-items: center;
     gap: 2px;
     flex-shrink: 0;
-    margin-left: 2px;
-    padding: 1px 5px;
+    margin-left: 1px;
+    padding: 0 5px;
+    height: 19px;
     border-radius: 5px;
+    background: #FFFFFF;
+    border: 1px solid #E7EBF0;
     color: #8B95A1;
+    font-size: 10px;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
   .cc-time .ic { width: 10px; height: 10px; stroke-width: 2.4; }
-  .cc-time.match { background: #FFF7EA; color: #C4750A; }
-  .cc-tags { display: flex; align-items: center; gap: 4px; margin-top: 1px; }
-  .cc-tags .badge { height: 19px; padding: 0 6px; border-radius: 6px; font-size: 10px; }
+  .cc-time.match { background: #EEF4FF; border-color: #C9D9FF; color: #1D4ED8; }
+  .cc-time.match::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #F59E0B; flex-shrink: 0; }
+  .cc-time.match .ic { color: #F59E0B; }
+  .cc-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .cc-add {
+    height: 29px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1px solid #D9E0EA;
+    background: #F5F8FC;
+    color: #2F4A72;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cc-add.added { background: #EAF8F1; border-color: #B7E4CD; color: #047857; }
+  .cc-add.locked { background: #F1F3F5; border-color: #E4E8EC; color: #8B95A1; }
+  .cc-add:active { opacity: 0.88; }
+  .cc-go.locked { background: #DDE1E6; color: #8B95A1; }
   .cc-go {
-    margin-left: auto;
-    height: 28px;
+    margin-left: 0;
+    height: 29px;
     padding: 0 12px;
     border: none;
     border-radius: 9px;
@@ -783,9 +1276,9 @@
   .btn:active { transform: scale(0.975); }
   .btn .ic { width: 17px; height: 17px; stroke-width: 2.1; }
   .btn-primary {
-    background: #191F28;
-    color: #fff;
-    box-shadow: 0 6px 16px rgba(25, 31, 40, 0.16);
+    background: #FEBC0B;
+    color: #032456;
+    box-shadow: 0 4px 12px rgba(254, 188, 11, 0.22);
   }
   .btn-gold {
     background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
@@ -965,22 +1458,15 @@
     padding: 18px 16px 16px;
     border-radius: 24px;
     background:
-      radial-gradient(120% 88% at 100% 0%, rgba(255, 107, 74, 0.3) 0%, rgba(255, 107, 74, 0) 56%),
-      linear-gradient(158deg, #1A2F55 0%, #0F1F3D 58%, #0A1730 100%);
-    box-shadow: 0 18px 32px rgba(10, 22, 44, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    color: #fff;
+      radial-gradient(125% 92% at 100% 0%, rgba(254, 188, 11, 0.17) 0%, rgba(254, 188, 11, 0) 58%),
+      #FFFFFF;
+    border: 1.5px solid #FDE68A;
+    box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03), 0 14px 32px rgba(25, 31, 40, 0.07);
+    color: var(--ink);
     overflow: hidden;
   }
   .route-hero::after {
-    content: "";
-    position: absolute;
-    right: -52px;
-    top: -64px;
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0));
-    pointer-events: none;
+    content: none;
   }
   .rh-head {
     position: relative;
@@ -995,10 +1481,10 @@
     font-size: 17px;
     font-weight: 900;
     letter-spacing: -0.05em;
-    color: #fff;
+    color: #191F28;
     line-height: 1.25;
   }
-  .rh-head b em { font-style: normal; color: #FFC0A4; }
+  .rh-head b em { font-style: normal; color: #D97706; }
   .rh-pill {
     flex-shrink: 0;
     display: inline-flex;
@@ -1007,11 +1493,11 @@
     height: 24px;
     padding: 0 9px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #F1F5F9;
+    border: 1px solid #E7ECF2;
     font-size: 10px;
     font-weight: 800;
-    color: #EAF1FB;
+    color: #6B7684;
     letter-spacing: -0.01em;
   }
   .rh-pill i { width: 5px; height: 5px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 2.5px rgba(52, 211, 153, 0.24); }
@@ -1025,11 +1511,11 @@
     letter-spacing: -0.02em;
   }
   .rh-label .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-  .rh-label .rh-sub { margin-left: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; opacity: 0.72; }
-  .rh-from .rh-label { color: #FFC2AC; }
-  .rh-from .rh-label .dot { background: #FF6B4A; box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.3); }
-  .rh-to .rh-label { color: #8CEBC4; }
-  .rh-to .rh-label .dot { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3); }
+  .rh-label .rh-sub { margin-left: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em; color: #9AA3AF; }
+  .rh-from .rh-label { color: #191F28; }
+  .rh-from .rh-label .dot { background: #FF6B4A; box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.16); }
+  .rh-to .rh-label { color: #191F28; }
+  .rh-to .rh-label .dot { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
   .rh-field {
     display: flex;
     align-items: center;
@@ -1037,13 +1523,14 @@
     height: 62px;
     padding: 0 14px;
     border-radius: 16px;
-    background: #fff;
-    border: 2px solid transparent;
-    box-shadow: 0 7px 16px rgba(5, 14, 30, 0.22);
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    background: #F8FAFC;
+    border: 1.5px solid #E9EEF3;
+    box-shadow: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
   }
-  .rh-from .rh-field:focus-within { border-color: #FF6B4A; box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.24); }
-  .rh-to .rh-field:focus-within { border-color: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.24); }
+  .rh-field:focus-within { background: #FFFFFF; }
+  .rh-from .rh-field:focus-within { border-color: #FEBC0B; box-shadow: 0 0 0 3px rgba(254, 188, 11, 0.18); }
+  .rh-to .rh-field:focus-within { border-color: #12B886; box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.16); }
   .rh-field input {
     flex: 1;
     min-width: 0;
@@ -1059,7 +1546,7 @@
   }
   .rh-field input::placeholder { color: #90A0B8; font-weight: 700; font-size: 14.5px; letter-spacing: -0.02em; }
   .rh-mid { position: relative; z-index: 1; display: flex; align-items: center; justify-content: flex-end; height: 30px; margin: 2px 0; }
-  .rh-line { position: absolute; left: 4px; top: -3px; bottom: -3px; border-left: 2px dashed rgba(255, 255, 255, 0.34); }
+  .rh-line { position: absolute; left: 4px; top: -3px; bottom: -3px; border-left: 2px dashed #E1E7EE; }
   .rh-swap {
     display: inline-flex;
     align-items: center;
@@ -1067,9 +1554,10 @@
     height: 26px;
     padding: 0 10px 0 8px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.12);
-    color: #EAF1FB;
+    border: 1px solid #E3E8EE;
+    background: #FFFFFF;
+    color: #4E5968;
+    box-shadow: 0 1px 3px rgba(25, 31, 40, 0.06);
     font-family: inherit;
     font-size: 10.5px;
     font-weight: 800;
@@ -1083,38 +1571,38 @@
     z-index: 1;
     margin: 12px 0 0;
     padding: 9px 11px;
-    background: rgba(245, 176, 65, 0.16);
-    border: 1px solid rgba(245, 176, 65, 0.4);
-    color: #FFD79A;
+    background: #FFF7E6;
+    border: 1px solid #F6D48A;
+    color: #8A5A00;
   }
-  .route-hero .price-guide .ic { color: #FFC46B; }
-  .route-hero .price-guide .pg-apply { background: #FFD79A; border-color: #FFC46B; color: #6B3E00; }
+  .route-hero .price-guide .ic { color: #C08A00; }
+  .route-hero .price-guide .pg-apply { background: #FEBC0B; border-color: #FEBC0B; color: #032456; }
   .rh-recv {
     position: relative;
     z-index: 1;
     margin-top: 12px;
     padding: 10px 12px 11px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #F8FAFC;
+    border: 1px solid #EFF2F6;
   }
   .rh-recv-top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
-  .rh-recv-label { font-size: 11.5px; font-weight: 900; color: #E7EFFA; letter-spacing: -0.015em; }
+  .rh-recv-label { font-size: 11.5px; font-weight: 900; color: #191F28; letter-spacing: -0.015em; }
   .rh-recv-opt {
     padding: 1px 6px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
+    background: #EDF1F6;
     font-size: 9.5px;
     font-weight: 800;
-    color: #D7E3F4;
+    color: #6B7684;
   }
   .rh-recv input {
     width: 100%;
     height: 38px;
     padding: 0 10px;
     border-radius: 10px;
-    border: 1.5px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.97);
+    border: 1.5px solid #E9EEF3;
+    background: #FFFFFF;
     outline: none;
     font-family: inherit;
     font-size: 14px;
@@ -1123,8 +1611,8 @@
     color: #0F1F3D;
   }
   .rh-recv input::placeholder { color: #8D9CB3; font-weight: 600; font-size: 12.5px; letter-spacing: -0.02em; }
-  .rh-recv input:focus { border-color: #7DD3FC; box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.26); }
-  .rh-recv-note { display: flex; align-items: center; gap: 4px; margin-top: 7px; font-size: 10px; font-weight: 700; color: rgba(234, 241, 251, 0.74); }
+  .rh-recv input:focus { border-color: #FEBC0B; box-shadow: 0 0 0 3px rgba(254, 188, 11, 0.18); }
+  .rh-recv-note { display: flex; align-items: center; gap: 4px; margin-top: 7px; font-size: 10px; font-weight: 600; color: #9AA3AF; }
   .rh-recv-note .ic { width: 11px; height: 11px; }
 
   .form-intro { display: flex; flex-direction: column; gap: 3px; }
@@ -1811,25 +2299,56 @@
     z-index: 120;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     width: calc(100% - 28px);
     max-width: 408px;
-    padding: 11px 13px;
-    border-radius: 16px;
-    background: linear-gradient(160deg, #1F2630, #14191F);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #fff;
-    box-shadow: 0 16px 40px rgba(14, 18, 23, 0.38);
+    padding: 11px 15px 11px 11px;
+    border-radius: 18px;
+    background: #FFFFFF;
+    border: 1px solid #EEF2F6;
+    color: #191F28;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 14px 34px rgba(16, 24, 40, 0.14);
     opacity: 0;
     transform: translateX(-50%) translateY(150%);
     pointer-events: none;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast-badge { width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; overflow: hidden; background: #fff; }
+  .toast-badge {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 1px #F1F4F8, 0 2px 5px rgba(16, 24, 40, 0.06);
+  }
   .toast-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .toast-cap { font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.55); }
-  .toast-msg { font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
+  .toast-cap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #98A2B3;
+  }
+  .toast-cap::before {
+    content: "";
+    flex-shrink: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #34D399;
+  }
+  .toast-msg {
+    margin-top: 1px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #191F28;
+    letter-spacing: -0.03em;
+  }
 
   .hidden { display: none !important; }
   .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
@@ -1997,25 +2516,33 @@
     -webkit-backdrop-filter: blur(6px);
     white-space: nowrap;
   }
-  .map-chip .ic { width: 13px; height: 13px; stroke-width: 2.1; }
-  .map-chip.active { background: #14191F; border-color: #14191F; color: #fff; }
-  .map-chip.active .ic { color: var(--gold-300); }
+  .map-chip .ic { width: 13px; height: 13px; stroke-width: 2.1; color: #9AA6B8; }
+  /* v4.5.5 픽존 지도 상단 배지 — 어두운 알약 → 밝은 화이트·네이비·앰버 시그니처 */
+  .map-chip.active {
+    background: #FFFFFF;
+    border: 1.5px solid #FEBC0B;
+    color: #032456;
+    box-shadow: 0 4px 12px rgba(3, 36, 86, 0.14), 0 0 0 2px rgba(254, 188, 11, 0.16);
+  }
+  .map-chip.active .ic { color: #B8730A; }
   .map-tag {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     height: 28px;
-    padding: 0 9px;
+    padding: 0 10px;
     border-radius: 999px;
-    background: rgba(20, 25, 31, 0.82);
-    color: #FDF3D8;
-    font-size: 9.5px;
+    border: 1.5px solid rgba(3, 36, 86, 0.12);
+    background: #FFFFFF;
+    color: #032456;
+    font-size: 10px;
     font-weight: 800;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    letter-spacing: -0.02em;
+    box-shadow: 0 4px 12px rgba(3, 36, 86, 0.14);
     white-space: nowrap;
   }
-  .map-tag .live-dot { width: 5px; height: 5px; }
+  .map-tag b { font-weight: 800; color: #032456; }
+  .map-tag .live-dot { width: 6px; height: 6px; }
   .map-loc {
     position: absolute;
     z-index: 5;
@@ -2059,33 +2586,57 @@
     cursor: pointer;
     transition: transform 0.16s ease;
   }
+  /* v4.5.5 픽존 지도 가격 핀 — 어두운 검정 알약 → 밝은 화이트 + 네이비 글씨 + 앰버 테두리 */
   .map-pin .cap {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     height: 26px;
-    padding: 0 9px;
+    padding: 0 9px 0 8px;
     border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
-    background: linear-gradient(160deg, #1F2630, #14191F);
-    color: #FCD34D;
+    border: 1.5px solid #FEBC0B;
+    background: #FFFFFF;
+    color: #032456;
     font-family: var(--font-display);
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
-    box-shadow: 0 6px 14px rgba(20, 25, 31, 0.34);
+    box-shadow: 0 5px 14px rgba(3, 36, 86, 0.18), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
   }
-  .map-pin .stem { width: 2px; height: 7px; background: #14191F; }
-  .map-pin .foot { width: 8px; height: 8px; border-radius: 50%; background: #14191F; box-shadow: 0 0 0 2px #fff; }
+  .map-pin .cap::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #FEBC0B;
+    box-shadow: 0 0 0 2px rgba(254, 188, 11, 0.18);
+    flex-shrink: 0;
+  }
+  .map-pin .stem { width: 2px; height: 7px; background: #032456; }
+  .map-pin .foot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #032456;
+    box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(3, 36, 86, 0.3);
+  }
+  /* 포인트 컬러: 근처(에메랄드) · 긴급 우선(코랄) — 글씨는 항상 네이비 */
+  .map-pin.acc-emerald .cap { border-color: #10B981; }
+  .map-pin.acc-emerald .cap::before { background: #10B981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+  .map-pin.acc-emerald .stem, .map-pin.acc-emerald .foot { background: #0E9F6E; }
+  .map-pin.acc-coral .cap { border-color: #F97316; }
+  .map-pin.acc-coral .cap::before { background: #F97316; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2); }
+  .map-pin.acc-coral .stem, .map-pin.acc-coral .foot { background: #EA580C; }
   .map-pin.sel { z-index: 8; transform: translate(-50%, -100%) scale(1.08); }
   .map-pin.sel .cap {
-    background: linear-gradient(150deg, #FCD34D, #F59E0B 60%, #D97706);
-    color: #2A1800;
-    box-shadow: 0 10px 22px rgba(217, 119, 6, 0.5);
+    background: #FEBC0B;
+    border-color: #032456;
+    color: #032456;
+    box-shadow: 0 9px 22px rgba(254, 188, 11, 0.52), 0 0 0 3px rgba(255, 255, 255, 0.8);
     animation: pinPop 0.32s cubic-bezier(0.22, 1.35, 0.4, 1);
   }
-  .map-pin.sel .stem, .map-pin.sel .foot { background: #D97706; }
+  .map-pin.sel .cap::before { background: #032456; box-shadow: 0 0 0 2px rgba(3, 36, 86, 0.14); }
+  .map-pin.sel .stem, .map-pin.sel .foot { background: #032456; }
+  .map-pin.sel .foot { box-shadow: 0 0 0 2px #FEBC0B, 0 2px 8px rgba(3, 36, 86, 0.3); }
   .safe-spot {
     position: absolute;
     z-index: 3;
@@ -2214,7 +2765,7 @@
     color: #6B7A93;
   }
   .map-legend i { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin-right: 3px; vertical-align: -3px; }
-  .map-legend .lg-pin { width: 9px; height: 9px; border-radius: 50% 50% 50% 0; background: #14191F; transform: rotate(-45deg); }
+  .map-legend .lg-pin { width: 10px; height: 10px; border-radius: 50% 50% 50% 0; background: #FFFFFF; border: 1.5px solid #FEBC0B; transform: rotate(-45deg); }
   .map-legend .lg-line { width: 13px; height: 0; border-top: 3px solid #E3A32C; border-radius: 2px; }
   .map-legend .lg-route { width: 13px; height: 0; border-top: 2px dashed #D97706; }
   .map-legend .lg-scale { margin-left: auto; gap: 4px; color: #A6B2C4; }
@@ -2356,20 +2907,16 @@
     margin: 14px 16px 0;
     padding: 18px 16px 15px;
     border-radius: 24px;
-    color: #fff;
+    color: var(--ink);
     background:
-      radial-gradient(120% 130% at 90% -20%, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0) 58%),
-      linear-gradient(158deg, #14191F 0%, #1B2027 62%, #232A34 100%);
-    box-shadow: 0 10px 26px rgba(20, 25, 31, 0.2);
+      radial-gradient(130% 105% at 100% 0%, rgba(254, 188, 11, 0.16) 0%, rgba(254, 188, 11, 0) 58%),
+      #FFFFFF;
+    border: 1.5px solid #FDE68A;
+    box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03), 0 14px 32px rgba(25, 31, 40, 0.07);
     overflow: hidden;
   }
   .my-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    pointer-events: none;
+    content: none;
   }
   .my-top { display: flex; align-items: center; gap: 11px; }
   .my-avatar {
@@ -2379,34 +2926,34 @@
     border-radius: 16px;
     overflow: hidden;
     background: #fff;
-    box-shadow: 0 6px 16px rgba(14, 18, 23, 0.34);
+    box-shadow: 0 0 0 1px #EEF2F6, 0 6px 16px rgba(25, 31, 40, 0.10);
   }
   .my-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .my-id { flex: 1; min-width: 0; }
   .my-name { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 17px; font-weight: 800; letter-spacing: -0.04em; }
   .my-name .lv-badge { height: 19px; padding: 0 7px; font-size: 9px; animation: none; }
-  .my-sub { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .my-sub .ic { width: 11px; height: 11px; color: var(--gold-300); flex-shrink: 0; }
+  .my-sub { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 10px; font-weight: 600; color: #8B95A1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .my-sub .ic { width: 11px; height: 11px; color: #E5A100; flex-shrink: 0; }
   .my-bat { margin-top: 12px; }
-  .my-bat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.72); }
+  .my-bat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; font-weight: 700; color: #6B7684; }
   .my-bat-row .bat-ico { width: 14px; height: 14px; border-radius: 4px; margin-right: 5px; vertical-align: -3px; display: inline-block; }
-  .my-bat-row b { font-family: var(--font-display); font-size: 12px; font-weight: 800; color: #fff; }
-  .my-bat .gauge { height: 6px; margin-top: 6px; }
+  .my-bat-row b { font-family: var(--font-display); font-size: 12px; font-weight: 800; color: #191F28; }
+  .my-bat .gauge { height: 6px; margin-top: 6px; background: #EEF2F6; }
   .my-earn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; }
-  .earn-box { padding: 10px 11px; border-radius: 13px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
-  .earn-box span.cap { display: block; font-size: 9px; font-weight: 700; color: rgba(255, 255, 255, 0.6); white-space: nowrap; }
-  .earn-box b { display: block; margin-top: 3px; font-family: var(--font-display); font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.04em; line-height: 1.15; }
-  .earn-box b em { font-style: normal; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.72); margin-left: 1px; }
-  .earn-box i { display: block; margin-top: 2px; font-style: normal; font-size: 8.5px; font-weight: 600; color: rgba(255, 255, 255, 0.45); }
+  .earn-box { padding: 11px 12px; border-radius: 14px; background: #F8FAFC; border: 1px solid #EFF2F6; }
+  .earn-box span.cap { display: block; font-size: 9.5px; font-weight: 700; color: #9AA3AF; letter-spacing: -0.01em; white-space: nowrap; }
+  .earn-box b { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 18px; font-weight: 800; color: #191F28; letter-spacing: -0.04em; line-height: 1.15; }
+  .earn-box b em { font-style: normal; font-size: 10.5px; font-weight: 700; color: #6B7684; margin-left: 1px; }
+  .earn-box i { display: block; margin-top: 3px; font-style: normal; font-size: 9px; font-weight: 600; color: #A2ABB8; }
   .my-actions { display: flex; gap: 7px; margin-top: 10px; }
   .my-actions .btn { height: 38px; font-size: 11px; border-radius: 11px; }
   .my-actions .btn-ghost {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #fff;
+    background: #F1F5F9;
+    border: 1px solid #E7ECF2;
+    color: #191F28;
     box-shadow: none;
   }
-  .my-actions .btn-gold { background: #fff; color: #191F28; box-shadow: none; }
+  .my-actions .btn-gold { background: #FEBC0B; color: #032456; box-shadow: none; }
 
   .stamp-card {
     margin: 12px 16px 0;
@@ -2714,20 +3261,20 @@
   .fee-row.head { background: var(--surface-2); font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.01em; }
   .fee-row.accent b { color: var(--gold-600); }
 
-  .proof-card { padding: 14px; border-radius: 16px; background: #191F28; color: #fff; }
+  .proof-card { padding: 14px; border-radius: 16px; background: #F8FAFC; border: 1px solid #EEF2F6; color: #191F28; }
   .proof-top { display: flex; align-items: center; gap: 8px; }
-  .proof-badge { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 6px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.42); color: #FFC24B; font-size: 10px; font-weight: 800; white-space: nowrap; }
-  .proof-sub { font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, 0.6); }
+  .proof-badge { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 6px; background: #FFF3D6; border: 1px solid #F6D48A; color: #8A5A00; font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .proof-sub { font-size: 10.5px; font-weight: 600; color: #8B95A1; }
   .proof-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 11px; }
-  .pf { padding: 11px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
-  .pf-ico { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0 auto 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #FFC24B; }
+  .pf { padding: 11px 8px; border-radius: 12px; background: #FFFFFF; border: 1px solid #EEF2F6; text-align: center; }
+  .pf-ico { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0 auto 6px; border-radius: 8px; background: #FFF7E6; color: #C08A00; }
   .pf-ico .ic { width: 15px; height: 15px; }
   .pf-ico img { width: 19px; height: 19px; border-radius: 5px; display: block; }
-  .pf b { display: block; font-size: 11.5px; font-weight: 700; color: #fff; }
-  .pf span { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; color: rgba(255, 255, 255, 0.48); }
-  .proof-note { margin-top: 10px; font-size: 10.5px; font-weight: 600; line-height: 1.5; color: rgba(255, 255, 255, 0.56); }
-  .proof-line { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: #191F28; color: rgba(255, 255, 255, 0.86); font-size: 10.5px; font-weight: 700; }
-  .proof-line .ic { width: 13px; height: 13px; color: #FFC24B; flex-shrink: 0; }
+  .pf b { display: block; font-size: 11.5px; font-weight: 700; color: #191F28; }
+  .pf span { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; color: #9AA3AF; }
+  .proof-note { margin-top: 10px; font-size: 10.5px; font-weight: 600; line-height: 1.5; color: #8B95A1; }
+  .proof-line { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: #FFFFFF; border: 1px solid #EEF2F6; color: #4E5968; font-size: 10.5px; font-weight: 700; }
+  .proof-line .ic { width: 13px; height: 13px; color: #C08A00; flex-shrink: 0; }
 
   .fee-split { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
   .fs-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 11px; font-size: 11.5px; font-weight: 600; color: #6B7684; }
@@ -2755,9 +3302,9 @@
     cursor: pointer;
   }
   .cphone-btn .ic { width: 12px; height: 12px; }
-  .my-demo-note { margin-top: 9px; font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.52); }
+  .my-demo-note { margin-top: 10px; font-size: 10px; font-weight: 600; color: #A2ABB8; }
   .route-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-  .proof-strip { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .proof-strip { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 11px; border-radius: 10px; background: #F8FAFC; border: 1px solid #EEF2F6; }
   .skel-card { display: flex; gap: 12px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
   .skel-thumb { width: 72px; height: 72px; border-radius: 14px; background: #F0F2F5; }
 
@@ -2781,10 +3328,10 @@
   .skel-lines i:nth-child(2) { width: 85%; }
   .skel-lines i:nth-child(3) { width: 45%; }
   @keyframes skelPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-  .ps-label { font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, 0.72); }
-  .ps-shot { display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.58); font-size: 10px; font-weight: 700; }
-  .ps-shot.done { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #FFC24B; }
-  .ps-arrow { font-size: 10px; color: rgba(255, 255, 255, 0.35); }
+  .ps-label { font-size: 10px; font-weight: 800; color: #6B7684; }
+  .ps-shot { display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 7px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E7ECF2; color: #8B95A1; font-size: 10px; font-weight: 700; }
+  .ps-shot.done { background: #FFF3D6; border-color: #F6D48A; color: #8A5A00; }
+  .ps-arrow { font-size: 10px; color: #C2C8D0; }
   .lv-badge {
     display: inline-flex;
     align-items: center;
@@ -2820,7 +3367,7 @@
 
   /* 누르면 쫀득하게 들어가는 터치 피드백 */
   .btn, .chip, .preset-btn, .cc-go, .pc-go, .tile, .faq-q, .talk-row, .sub-back,
-  .sos-pill, .user-pill, .rc-edit, .rc-path, .stat-strip, .map-chip, .bot-chip,
+  .sos-pill, .user-pill, .rc-edit, .rc-track, .stat-strip, .map-chip, .bot-chip,
   .tab-btn, .call-card, .mcall {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -2830,7 +3377,7 @@
   }
   .btn:active, .chip:active, .preset-btn:active, .cc-go:active, .pc-go:active,
   .tile:active, .faq-q:active, .talk-row:active, .sub-back:active, .sos-pill:active,
-  .user-pill:active, .rc-edit:active, .rc-path:active, .stat-strip:active,
+  .user-pill:active, .rc-edit:active, .rc-track:active, .stat-strip:active,
   .map-chip:active, .bot-chip:active, .tab-btn:active, .call-card:active, .mcall:active {
     transform: scale(0.97);
   }
@@ -2869,7 +3416,7 @@
   .badge.gold { background: #FFF4E2; color: #A9610A; }
   .badge.navy { background: #EDF1F9; color: #44506A; }
   .badge.safe { background: #EAF6F0; color: #217A57; }
-  .cc-time.match { background: #FFF3DF; color: #B4670B; }
+  .cc-time.match { background: #EEF4FF; border-color: #C9D9FF; color: #1D4ED8; }
   .badge.urgent { background: #FFEFEA; color: #B4420F; }
   .badge.regular { background: #ECF7F0; color: #22704B; }
   .sh-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
@@ -2879,11 +3426,10 @@
   .pass-card .biz-mark { background: #E9F6EE; color: #22704B; }
 
   /* 픽 카드 안쪽 여백·행간 리듬 */
-  .cc-main { gap: 5px; }
+  .cc-main { gap: 4px; }
   .cc-name { line-height: 1.32; }
-  .cc-price .num { font-size: 17px; }
-  .cc-route { line-height: 1.3; letter-spacing: -0.015em; }
-  .cc-tags { margin-top: 2px; }
+  .cc-price .num { font-size: 18px; }
+  .cc-path { line-height: 1; }
   .sheet-title { line-height: 1.3; }
 
   /* 원터치 추천 템플릿 · 금액 입력 */
@@ -3053,6 +3599,7 @@
     color: #B4670B;
   }
   .hook-banner .hb-ico .ic { width: 13px; height: 13px; stroke-width: 2.2; }
+  .hook-banner .hb-ico img { display: block; width: 18px; height: 18px; border-radius: 5px; }
 
   /* 픽 진행 4단계 타임라인 */
   .pick-steps {
@@ -3149,10 +3696,57 @@
   }
   .btn-cancel-pick { color: #B45309; border-color: #F2D9B4; background: #FFFBF3; }
 
+  /* ── v4.5.4 물품 대금 사전 정산 안내 · 시그니처 수령 확인 ───────── */
+  .pay-guard {
+    display: flex; align-items: flex-start; gap: 9px;
+    margin: 12px 16px 0; padding: 11px 13px;
+    border-radius: 13px; background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .pay-guard > img { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; margin-top: 1px; }
+  .pay-guard .pg-body { min-width: 0; }
+  .pay-guard b { display: block; font-size: 12px; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em; }
+  .pay-guard span { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; line-height: 1.5; color: var(--ink-2); letter-spacing: -0.01em; }
+  .pay-strip {
+    display: flex; align-items: center; gap: 5px;
+    margin-top: 9px; padding: 7px 9px;
+    border-radius: 9px; background: #F7F8FA; border: 1px solid var(--line);
+    font-size: 10.5px; font-weight: 700; color: #5B6472; letter-spacing: -0.02em;
+  }
+  .pay-strip .ic { width: 13px; height: 13px; color: #8B95A1; flex-shrink: 0; }
+  .pay-strip.sheet-pay { margin: 10px 0 2px; }
+  .btn-receipt { background: #191F28; color: #FFC24B; }
+  .receipt-done {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 14px; border-radius: 14px; background: #F2FBF5; border: 1px solid #CDEBD8;
+    color: #0E7A46; font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .receipt-done .ic { width: 16px; height: 16px; }
+  .status-chip.wait { background: #FFF4E3; color: #A15C00; }
+  .status-chip.confirmed { background: #EAF8F0; color: #0E7A46; }
+  .receipt-sm {
+    display: inline-block; margin-top: 5px; padding: 5px 9px;
+    border: 0; border-radius: 8px; background: #191F28; color: #FFC24B;
+    font-size: 10.5px; font-weight: 800; font-family: inherit; cursor: pointer;
+  }
+
+  /* ── v4.5.5 최종 확인창 · 물건값 미리 정산 확인 ─────────────── */
+  .prepay-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; padding: 11px 13px;
+    border-radius: 12px; background: #FFF9EC; border: 1px solid #FBE0B8;
+    font-size: 12px; font-weight: 700; color: #7A4A00; letter-spacing: -0.02em;
+  }
+  .prepay-line b {
+    font-family: var(--font-display); font-size: 15px; font-weight: 800;
+    color: #032456; letter-spacing: -0.03em;
+  }
+  .prepay-line em { display: block; margin-top: 1px; font-style: normal; font-size: 10.5px; font-weight: 600; color: #A1701F; }
+
   @media (prefers-reduced-motion: reduce) {
     .btn:active, .chip:active, .preset-btn:active, .cc-go:active, .pc-go:active,
     .tile:active, .faq-q:active, .talk-row:active, .sub-back:active, .sos-pill:active,
-    .user-pill:active, .rc-edit:active, .rc-path:active, .stat-strip:active,
+    .user-pill:active, .rc-edit:active, .rc-track:active, .stat-strip:active,
     .map-chip:active, .bot-chip:active, .tab-btn:active, .call-card:active, .mcall:active {
       transform: none;
     }
@@ -3164,6 +3758,8 @@
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <symbol id="ic-route" viewBox="0 0 24 24"><circle cx="6" cy="17.5" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><path d="M6 15.2V13a3.6 3.6 0 0 1 3.6-3.6h4.8A3.6 3.6 0 0 0 18 5.8"/></symbol>
+  <!-- v4.5.3 이동수단·경로 핀은 시그니처 컬러 PNG(icon_walk/bike/car · icon_depart/arrive)로 복원.
+       얇은 단색 선화 SVG는 폐기했습니다. -->
   <symbol id="ic-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></symbol>
   <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="ic-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3l5 4v-13l-5 4H4Z"/><path d="M16 9a4.2 4.2 0 0 1 0 6"/><path d="M18.8 6.4a8 8 0 0 1 0 11.2"/></symbol>
@@ -3236,32 +3832,67 @@
     <section id="tab-calls">
       <!-- 첫 방문 10초 정체성 훅 · 얇은 1줄 배너 -->
       <div class="hook-banner" role="note" aria-label="픽런 소개">
-        <span class="hb-ico"><svg class="ic"><use href="#ic-route"/></svg></span>
+        <span class="hb-ico"><img src="/static/icon_honey.png" alt=""></span>
         <p><b>내 출퇴근길 그대로</b><span class="hb-dot">·</span>픽하고 바로 달리는 동네 심부름</p>
       </div>
 
-      <!-- 내 가는 길 루트 · 픽런 시그니처 -->
+      <!-- 내 가는 길 루트 · 픽런 시그니처 (v4.5.3 시그니처 컬러 아이콘 트랙) -->
       <div class="route-card">
         <div class="rc-top">
-          <span class="rc-title"><svg class="ic"><use href="#ic-route"/></svg>내 가는 길 위의 픽</span>
+          <span class="rc-title"><img class="rc-ico" src="/static/icon_map.png" alt="">내 가는 길 위의 픽</span>
           <button type="button" class="rc-edit" onclick="openRouteSheet()">경로 변경</button>
         </div>
-        <button type="button" class="rc-path" onclick="openRouteSheet('from')" aria-label="출발지 변경">
-          <span class="rc-dot from"></span>
-          <span class="rc-label">출발</span>
-          <span class="rc-place" id="route-from">김포 구래역 2번 출구</span>
+
+        <!-- 출발 핀 ─ 점선 트랙 ─ 이동수단 ─ 경로 위 N건 ─ 도착 핀 -->
+        <button type="button" class="rc-track" onclick="openRouteSheet()" aria-label="내 가는 길 경로 전체 변경">
+          <img class="rct-pin from" src="/static/icon_depart.png" alt="출발">
+          <span class="rct-seg"></span>
+          <span class="rct-mode" id="route-mode-badge" aria-hidden="true"><img src="/static/icon_walk.png" alt=""></span>
+          <span class="rct-seg"></span>
+          <span class="rct-chip">경로 위 <b id="route-track-count">0</b>건</span>
+          <span class="rct-seg"></span>
+          <img class="rct-pin to" src="/static/icon_arrive.png" alt="도착">
         </button>
-        <span class="rc-line"></span>
-        <button type="button" class="rc-path" onclick="openRouteSheet('to')" aria-label="도착지 변경">
-          <span class="rc-dot to"></span>
-          <span class="rc-label">도착</span>
-          <span class="rc-place" id="route-to">인천 마전역 1번 출구</span>
-        </button>
+
+        <div class="rc-ends">
+          <button type="button" class="rc-end from" onclick="openRouteSheet('from')" aria-label="출발지 변경">
+            <span class="rc-end-k">출발</span>
+            <span class="rc-place" id="route-from">김포 구래역 2번 출구</span>
+          </button>
+          <button type="button" class="rc-end to" onclick="openRouteSheet('to')" aria-label="도착지 변경">
+            <span class="rc-end-k">도착</span>
+            <span class="rc-place" id="route-to">인천 마전역 1번 출구</span>
+          </button>
+        </div>
+
+        <div class="rc-modes" id="rc-modes" role="group" aria-label="이동수단 선택">
+          <button type="button" class="rc-mode active" data-mode="walk" onclick="setTransit('walk')" aria-pressed="true"><span class="m-ico"><img src="/static/icon_walk.png" alt=""></span>도보</button>
+          <button type="button" class="rc-mode" data-mode="bike" onclick="setTransit('bike')" aria-pressed="false"><span class="m-ico"><img src="/static/icon_bike.png" alt=""></span>자전거</button>
+          <button type="button" class="rc-mode" data-mode="car" onclick="setTransit('car')" aria-pressed="false"><span class="m-ico"><img src="/static/icon_car.png" alt=""></span>차량</button>
+        </div>
         <div class="rc-foot">
           <span>이 경로 위 픽 <b id="route-match-count">0</b>건</span>
           <span class="rc-plus" id="route-extra">우회 최대 -</span>
         </div>
       </div>
+
+      <!-- 내 코스 장바구니 · 최대 3건 · 순서 위아래 변경 -->
+      <section class="course-panel hidden" id="course-panel" aria-label="내 코스">
+        <div class="cp-head">
+          <span class="cp-title"><img class="cp-ico" src="/static/icon_ledger.png" alt="">내 코스<span class="cp-count"><b id="course-count">0</b>/3</span></span>
+          <button type="button" class="cp-clear" onclick="clearCourse()">코스 비우기</button>
+        </div>
+        <div class="cp-body">
+          <ol class="cp-list" id="course-list"></ol>
+          <div class="cp-hint">↑↓로 순서 변경 · 출발 후 추가 불가</div>
+          <div class="cp-stats">
+            <span class="cp-time" id="course-time"><span class="cp-k">도보 약 </span><b class="cp-v">0분</b></span>
+            <span class="cp-earn" id="course-earn"><span class="cp-k">0건 · </span><b class="cp-v">0원</b></span>
+          </div>
+          <div class="cp-mode-estimates" id="course-mode-estimates"></div>
+          <button type="button" class="btn btn-primary cp-start" id="course-start-btn" onclick="startCourse()">이 코스로 출발하기 (0건)</button>
+        </div>
+      </section>
 
       <button type="button" class="stat-strip" onclick="switchTab('mypickgo')" aria-label="픽러너 신뢰 정보 보기">
         <img class="ss-ico" src="/static/icon_battery.png" alt="신뢰 배터리">
@@ -3270,7 +3901,7 @@
       </button>
 
       <div class="social-proof" id="social-proof" aria-live="polite">
-        <span class="sp-dot" aria-hidden="true"></span>
+        <img class="sp-ico" src="/static/icon_arrive.png" alt="">
         <b>방금 완료</b>
         <span id="social-proof-text">장기동 카페 → 운양동 문 앞 · 케이크 박스 10,000원</span>
         <span class="sp-time" id="social-proof-time">3분 전</span>
@@ -3280,8 +3911,8 @@
 
       <div class="section-head">
         <div>
-          <h2>지금 뜬 픽</h2>
-          <p class="section-note">가는 길에 하나만 잡아도 바로 수익</p>
+          <h2><img class="sh-ico" src="/static/icon_fast.png" alt="">지금 뜬 픽</h2>
+          <p class="section-note">내 경로 위 픽 · 최대 3건</p>
         </div>
         <span class="count-pill" id="call-count">0건</span>
       </div>
@@ -3552,6 +4183,15 @@
         </div>
       </div>
 
+      <!-- 물품 대금 사전 정산 · 픽러너 미관여 (v4.5.4) -->
+      <div class="pay-guard" role="note" aria-label="물품 대금 사전 정산 안내">
+        <img src="/static/icon_ledger.png" alt="">
+        <div class="pg-body">
+          <b>물품 대금은 사전 정산</b>
+          <span>픽러너는 물품 대금(송금·수금·입금 확인·흥정)에 일절 관여하지 않으며, 사전 정산이 끝난 물건만 전달합니다.</span>
+        </div>
+      </div>
+
       <div class="quickfill qf-top">
         <div class="qf-head">
           <b>자주 가는 곳 · 한 번에 채우기</b>
@@ -3588,7 +4228,7 @@
 
         <div class="form-intro">
           <b>심부름 · 물건 픽업 요청</b>
-          <span>최소 심부름비 5,000원 · 안심이용료 500원은 요청자 부담</span>
+          <span>최소 심부름비 5,000원 · 안심이용료 500원은 픽 요청자 부담</span>
         </div>
 
         <div class="divider"></div>
@@ -3656,7 +4296,7 @@
         </div>
 
         <div class="field price-field">
-          <label>심부름비 <span style="font-weight:600;color:var(--muted-2);">· 요청자가 정하는 금액</span></label>
+          <label>심부름비 <span style="font-weight:600;color:var(--muted-2);">· 픽 요청자가 정하는 금액</span></label>
 
           <div class="amount-card">
             <div class="amount-display" id="amount-display">
@@ -3699,18 +4339,18 @@
             <button type="button" class="preset-btn" onclick="pickPay('간편결제', this)"><svg class="ic"><use href="#ic-phone"/></svg>토스·카카오페이</button>
           </div>
           <div class="total-line">
-            <span>요청자 부담 총액 · 심부름비 + 안심이용료 500원</span>
+            <span>픽 요청자 부담 총액 · 심부름비 + 안심이용료 500원</span>
             <b id="total-pay-label">5,500원</b>
           </div>
         </div>
 
         <label class="check-box" id="req-consent-box">
           <input id="req-prepaid" type="checkbox" onchange="clearConsentError()">
-          <span><b>필수 동의</b> · 물건값 입금 완료(현장 돈 거래 없음)와 물건 상태·고가품 분실·환불에 대한 본인 책임에 동의합니다. (픽런은 이동·전달만 중개)</span>
+          <span><b>필수 동의</b> · 물품 대금 사전 정산 완료(현장 수금·입금 대기 없음)와 물건 상태·고가품 분실·환불에 대한 본인 책임에 동의합니다. (픽런은 이동·전달만 중개)</span>
         </label>
         <div id="req-consent-err" class="field-err hidden">필수 동의 항목이에요. 체크해야 픽을 올릴 수 있어요.</div>
 
-        <button type="button" class="btn btn-primary" onclick="submitRequest()">안심결제 예치하고 픽 올리기<svg class="ic"><use href="#ic-arrow"/></svg></button>
+        <button type="button" class="btn btn-primary" id="req-submit-btn" onclick="submitRequest()"><span id="req-submit-text">픽 요청하기 · 5,500원</span><svg class="ic"><use href="#ic-arrow"/></svg></button>
       </div>
     </section>
 
@@ -3763,7 +4403,7 @@
 
         <div class="card block-card">
           <div class="block-title"><svg class="ic"><use href="#ic-wallet"/></svg>양쪽 수수료 수익 계산기</div>
-          <div class="block-sub">의뢰인 500원 + 픽러너 15% (PG 카드수수료 3.3% 차감 후 순수익 기준)</div>
+          <div class="block-sub">픽 요청자 500원 + 픽러너 15% (PG 카드수수료 3.3% 차감 후 순수익 기준)</div>
           <div class="range-field">
             <label for="sim-cnt">하루 성사 건수 <strong id="sim-cnt-label">100</strong></label>
             <input id="sim-cnt" type="range" min="10" max="700" step="10" value="100" oninput="calcRevenue()">
@@ -3808,6 +4448,7 @@
             픽런은 내가 가는 길에 이웃의 가벼운 물건을 대신 받아 문 앞까지 전해 주는 <b>단순 이동·전달 중개 플랫폼</b>이에요.
             물건 거래의 당사자가 아니어서 <b>물건값은 앱에서 결제하지 않고</b>, 심부름비만 에스크로에 안전하게 보관했다가 전달이 끝나면 정산해요.
           </div>
+          <div class="pay-strip" style="margin-top:10px;"><svg class="ic"><use href="#ic-box"/></svg>물건을 맡기는 분은 <b>픽 요청자</b>, 가는 길에 픽해 주는 분은 <b>픽러너</b>라고 불러요.</div>
 
           <div class="gift-banner">
             <svg class="ic"><use href="#ic-gift"/></svg>
@@ -3855,7 +4496,7 @@
                   <li><b>픽러너 수락 전 취소 · 매칭 실패</b> → 전액 자동 환불</li>
                   <li><b>픽러너 사정으로 취소</b> → 자동 재매칭, 재매칭이 안 되면 전액 환불</li>
                   <li><b>판매자 노쇼·헛걸음</b> → 픽러너 기본료 2,000원을 먼저 보상한 뒤 차액 자동 환불</li>
-                  <li><b>픽러너 수락 후 의뢰인 단순 변심</b> → 취소 불가(픽러너 보호). 물건을 받지 않겠다면 채팅으로 합의 후 분쟁 접수</li>
+                  <li><b>픽러너 수락 후 픽 요청자 단순 변심</b> → 취소 불가(픽러너 보호). 물건을 받지 않겠다면 채팅으로 합의 후 분쟁 접수</li>
                 </ul>
               </div>
             </div>
@@ -3879,7 +4520,7 @@
                 <span class="faq-arrow"><svg class="ic"><use href="#ic-chevron"/></svg></span>
               </button>
               <div class="faq-a">
-                픽런은 <b>이동·전달만 중개</b>하고 물건의 진위·작동·하자·환불에는 개입하지 않아요. 출발·도착 사진 2장으로 ‘이동 중 이상이 없었음’을 확인하고 수령을 확정하며, 확정 이후의 환불·하자 다툼은 판매자와 구매자(의뢰인) 사이에서 해결하는 것이 원칙입니다.
+                픽런은 <b>이동·전달만 중개</b>하고 물건의 진위·작동·하자·환불에는 개입하지 않아요. 출발·도착 사진 2장으로 ‘이동 중 이상이 없었음’을 확인하고 수령을 확정하며, 확정 이후의 환불·하자 다툼은 판매자와 구매자(픽 요청자) 사이에서 해결하는 것이 원칙입니다.
                 <ul>
                   <li>수령 확정 전에 사진과 다른 파손을 발견했다면 <b>채팅에 사진을 남기고 신고</b>해 주세요. 사진·채팅 기록이 분쟁 판단의 기준이에요.</li>
                   <li>물건값은 앱에서 결제되지 않으므로, 판매자와의 환불은 거래한 채널에서 진행돼요.</li>
@@ -4249,7 +4890,7 @@
 
   <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
     <button type="button" class="tab-btn active" data-tab="calls" role="tab" aria-selected="true" onclick="switchTab('calls')">
-      <svg class="ic"><use href="#ic-route"/></svg><span>가는 길 픽</span>
+      <svg class="ic"><use href="#ic-route"/></svg><span>픽 잡기</span>
     </button>
     <button type="button" class="tab-btn" data-tab="map" role="tab" aria-selected="false" onclick="switchTab('map')">
       <svg class="ic"><use href="#ic-map"/></svg><span>픽존 지도</span>
@@ -4348,8 +4989,8 @@
       <div class="terms-core-item"><b>2. 증빙은 사진 2장</b><span>픽업지 상태 사진 1장 + 도착지 문 앞 사진 1장이 완료·정산의 기준입니다. 사진으로 확인되지 않는 주장은 인정되기 어렵습니다.</span></div>
       <div class="terms-core-item"><b>3. 금지품목</b><span>현금, 금·귀금속, 유가증권, 위험물(인화·폭발·유해물), 마약·불법물품, 살아있는 동물은 접수할 수 없습니다. 위반 시 서비스 이용이 정지되고 회사는 책임지지 않습니다.</span></div>
       <div class="terms-core-item"><b>4. 30만 원 이상 고가품</b><span>TV·노트북 등 일반 고가품은 '회사 배상 제외 및 본인 책임'에 동의(체크)한 경우에만 이용할 수 있으며, 분실·파손 보상은 회사가 부담하지 않습니다.</span></div>
-      <div class="terms-core-item"><b>5. 요금</b><span>기본 심부름비 5,000원부터(의뢰인 책정), 의뢰인 안심이용료 500원, 픽러너 중개수수료 15%. 결제금은 완료 전까지 에스크로로 보관됩니다.</span></div>
-      <div class="terms-core-item"><b>6. 정산</b><span>의뢰인이 수령을 확정하면 즉시 정산되고, 확정하지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정됩니다. 2시간 안에 이의를 제기하면 정산이 자동으로 보류됩니다.</span></div>
+      <div class="terms-core-item"><b>5. 요금</b><span>기본 심부름비 5,000원부터(픽 요청자 책정), 픽 요청자 안심이용료 500원, 픽러너 중개수수료 15%. 결제금은 완료 전까지 에스크로로 보관됩니다.</span></div>
+      <div class="terms-core-item"><b>6. 정산</b><span>픽 요청자가 [픽 받았어요]를 누르면 즉시 정산되고, 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정됩니다. 2시간 안에 이의를 제기하면 정산이 자동으로 보류됩니다.</span></div>
       <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽러너 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽러너에게 보상한 뒤 차액 환불됩니다.</span></div>
       <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
       <div class="terms-core-item"><b>9. 외부 직거래 금지 · 3진 아웃</b><span>앱 밖 직거래 유도, 전화번호·계좌 공유, 노쇼, 비매너는 1회 경고 → 2회 7일 정지 → 3회 영구 정지 및 동일 명의 재가입 차단입니다.</span></div>
@@ -4476,16 +5117,18 @@
   </div>
 </div>
 
-<!-- HIGH-VALUE CONFIRM MODAL -->
+<!-- v4.5.5 픽 요청 최종 확인 — 물건값 사전 정산 · 고액 금액 확인 통합 -->
 <div id="confirm-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('confirm-modal')">
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
-    <div class="sheet-title"><svg class="ic"><use href="#ic-info"/></svg>금액을 한 번 더 확인해 주세요</div>
-    <div class="sheet-sub" id="confirm-sub">총 결제금액을 확인해 주세요.</div>
+    <div class="sheet-title"><svg class="ic"><use href="#ic-ledger"/></svg>잠깐! 물건값은 미리 정산하셨나요?</div>
+    <div class="sheet-sub">픽러너는 물건 배달만 수행하며, 물건값 수금·입금 확인·거래 대금 분쟁에는 일절 관여하지 않습니다. 현장 착불이나 입금 대기를 요구하지 않으시겠습니까?</div>
     <div class="sheet-body">
-      <div class="mini-note"><svg class="ic"><use href="#ic-shield"/></svg>30,000원 이상 고액 픽이에요. 잘못 누른 금액이 아닌지 확인해 주세요. 매칭 전에는 언제든 무료로 취소할 수 있어요.</div>
-      <button type="button" class="btn btn-primary" onclick="confirmHighValue()">네, 이 금액으로 올릴게요</button>
-      <button type="button" class="btn btn-outline" onclick="closeModal('confirm-modal'); showToast('금액을 다시 확인해 주세요.')">금액 다시 보기</button>
+      <div class="prepay-line"><span>심부름비 결제금액<em>물건값은 앱에서 결제되지 않아요</em></span><b id="confirm-pay-line">5,500원</b></div>
+      <div class="mini-note hidden" id="confirm-high-note"><svg class="ic"><use href="#ic-shield"/></svg>30,000원 이상 고액 픽이에요. 금액을 잘못 입력하지 않았는지도 한 번 더 확인해 주세요.</div>
+      <button type="button" class="btn btn-primary" onclick="confirmRequest()">예, 픽 요청하기</button>
+      <button type="button" class="btn btn-outline" onclick="cancelConfirmRequest()">아니요</button>
+      <div class="mini-note"><svg class="ic"><use href="#ic-shield"/></svg><b>아니요</b>를 누르면 픽은 올라가지 않고, 작성한 내용은 그대로 남아 있어요.</div>
     </div>
   </div>
 </div>
@@ -4539,6 +5182,18 @@
   let routeTarget = "from";
   let callsLoaded = false;
 
+  // v4.5.1 이동수단 · 내 코스(최대 3건)
+  const TRANSITS = {
+    walk: { label: "도보", factor: 1 },
+    bike: { label: "자전거", factor: 0.52 },
+    car: { label: "차량", factor: 0.34 }
+  };
+  const COURSE_MAX = 3;
+  const COURSE_LOCK_MSG = "진행 중인 코스를 마친 뒤 새로 담을 수 있어요 — 정시 도착 보호";
+  const COURSE_FULL_MSG = "안전과 정시 도착을 위해 코스는 최대 3건까지만 담을 수 있어요";
+  let transitMode = loadTransitMode();
+  let courseBasket = [];
+
   // 픽런 시그니처 아이콘 11종
   const PICKRUN_ICONS = {
     depart: "/static/icon_depart.png",
@@ -4552,6 +5207,9 @@
     map: "/static/icon_map.png",
     talk: "/static/icon_talk.png",
     honey: "/static/icon_honey.png",
+    walk: "/static/icon_walk.png",
+    bike: "/static/icon_bike.png",
+    car: "/static/icon_car.png",
     logo: "/static/logo.png"
   };
 
@@ -4985,15 +5643,21 @@
     updateFeeSummary();
   }
 
+  // v4.5.5 픽 요청자 결제금액 = 심부름비 + 안심이용료 500원 + (긴급 우선 노출 1,000원)
+  function requestPayTotal() {
+    return selectedPrice + 500 + (selectedUrgent ? 1000 : 0);
+  }
+
   function updateFeeSummary() {
     const fee = Math.round(selectedPrice * 0.15);
     const net = selectedPrice - fee;
     const boost = selectedUrgent ? 1000 : 0;
-    setText("fs-pay", (selectedPrice + 500 + boost).toLocaleString() + "원");
+    setText("fs-pay", requestPayTotal().toLocaleString() + "원");
     setText("fs-net", net.toLocaleString() + "원");
     setText("sum-fee", (fee + 500 + boost).toLocaleString() + "원");
-    setText("total-pay-label", (selectedPrice + 500 + boost).toLocaleString() + "원");
+    setText("total-pay-label", requestPayTotal().toLocaleString() + "원");
     setText("sum-note", "중개 15% + 안심이용료 500원" + (boost ? " + 긴급 우선 노출 1,000원" : ""));
+    setText("req-submit-text", "픽 요청하기 · " + requestPayTotal().toLocaleString() + "원");
     renderPrice();
   }
 
@@ -5119,17 +5783,28 @@
       showToast("필수 동의를 체크해야 픽을 올릴 수 있어요.", "alert");
       return;
     }
+    const payTotal = requestPayTotal();
+    const note = document.getElementById("confirm-high-note");
     if (selectedPrice >= 30000) {
-      setText("confirm-sub", `총 결제금액 ${(selectedPrice + 500).toLocaleString()}원으로 픽을 올리시겠어요? 오입력 여부를 한 번 더 확인해 주세요.`);
-      document.getElementById("confirm-modal").classList.remove("hidden");
-      return;
+      setText("confirm-high-note", `30,000원 이상 고액 픽이에요. 총 결제금액 ${payTotal.toLocaleString()}원, 금액을 잘못 입력하지 않았는지도 한 번 더 확인해 주세요.`);
+      if (note) note.classList.remove("hidden");
+    } else if (note) {
+      note.classList.add("hidden");
     }
+    setText("confirm-pay-line", payTotal.toLocaleString() + "원");
+    document.getElementById("confirm-modal").classList.remove("hidden");
+  }
+
+  // v4.5.5 최종 확인창에서 [예, 픽 요청하기] → 이때 서버 등록이 일어납니다.
+  async function confirmRequest() {
+    closeModal("confirm-modal");
     await postRequest();
   }
 
-  async function confirmHighValue() {
+  // v4.5.5 최종 확인창에서 [아니요] → 서버 등록 없이 모달만 닫고, 작성 내용은 그대로 유지합니다.
+  function cancelConfirmRequest() {
     closeModal("confirm-modal");
-    await postRequest();
+    showToast("픽 요청을 멈췄어요. 작성한 내용은 그대로 남아 있어요.");
   }
 
   async function postRequest() {
@@ -5177,8 +5852,8 @@
     renderMap();
     loadMyPickgo();
     speakPickrun("픽런! 새 픽이 등록되었습니다.");
-    celebrate("픽 올렸어요! 픽러너가 곧 달려갑니다!");
-    showToast("안심결제 예치 후 픽이 올라갔어요!", "depart");
+    celebrate("픽 요청이 완료됐어요! 지금 뜬 픽에 올라갔습니다.");
+    showToast("픽 요청이 완료됐어요! 지금 뜬 픽에 올라갔습니다.", "depart");
   }
 
   function getMyActiveCall() {
@@ -5258,11 +5933,128 @@
     return `<div class="pick-steps${extraClass ? " " + extraClass : ""}" role="list" aria-label="픽 진행 단계">${rows}</div>`;
   }
 
+  function renderActiveCourse(list) {
+    const area = document.getElementById("active-mission-area");
+    if (!area) return;
+    const cur = list.find(c => c.status === "active") || list[list.length - 1];
+    const totals = courseTotals(list);
+    const doneCount = list.filter(c => c.status === "done").length;
+    const mode = cur.course_mode || transitMode;
+    const curStep = Number(cur.step) || 0;
+
+    const rows = list.map((c, i) => {
+      const isDone = c.status === "done";
+      const isCur = !isDone && c.id === cur.id;
+      const cls = isDone ? " done" : isCur ? " current" : "";
+      const state = isDone ? "완료" : isCur ? "진행 중" : "대기";
+      const num = isDone ? "✓" : String(c.course_pos || i + 1);
+      return `<div class="cr-item${cls}">
+        <span class="cr-num">${num}</span>
+        <div class="cr-main">
+          <span class="cr-name">${esc(callParts(c).name)}</span>
+          <span class="cr-route">${esc(shortPlace(c.from_loc))} → ${esc(shortPlace(c.to_loc))}</span>
+        </div>
+        <span class="cr-state">${state}</span>
+      </div>`;
+    }).join("");
+
+    const actionText = curStep === 0 ? "출발 사진 1장 찍고 이동 시작"
+      : curStep === 1 ? "도착지 근처 이동 중"
+      : curStep === 2 ? "도어픽(문 앞) 사진 찍고 완료"
+      : "정산 완료!";
+    const pct = curStep === 0 ? 15 : curStep === 1 ? 45 : curStep === 2 ? 78 : 100;
+    const statusLine = curStep === 0 ? "픽업지로 이동 중 · 출발 사진 대기"
+      : curStep === 1 ? "출발 사진 등록 완료 · 이동 시작"
+      : curStep === 2 ? "도착지 근처 이동 중 · 약 4분 후 도착"
+      : "도어픽 전달 완료 · 정산 처리됨";
+    const fromShort = String(cur.from_loc || "").split(" ")[0];
+    const toShort = String(cur.to_loc || "").split(" ")[0];
+
+    area.innerHTML = `
+      <div class="mission-card">
+        <div class="mission-top">
+          <span class="mission-eyebrow"><span class="pulse-dot"></span>코스 진행 중 · ${doneCount}/${list.length} 완료</span>
+          <span class="badge gold">${totals.net.toLocaleString()}원 정산 예정</span>
+        </div>
+        <div class="mission-route">내 코스 ${list.length}건 · ${transitLabel(mode)} 기준 약 ${courseMinutes(mode, list)}분</div>
+        <div class="mission-item">${cur.course_pos || 1}번째 · ${esc(callParts(cur).name)}</div>
+        <div class="course-run">${rows}</div>
+        <div class="mission-route" style="margin-top:10px;">${esc(cur.from_loc)}<svg class="ic"><use href="#ic-arrow"/></svg>${esc(cur.to_loc)}</div>
+        <div class="pay-strip"><svg class="ic"><use href="#ic-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
+        ${receiverPanelHtml(cur, { mission: true })}
+        <div class="tracker">
+          <div class="tracker-head">
+            <span><img src="${curStep >= 2 ? PICKRUN_ICONS.arrive : PICKRUN_ICONS.depart}" alt="" style="width:15px;height:15px;border-radius:4px;">${statusLine}</span>
+            <span class="tracker-pct">${pct}%</span>
+          </div>
+          <div class="tracker-bar">
+            <div class="tracker-fill" style="width:${pct}%"></div>
+            <span class="tracker-dot" style="left:${pct}%"></span>
+          </div>
+          <div class="tracker-labels"><span>출발 · ${esc(fromShort)}</span><span>가는 중</span><span>도착 · ${esc(toShort)}</span></div>
+        </div>
+        <div class="mission-steps-label">지금 픽 진행 단계</div>
+        ${stepTimelineHtml(curStep)}
+        <div class="proof-strip">
+          <span class="ps-label">도어픽 2컷</span>
+          <span class="ps-shot${curStep >= 1 ? " done" : ""}">픽업 컷</span>
+          <span class="ps-arrow">→</span>
+          <span class="ps-shot${curStep >= 2 ? " done" : ""}">문 앞 컷</span>
+        </div>
+        <div class="delay-row">
+          <span>묶음 픽런 지연 고지</span>
+          <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
+          <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
+          <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
+        </div>
+        <div class="mission-actions">
+          <button class="btn btn-primary" onclick="advanceMission('${cur.id}')">${actionText}<svg class="ic"><use href="#ic-arrow"/></svg></button>
+          <div class="mission-sub-actions">
+            <button class="btn btn-secondary" onclick="openSosModal()"><svg class="ic"><use href="#ic-shield"/></svg>안심센터</button>
+            ${curStep === 0 ? `<button class="btn btn-danger" onclick="cancelMission('${cur.id}')">매칭 취소 (무료)</button>` : ""}
+          </div>
+          <div class="mission-cancel-note">출발하면 나머지 코스는 순서대로 진행되고, 새 픽은 담을 수 없어요 — 정시 도착 보호.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 내가 올린 픽이 문 앞에 도착하고 수령 확인을 기다리는 상태인지 (v4.5.4)
+  function getMyReceiptCall() {
+    return allCalls.find(c => c.owner_id === myUid && c.status === "done" && !c.receipt_confirmed) || null;
+  }
+
+  // 시그니처 수령 확인 카드 · 문 앞 도착 후 첫 화면에서 바로 누를 수 있게
+  function renderReceiptCard(c) {
+    const area = document.getElementById("active-mission-area");
+    if (!area) return;
+    area.innerHTML = `
+      <div class="mission-card receipt-card">
+        <div class="mission-top">
+          <span class="mission-eyebrow"><span class="pulse-dot"></span>문 앞 도착 · 수령 확인 대기</span>
+          <span class="badge gold">${Number(c.price || 0).toLocaleString()}원</span>
+        </div>
+        <div class="mission-item">${esc(callParts(c).name)}</div>
+        <div class="mission-route">${esc(c.from_loc)}<svg class="ic"><use href="#ic-arrow"/></svg>${esc(c.to_loc)}</div>
+        <div class="pay-strip"><svg class="ic"><use href="#ic-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
+        <button type="button" class="btn btn-primary btn-receipt" onclick="confirmReceipt('${c.id}')">픽 받았어요 ✓</button>
+        <div class="mission-cancel-note">누르면 바로 정산이 확정돼요. 누르지 않아도 2시간 뒤 자동 확정됩니다.</div>
+      </div>
+    `;
+  }
+
   function renderActiveMission() {
     const area = document.getElementById("active-mission-area");
     if (!area) return;
+    const course = getMyCourseCalls();
+    if (course.length) { renderActiveCourse(course); return; }
     const m = getMyActiveCall();
-    if (!m) { area.innerHTML = ""; return; }
+    if (!m) {
+      const waiting = getMyReceiptCall();
+      if (waiting) { renderReceiptCard(waiting); return; }
+      area.innerHTML = "";
+      return;
+    }
 
     const stepHtml = stepTimelineHtml(m.step);
 
@@ -5289,6 +6081,7 @@
         </div>
         <div class="mission-route">${esc(m.from_loc)}<svg class="ic"><use href="#ic-arrow"/></svg>${esc(m.to_loc)}</div>
         <div class="mission-item">${esc(m.item)}</div>
+        <div class="pay-strip"><svg class="ic"><use href="#ic-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
         ${receiverPanelHtml(m, { mission: true })}
         <div class="tracker">
           <div class="tracker-head">
@@ -5346,17 +6139,23 @@
   }
 
   async function acceptCall(id) {
-    if (getMyActiveCall()) { showToast("진행 중인 픽업을 먼저 마쳐주세요!", "alert"); return; }
+    if (getMyActiveCall()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
     const target = allCalls.find(x => x.id === id);
     if (target && target.owner_id === myUid) {
       showToast("본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요.", "alert");
       return;
     }
     if (target && guardHighValue(target)) return;
+    const hadCourse = courseBasket.length > 0;
     const res = await fetch(`api/calls/${id}/accept`, { method: "POST" });
     const data = await res.json();
     if (!res.ok) { showToast(data.error || "수락 실패", "alert"); return; }
     allCalls = data.calls;
+    if (hadCourse) {
+      courseBasket = [];
+      renderCoursePanel();
+      showToast("코스는 비우고 이 픽만 잡았어요. 여러 건은 [이 코스로 출발하기]를 이용해 주세요.");
+    }
     renderActiveMission();
     renderCalls();
     renderMap();
@@ -5381,7 +6180,18 @@
     renderMap();
     loadMyPickgo();
     const updated = allCalls.find(c => c.id === id);
-    if (updated && updated.status === "done") {
+    const nextCourse = getMyCourseCalls().find(c => c.status === "active");
+    if (updated && updated.status === "done" && nextCourse) {
+      speakPickrun("픽런 알림! 한 건 완료했습니다. 다음 픽으로 이동합니다.");
+      celebrate("1건 완료! 다음 코스로 이동!");
+      showToast(`1건 완료! 다음은 ${callParts(nextCourse).name} 픽이에요.`, "depart");
+    } else if (updated && updated.status === "done" && updated.course_id) {
+      const finished = allCalls.filter(c => c.course_id === updated.course_id && c.status === "done");
+      const netSum = finished.reduce((s, c) => s + Math.round(Number(c.price || 0) * 0.85), 0);
+      speakPickrun("픽런 알림! 코스의 모든 픽을 완료했습니다.");
+      celebrate("코스 완료! 정산까지 시원하게!");
+      showToast(`코스 ${finished.length}건 모두 완료! (${netSum.toLocaleString()}원 정산 완료)`, "arrive");
+    } else if (updated && updated.status === "done") {
       speakPickrun("픽런 알림! 픽러너가 도착했습니다. 문 앞 도어픽 사진을 확인해 주세요.");
       celebrate("도어픽 완료! 정산까지 시원하게!");
       showToast(`픽러너가 도착했습니다! (${Math.round(updated.price * 0.85).toLocaleString()}원 정산 완료)`, "arrive");
@@ -5425,6 +6235,18 @@
     renderMap();
     loadMyPickgo();
     showToast("픽 매칭을 취소했어요.");
+  }
+
+  // 시그니처 수령 확인 · [픽 받았어요] → 2시간 대기 없이 정산 즉시 확정 (v4.5.4)
+  async function confirmReceipt(id) {
+    const res = await fetch(`api/calls/${id}/confirm-receipt`, { method: "POST" });
+    const data = await res.json();
+    if (!res.ok || !data.ok) { showToast((data && data.error) || "수령 확인을 누르지 못했어요.", "alert"); return; }
+    if (data.calls) { allCalls = data.calls; renderCalls(); renderMap(); renderActiveMission(); }
+    closeModal("call-sheet");
+    loadMyPickgo();
+    showToast(data.settled || "수령 확인 완료 · 정산 확정", "ledger");
+    speakPickrun("픽런! 수령 확인 완료, 정산이 확정됐습니다.");
   }
 
   async function openChat(cid) {
@@ -5511,6 +6333,225 @@
     return words.some(w => path.includes(w));
   }
 
+  /* ── v4.5.1 이동수단 · 내 코스(최대 3건) ────────────────── */
+  function loadTransitMode() {
+    try {
+      const v = localStorage.getItem("pickgo_transit");
+      if (v && TRANSITS[v]) return v;
+    } catch (e) {}
+    return "walk";
+  }
+
+  function setTransit(mode) {
+    if (!TRANSITS[mode]) return;
+    transitMode = mode;
+    try { localStorage.setItem("pickgo_transit", mode); } catch (e) {}
+    renderCalls();
+    renderCoursePanel();
+  }
+
+  function transitLabel(mode) {
+    return (TRANSITS[mode || transitMode] || TRANSITS.walk).label;
+  }
+
+  // 픽 하나를 거치는 데 드는 우회 시간(분). 시드의 '내 경로 +N분'을 기준으로 합니다.
+  function routeExtraOf(c) {
+    const m = String((c && c.eta) || "").match(/내 경로\s*\+\s*(\d+)\s*분/);
+    if (m) return Math.max(1, Number(m[1]));
+    return Number(c && c.nearby) ? 4 : 7;
+  }
+
+  function courseCalls() {
+    return courseBasket.map(id => allCalls.find(c => c.id === id)).filter(Boolean);
+  }
+
+  function courseMinutes(mode, list) {
+    const items = list || courseCalls();
+    if (!items.length) return 0;
+    // 이동(우회) + 픽업·전달 2분을 합친 도보 기준 시간을 먼저 구합니다.
+    let base = items.reduce((sum, c) => sum + Math.max(3, routeExtraOf(c)) + 2, 0);
+    // 앞 픽의 도착 동네와 다음 픽의 픽업 동네가 다르면 연결 이동 2분을 더합니다.
+    // 이 값은 담은 순서에 따라 달라져, 순서를 바꾸면 총 시간도 바로 바뀝니다.
+    for (let i = 1; i < items.length; i++) {
+      const prevTo = shortPlace(items[i - 1].to_loc);
+      const nextFrom = shortPlace(items[i].from_loc);
+      if (!prevTo || !nextFrom || prevTo !== nextFrom) base += 2;
+    }
+    const t = TRANSITS[mode] || TRANSITS.walk;
+    if (t.factor === 1) return base;
+    return Math.max(items.length, Math.round(base * t.factor));
+  }
+
+  function courseTotals(list) {
+    const items = list || courseCalls();
+    const gross = items.reduce((s, c) => s + (Number(c.price) || 0), 0);
+    const fee = Math.round(gross * 0.15);
+    return { count: items.length, gross: gross, fee: fee, net: gross - fee };
+  }
+
+  function getMyCourseCalls() {
+    const active = allCalls.filter(c => c.status === "active" && c.picker_id === myUid && c.course_id);
+    if (!active.length) return [];
+    const cid = active[0].course_id;
+    return allCalls
+      .filter(c => c.course_id === cid && c.picker_id === myUid && (c.status === "active" || c.status === "done"))
+      .sort((a, b) => (Number(a.course_pos) || 0) - (Number(b.course_pos) || 0));
+  }
+
+  function courseLocked() {
+    return !!getMyActiveCall();
+  }
+
+  function addToCourse(id) {
+    if (getMyActiveCall()) {
+      showToast(COURSE_LOCK_MSG, "alert");
+      return;
+    }
+    const c = allCalls.find(x => x.id === id);
+    if (!c) return;
+    if (c.owner_id === myUid) {
+      showToast("본인이 올린 픽은 코스에 담을 수 없어요. 픽러너에게 맡겨 주세요.", "alert");
+      return;
+    }
+    if (courseBasket.includes(id)) {
+      showToast("이미 코스에 담긴 픽이에요. 순서는 내 코스에서 ↑↓로 바꿀 수 있어요.");
+      return;
+    }
+    if (courseBasket.length >= COURSE_MAX) {
+      showToast(COURSE_FULL_MSG, "alert");
+      return;
+    }
+    if (Number(c.price) >= 30000 && !highValueTrustState().ok) {
+      showToast("30,000원 이상 고액 픽은 신뢰 배터리 80% 이상 · 인증 계정만 담을 수 있어요.", "alert");
+      return;
+    }
+    courseBasket.push(id);
+    renderCoursePanel();
+    renderCalls();
+    showToast(`내 코스 ${courseBasket.length}번째로 담았어요. ↑↓로 방문 순서를 정해 보세요.`, "depart");
+  }
+
+  function removeFromCourse(id) {
+    courseBasket = courseBasket.filter(x => x !== id);
+    renderCoursePanel();
+    renderCalls();
+  }
+
+  function clearCourse() {
+    if (!courseBasket.length) return;
+    courseBasket = [];
+    renderCoursePanel();
+    renderCalls();
+    showToast("코스를 비웠어요. 다시 담아도 순서는 자유롭게 정할 수 있어요.");
+  }
+
+  function moveCourse(id, dir) {
+    const i = courseBasket.indexOf(id);
+    const j = i + Number(dir || 0);
+    if (i < 0 || j < 0 || j >= courseBasket.length) return;
+    const next = courseBasket.slice();
+    const tmp = next[i];
+    next[i] = next[j];
+    next[j] = tmp;
+    courseBasket = next;
+    renderCoursePanel();
+    renderCalls();
+  }
+
+  // 코스 요약 숫자 — 작은 캡션 + 큰 숫자로 위계를 만든다
+  function setCourseStat(id, cap, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = `<span class="cp-k">${esc(cap)} </span><b class="cp-v">${val}</b>`;
+  }
+
+  function renderCoursePanel() {
+    const panel = document.getElementById("course-panel");
+    if (!panel) return;
+    const list = courseCalls();
+    if (!list.length) {
+      panel.classList.add("hidden");
+      setText("course-count", 0);
+      setCourseStat("course-time", `${transitLabel()} 약`, "0분");
+      setCourseStat("course-earn", "0건 ·", "0원");
+      const emptyBtn = document.getElementById("course-start-btn");
+      if (emptyBtn) emptyBtn.textContent = "이 코스로 출발하기 (0건)";
+      const emptyList = document.getElementById("course-list");
+      if (emptyList) { emptyList.innerHTML = ""; emptyList.classList.add("single"); }
+      const emptyModes = document.getElementById("course-mode-estimates");
+      if (emptyModes) emptyModes.innerHTML = "";
+      return;
+    }
+    panel.classList.remove("hidden");
+    setText("course-count", list.length);
+    const listEl = document.getElementById("course-list");
+    if (listEl) {
+      listEl.classList.toggle("single", list.length < 2);
+      listEl.innerHTML = list.map((c, i) => {
+        const p = callParts(c);
+        const extra = Math.max(1, Math.round(routeExtraOf(c) * (TRANSITS[transitMode] || TRANSITS.walk).factor));
+        return `<li class="cp-row">
+          <span class="cp-num">${i + 1}</span>
+          <div class="cp-card">
+            <div class="cp-main">
+              <span class="cp-name">${esc(p.name)}</span>
+              <span class="cp-sub">${esc(shortPlace(c.from_loc))} → ${esc(shortPlace(c.to_loc))} · ${transitLabel()} +${extra}분</span>
+            </div>
+            <button type="button" class="cp-btn" onclick="moveCourse('${c.id}',-1)" aria-label="${i + 1}번 위로 이동">↑</button>
+            <button type="button" class="cp-btn" onclick="moveCourse('${c.id}',1)" aria-label="${i + 1}번 아래로 이동">↓</button>
+            <button type="button" class="cp-btn del" onclick="removeFromCourse('${c.id}')" aria-label="${esc(p.name)} 코스에서 빼기">×</button>
+          </div>
+        </li>`;
+      }).join("");
+    }
+    setCourseStat("course-time", `${transitLabel()} 약`, `${courseMinutes(transitMode, list)}분`);
+    const totals = courseTotals(list);
+    setCourseStat("course-earn", `${totals.count}건 ·`, `${totals.net.toLocaleString()}원`);
+    const modeBox = document.getElementById("course-mode-estimates");
+    if (modeBox) {
+      modeBox.innerHTML = Object.keys(TRANSITS).map(k =>
+        `<button type="button" class="cp-mode${k === transitMode ? " on" : ""}" onclick="setTransit('${k}')"><img class="cpm-ico" src="${PICKRUN_ICONS[k]}" alt="">${TRANSITS[k].label} 약 ${courseMinutes(k, list)}분</button>`
+      ).join("");
+    }
+    const startBtn = document.getElementById("course-start-btn");
+    if (startBtn) startBtn.textContent = `이 코스로 출발하기 (${list.length}건)`;
+  }
+
+  async function startCourse() {
+    const list = courseCalls();
+    if (!list.length) {
+      showToast("코스에 담은 픽이 없어요. 마음에 드는 픽을 + 코스 담기로 담아 주세요.", "alert");
+      return;
+    }
+    if (getMyActiveCall()) {
+      showToast(COURSE_LOCK_MSG, "alert");
+      return;
+    }
+    const high = list.find(c => Number(c.price) >= 30000);
+    if (high && !highValueTrustState().ok) {
+      showToast("30,000원 이상 고액 픽은 신뢰 배터리 80% 이상 · 인증 계정만 코스에 담을 수 있어요.", "alert");
+      return;
+    }
+    const ids = list.map(c => c.id);
+    const res = await fetch("api/course/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ids, mode: transitMode })
+    });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.error || "코스 출발에 실패했어요.", "alert"); return; }
+    allCalls = data.calls;
+    courseBasket = [];
+    renderCoursePanel();
+    renderCalls();
+    renderMap();
+    renderActiveMission();
+    loadMyPickgo();
+    speakPickrun(`픽런! ${ids.length}건 코스를 출발합니다.`);
+    celebrate(`${ids.length}건 코스 출발! 순서대로 안전하게!`);
+    showToast(`${ids.length}건 코스를 시작했어요. 진행 중에는 다른 픽을 담을 수 없어요 — 정시 도착 보호.`, "depart");
+  }
+
   function etaMinutes(c) {
     const m = String(c.eta || "").match(/\+\s*(\d+)\s*분/);
     return m ? Number(m[1]) : 0;
@@ -5518,8 +6559,21 @@
 
   function etaPlus(c) {
     const n = etaMinutes(c);
-    if (n) return `+${n}분`;
-    return String(c.eta || "").includes("방금") ? "방금 등록" : "우회 없음";
+    if (n) {
+      const t = TRANSITS[transitMode] || TRANSITS.walk;
+      return `${t.label} +${Math.max(1, Math.round(n * t.factor))}분`;
+    }
+    return String((c && c.eta) || "").includes("방금") ? "방금 등록" : "우회 없음";
+  }
+
+  // 카드 미니 동선 바 우측 필 — 우회 시간만 짚어 준다 (v4.5.3)
+  function etaChip(c) {
+    const n = etaMinutes(c);
+    if (n) {
+      const t = TRANSITS[transitMode] || TRANSITS.walk;
+      return `+${Math.max(1, Math.round(n * t.factor))}분`;
+    }
+    return String((c && c.eta) || "").includes("방금") ? "방금" : "우회 없음";
   }
 
   function shortPlace(text) {
@@ -5641,10 +6695,20 @@
   function renderRouteBar() {
     setText("route-from", myRoute.from || "출발지를 정해 주세요");
     setText("route-to", myRoute.to || "도착지를 정해 주세요");
+    document.querySelectorAll("#rc-modes .rc-mode").forEach(btn => {
+      const on = btn.dataset.mode === transitMode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     const matched = allCalls.filter(c => c.status === "open").filter(routeMatch);
     setText("route-match-count", matched.length);
-    const plus = matched.map(etaMinutes).filter(n => n > 0);
-    setText("route-extra", plus.length ? `우회 최대 +${Math.max(...plus)}분` : "우회 거의 없음");
+    setText("route-track-count", matched.length);
+    const modeBadge = document.getElementById("route-mode-badge");
+    if (modeBadge) modeBadge.innerHTML = `<img src="${PICKRUN_ICONS[transitMode] || PICKRUN_ICONS.walk}" alt="">`;
+    const t = TRANSITS[transitMode] || TRANSITS.walk;
+    const plus = matched.map(etaMinutes).filter(n => n > 0).map(n => Math.max(1, Math.round(n * t.factor)));
+    setText("route-extra", plus.length ? `${t.label} 우회 최대 +${Math.max(...plus)}분` : `${t.label} 우회 거의 없음`);
+    renderCoursePanel();
   }
 
   function openRouteSheet(which) {
@@ -5723,7 +6787,10 @@
     if (currentFilter === "nearby") calls = calls.filter(c => c.nearby);
     if (currentFilter === "walk") calls = calls.filter(c => c.walk);
     if (currentFilter === "high") calls = calls.filter(c => c.price >= 7000);
-    calls = calls.slice().sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (b.created_at || 0) - (a.created_at || 0));
+    calls = calls.slice().sort((a, b) =>
+      (routeMatch(b) ? 1 : 0) - (routeMatch(a) ? 1 : 0)
+      || (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0)
+      || (b.created_at || 0) - (a.created_at || 0));
     if (countEl) countEl.textContent = calls.length + "건";
     if (!listEl) return;
 
@@ -5749,31 +6816,47 @@
       const p = callParts(c);
       const mine = c.owner_id === myUid;
       const matched = routeMatch(c);
+      const locked = courseLocked();
+      const inBasket = courseBasket.includes(c.id);
       const tags = [];
+      if (matched && !mine) tags.push("경로 추천");
       if (mine) tags.push("내가 올림");
       if (c.urgent) tags.push("긴급");
       if (c.regular) tags.push("단골가게");
-      if (!mine) tags.push(modeShort(c.mode), packBadge(p.pack));
       const tagList = tags.filter(Boolean);
+      const net = c.price - Math.round(c.price * 0.15);
       return `
-      <article class="call-card${mine ? " mine" : ""}" onclick="openCallSheet('${c.id}')" role="button" tabindex="0"
+      <article class="call-card${mine ? " mine" : ""}${matched && !mine ? " on-route" : ""}" onclick="openCallSheet('${c.id}')" role="button" tabindex="0"
         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCallSheet('${c.id}');}"
         aria-label="${esc(p.name)} ${c.price.toLocaleString()}원 픽 상세 보기">
-        <div class="cc-thumb">${thumbHtml(c, p.name)}</div>
-        <div class="cc-main">
-          <div class="cc-line1">
-            <span class="cc-name">${esc(p.name)}</span>
-            <span class="cc-price"><span class="num">${c.price.toLocaleString()}</span><span class="won">원</span></span>
+        <div class="cc-top">
+          <div class="cc-thumb">${thumbHtml(c, p.name)}</div>
+          <div class="cc-main">
+            <div class="cc-line1">
+              <span class="cc-name">${esc(p.name)}</span>
+            </div>
+            <div class="cc-meta">
+              <span class="cc-who">${esc(c.owner_nick || "이웃")}</span>
+              ${tagList.map(t => `<span class="badge${t === "내가 올림" ? " gold" : ""}${t === "긴급" ? " urgent" : ""}${t === "단골가게" ? " regular" : ""}${t === "경로 추천" ? " route" : ""}">${esc(t)}</span>`).join("")}
+            </div>
           </div>
-          <div class="cc-route">
-            <span class="place">${esc(shortPlace(c.from_loc))}</span>
-            <svg class="ic"><use href="#ic-arrow"/></svg>
-            <span class="place">${esc(shortPlace(c.to_loc))}</span>
-            <span class="cc-time${matched ? " match" : ""}">${matched ? '<svg class="ic"><use href="#ic-route"/></svg>' : ""}${etaPlus(c)}</span>
+          <span class="cc-price">
+            <span class="cc-amt"><span class="num">${c.price.toLocaleString()}</span><span class="won">원</span></span>
+            <span class="cc-net">내 수령 <b>${net.toLocaleString()}원</b></span>
+          </span>
+        </div>
+        <div class="cc-foot">
+          <div class="cc-path" aria-label="동선 ${esc(shortPlace(c.from_loc))}에서 ${esc(shortPlace(c.to_loc))}">
+            <span class="ccp-dot from"></span>
+            <span class="ccp-place">${esc(shortPlace(c.from_loc))}</span>
+            <span class="ccp-rail"></span>
+            <span class="ccp-dot to"></span>
+            <span class="ccp-place">${esc(shortPlace(c.to_loc))}</span>
+            <span class="cc-time${matched ? " match" : ""}">${etaChip(c)}</span>
           </div>
-          <div class="cc-tags">
-            ${tagList.map(t => `<span class="badge${t === "내가 올림" ? " gold" : ""}${t === "긴급" ? " urgent" : ""}${t === "단골가게" ? " regular" : ""}">${esc(t)}</span>`).join("")}
-            <button type="button" class="cc-go" onclick="event.stopPropagation(); acceptCall('${c.id}')" ${mine ? "disabled" : ""}>${mine ? "내 픽" : "잡기"}</button>
+          <div class="cc-actions">
+            ${mine ? "" : `<button type="button" class="cc-add${inBasket ? " added" : ""}${locked && !inBasket ? " locked" : ""}" onclick="event.stopPropagation(); addToCourse('${c.id}')">${inBasket ? "담김 ✓" : locked ? "출발 중 추가 불가" : "+ 코스 담기"}</button>`}
+            <button type="button" class="cc-go${locked ? " locked" : ""}" onclick="event.stopPropagation(); acceptCall('${c.id}')" ${mine ? "disabled" : ""}>${mine ? "내 픽" : locked ? "출발 중" : "잡기"}</button>
           </div>
         </div>
       </article>`;
@@ -5800,6 +6883,7 @@
           <div class="sh-price">${c.price.toLocaleString()}원<em>내 수령 ${net.toLocaleString()}원</em></div>
         </div>
       </div>
+      <div class="pay-strip sheet-pay"><svg class="ic"><use href="#ic-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
       ${c.status === "active" ? `
       <div class="sheet-sec">
         <div class="sheet-sec-title">픽 진행 단계</div>
@@ -5824,12 +6908,12 @@
       <div class="sheet-sec">
         <div class="sheet-sec-title">금액</div>
         <div class="fee-table">
-          <div class="fee-row head">요청자와 픽러너가 내는 금액이 달라요</div>
-          <div class="fee-row"><span>심부름비 <em>· 요청자가 정한 금액</em></span><b>${c.price.toLocaleString()}원</b></div>
+          <div class="fee-row head">픽 요청자와 픽러너가 내는 금액이 달라요</div>
+          <div class="fee-row"><span>심부름비 <em>· 픽 요청자가 정한 금액</em></span><b>${c.price.toLocaleString()}원</b></div>
           <div class="fee-row accent"><span>픽러너 수령 <em>· 심부름비의 85%</em></span><b>${net.toLocaleString()}원</b></div>
           <div class="fee-row"><span>중개수수료 <em>· 심부름비의 15%</em></span><b>${fee.toLocaleString()}원</b></div>
           ${c.urgent ? `<div class="fee-row"><span>긴급 우선 노출 <em>· 맨 위에 먼저 노출</em></span><b>${Number(c.boost_fee || 1000).toLocaleString()}원</b></div>` : ""}
-          <div class="fee-row"><span>요청자 부담 <em>· 심부름비 + 안심이용료 500원${c.urgent ? " + 긴급 노출" : ""}</em></span><b>${(c.price + 500 + (c.urgent ? 1000 : 0)).toLocaleString()}원</b></div>
+          <div class="fee-row"><span>픽 요청자 부담 <em>· 심부름비 + 안심이용료 500원${c.urgent ? " + 긴급 노출" : ""}</em></span><b>${(c.price + 500 + (c.urgent ? 1000 : 0)).toLocaleString()}원</b></div>
         </div>
       </div>
       <div class="sheet-sec">
@@ -5856,8 +6940,13 @@
       ${mine
         ? (c.status === "open"
           ? `<button type="button" class="btn btn-outline btn-cancel-pick" onclick="cancelMinePick('${c.id}')">올린 픽 취소 (매칭 전 무료)</button>`
-          : `<button type="button" class="btn btn-secondary" onclick="closeModal('call-sheet')">내가 올린 픽이에요</button>`)
+          : c.status === "done"
+            ? (c.receipt_confirmed
+              ? `<div class="receipt-done"><svg class="ic"><use href="#ic-check"/></svg>수령 확인 완료 · 정산 확정</div>`
+              : `<button type="button" class="btn btn-primary btn-receipt" onclick="confirmReceipt('${c.id}')">픽 받았어요 ✓</button>`)
+            : `<button type="button" class="btn btn-secondary" onclick="closeModal('call-sheet')">내가 올린 픽이에요</button>`)
         : `<button type="button" class="btn btn-primary" onclick="acceptFromSheet('${c.id}')">이 픽 잡기<svg class="ic"><use href="#ic-arrow"/></svg></button>`}
+      ${!mine && c.status === "open" ? `<button type="button" class="btn btn-outline" onclick="addToCourseFromSheet('${c.id}')">${courseBasket.includes(c.id) ? "담김 ✓ · 내 코스에 있어요" : "+ 코스 담기 (최대 3건)"}</button>` : ""}
       <button type="button" class="btn btn-outline" onclick="closeModal('call-sheet')">닫기</button>
     `;
     document.getElementById("call-sheet").classList.remove("hidden");
@@ -5866,6 +6955,16 @@
   function acceptFromSheet(id) {
     closeModal("call-sheet");
     acceptCall(id);
+  }
+
+  function addToCourseFromSheet(id) {
+    if (courseBasket.includes(id)) {
+      showToast("이미 내 코스에 담긴 픽이에요. 순서는 내 코스에서 ↑↓로 바꿀 수 있어요.");
+      return;
+    }
+    const before = courseBasket.length;
+    addToCourse(id);
+    if (courseBasket.length > before) closeModal("call-sheet");
   }
 
   function showSafeCallNotice() {
@@ -6111,14 +7210,46 @@
       const base = mapAnchor(list[0].from_loc);
       const n = list.length;
       list.forEach((c, i) => {
-        const dy = (i - (n - 1) / 2) * (n > 2 ? 8.2 : 6.4);
-        const dx = n > 1 ? (i % 2 === 0 ? -3.2 : 3.2) : 0;
+        const dy = (i - (n - 1) / 2) * (n > 2 ? 9.6 : 8.2);
+        const dx = n > 1 ? (i % 2 === 0 ? -3.6 : 3.6) : 0;
         out[c.id] = {
-          x: Math.min(92, Math.max(8, base.x + dx)),
-          y: Math.min(88, Math.max(12, base.y + dy + 2))
+          // v4.5.5: 밝은 가격 핀이 지도 프레임·상단 배지에 잘리지 않게 안쪽으로 붙잡습니다.
+          x: Math.min(85, Math.max(15, base.x + dx)),
+          y: Math.min(86, Math.max(21, base.y + dy + 2))
         };
       });
     });
+
+    // v4.5.5 픽존 지도: 흰 가격 핀끼리 서로 가격을 가리지 않도록 가볍게 밀어내는 완화.
+    // 캡 크기(약 76×26px)를 %, 로 보고 겹치는 방향으로만 조금씩 벌립니다. 최대치에서 멈춥니다.
+    const CW = 20.5, CH = 7.8;
+    const clamp = p => {
+      p.x = Math.min(85, Math.max(15, p.x));
+      p.y = Math.min(86, Math.max(21, p.y));
+    };
+    const pts = Object.keys(out).map(id => ({ id: id, x: out[id].x, y: out[id].y }));
+    for (let pass = 0; pass < 40; pass++) {
+      let moved = false;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i], b = pts[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = CW - Math.abs(dx), oy = CH - Math.abs(dy);
+          if (ox <= 0 || oy <= 0) continue;
+          moved = true;
+          if (oy < ox) {
+            const push = (oy / 2 + 0.3) * (dy >= 0 ? 1 : -1);
+            a.y -= push; b.y += push;
+          } else {
+            const push = (ox / 2 + 0.3) * (dx >= 0 ? 1 : -1);
+            a.x -= push; b.x += push;
+          }
+        }
+      }
+      pts.forEach(clamp);
+      if (!moved) break;
+    }
+    pts.forEach(p => { out[p.id] = { x: p.x, y: p.y }; });
     return out;
   }
 
@@ -6192,7 +7323,9 @@
     pinsEl.innerHTML = open.map((c, i) => {
       const pos = posMap[c.id] || mapPosFor(c, i);
       const sel = c.id === selectedMapCall ? " sel" : "";
-      return `<button type="button" class="map-pin${sel}" style="left:${pos.x}%;top:${pos.y}%" ` +
+      // v4.5.5 밝은 시그니처 핀 — 근처 픽은 에메랄드, 긴급 우선 픽은 코랄 포인트
+      const acc = Number(c.urgent) ? " acc-coral" : (Number(c.nearby) ? " acc-emerald" : "");
+      return `<button type="button" class="map-pin${sel}${acc}" style="left:${pos.x}%;top:${pos.y}%" ` +
         `onclick="focusMapCall('${c.id}')" aria-label="${esc(c.from_loc)} 픽 ${c.price.toLocaleString()}원">` +
         `<span class="cap">${c.price.toLocaleString()}원</span><span class="stem"></span><span class="foot"></span></button>`;
     }).join("");
@@ -6393,7 +7526,7 @@
           <span class="pick-route"><em>${esc(p.from_loc)}</em><svg class="ic"><use href="#ic-arrow"/></svg><em>${esc(p.to_loc)}</em></span>
           <span class="pick-item">${esc(p.item)}</span>
         </span>
-        <span class="pick-amt"><b>${Number(p.price).toLocaleString()}원</b><span class="status-chip ${p.status === "완료" ? "done" : "active"}" style="margin-top:4px;">${esc(p.status)}</span></span>
+        <span class="pick-amt"><b>${Number(p.price).toLocaleString()}원</b><span class="status-chip ${p.status === "정산 확정" ? "done" : p.status === "수령 확인 대기" ? "wait" : "active"}" style="margin-top:4px;">${esc(p.status)}</span>${p.receipt_ready ? `<button type="button" class="receipt-sm" onclick="confirmReceipt('${p.call_id}')">픽 받았어요 ✓</button>` : ""}</span>
       </div>`
     ).join("");
   }
@@ -6504,7 +7637,7 @@
     },
     {
       keys: ["파손", "하자", "고장", "깨", "불량", "마음에 안", "환불 안", "물건"],
-      answer: "픽런은 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 출발 사진 1장 + 도착 사진 1장\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 신고(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 의뢰인 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용, 보상 없음"
+      answer: "픽런은 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 출발 사진 1장 + 도착 사진 1장\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 신고(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 픽 요청자 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용, 보상 없음"
     },
     {
       keys: ["직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지"],
@@ -6512,7 +7645,7 @@
     },
     {
       keys: ["수수료", "요금", "얼마", "가격", "비용", "이용료"],
-      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 5,000원부터(의뢰인 책정)\n· 의뢰인 안심이용료: 500원\n· 픽러너 중개수수료: 심부름비의 15%(예: 7,000원 픽 → 1,050원 차감, 5,950원 수령)\n결제금은 완료 전까지 에스크로에 보관돼요."
+      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 5,000원부터(픽 요청자 책정)\n· 픽 요청자 안심이용료: 500원\n· 픽러너 중개수수료: 심부름비의 15%(예: 7,000원 픽 → 1,050원 차감, 5,950원 수령)\n결제금은 완료 전까지 에스크로에 보관돼요."
     },
     {
       keys: ["월정액", "구독", "정기결제", "9,900"],
@@ -6520,7 +7653,7 @@
     },
     {
       keys: ["정산", "입금", "출금", "받을", "돈 들어"],
-      answer: "의뢰인이 수령을 확정하면 즉시 정산돼요.\n· 확정하지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정\n· 2시간 안에 이의가 있으면 정산이 자동 보류\n· 분쟁·신고가 접수되면 확인이 끝날 때까지 정산 보류\n· 계좌 인증(예금주 일치)이 되어 있어야 출금돼요."
+      answer: "픽 요청자가 [픽 받았어요]를 누르면 즉시 정산돼요.\n· 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정\n· 2시간 안에 이의가 있으면 정산이 자동 보류\n· 분쟁·신고가 접수되면 확인이 끝날 때까지 정산 보류\n· 계좌 인증(예금주 일치)이 되어 있어야 출금돼요."
     },
     {
       keys: ["금지", "고가품", "현금", "귀금속", "tv", "노트북", "위험물"],
