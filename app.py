@@ -28,7 +28,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.8"
+APP_VERSION = "4.5.10"
 
 # 대면 전달에서 상대가 응답하지 않을 때 [도착 호출] 후 기다리는 시간(초).
 ARRIVAL_WAIT_SEC = 5 * 60
@@ -90,7 +90,7 @@ def battery_state(warnings):
 
 # ── v4.5.8 최소 심부름비 가드 · 추천 심부름비 ────────────────────
 # 무게(직접 입력 kg)·대형/2인 운반·이동 거리에 따라 최소 금액이 올라갑니다.
-def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0):
+def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
     try:
         kg = float(weight_kg or 0)
     except (TypeError, ValueError):
@@ -99,6 +99,11 @@ def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0):
         band = int(distance_band or 0)
     except (TypeError, ValueError):
         band = 0
+    try:
+        people = int(people_needed or 1)
+    except (TypeError, ValueError):
+        people = 1
+    people = max(1, min(10, people))
     fee = 5000
     if kg > 3:
         fee = max(fee, 6000)
@@ -106,6 +111,9 @@ def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0):
         fee = max(fee, 8000)
     if large_item or two_person:
         fee = max(fee, 20000)
+    # v4.5.9 필요 인원 — 2명 20,000원~, 3명 30,000원~ (1명 늘 때마다 10,000원)
+    if people >= 2:
+        fee = max(fee, 20000 + (people - 2) * 10000)
     if band >= 10:
         fee = max(fee, 9000)
     elif band >= 8:
@@ -113,9 +121,9 @@ def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0):
     return fee
 
 
-def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0):
-    """최소 가드 + 무게·거리 할증을 반영한 추천 심부름비(1,000원 단위)."""
-    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band)
+def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
+    """최소 가드 + 무게·거리·인원 할증을 반영한 추천 심부름비(1,000원 단위)."""
+    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed)
     try:
         kg = float(weight_kg or 0)
     except (TypeError, ValueError):
@@ -124,6 +132,11 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
         band = int(distance_band or 0)
     except (TypeError, ValueError):
         band = 0
+    try:
+        people = int(people_needed or 1)
+    except (TypeError, ValueError):
+        people = 1
+    people = max(1, min(10, people))
     base = 5000
     if band <= 0:
         base = 6000
@@ -141,6 +154,8 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
         base += 1000
     if large_item or two_person:
         base += 5000
+    if people >= 2:
+        base = max(base, min_fee) + 3000
     return max(min_fee, int(round(base / 1000.0)) * 1000)
 
 # ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
@@ -172,7 +187,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v11";
+const CACHE_NAME = "pickrun-shell-v13";
 const SHELL = [
   "/",
   "/terms",
@@ -260,7 +275,7 @@ self.addEventListener("fetch", (event) => {
 #   ③ 열쇠·차키·서류·충전기 긴급 전달    ④ 세탁소 이불·우체국 등기·무거운 장보기
 # 기본 루트(김포 구래역 → 인천 마전역) 위에 4건, 김포·검단 동네에 8건이 뜨도록 구성했습니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "442"
+SEED_VERSION = "459"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -307,6 +322,9 @@ SEED_CALLS = [
         "prepaid_ok": 1,
         "regular": 1,
         "shop": "구래 동네 빵집",
+        "speed": "daylong",
+        "deadline": "오늘 19:00까지",
+        "living_type": "빵·반찬픽",
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -348,6 +366,7 @@ SEED_CALLS = [
         "category": "parcel",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
+        "living_type": "깜빡픽",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 10000,
         "client_fee": 500,
@@ -405,6 +424,7 @@ SEED_CALLS = [
         "prepaid_ok": 1,
         "regular": 1,
         "shop": "구래 세탁소",
+        "living_type": "세탁픽",
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -431,6 +451,8 @@ SEED_CALLS = [
         "prepaid_ok": 1,
         "regular": 1,
         "shop": "운양 반찬가게",
+        "near_m": 360,
+        "close_pick": 1,
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -496,6 +518,7 @@ SEED_CALLS = [
         "category": "box",
         "pack": "박스(두 손)",
         "weight": "두 손(5kg↑)",
+        "people_needed": 2,
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 25000,
         "client_fee": 500,
@@ -731,6 +754,12 @@ def get_db():
             transit TEXT DEFAULT '',
             eta_min INTEGER DEFAULT 0,
             distance_band INTEGER DEFAULT 0,
+            people_needed INTEGER DEFAULT 1,
+            near_m INTEGER DEFAULT 0,
+            close_pick INTEGER DEFAULT 0,
+            speed TEXT DEFAULT 'normal',
+            deadline TEXT DEFAULT '',
+            living_type TEXT DEFAULT '',
             started_at INTEGER DEFAULT 0,
             created_at INTEGER NOT NULL
         )
@@ -791,6 +820,12 @@ def get_db():
         ("transit", "TEXT DEFAULT ''"),
         ("eta_min", "INTEGER DEFAULT 0"),
         ("distance_band", "INTEGER DEFAULT 0"),
+        ("people_needed", "INTEGER DEFAULT 1"),
+        ("near_m", "INTEGER DEFAULT 0"),
+        ("close_pick", "INTEGER DEFAULT 0"),
+        ("speed", "TEXT DEFAULT 'normal'"),
+        ("deadline", "TEXT DEFAULT ''"),
+        ("living_type", "TEXT DEFAULT ''"),
         ("started_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
@@ -827,6 +862,12 @@ def get_db():
                 "shop": s.get("shop", ""),
                 "urgent": s.get("urgent", 0),
                 "boost_fee": s.get("boost_fee", 0),
+                "people_needed": s.get("people_needed", 1),
+                "near_m": s.get("near_m", 0),
+                "close_pick": s.get("close_pick", 0),
+                "speed": s.get("speed", "normal"),
+                "deadline": s.get("deadline", ""),
+                "living_type": s.get("living_type", ""),
             }
             existing = conn.execute(
                 "SELECT status, step, picker_id FROM calls WHERE id = ?", (s["id"],)
@@ -838,11 +879,13 @@ def get_db():
                         id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                         price, client_fee, eta, nearby, walk, prepaid_ok,
                         regular, shop, urgent, boost_fee,
+                        people_needed, near_m, close_pick, speed, deadline, living_type,
                         status, step, picker_id, picker_nick, created_at
                     ) VALUES (
                         :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :photo, :pack, :weight, :mode,
                         :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
                         :regular, :shop, :urgent, :boost_fee,
+                        :people_needed, :near_m, :close_pick, :speed, :deadline, :living_type,
                         :status, :step, :picker_id, :picker_nick, :created_at
                     )
                     """,
@@ -859,6 +902,8 @@ def get_db():
                         mode = :mode, price = :price, client_fee = :client_fee, eta = :eta,
                         nearby = :nearby, walk = :walk, prepaid_ok = :prepaid_ok,
                         regular = :regular, shop = :shop, urgent = :urgent, boost_fee = :boost_fee,
+                        people_needed = :people_needed, near_m = :near_m, close_pick = :close_pick,
+                        speed = :speed, deadline = :deadline, living_type = :living_type,
                         status = :status, step = :step, picker_id = :picker_id,
                         picker_nick = :picker_nick, created_at = :created_at
                     WHERE id = :id
@@ -1367,6 +1412,28 @@ def create_call():
     except (TypeError, ValueError):
         distance_band = 0
     distance_band = max(0, min(10, distance_band))
+    # v4.5.9 필요 인원 · 가까픽 · 종일픽 · 생활픽
+    try:
+        people_needed = int(data.get("people_needed") or 1)
+    except (TypeError, ValueError):
+        people_needed = 1
+    people_needed = max(1, min(10, people_needed))
+    try:
+        near_m = int(data.get("near_m") or 0)
+    except (TypeError, ValueError):
+        near_m = 0
+    near_m = max(0, min(5000, near_m))
+    # 가까픽은 500m 이내만 인정합니다(클라이언트 표시값을 그대로 믿지 않습니다).
+    close_pick = 1 if 0 < near_m <= 500 else 0
+    speed = (data.get("speed") or "").strip().lower()
+    if speed not in ("normal", "daylong", "urgent"):
+        speed = "urgent" if data.get("urgent") else "normal"
+    deadline = (data.get("deadline") or "").strip()[:24]
+    if speed == "daylong" and not deadline:
+        deadline = "오늘 안에만"
+    if speed != "daylong":
+        deadline = ""
+    living_type = (data.get("living_type") or "").strip()[:16]
     try:
         price = int(data.get("price") or 5000)
     except (TypeError, ValueError):
@@ -1392,7 +1459,7 @@ def create_call():
         return jsonify(ok=False, error="최소 심부름비는 5,000원이에요. 5,000원 이상으로 올려 주세요."), 400
     if price > 500000:
         return jsonify(ok=False, error="심부름비는 최대 500,000원까지 올릴 수 있어요."), 400
-    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band)
+    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed)
     if price < min_fee:
         return (
             jsonify(
@@ -1418,12 +1485,14 @@ def create_call():
                 price, client_fee, eta, nearby, walk, prepaid_ok,
                 regular, shop, urgent, boost_fee,
                 weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
+                people_needed, near_m, close_pick, speed, deadline, living_type,
                 status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price, eta,
-             1 if data.get("urgent") else 0, 1000 if data.get("urgent") else 0,
+             1 if speed == "urgent" else 0, 1000 if speed == "urgent" else 0,
              weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
+             people_needed, near_m, close_pick, speed, deadline, living_type,
              int(time.time())),
         )
         conn.commit()

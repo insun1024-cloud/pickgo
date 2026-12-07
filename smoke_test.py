@@ -55,15 +55,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=458"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=458",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4510"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4510",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.8 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.10 · 김포·검단·서해구" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
@@ -396,8 +396,9 @@ def client_checks():
     check("금액 상한 안내(5,000 ~ 500,000원)",
           "5,000원 ~ 500,000원" in body and 'maxlength="7"' in body)
     check("마이 픽런 이번 달 활동 요약 안내", "이번 달 픽러너 활동 요약" in body)
-    check("이모지 없는 화면(원문 유니코드 이모지 0개)",
-          not any(ord(ch) > 0x1F000 for ch in body))
+    check("이모지는 시그니처 배지(⚡·🕒)만 — 장식용 이모지 0개",
+          set(ch for ch in body if ord(ch) > 0x1F000) <= {"\U0001F552"},
+          str(sorted(set(ch for ch in body if ord(ch) > 0x1F000))))
     check("pickgo_uid 쿠키 발급", "pickgo_uid" in r.headers.get("Set-Cookie", ""), r.headers.get("Set-Cookie", "")[:60])
 
     r = c.get("/api/load")
@@ -417,8 +418,13 @@ def client_checks():
     check("시드 데이터 전체에 타사 상호 0건",
           not brand_hits(json.dumps(data, ensure_ascii=False)),
           str(brand_hits(json.dumps(data, ensure_ascii=False))))
-    check("시드 버전 442(이미 만들어진 DB도 새 문구로 갱신)",
-          pickrun.SEED_VERSION == "442", pickrun.SEED_VERSION)
+    check("시드 버전 459(이미 만들어진 DB도 새 문구로 갱신)",
+          pickrun.SEED_VERSION == "459", pickrun.SEED_VERSION)
+    check("v4.5.9 시드에 가까픽·2명 필요·종일픽 예시 포함",
+          any(x.get("close_pick") for x in calls_seed)
+          and any(int(x.get("people_needed") or 1) >= 2 for x in calls_seed)
+          and any(x.get("speed") == "daylong" and x.get("deadline") for x in calls_seed),
+          str([(x.get("id"), x.get("close_pick"), x.get("people_needed"), x.get("speed")) for x in calls_seed]))
     check("시드 픽: 배달앱과 겹치는 커피·편의점 예시 없음",
           not any(k in str(x.get("item", "")) for x in calls_seed
                   for k in ("커피", "아메리카노", "편의점")))
@@ -492,7 +498,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.8", (c.get("/healthz").get_json() or {}).get("version") == "4.5.8",
+    check("앱 버전 4.5.10", (c.get("/healthz").get_json() or {}).get("version") == "4.5.10",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -552,6 +558,41 @@ def client_checks():
           float(big_row.get("weight_kg") or 0) == 12 and big_row.get("large_item") == 1
           and big_row.get("two_person") == 1,
           str({k: big_row.get(k) for k in ("weight_kg", "large_item", "two_person")}))
+
+    # ── v4.5.9 필요 인원 · 가까픽 · 종일픽 ─────────────────────
+    check("v4.5.9 최소 금액: 2명 20,000 · 3명 30,000 · 4명 40,000",
+          pickrun.min_fee_for(people_needed=2) == 20000
+          and pickrun.min_fee_for(people_needed=3) == 30000
+          and pickrun.min_fee_for(people_needed=4) == 40000,
+          str([pickrun.min_fee_for(people_needed=n) for n in (1, 2, 3, 4)]))
+    check("v4.5.9 추천 심부름비가 인원에 맞춰 상향",
+          pickrun.recommended_fee_for(people_needed=2) >= 20000
+          and pickrun.recommended_fee_for(people_needed=3) > pickrun.recommended_fee_for(people_needed=2))
+    r = c.post("/api/calls", json=dict(base_call, item="2명 이사 박스", weight_kg=4,
+                                       people_needed=2, price=15000))
+    j = r.get_json() or {}
+    check("v4.5.9 2명 필요 15,000원 → 400 · 최소 20,000원",
+          r.status_code == 400 and j.get("min_fee") == 20000, f"{r.status_code} {j.get('min_fee')}")
+    r = c.post("/api/calls", json=dict(base_call, item="3명 이불·박스 운반", weight_kg=4,
+                                       people_needed=3, price=30000, near_m=320,
+                                       speed="daylong", deadline="오늘 19:00까지",
+                                       living_type="세탁픽"))
+    j = r.get_json() or {}
+    row = next((x for x in j.get("calls", []) if x.get("id") == j.get("id")), {})
+    check("v4.5.9 3명·가까픽·종일픽·생활픽 등록 저장",
+          r.status_code == 200 and row.get("people_needed") == 3 and row.get("close_pick") == 1
+          and row.get("near_m") == 320 and row.get("speed") == "daylong"
+          and row.get("deadline") == "오늘 19:00까지" and row.get("living_type") == "세탁픽"
+          and row.get("urgent") == 0,
+          f"{r.status_code} {str({k: row.get(k) for k in ('people_needed','close_pick','near_m','speed','deadline','living_type','urgent')})}")
+    r = c.post("/api/calls", json=dict(base_call, item="먼 곳 긴급 서류", price=9000,
+                                       near_m=800, speed="urgent"))
+    j = r.get_json() or {}
+    row = next((x for x in j.get("calls", []) if x.get("id") == j.get("id")), {})
+    check("v4.5.9 500m 초과는 가까픽 아님 · 긴급은 urgent=1(+1,000원)",
+          r.status_code == 200 and row.get("close_pick") == 0 and row.get("near_m") == 800
+          and row.get("urgent") == 1 and row.get("boost_fee") == 1000 and row.get("deadline") == "",
+          f"{r.status_code} {str({k: row.get(k) for k in ('close_pick','near_m','urgent','boost_fee','deadline')})}")
 
     for label, patch in (
         ("물건 설명", {"item": "중고 이불 · 착불로 보내 주세요"}),
@@ -881,7 +922,7 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.5.8", "v4.5.8 기준" in terms and "문서 버전 v1.8" in terms)
+    check("약관 기준 버전 v4.5.10", "v4.5.10 기준" in terms and "문서 버전 v1.9" in terms)
     check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
@@ -896,7 +937,7 @@ def client_checks():
     check("월정액 픽 상품 조항(월 9,900원·30일·자동 갱신·해지·7일 전액 환불·일할 계산)",
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
-    check("약관 문서 버전 v1.8 반영", "문서 버전 v1.8" in terms and "v1.8 (2026-12-07)" in terms)
+    check("약관 문서 버전 v1.9 반영", "문서 버전 v1.9" in terms and "v1.9 (2026-12-07)" in terms)
     check("v4.5.7 받는 분 실명·연락처 별도 수집 안 함 명시(제2장·제7조·제13조)",
           all(k in terms for k in ("받는 분의 실명과 개인 연락처를 별도로 수집하지 않습니다",
                                    "받는 분의 실명·휴대폰 번호를 입력받지 않으며",
@@ -983,8 +1024,8 @@ def client_checks():
     check("v4.5.7 대면 픽 단계·완료 문구 분리",
           "PICK_STEPS_FACE" in body and "대면 전달 완료 처리" in body
           and "function isFaceMode" in body)
-    check("v4.5.6 약관 요약 모달 문서 v1.7 · 밀봉·도착 호출 항목",
-          "문서 v1.8" in body and "밀봉·포장 물품은 열지 않습니다" in body
+    check("v4.5.6 약관 요약 모달 문서 v1.9 · 밀봉·도착 호출 항목",
+          "문서 v1.9" in body and "밀봉·포장 물품은 열지 않습니다" in body
           and "받는 분 실명·연락처는 받지 않습니다" in body
           and "도어픽은 조용히, 대면은 도착 호출" in body)
     # ── v4.5.8 전체 개선 총집합 ─────────────────────────────
@@ -1057,6 +1098,53 @@ def client_checks():
           "function announcePick" in body
           and "픽 출발이 시작됐어요. 안전하게 이동하세요." in body
           and "픽 요청이 등록됐어요. 주변 픽러너에게 알렸습니다." in body)
+    # ── v4.5.9 시그니처 구분 · 가까픽 · 종일픽 · 생활픽 6종 ─────────
+    check("v4.5.9 1) 위(내 영역)·아래(실시간 픽) 배경 톤 분리",
+          'class="zone-mine"' in body and 'class="zone-live"' in body
+          and all(c in body for c in ("#FFFDF5", "#FFFEF8", "#F2F7FC"))
+          and 'class="zone-seam"' in body and "실시간 픽 목록" in body)
+    check("v4.5.9 1) 경계는 점선 실밥 + P + → 미니 심볼(회색 막대 아님)",
+          "zs-rule" in body and "repeating-linear-gradient(90deg" in body
+          and '<svg viewBox="0 0 30 12"' in body and "zs-mark" in body)
+    check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
+          'id="people-presets"' in body and "1명 (기본)" in body
+          and "pickPeople(" in body and 'id="req-people-custom"' in body
+          and "2명 20,000원" in body and "3명 30,000원" in body)
+    check("v4.5.9 2) 인원에 맞춘 최소·추천 심부름비 + `N명 필요` 배지",
+          "function pickPeople" in body and "(p >= 2) fee = Math.max(fee, 20000" in body
+          and "명 필요" in body and ".badge.people" in body)
+    check("v4.5.9 3) ⚡ 가까픽 500m 자동 판정 배너",
+          'id="close-banner"' in body and "500m 이내 가까픽" in body
+          and "function computeNearPick" in body and "function distanceMetersBetween" in body
+          and "pt: { x:" in body and "상단 우선 노출 대상" in body)
+    check("v4.5.9 3) 지금 뜬 픽 `가까픽` 필터 + 배지",
+          "setFilter('nearpick'" in body and "⚡ 가까픽" in body and ".badge.near" in body)
+    check("v4.5.9 4) 속도 3종(일반·종일픽·긴급) 상호 배타",
+          'id="speed-seg"' in body and "function pickSpeed" in body
+          and "🕒 종일픽" in body and "+1,000원 상단" in body
+          and 'speedMode === "urgent"' in body)
+    check("v4.5.10 4) 종일픽 시간 입력칸이 처음부터 펽침(숨김 컨테이너 없음)",
+          'class="dl-time-row" id="deadline-custom-row"' in body
+          and 'class="kg-row hidden" id="deadline-custom-row"' not in body
+          and 'class="dl-label" for="req-deadline-time"' in body
+          and "원하는 도착 마감 시간" in body
+          and 'type="time" step="60"' in body
+          and "function applyDeadline" in body and "deadlineTouched" in body)
+    check("v4.5.9 4) 종일픽 마감 시간(오늘 안·18:00·20:00·직접 입력)",
+          'id="deadline-presets"' in body and "오늘 안에만" in body
+          and "오늘 18:00까지" in body and "오늘 20:00까지" in body
+          and 'id="req-deadline-time"' in body and "function pickDeadline" in body)
+    check("v4.5.9 4) 종일픽 필터·카드 배지",
+          "setFilter('daylong'" in body and "🕒 종일픽" in body and ".badge.daylong" in body)
+    check("v4.5.9 5) 생활픽 6종 가로 칩",
+          'id="living-row"' in body and "function applyLiving" in body and "LIVING_PICKS" in body
+          and all(k in body for k in ("세탁픽", "수선픽", "경비실픽", "빵·반찬픽", "깜빡픽", "우산픽")))
+    check("v4.5.9 5) 생활픽 원터치로 물품·전달 방식·요청사항 채움",
+          "문고리에 걸어 주세요" in body and "사전결제 포장 픽업" in body
+          and "물건값 대납·수금은 하지 않아요" in body)
+    check("v4.5.9 약관 v1.9 가까픽·종일픽·필요 인원·생활픽 조항",
+          "제8조의3 (가까픽·종일픽·필요 인원·생활픽)" in terms
+          and "가까픽(500m 이내)" in terms and "2명 20,000원" in terms)
     check("약관 서비스명·상호 = 픽런(PickRun)", "서비스명: 픽런 (PickRun)" in terms
           and "운영자(이하 \"회사\"): 픽런(PickRun)" in terms)
     check("약관에 픽러너 호칭 명시", "픽러너(PickRunner)" in terms and "픽러너 수수료" in terms)
@@ -1097,7 +1185,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v11" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v13" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
