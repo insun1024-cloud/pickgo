@@ -28,11 +28,120 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.6"
+APP_VERSION = "4.5.8"
+
+# 대면 전달에서 상대가 응답하지 않을 때 [도착 호출] 후 기다리는 시간(초).
+ARRIVAL_WAIT_SEC = 5 * 60
 
 # 진행 중인 픽·코스가 있으면 새 픽을 잡거나 코스에 담을 수 없습니다. (정시 도착 보호)
 COURSE_LOCK_MESSAGE = "진행 중인 코스를 마친 뒤 새로 담을 수 있어요 — 정시 도착 보호"
 COURSE_MAX = 3
+
+# ── v4.5.8 물건값 수금·대납 원천 차단 ──────────────────────────
+# 픽런은 운송 심부름만 중개합니다. 물건값을 받아 오거나 대신 결제하는 요청은
+# 등록 단계에서 막고, 어떤 경우에도 현장 수금을 허용하지 않습니다.
+PAY_COLLECT_KEYWORDS = (
+    "착불", "대신 결제", "대신결제", "대신 계산", "대신계산", "현금 받아", "현금받아",
+    "입금 대기", "입금대기", "대금 수령", "대금수령", "계좌이체 후", "계좌 이체 후",
+    "현장 결제", "현장결제", "물건값 받아", "물건값받아", "잔금 받아", "잔금받아",
+)
+PAY_COLLECT_MESSAGE = (
+    "물건값 수금·대납은 요청할 수 없어요. 픽런은 운송 심부름만 중개합니다 — "
+    "물건값은 미리 정산한 뒤, 현장 수금·입금 대기 없이 등록해 주세요."
+)
+
+
+def pay_collect_hits(*texts):
+    """물건값 수금·대납 키워드가 들어 있는지 확인합니다."""
+    blob = " ".join(str(t or "") for t in texts)
+    compact = blob.replace(" ", "")
+    return [k for k in PAY_COLLECT_KEYWORDS if k in blob or k.replace(" ", "") in compact]
+
+
+# ── v4.5.8 신뢰 배터리 (엄격 점수제 · 4단계 색상) ────────────────
+# 기본 40%에서 시작하고, 경고 누적(warning_count)에 따라 잔량이 내려갑니다.
+#   0~2회 정상 #10B981(초록) · 3~4회 주의 #F97316(주황) · 5회 경고 #EC4899(핑크)
+#   5회 초과 위험 #EF4444(빨강, 깜빡임) — 20%대
+BATTERY_BASE = 40
+
+
+def battery_state(warnings):
+    try:
+        w = max(0, int(warnings or 0))
+    except (TypeError, ValueError):
+        w = 0
+    if w <= 2:
+        pct, color, state, label = BATTERY_BASE - w, "#10B981", "normal", "정상"
+    elif w <= 4:
+        pct, color, state, label = 30 - (w - 3) * 3, "#F97316", "caution", "주의"
+    elif w == 5:
+        pct, color, state, label = 26, "#EC4899", "warn", "경고"
+    else:
+        pct, color, state, label = 20, "#EF4444", "danger", "위험"
+    return {
+        "battery": pct,
+        "warnings": w,
+        "color": color,
+        "state": state,
+        "label": label,
+        "pulse": w > 5,
+    }
+
+
+# ── v4.5.8 최소 심부름비 가드 · 추천 심부름비 ────────────────────
+# 무게(직접 입력 kg)·대형/2인 운반·이동 거리에 따라 최소 금액이 올라갑니다.
+def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0):
+    try:
+        kg = float(weight_kg or 0)
+    except (TypeError, ValueError):
+        kg = 0
+    try:
+        band = int(distance_band or 0)
+    except (TypeError, ValueError):
+        band = 0
+    fee = 5000
+    if kg > 3:
+        fee = max(fee, 6000)
+    if kg > 5:
+        fee = max(fee, 8000)
+    if large_item or two_person:
+        fee = max(fee, 20000)
+    if band >= 10:
+        fee = max(fee, 9000)
+    elif band >= 8:
+        fee = max(fee, 7000)
+    return fee
+
+
+def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0):
+    """최소 가드 + 무게·거리 할증을 반영한 추천 심부름비(1,000원 단위)."""
+    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band)
+    try:
+        kg = float(weight_kg or 0)
+    except (TypeError, ValueError):
+        kg = 0
+    try:
+        band = int(distance_band or 0)
+    except (TypeError, ValueError):
+        band = 0
+    base = 5000
+    if band <= 0:
+        base = 6000
+    elif band <= 2:
+        base = 7000
+    elif band <= 7:
+        base = 10000
+    elif band <= 9:
+        base = 13000
+    else:
+        base = 16000
+    if kg > 5:
+        base += 3000
+    elif kg > 3:
+        base += 1000
+    if large_item or two_person:
+        base += 5000
+    return max(min_fee, int(round(base / 1000.0)) * 1000)
 
 # ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
 # 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
@@ -63,7 +172,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v9";
+const CACHE_NAME = "pickrun-shell-v11";
 const SHELL = [
   "/",
   "/terms",
@@ -566,7 +675,8 @@ def get_db():
             user_id TEXT PRIMARY KEY,
             nickname TEXT NOT NULL,
             verified INTEGER DEFAULT 0,
-            auth_method TEXT DEFAULT 'demo'
+            auth_method TEXT DEFAULT 'demo',
+            warning_count INTEGER DEFAULT 0
         )
         """
     )
@@ -605,6 +715,23 @@ def get_db():
             receipt_confirmed INTEGER DEFAULT 0,
             receipt_at INTEGER DEFAULT 0,
             done_at INTEGER DEFAULT 0,
+            arrival_ping_at INTEGER DEFAULT 0,
+            arrival_ack_at INTEGER DEFAULT 0,
+            arrival_resolved TEXT DEFAULT '',
+            arrival_resolved_at INTEGER DEFAULT 0,
+            arrival_simulated INTEGER DEFAULT 0,
+            photo_done TEXT DEFAULT '',
+            photo_done_at INTEGER DEFAULT 0,
+            weight_kg REAL DEFAULT 0,
+            large_item INTEGER DEFAULT 0,
+            two_person INTEGER DEFAULT 0,
+            detail_from TEXT DEFAULT '',
+            detail_to TEXT DEFAULT '',
+            note TEXT DEFAULT '',
+            transit TEXT DEFAULT '',
+            eta_min INTEGER DEFAULT 0,
+            distance_band INTEGER DEFAULT 0,
+            started_at INTEGER DEFAULT 0,
             created_at INTEGER NOT NULL
         )
         """
@@ -644,13 +771,35 @@ def get_db():
         ("receipt_confirmed", "INTEGER DEFAULT 0"),
         ("receipt_at", "INTEGER DEFAULT 0"),
         ("done_at", "INTEGER DEFAULT 0"),
+        ("arrival_ping_at", "INTEGER DEFAULT 0"),
+        ("arrival_ack_at", "INTEGER DEFAULT 0"),
+        ("arrival_resolved", "TEXT DEFAULT ''"),
+        ("arrival_resolved_at", "INTEGER DEFAULT 0"),
+        ("arrival_simulated", "INTEGER DEFAULT 0"),
+        ("photo_done", "TEXT DEFAULT ''"),
+        ("photo_done_at", "INTEGER DEFAULT 0"),
         ("contact", "TEXT DEFAULT ''"),
         ("course_id", "TEXT DEFAULT ''"),
         ("course_pos", "INTEGER DEFAULT 0"),
         ("course_mode", "TEXT DEFAULT ''"),
+        ("weight_kg", "REAL DEFAULT 0"),
+        ("large_item", "INTEGER DEFAULT 0"),
+        ("two_person", "INTEGER DEFAULT 0"),
+        ("detail_from", "TEXT DEFAULT ''"),
+        ("detail_to", "TEXT DEFAULT ''"),
+        ("note", "TEXT DEFAULT ''"),
+        ("transit", "TEXT DEFAULT ''"),
+        ("eta_min", "INTEGER DEFAULT 0"),
+        ("distance_band", "INTEGER DEFAULT 0"),
+        ("started_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
             conn.execute(f"ALTER TABLE calls ADD COLUMN {col} {ddl}")
+
+    # 기존 DB의 users 테이블에도 경고 누적 컬럼을 더합니다.(v4.5.8 배터리 점수제)
+    user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+    if "warning_count" not in user_cols:
+        conn.execute("ALTER TABLE users ADD COLUMN warning_count INTEGER DEFAULT 0")
 
     # 예전 버전에서 만들어진 DB에도 시드 콜 사진을 한 번만 채워 넣습니다.
     for sid, photo in (("call_seed_1", "item_appliance.jpg"),
@@ -741,12 +890,6 @@ def get_db():
 
 # 010-1234-5678 · 01012345678 · 010.1234.5678 같은 휴대폰 번호
 PHONE_RE = re.compile(r"01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}")
-# 02-123-4567 같은 유선번호까지 포함한 연락처용 번호 패턴
-CONTACT_PHONE_RE = re.compile(r"0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}")
-# '문 앞·경비실·102동'처럼 사람 이름이 아닌 받는 곳 표시에는 '님'을 붙이지 않습니다.
-RECEIVER_ROLE_SUFFIX = ("앞", "현관", "경비실", "관리실", "사무실", "가게", "매장", "집", "호", "동", "층")
-
-
 def mask_contacts(text):
     masked = False
     # Mask Korean phone numbers like 010-1234-5678, 01012345678, 02-123-4567
@@ -767,70 +910,39 @@ def current_uid():
     return uid[:40] or "owner"
 
 
-def mask_receiver_contact(contact):
-    """받는 분 연락처에서 실제 번호를 지우고 '성함 · 끝자리 5678'만 남깁니다.
+def is_face_mode(mode):
+    """직접 대면 전달인지. 도어픽·경비실 맡김은 조용한 비대면 전달입니다."""
+    return "직접 대면" in str(mode or "")
 
-    픽러너에게는 이 값만 내려보내고, 전체 010 번호는 응답 JSON에 담지 않습니다.
-    번호만 적힌 경우에는 '받는 분 · 끝자리 5678'로 표시합니다.
+
+def serialize_calls(conn, uid=None):
+    """콜 목록 직렬화.
+
+    받는 분 실명·연락처는 서비스에서 별도로 수집하지 않으므로 응답에도 담지 않습니다.
+    상대와의 연락은 별명(닉네임)과 픽런 톡, 필요할 때만 050 안심번호로 이뤄집니다.
+
+    v4.5.8 진행 중 픽 보안 분리: 공개(누구나 볼 수 있는) 목록에는 아직 아무도 잡지 않은
+    `open` 픽만 답습니다. 다른 픽러너가 잡아서 진행 중인 픽의 이동수단·도착 예정 시간·
+    물건·주소는 본인(픽러너)과 그 픽 요청자에게만 보입니다.
     """
-    text = re.sub(r"[\x00-\x1f]", " ", contact or "").strip()
-    if not text:
-        return ""
-    tail = ""
-    memo = ""
-    # 괄호 메모('문 앞' 등)는 이름과 분리해 끝에 붙입니다.
-    mb = re.search(r"[([][^)\]]{1,20}[)\]]", text)
-    if mb:
-        memo = mb.group(0)[1:-1].strip()
-        text = (text[: mb.start()] + " " + text[mb.end():]).strip()
-    m = CONTACT_PHONE_RE.search(text)
-    if m:
-        tail = re.sub(r"\D", "", m.group(0))[-4:]
-        text = (text[: m.start()] + " " + text[m.end():]).strip()
-    else:
-        m = re.search(r"끝자리\s*(\d{4})", text)
-        if m:
-            tail = m.group(1)
-            text = (text[: m.start()] + " " + text[m.end():]).strip()
-        else:
-            m = re.search(r"(\d{4})\s*$", text)
-            if m and len(re.sub(r"\D", "", text)) >= 7:
-                tail = m.group(1)
-                text = text[: m.start()].strip()
-    name = re.sub(r"[\s·⋅,/|:\-–—()\[\]]+", " ", text).strip()
-    name = re.sub(r"(님|씨)$", "", name).strip()
-    if not name:
-        name = "받는 분"
-    elif not (name.endswith(RECEIVER_ROLE_SUFFIX) or re.search(r"\d", name)):
-        name += "님"
-    parts = [name]
-    if tail:
-        parts.append(f"끝자리 {tail}")
-    if memo:
-        parts.append(memo)
-    return " · ".join(parts)
-
-
-def serialize_calls(conn):
-    """콜 목록 직렬화. 받는 분 연락처는 원문을 픽 요청자 본인에게만 돌려줍니다.
-
-    매칭된 픽러너에게는 '성함 · 끝자리 4자리'(contact_masked)만 내려보내고,
-    전체 전화번호는 픽러너 응답 JSON 어디에도 담지 않습니다.
-    """
-    uid = current_uid()
     auto_confirm_receipts(conn)
-    rows = conn.execute("SELECT * FROM calls ORDER BY created_at DESC").fetchall()
+    if uid:
+        rows = conn.execute(
+            "SELECT * FROM calls WHERE status = 'open' OR owner_id = ? OR picker_id = ? "
+            "ORDER BY created_at DESC",
+            (uid, uid),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT * FROM calls WHERE status = 'open' ORDER BY created_at DESC"
+        ).fetchall()
     out = []
     for r in rows:
         d = dict(r)
-        contact = (d.pop("contact", "") or "").strip()
-        is_owner = d.get("owner_id") == uid
-        is_picker = bool(d.get("picker_id")) and d.get("picker_id") == uid and d.get("status") != "open"
-        if contact and is_owner:
-            d["contact"] = contact
-            d["contact_masked"] = mask_receiver_contact(contact)
-        elif contact and is_picker:
-            d["contact_masked"] = mask_receiver_contact(contact)
+        d.pop("contact", None)
+        # 진행 중인 남의 픽은 위 쿼리에서 이미 빠지지만, 한 번 더 상태로 확인합니다.
+        if d.get("status") != "open" and uid and d.get("owner_id") != uid and d.get("picker_id") != uid:
+            continue
         out.append(d)
     return out
 
@@ -849,7 +961,7 @@ def auto_confirm_receipts(conn):
     conn.commit()
 
 
-def save_photo_data(data_uri, cid):
+def save_photo_data(data_uri, cid, suffix=""):
     """픽 올리기에서 받은 사진(data URL)을 static/uploads에 저장하고 상대 경로를 돌려줍니다."""
     if not isinstance(data_uri, str) or not data_uri:
         return None
@@ -865,7 +977,7 @@ def save_photo_data(data_uri, cid):
     ext = "jpg" if m.group(1) in ("jpeg", "jpg") else m.group(1)
     try:
         os.makedirs(PHOTO_DIR, exist_ok=True)
-        name = f"{re.sub(r'[^A-Za-z0-9_-]', '', cid)[:40]}.{ext}"
+        name = f"{re.sub(r'[^A-Za-z0-9_-]', '', cid)[:40]}{suffix}.{ext}"
         with open(os.path.join(PHOTO_DIR, name), "wb") as f:
             f.write(raw)
     except OSError:
@@ -1008,10 +1120,11 @@ def terms():
 
 @app.get("/api/load")
 def load():
+    uid = current_uid()
     conn = get_db()
     try:
-        calls = serialize_calls(conn)
-        return jsonify(calls=calls, recent_done=RECENT_DONE)
+        calls = serialize_calls(conn, uid)
+        return jsonify(calls=calls, recent_done=RECENT_DONE, uid=uid)
     finally:
         conn.close()
 
@@ -1023,8 +1136,9 @@ def me():
     try:
         row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
         user = dict(row) if row else None
-        calls = serialize_calls(conn)
-        return jsonify(user=user, uid=uid, calls=calls, recent_done=RECENT_DONE)
+        calls = serialize_calls(conn, uid)
+        trust = battery_state((user or {}).get("warning_count", 0))
+        return jsonify(user=user, uid=uid, calls=calls, recent_done=RECENT_DONE, trust=trust)
     finally:
         conn.close()
 
@@ -1135,6 +1249,10 @@ def mypickgo():
             "net": sum(b["net"] for b in ledger_rows),
         }
 
+        # v4.5.8 신뢰 배터리: 기본 40% + 경고 누적(warning_count) 기반 4단계 색상
+        prow = conn.execute("SELECT warning_count FROM users WHERE user_id = ?", (uid,)).fetchone()
+        trust = battery_state(prow[0] if prow else 0)
+
         return (
             jsonify(
                 ok=True,
@@ -1143,16 +1261,38 @@ def mypickgo():
                 profile={
                     "nickname": "김포 번개 픽러너",
                     "level": "Lv.4",
-                    "battery": 88,
+                    "battery": trust["battery"],
+                    "battery_color": trust["color"],
+                    "battery_state": trust["state"],
+                    "battery_label": trust["label"],
+                    "battery_pulse": trust["pulse"],
+                    "warnings": trust["warnings"],
                     "areas": ["김포", "검단", "서해구"],
                     "verified": True,
                 },
+                battery=trust,
                 earnings={
                     "month": total["net"],
                     "balance": total["net"] - DEMO_WITHDRAWN,
                     "withdrawn": DEMO_WITHDRAWN,
                     "calls": total["calls"],
                 },
+                commute={
+                    "earnings": total["net"],
+                    "distance_km": round(total["calls"] * 2.4, 1),
+                    "label": "출퇴근길 왕복 기준 추정",
+                },
+                badges=[
+                    {"label": "픽런 입문", "desc": "첫 픽 완료", "on": total["calls"] >= 1, "icon": "fast"},
+                    {"label": "20건 완주", "desc": "이번 달 20건", "on": total["calls"] >= 20, "icon": "ledger"},
+                    {"label": "사진 2컷 마스터", "desc": "증빙 이행률 유지", "on": trust["warnings"] <= 2, "icon": "photo"},
+                    {"label": "동네 지킴이", "desc": "김포·검단·서해구", "on": True, "icon": "map"},
+                ],
+                praise=[
+                    {"tag": "시간 약속 최고", "count": 9},
+                    {"tag": "문 앞 컷 정확", "count": 7},
+                    {"tag": "연락이 빨라요", "count": 5},
+                ],
                 stamp={"count": 3, "goal": 5, "reward": "안심이용료 500원 면제 쿠폰"},
                 picks=picks,
                 posted=posted,
@@ -1207,12 +1347,26 @@ def create_call():
     to_loc = (data.get("to_loc") or "").strip()
     item = (data.get("item") or "").strip()[:80]
     category = (data.get("category") or "box").strip()[:20]
-    pack = (data.get("pack") or "").strip()[:24]
-    weight = (data.get("weight") or "").strip()[:24]
+    pack = (data.get("pack") or "").strip()[:40]
+    weight = (data.get("weight") or "").strip()[:40]
     mode = (data.get("mode") or "도어픽(문 앞 비대면) · 픽런페이").strip()
     eta = (data.get("eta") or "방금 등록").strip()[:60]
-    # 받는 분 이름·연락처(선택). 공개 목록에는 내려가지 않고 픽 요청자·매칭된 픽러너에게만 보입니다.
-    contact = re.sub(r"[\x00-\x1f]", "", (data.get("contact") or "")).strip()[:60]
+    detail_from = (data.get("detail_from") or "").strip()[:60]
+    detail_to = (data.get("detail_to") or "").strip()[:60]
+    note = (data.get("note") or "").strip()[:120]
+    large_item = 1 if data.get("large_item") else 0
+    two_person = 1 if data.get("two_person") else 0
+    try:
+        weight_kg = float(data.get("weight_kg") or 0)
+    except (TypeError, ValueError):
+        weight_kg = 0
+    if weight_kg < 0:
+        weight_kg = 0
+    try:
+        distance_band = int(data.get("distance_band") or 0)
+    except (TypeError, ValueError):
+        distance_band = 0
+    distance_band = max(0, min(10, distance_band))
     try:
         price = int(data.get("price") or 5000)
     except (TypeError, ValueError):
@@ -1221,11 +1375,33 @@ def create_call():
 
     if not from_loc or not to_loc or not item:
         return jsonify(ok=False, error="출발지, 도착지, 물건 내용을 모두 입력해주세요."), 400
+    # v4.5.8 물건값 수금·대납 원천 차단 — 설명·요청사항·기타 입력 모두 검사합니다.
+    hits = pay_collect_hits(item, note, pack, weight, mode, detail_from, detail_to)
+    if hits:
+        return (
+            jsonify(
+                ok=False,
+                blocked="pay_collect",
+                keywords=hits,
+                error=PAY_COLLECT_MESSAGE,
+            ),
+            400,
+        )
     # 손익 안전장치: 5,000원 미만(적자 구간)과 500,000원 초과는 받지 않습니다.
     if price < 5000:
         return jsonify(ok=False, error="최소 심부름비는 5,000원이에요. 5,000원 이상으로 올려 주세요."), 400
     if price > 500000:
         return jsonify(ok=False, error="심부름비는 최대 500,000원까지 올릴 수 있어요."), 400
+    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band)
+    if price < min_fee:
+        return (
+            jsonify(
+                ok=False,
+                min_fee=min_fee,
+                error=f"이 무게·거리·운반 조건은 최소 {min_fee:,}원부터예요. 금액을 올려 주세요.",
+            ),
+            400,
+        )
     if not prepaid_ok:
         return jsonify(ok=False, error="물건값 입금 완료(현장 결제 없음) 확인이 필요해요."), 400
 
@@ -1240,15 +1416,18 @@ def create_call():
             INSERT INTO calls (
                 id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                 price, client_fee, eta, nearby, walk, prepaid_ok,
-                regular, shop, urgent, boost_fee, contact,
+                regular, shop, urgent, boost_fee,
+                weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
                 status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, ?, 'open', 0, NULL, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price, eta,
-             1 if data.get("urgent") else 0, 1000 if data.get("urgent") else 0, contact, int(time.time())),
+             1 if data.get("urgent") else 0, 1000 if data.get("urgent") else 0,
+             weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
+             int(time.time())),
         )
         conn.commit()
-        return jsonify(ok=True, id=cid, calls=serialize_calls(conn))
+        return jsonify(ok=True, id=cid, min_fee=min_fee, calls=serialize_calls(conn, uid))
     finally:
         conn.close()
 
@@ -1256,6 +1435,14 @@ def create_call():
 @app.post("/api/calls/<cid>/accept")
 def accept_call(cid):
     uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    transit = (data.get("transit") or "").strip()
+    if transit not in ("walk", "bike", "car"):
+        transit = "walk"
+    try:
+        eta_min = max(1, int(data.get("eta_min") or 0))
+    except (TypeError, ValueError):
+        eta_min = 0
     conn = get_db()
     try:
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
@@ -1273,11 +1460,12 @@ def accept_call(cid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
         conn.execute(
             "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
-            "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?",
-            (uid, nick, cid),
+            "course_id = '', course_pos = 0, course_mode = ?, transit = ?, eta_min = ?, started_at = ? "
+            "WHERE id = ?",
+            (uid, nick, transit, transit, eta_min, int(time.time()), cid),
         )
         conn.commit()
-        return jsonify(ok=True, calls=serialize_calls(conn))
+        return jsonify(ok=True, calls=serialize_calls(conn, uid))
     finally:
         conn.close()
 
@@ -1291,6 +1479,7 @@ def start_course():
     if mode not in ("walk", "bike", "car"):
         mode = "walk"
     raw_ids = data.get("ids")
+    eta_map = data.get("eta") if isinstance(data.get("eta"), dict) else {}
     if not isinstance(raw_ids, list):
         return jsonify(ok=False, error="코스에 담은 픽이 없어요."), 400
     ids = []
@@ -1325,17 +1514,23 @@ def start_course():
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "인증 픽러너"
         course_id = f"course_{int(time.time() * 1000)}"
+        started = int(time.time())
         for pos, cid in enumerate(ids, 1):
+            try:
+                eta_min = max(1, int(eta_map.get(cid) or 0))
+            except (TypeError, ValueError):
+                eta_min = 0
             conn.execute(
                 "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
-                "course_id = ?, course_pos = ?, course_mode = ? WHERE id = ?",
-                (uid, nick, course_id, pos, mode, cid),
+                "course_id = ?, course_pos = ?, course_mode = ?, transit = ?, eta_min = ?, "
+                "started_at = ? WHERE id = ?",
+                (uid, nick, course_id, pos, mode, mode, eta_min, started, cid),
             )
         conn.commit()
         return jsonify(
             ok=True,
             course={"id": course_id, "mode": mode, "count": len(ids), "ids": ids},
-            calls=serialize_calls(conn),
+            calls=serialize_calls(conn, uid),
         )
     finally:
         conn.close()
@@ -1360,7 +1555,7 @@ def step_call(cid):
                     return jsonify(ok=False, error="픽 요청자만 취소할 수 있어요."), 403
                 conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
                 conn.commit()
-                return jsonify(ok=True, refunded=True, calls=serialize_calls(conn))
+                return jsonify(ok=True, refunded=True, calls=serialize_calls(conn, uid))
             if not (is_owner or is_picker):
                 return jsonify(ok=False, error="이 픽을 취소할 권한이 없어요."), 403
             # 매칭 직후라도 픽업 출발(step 1) 전이면 실수 취소를 받아 줍니다.
@@ -1385,7 +1580,7 @@ def step_call(cid):
                     (next_step, new_status, cid),
                 )
         conn.commit()
-        return jsonify(ok=True, calls=serialize_calls(conn))
+        return jsonify(ok=True, calls=serialize_calls(conn, uid))
     finally:
         conn.close()
 
@@ -1407,12 +1602,146 @@ def confirm_receipt(cid):
             return jsonify(ok=False, error="도어픽 2컷이 완료된 뒤에 [픽 받았어요]를 누를 수 있어요."), 400
         if row["receipt_confirmed"]:
             return jsonify(ok=True, already=True, receipt_confirmed=1, receipt_at=row["receipt_at"],
-                           settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn))
+                           settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn, uid))
         now = int(time.time())
         conn.execute("UPDATE calls SET receipt_confirmed = 1, receipt_at = ? WHERE id = ?", (now, cid))
         conn.commit()
         return jsonify(ok=True, already=False, receipt_confirmed=1, receipt_at=now,
-                       settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn))
+                       settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/door-photo")
+def door_photo(cid):
+    """도어픽 문 앞 컷 사진을 받아 저장합니다. 등록되면 픽 요청자에게 바로 전송됩니다."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["picker_id"] != uid:
+            return jsonify(ok=False, error="매칭된 픽러너만 문 앞 컷을 올릴 수 있어요."), 403
+        if row["status"] != "active":
+            return jsonify(ok=False, error="진행 중인 픽에서만 문 앞 컷을 올릴 수 있어요."), 400
+        if is_face_mode(row["mode"]):
+            return jsonify(ok=False, error="대면 전달은 직접 전달로 완료해 주세요. 도어픽 전환 뒤에 문 앞 컷을 쓸 수 있어요."), 400
+        if int(row["step"] or 0) < 2:
+            return jsonify(ok=False, error="도착지에 도착한 뒤에 문 앞 컷을 올릴 수 있어요."), 400
+        photo = save_photo_data(data.get("photo"), cid, "_done")
+        if not photo:
+            return jsonify(ok=False, error="사진을 읽지 못했어요. 다시 선택해 주세요."), 400
+        now = int(time.time())
+        conn.execute("UPDATE calls SET photo_done = ?, photo_done_at = ? WHERE id = ?", (photo, now, cid))
+        conn.commit()
+        return jsonify(ok=True, photo_done=photo, photo_done_at=now,
+                       message="문 앞 컷 사진을 전송했어요 · 벨소리 없이 요청자에게 도착했어요",
+                       calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/arrival-ping")
+def arrival_ping(cid):
+    """대면 전달에서 픽러너가 [도착 호출]을 보냅니다.
+
+    도어픽·경비실 맡김은 벨소리 없이 조용히 전달되므로 이 호출을 쓰지 않습니다.
+    기록이 남으면 픽 요청자 화면에서 반복 벨소리와 5분 대기 카운트다운이 시작됩니다.
+    """
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["picker_id"] != uid or row["status"] == "open":
+            return jsonify(ok=False, error="매칭된 픽러너만 도착 호출을 보낼 수 있어요."), 403
+        if row["status"] != "active":
+            return jsonify(ok=False, error="진행 중인 픽에서만 도착 호출을 보낼 수 있어요."), 400
+        if not is_face_mode(row["mode"]):
+            return jsonify(ok=False, error="도어픽·경비실 전달은 조용히 전달되므로 도착 호출이 필요 없어요."), 400
+        if int(row["step"] or 0) < 2:
+            return jsonify(ok=False, error="도착지에 도착한 뒤에 도착 호출을 보낼 수 있어요."), 400
+        if row["arrival_resolved"]:
+            return jsonify(ok=False, error="이미 대체 전달로 정리된 픽이에요."), 400
+        now = int(time.time())
+        if not row["arrival_ping_at"]:
+            conn.execute("UPDATE calls SET arrival_ping_at = ? WHERE id = ?", (now, cid))
+            conn.commit()
+        remaining = max(0, ARRIVAL_WAIT_SEC - (now - int(row["arrival_ping_at"] or now)))
+        return jsonify(ok=True, arrival_ping_at=int(row["arrival_ping_at"] or now), wait_sec=ARRIVAL_WAIT_SEC,
+                       remaining=remaining, calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/arrival-ack")
+def arrival_ack(cid):
+    """픽 요청자가 [확인했어요]를 누르면 도착 호출을 확인 처리하고 벨소리를 멈춥니다."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["owner_id"] != uid:
+            return jsonify(ok=False, error="물건을 받는 픽 요청자만 확인할 수 있어요."), 403
+        if not row["arrival_ping_at"]:
+            return jsonify(ok=False, error="도착 호출이 온 픽이 아니에요."), 400
+        if row["arrival_ack_at"]:
+            return jsonify(ok=True, already=True, arrival_ack_at=row["arrival_ack_at"], calls=serialize_calls(conn, uid))
+        now = int(time.time())
+        conn.execute("UPDATE calls SET arrival_ack_at = ? WHERE id = ?", (now, cid))
+        conn.commit()
+        return jsonify(ok=True, already=False, arrival_ack_at=now,
+                       message="도착 호출을 확인했어요 · 픽러너에게 알렸습니다", calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/arrival-resolve")
+def arrival_resolve(cid):
+    """대면 전달 5분 무응답 뒤 픽러너가 대체 전달(도어픽·경비실) 또는 미응답 증빙 완료를 고릅니다."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    action = str(data.get("action") or "").strip()
+    if action not in ("doorpick_switch", "unanswered"):
+        return jsonify(ok=False, error="대체 전달 방식을 골라주세요."), 400
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["picker_id"] != uid:
+            return jsonify(ok=False, error="매칭된 픽러너만 정리할 수 있어요."), 403
+        if row["status"] != "active":
+            return jsonify(ok=False, error="진행 중인 픽에서만 정리할 수 있어요."), 400
+        if not row["arrival_ping_at"]:
+            return jsonify(ok=False, error="먼저 도착 호출을 보내주세요."), 400
+        if not is_face_mode(row["mode"]):
+            return jsonify(ok=False, error="대면 전달 픽에서만 쓸 수 있어요."), 400
+        now = int(time.time())
+        simulated = bool(data.get("simulate"))
+        waited = now - int(row["arrival_ping_at"] or now)
+        if waited < ARRIVAL_WAIT_SEC and not simulated:
+            remaining = ARRIVAL_WAIT_SEC - waited
+            return jsonify(ok=False, error=f"아직 5분 대기 중이에요. {remaining}초 뒤에 대체 전달을 고를 수 있어요.",
+                           remaining=remaining), 409
+        note = "도어픽 전환" if action == "doorpick_switch" else "미응답 증빙 완료"
+        mode = row["mode"]
+        if action == "doorpick_switch" and "도어픽 전환" not in str(mode):
+            mode = f"{mode} · 도어픽 전환"
+        conn.execute(
+            "UPDATE calls SET status = 'done', step = 3, done_at = ?, mode = ?, "
+            "arrival_resolved = ?, arrival_resolved_at = ?, arrival_simulated = ? WHERE id = ?",
+            (now, mode, action, now, 1 if simulated else 0, cid),
+        )
+        conn.commit()
+        return jsonify(ok=True, resolved=action, settled=note, simulated=simulated,
+                       message=f"{note}으로 정리했어요 · 2시간 뒤 정산이 자동 확정됩니다",
+                       calls=serialize_calls(conn, uid))
     finally:
         conn.close()
 

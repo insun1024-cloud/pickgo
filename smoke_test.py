@@ -55,15 +55,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=456"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=456",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=458"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=458",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.6 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.8 · 김포·검단·서해구" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
@@ -233,7 +233,7 @@ def client_checks():
     check("내 코스 장바구니 패널(최대 3건·순서·총 시간·총 수익)",
           all(k in body for k in ('id="course-panel"', 'id="course-list"', 'id="course-count"',
                                   'id="course-time"', 'id="course-earn"', 'id="course-mode-estimates"',
-                                  'id="course-start-btn"', "이 코스로 출발하기")))
+                                  'id="course-start-btn"', "픽 출발!")))
     check("코스 한 줄 안내(순서 변경 · 출발 후 추가 불가)",
           '<div class="cp-hint">↑↓로 순서 변경 · 출발 후 추가 불가</div>' in body
           and "출발하면 다른 픽은 목록에서 잠겨요" not in body)
@@ -309,17 +309,18 @@ def client_checks():
           'placeholder="예: 풍무동 중고 직거래 장소"' in body
           and 'placeholder="예: 사우동 아이파크 102동 문 앞"' in body
           and "swapRoute()" in body)
-    check("도착지 아래 받는 분 이름·연락처(선택) + 번호 비공개 안내",
-          'id="req-contact"' in body
-          and 'placeholder="본인 수령 시 비워 두세요 · 예: 김철수 010-0000-0000"' in body
-          and "실제 번호는 픽러너에게 공개되지 않고 끝자리·안심연결로만 보호돼요" in body)
-    check("v4.4.2 픽런 톡 우선 · 안심통화는 보조 버튼",
+    check("v4.5.7 받는 분 이름·연락처 입력칸 완전 삭제",
+          'id="req-contact"' not in body
+          and 'class="rh-recv-label"' not in body
+          and "본인 수령 시 비워 두세요" not in body
+          and "rh-recv" not in body)
+    check("v4.5.7 상대 연락은 닉네임 + 픽런 톡 중심",
           "픽런 톡으로 바로 연락" in body and "연결 안 될 때만 안심통화" in body
-          and "전화는 부재·긴급 상황에서만 050 안심번호로 연결돼요 (번호 비공개)" in body
-          and "function maskReceiverContact" in body and "function receiverDisplay" in body
-          and "function receiverPanelHtml" in body)
-    check("진행 중 미션 카드에도 픽런 톡·안심통화 연락 패널",
-          "receiverPanelHtml(m, { mission: true })" in body)
+          and "실명·개인 연락처는 받지도, 서로에게 보여주지도 않아요" in body
+          and "function talkPanelHtml" in body and "talk-panel" in body)
+    check("v4.5.7 진행 중 미션 카드에도 픽런 톡 패널",
+          "talkPanelHtml(m, { mission: true })" in body
+          and "talkPanelHtml(cur, { mission: true })" in body)
     check("픽 올리기: 물건·픽업 사진 업로드(선택) + 미리보기 썸네일",
           'id="req-photo"' in body and 'accept="image/*"' in body
           and 'id="req-photo-preview"' in body and "clearPhoto()" in body
@@ -491,7 +492,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.6", (c.get("/healthz").get_json() or {}).get("version") == "4.5.6",
+    check("앱 버전 4.5.8", (c.get("/healthz").get_json() or {}).get("version") == "4.5.8",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -519,15 +520,105 @@ def client_checks():
         rp = c.get("/static/" + mine["photo"])
         check("올린 픽 사진 GET /static/uploads → 200", rp.status_code == 200
               and rp.headers.get("Content-Type", "").startswith("image/"), f"{rp.status_code}")
-    check("올린 픽: 연락처는 요청자에게만 원문 + 가려진 표기 함께",
-          mine.get("contact") == "김철수 010-0000-0000"
-          and mine.get("contact_masked") == "김철수님 · 끝자리 0000",
-          str((mine.get("contact"), mine.get("contact_masked"))))
+    check("v4.5.7 올린 픽: 받는 분 연락처를 보내도 저장·표시하지 않음",
+          "contact" not in mine and "contact_masked" not in mine,
+          str({k: mine.get(k) for k in ("contact", "contact_masked")}))
     other = c.get("/api/load", headers={"X-User": "u_other_guest"}).get_json() or {}
     other_mine = next((x for x in other.get("calls", []) if x.get("id") == new_id), {})
-    check("공개 목록(다른 사용자)에 연락처·마스킹 모두 미노출",
-          not other_mine.get("contact") and not other_mine.get("contact_masked"),
+    check("공개 목록(다른 사용자)에 연락처·마스킹 필드 없음",
+          "contact" not in other_mine and "contact_masked" not in other_mine,
           str((other_mine.get("contact"), other_mine.get("contact_masked"))))
+
+    # ── v4.5.8 최소 금액 가드 · 물건값 수금 차단 ─────────────────
+    base_call = {"from_loc": "김포 구래역", "to_loc": "인천 마전역", "prepaid_ok": True,
+                 "category": "box", "weight": "직접 입력 7kg", "pack": "가방 필요"}
+    r = c.post("/api/calls", json=dict(base_call, item="겨울 이불 7kg", weight_kg=7, price=5000))
+    j = r.get_json() or {}
+    check("v4.5.8 5kg 초과 5,000원 → 400 · 최소 8,000원 안내",
+          r.status_code == 400 and j.get("min_fee") == 8000, f"{r.status_code} {j.get('min_fee')}")
+    r = c.post("/api/calls", json=dict(base_call, item="TV 55인치", weight_kg=12,
+                                       large_item=True, price=12000))
+    check("v4.5.8 대형(TV·가전) 12,000원 → 400 · 최소 20,000원",
+          r.status_code == 400 and (r.get_json() or {}).get("min_fee") == 20000,
+          f"{r.status_code} {(r.get_json() or {}).get('min_fee')}")
+    r = c.post("/api/calls", json=dict(base_call, item="TV 55인치 · 2인 운반", weight_kg=12,
+                                       large_item=True, two_person=True, price=20000))
+    big = r.get_json() or {}
+    big_id = big.get("id")
+    check("v4.5.8 대형·2인 운반 20,000원은 등록",
+          r.status_code == 200 and big.get("ok") is True, f"{r.status_code} {big.get('error')}")
+    big_row = next((x for x in big.get("calls", []) if x.get("id") == big_id), {})
+    check("v4.5.8 올린 픽에 무게(kg)·대형·2인 저장",
+          float(big_row.get("weight_kg") or 0) == 12 and big_row.get("large_item") == 1
+          and big_row.get("two_person") == 1,
+          str({k: big_row.get(k) for k in ("weight_kg", "large_item", "two_person")}))
+
+    for label, patch in (
+        ("물건 설명", {"item": "중고 이불 · 착불로 보내 주세요"}),
+        ("요청사항", {"item": "중고 이불", "note": "대신 결제해 주세요"}),
+        ("기타 전달 방식", {"item": "중고 이불", "mode": "기타(직접 입력) · 현금 받아 주세요"}),
+    ):
+        r = c.post("/api/calls", json=dict(base_call, price=9000, **patch))
+        j = r.get_json() or {}
+        check(f"v4.5.8 물건값 수금·대납 표현({label}) → 등록 차단",
+              r.status_code == 400 and j.get("blocked") == "pay_collect",
+              f"{r.status_code} {j.get('blocked')} {j.get('error', '')[:40]}")
+
+    # ── v4.5.8 진행 중 픽 제3자 비공개 ────────────────────────
+    r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역 정문",
+                                   "item": "진행 중 비공개 확인 픽", "price": 9000,
+                                   "prepaid_ok": True}, headers={"X-User": "u_priv_owner"})
+    priv_id = (r.get_json() or {}).get("id")
+    r = c.post(f"/api/calls/{priv_id}/accept",
+               json={"transit": "bike", "eta_min": 11},
+               headers={"X-User": "u_priv_picker"})
+    priv_row = next((x for x in (r.get_json() or {}).get("calls", []) if x.get("id") == priv_id), {})
+    check("v4.5.8 픽 출발! 시 이동수단·도착 예정 시간 저장",
+          r.status_code == 200 and priv_row.get("status") == "active"
+          and priv_row.get("transit") == "bike" and priv_row.get("eta_min") == 11
+          and int(priv_row.get("started_at") or 0) > 0,
+          str({k: priv_row.get(k) for k in ("status", "transit", "eta_min", "started_at")}))
+    third = c.get("/api/load", headers={"X-User": "u_priv_third"}).get_json() or {}
+    check("v4.5.8 제3자 공개 목록에 진행 중 픽 없음",
+          not any(x.get("id") == priv_id for x in third.get("calls", [])))
+    check("v4.5.8 공개 목록은 open 픽만",
+          all(x.get("status") == "open" for x in third.get("calls", [])))
+    owner_view = c.get("/api/load", headers={"X-User": "u_priv_owner"}).get_json() or {}
+    owner_row = next((x for x in owner_view.get("calls", []) if x.get("id") == priv_id), {})
+    check("v4.5.8 픽 요청자는 진행 중 픽·도착 예정 시간 조회 가능",
+          owner_row.get("status") == "active" and owner_row.get("eta_min") == 11
+          and owner_row.get("transit") == "bike", str(owner_row.get("eta_min")))
+    picker_view = c.get("/api/load", headers={"X-User": "u_priv_picker"}).get_json() or {}
+    check("v4.5.8 픽러너 본인은 진행 중 픽 조회 가능",
+          any(x.get("id") == priv_id for x in picker_view.get("calls", [])))
+
+    # ── v4.5.8 신뢰 배터리 40% 기준 · 4단계 색상 ───────────────
+    import sqlite3
+
+    def set_warnings(who, n):
+        conn = sqlite3.connect(pickrun.DB_PATH)
+        conn.execute("INSERT OR IGNORE INTO users (user_id, nickname) VALUES (?, ?)", (who, "배터리"))
+        conn.execute("UPDATE users SET warning_count = ? WHERE user_id = ?", (n, who))
+        conn.commit()
+        conn.close()
+
+    for n, state, pct, color in ((0, "normal", 40, "#10B981"),
+                                 (3, "caution", 30, "#F97316"),
+                                 (5, "warn", 26, "#EC4899"),
+                                 (6, "danger", 20, "#EF4444")):
+        set_warnings("u_bat", n)
+        hub = c.get("/api/mypickgo", headers={"X-User": "u_bat"}).get_json() or {}
+        prof = hub.get("profile") or {}
+        check(f"v4.5.8 배터리 경고 {n}회 → {state} {pct}% {color}",
+              prof.get("battery") == pct and prof.get("battery_state") == state
+              and prof.get("battery_color") == color
+              and bool(prof.get("battery_pulse")) == (n > 5),
+              str({k: prof.get(k) for k in ("battery", "battery_state", "battery_color", "battery_pulse")}))
+    set_warnings("u_bat_default", 0)
+    prof0 = (c.get("/api/mypickgo", headers={"X-User": "u_bat_default"}).get_json() or {}).get("profile") or {}
+    check("v4.5.8 처음 쓰는 픽러너 신뢰 배터리 = 40%", prof0.get("battery") == 40,
+          str(prof0.get("battery")))
+
 
     r = c.post("/api/calls", json={"from_loc": "김포 풍무역", "to_loc": "사우동 문 앞",
                                    "item": "3천원 픽", "price": 3000, "prepaid_ok": True})
@@ -554,9 +645,8 @@ def client_checks():
     check("POST accept → 200 (다른 픽러너 수락)", r.status_code == 200, f"{r.status_code}")
     picker_load = c.get("/api/load", headers=PICKER).get_json() or {}
     picker_pick = next((x for x in picker_load.get("calls", []) if x.get("id") == new_id), {})
-    check("수락한 픽러너에게는 전체 번호 없이 이름·끝자리만",
-          not picker_pick.get("contact")
-          and picker_pick.get("contact_masked") == "김철수님 · 끝자리 0000",
+    check("수락한 픽러너 응답에 수신자 연락처 필드 없음",
+          "contact" not in picker_pick and "contact_masked" not in picker_pick,
           str((picker_pick.get("contact"), picker_pick.get("contact_masked"))))
     check("픽러너 응답 JSON 어디에도 전체 전화번호 없음",
           "010-0000-0000" not in json.dumps(picker_load, ensure_ascii=False)
@@ -572,6 +662,88 @@ def client_checks():
     c.post(f"/api/calls/{new_id}/step", json={"action": "next"}, headers=PICKER)
     r = c.post(f"/api/calls/{new_id}/step", json={"action": "cancel"})
     check("픽업 출발 이후 취소 차단(픽러너 보호)", r.status_code == 400, f"{r.status_code}")
+
+    # ── v4.5.7 도어픽은 조용한 사진 전송 · 대면만 [도착 호출] ──
+    r = c.post(f"/api/calls/{new_id}/arrival-ping", headers=PICKER)
+    check("도어픽 픽에는 도착 호출 불필요(400)",
+          r.status_code == 400 and "도착 호출이 필요 없어요" in (r.get_json() or {}).get("error", ""),
+          f"{r.status_code} {(r.get_json() or {}).get('error')}")
+    c.post(f"/api/calls/{new_id}/step", json={"action": "next"}, headers=PICKER)
+    r = c.post(f"/api/calls/{new_id}/door-photo", json={"photo": TINY_PNG})
+    check("문 앞 컷: 픽 요청자는 올릴 수 없음(403)", r.status_code == 403, f"{r.status_code}")
+    r = c.post(f"/api/calls/{new_id}/door-photo", json={"photo": TINY_PNG}, headers=PICKER)
+    shot = r.get_json() or {}
+    check("문 앞 컷 사진 전송 → static/uploads 저장",
+          r.status_code == 200 and str(shot.get("photo_done", "")).startswith("uploads/")
+          and bool(shot.get("photo_done_at")), str(shot.get("photo_done")))
+    if str(shot.get("photo_done", "")).startswith("uploads/"):
+        rp = c.get("/static/" + shot["photo_done"])
+        check("문 앞 컷 GET /static/uploads → 200", rp.status_code == 200
+              and rp.headers.get("Content-Type", "").startswith("image/"), f"{rp.status_code}")
+    owner_after = c.get("/api/load").get_json() or {}
+    owner_new = next((x for x in owner_after.get("calls", []) if x["id"] == new_id), {})
+    check("픽 요청자 화면에 문 앞 컷 사진 전달(photo_done)",
+          owner_new.get("photo_done") == shot.get("photo_done"), str(owner_new.get("photo_done")))
+
+    FACE_PICKER = {"X-User": "u_face_picker"}
+    r = c.post("/api/calls", json={"from_loc": "김포 구래역 1번 출구", "to_loc": "인천 마전역 편의점 앞",
+                                   "item": "대면 전달 픽", "price": 9000, "prepaid_ok": True,
+                                   "mode": "직접 대면(안전장치 적용) · 편의점 앞(CCTV) · 픽런페이"})
+    face_id = (r.get_json() or {}).get("id")
+    r = c.post(f"/api/calls/{face_id}/accept", headers=FACE_PICKER)
+    check("대면 픽 수락", r.status_code == 200, f"{r.status_code}")
+    r = c.post(f"/api/calls/{face_id}/arrival-ping", headers=FACE_PICKER)
+    check("픽업 이동 전에는 도착 호출 불가(400)", r.status_code == 400, f"{r.status_code}")
+    for _ in range(2):
+        c.post(f"/api/calls/{face_id}/step", json={"action": "next"}, headers=FACE_PICKER)
+    r = c.post(f"/api/calls/{face_id}/arrival-ping")
+    check("픽 요청자는 도착 호출을 보낼 수 없음(403)", r.status_code == 403, f"{r.status_code}")
+    r = c.post(f"/api/calls/{face_id}/arrival-ping", headers=FACE_PICKER)
+    pinged = r.get_json() or {}
+    check("픽러너 도착 호출 기록(arrival_ping_at · 5분 대기)",
+          r.status_code == 200 and pinged.get("wait_sec") == 300
+          and int(pinged.get("remaining") or 0) > 0
+          and bool(pinged.get("arrival_ping_at")), str({k: pinged.get(k) for k in ("wait_sec", "remaining", "arrival_ping_at")}))
+    owner_load = c.get("/api/load").get_json() or {}
+    owner_face = next((x for x in owner_load.get("calls", []) if x["id"] == face_id), {})
+    check("요청자 화면에 도착 호출 노출(arrival_ping_at · 미확인)",
+          bool(owner_face.get("arrival_ping_at")) and not owner_face.get("arrival_ack_at"),
+          str((owner_face.get("arrival_ping_at"), owner_face.get("arrival_ack_at"))))
+    r = c.post(f"/api/calls/{face_id}/arrival-resolve", json={"action": "doorpick_switch"}, headers=FACE_PICKER)
+    check("5분 전에는 대체 전달을 고를 수 없음(409)",
+          r.status_code == 409 and "5분 대기" in (r.get_json() or {}).get("error", ""),
+          f"{r.status_code} {(r.get_json() or {}).get('error')}")
+    r = c.post(f"/api/calls/{face_id}/arrival-ack", headers=FACE_PICKER)
+    check("픽러너는 도착 호출을 확인 처리할 수 없음(403)", r.status_code == 403, f"{r.status_code}")
+    r = c.post(f"/api/calls/{face_id}/arrival-ack")
+    acked = r.get_json() or {}
+    check("픽 요청자 [확인했어요] → arrival_ack_at 기록",
+          r.status_code == 200 and acked.get("already") is False and bool(acked.get("arrival_ack_at")),
+          f"{r.status_code} {acked.get('arrival_ack_at')}")
+    r = c.post(f"/api/calls/{face_id}/arrival-resolve", json={"action": "doorpick_switch", "simulate": True}, headers=FACE_PICKER)
+    resolved = r.get_json() or {}
+    resolved_call = next((x for x in resolved.get("calls", []) if x["id"] == face_id), {})
+    check("5분 경과 시뮬레이션 → 도어픽 전환으로 완료",
+          r.status_code == 200 and resolved.get("resolved") == "doorpick_switch"
+          and resolved_call.get("status") == "done" and resolved_call.get("step") == 3
+          and "도어픽 전환" in str(resolved_call.get("mode", ""))
+          and resolved.get("simulated") is True,
+          str((resolved.get("resolved"), resolved_call.get("status"), resolved_call.get("mode"))))
+
+    r = c.post("/api/calls", json={"from_loc": "김포 사우동", "to_loc": "김포 구래역 로비",
+                                   "item": "미응답 증빙 픽", "price": 8000, "prepaid_ok": True,
+                                   "mode": "직접 대면(안전장치 적용) · 건물 로비·경비실(CCTV) · 픽런페이"})
+    silent_id = (r.get_json() or {}).get("id")
+    c.post(f"/api/calls/{silent_id}/accept", headers=FACE_PICKER)
+    for _ in range(2):
+        c.post(f"/api/calls/{silent_id}/step", json={"action": "next"}, headers=FACE_PICKER)
+    c.post(f"/api/calls/{silent_id}/arrival-ping", headers=FACE_PICKER)
+    r = c.post(f"/api/calls/{silent_id}/arrival-resolve", json={"action": "unanswered", "simulate": True}, headers=FACE_PICKER)
+    silent = next((x for x in (r.get_json() or {}).get("calls", []) if x["id"] == silent_id), {})
+    check("5분 무응답 → 미응답 증빙 완료로 정리",
+          r.status_code == 200 and silent.get("status") == "done"
+          and silent.get("arrival_resolved") == "unanswered",
+          str((silent.get("status"), silent.get("arrival_resolved"))))
     r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역 1번 출구",
                                    "item": "취소 테스트 픽", "price": 25000, "prepaid_ok": True})
     cancel_id = (r.get_json() or {}).get("id")
@@ -709,7 +881,7 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.5.6", "v4.5.6 기준" in terms and "문서 버전 v1.6" in terms)
+    check("약관 기준 버전 v4.5.8", "v4.5.8 기준" in terms and "문서 버전 v1.8" in terms)
     check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
@@ -724,7 +896,15 @@ def client_checks():
     check("월정액 픽 상품 조항(월 9,900원·30일·자동 갱신·해지·7일 전액 환불·일할 계산)",
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
-    check("약관 문서 버전 v1.6 반영", "문서 버전 v1.6" in terms and "v1.6 (2026-12-07)" in terms)
+    check("약관 문서 버전 v1.8 반영", "문서 버전 v1.8" in terms and "v1.8 (2026-12-07)" in terms)
+    check("v4.5.7 받는 분 실명·연락처 별도 수집 안 함 명시(제2장·제7조·제13조)",
+          all(k in terms for k in ("받는 분의 실명과 개인 연락처를 별도로 수집하지 않습니다",
+                                   "받는 분의 실명·휴대폰 번호를 입력받지 않으며",
+                                   "받는 분의 실명·개인 연락처를 별도로 입력받지 않습니다")))
+    check("v4.5.7 도어픽 조용한 사진 전송·대면 도착 호출 약관 반영",
+          all(k in terms for k in ("도어픽의 조용한 사진 전송", "벨소리·호출 없이 즉시",
+                                   "[도착 호출]", "반복 알림음", "5분 대기", "도어픽·경비실 전환",
+                                   "미응답 증빙")))
     check("코스 운영 기준(최대 3건·순서·출발 후 추가 금지) 약관 명시",
           all(k in terms for k in ("코스(최대 3건 묶음 픽)", "도보·자전거·차량",
                                    "출발 후에는 안전과 정시 도착을 위해", "최대 3건까지")))
@@ -779,8 +959,104 @@ def client_checks():
           "v4.5.6 첫 화면 컴팩트" in body
           and 'class="course-panel hidden"' in body
           and all(f'data-mode="{m}"' in body for m in ("walk", "bike", "car")))
-    check("v4.5.6 약관 요약 모달 문서 v1.6 · 밀봉 항목",
-          "문서 v1.6" in body and "밀봉·포장 물품은 열지 않습니다" in body)
+    # ── v4.5.7 대면 도착 호출 · 도어픽 조용한 전송 ──
+    check("v4.5.7 픽러너 [도착 호출] 카드·API 연결",
+          "function arrivalPickerPanelHtml" in body and "function sendArrivalPing" in body
+          and "arrival-ping" in body and 'id="arrival-call-btn"' in body
+          and "상대가 안 나오나요?" in body)
+    check("v4.5.7 요청자 반복 벨소리 배너(확인·소리 끄기·5분 카운트다운)",
+          'id="arrival-banner"' in body and 'id="arrival-time"' in body
+          and "확인했어요" in body and "소리 끄기" in body
+          and "function arrivalDing" in body and "AudioContext" in body
+          and "function ackArrivalCall" in body and "arrival-ack" in body)
+    check("v4.5.7 5분 뒤 대체 전달 선택(도어픽·경비실 전환 / 미응답 증빙)",
+          "도어픽·경비실로 전환" in body and "미응답 증빙 완료" in body
+          and "function resolveArrival" in body and "arrival-resolve" in body
+          and "5분 경과 시뮬레이션" in body and "ARRIVAL_WAIT_SEC = 300" in body)
+    check("v4.5.7 도어픽은 벨소리 없이 문 앞 컷 사진 도착 알림",
+          "문 앞 컷 사진이 도착했어요" in body and "벨소리·호출 없이 조용히 전달됐어요" in body
+          and "function getIncomingArrivalCall" in body)
+    check("v4.5.7 도어픽 문 앞 컷 사진 올려 전송",
+          "function doorCutHtml" in body and "function pickDoorPhoto" in body
+          and "function sendDoorPhotoAndComplete" in body and "door-photo" in body
+          and "문 앞 컷 사진 올리기" in body and "벨소리 없이 조용히 전달돼요" in body)
+    check("v4.5.7 대면 픽 단계·완료 문구 분리",
+          "PICK_STEPS_FACE" in body and "대면 전달 완료 처리" in body
+          and "function isFaceMode" in body)
+    check("v4.5.6 약관 요약 모달 문서 v1.7 · 밀봉·도착 호출 항목",
+          "문서 v1.8" in body and "밀봉·포장 물품은 열지 않습니다" in body
+          and "받는 분 실명·연락처는 받지 않습니다" in body
+          and "도어픽은 조용히, 대면은 도착 호출" in body)
+    # ── v4.5.8 전체 개선 총집합 ─────────────────────────────
+    check("v4.5.8 ① 주소 후보 사전 + 클릭 확정 + 상세 주소",
+          "ADDR_DB" in body and "function confirmAddr" in body and "function onAddrInput" in body
+          and 'id="req-from-sugg"' in body and 'id="req-to-sugg"' in body
+          and 'id="req-from-detail"' in body and 'id="req-to-detail"' in body
+          and 'id="route-in-from-sugg"' in body
+          and all(k in body for k in ("김포 구래역 2번 출구", "이마트24 마전역점", "사우동 아이파크 102동")))
+    check("v4.5.8 ① 자주 가는 곳 = 내 저장 장소 + 최근 사용 주소(예시 칩 제거)",
+          'id="qf-chips"' in body and 'id="qf-recent"' in body
+          and "내 저장 장소" in body and "최근 사용한 주소" in body
+          and "function fillSavedPlace" in body and "pickgo_places_v2" in body
+          and "PLACES_DEFAULT" not in body)
+    check("v4.5.8 ② 무게 필수 · 직접 입력(kg) · 대형/2인 옵션",
+          'id="req-weight-kg"' in body and "직접 입력 ( ___ kg )" in body
+          and "대형 (TV·가전 등)" in body and "2인 운반 필요" in body
+          and "무게 · 크기" in body and "weight-err" in body
+          and "function onWeightKgInput" in body and 'id="weight-kg-row"' in body)
+    check("v4.5.8 ② 최소 금액 가드 + 추천 심부름비 1줄",
+          "function minFeeJs" in body and "function recoFeeJs" in body
+          and 'id="fee-guard"' in body and 'id="fee-guard-text"' in body
+          and 'id="reco-fee-amt"' in body and "function applyRecoFee" in body
+          and "5kg 초과" in body and "20,000원" in body)
+    check("v4.5.8 ② 모든 선택란 기타(직접 입력) + CCTV 정확한 지점명 안내",
+          "기타 (직접 입력)" in body and "function applyTemplate" in body and 'id="item-etc"' in body
+          and 'id="req-pack-etc"' in body and 'id="req-mode-etc"' in body
+          and "CCTV가 확보된 정확한 지점명" in body
+          and all(k in body for k in ("이마트24 마전역점", "세븐일레븐 구래중심점", "1층 경비실")))
+    check("v4.5.8 ③ 물건값·선입금 미관여 고정 고지(픽 올리기 최상단)",
+          "픽런은 물건값·선입금 거래에 전혀 관여하지 않습니다" in body
+          and 'class="pay-guard-fixed"' in body and "운송 심부름만 중개" in body)
+    check("v4.5.8 ③ 물건값 수금·대납 키워드 등록 차단",
+          "pay-collect" not in body and "PAY_KEYWORDS" in body and "function checkPayKeywords" in body
+          and 'id="pay-keyword-err"' in body
+          and all(k in body for k in ("착불", "대신 결제", "현금 받아", "입금 대기", "대금 수령", "계좌이체 후")))
+    check("v4.5.8 ④ 골라픽 버튼 · 내 경로만 우회순 · 추천 배지",
+          'id="golla-btn"' in body and "function toggleGolla" in body
+          and 'id="golla-strip"' in body and "골라픽 추천" in body and "badge.golla" in body)
+    check("v4.5.8 ④ [↻ 새 픽] 버튼 + 즉시 새로 고침",
+          'id="newpick-btn"' in body and "function refreshPicks" in body and "↻ 새 픽" in body)
+    check("v4.5.8 ④ 픽 출발! 로 통일 · 출발 후 잠금",
+          body.count("픽 출발!") >= 5 and "function startCourse" in body
+          and "course-start-btn" in body and "class=\"lock-strip\"" in body
+          and "진행 중인 코스를 마친 뒤" in body)
+    check("v4.5.8 ④ 진행 중 카드 깜박임 · 이동수단·도착 예정·도착 임박 배너",
+          "mission-card live" in body and "livePulse" in body
+          and "function liveEtaHtml" in body and "도착 예정" in body
+          and 'id="near-banner"' in body and "픽러너가 근처에 왔어요" in body
+          and "도착 약" in body and "function renderNearBanner" in body)
+    check("v4.5.8 ④ 픽존 지도 핀 카드에서 코스 담기 + 픽 출발!",
+          "function addToCourseFromMap" in body and "pc-add" in body
+          and "acceptFromMap" in body and "map-route-live" in body)
+    check("v4.5.8 ⑤ 신뢰 배터리 40% 시작 · 4단계 색상(초록·주황·핑크·빨강 깜박임)",
+          "기본 40%에서 시작" in body and "bat-state" in body
+          and all(c in body for c in ("#10B981", "#F97316", "#EC4899", "#EF4444"))
+          and "batDanger" in body and "function applyBatteryUi" in body
+          and 'id="my-bat-state"' in body and 'id="stat-battery"' in body)
+    check("v4.5.8 ⑤ 마이 픽런 재미 요소(출퇴근길 수익·거리·배지·고마움 칭찬)",
+          all(k in body for k in ('id="mf-earn"', 'id="mf-dist"', 'id="mf-badges"', 'id="mf-praise"'))
+          and "출퇴근길 수익" in body and "이동 거리" in body and "고마움" in body)
+    check("v4.5.8 ⑦ 살아 움직이는 P+→ 로고(호흡·톡 반응) + 클릭 시 음성 AI",
+          'id="brand-btn"' in body and 'class="brand-btn"' in body
+          and "brandBreath" in body and "brandPop" in body and "function brandPulse" in body
+          and 'id="voice-modal"' in body and "function openVoiceHelper" in body
+          and "speechSynthesis" in body and 'u.lang = "ko-KR"' in body
+          and "function toggleVoiceGuide" in body and "function replayVoice" in body
+          and "다시 듣기" in body and "음성 끄기" in body and "startVoiceInput" in body)
+    check("v4.5.8 ⑦ 픽 출발·픽 요청 완료 순간 로고 반짝 + 짧은 음성 안내",
+          "function announcePick" in body
+          and "픽 출발이 시작됐어요. 안전하게 이동하세요." in body
+          and "픽 요청이 등록됐어요. 주변 픽러너에게 알렸습니다." in body)
     check("약관 서비스명·상호 = 픽런(PickRun)", "서비스명: 픽런 (PickRun)" in terms
           and "운영자(이하 \"회사\"): 픽런(PickRun)" in terms)
     check("약관에 픽러너 호칭 명시", "픽러너(PickRunner)" in terms and "픽러너 수수료" in terms)
@@ -821,7 +1097,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v9" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v11" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
