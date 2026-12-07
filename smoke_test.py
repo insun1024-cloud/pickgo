@@ -55,15 +55,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=455"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=455",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=456"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=456",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.5 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.6 · 김포·검단·서해구" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
@@ -491,7 +491,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.5", (c.get("/healthz").get_json() or {}).get("version") == "4.5.5",
+    check("앱 버전 4.5.6", (c.get("/healthz").get_json() or {}).get("version") == "4.5.6",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -709,7 +709,7 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.5.5", "v4.5.5 기준" in terms and "문서 버전 v1.5" in terms)
+    check("약관 기준 버전 v4.5.6", "v4.5.6 기준" in terms and "문서 버전 v1.6" in terms)
     check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
@@ -724,7 +724,7 @@ def client_checks():
     check("월정액 픽 상품 조항(월 9,900원·30일·자동 갱신·해지·7일 전액 환불·일할 계산)",
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
-    check("약관 문서 버전 v1.5 반영", "문서 버전 v1.5" in terms and "v1.5 (2026-12-07)" in terms)
+    check("약관 문서 버전 v1.6 반영", "문서 버전 v1.6" in terms and "v1.6 (2026-12-07)" in terms)
     check("코스 운영 기준(최대 3건·순서·출발 후 추가 금지) 약관 명시",
           all(k in terms for k in ("코스(최대 3건 묶음 픽)", "도보·자전거·차량",
                                    "출발 후에는 안전과 정시 도착을 위해", "최대 3건까지")))
@@ -739,6 +739,48 @@ def client_checks():
           and "제21조 (문의)" in terms)
     check("약관 수령 확인: [픽 받았어요] 즉시 확정 + 2시간 자동 확정",
           "[픽 받았어요]" in terms and "즉시 정산이 확정" in terms and "2시간" in terms)
+
+    # ── v4.5.6 방어·보호 조항 8종 (약관 본문) ──
+    check("v4.5.6 ① 파손·분실 배상 주체 = 픽러너 본인(회사 직접 배상 아님)",
+          all(k in terms for k in ("직접 배상 의무자가 아니며 자기 자금으로 배상하지 않습니다",
+                                   "픽러너 본인",
+                                   "정산 보류·증거 패키지 제공·분쟁 중재",
+                                   "권장 상한 1건당 30만 원")))
+    check("v4.5.6 ② 결제대금 = PG사 결제대금예치(에스크로) 위탁",
+          all(k in terms for k in ("전자지급결제대행사(PG사)의 결제대금예치(에스크로)",
+                                   "전자금융업자로서 예치금을 직접 보유하지 않으며",
+                                   "PG사에 정산을 지시")))
+    check("v4.5.6 ③ 회사 비용 부담 제한(수익 세금만·실수 취소 보상 월 2회 한정)",
+          all(k in terms for k in ("중개수수료 및 안심이용료 수익에 해당하는 세금에 한해 부담",
+                                   "거래 전체 금액에 대한 세금을 대신 부담하지 않습니다",
+                                   "PG 수수료 정책은 변경 시 7일 전 공지합니다",
+                                   "월 2회 한정 안심이용료(500원) 면제권 또는 우선배차 혜택",
+                                   "취소 수수료를 부과하거나 이용을 제한")))
+    check("v4.5.6 ④ 반송 시 왕복 반송 비용 = 픽 요청자 부담",
+          all(k in terms for k in ("왕복 반송 비용(추가 심부름비)은 픽 요청자 부담입니다",
+                                   "결제금에서 공제하거나 픽 요청자에게 추가 청구")))
+    check("v4.5.6 ⑤ 교통사고·제3자 손해·법령 위반 책임 = 픽러너 본인",
+          all(k in terms for k in ("교통사고, 제3자에 대한 인적·물적 손해",
+                                   "「도로교통법」 등 관계 법령 위반에 대한 모든 민·형사상 책임",
+                                   "회사는 이에 대해 책임을 지지 않습니다")))
+    check("v4.5.6 ⑥ 밀봉·포장 내부 미확인 + 임의 개봉 절대 금지",
+          all(k in terms for k in ("내부를 개봉하여 내용물의 진위·수량·작동 상태·내부 파손 여부를 확인할 의무와 권한이 없으며",
+                                   "외관상 이상 유무만을 기준으로",
+                                   "임의로 절대 개봉하거나 훼손할 수 없으며",
+                                   "무단 개봉이 확인되면 제15조(이용 제한·블랙리스트)의 제재와 손해배상 책임을 집니다")))
+    check("v4.5.6 ⑦ 근거 없는 일방 보류·제재 금지 + 사유 공개·소명 보장",
+          all(k in terms for k in ("근거 기록 없이 일방적으로 정산을 보류하거나 계정을 정지하지 않으며",
+                                   "구체적 사유와 근거 자료를 앱 내 채팅으로 즉시 공개",
+                                   "이의 제기(7일 이내) 및 소명 절차를 보장")))
+    check("v4.5.6 ⑧ 수수료·안심이용료 변경 30일 전 공지 + 소급 적용 금지",
+          all(k in terms for k in ("최소 30일 전에 앱 공지로 알리며",
+                                   "변경된 요금을 소급 적용하지 않습니다")))
+    check("v4.5.6 첫 화면 컴팩트 개편(경로 카드 축소·내 코스 0건 숨김)",
+          "v4.5.6 첫 화면 컴팩트" in body
+          and 'class="course-panel hidden"' in body
+          and all(f'data-mode="{m}"' in body for m in ("walk", "bike", "car")))
+    check("v4.5.6 약관 요약 모달 문서 v1.6 · 밀봉 항목",
+          "문서 v1.6" in body and "밀봉·포장 물품은 열지 않습니다" in body)
     check("약관 서비스명·상호 = 픽런(PickRun)", "서비스명: 픽런 (PickRun)" in terms
           and "운영자(이하 \"회사\"): 픽런(PickRun)" in terms)
     check("약관에 픽러너 호칭 명시", "픽러너(PickRunner)" in terms and "픽러너 수수료" in terms)

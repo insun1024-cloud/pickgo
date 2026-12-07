@@ -23,8 +23,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=455">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=455">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=456">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=456">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -340,11 +340,12 @@
   .page-head p { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
   /* ── 내 가는 길 루트 (PickRun signature) ─────────────────── */
+  /* v4.5.6 첫 화면 컴팩트 — 경로 카드 높이·여백 축소, 이동수단 칩 한 줄 유지 */
   .route-card {
     position: relative;
-    margin: 12px 16px 0;
-    padding: 13px 15px 12px;
-    border-radius: 18px;
+    margin: 8px 16px 0;
+    padding: 10px 13px 9px;
+    border-radius: 16px;
     background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF7 100%);
     border: 1px solid #F3E7CE;
     box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03), 0 10px 24px rgba(25, 31, 40, 0.05);
@@ -354,28 +355,28 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 7px;
+    margin-bottom: 4px;
   }
   .rc-title {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--ink);
   }
   .rc-title .ic { width: 15px; height: 15px; color: var(--gold-600); stroke-width: 2.2; }
-  .rc-title .rc-ico { display: block; width: 18px; height: 18px; flex-shrink: 0; border-radius: 5px; box-shadow: 0 0 0 1px #EDF1F7; }
+  .rc-title .rc-ico { display: block; width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px; box-shadow: 0 0 0 1px #EDF1F7; }
   .mascot { display: block; overflow: visible; }
   @keyframes mascotBob {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
     50% { transform: translateY(-1.8px) rotate(2deg); }
   }
   .rc-edit {
-    height: 26px;
-    padding: 0 9px;
-    border-radius: 8px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 7px;
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: #6B7684;
@@ -389,13 +390,13 @@
     align-items: center;
     gap: 5px;
     width: 100%;
-    margin-top: 11px;
+    margin-top: 7px;
     padding: 0;
     border: none;
     background: none;
     cursor: pointer;
   }
-  .rct-pin { display: block; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; object-fit: contain; }
+  .rct-pin { display: block; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px; object-fit: contain; }
   .rct-pin.from { filter: drop-shadow(0 2px 4px rgba(249, 115, 22, 0.22)); }
   .rct-pin.to { filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.22)); }
   .rct-seg {
@@ -409,29 +410,29 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
     border-radius: 50%;
     background: #FFFFFF;
     border: 1.5px solid #E4EBF6;
     box-shadow: 0 3px 9px rgba(3, 36, 86, 0.10);
     color: #B26A00;
   }
-  .rct-mode img { display: block; width: 26px; height: 26px; border-radius: 50%; }
+  .rct-mode img { display: block; width: 22px; height: 22px; border-radius: 50%; }
   .rct-chip {
     display: inline-block;
     flex: 0 0 auto;
-    height: 23px;
-    padding: 0 9px;
+    height: 22px;
+    padding: 0 8px;
     border-radius: 999px;
     background: #EEF4FF;
     border: 1px solid #C9D9FF;
     color: #2456C9;
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 21px;
+    line-height: 20px;
     white-space: nowrap;
   }
   .rct-chip::before {
@@ -445,7 +446,7 @@
     vertical-align: 1px;
   }
   .rct-chip b { font-size: 11.5px; font-weight: 800; color: #032456; letter-spacing: -0.02em; }
-  .rc-ends { display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; }
+  .rc-ends { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; }
   .rc-end {
     flex: 1 1 0;
     min-width: 0;
@@ -480,7 +481,7 @@
   .rc-end.to .rc-end-k::before { background: #10B981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16); }
   .rc-place {
     max-width: 100%;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: -0.035em;
     color: var(--ink);
@@ -492,10 +493,10 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 9px;
-    padding-top: 9px;
+    margin-top: 6px;
+    padding-top: 6px;
     border-top: 1px solid var(--line);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--muted);
   }
@@ -506,9 +507,9 @@
     display: flex;
     align-items: center;
     gap: 3px;
-    margin-top: 11px;
+    margin-top: 7px;
     padding: 3px;
-    border-radius: 12px;
+    border-radius: 11px;
     background: #F2F5F9;
     border: 1px solid #EBEFF4;
   }
@@ -524,14 +525,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    height: 36px;
+    gap: 5px;
+    height: 30px;
     padding: 0 4px 0 3px;
-    border-radius: 11px;
+    border-radius: 9px;
     border: none;
     background: transparent;
     color: #6B7684;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: -0.03em;
     white-space: nowrap;
@@ -541,14 +542,14 @@
   .rc-mode .m-ico {
     display: grid;
     place-items: center;
-    flex: 0 0 26px;
-    width: 26px;
-    height: 26px;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: #FFFFFF;
     box-shadow: 0 0 0 1px #E4EBF6;
   }
-  .rc-mode .m-ico img { display: block; width: 21px; height: 21px; border-radius: 50%; }
+  .rc-mode .m-ico img { display: block; width: 18px; height: 18px; border-radius: 50%; }
   .rc-mode.active {
     background: #FEBC0B;
     border-color: #FEBC0B;
@@ -839,8 +840,8 @@
     align-items: center;
     gap: 7px;
     width: calc(100% - 32px);
-    height: 38px;
-    margin: 8px 16px 0;
+    height: 34px;
+    margin: 6px 16px 0;
     padding: 0 11px;
     border-radius: 12px;
     border: 1px solid var(--line);
@@ -872,9 +873,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 18px 18px 10px;
+    padding: 12px 18px 6px;
   }
-  .section-head h2 { font-size: 17.5px; font-weight: 800; letter-spacing: -0.04em; color: var(--navy-900); display: flex; align-items: center; gap: 6px; }
+  .section-head h2 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.04em; color: var(--navy-900); display: flex; align-items: center; gap: 6px; }
   .section-head h2 .sh-ico { display: block; width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; box-shadow: 0 0 0 1px #EDF1F7; }
   .section-note { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
 
@@ -884,9 +885,9 @@
     align-items: center;
     gap: 6px;
     width: calc(100% - 32px);
-    margin: 7px 16px 0;
+    margin: 5px 16px 0;
     padding: 0 10px 0 8px;
-    height: 30px;
+    height: 26px;
     border-radius: 10px;
     background: rgba(16, 185, 129, 0.08);
     border: 1px solid rgba(16, 185, 129, 0.18);
@@ -951,21 +952,21 @@
 
   .chips {
     display: flex;
-    gap: 7px;
+    gap: 6px;
     overflow-x: auto;
-    padding: 0 16px 4px;
+    padding: 0 16px 3px;
     scrollbar-width: none;
   }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     flex-shrink: 0;
-    height: 34px;
-    padding: 0 13px;
+    height: 30px;
+    padding: 0 12px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
     background: #fff;
     color: #56657D;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease;
@@ -983,7 +984,7 @@
     display: flex;
     flex-direction: column;
     gap: 9px;
-    padding: 8px 16px 0;
+    padding: 6px 16px 0;
   }
   .call-card {
     position: relative;
@@ -3571,12 +3572,12 @@
   .hook-banner {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     width: calc(100% - 32px);
-    min-height: 38px;
-    margin: 10px 16px 0;
-    padding: 0 12px;
-    border-radius: 12px;
+    min-height: 30px;
+    margin: 8px 16px 0;
+    padding: 0 11px;
+    border-radius: 11px;
     border: 1px solid rgba(245, 158, 11, 0.24);
     background: linear-gradient(100deg, #FFFAEE 0%, #F6F9FF 62%, #F2F7FF 100%);
     color: #5A4A2E;
@@ -3591,7 +3592,7 @@
   .hook-banner .hb-ico {
     display: grid;
     place-items: center;
-    width: 22px; height: 22px;
+    width: 20px; height: 20px;
     flex-shrink: 0;
     border-radius: 7px;
     background: #FFFFFF;
@@ -4983,13 +4984,13 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="ic"><use href="#ic-doc"/></svg>픽런 이용약관 · 운영수칙 요약</div>
-    <div class="sheet-sub">시행일 2026년 12월 7일 · 문서 v1.3 · 전문은 맨 아래 버튼에서 확인</div>
+    <div class="sheet-sub">시행일 2026년 12월 7일 · 문서 v1.6 · 전문은 맨 아래 버튼에서 확인</div>
     <div class="terms-core">
-      <div class="terms-core-item"><b>1. 회사는 '이동·전달 중개자'입니다</b><span>픽런은 가벼운 물건의 픽업·전달을 중개하는 통신판매중개자이며 거래 당사자가 아닙니다. 물건의 진위·작동·하자·파손·분실·환불 문제에 회사는 일체 개입하지 않습니다.</span></div>
+      <div class="terms-core-item"><b>1. 회사는 '이동·전달 중개자'입니다</b><span>픽런은 가벼운 물건의 픽업·전달을 중개하는 통신판매중개자이며 거래 당사자가 아닙니다. 물건의 진위·작동·하자·환불 문제에 회사는 일체 개입하지 않으며, 운송 중 파손·분실의 배상 의무자는 회사가 아니라 픽러너 본인입니다.</span></div>
       <div class="terms-core-item"><b>2. 증빙은 사진 2장</b><span>픽업지 상태 사진 1장 + 도착지 문 앞 사진 1장이 완료·정산의 기준입니다. 사진으로 확인되지 않는 주장은 인정되기 어렵습니다.</span></div>
       <div class="terms-core-item"><b>3. 금지품목</b><span>현금, 금·귀금속, 유가증권, 위험물(인화·폭발·유해물), 마약·불법물품, 살아있는 동물은 접수할 수 없습니다. 위반 시 서비스 이용이 정지되고 회사는 책임지지 않습니다.</span></div>
-      <div class="terms-core-item"><b>4. 30만 원 이상 고가품</b><span>TV·노트북 등 일반 고가품은 '회사 배상 제외 및 본인 책임'에 동의(체크)한 경우에만 이용할 수 있으며, 분실·파손 보상은 회사가 부담하지 않습니다.</span></div>
-      <div class="terms-core-item"><b>5. 요금</b><span>기본 심부름비 5,000원부터(픽 요청자 책정), 픽 요청자 안심이용료 500원, 픽러너 중개수수료 15%. 결제금은 완료 전까지 에스크로로 보관됩니다.</span></div>
+      <div class="terms-core-item"><b>4. 30만 원 이상 고가품</b><span>TV·노트북 등 일반 고가품은 '회사 배상 제외 및 본인 책임'에 동의(체크)한 경우에만 이용할 수 있으며, 분실·파손 보상은 회사가 부담하지 않습니다(배상 의무는 픽러너 본인 또는 픽 요청자 본인 책임).</span></div>
+      <div class="terms-core-item"><b>5. 요금</b><span>기본 심부름비 5,000원부터(픽 요청자 책정), 픽 요청자 안심이용료 500원, 픽러너 중개수수료 15%. 결제금은 완료 전까지 회사가 지정한 PG사의 결제대금예치(에스크로)로 보관됩니다.</span></div>
       <div class="terms-core-item"><b>6. 정산</b><span>픽 요청자가 [픽 받았어요]를 누르면 즉시 정산되고, 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정됩니다. 2시간 안에 이의를 제기하면 정산이 자동으로 보류됩니다.</span></div>
       <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽러너 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽러너에게 보상한 뒤 차액 환불됩니다.</span></div>
       <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
@@ -4999,8 +5000,9 @@
       <div class="terms-core-item"><b>12. 리뷰·신뢰 배터리</b><span>실제 완료된 픽업·부탁 1건당 1리뷰만 작성할 수 있습니다. 허위·어뷰징·욕설·협박·개인정보 노출 리뷰는 자동 차단·삭제되고, 권리침해 신고가 접수되면 최대 30일간 임시 게시중단될 수 있습니다.</span></div>
       <div class="terms-core-item"><b>13. AI 안내는 참고용</b><span>AI의 예상 무게·크기 판정과 묶음 경유 예상 도착 시간(ETA)은 참고 정보이며, 오차로 생긴 불이익에 대해 회사는 책임지지 않습니다.</span></div>
       <div class="terms-core-item"><b>14. 문의는 앱 안에서</b><span>전화 상담은 운영하지 않으며, 앱 내 채팅과 문자 문의로만 접수합니다.</span></div>
-      <div class="terms-core-item"><b>15. 분쟁은 기록으로 자동 정리</b><span>분쟁이 접수되면 2컷 사진·촬영 시각·채팅 로그·이동 경로를 한 묶음으로 모아 24시간 안에 1차 자동 판정하고, 사람 확인이 필요하면 3영업일 안에 결과를 알려드립니다. 픽러너의 고의·중과실로 인한 파손·분실은 실제 손해액 기준 1건당 30만 원까지 배상하며, 허위 신고는 신뢰 배터리 차감·이용 제한 대상입니다.</span></div>
+      <div class="terms-core-item"><b>15. 분쟁은 기록으로 자동 정리</b><span>분쟁이 접수되면 2컷 사진·촬영 시각·채팅 로그·이동 경로를 한 묶음으로 모아 24시간 안에 1차 자동 판정하고, 사람 확인이 필요하면 3영업일 안에 결과를 알려드립니다. 픽러너의 고의·중과실로 인한 파손·분실은 픽러너 본인이 실제 손해액 기준 1건당 30만 원(권장 상한)까지 배상하며, 회사는 정산 보류·증거 패키지·중재만 지원합니다. 허위 신고는 신뢰 배터리 차감·이용 제한 대상입니다.</span></div>
       <div class="terms-core-item"><b>16. 월정액 픽 (월 9,900원)</b><span>동네 사장님 단골배송·단골가게 배지·우선 노출 3회를 담은 월정액 상품입니다. 결제일부터 30일이고 해지하지 않으면 매월 자동 갱신됩니다. 앱에서 언제든지 해지할 수 있고 다음 결제일부터 과금되지 않으며, 결제 후 7일 이내·혜택 미사용이면 전액 환불, 그 뒤에는 남은 기간을 일할 계산해 환불합니다.</span></div>
+      <div class="terms-core-item"><b>17. 밀봉·포장 물품은 열지 않습니다</b><span>회사와 픽러너는 밀봉·포장된 물품의 내부를 확인할 의무와 권한이 없고 외관만 확인합니다. 픽러너가 전달 중 임의로 개봉·훼손하면 이용 제한·영구 정지와 손해배상 책임이 따릅니다.</span></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
       <a href="/terms" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;">약관 · 개인정보처리방침 전문 보기</a>
