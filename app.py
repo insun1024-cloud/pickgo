@@ -30,7 +30,11 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.16"
+APP_VERSION = "4.5.17"
+
+# ── v4.5.17 비·눈 오는 날 선택 팁 ─────────────────────────────
+# 정식 기상청 API 연동 전: `비·눈 젖음 방지` 체크·우천 모드에서만 1줄 추천 바를 띄우고,
+# +500원·+1,000원은 강제 할증이 아니라 픽 요청자가 1탭으로 고르는 자율 팁입니다(11% 동일).
 
 # ── v4.5.16 픽 페이(PickPay) · 번개픽 · 현장 UX ─────────────────────
 # 결제 브랜드: 픽런(P + →) 2색 SVG 배지 + 절제된 네이비·블랙 + 앰버골드.
@@ -420,7 +424,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v19";
+const CACHE_NAME = "pickrun-shell-v20";
 const SHELL = [
   "/",
   "/terms",
@@ -969,6 +973,16 @@ def _net(price):
     return int(price) - round(int(price) * COMMISSION_RATE)
 
 
+def _safe_add_column(conn, table, col, ddl):
+    """스키마에 새 컬럼을 더합니다. 여러 요청이 동시에 들어와도 500이 나지 않게
+    `duplicate column name` 오류는 조용히 넘깁니다. (v4.5.17 동시 요청 마이그레이션 경합 수정)"""
+    try:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+    except sqlite3.OperationalError as exc:
+        if "duplicate column name" not in str(exc).lower():
+            raise
+
+
 def get_db():
     conn = sqlite3.connect(DB_PATH, timeout=5)
     conn.row_factory = sqlite3.Row
@@ -1246,7 +1260,7 @@ def get_db():
         ("started_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
-            conn.execute(f"ALTER TABLE calls ADD COLUMN {col} {ddl}")
+            _safe_add_column(conn, "calls", col, ddl)
 
     # v4.5.16 call_extras — 픽런 톡 5초 영상 확인 기록(후면 무음 확인 → 1탭 확정)
     extra_cols = {row[1] for row in conn.execute("PRAGMA table_info(call_extras)").fetchall()}
@@ -1255,18 +1269,18 @@ def get_db():
         ("video_check_ok", "TEXT DEFAULT ''"),
     ):
         if col not in extra_cols:
-            conn.execute(f"ALTER TABLE call_extras ADD COLUMN {col} {ddl}")
+            _safe_add_column(conn, "call_extras", col, ddl)
 
     # v4.5.16 1:1 문의 — 분야·첨부 사진 컬럼
     inq_cols = {row[1] for row in conn.execute("PRAGMA table_info(inquiries)").fetchall()}
     for col, ddl in (("field", "TEXT DEFAULT ''"), ("photo", "TEXT DEFAULT ''")):
         if col not in inq_cols:
-            conn.execute(f"ALTER TABLE inquiries ADD COLUMN {col} {ddl}")
+            _safe_add_column(conn, "inquiries", col, ddl)
 
     # 기존 DB의 users 테이블에도 경고 누적 컬럼을 더합니다.(v4.5.8 배터리 점수제)
     user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
     if "warning_count" not in user_cols:
-        conn.execute("ALTER TABLE users ADD COLUMN warning_count INTEGER DEFAULT 0")
+        _safe_add_column(conn, "users", "warning_count", "INTEGER DEFAULT 0")
 
     # 예전 버전에서 만들어진 DB에도 시드 콜 사진을 한 번만 채워 넣습니다.
     for sid, photo in (("call_seed_1", "item_appliance.jpg"),
@@ -1308,7 +1322,7 @@ def get_db():
             if existing is None:
                 conn.execute(
                     """
-                    INSERT INTO calls (
+                    INSERT OR IGNORE INTO calls (
                         id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                         price, client_fee, eta, nearby, walk, prepaid_ok,
                         regular, shop, urgent, boost_fee,

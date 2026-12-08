@@ -25,8 +25,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4516">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4516">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4517">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4517">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -6298,6 +6298,40 @@
   .wet-box.on { border-color: #4E5968; background: #F5F6F8; }
   .badge.wet { background: #F5F6F8; color: #4E5968; box-shadow: inset 0 0 0 1px #DCE1E6; }
 
+  /* ── v4.5.17 비·눈 오는 날 선택 팁 (강제 할증 아님) ────── */
+  .wet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .wet-head > label { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: #4E5968; }
+  .wet-weather {
+    flex: 0 0 auto; height: 28px; padding: 0 10px; border-radius: 9px;
+    border: 1px solid #E8EBEE; background: #FFFFFF; color: #7C8A99;
+    font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  .wet-weather.on { border-color: #C9D6E4; background: #EEF4FA; color: #2B3A4A; }
+  .wet-tip {
+    padding: 10px 11px 9px; border-radius: 12px;
+    border: 1px solid #DCE6F0; background: #F7FAFD;
+  }
+  .wet-tip .wt-text {
+    font-size: 11.5px; font-weight: 700; color: #2B3A4A; line-height: 1.45; letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .wet-tip .wt-text b { font-weight: 900; color: #191F28; }
+  .wet-tip .wt-btns { display: flex; gap: 6px; margin-top: 8px; }
+  .wet-tip .wt-btn {
+    flex: 1 1 0; height: 34px; border-radius: 10px;
+    border: 1px solid #C9D6E4; background: #FFFFFF; color: #2B3A4A;
+    font-size: 12px; font-weight: 800; letter-spacing: -0.02em;
+    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.12s, border-color 0.12s;
+  }
+  .wet-tip .wt-btn:active { transform: scale(0.97); }
+  .wet-tip .wt-btn.on { border-color: #FF8A00; background: #FF8A00; color: #1A1207; }
+  .wet-tip .wt-note { display: block; margin-top: 7px; font-size: 10px; font-weight: 600; color: #7C8A99; line-height: 1.4; }
+  .wet-tip .wt-note b { font-weight: 800; color: #B36A00; }
+  @media (max-width: 360px) {
+    .wet-tip .wt-text { font-size: 11px; }
+    .wet-tip .wt-btn { height: 32px; font-size: 11.5px; }
+  }
+
   /* ── 5초 영상 확인 (픽런 톡) ─────────────────────────── */
   .video-check-bar { display: flex; gap: 6px; margin-top: 8px; }
   .video-check-bar button {
@@ -7223,14 +7257,28 @@
 
         <!-- v4.5.16 비·눈 젖음 방지 — 방수·비닐 포장 체크 -->
         <div class="field">
-          <label>비·눈 젖음 방지 <span class="opt-tag">선택</span></label>
+          <div class="wet-head">
+            <label>비·눈 젖음 방지 <span class="opt-tag">선택</span></label>
+            <!-- v4.5.17 우천·눈 날씨 모드 (정식 기상청 API 연동 전 임시 안내 칩) -->
+            <button type="button" class="wet-weather" id="wet-weather-chip" onclick="toggleWetWeather()"
+                    aria-pressed="false" aria-label="오늘 비·눈 오는 날 안내 켜기">☔ 오늘 비·눈</button>
+          </div>
           <label class="wet-box" id="wet-box" for="req-waterproof">
             <input id="req-waterproof" type="checkbox" onchange="toggleWaterproof(this.checked)">
             <div class="wb-body">
               <b>방수·비닐 포장 필요 · 우천 시 차량 권장</b>
-              <span>목록·상세에 `☔ 젖음 주의` 배지가 붙고, 픽러너에게 비닐·방수 보호 안내가 전달돼요</span>
+              <span>목록·상세에 ☔ 젖음 주의 배지가 붙고, 픽러너에게 비닐·방수 보호 안내가 전달돼요</span>
             </div>
           </label>
+          <!-- v4.5.17 비·눈 오는 날 선택 팁 — 강제 할증 없음 · 요청자 자율 선택(1탭) -->
+          <div class="wet-tip hidden" id="wet-tip">
+            <div class="wt-text" id="wet-tip-text">🌧️ 비·눈 오는 날 · <b>+500원 또는 +1,000원</b> 얹으면 훨씬 빨리 잡혀요</div>
+            <div class="wt-btns">
+              <button type="button" class="wt-btn" id="wet-tip-500" onclick="pickWeatherTip(500)" aria-pressed="false">+500원</button>
+              <button type="button" class="wt-btn" id="wet-tip-1000" onclick="pickWeatherTip(1000)" aria-pressed="false">+1,000원</button>
+            </div>
+            <div class="wt-note" id="wet-tip-note">선택 사항이에요 · 안 얹어도 기본 심부름비 그대로 등록돼요</div>
+          </div>
         </div>
 
         <div class="field">
@@ -8385,13 +8433,13 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>픽런 이용약관 · 운영수칙 요약</div>
-    <div class="sheet-sub">시행일 2026년 12월 8일 · 문서 v1.12 · 전문은 맨 아래 버튼에서 확인</div>
+    <div class="sheet-sub">시행일 2026년 12월 9일 · 문서 v1.13 · 전문은 맨 아래 버튼에서 확인</div>
     <div class="terms-core">
       <div class="terms-core-item"><b>1. 회사는 '이동·전달 중개자'입니다</b><span>픽런은 가벼운 물건의 픽업·전달을 중개하는 통신판매중개자이며 거래 당사자가 아닙니다. 물건의 진위·작동·하자·환불 문제에 회사는 일체 개입하지 않으며, 운송 중 파손·분실의 배상 의무자는 회사가 아니라 픽러너 본인입니다.</span></div>
       <div class="terms-core-item"><b>2. 증빙은 사진 2장</b><span>픽업지 상태 사진 1장 + 도착지 문 앞 사진 1장이 완료·정산의 기준입니다. 사진으로 확인되지 않는 주장은 인정되기 어렵습니다.</span></div>
       <div class="terms-core-item"><b>3. 금지품목</b><span>현금, 금·귀금속, 유가증권, 위험물(인화·폭발·유해물), 마약·불법물품, 살아있는 동물은 접수할 수 없습니다. 위반 시 서비스 이용이 정지되고 회사는 책임지지 않습니다.</span></div>
       <div class="terms-core-item"><b>4. 30만 원 이상 고가품</b><span>TV·노트북 등 일반 고가품은 '회사 배상 제외 및 본인 책임'에 동의(체크)한 경우에만 이용할 수 있으며, 분실·파손 보상은 회사가 부담하지 않습니다(배상 의무는 픽러너 본인 또는 픽 요청자 본인 책임).</span></div>
-      <div class="terms-core-item"><b>5. 요금</b><span>가벼운 일반 픽 최소 심부름비 3,000원부터(픽 요청자 책정), 픽 요청자 안심이용료 500원, 픽러너 중개수수료 11%. 번개픽은 +1,000원(픽러너 +800원 추가 지급 · 픽런 200원)입니다. 결제는 픽 페이·카카오페이·네이버페이·토스페이·카드·계좌·휴대폰으로 하고, 결제금은 완료 전까지 PG사의 결제대금예치(에스크로)로 보관됩니다.</span></div>
+      <div class="terms-core-item"><b>5. 요금</b><span>가벼운 일반 픽 최소 심부름비 3,000원부터(픽 요청자 책정), 픽 요청자 안심이용료 500원, 픽러너 중개수수료 11%. 번개픽은 +1,000원(픽러너 +800원 추가 지급 · 픽런 200원)입니다. 비·눈 오는 날의 +500원·+1,000원 팁은 강제 할증이 아닌 픽 요청자 자율 선택이며, 같은 11% 기준으로 정산됩니다. 결제는 픽 페이·카카오페이·네이버페이·토스페이·카드·계좌·휴대폰으로 하고, 결제금은 완료 전까지 PG사의 결제대금예치(에스크로)로 보관됩니다.</span></div>
       <div class="terms-core-item"><b>6. 정산</b><span>픽 요청자가 [픽 받았어요]를 누르면 즉시 정산되고, 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정됩니다. 2시간 안에 이의를 제기하면 정산이 자동으로 보류됩니다.</span></div>
       <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽러너 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽러너에게 보상한 뒤 차액 환불됩니다.</span></div>
       <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
@@ -8870,6 +8918,11 @@
   let flashPick = false;
   let contactMode = "부재 시 050 안심통화";
   let waterproofPick = false;
+  // v4.5.17 비·눈 선택 팁(강제 할증 아님) · 우천/눈 날씨 모드
+  let weatherTipAmt = 0;        // 0 · 500 · 1,000 (요청자가 1탭으로 고른 금액)
+  let weatherTipBase = null;    // 팁을 얹기 직전의 심부름비(다른 경로로 금액이 바뀌면 자동 해제)
+  let wetWeatherMode = false;   // 기상청 API 연동 전 임시 우천·눈 모드
+  let wetWeatherAuto = false;   // 젖음 방지 체크로 자동 켜졌는지
   let payInfo = null;
   let payPending = "픽 페이 1초 결제";
   let payLinked = null;
@@ -10032,6 +10085,8 @@
       + (flashPick ? " + 번개픽 1,000원(픽러너 +800)" : ""));
     setText("req-submit-text", "픽 요청하기 · " + requestPayTotal().toLocaleString() + "원");
     renderPrice();
+    // v4.5.17 금액이 어느 경로로 바뀌든 비·눈 팁 선택 상태를 실제 금액과 맞춥니다.
+    renderWetTip();
   }
 
   function toggleUrgent(el) {
@@ -10426,6 +10481,12 @@
     if (wet) wet.checked = false;
     const wetBox = document.getElementById("wet-box");
     if (wetBox) wetBox.classList.remove("on");
+    // v4.5.17 비·눈 선택 팁·날씨 모드 초기화
+    weatherTipAmt = 0;
+    weatherTipBase = null;
+    wetWeatherMode = false;
+    wetWeatherAuto = false;
+    renderWetTip();
     pickContact("부재 시 050 안심통화");
     updateFeeSummary();
     updateFeeGuide();
@@ -13651,8 +13712,91 @@
     if (box) box.classList.toggle("on", waterproofPick);
     const cb = document.getElementById("req-waterproof");
     if (cb) cb.checked = waterproofPick;
+    // v4.5.17 정식 기상청 API 연동 전에는 `비·눈 젖음 주의` 체크가 날씨 모드와 자동으로 이어집니다.
+    if (waterproofPick) { wetWeatherMode = true; wetWeatherAuto = true; }
+    else if (wetWeatherAuto) { wetWeatherMode = false; wetWeatherAuto = false; }
+    renderWetTip();
     if (waterproofPick) showToast("방수·비닐 포장 픽으로 등록돼요 · 픽러너에게 젖음 주의 안내", "depart");
     return waterproofPick;
+  }
+
+  /* ── v4.5.17 비·눈 오는 날 선택 팁 ────────────────────────
+     회사 부담·강제 할증 없이 요청자가 원할 때만 1탭으로 얹습니다.
+     얹은 금액은 일반 심부름비와 같은 11% 기준으로 정산됩니다. */
+  function wetWeatherOn() {
+    return !!(waterproofPick || wetWeatherMode);
+  }
+
+  // 팁 선택 상태가 지금 금액과 맞는지 확인하고, 다른 경로로 금액이 바뀌었으면 선택만 조용히 해제합니다.
+  function activeWeatherTip() {
+    const tip = Number(weatherTipAmt) || 0;
+    if (!tip) return 0;
+    const base = Number(weatherTipBase);
+    if (!(base >= 3000) || Number(selectedPrice) !== base + tip) {
+      weatherTipAmt = 0;
+      weatherTipBase = null;
+      return 0;
+    }
+    return tip;
+  }
+
+  function renderWetTip() {
+    const bar = document.getElementById("wet-tip");
+    if (bar) bar.classList.toggle("hidden", !wetWeatherOn());
+    const tip = activeWeatherTip();
+    [500, 1000].forEach(v => {
+      const b = document.getElementById("wet-tip-" + v);
+      if (!b) return;
+      const sel = tip === v;
+      b.classList.toggle("on", sel);
+      b.setAttribute("aria-pressed", sel ? "true" : "false");
+    });
+    const note = document.getElementById("wet-tip-note");
+    if (note) {
+      note.innerHTML = tip
+        ? "심부름비에 <b>+" + tip.toLocaleString() + "원</b> 얹었어요 · 다시 누르면 빠져요"
+        : "선택 사항이에요 · 안 얹어도 기본 심부름비 그대로 등록돼요";
+    }
+    const chip = document.getElementById("wet-weather-chip");
+    if (chip) {
+      chip.classList.toggle("on", !!wetWeatherMode);
+      chip.setAttribute("aria-pressed", wetWeatherMode ? "true" : "false");
+    }
+    return tip;
+  }
+
+  function pickWeatherTip(amount) {
+    const n = Number(amount);
+    const want = n === 1000 ? 1000 : (n === 500 ? 500 : 0);
+    const cur = activeWeatherTip();
+    const base = cur ? Number(weatherTipBase) : Math.max(3000, Number(selectedPrice) || 3000);
+    const next = (cur === want) ? 0 : want;   // 같은 버튼을 다시 누르면 해제
+    const target = base + next;
+    if (target > 500000) {
+      showToast("심부름비는 최대 500,000원까지 올릴 수 있어요.", "alert");
+      renderWetTip();
+      return cur;
+    }
+    selectedPrice = target;
+    weatherTipAmt = next;
+    weatherTipBase = next ? base : null;
+    document.querySelectorAll("#price-presets .quick-amt").forEach(b => b.classList.remove("active"));
+    bumpAmount();
+    updateFeeSummary();
+    updateFeeGuide();
+    renderWetTip();
+    if (next) showToast("비·눈 팁 +" + next.toLocaleString() + "원 · 심부름비 " + target.toLocaleString() + "원으로 등록돼요", "fast");
+    else showToast("비·눈 팁을 뺐어요 · 기본 심부름비 그대로 등록돼요");
+    return next;
+  }
+
+  // 정식 기상청 API 연동 전 임시 날씨 모드 — 우천·눈 소식이 있을 때 선택 안내를 열어 줍니다.
+  function toggleWetWeather(force) {
+    wetWeatherMode = typeof force === "boolean" ? force : !wetWeatherMode;
+    wetWeatherAuto = false;
+    renderWetTip();
+    if (wetWeatherMode) showToast("오늘 비·눈 소식 · 젖기 쉬운 물건은 방수·비닐 포장과 차량 픽을 권해요", "depart");
+    return wetWeatherMode;
   }
 
   function pickContact(mode, el) {
@@ -14393,7 +14537,9 @@
 
   /* ── 공지사항 · 약관·정책 ─────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.16 업데이트 · 픽 페이·번개픽·알림함", d: "2026.12.08", n: true,
+    { t: "v4.5.17 업데이트 · 비·눈 오는 날 선택 팁", d: "2026.12.09", n: true,
+      b: "비·눈 젖음 방지 체크나 우천·눈 날씨 모드에서 +500원·+1,000원 팁을 1탭으로 얹을 수 있어요. 강제 할증이 아니고, 안 얹어도 기본 심부름비 그대로 등록됩니다." },
+    { t: "v4.5.16 업데이트 · 픽 페이·번개픽·알림함", d: "2026.12.08", n: false,
       b: "픽 페이 1초 결제와 번개픽(+1,000원 · 픽러너 +800원)을 열었어요. 알림함·방해금지 시간, 스캔픽, 5초 영상 확인도 함께 들어갔습니다." },
     { t: "신뢰 배터리 30일 회복형 제재 안내", d: "2026.12.08", n: true,
       b: "지각·단순 취소는 배터리 잔량으로 안내하고 30일 무사고면 회복돼요. 사기·불법물품·무단 개봉·성희롱만 즉시 영구 정지입니다." },
@@ -14407,7 +14553,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.16")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.17")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -14467,6 +14613,7 @@
     try { setInterval(() => loadNotifications(true), 20000); } catch (e) {}
     renderFavSlots();
     renderLiveStrip();
+    renderWetTip();
     initPullToRefresh();
   });
 

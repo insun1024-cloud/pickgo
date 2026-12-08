@@ -86,15 +86,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4516"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4516",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4517"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4517",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.16 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.17 · 김포·검단·서해구" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -492,8 +492,9 @@ def client_checks():
     check("금액 상한 안내(3,000 ~ 500,000원)",
           "3,000원 ~ 500,000원" in body and 'maxlength="7"' in body)
     check("마이 픽런 이번 달 활동 요약 안내", "이번 달 픽러너 활동 요약" in body)
-    check("이모지는 시그니처 배지(⚡·🕒)만 — 장식용 이모지 0개",
-          set(ch for ch in body if ord(ch) > 0x1F000) <= {"\U0001F552"},
+    # v4.5.17: 비·눈 날씨 글리프(🌧️ U+1F327)는 요구 문구라 시그니처 배지와 함께 허용합니다.
+    check("이모지는 시그니처 배지(⚡·🕒·🌧️)만 — 장식용 이모지 0개",
+          set(ch for ch in body if ord(ch) > 0x1F000) <= {"\U0001F552", "\U0001F327"},
           str(sorted(set(ch for ch in body if ord(ch) > 0x1F000))))
     check("pickgo_uid 쿠키 발급", "pickgo_uid" in r.headers.get("Set-Cookie", ""), r.headers.get("Set-Cookie", "")[:60])
 
@@ -594,7 +595,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.16", (c.get("/healthz").get_json() or {}).get("version") == "4.5.16",
+    check("앱 버전 4.5.17", (c.get("/healthz").get_json() or {}).get("version") == "4.5.17",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1106,7 +1107,7 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.5.16", "v4.5.16 기준" in terms and "문서 버전 v1.12" in terms)
+    check("약관 기준 버전 v4.5.17", "v4.5.17 기준" in terms and "문서 버전 v1.13" in terms)
     check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
@@ -1121,7 +1122,7 @@ def client_checks():
     check("월정액 픽 상품 조항(월 9,900원·30일·자동 갱신·해지·7일 전액 환불·일할 계산)",
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
-    check("약관 문서 버전 v1.12 반영", "문서 버전 v1.12" in terms and "v1.12 (2026-12-08)" in terms)
+    check("약관 문서 버전 v1.13 반영", "문서 버전 v1.13" in terms and "v1.13 (2026-12-09)" in terms)
     check("v4.5.7 받는 분 실명·연락처 별도 수집 안 함 명시(제2장·제7조·제13조)",
           all(k in terms for k in ("받는 분의 실명과 개인 연락처를 별도로 수집하지 않습니다",
                                    "받는 분의 실명·휴대폰 번호를 입력받지 않으며",
@@ -1209,7 +1210,7 @@ def client_checks():
           "PICK_STEPS_FACE" in body and "대면 전달 완료 처리" in body
           and "function isFaceMode" in body)
     check("v4.5.16 약관 요약 모달 문서 v1.12 · 밀봉·도착 호출 항목",
-          "문서 v1.12" in body and "밀봉·포장 물품은 열지 않습니다" in body
+          "문서 v1.13" in body and "밀봉·포장 물품은 열지 않습니다" in body
           and "받는 분 실명·연락처는 받지 않습니다" in body
           and "도어픽은 조용히, 대면은 도착 호출" in body)
     # ── v4.5.8 전체 개선 총집합 ─────────────────────────────
@@ -1319,8 +1320,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.16 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.16"
-          and "pickrun-shell-v19" in pickrun.SW_JS)
+    check("v4.5.17 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.17"
+          and "pickrun-shell-v20" in pickrun.SW_JS)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1386,7 +1387,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v19" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v20" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -1584,6 +1585,31 @@ def client_checks():
           'id="req-waterproof"' in body and "방수·비닐 포장 필요" in body
           and "우천 시 차량 권장" in body and "젖음 주의" in body
           and "function toggleWaterproof" in body)
+    # ── v4.5.17 비·눈 오는 날 선택 팁 ────────────────────
+    check("v4.5.17 비·눈 선택 팁 1줄 추천 바(문구·1탭 버튼 2종)",
+          'id="wet-tip"' in body
+          and "🌧️ 비·눈 오는 날 · <b>+500원 또는 +1,000원</b> 얹으면 훨씬 빨리 잡혀요" in body
+          and 'id="wet-tip-500"' in body and 'id="wet-tip-1000"' in body
+          and 'onclick="pickWeatherTip(500)"' in body and 'onclick="pickWeatherTip(1000)"' in body
+          and 'aria-pressed="false"' in body)
+    check("v4.5.17 선택 팁은 강제 아님 — 안내 1줄(기본 심부름비 그대로)",
+          "선택 사항이에요 · 안 얹어도 기본 심부름비 그대로 등록돼요" in body
+          and 'id="wet-tip-note"' in body)
+    check("v4.5.17 젖음 방지 체크·우천·눈 날씨 모드에서만 추천 바 표시",
+          "function wetWeatherOn" in body and "waterproofPick || wetWeatherMode" in body
+          and "function renderWetTip" in body and "function toggleWetWeather" in body
+          and 'id="wet-weather-chip"' in body and "wetWeatherAuto" in body)
+    check("v4.5.17 1탭 적용·재탭 해제 · 다른 금액 변경 시 자동 해제",
+          "function pickWeatherTip" in body and "function activeWeatherTip" in body
+          and "const next = (cur === want) ? 0 : want;" in body
+          and "weatherTipBase" in body and "renderWetTip();" in body)
+    check("v4.5.17 선택 팁도 같은 11% 기준(심부름비 합산) · 별도 할증 없음",
+          "requestPayTotal()" in body and "selectedPrice = target;" in body
+          and "(selectedUrgent ? 1000 : 0) + (flashPick ? 1000 : 0)" in body)
+    check("v4.5.17 약관 제8조의5 6항(자율 선택·11% 동일·강제 할증 아님)",
+          "제8조의5" in terms and "비·눈 오는 날 선택 팁(+500원·+1,000원)" in terms
+          and "강제 할증이 아니며 회사가 부담하거나 대신 정하지 않고" in terms
+          and "중개수수료 11% 기준(픽러너 수령 89%)" in terms)
     check("v4.5.16 알림 종 + 숫자 배지(99+ · 0건 숨김)",
           'id="notif-btn"' in body and 'id="notif-badge"' in body
           and "function renderNotifBadge" in body and '"99+"' in body
@@ -1687,9 +1713,9 @@ def client_checks():
     check("v4.5.16 사업자 푸터 표준(통신판매업 신고 진행 중 · 개인정보 보호책임자 · 면책 1줄)",
           "통신판매업 신고 진행 중" in body and "개인정보 보호책임자 신인선" in body
           and "픽런은 통신판매중개자이며 이동·전달 거래의 당사자가 아닙니다" in body)
-    check("v4.5.16 공지사항 리스트 · 앱 버전 v4.5.16 (최신)",
+    check("v4.5.17 공지사항 리스트 · 앱 버전 v4.5.17 (최신)",
           'id="notice-modal"' in body and "최신 업데이트 · 운영 안내" in body
-          and "앱 버전 <b>v4.5.16</b> (최신)" in body and "function openNoticeSheet" in body)
+          and "앱 버전 <b>v4.5.17</b> (최신)" in body and "function openNoticeSheet" in body)
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
           and 'id="delete-modal"' in body and "function deleteAccount" in body
