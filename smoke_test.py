@@ -45,6 +45,11 @@ def client_checks():
     pickrun.app.config.update(TESTING=True)
     c = pickrun.app.test_client()
 
+    # v4.5.11 화면·AI 안내 문구(서버 상수와 화면이 같은지 함께 검사)
+    DOORPICK_NOTE = pickrun.DOORPICK_DEFAULT_NOTE
+    AI_NOTICE = pickrun.AI_SCOPE_NOTICE
+    AI_REFUSE = pickrun.AI_REFUSE_MESSAGE
+
     r = c.get("/")
     body = r.get_data(as_text=True)
     check("GET / → 200", r.status_code == 200, f"{r.status_code}")
@@ -55,15 +60,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4510"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4510",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4511"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4511",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.10 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.11 · 김포·검단·서해구" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
@@ -404,7 +409,7 @@ def client_checks():
     r = c.get("/api/load")
     data = r.get_json() or {}
     check("GET /api/load → 200", r.status_code == 200, f"{r.status_code}")
-    check("시드 픽 12건", len(data.get("calls", [])) == 12, f"{len(data.get('calls', []))}건")
+    check("시드 픽 14건", len(data.get("calls", [])) == 14, f"{len(data.get('calls', []))}건")
     recent = data.get("recent_done") or []
     check("방금 완료된 픽 데이터(최근 1건·경과 분)",
           len(recent) >= 1 and recent[0].get("minutes_ago") is not None
@@ -418,8 +423,8 @@ def client_checks():
     check("시드 데이터 전체에 타사 상호 0건",
           not brand_hits(json.dumps(data, ensure_ascii=False)),
           str(brand_hits(json.dumps(data, ensure_ascii=False))))
-    check("시드 버전 459(이미 만들어진 DB도 새 문구로 갱신)",
-          pickrun.SEED_VERSION == "459", pickrun.SEED_VERSION)
+    check("시드 버전 4511(이미 만들어진 DB도 새 문구로 갱신)",
+          pickrun.SEED_VERSION == "4511", pickrun.SEED_VERSION)
     check("v4.5.9 시드에 가까픽·2명 필요·종일픽 예시 포함",
           any(x.get("close_pick") for x in calls_seed)
           and any(int(x.get("people_needed") or 1) >= 2 for x in calls_seed)
@@ -445,8 +450,8 @@ def client_checks():
     check("시드 픽: 법적 위험 품목(주류·담배·현금·처방) 없음",
           not any(k in str(x.get("item", "")) for x in calls_seed
                   for k in ("주류", "담배", "현금", "처방", "약국", "성인")))
-    check("시드 픽: 단골가게 고정 픽 3건(빵집·반찬·세탁)",
-          sum(1 for x in calls_seed if x.get("regular")) == 3
+    check("시드 픽: 단골가게 고정 픽 5건(빵집·반찬·세탁·케이크·떡)",
+          sum(1 for x in calls_seed if x.get("regular")) == 5
           and all(x.get("shop") for x in calls_seed if x.get("regular")),
           str([(x.get("shop"), x.get("item")) for x in calls_seed if x.get("regular")]))
     prices = sorted(int(x.get("price", 0)) for x in calls_seed)
@@ -454,9 +459,9 @@ def client_checks():
           prices[0] == 5000 and max(prices) == 25000
           and any(9000 <= p <= 12000 for p in prices)
           and sum(1 for p in prices if p >= 15000) >= 3, str(prices))
-    check("시드 픽: 기본 루트(구래역→마전역) 위 픽 4건",
+    check("시드 픽: 기본 루트(구래역→마전역) 위 픽 5건",
           sum(1 for x in calls_seed if ("구래" in str(x.get("from_loc")) + str(x.get("to_loc"))
-                                        or "마전" in str(x.get("from_loc")) + str(x.get("to_loc")))) == 4,
+                                        or "마전" in str(x.get("from_loc")) + str(x.get("to_loc")))) == 5,
           str([x.get("id") for x in calls_seed
                if "구래" in str(x.get("from_loc")) + str(x.get("to_loc"))
                or "마전" in str(x.get("from_loc")) + str(x.get("to_loc"))]))
@@ -498,7 +503,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.10", (c.get("/healthz").get_json() or {}).get("version") == "4.5.10",
+    check("앱 버전 4.5.11", (c.get("/healthz").get_json() or {}).get("version") == "4.5.11",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -514,7 +519,7 @@ def client_checks():
     created = r.get_json() or {}
     check("POST /api/calls → 200", r.status_code == 200 and created.get("ok") is True, f"{r.status_code}")
     new_id = created.get("id")
-    check("픽 13건으로 증가", len(created.get("calls", [])) == 13, f"{len(created.get('calls', []))}건")
+    check("픽 15건으로 증가", len(created.get("calls", [])) == 15, f"{len(created.get('calls', []))}건")
     mine = next((x for x in created.get("calls", []) if x.get("id") == new_id), {})
     check("내가 올린 픽: 구조 필드 저장(카테고리·포장·무게)",
           mine.get("category") == "bakery" and mine.get("pack") == "가방 필요"
@@ -593,6 +598,91 @@ def client_checks():
           r.status_code == 200 and row.get("close_pick") == 0 and row.get("near_m") == 800
           and row.get("urgent") == 1 and row.get("boost_fee") == 1000 and row.get("deadline") == "",
           f"{r.status_code} {str({k: row.get(k) for k in ('close_pick','near_m','urgent','boost_fee','deadline')})}")
+
+    # ── v4.5.11 틈새픽 4종 · 차량 수평 운반 · 19시 도어픽 · AI 가능픽 ────
+    check("v4.5.11 화면: 틈새픽 4종 칩(케이크·꽃·반찬·떡·학교 준비물·중고 직거래)",
+          all(s in body for s in ("케이크·꽃", "차량 수평 운반", "반찬·떡", "학교 준비물", "중고 직거래")),
+          "칩 문구")
+    check("v4.5.11 화면: 생활픽 칩 10종(living-chip)", body.count('class="living-chip') >= 10,
+          f"{body.count('class=\"living-chip')}개")
+    check("v4.5.11 화면: 19시 도어픽 기본 안내 1줄",
+          DOORPICK_NOTE in body and 'id="doorpick-note"' in body)
+    check("v4.5.11 화면: 차량 수평 운반 체크 + AI 가능픽 시트",
+          'id="req-level-carry"' in body and 'id="ai-modal"' in body
+          and 'id="ai-answers"' in body and "AI 가능픽" in body)
+    check("v4.5.11 화면: AI 가능픽 고지 1줄 고정", AI_NOTICE in body)
+    check("v4.5.11 화면: AI 빠른 질문 칩 3개",
+          all(q in body for q in ("혼자 들 수 있나요?", "자전거로 가능한가요?", "걸어서 가능한가요?")))
+    seed_cake = next((x for x in calls_seed if x.get("id") == "call_seed_13"), {})
+    check("v4.5.11 시드: 케이크 픽 = 차량 수평 운반(level_carry=1)",
+          int(seed_cake.get("level_carry") or 0) == 1
+          and seed_cake.get("living_type") == "케이크·꽃(차량)",
+          str({k: seed_cake.get(k) for k in ("level_carry", "living_type")}))
+
+    r = c.post("/api/calls", json=dict(base_call, item="생일 케이크 2호 픽업", price=9000,
+                                       living_type="케이크·꽃(차량)"))
+    j = r.get_json() or {}
+    cake_row = next((x for x in j.get("calls", []) if x.get("id") == j.get("id")), {})
+    check("v4.5.11 케이크·꽃(차량) 등록 → level_carry 자동 부여",
+          r.status_code == 200 and int(cake_row.get("level_carry") or 0) == 1,
+          f"{r.status_code} {cake_row.get('level_carry')}")
+    cake_id = j.get("id")
+    r2 = c.post("/api/calls", json=dict(base_call, item="중고 책상 픽업", price=9000, level_carry=True))
+    j2 = r2.get_json() or {}
+    lvl_row = next((x for x in j2.get("calls", []) if x.get("id") == j2.get("id")), {})
+    check("v4.5.11 수평 운반 직접 체크 → level_carry=1",
+          r2.status_code == 200 and int(lvl_row.get("level_carry") or 0) == 1,
+          f"{r2.status_code} {lvl_row.get('level_carry')}")
+
+    r = c.post(f"/api/calls/{cake_id}/accept", json={"transit": "walk", "eta_min": 8},
+               headers={"X-User": "u_cake_picker"})
+    check("v4.5.11 차량 수평 운반 픽 도보 수락 → 400 차단",
+          r.status_code == 400 and (r.get_json() or {}).get("blocked") == "level_carry",
+          f"{r.status_code} {(r.get_json() or {}).get('blocked')}")
+    r = c.post(f"/api/calls/{cake_id}/accept", json={"transit": "bike", "eta_min": 8},
+               headers={"X-User": "u_cake_picker"})
+    check("v4.5.11 차량 수평 운반 픽 자전거 수락 → 400 차단", r.status_code == 400, f"{r.status_code}")
+    r = c.post(f"/api/calls/{cake_id}/accept", json={"transit": "car", "eta_min": 8},
+               headers={"X-User": "u_cake_picker"})
+    acc = next((x for x in (r.get_json() or {}).get("calls", []) if x.get("id") == cake_id), {})
+    check("v4.5.11 차량 수평 운반 픽은 차량 수락 가능",
+          r.status_code == 200 and acc.get("transit") == "car", f"{r.status_code} {acc.get('transit')}")
+
+    # AI 가능픽 — 크기·무게·인원·이동수단 4가지만
+    r = c.post("/api/calls/call_seed_13/ai-check", json={"question": ""})
+    ai = r.get_json() or {}
+    keys = [a.get("key") for a in ai.get("answers", [])]
+    check("v4.5.11 AI 가능픽: 4가지만 답변(크기·인원·이동수단·주의점)",
+          r.status_code == 200 and ai.get("blocked") is False
+          and keys == ["size", "people", "transit", "caution"], str(keys))
+    check("v4.5.11 AI 가능픽: 차량 수평 운반 픽은 차량만 가능으로 안내",
+          "차량만 가능" in str((ai.get("answers") or [{}])[2].get("value"))
+          and "도보" in str((ai.get("answers") or [{}])[2].get("value")),
+          str((ai.get("answers") or [{}])[2].get("value")))
+    check("v4.5.11 AI 가능픽: 하단 고지 1줄 고정", ai.get("notice") == AI_NOTICE, str(ai.get("notice")))
+    check("v4.5.11 AI 가능픽: 답변에 가격·요금·시세 필드 없음",
+          all(k not in json.dumps(ai, ensure_ascii=False) for k in ("price", "요금", "시세", "추천")),
+          "가격 정보 없음")
+
+    for q in ("혼자 들 수 있나요?", "자전거로 가능한가요?", "걸어서 가능한가요?"):
+        r = c.post("/api/calls/call_seed_13/ai-check", json={"question": q})
+        j = r.get_json() or {}
+        check(f"v4.5.11 AI 가능픽 빠른 질문: '{q}' 답변",
+              r.status_code == 200 and j.get("blocked") is False and bool(j.get("reply")),
+              str(j.get("reply"))[:50])
+
+    for q in ("이거 얼마예요?", "가격 싼가요?", "물건값 얼마인가요", "진품인가요?",
+              "유통기한 괜찮아요?", "추천해 주세요", "사도 될까요?", "시세 알려줘", "품질 좋아요?"):
+        r = c.post("/api/calls/call_seed_13/ai-check", json={"question": q})
+        j = r.get_json() or {}
+        check(f"v4.5.11 AI 가능픽 가격·상품 질문 차단: '{q}'",
+              r.status_code == 200 and j.get("blocked") is True and j.get("message") == AI_REFUSE
+              and not j.get("answers"),
+              str({k: j.get(k) for k in ("blocked", "message")})[:60])
+    check("v4.5.11 AI 가능픽 차단 문구: 범위 한정 1문장",
+          "가격·가치·상품 품질·추천 여부" in AI_REFUSE and "운반 가능한지만" in AI_REFUSE)
+    r = c.post("/api/calls/call_nope/ai-check", json={"question": "혼자 들 수 있나요?"})
+    check("v4.5.11 AI 가능픽: 없는 픽 → 404", r.status_code == 404, f"{r.status_code}")
 
     for label, patch in (
         ("물건 설명", {"item": "중고 이불 · 착불로 보내 주세요"}),
@@ -922,7 +1012,7 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.5.10", "v4.5.10 기준" in terms and "문서 버전 v1.9" in terms)
+    check("약관 기준 버전 v4.5.11", "v4.5.11 기준" in terms and "문서 버전 v1.10" in terms)
     check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
@@ -937,7 +1027,7 @@ def client_checks():
     check("월정액 픽 상품 조항(월 9,900원·30일·자동 갱신·해지·7일 전액 환불·일할 계산)",
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
-    check("약관 문서 버전 v1.9 반영", "문서 버전 v1.9" in terms and "v1.9 (2026-12-07)" in terms)
+    check("약관 문서 버전 v1.10 반영", "문서 버전 v1.10" in terms and "v1.10 (2026-12-08)" in terms)
     check("v4.5.7 받는 분 실명·연락처 별도 수집 안 함 명시(제2장·제7조·제13조)",
           all(k in terms for k in ("받는 분의 실명과 개인 연락처를 별도로 수집하지 않습니다",
                                    "받는 분의 실명·휴대폰 번호를 입력받지 않으며",
@@ -1024,8 +1114,8 @@ def client_checks():
     check("v4.5.7 대면 픽 단계·완료 문구 분리",
           "PICK_STEPS_FACE" in body and "대면 전달 완료 처리" in body
           and "function isFaceMode" in body)
-    check("v4.5.6 약관 요약 모달 문서 v1.9 · 밀봉·도착 호출 항목",
-          "문서 v1.9" in body and "밀봉·포장 물품은 열지 않습니다" in body
+    check("v4.5.6 약관 요약 모달 문서 v1.10 · 밀봉·도착 호출 항목",
+          "문서 v1.10" in body and "밀봉·포장 물품은 열지 않습니다" in body
           and "받는 분 실명·연락처는 받지 않습니다" in body
           and "도어픽은 조용히, 대면은 도착 호출" in body)
     # ── v4.5.8 전체 개선 총집합 ─────────────────────────────
@@ -1185,7 +1275,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v13" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v14" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))

@@ -4,6 +4,7 @@
 - GET  /terms                : 이용약관·개인정보처리방침·운영정책 전문
 - GET  /api/load, /api/me    : 콜 목록·내 정보
 - POST /api/calls ...        : 콜 등록·수락·진행·취소·채팅
+- POST /api/calls/<id>/ai-check : AI 가능픽(크기·무게·인원·이동수단만 안내)
 
 브라우저마다 pickgo_uid 쿠키로 임시 사용자 구분을 합니다(실제 본인인증 아님, 테스트용).
 """
@@ -28,7 +29,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.10"
+APP_VERSION = "4.5.11"
 
 # 대면 전달에서 상대가 응답하지 않을 때 [도착 호출] 후 기다리는 시간(초).
 ARRIVAL_WAIT_SEC = 5 * 60
@@ -49,6 +50,26 @@ PAY_COLLECT_MESSAGE = (
     "물건값 수금·대납은 요청할 수 없어요. 픽런은 운송 심부름만 중개합니다 — "
     "물건값은 미리 정산한 뒤, 현장 수금·입금 대기 없이 등록해 주세요."
 )
+
+# ── v4.5.11 오후 7시(19:00) 이후 비대면 도어픽 기본 · 차량 수평 운반 ──
+# 어두운 시간엔 문 앞 비대면(도어픽)을 기본으로 권장합니다. 사용자는 언제든 바꿀 수 있어요.
+DOORPICK_DEFAULT_HOUR = 19
+DOORPICK_DEFAULT_NOTE = "오후 7시 이후엔 안전한 비대면 도어픽을 기본으로 권장해요"
+# 케이크·꽃처럼 눕히면 안 되는 물건은 차량 수평 운반 속성이 붙고, 차량 픽러너만 잡을 수 있습니다.
+LEVEL_CARRY_LIVING = "케이크·꽃(차량)"
+LEVEL_CARRY_BADGE = "차량 수평 운반"
+LEVEL_CARRY_MESSAGE = (
+    "차량 수평 운반 픽은 차량 픽러너만 수락할 수 있어요 — 눕히거나 기울이면 물건이 파손돼요."
+)
+LEVEL_CARRY_KEYWORDS = ("케이크", "꽃다발", "꽃바구니", "꽃 박스", "꽃박스", "수평 운반", "수평운반")
+
+
+def is_level_carry(living_type, *texts):
+    """차량 수평 운반 속성인지 확인합니다. (틈새픽 케이크·꽃 또는 물건 설명 키워드)"""
+    if str(living_type or "").strip() == LEVEL_CARRY_LIVING:
+        return True
+    blob = " ".join(str(t or "") for t in texts)
+    return any(k in blob for k in LEVEL_CARRY_KEYWORDS)
 
 
 def pay_collect_hits(*texts):
@@ -121,6 +142,165 @@ def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people
     return fee
 
 
+# ── v4.5.11 AI 가능픽 — 물건·무게·포장·수평 운반·필요 인원·거리만 분석 ──────
+# 가격·가치·상품 품질·추천 여부는 어떤 경우에도 답하지 않습니다(질문 즉시 차단).
+AI_SCOPE_NOTICE = "AI 안내는 참고용이며, 최종 수락 전 사진과 크기를 꼭 확인하세요"
+AI_REFUSE_MESSAGE = (
+    "픽런 AI 가능픽은 물건의 가격·가치·상품 품질·추천 여부는 안내하지 않습니다. "
+    "크기·무게·인원·이동수단으로 운반 가능한지만 확인해 드려요."
+)
+AI_REFUSE_PATTERN = re.compile(
+    r"(물건값|값어치|가격|비용|요금|얼마(?!나)|싼|비싼|싸게|비싸|이득|남는|남겨|할만|할 만|"
+    r"품질|진품|정품|짝퉁|유통기한|맛|시세|가치|추천|사도|살까|팔까|중고가|가성비|"
+    r"괜찮은 물건|좋은 물건|믿을 만|믿을만)"
+)
+
+
+def ai_question_hits(question):
+    """가격·상품 품질·추천 여부를 묻는 질문인지 확인합니다(인원 추천은 허용)."""
+    text = re.sub(r"\s+", " ", str(question or ""))
+    if not text:
+        return []
+    # "2인 추천인가요" 같은 인원·운반 추천은 크기·인원 답변 범위라 막지 않습니다.
+    text = re.sub(r"(2인|3인|두 명|세 명|몇 명|인원)[^?]{0,6}추천", "", text)
+    text = re.sub(r"추천[^?]{0,6}(인원|몇 명|사람)", "", text)
+    return [m.group(0) for m in AI_REFUSE_PATTERN.finditer(text)]
+
+
+def ai_weight_kg(row):
+    try:
+        kg = float(row["weight_kg"] or 0)
+    except (TypeError, ValueError):
+        kg = 0.0
+    if kg > 0:
+        return kg
+    m = re.search(r"(\d+(?:\.\d+)?)\s*kg", str(row["weight"] or ""))
+    return float(m.group(1)) if m else 0.0
+
+
+def ai_distance_m(row):
+    try:
+        near = int(row["near_m"] or 0)
+    except (TypeError, ValueError):
+        near = 0
+    return near
+
+
+def ai_analyze_call(row):
+    """픽 하나를 크기·무게 / 인원 / 이동수단 / 주의점 4가지로만 요약합니다."""
+    item = str(row["item"] or "")
+    pack = str(row["pack"] or "")
+    weight_label = str(row["weight"] or "")
+    kg = ai_weight_kg(row)
+    near = ai_distance_m(row)
+    try:
+        people = int(row["people_needed"] or 1)
+    except (TypeError, ValueError):
+        people = 1
+    try:
+        band = int(row["distance_band"] or 0)
+    except (TypeError, ValueError):
+        band = 0
+    large = int(row["large_item"] or 0)
+    two = int(row["two_person"] or 0)
+    level = int(row["level_carry"] or 0)
+    living = str(row["living_type"] or "")
+
+    # 1) 예상 크기·무게
+    if "케이크" in item:
+        size = "케이크 박스 1~2호 · 가로 25~30cm · 2kg 안팎 (박스째 수평 유지)"
+    elif "꽃" in item:
+        size = "꽃다발 한 단 · 길이 50~60cm · 1kg 안팎 (꽃 머리를 위로)"
+    elif "이불" in item:
+        size = "이불 보관 봉투 하나 · 부피 큰 편 · 5~7kg (두 손)"
+    elif large:
+        size = "대형 가전·가구급 · 한 사람 키 높이 · 10kg 이상 (차량 적재)"
+    elif kg >= 10:
+        size = f"약 {kg:.0f}kg · 두 손으로도 어려운 무게 · 박스 2~3개 분량"
+    elif kg >= 5:
+        size = f"약 {kg:.0f}kg · 두 손 부피 · 종이백 2개 분량"
+    elif kg >= 3:
+        size = f"약 {kg:.0f}kg · 에코백 하나 가득 · 두 손으로 감싸는 크기"
+    elif kg > 0:
+        size = f"약 {kg:.0f}kg · 한 손(가방·봉투 하나) 크기"
+    elif "세탁" in item:
+        size = "세탁물 봉투 하나 · 부피 큰 편 · 5kg 안팎"
+    else:
+        size = "한 손(가방·봉투 하나) 크기 · 1kg 안팎으로 보여요"
+    if weight_label and kg == 0:
+        size += f" · 표기 {weight_label}"
+    if pack:
+        size += f" / 포장 {pack}"
+
+    # 2) 혼자 vs 2인
+    if people >= 2:
+        who = f"{people}인 필요 · 요청자가 {people}인 운반으로 올린 픽이에요"
+    elif large or two or kg > 7:
+        who = "2인 권장 · 혼자는 무리예요(계단·엘리베이터에서 특히)"
+    elif kg >= 5:
+        who = "혼자 가능하지만 2인이면 편해요(계단이 있으면 2인 권장)"
+    else:
+        who = "혼자 가능 · 한 손으로 들 수 있는 무게예요"
+
+    # 3) 이동수단
+    if near:
+        dist = f"약 {near/1000:.1f}km" if near >= 1000 else f"약 {near}m"
+    elif band:
+        dist = f"약 {band * 0.6:.1f}km(추정)"
+    else:
+        dist = ""
+    if level:
+        transit = "차량만 가능 · 도보·자전거 불가(수평 고정 필요)"
+    elif large or kg >= 10:
+        transit = "차량 권장 · 도보·자전거로는 어려워요"
+    elif kg > 5 or near >= 1500:
+        transit = "자전거·차량 가능 · 도보는 무리예요"
+    elif kg <= 3 and (not near or near <= 1200):
+        transit = "도보·자전거·차량 모두 가능"
+    else:
+        transit = "자전거·차량 가능 · 도보는 짧은 거리만"
+    if dist:
+        transit += f" · 출발·도착 {dist}"
+
+    # 4) 주의점 1줄
+    if level or "케이크" in item:
+        caution = "수평 유지 · 급브레이크·급회전 금지, 트렁크에 평평하게 고정해 주세요"
+    elif "꽃" in item:
+        caution = "꽃 머리가 위로 오게 세워서 · 물이 새지 않게 봉투째 받쳐 주세요"
+    elif large:
+        caution = "엘리베이터·현관 폭을 먼저 확인하고 2명이 나눠 들어 주세요"
+    elif any(k in item for k in ("유리", "액자", "화분", "도자기")):
+        caution = "깨지기 쉬운 물건 · 완충재로 감싸고 눕히지 마세요"
+    elif any(k in (living + item) for k in ("반찬", "떡", "빵", "정육", "보냉")):
+        caution = "보냉 봉투는 세워서 · 도착하면 바로 문 앞에 놓아 주세요"
+    elif kg >= 5:
+        caution = "허리보다 낮게 들어 올리기 · 계단에서는 한 칸씩"
+    else:
+        caution = "문 앞에 놓기 전 파손 없는지 사진 1장 남겨 주세요"
+
+    return [
+        {"key": "size", "label": "예상 크기·무게", "value": size},
+        {"key": "people", "label": "혼자 / 2인", "value": who},
+        {"key": "transit", "label": "이동수단", "value": transit},
+        {"key": "caution", "label": "주의점", "value": caution},
+    ]
+
+
+def ai_focus_key(question):
+    """자유 질문을 4가지 답변 중 어디로 보낼지 고릅니다."""
+    q = str(question or "")
+    table = (
+        ("people", ("혼자", "들 수", "무게", "무거", "한 명", "인원", "몇 명", "2명", "두 명", "2인", "3인")),
+        ("transit", ("자전거", "걸어", "도보", "차량", "차로", "이동", "거리", "몇 분", "시간", "걸려")),
+        ("size", ("크기", "사이즈", "포장", "부피", "cm", "박스")),
+        ("caution", ("주의", "조심", "깨", "흔들", "눕", "안전")),
+    )
+    for key, words in table:
+        if any(w in q for w in words):
+            return key
+    return ""
+
+
 def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
     """최소 가드 + 무게·거리·인원 할증을 반영한 추천 심부름비(1,000원 단위)."""
     min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed)
@@ -187,7 +367,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v13";
+const CACHE_NAME = "pickrun-shell-v14";
 const SHELL = [
   "/",
   "/terms",
@@ -275,7 +455,7 @@ self.addEventListener("fetch", (event) => {
 #   ③ 열쇠·차키·서류·충전기 긴급 전달    ④ 세탁소 이불·우체국 등기·무거운 장보기
 # 기본 루트(김포 구래역 → 인천 마전역) 위에 4건, 김포·검단 동네에 8건이 뜨도록 구성했습니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "459"
+SEED_VERSION = "4511"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -477,6 +657,7 @@ SEED_CALLS = [
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
+        "living_type": "학교 준비물",
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -579,6 +760,66 @@ SEED_CALLS = [
         "picker_id": None,
         "picker_nick": None,
         "created_at": _SEED_NOW - 72 * 60,
+    },
+    # v4.5.11 틈새픽 · 차량 수평 운반 예시 (케이크·꽃)
+    {
+        "id": "call_seed_13",
+        "photo": "item_cake.jpg",
+        "owner_id": "seed_u13",
+        "owner_nick": "구래생일맘",
+        "from_loc": "김포 구래동 동네 케이크집(배달앱 미입점) 앞",
+        "to_loc": "구래동 대방노블랜드 208동 문 앞",
+        "item": "생일 케이크 2호 박스 · 차량 수평 운반",
+        "category": "bakery",
+        "pack": "박스(두 손)",
+        "weight": "에코백(3kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
+        "price": 9000,
+        "client_fee": 500,
+        "eta": "차량 8분 · 내 경로 +5분",
+        "nearby": 1,
+        "walk": 0,
+        "prepaid_ok": 1,
+        "regular": 1,
+        "shop": "구래 동네 케이크집",
+        "near_m": 780,
+        "living_type": "케이크·꽃(차량)",
+        "level_carry": 1,
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 1 * 60,
+    },
+    # v4.5.11 틈새픽 예시 (반찬·떡·빵·정육)
+    {
+        "id": "call_seed_14",
+        "photo": None,
+        "owner_id": "seed_u14",
+        "owner_nick": "마산단골맘",
+        "from_loc": "김포 마산동 떡집(배달앱 미입점) 앞",
+        "to_loc": "마산동 중흥S클래스 105동",
+        "item": "반찬·떡 3팩 보냉 봉투 픽업",
+        "category": "grocery",
+        "pack": "손잡이 봉투 있음",
+        "weight": "에코백(3kg↓)",
+        "mode": "도어픽(문 앞 비대면) · 픽런페이",
+        "price": 6000,
+        "client_fee": 500,
+        "eta": "자전거 11분 · 내 경로 +6분",
+        "nearby": 1,
+        "walk": 1,
+        "prepaid_ok": 1,
+        "regular": 1,
+        "shop": "마산 떡집",
+        "near_m": 420,
+        "close_pick": 1,
+        "living_type": "반찬·떡·빵·정육",
+        "status": "open",
+        "step": 0,
+        "picker_id": None,
+        "picker_nick": None,
+        "created_at": _SEED_NOW - 19 * 60,
     },
 ]
 
@@ -760,6 +1001,7 @@ def get_db():
             speed TEXT DEFAULT 'normal',
             deadline TEXT DEFAULT '',
             living_type TEXT DEFAULT '',
+            level_carry INTEGER DEFAULT 0,
             started_at INTEGER DEFAULT 0,
             created_at INTEGER NOT NULL
         )
@@ -826,6 +1068,7 @@ def get_db():
         ("speed", "TEXT DEFAULT 'normal'"),
         ("deadline", "TEXT DEFAULT ''"),
         ("living_type", "TEXT DEFAULT ''"),
+        ("level_carry", "INTEGER DEFAULT 0"),
         ("started_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
@@ -868,6 +1111,7 @@ def get_db():
                 "speed": s.get("speed", "normal"),
                 "deadline": s.get("deadline", ""),
                 "living_type": s.get("living_type", ""),
+                "level_carry": s.get("level_carry", 0),
             }
             existing = conn.execute(
                 "SELECT status, step, picker_id FROM calls WHERE id = ?", (s["id"],)
@@ -879,13 +1123,13 @@ def get_db():
                         id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                         price, client_fee, eta, nearby, walk, prepaid_ok,
                         regular, shop, urgent, boost_fee,
-                        people_needed, near_m, close_pick, speed, deadline, living_type,
+                        people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
                         status, step, picker_id, picker_nick, created_at
                     ) VALUES (
                         :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :photo, :pack, :weight, :mode,
                         :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
                         :regular, :shop, :urgent, :boost_fee,
-                        :people_needed, :near_m, :close_pick, :speed, :deadline, :living_type,
+                        :people_needed, :near_m, :close_pick, :speed, :deadline, :living_type, :level_carry,
                         :status, :step, :picker_id, :picker_nick, :created_at
                     )
                     """,
@@ -904,6 +1148,7 @@ def get_db():
                         regular = :regular, shop = :shop, urgent = :urgent, boost_fee = :boost_fee,
                         people_needed = :people_needed, near_m = :near_m, close_pick = :close_pick,
                         speed = :speed, deadline = :deadline, living_type = :living_type,
+                        level_carry = :level_carry,
                         status = :status, step = :step, picker_id = :picker_id,
                         picker_nick = :picker_nick, created_at = :created_at
                     WHERE id = :id
@@ -1434,6 +1679,9 @@ def create_call():
     if speed != "daylong":
         deadline = ""
     living_type = (data.get("living_type") or "").strip()[:16]
+    # v4.5.11 차량 수평 운반 — 케이크·꽃(차량) 틈새픽이거나 수평 운반 체크 시 자동 부여
+    level_carry = 1 if (data.get("level_carry") or living_type == LEVEL_CARRY_LIVING
+                        or "수평 운반" in item) else 0
     try:
         price = int(data.get("price") or 5000)
     except (TypeError, ValueError):
@@ -1486,13 +1734,13 @@ def create_call():
                 regular, shop, urgent, boost_fee,
                 weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
                 people_needed, near_m, close_pick, speed, deadline, living_type,
-                status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
+                level_carry, status, step, picker_id, picker_nick, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 500, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price, eta,
              1 if speed == "urgent" else 0, 1000 if speed == "urgent" else 0,
              weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
-             people_needed, near_m, close_pick, speed, deadline, living_type,
+             people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
              int(time.time())),
         )
         conn.commit()
@@ -1505,9 +1753,8 @@ def create_call():
 def accept_call(cid):
     uid = current_uid()
     data = request.get_json(silent=True) or {}
-    transit = (data.get("transit") or "").strip()
-    if transit not in ("walk", "bike", "car"):
-        transit = "walk"
+    raw_transit = (data.get("transit") or "").strip()
+    transit = raw_transit if raw_transit in ("walk", "bike", "car") else ""
     try:
         eta_min = max(1, int(data.get("eta_min") or 0))
     except (TypeError, ValueError):
@@ -1524,6 +1771,13 @@ def accept_call(cid):
             return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요."), 403
         if row["status"] != "open":
             return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
+        # v4.5.11 차량 수평 운반 픽은 차량 픽러너만 수락할 수 있습니다.
+        if int(row["level_carry"] or 0):
+            if transit in ("walk", "bike"):
+                return jsonify(ok=False, blocked="level_carry", error=LEVEL_CARRY_MESSAGE), 400
+            transit = "car"
+        elif not transit:
+            transit = "walk"
         # 출발 후 중간 추가 금지: 진행 중인 픽·코스가 있으면 새로 잡을 수 없습니다.
         if _active_call_for(conn, uid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
@@ -1579,6 +1833,9 @@ def start_course():
                 return jsonify(ok=False, error="본인이 올린 픽은 코스에 담을 수 없어요. 픽러너에게 맡겨 주세요."), 403
             if row["status"] != "open":
                 return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이 있어 코스를 시작할 수 없어요."), 409
+            # v4.5.11 차량 수평 운반 픽이 코스에 있으면 차량 코스로만 출발할 수 있습니다.
+            if int(row["level_carry"] or 0) and mode in ("walk", "bike"):
+                return jsonify(ok=False, blocked="level_carry", error=LEVEL_CARRY_MESSAGE), 400
 
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "인증 픽러너"
@@ -1811,6 +2068,55 @@ def arrival_resolve(cid):
         return jsonify(ok=True, resolved=action, settled=note, simulated=simulated,
                        message=f"{note}으로 정리했어요 · 2시간 뒤 정산이 자동 확정됩니다",
                        calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/ai-check")
+def ai_check(cid):
+    """AI 가능픽 — 해당 픽의 크기·무게·인원·이동수단만 분석합니다.
+
+    가격·비용·상품 품질·추천 여부를 묻는 질문은 답하지 않고 즉시 차단 메시지를 돌려줍니다.
+    """
+    data = request.get_json(silent=True) or {}
+    question = str(data.get("question") or "").strip()[:120]
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        hits = ai_question_hits(question)
+        if hits:
+            return jsonify(
+                ok=True,
+                blocked=True,
+                call_id=cid,
+                question=question,
+                keywords=hits,
+                message=AI_REFUSE_MESSAGE,
+                notice=AI_SCOPE_NOTICE,
+            )
+        answers = ai_analyze_call(row)
+        focus = ai_focus_key(question)
+        reply = ""
+        if question:
+            if focus:
+                hit = next((a for a in answers if a["key"] == focus), None)
+                reply = f"{hit['label']} — {hit['value']}" if hit else ""
+            else:
+                reply = "크기·무게·인원·이동수단 4가지만 확인했어요. 아래에서 골라 보세요."
+        return jsonify(
+            ok=True,
+            blocked=False,
+            call_id=cid,
+            question=question,
+            item=row["item"],
+            level_carry=int(row["level_carry"] or 0),
+            answers=answers,
+            reply=reply,
+            focus=focus,
+            notice=AI_SCOPE_NOTICE,
+        )
     finally:
         conn.close()
 

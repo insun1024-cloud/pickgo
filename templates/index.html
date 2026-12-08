@@ -23,8 +23,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4510">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4510">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4511">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4511">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -4298,6 +4298,49 @@
   }
   .living-type-note b { font-weight: 800; color: #2C5E2A; }
 
+  /* ── v4.5.11 틈새픽 4종 · 차량 수평 운반 · 19시 도어픽 ─────────
+     한 줄 4칸으로 정돈하고, 카드 중첩·그림자 없이 종이톤만 유지합니다. */
+  .living-sub { margin-top: 9px; }
+  .living-sub-tag {
+    display: inline-block; margin: 0 0 5px 1px; padding: 2px 6px; border-radius: 6px;
+    background: #FFF3DE; color: #8A5100;
+    font-family: var(--font-display); font-size: 9px; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .living-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .living-grid .living-chip { min-width: 0; padding: 7px 9px 6px; }
+  .living-grid .living-chip b { font-size: 11.5px; letter-spacing: -0.04em; }
+  .living-grid .living-chip span { font-size: 8.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .living-chip.is-carry b { color: #8A5100; }
+  .living-chip.active.is-carry { border-color: #E9BE79; background: #FFF3DE; }
+
+  /* 19시 이후 비대면 도어픽 기본 안내 — 1줄 */
+  .doorpick-note {
+    display: flex; align-items: center; gap: 6px; margin: 7px 0 0; padding: 7px 10px;
+    border-radius: 10px; background: #F2F7FF; border: 1px solid #DFE9FA;
+    color: #2C4A7A; font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em;
+  }
+  .doorpick-note .ic { width: 13px; height: 13px; flex-shrink: 0; color: #2F6BD8; }
+
+  /* 차량 수평 운반 체크 */
+  .carry-box {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 9px 11px; border-radius: 12px;
+    border: 1px solid #EDE6D8; background: #FFFDF7;
+  }
+  .carry-box input { margin-top: 2px; width: 15px; height: 15px; flex-shrink: 0; accent-color: #C4750A; }
+  .carry-box span { font-size: 10.5px; font-weight: 600; line-height: 1.5; color: #7A6B4F; letter-spacing: -0.02em; }
+  .carry-box b { font-weight: 800; color: #8A5100; }
+  .carry-sheet {
+    margin-top: 8px; padding: 8px 11px; border-radius: 10px;
+    background: #FFF7E9; border: 1px solid #F3E2C2;
+    color: #8A5100; font-size: 10.5px; font-weight: 700; line-height: 1.5; letter-spacing: -0.02em;
+  }
+  .carry-note {
+    margin: 6px 0 0; padding: 7px 10px; border-radius: 9px;
+    background: #FFF7E9; border: 1px solid #F3E2C2;
+    font-size: 10px; font-weight: 700; color: #8A5100; letter-spacing: -0.01em;
+  }
+
   /* 필요 인원 — 1·2·3·기타 */
   .people-row .preset-btn { min-width: 58px; justify-content: center; }
   .people-row .preset-btn.wide { min-width: 96px; }
@@ -4382,7 +4425,87 @@
   .badge.people { background: #F3EEFF; color: #6B46C1; }
   .badge.daylong { background: #FFF3E0; color: #A9610A; }
   .badge.living { background: #EEF8F1; color: #2C7A5B; }
+  .badge.carry { background: #FFF3DE; color: #9A5B06; }
   .cc-meta { flex-wrap: wrap; row-gap: 3px; }
+
+  /* ── v4.5.11 AI 가능픽 — 카드 액션 줄 아래 1줄 알약 + 시트 ─────────── */
+  .cc-airow {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 0; padding-top: 6px;
+    border-top: 1px dashed #EDF1F6;
+  }
+  .cc-ai {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 23px; padding: 0 9px; border-radius: 999px;
+    border: 1px solid #DCE5F3; background: #F5F8FD; color: #34517E;
+    font-family: var(--font-display); font-size: 9.5px; font-weight: 800;
+    letter-spacing: -0.02em; white-space: nowrap; cursor: pointer;
+  }
+  .cc-ai .ic { width: 10.5px; height: 10.5px; stroke-width: 2.2; color: #2F6BD8; }
+  .cc-ai:active { transform: scale(0.97); }
+  .cc-ai-spec {
+    margin-left: auto; min-width: 0; max-width: 150px;
+    font-size: 9.5px; font-weight: 600; color: #AEB6C0;
+    letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .ai-head { display: flex; align-items: center; gap: 8px; }
+  .ai-scope {
+    margin-left: auto; padding: 3px 8px; border-radius: 999px;
+    background: #F2F6FD; color: #2F6BD8;
+    font-size: 9.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  .ai-item {
+    margin-top: 8px; padding: 9px 11px; border-radius: 11px;
+    background: #F7F9FC; border: 1px solid #EEF2F7;
+    font-size: 11px; font-weight: 600; color: #4E5968; line-height: 1.5; letter-spacing: -0.02em;
+  }
+  .ai-item b { font-weight: 800; color: var(--ink); }
+  .ai-reply {
+    margin-top: 7px; padding: 8px 11px; border-radius: 10px;
+    background: #EEF4FF; border: 1px solid #D8E4FF;
+    color: #1D4ED8; font-size: 10.5px; font-weight: 800; line-height: 1.5; letter-spacing: -0.02em;
+  }
+  .ai-answers { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .ai-row {
+    display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start;
+    padding: 9px 11px; border-radius: 12px;
+    border: 1px solid #EEF1F5; background: #fff;
+  }
+  .ai-row.hit { border-color: #C9D9FF; background: #F7FAFF; }
+  .ai-rank {
+    display: grid; place-items: center; width: 18px; height: 18px; border-radius: 6px;
+    background: #F1F4F9; color: #6B7684;
+    font-family: var(--font-display); font-size: 9.5px; font-weight: 800;
+  }
+  .ai-row.hit .ai-rank { background: #E4ECFA; color: #1D4ED8; }
+  .ai-label { display: block; font-size: 9.5px; font-weight: 800; color: #8B95A1; letter-spacing: -0.01em; }
+  .ai-value { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--ink); line-height: 1.5; letter-spacing: -0.025em; }
+  .ai-guard {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 11px; border-radius: 12px;
+    background: #FFF7F3; border: 1px solid #F6DCCB;
+  }
+  .ai-guard .ic { width: 16px; height: 16px; flex-shrink: 0; color: #B4670B; }
+  .ai-guard p { margin: 0; font-size: 11px; font-weight: 700; color: #8A5100; line-height: 1.55; letter-spacing: -0.02em; }
+  .ai-skel { padding: 2px 2px 0; font-size: 10.5px; font-weight: 600; color: #9AA3AF; }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .ai-chip {
+    height: 28px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid #E4EBF6; background: #fff;
+    font-family: inherit; font-size: 10px; font-weight: 800; color: #4B5A73; cursor: pointer;
+  }
+  .ai-chip:active { transform: scale(0.97); }
+  .ai-input-row { display: flex; gap: 6px; margin-top: 7px; }
+  .ai-input-row input {
+    flex: 1; min-width: 0; height: 38px; padding: 0 11px; border-radius: 10px;
+    border: 1px solid #E4EBF6; background: #fff; font-family: inherit; font-size: 11.5px; font-weight: 600;
+  }
+  .ai-input-row .btn { width: auto; padding: 0 13px; height: 38px; font-size: 11px; }
+  .ai-notice {
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid #F1F4F8;
+    font-size: 9.5px; font-weight: 700; color: #9AA3AF; letter-spacing: -0.02em; line-height: 1.45;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .brand-btn .logo-badge, .brand-btn.tap .logo-badge, .brand-btn.tap .brand-spark,
@@ -4819,8 +4942,8 @@
         <p>가벼운 물건, 가는 길 픽러너에게 안심하고 맡기세요.</p>
       </div>
 
-      <!-- v4.5.9 생활 밀착 원터치 6종 — 누르면 물품·전달 방식·요청사항이 채워집니다 -->
-      <div class="living-strip" aria-label="생활픽 원터치 6종">
+      <!-- v4.5.11 생활 밀착 원터치 10종 — 앞 6종(생활픽) + 틈새픽 4종 -->
+      <div class="living-strip" aria-label="생활픽·틈새픽 원터치 10종">
         <div class="living-head">
           <b>생활픽 · 한 번에 채우기</b>
           <span>물건값은 미리 정산 · 대납 없음</span>
@@ -4832,6 +4955,16 @@
           <button type="button" class="living-chip" data-living="bakery" onclick="applyLiving('bakery', this)"><b>빵·반찬픽</b><span>사전결제 포장 픽업</span></button>
           <button type="button" class="living-chip" data-living="wallet" onclick="applyLiving('wallet', this)"><b>깜빡픽</b><span>차키·지갑 급전</span></button>
           <button type="button" class="living-chip" data-living="umbrella" onclick="applyLiving('umbrella', this)"><b>우산픽</b><span>내 우산·픽업 우산</span></button>
+        </div>
+        <!-- v4.5.11 틈새 생활픽 4종 — 케이크·꽃은 차량 수평 운반으로 자동 연결 -->
+        <div class="living-sub" id="living-sub-row">
+          <span class="living-sub-tag">틈새픽</span>
+          <div class="living-grid" id="living-row-2" role="group" aria-label="틈새 생활픽 4종">
+            <button type="button" class="living-chip is-carry" data-living="cake" onclick="applyLiving('cake', this)"><b>케이크·꽃(차량)</b><span>차량 수평 운반</span></button>
+            <button type="button" class="living-chip" data-living="sidedish" onclick="applyLiving('sidedish', this)"><b>반찬·떡·빵·정육</b><span>보냉 봉투 포장 픽업</span></button>
+            <button type="button" class="living-chip" data-living="school" onclick="applyLiving('school', this)"><b>학교 준비물</b><span>문구·준비물</span></button>
+            <button type="button" class="living-chip" data-living="secondhand" onclick="applyLiving('secondhand', this)"><b>중고 직거래</b><span>순수 운반만</span></button>
+          </div>
         </div>
         <div class="living-type-note hidden" id="living-note" aria-live="polite"></div>
       </div>
@@ -5080,6 +5213,21 @@
                      placeholder="예: 세븐일레븐 마전점 맡킴 · 1층 경비실" oninput="syncModeEtc()">
             </div>
           </div>
+          <!-- v4.5.11 오후 7시 이후 비대면 도어픽 기본 권장 (1줄) -->
+          <div class="doorpick-note hidden" id="doorpick-note" role="note" aria-live="polite">
+            <svg class="ic"><use href="#ic-door"/></svg>
+            <span>오후 7시 이후엔 안전한 비대면 도어픽을 기본으로 권장해요</span>
+          </div>
+        </div>
+
+        <!-- v4.5.11 차량 수평 운반 — 케이크·꽃은 자동 체크, 직접 체크도 가능 -->
+        <div class="field">
+          <label>운반 조건 <span class="opt-tag">선택</span></label>
+          <label class="carry-box" for="req-level-carry">
+            <input id="req-level-carry" type="checkbox" onchange="toggleLevelCarry(this.checked)">
+            <span><b>차량 수평 운반</b> · 케이크·꽃처럼 눕히면 안 되는 물건은 차량으로만 (도보·자전거 불가)</span>
+          </label>
+          <div class="carry-note hidden" id="carry-note">차량 수평 운반 픽으로 등록돼요 · 픽 잡기 카드에 <b>차량 수평 운반</b> 배지가 붙고 차량 픽러너만 잡을 수 있어요.</div>
         </div>
 
         <!-- v4.5.9 속도 선택 3종 — 일반 / 종일픽 / 긴급 (상호 배타) -->
@@ -5822,7 +5970,7 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="ic"><use href="#ic-doc"/></svg>픽런 이용약관 · 운영수칙 요약</div>
-    <div class="sheet-sub">시행일 2026년 12월 7일 · 문서 v1.9 · 전문은 맨 아래 버튼에서 확인</div>
+    <div class="sheet-sub">시행일 2026년 12월 8일 · 문서 v1.10 · 전문은 맨 아래 버튼에서 확인</div>
     <div class="terms-core">
       <div class="terms-core-item"><b>1. 회사는 '이동·전달 중개자'입니다</b><span>픽런은 가벼운 물건의 픽업·전달을 중개하는 통신판매중개자이며 거래 당사자가 아닙니다. 물건의 진위·작동·하자·환불 문제에 회사는 일체 개입하지 않으며, 운송 중 파손·분실의 배상 의무자는 회사가 아니라 픽러너 본인입니다.</span></div>
       <div class="terms-core-item"><b>2. 증빙은 사진 2장</b><span>픽업지 상태 사진 1장 + 도착지 문 앞 사진 1장이 완료·정산의 기준입니다. 사진으로 확인되지 않는 주장은 인정되기 어렵습니다.</span></div>
@@ -5845,6 +5993,7 @@
       <div class="terms-core-item"><b>19. 도어픽은 조용히, 대면은 도착 호출</b><span>도어픽(문 앞·경비실)은 벨소리·호출 없이 문 앞 컷 사진이 등록되면 즉시 전송·완료 알림이 뜨는 조용한 전달입니다. 직접 대면은 안심 픽존에서 만나며, 상대가 응답하지 않으면 픽러너가 앱 내 '도착 호출'(알림음 + 5분 대기)을 보내고, 5분 뒤에도 응답이 없으면 도어픽·경비실 전환 또는 미응답 증빙 완료로 정리합니다.</span></div>
       <div class="terms-core-item"><b>20. 무게·대형은 직접 확인하고 금액을 맞춰요</b><span>무게는 직접 입력(kg)으로 받고, 5kg 초과는 최소 8,000원, 대형(TV·가전)·2인 운반은 최소 20,000원부터 시작합니다. 대형·2인 운반의 파손·분실은 회사 배상 제외·본인 책임에 동의한 경우에만 접수하며, 거리·무게에 따른 최소 금액 미만은 등록되지 않습니다.</span></div>
       <div class="terms-core-item"><b>21. 가까픽·종일픽·필요 인원·생활픽</b><span>출발·도착이 500m 이내면 ⚡가까픽으로 상단 우선 노출되고(최소 5,000원 가드 유지), 🕒종일픽은 오늘 안·시간 지정으로 매칭하며 긴급 할증이 없습니다. 필요 인원은 1명(기본)·2명·3명·기타에서 고르고 2명 20,000원·3명 30,000원부터입니다. 생활픽 6종(세탁·수선·경비실·빵·반찬·깜빡·우산)은 입력만 채워 주며, 물건값 대납·수금은 어느 경우에도 요청할 수 없습니다.</span></div>
+      <div class="terms-core-item"><b>22. 틈새픽·차량 수평 운반·19시 도어픽·AI 가능픽</b><span>틈새픽 4종(케이크·꽃(차량)·반찬·떡·빵·정육·학교 준비물·중고 직거래)을 추가했습니다. 케이크·꽃은 차량 수평 운반 속성이 붙어 차량 픽러너만 수락하며, 중고 직거래는 물건값 대납 없는 순수 운반만 가능합니다. 오후 7시 이후에는 비대면 도어픽을 기본으로 권장하며 언제든 바꿀 수 있습니다. AI 가능픽은 크기·무게·인원·이동수단만 안내하고 가격·상품 품질·추천 여부는 답하지 않습니다.</span></div>
       <div class="terms-core-item"><b>21. 신뢰 배터리 40% 기준 · 진행 중 픽은 비공개</b><span>신뢰 배터리는 기본 40%에서 시작해 경고 누적 0~2회 초록, 3~4회 주황, 5회 핑크, 5회 초과 빨간색(깜박임)으로 표시됩니다. 다른 픽러너가 잡아 진행 중인 픽의 이동수단·도착 예정 시간·주소는 본인과 그 픽 요청자에게만 보이고, 공개 목록에는 아직 잡히지 않은 픽만 뜨는 픽입니다.</span></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
@@ -5984,6 +6133,31 @@
   </div>
 </div>
 
+<!-- v4.5.11 AI 가능픽 — 크기·무게·인원·이동수단만 4가지로 답합니다 -->
+<div id="ai-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('ai-modal')">
+  <div class="modal-sheet" id="ai-sheet">
+    <div class="sheet-grip"></div>
+    <div class="ai-head">
+      <div class="sheet-title" style="margin:0;"><svg class="ic"><use href="#ic-spark"/></svg>AI 가능픽</div>
+      <span class="ai-scope">크기·무게·인원·이동수단만</span>
+    </div>
+    <div class="ai-item" id="ai-item-line"></div>
+    <div class="ai-reply hidden" id="ai-reply"></div>
+    <div class="ai-answers" id="ai-answers" aria-live="polite"></div>
+    <div class="ai-chips" id="ai-chips" role="group" aria-label="빠른 질문">
+      <button type="button" class="ai-chip" onclick="askAiCheck('혼자 들 수 있나요?')">혼자 들 수 있나요?</button>
+      <button type="button" class="ai-chip" onclick="askAiCheck('자전거로 가능한가요?')">자전거로 가능한가요?</button>
+      <button type="button" class="ai-chip" onclick="askAiCheck('걸어서 가능한가요?')">걸어서 가능한가요?</button>
+    </div>
+    <div class="ai-input-row">
+      <input id="ai-q" type="text" maxlength="100" placeholder="예: 혼자 들 수 있어요?"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();askAiCheck();}">
+      <button type="button" class="btn btn-secondary" onclick="askAiCheck()">묻기</button>
+    </div>
+    <div class="ai-notice" id="ai-notice">AI 안내는 참고용이며, 최종 수락 전 사진과 크기를 꼭 확인하세요</div>
+  </div>
+</div>
+
 <div id="toast" class="toast">
   <div class="toast-badge"><img id="toast-icon" src="/static/icon_alert.png" alt=""></div>
   <div>
@@ -6090,7 +6264,14 @@
   let deadlineText = "오늘 안에만";   // 종일픽 도착 마감
   let deadlineTouched = false;       // v4.5.10 사용자가 시간을 직접 고른 적 있음(기본 19:00 유지용)
   let nearMeters = null;             // 출발·도착 직선거리(m) — 500m 이내면 가까픽
-  let selectedLiving = "";           // 세탁픽·수선픽·경비실픽·빵·반찬픽·깜빡픽·우산픽
+  let selectedLiving = "";           // 생활픽·틈새픽 라벨
+
+  // v4.5.11 19시 도어픽 기본 · 차량 수평 운반 상태
+  const DOORPICK_HOUR = 19;
+  const DOORPICK_NOTE_TEXT = "오후 7시 이후엔 안전한 비대면 도어픽을 기본으로 권장해요";
+  let modeTouched = false;           // 사용자가 전달 방식을 직접 고른 적 있음(자동 선택 덮지 않기)
+  let selectedLevelCarry = false;    // 차량 수평 운반(케이크·꽃)
+  let aiCallId = null;               // AI 가능픽을 열고 있는 픽
 
   // 내 가는 길 루트 기본값 — loadRoute()가 처음 상태를 만들 때 바로 쓰이므로
   // 반드시 함수/상태 초기화보다 위에 있어야 합니다. (v4.1.0: 아래쪽에 선언되어 있어
@@ -6375,6 +6556,7 @@
     if (name === "map") renderMap();
     if (name === "talk") renderTalk();
     if (name === "mypickgo") renderMyPickgo();
+    if (name === "request") refreshDoorpickDefault(false);
   }
 
   function openSub(name) {
@@ -6491,8 +6673,9 @@
     selectedModeEtc = inp ? String(inp.value || "").trim() : "";
   }
 
-  function pickMode(v, el) {
+  function pickMode(v, el, auto) {
     selectedMode = v;
+    if (!auto) modeTouched = true;
     markPreset("#mode-presets", el);
     const face = String(v).indexOf("직접 대면") >= 0;
     const etc = String(v).indexOf("기타") >= 0;
@@ -6508,6 +6691,7 @@
       const inp = document.getElementById("req-mode-etc");
       if (inp && inp.focus) inp.focus();
     }
+    refreshDoorpickDefault(false);
     brandPulse();
   }
   function pickPay(v, el) { selectedPay = v; markPreset("#pay-presets", el); }
@@ -6846,6 +7030,8 @@
     });
     setText("deadline-preview", deadlineText);
     setText("deadline-state", none ? "시각 제한 없이 오늘 안" : "직접 입력 가능");
+    // v4.5.11 마감 시간이 오후 7시 이후면 비대면 도어픽을 기본으로 권장
+    refreshDoorpickDefault(false);
   }
 
   function pickDeadline(text, el) {
@@ -6869,6 +7055,61 @@
     const v = String((inp && inp.value) || "").trim();
     if (!v) { applyDeadline("오늘 안에만", true); return; }
     applyDeadline(`오늘 ${v.slice(0, 5)}까지`, true);
+  }
+
+  /* ── v4.5.11 오후 7시 이후 비대면 도어픽 기본 · 차량 수평 운반 ──── */
+  function seoulClock() {
+    const d = new Date();
+    try {
+      if (typeof Intl !== "undefined" && Intl.DateTimeFormat) {
+        const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+        let h = NaN;
+        let mi = 0;
+        parts.forEach((p) => {
+          if (p.type === "hour") h = Number(p.value);
+          if (p.type === "minute") mi = Number(p.value);
+        });
+        if (!isNaN(h)) return { h: h % 24, m: isNaN(mi) ? 0 : mi };
+      }
+    } catch (e) {}
+    return { h: d.getHours(), m: d.getMinutes() };
+  }
+
+  function isLateEvening() {
+    if (seoulClock().h >= DOORPICK_HOUR) return true;
+    const m = String(deadlineText || "").match(/(\d{1,2}):(\d{2})/);
+    return !!(m && Number(m[1]) >= DOORPICK_HOUR);
+  }
+
+  // 19시 이후(지금 또는 도착 마감)면 도어픽을 기본 선택하고 1줄 안내를 보입니다.
+  // 사용자가 [안심 픽존]을 직접 고르면 그 선택을 덮지 않습니다.
+  function refreshDoorpickDefault(force) {
+    const late = isLateEvening();
+    const note = document.getElementById("doorpick-note");
+    const doorBtn = document.querySelector("#mode-presets .preset-btn");
+    if (late && doorBtn && (force || !modeTouched) && String(selectedMode).indexOf("도어픽") !== 0) {
+      pickMode("도어픽(문 앞 비대면)", doorBtn, true);
+    }
+    if (note) {
+      const on = late && String(selectedMode).indexOf("도어픽") === 0;
+      note.classList.toggle("hidden", !on);
+      const span = note.querySelector("span");
+      if (span) span.textContent = DOORPICK_NOTE_TEXT;
+    }
+  }
+
+  // 차량 수평 운반 — 케이크·꽃 칩 또는 직접 체크
+  function toggleLevelCarry(on, opts) {
+    selectedLevelCarry = !!on;
+    const box = document.getElementById("req-level-carry");
+    if (box && box.checked !== selectedLevelCarry) box.checked = selectedLevelCarry;
+    const note = document.getElementById("carry-note");
+    if (note) note.classList.toggle("hidden", !selectedLevelCarry);
+    if (!(opts && opts.silent)) {
+      if (selectedLevelCarry) showToast("차량 수평 운반 픽이에요 · 차량 픽러너만 잡을 수 있어요.", "car");
+      else showToast("차량 수평 운반을 껐어요.", "depart");
+    }
+    brandPulse();
   }
 
   /* ── v4.5.9 생활 밀착 원터치 6종 ───────────────────────────── */
@@ -6903,6 +7144,27 @@
       label: "우산픽", item: "내 우산 또는 사전결제 픽업 우산 전달",
       mode: "도어픽(문 앞 비대면)", note: "우산만 전달 · 물건값 대납·수금은 하지 않아요",
       pack: "가방 필요", weightKg: 1, price: 6000
+    },
+    /* ── v4.5.11 틈새 생활픽 4종 ───────────────────────────── */
+    cake: {
+      label: "케이크·꽃(차량)", item: "생일 케이크·꽃다발 사전결제 포장 픽업 · 차량 수평 운반",
+      mode: "도어픽(문 앞 비대면)", note: "케이크·꽃은 눕히지 말고 수평으로 · 차량 트렁크에 고정해 주세요",
+      pack: "박스(두 손)", weightKg: 3, price: 9000, carry: true
+    },
+    sidedish: {
+      label: "반찬·떡·빵·정육", item: "반찬·떡·빵·정육 사전결제 포장 픽업",
+      mode: "도어픽(문 앞 비대면)", note: "보냉 봉투는 세워서 · 도착하면 바로 문 앞에 놓아 주세요",
+      pack: "손잡이 봉투 있음", weightKg: 3, price: 6000
+    },
+    school: {
+      label: "학교 준비물", item: "학교 준비물·문구 사전결제 포장 픽업",
+      mode: "도어픽(문 앞 비대면)", note: "준비물 봉투는 구겨지지 않게 · 문 앞에 놓고 사진 남겨 주세요",
+      pack: "손잡이 봉투 있음", weightKg: 3, price: 6000
+    },
+    secondhand: {
+      label: "중고 직거래", item: "중고 직거래 물건 픽업 · 물건값 대납 없는 순수 운반만",
+      mode: "도어픽(문 앞 비대면)", note: "물건값 대납·수금 없이 순수 운반만 · 물건 상태는 받는 분이 직접 확인해요",
+      pack: "가방 필요", weightKg: 3, price: 8000, pure: true
     }
   };
 
@@ -6916,10 +7178,12 @@
     if (noteEl) noteEl.value = t.note;
     const etcWrap = document.getElementById("item-etc-wrap");
     if (etcWrap) etcWrap.classList.add("hidden");
-    document.querySelectorAll("#living-row .living-chip").forEach(c => c.classList.toggle("active", c === el));
+    document.querySelectorAll(".living-strip .living-chip").forEach(c => c.classList.toggle("active", c === el));
     // 전달 방식 = 도어픽
     const modeBtns = document.querySelectorAll("#mode-presets .preset-btn");
-    if (modeBtns && modeBtns[0]) pickMode(t.mode, modeBtns[0]);
+    if (modeBtns && modeBtns[0]) pickMode(t.mode, modeBtns[0], true);
+    // v4.5.11 차량 수평 운반 — 케이크·꽃만 자동, 다른 칩을 고르면 해제
+    toggleLevelCarry(!!t.carry, { silent: true });
     // 포장
     const packIdx = Math.max(0, TEMPLATE_PACKS.indexOf(t.pack));
     selectedPack = TEMPLATE_PACKS[packIdx] || t.pack;
@@ -6944,7 +7208,12 @@
     const note = document.getElementById("living-note");
     if (note) {
       note.classList.remove("hidden");
-      note.innerHTML = `<b>${esc(t.label)}</b> · 물품·전달 방식·요청사항을 채웠어요 · 출발·도착지만 넣으면 돼요`;
+      const tail = t.carry
+        ? "차량 수평 운반까지 자동으로 붙었어요 · 도보·자전거 불가"
+        : t.pure
+          ? "물건값 대납 없는 순수 운반만 가능해요"
+          : "물품·전달 방식·요청사항을 채웠어요 · 출발·도착지만 넣으면 돼요";
+      note.innerHTML = `<b>${esc(t.label)}</b> · ${esc(tail)}`;
     }
     showToast(`${t.label} · 물품·전달 방식·요청사항을 한 번에 채웠어요.`, "depart");
     brandPulse();
@@ -7328,6 +7597,7 @@
         speed: speedMode,
         deadline: speedMode === "daylong" ? deadlineText : "",
         living_type: selectedLiving || "",
+        level_carry: selectedLevelCarry,
         photo: selectedPhoto || null,
         prepaid_ok: true
       })
@@ -7368,6 +7638,15 @@
     deadlineText = "오늘 안에만";
     deadlineTouched = false;
     selectedLiving = "";
+    selectedLevelCarry = false;
+    modeTouched = false;
+    const carryBox = document.getElementById("req-level-carry");
+    if (carryBox) carryBox.checked = false;
+    const carryNote = document.getElementById("carry-note");
+    if (carryNote) carryNote.classList.add("hidden");
+    const doorBtnReset = document.querySelector("#mode-presets .preset-btn");
+    if (doorBtnReset) pickMode("도어픽(문 앞 비대면)", doorBtnReset, true);
+    refreshDoorpickDefault(true);
     nearMeters = null;
     const peopleBtns = document.querySelectorAll("#people-presets .preset-btn");
     peopleBtns.forEach((b, i) => b.classList.toggle("active", i === 0));
@@ -7390,7 +7669,7 @@
     const deadlineInp = document.getElementById("req-deadline-time");
     if (deadlineInp) deadlineInp.value = "";
     applyDeadline("오늘 안에만", false);
-    document.querySelectorAll("#living-row .living-chip").forEach(c => c.classList.remove("active"));
+    document.querySelectorAll(".living-strip .living-chip").forEach(c => c.classList.remove("active"));
     const livingNote = document.getElementById("living-note");
     if (livingNote) livingNote.classList.add("hidden");
     const closeBanner = document.getElementById("close-banner");
@@ -7995,11 +8274,16 @@
       return;
     }
     if (target && guardHighValue(target)) return;
+    // v4.5.11 차량 수평 운반 픽은 차량으로만 잡습니다(도보·자전거는 서버에서도 거부).
+    if (target && Number(target.level_carry) && transitMode !== "car") {
+      setTransit("car");
+      showToast("차량 수평 운반 픽이에요 · 차량으로 잡았어요.", "car");
+    }
     const hadCourse = courseBasket.length > 0;
     const res = await fetch(`api/calls/${id}/accept`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ transit: transitMode, eta_min: pickEtaMinutes(target) })
+      body: JSON.stringify({ transit: Number(target && target.level_carry) ? "car" : transitMode, eta_min: pickEtaMinutes(target) })
     });
     const data = await res.json();
     if (!res.ok) { showToast(data.error || "수락 실패", "alert"); return; }
@@ -8669,7 +8953,9 @@
     if (s.indexOf("가까픽") >= 0) return " near";
     if (s.indexOf("명 필요") >= 0) return " people";
     if (s.indexOf("종일픽") >= 0) return " daylong";
-    if (s === "세탁픽" || s === "수선픽" || s === "경비실픽" || s === "빵·반찬픽" || s === "깜빡픽" || s === "우산픽") return " living";
+    if (s === "차량 수평 운반") return " carry";
+    if (s === "세탁픽" || s === "수선픽" || s === "경비실픽" || s === "빵·반찬픽" || s === "깜빡픽" || s === "우산픽"
+      || s === "케이크·꽃(차량)" || s === "반찬·떡·빵·정육" || s === "학교 준비물" || s === "중고 직거래") return " living";
     return "";
   }
 
@@ -8681,7 +8967,8 @@
     if (Number(c.close_pick)) items.push(`<span class="badge near">⚡ 가까픽${c.near_m ? " · " + Number(c.near_m).toLocaleString() + "m" : ""}</span>`);
     if (Number(c.people_needed) >= 2) items.push(`<span class="badge people">${Number(c.people_needed)}명 필요</span>`);
     if (c.speed === "daylong") items.push(`<span class="badge daylong">🕒 종일픽${c.deadline ? " · " + esc(c.deadline) : ""}</span>`);
-    if (c.living_type) items.push(`<span class="badge living">${esc(c.living_type)}</span>`);
+    if (Number(c.level_carry)) items.push('<span class="badge carry">차량 수평 운반</span>');
+    else if (c.living_type) items.push(`<span class="badge living">${esc(c.living_type)}</span>`);
     return items.length ? `<div class="sh-badges">${items.join("")}</div>` : "";
   }
 
@@ -8798,10 +9085,17 @@
       if (Number(c.close_pick)) tags.push("⚡ 가까픽");
       if (Number(c.people_needed) >= 2) tags.push(`${Number(c.people_needed)}명 필요`);
       if (c.speed === "daylong") tags.push(`🕒 종일픽${c.deadline ? " · " + c.deadline.replace(/^오늘\s*/, "") : ""}`);
-      if (c.living_type) tags.push(c.living_type);
+      // v4.5.11 차량 수평 운반은 단일 배지로만 보여 줍니다(다른 배지와 겹치지 않게)
+      if (Number(c.level_carry)) tags.push("차량 수평 운반");
+      else if (c.living_type) tags.push(c.living_type);
       if (c.regular) tags.push("단골가게");
       const tagList = tags.filter(Boolean);
       const net = c.price - Math.round(c.price * 0.15);
+      // AI 가능픽 줄 오른쪽: 상세에서만 보이던 무게·포장을 1줄로 (카드마다 달라지는 정보)
+      const specBits = [];
+      if (c.weight) specBits.push(String(c.weight).replace(/\(.*?\)/g, "").trim());
+      if (c.pack) specBits.push(String(c.pack).replace("손잡이 ", ""));
+      const aiSpec = specBits.filter(Boolean).join(" · ");
       return `
       <article class="call-card${mine ? " mine" : ""}${matched && !mine ? " on-route" : ""}" onclick="openCallSheet('${c.id}')" role="button" tabindex="0"
         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCallSheet('${c.id}');}"
@@ -8836,8 +9130,76 @@
             <button type="button" class="cc-go${locked ? " locked" : ""}" onclick="event.stopPropagation(); acceptCall('${c.id}')" ${mine ? "disabled" : ""}>${mine ? "내 픽" : locked ? "출발 중" : "픽 출발!"}</button>
           </div>
         </div>
+        <div class="cc-airow">
+          <button type="button" class="cc-ai" onclick="event.stopPropagation(); openAiCheck('${c.id}', event)" aria-label="AI 가능픽 · ${esc(p.name)} 운반 가능 여부 확인"><svg class="ic"><use href="#ic-spark"/></svg>AI 가능픽</button>
+          <span class="cc-ai-spec">${esc(aiSpec)}</span>
+        </div>
       </article>`;
     }).join("");
+  }
+
+  /* ── v4.5.11 AI 가능픽 — 크기·무게·인원·이동수단만 답합니다 ────── */
+  function openAiCheck(id, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const c = allCalls.find(x => x.id === id);
+    if (!c) return;
+    aiCallId = id;
+    const line = document.getElementById("ai-item-line");
+    if (line) line.innerHTML = `<b>${esc(shortPlace(c.from_loc))} → ${esc(shortPlace(c.to_loc))}</b> · ${esc(c.item || "")}`;
+    const ans = document.getElementById("ai-answers");
+    if (ans) ans.innerHTML = '<div class="ai-skel">무게·포장·이동수단을 확인하고 있어요…</div>';
+    const reply = document.getElementById("ai-reply");
+    if (reply) { reply.classList.add("hidden"); reply.textContent = ""; }
+    const q = document.getElementById("ai-q");
+    if (q) q.value = "";
+    const modal = document.getElementById("ai-modal");
+    if (modal) modal.classList.remove("hidden");
+    askAiCheck("");
+  }
+
+  function aiGuardHtml(msg) {
+    return `<div class="ai-guard"><svg class="ic"><use href="#ic-shield"/></svg><p>${esc(msg)}</p></div>`;
+  }
+
+  async function askAiCheck(question) {
+    if (!aiCallId) return;
+    const inp = document.getElementById("ai-q");
+    const fromChip = typeof question === "string";
+    const q = fromChip ? question : ((inp && inp.value) || "").trim();
+    if (fromChip && inp) inp.value = q;
+    const ans = document.getElementById("ai-answers");
+    const reply = document.getElementById("ai-reply");
+    if (reply) { reply.classList.add("hidden"); reply.textContent = ""; }
+    if (ans && !fromChip) ans.innerHTML = '<div class="ai-skel">확인하고 있어요…</div>';
+    try {
+      const res = await fetch(`api/calls/${aiCallId}/ai-check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (ans) ans.innerHTML = aiGuardHtml("지금은 AI 안내를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.");
+        return;
+      }
+      // 가격·상품 품질·추천 여부는 답하지 않고 즉시 차단 안내만 보여 줍니다.
+      if (data.blocked) {
+        if (ans) ans.innerHTML = aiGuardHtml(data.message || "가격·상품 품질·추천 여부는 안내하지 않아요.");
+        return;
+      }
+      const rows = (data.answers || []).map((a, i) =>
+        `<div class="ai-row${data.focus === a.key ? " hit" : ""}"><span class="ai-rank">${i + 1}</span><div><span class="ai-label">${esc(a.label)}</span><span class="ai-value">${esc(a.value)}</span></div></div>`
+      ).join("");
+      if (ans) ans.innerHTML = rows;
+      if (reply && data.reply && !data.focus) {
+        reply.textContent = data.reply;
+        reply.classList.remove("hidden");
+      }
+      if (data.notice) setText("ai-notice", data.notice);
+      brandPulse();
+    } catch (e) {
+      if (ans) ans.innerHTML = aiGuardHtml("연결이 잠깐 끊겼어요. 다시 눌러 주세요.");
+    }
   }
 
   function openCallSheet(id) {
@@ -8861,6 +9223,7 @@
         </div>
       </div>
       <div class="pay-strip sheet-pay"><svg class="ic"><use href="#ic-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
+      ${Number(c.level_carry) ? '<div class="carry-sheet">차량 수평 운반 픽 · 차량 픽러너만 수락할 수 있어요 (도보·자전거 불가)</div>' : ""}
       ${c.status === "active" ? `
       <div class="sheet-sec">
         <div class="sheet-sec-title">픽 진행 단계</div>
@@ -10279,6 +10642,7 @@
   updateVoicePill();
   updateVoiceGuideButton();
   updateFeeGuide();
+  refreshDoorpickDefault(true);
   renderActiveMission();
   renderCalls();
   renderQuickFill();
