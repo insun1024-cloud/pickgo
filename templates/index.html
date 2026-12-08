@@ -23,8 +23,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4511">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4511">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4512">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4512">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -338,6 +338,10 @@
   .page-head { padding: 20px 18px 12px; }
   .page-head h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.045em; color: var(--navy-900); }
   .page-head p { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  /* v4.5.12 픽 올리기 — 입력 카드가 주인공이 되도록 탭 제목은 얇은 1줄 */
+  .page-head.compact { padding: 12px 18px 5px; }
+  .page-head.compact h1 { font-size: 20px; letter-spacing: -0.04em; }
+  .page-head.compact p { margin-top: 3px; font-size: 11.5px; }
 
   /* ── 내 가는 길 루트 (PickRun signature) ─────────────────── */
   /* v4.5.6 첫 화면 컴팩트 — 경로 카드 높이·여백 축소, 이동수단 칩 한 줄 유지 */
@@ -361,13 +365,28 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
     color: var(--ink);
   }
+  .rc-headings {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .rc-sub {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #96866B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .rc-title .ic { width: 15px; height: 15px; color: var(--gold-600); stroke-width: 2.2; }
-  .rc-title .rc-ico { display: block; width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px; box-shadow: 0 0 0 1px #EDF1F7; }
+  .rc-title .rc-ico { display: block; width: 17px; height: 17px; flex-shrink: 0; border-radius: 5px; box-shadow: 0 0 0 1px #EDF1F7; }
   .mascot { display: block; overflow: visible; }
   @keyframes mascotBob {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -1459,7 +1478,7 @@
     padding: 18px 16px 16px;
     border-radius: 24px;
     background:
-      radial-gradient(125% 92% at 100% 0%, rgba(254, 188, 11, 0.17) 0%, rgba(254, 188, 11, 0) 58%),
+      radial-gradient(125% 92% at 100% 0%, rgba(254, 188, 11, 0.11) 0%, rgba(254, 188, 11, 0) 58%),
       #FFFFFF;
     border: 1.5px solid #FDE68A;
     box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03), 0 14px 32px rgba(25, 31, 40, 0.07);
@@ -1513,9 +1532,9 @@
   }
   .rh-label .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
   .rh-label .rh-sub { margin-left: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em; color: #9AA3AF; }
-  .rh-from .rh-label { color: #191F28; }
+  .rh-from .rh-label { color: #C2410C; }
   .rh-from .rh-label .dot { background: #FF6B4A; box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.16); }
-  .rh-to .rh-label { color: #191F28; }
+  .rh-to .rh-label { color: #047857; }
   .rh-to .rh-label .dot { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
   .rh-field {
     display: flex;
@@ -1530,8 +1549,11 @@
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
   }
   .rh-field:focus-within { background: #FFFFFF; }
-  .rh-from .rh-field:focus-within { border-color: #FEBC0B; box-shadow: 0 0 0 3px rgba(254, 188, 11, 0.18); }
-  .rh-to .rh-field:focus-within { border-color: #12B886; box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.16); }
+  /* v4.5.12 출발(코랄) / 도착(에메랄드) — 입력 전에도 한눈에 구분 */
+  .rh-from .rh-field { background: #FFF8F5; border-color: #F7DACF; }
+  .rh-to .rh-field { background: #F6FCF9; border-color: #CFE9DC; }
+  .rh-from .rh-field:focus-within { background: #FFFFFF; border-color: #FF6B4A; box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.17); }
+  .rh-to .rh-field:focus-within { background: #FFFFFF; border-color: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
   .rh-field input {
     flex: 1;
     min-width: 0;
@@ -3587,7 +3609,7 @@
     padding: 0 11px;
     border-radius: 11px;
     border: 1px solid rgba(245, 158, 11, 0.24);
-    background: linear-gradient(100deg, #FFFAEE 0%, #F6F9FF 62%, #F2F7FF 100%);
+    background: linear-gradient(100deg, #FFFAEE 0%, #FFFCF4 58%, #FFF7E8 100%);
     color: #5A4A2E;
     font-size: 11.5px;
     font-weight: 600;
@@ -3615,52 +3637,48 @@
      실밥 같은 점선과 P + → 미니 심볼로 경계를 표시합니다. */
   .zone-mine {
     position: relative;
-    padding: 0 0 12px;
-    border-radius: 0 0 24px 24px;
-    background:
-      radial-gradient(140% 76% at 3% -12%, #FFFCF1 0%, rgba(255, 252, 241, 0) 58%),
-      linear-gradient(180deg, #FFFEF8 0%, #FFFDF5 46%, #FFF8E9 100%);
-    box-shadow: inset 0 -1px 0 rgba(196, 117, 10, 0.12),
-                0 8px 16px -12px rgba(122, 88, 23, 0.35);
+    padding: 0 0 10px;
+    border-radius: 0;
+    background: linear-gradient(180deg, #FFFEF8 0%, #FFFFFF 82%);
+    box-shadow: none;
   }
-  /* 크림 종이 위에 얹힌 카드는 흰 종이로 살짝 떠 보이게 */
+  /* v4.5.12 위 = 내 가는 길 설정 패널 (따뜻한 크림 바탕 + 앰버 1px 테두리 한 장) */
   .zone-mine .route-card {
-    background: linear-gradient(180deg, #FFFFFF 0%, #FFFEFA 100%);
-    border-color: #F2E4C9;
-    box-shadow: 0 1px 2px rgba(122, 88, 23, 0.05), 0 10px 22px rgba(122, 88, 23, 0.07);
+    padding: 13px 14px 11px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #FFFDF7 0%, #FFFAF0 56%, #FFF8E9 100%);
+    border: 1px solid #F0E0C2;
+    box-shadow: 0 1px 2px rgba(122, 88, 23, 0.05), 0 12px 22px -14px rgba(122, 88, 23, 0.32);
   }
   .zone-mine .stat-strip {
-    background: rgba(255, 255, 255, 0.74);
-    border-color: rgba(196, 117, 10, 0.14);
+    background: #FFFFFF;
+    border-color: #E9EDF3;
   }
 
-  /* 아래 영역 — 쿨 화이트·연슬레이트로 공기감 전환 */
+  /* v4.5.12 아래 = 지금 뜬 픽 (깨끗한 화이트 바탕 · 선명한 1px 구분선) */
   .zone-live {
     position: relative;
     padding: 0 0 12px;
-    background:
-      radial-gradient(120% 56% at 94% 0%, #EEF6FF 0%, rgba(238, 246, 255, 0) 62%),
-      linear-gradient(180deg, #F6FAFE 0%, #F2F7FC 34%, #F0F5FB 100%);
+    background: #FFFFFF;
   }
-  .zone-live .section-head { padding-top: 8px; }
+  .zone-live .section-head { padding-top: 10px; }
 
-  /* 경계의 시그니처 실밥 — 얇은 점선 + P + → 미니 심볼 + 미세 라벨 (20px) */
+  /* v4.5.12 경계 — 선명한 1px 구분선 + P + → 미니 심볼 + 미세 라벨 */
   .zone-seam {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 20px;
-    margin: 5px 18px 0;
+    height: 26px;
+    margin: 0;
+    padding: 0 18px;
     position: relative;
+    background: #FFFFFF;
   }
   .zone-seam .zs-rule {
     flex: 1 1 0;
     min-width: 14px;
     height: 1px;
-    background-image: repeating-linear-gradient(90deg,
-      rgba(25, 31, 40, 0.36) 0 2px, rgba(25, 31, 40, 0) 2px 6px);
-    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 18%, #000 82%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 18%, #000 82%, rgba(0, 0, 0, 0) 100%);
+    background: #DDE4ED;
   }
   .zone-seam .zs-mark {
     display: inline-flex;
@@ -4255,7 +4273,7 @@
   /* ── v4.5.9 생활픽 원터치 6종 · 필요 인원 · 가까픽 · 종일픽 ─────
      픽 올리기 맨 위에서 손 한 번으로 채우는 생활 밀착 칩입니다.
      카드 중첩 대신 얇은 실선과 종이색 바탕으로 수작업 톤을 지킵니다. */
-  .living-strip { margin: 4px 16px 2px; }
+  .living-strip { margin: 10px 16px 2px; }
   .living-head {
     display: flex; align-items: baseline; justify-content: space-between;
     gap: 8px; padding: 0 2px 6px;
@@ -4611,10 +4629,14 @@
           <p><b>내 출퇴근길 그대로</b><span class="hb-dot">·</span>픽하고 바로 달리는 동네 심부름</p>
         </div>
 
+        <!-- v4.5.12 내 가는 길 설정 패널 — 위(경로 설정)·아래(지금 뜬 픽)를 1초에 구분 -->
         <!-- 내 가는 길 루트 · 픽런 시그니처 (v4.5.3 시그니처 컬러 아이콘 트랙) -->
         <div class="route-card">
           <div class="rc-top">
-            <span class="rc-title"><img class="rc-ico" src="/static/icon_map.png" alt="">내 가는 길 위의 픽</span>
+            <div class="rc-headings">
+              <span class="rc-title"><img class="rc-ico" src="/static/icon_map.png" alt="">내 가는 길 설정</span>
+              <span class="rc-sub">이 경로로 맞는 픽만 골라줘요</span>
+            </div>
             <div class="rc-actions">
               <button type="button" class="rc-golla" id="golla-btn" onclick="toggleGolla()" aria-pressed="false" aria-label="골라픽 · 내 경로 위 픽만 추리기"><svg class="ic"><use href="#ic-search"/></svg>골라픽</button>
               <button type="button" class="rc-edit" onclick="openRouteSheet()">경로 변경</button>
@@ -4937,47 +4959,13 @@
 
     <!-- ── TAB 2 · 픽 올리기 ──────────────────────────── -->
     <section id="tab-request" class="hidden">
-      <div class="page-head">
+      <!-- v4.5.12 픽 올리기 = 입력이 첫 화면 · 첫 시선 (탭 제목은 얇게, 입력 카드가 주인공) -->
+      <div class="page-head compact">
         <h1>픽 올리기</h1>
-        <p>가벼운 물건, 가는 길 픽러너에게 안심하고 맡기세요.</p>
+        <p>가벼운 물건, 가는 길 픽러너에게</p>
       </div>
 
-      <!-- v4.5.11 생활 밀착 원터치 10종 — 앞 6종(생활픽) + 틈새픽 4종 -->
-      <div class="living-strip" aria-label="생활픽·틈새픽 원터치 10종">
-        <div class="living-head">
-          <b>생활픽 · 한 번에 채우기</b>
-          <span>물건값은 미리 정산 · 대납 없음</span>
-        </div>
-        <div class="living-row" id="living-row" role="group" aria-label="생활픽 6종">
-          <button type="button" class="living-chip" data-living="laundry" onclick="applyLiving('laundry', this)"><b>세탁픽</b><span>맡긴 세탁물 문고리</span></button>
-          <button type="button" class="living-chip" data-living="repair" onclick="applyLiving('repair', this)"><b>수선픽</b><span>수선집 맡기기·찾기</span></button>
-          <button type="button" class="living-chip" data-living="guard" onclick="applyLiving('guard', this)"><b>경비실픽</b><span>택배 문 앞 올리기</span></button>
-          <button type="button" class="living-chip" data-living="bakery" onclick="applyLiving('bakery', this)"><b>빵·반찬픽</b><span>사전결제 포장 픽업</span></button>
-          <button type="button" class="living-chip" data-living="wallet" onclick="applyLiving('wallet', this)"><b>깜빡픽</b><span>차키·지갑 급전</span></button>
-          <button type="button" class="living-chip" data-living="umbrella" onclick="applyLiving('umbrella', this)"><b>우산픽</b><span>내 우산·픽업 우산</span></button>
-        </div>
-        <!-- v4.5.11 틈새 생활픽 4종 — 케이크·꽃은 차량 수평 운반으로 자동 연결 -->
-        <div class="living-sub" id="living-sub-row">
-          <span class="living-sub-tag">틈새픽</span>
-          <div class="living-grid" id="living-row-2" role="group" aria-label="틈새 생활픽 4종">
-            <button type="button" class="living-chip is-carry" data-living="cake" onclick="applyLiving('cake', this)"><b>케이크·꽃(차량)</b><span>차량 수평 운반</span></button>
-            <button type="button" class="living-chip" data-living="sidedish" onclick="applyLiving('sidedish', this)"><b>반찬·떡·빵·정육</b><span>보냉 봉투 포장 픽업</span></button>
-            <button type="button" class="living-chip" data-living="school" onclick="applyLiving('school', this)"><b>학교 준비물</b><span>문구·준비물</span></button>
-            <button type="button" class="living-chip" data-living="secondhand" onclick="applyLiving('secondhand', this)"><b>중고 직거래</b><span>순수 운반만</span></button>
-          </div>
-        </div>
-        <div class="living-type-note hidden" id="living-note" aria-live="polite"></div>
-      </div>
-
-      <!-- v4.5.8 물건값·선입금 거래 미관여 고정 고지 (가는 픽 올리기 화면 최상단) -->
-      <div class="pay-guard-fixed" role="note" aria-label="물건값·선입금 거래 미관여 고지">
-        <img class="pgf-ico" src="/static/icon_ledger.png" alt="">
-        <div>
-          <b>픽런은 물건값·선입금 거래에 전혀 관여하지 않습니다</b>
-          <span>운송 심부름만 중개해요 · 착불·대신 결제·현금 받아 오기·입금 대기 요청은 등록이 차단됩니다.</span>
-        </div>
-      </div>
-
+      <!-- v4.5.12 1번 자리 — 스크롤 없이 맨 위에 뜨는 출발 → 도착 입력 카드 -->
       <!-- v4.4.1 출발·도착 루트 카드: 픽 올리기의 첫 화면 · 첫 시선 -->
       <div class="route-hero" id="route-hero" aria-label="출발지와 도착지 입력">
         <div class="rh-head">
@@ -5035,6 +5023,43 @@
             <span>빠른 매칭 · 지금 뜬 픽 상단 우선 노출 대상</span>
           </div>
           <span class="cb-meter" id="close-meter">-</span>
+        </div>
+      </div>
+
+      <!-- v4.5.12 2번 자리 — 입력 카드 바로 아래에서 한 번에 채우는 생활픽·틈새픽 -->
+      <!-- v4.5.11 생활 밀착 원터치 10종 — 앞 6종(생활픽) + 틈새픽 4종 -->
+      <div class="living-strip" aria-label="생활픽·틈새픽 원터치 10종">
+        <div class="living-head">
+          <b>생활픽 · 한 번에 채우기</b>
+          <span>물건값은 미리 정산 · 대납 없음</span>
+        </div>
+        <div class="living-row" id="living-row" role="group" aria-label="생활픽 6종">
+          <button type="button" class="living-chip" data-living="laundry" onclick="applyLiving('laundry', this)"><b>세탁픽</b><span>맡긴 세탁물 문고리</span></button>
+          <button type="button" class="living-chip" data-living="repair" onclick="applyLiving('repair', this)"><b>수선픽</b><span>수선집 맡기기·찾기</span></button>
+          <button type="button" class="living-chip" data-living="guard" onclick="applyLiving('guard', this)"><b>경비실픽</b><span>택배 문 앞 올리기</span></button>
+          <button type="button" class="living-chip" data-living="bakery" onclick="applyLiving('bakery', this)"><b>빵·반찬픽</b><span>사전결제 포장 픽업</span></button>
+          <button type="button" class="living-chip" data-living="wallet" onclick="applyLiving('wallet', this)"><b>깜빡픽</b><span>차키·지갑 급전</span></button>
+          <button type="button" class="living-chip" data-living="umbrella" onclick="applyLiving('umbrella', this)"><b>우산픽</b><span>내 우산·픽업 우산</span></button>
+        </div>
+        <!-- v4.5.11 틈새 생활픽 4종 — 케이크·꽃은 차량 수평 운반으로 자동 연결 -->
+        <div class="living-sub" id="living-sub-row">
+          <span class="living-sub-tag">틈새픽</span>
+          <div class="living-grid" id="living-row-2" role="group" aria-label="틈새 생활픽 4종">
+            <button type="button" class="living-chip is-carry" data-living="cake" onclick="applyLiving('cake', this)"><b>케이크·꽃(차량)</b><span>차량 수평 운반</span></button>
+            <button type="button" class="living-chip" data-living="sidedish" onclick="applyLiving('sidedish', this)"><b>반찬·떡·빵·정육</b><span>보냉 봉투 포장 픽업</span></button>
+            <button type="button" class="living-chip" data-living="school" onclick="applyLiving('school', this)"><b>학교 준비물</b><span>문구·준비물</span></button>
+            <button type="button" class="living-chip" data-living="secondhand" onclick="applyLiving('secondhand', this)"><b>중고 직거래</b><span>순수 운반만</span></button>
+          </div>
+        </div>
+        <div class="living-type-note hidden" id="living-note" aria-live="polite"></div>
+      </div>
+
+      <!-- v4.5.8 물건값·선입금 거래 미관여 고지 (v4.5.12 입력 카드·빠른 채우기 바로 아래) -->
+      <div class="pay-guard-fixed" role="note" aria-label="물건값·선입금 거래 미관여 고지">
+        <img class="pgf-ico" src="/static/icon_ledger.png" alt="">
+        <div>
+          <b>픽런은 물건값·선입금 거래에 전혀 관여하지 않습니다</b>
+          <span>운송 심부름만 중개해요 · 착불·대신 결제·현금 받아 오기·입금 대기 요청은 등록이 차단됩니다.</span>
         </div>
       </div>
 

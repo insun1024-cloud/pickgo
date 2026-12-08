@@ -60,15 +60,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4511"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4511",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4512"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4512",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.11 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.12 · 김포·검단·서해구" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
@@ -190,9 +190,9 @@ def client_checks():
 
     check("첫 화면: 큰 신뢰 배터리 패널·4아이콘 그리드 제거",
           'class="trust-panel"' not in body and 'class="sig-grid"' not in body)
-    check("첫 화면: 내 가는 길 루트 바(출발·도착·매치 수)",
+    check("첫 화면: 내 가는 길 설정 루트 바(출발·도착·매치 수)",
           all(k in body for k in ('class="route-card"', 'id="route-from"', 'id="route-to"',
-                                  'id="route-match-count"', "내 가는 길 위의 픽")))
+                                  'id="route-match-count"', "내 가는 길 설정")))
     check("첫 화면: 신뢰 요약 한 줄 바", 'class="stat-strip"' in body and 'id="stat-battery"' in body)
     check("픽 카드: 썸네일 + 동선 바 + 잡기(상세 시트 연결)",
           all(k in body for k in ('cc-thumb', 'cc-path', 'ccp-rail', 'cc-time', 'openCallSheet')))
@@ -503,7 +503,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.11", (c.get("/healthz").get_json() or {}).get("version") == "4.5.11",
+    check("앱 버전 4.5.12", (c.get("/healthz").get_json() or {}).get("version") == "4.5.12",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1189,13 +1189,39 @@ def client_checks():
           and "픽 출발이 시작됐어요. 안전하게 이동하세요." in body
           and "픽 요청이 등록됐어요. 주변 픽러너에게 알렸습니다." in body)
     # ── v4.5.9 시그니처 구분 · 가까픽 · 종일픽 · 생활픽 6종 ─────────
-    check("v4.5.9 1) 위(내 영역)·아래(실시간 픽) 배경 톤 분리",
+    check("v4.5.9 1) 위(내 영역)·아래(실시간 픽) 구역 분리 + 경계 라벨",
           'class="zone-mine"' in body and 'class="zone-live"' in body
-          and all(c in body for c in ("#FFFDF5", "#FFFEF8", "#F2F7FC"))
           and 'class="zone-seam"' in body and "실시간 픽 목록" in body)
-    check("v4.5.9 1) 경계는 점선 실밥 + P + → 미니 심볼(회색 막대 아님)",
-          "zs-rule" in body and "repeating-linear-gradient(90deg" in body
+    check("v4.5.9 1) 경계는 1px 구분선 + P + → 미니 심볼(회색 막대 아님)",
+          "zs-rule" in body and "background: #DDE4ED" in body
           and '<svg viewBox="0 0 30 12"' in body and "zs-mark" in body)
+
+    # ── v4.5.12 픽 올리기 최상단 입력 · 픽 잡기 위/아래 1초 구분 ──────
+    def css_block(sel):
+        i = body.index(sel + " {")
+        return body[i:body.index("}", i) + 1]
+
+    check("v4.5.12 픽 올리기: '어디서 어디로' 카드가 생활픽·미관여 고지보다 위(맨 위 1번 자리)",
+          body.index('id="route-hero"') < body.index('class="living-strip"')
+          < body.index('class="pay-guard-fixed"'))
+    check("v4.5.12 픽 올리기: 탭 제목은 얇게(page-head compact) · 입력 카드가 주인공",
+          'class="page-head compact"' in body
+          and "padding: 12px 18px 5px" in css_block(".page-head.compact")
+          and "font-size: 20px" in css_block(".page-head.compact h1"))
+    check("v4.5.12 픽 올리기: 출발(코랄)·도착(에메랄드) 입력칸이 입력 전에도 구분",
+          "background: #FFF8F5" in css_block(".rh-from .rh-field")
+          and "background: #F6FCF9" in css_block(".rh-to .rh-field")
+          and "border-color: #FF6B4A" in css_block(".rh-from .rh-field:focus-within")
+          and "border-color: #10B981" in css_block(".rh-to .rh-field:focus-within"))
+    check("v4.5.12 픽 잡기: 상단 = 내 가는 길 설정 패널(제목 + 1줄 서브카피)",
+          'class="rc-title"' in body and "내 가는 길 설정" in body
+          and 'class="rc-sub"' in body and "이 경로로 맞는 픽만 골라줘요" in body)
+    check("v4.5.12 픽 잡기: 위는 크림·앰버 1px 패널, 아래 지금 뜬 픽은 화이트",
+          "border: 1px solid #F0E0C2" in css_block(".zone-mine .route-card")
+          and "#FFF8E9" in css_block(".zone-mine .route-card")
+          and "background: #FFFFFF" in css_block(".zone-live"))
+    check("v4.5.12 캐시 키 갱신(버전·og 이미지)", pickrun.APP_VERSION == "4.5.12"
+          and "pickrun-shell-v15" in pickrun.SW_JS and "logo-512.png?v=4512" in head)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1275,7 +1301,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v14" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v15" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
