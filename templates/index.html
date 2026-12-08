@@ -23,8 +23,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내 출퇴근길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4512">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4512">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4513">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4513">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -404,20 +404,23 @@
     cursor: pointer;
   }
   /* ── v4.5.3 경로 시그니처 트랙 (컬러 아이콘 · 포인트 컬러) ─────── */
+  /* v4.5.13 동선 아이콘 3종(출발 핀·이동수단·도착 핀)을 대형 플랫폼 표준 비율(36~38px)로 확대
+     - 핀 36px · 이동수단 38px · 칩/점선은 트랙 세로 중앙 정렬 그대로
+     - 트랙 위 여백을 2px 줄여 카드 전체 높이는 +6px 안쪽으로 묶음 */
   .rc-track {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     width: 100%;
-    margin-top: 7px;
+    margin-top: 5px;
     padding: 0;
     border: none;
     background: none;
     cursor: pointer;
   }
-  .rct-pin { display: block; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px; object-fit: contain; }
-  .rct-pin.from { filter: drop-shadow(0 2px 4px rgba(249, 115, 22, 0.22)); }
-  .rct-pin.to { filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.22)); }
+  .rct-pin { display: block; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 9px; object-fit: contain; }
+  .rct-pin.from { filter: drop-shadow(0 3px 6px rgba(249, 115, 22, 0.24)); }
+  .rct-pin.to { filter: drop-shadow(0 3px 6px rgba(16, 185, 129, 0.24)); }
   .rct-seg {
     flex: 1 1 8px;
     min-width: 8px;
@@ -429,16 +432,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
     border-radius: 50%;
     background: #FFFFFF;
     border: 1.5px solid #E4EBF6;
-    box-shadow: 0 3px 9px rgba(3, 36, 86, 0.10);
+    box-shadow: 0 4px 10px rgba(3, 36, 86, 0.12);
     color: #B26A00;
   }
-  .rct-mode img { display: block; width: 22px; height: 22px; border-radius: 50%; }
+  .rct-mode img { display: block; width: 32px; height: 32px; border-radius: 50%; }
   .rct-chip {
     display: inline-block;
     flex: 0 0 auto;
@@ -4644,6 +4647,7 @@
           </div>
 
           <!-- 출발 핀 ─ 점선 트랙 ─ 이동수단 ─ 경로 위 N건 ─ 도착 핀 -->
+          <!-- v4.5.13 동선 아이콘 3종 확대(핀 36px · 이동수단 38px) · 점선·배지는 트랙 세로 중앙 유지 -->
           <button type="button" class="rc-track" onclick="openRouteSheet()" aria-label="내 가는 길 경로 전체 변경">
             <img class="rct-pin from" src="/static/icon_depart.png" alt="출발">
             <span class="rct-seg"></span>

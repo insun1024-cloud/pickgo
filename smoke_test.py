@@ -60,15 +60,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4512"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4512",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4513"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4513",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.12 · 김포·검단·서해구" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.13 · 김포·검단·서해구" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
@@ -503,7 +503,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.12", (c.get("/healthz").get_json() or {}).get("version") == "4.5.12",
+    check("앱 버전 4.5.13", (c.get("/healthz").get_json() or {}).get("version") == "4.5.13",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1220,8 +1220,16 @@ def client_checks():
           "border: 1px solid #F0E0C2" in css_block(".zone-mine .route-card")
           and "#FFF8E9" in css_block(".zone-mine .route-card")
           and "background: #FFFFFF" in css_block(".zone-live"))
-    check("v4.5.12 캐시 키 갱신(버전·og 이미지)", pickrun.APP_VERSION == "4.5.12"
-          and "pickrun-shell-v15" in pickrun.SW_JS and "logo-512.png?v=4512" in head)
+    check("v4.5.13 동선 아이콘 3종 = 대형 플랫폼 표준 비율(출발·도착 핀 36px · 이동수단 38px)",
+          "width: 36px; height: 36px; flex: 0 0 36px" in css_block(".rct-pin")
+          and all(k in css_block(".rct-mode") for k in ("width: 38px;", "height: 38px;", "flex: 0 0 38px;"))
+          and "width: 32px; height: 32px" in css_block(".rct-mode img"))
+    check("v4.5.13 카드 여백·정렬 정교화(트랙 위 5px · gap 6px · 핀 라운드 9px · 칩 22px 유지)",
+          "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
+          and "border-radius: 9px" in css_block(".rct-pin")
+          and "height: 22px" in css_block(".rct-chip"))
+    check("v4.5.13 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.13"
+          and "pickrun-shell-v16" in pickrun.SW_JS and "logo-512.png?v=4513" in head)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1301,7 +1309,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v15" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v16" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
