@@ -31,7 +31,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.20"
+APP_VERSION = "4.5.21"
 
 # ── v4.5.18 단골 픽러너 3분 우선 알림 · 내가 가는 길 공개(오늘만) ──────────
 # 찜한 단골 픽러너가 있으면 새 픽을 올린 직후 3분 동안 단골에게 먼저 알립니다.
@@ -132,6 +132,74 @@ PAY_COLLECT_MESSAGE = (
     "물건값 수금·대납은 요청할 수 없어요. 픽런은 운송 심부름만 중개합니다 — "
     "물건값은 미리 정산한 뒤, 현장 수금·입금 대기 없이 등록해 주세요."
 )
+
+# ── v4.5.21 목적 외·직거래 유도 1차 자동 차단 (비용 0원 규칙 필터) ────────
+# AI 레이더(2단계) 전에, 누구나 같은 기준으로 막히는 1차 가드입니다.
+# 전화번호·카톡/SNS 아이디·계좌번호·알바/광고·금지 품목을 등록 전에 걸러 냅니다.
+PURPOSE_GUARD_GROUPS = (
+    ("contact", "전화번호·연락처", (
+        "전화번호", "전화 번호", "핸드폰번호", "휴대폰번호", "핸드폰 번호", "휴대폰 번호",
+        "번호 남", "번호남", "번호로 연락", "번호로 문자", "문자 주", "문자주", "전번",
+    )),
+    ("sns", "카톡·SNS 아이디", (
+        "카톡", "카카오톡", "카카오 아이디", "카카오id", "카톡id", "카톡아이디", "오픈채팅",
+        "텔레그램", "텔그", "인스타 dm", "인스타dm", "인스타그램 dm", "인스타 아이디",
+        "라인 아이디", "라인id", "친추", "디엠 주", "dm 주", "dm주",
+    )),
+    ("job", "알바·구인·광고", (
+        "알바", "아르바이트", "구인", "구직", "채용", "일자리", "사람 구함", "사람구함",
+        "전단지", "광고", "홍보", "모집", "대출", "작업대출", "카드현금화", "현금화",
+    )),
+    ("banned", "담배·주류 등 금지 품목", (
+        "담배", "전자담배", "액상", "주류", "맥주", "소주", "와인", "위스키",
+        "막걸리", "양주", "성인용품", "도박", "복권", "마약", "흉기", "환전",
+        "현금 대납", "현금대납", "대납 요청", "대납요청", "대납 부탁", "대납부탁",
+        "대납 결제", "대납결제", "대납해",
+    )),
+)
+PURPOSE_GUARD_ACCOUNT_BANK_RE = re.compile(
+    r"(?:계좌|은행|농협|국민|신한|우리|하나|카카오뱅크|토스뱅크|케이뱅크)\s*[0-9-]{6,}"
+)
+PURPOSE_GUARD_DIGITS_RE = re.compile(r"\d[\d\- ]{7,}\d")
+PURPOSE_GUARD_MESSAGE = (
+    "전화번호·카톡/SNS 아이디·계좌번호·알바/광고·담배/주류처럼 픽런 밖에서 거래하려는 내용은 "
+    "등록할 수 없어요. 픽런은 앱 안에서만 진행하는 운송 심부름만 중개합니다."
+)
+
+
+def _looks_like_account(blob):
+    """계좌번호처럼 보이는 10자리 이상 숫자 덩어리인지 (날짜·코드번호는 제외)."""
+    if PURPOSE_GUARD_ACCOUNT_BANK_RE.search(blob):
+        return True
+    for m in PURPOSE_GUARD_DIGITS_RE.finditer(blob):
+        digits = re.sub(r"\D", "", m.group(0))
+        if len(digits) < 10:
+            continue
+        if re.match(r"^(19|20)?\d{6}$", digits):  # 20261209 같은 날짜·8자리 이하
+            continue
+        if re.match(r"^0\d{8,10}$", digits):  # 02-123-4567 같은 지역번호
+            continue
+        return True
+    return False
+
+
+def purpose_guard_hits(*texts):
+    """목적 외·직거래 유도 표현과 금지 품목을 찾습니다. (맞은 항목 이름 목록)"""
+    blob = " ".join(str(t or "") for t in texts)
+    low = blob.lower().replace(" ", "") if blob else ""
+    hits = []
+    for _kind, label, words in PURPOSE_GUARD_GROUPS:
+        for w in words:
+            if w in blob or w.replace(" ", "") in low:
+                if label not in hits:
+                    hits.append(label)
+                break
+    if PHONE_RE.search(blob) and "전화번호·연락처" not in hits:
+        hits.append("전화번호·연락처")
+    if _looks_like_account(blob) and "계좌번호" not in hits:
+        hits.append("계좌번호")
+    return hits
+
 
 # ── v4.5.11 오후 7시(19:00) 이후 비대면 도어픽 기본 · 차량 수평 운반 ──
 # 어두운 시간엔 문 앞 비대면(도어픽)을 기본으로 권장합니다. 사용자는 언제든 바꿀 수 있어요.
@@ -443,7 +511,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v24";
+const CACHE_NAME = "pickrun-shell-v25";
 const SHELL = [
   "/",
   "/terms",
@@ -1304,6 +1372,11 @@ def get_db():
         if col not in existing:
             _safe_add_column(conn, "calls", col, ddl)
 
+    # v4.5.21 채팅 사진 첨부 — chats.photo 컬럼
+    chat_cols = {row[1] for row in conn.execute("PRAGMA table_info(chats)").fetchall()}
+    if "photo" not in chat_cols:
+        _safe_add_column(conn, "chats", "photo", "TEXT DEFAULT ''")
+
     # v4.5.16 call_extras — 채팅 5초 영상 확인 기록(후면 무음 확인 → 1탭 확정)
     extra_cols = {row[1] for row in conn.execute("PRAGMA table_info(call_extras)").fetchall()}
     for col, ddl in (
@@ -1907,7 +1980,7 @@ def mypickgo():
                 commute={
                     "earnings": total["net"],
                     "distance_km": round(total["calls"] * 2.4, 1),
-                    "label": "출퇴근길 왕복 기준 추정",
+                    "label": "가는 길 왕복 기준 추정",
                 },
                 badges=[
                     {"label": "픽런 입문", "desc": "첫 픽 완료", "on": total["calls"] >= 1, "icon": "fast"},
@@ -2069,6 +2142,20 @@ def create_call():
                 blocked="pay_collect",
                 keywords=hits,
                 error=PAY_COLLECT_MESSAGE,
+            ),
+            400,
+        )
+    # v4.5.21 목적 외·직거래 유도 1차 차단 — 전화번호·카톡/SNS·계좌번호·알바/광고·담배/주류
+    guard_hits = purpose_guard_hits(item, note, pack, weight, mode, detail_from, detail_to,
+                                     str(data.get("entry_hint") or ""),
+                                     str(data.get("handoff_spot") or ""))
+    if guard_hits:
+        return (
+            jsonify(
+                ok=False,
+                blocked="purpose_guard",
+                keywords=guard_hits,
+                error=PURPOSE_GUARD_MESSAGE,
             ),
             400,
         )
@@ -2556,7 +2643,7 @@ def get_chat(cid):
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT id, sender_id, sender_nick, message, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
+            "SELECT id, sender_id, sender_nick, message, photo, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
             (cid,),
         ).fetchall()
         return jsonify(ok=True, messages=[dict(r) for r in rows])
@@ -2569,23 +2656,29 @@ def post_chat(cid):
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     raw = (data.get("message") or "").strip()[:300]
-    if not raw:
-        return jsonify(ok=False, error="메시지를 입력해주세요."), 400
+    # v4.5.21 채팅 사진 첨부 — 글 없이 사진만 보낼 수도 있습니다.
+    photo = ""
+    if data.get("photo"):
+        photo = save_photo_data(data.get("photo"), cid, f"_chat_{int(time.time() * 1000) % 1000000}") or ""
+    if not raw and not photo:
+        return jsonify(ok=False, error="메시지나 사진을 보내주세요."), 400
     clean, was_masked = mask_contacts(raw)
     conn = get_db()
     try:
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
-        nick = u["nickname"] if u else "이용자"
+        nick = u["nickname"] if u else "김포 번개 픽러너"
         conn.execute(
-            "INSERT INTO chats (call_id, sender_id, sender_nick, message, masked, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (cid, uid, nick, clean, 1 if was_masked else 0, int(time.time())),
+            "INSERT INTO chats (call_id, sender_id, sender_nick, message, photo, masked, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (cid, uid, nick, clean, photo, 1 if was_masked else 0, int(time.time())),
         )
         conn.commit()
         rows = conn.execute(
-            "SELECT id, sender_id, sender_nick, message, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
+            "SELECT id, sender_id, sender_nick, message, photo, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
             (cid,),
         ).fetchall()
-        return jsonify(ok=True, masked=was_masked, messages=[dict(r) for r in rows])
+        return jsonify(ok=True, masked=was_masked, message=("사진을 보냈어요" if photo else ""),
+                       messages=[dict(r) for r in rows])
     finally:
         conn.close()
 
@@ -2632,9 +2725,9 @@ def _call_or_404(conn, cid):
 
 
 def chat_messages(conn, cid):
-    """채팅 메시지 목록(가려진 연락처 포함) — 5초 영상 확인 응답에도 함께 돌려줍니다."""
+    """채팅 메시지 목록(가려진 연락처·사진 포함) — 5초 영상 확인 응답에도 함께 돌려줍니다."""
     rows = conn.execute(
-        "SELECT id, sender_id, sender_nick, message, masked, created_at FROM chats "
+        "SELECT id, sender_id, sender_nick, message, photo, masked, created_at FROM chats "
         "WHERE call_id = ? ORDER BY id ASC",
         (cid,),
     ).fetchall()
@@ -2688,7 +2781,7 @@ def quick_chat(cid):
         if uid not in (row["owner_id"], row["picker_id"]):
             return jsonify(ok=False, error="이 픽의 대화에 참여할 수 없어요."), 403
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
-        nick = u["nickname"] if u else "이용자"
+        nick = u["nickname"] if u else "김포 번개 픽러너"
         msg = QUICK_CHAT_PRESETS[key]
         conn.execute(
             "INSERT INTO chats (call_id, sender_id, sender_nick, message, masked, created_at) VALUES (?, ?, ?, ?, 0, ?)",
