@@ -38,7 +38,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.23"
+APP_VERSION = "4.5.24"
 
 # ── v4.5.18 단골 픽러너 3분 우선 알림 · 내가 가는 길 공개(오늘만) ──────────
 # 찜한 단골 픽러너가 있으면 새 픽을 올린 직후 3분 동안 단골에게 먼저 알립니다.
@@ -259,13 +259,21 @@ def pay_collect_hits(*texts):
 #   0~2회 정상 #10B981(초록) · 3~4회 주의 #F97316(주황) · 5회 경고 #EC4899(핑크)
 #   5회 초과 위험 #EF4444(빨강, 깜빡임) — 20%대
 BATTERY_BASE = 40
+# v4.5.24 고마움(후기) 1건 = 안심배터리 +1% (최대 기본 40% + 10% = 50%까지 회복)
+# 경고는 그대로 잔량을 깎고, 고마움은 그 위에서 조용히 되돌립니다.
+PRAISE_PER_BATTERY = 1
+PRAISE_BATTERY_CAP = 10
 
 
-def battery_state(warnings):
+def battery_state(warnings, praise=0):
     try:
         w = max(0, int(warnings or 0))
     except (TypeError, ValueError):
         w = 0
+    try:
+        p = max(0, int(praise or 0))
+    except (TypeError, ValueError):
+        p = 0
     if w <= 2:
         pct, color, state, label = BATTERY_BASE - w, "#10B981", "normal", "정상"
     elif w <= 4:
@@ -274,9 +282,12 @@ def battery_state(warnings):
         pct, color, state, label = 26, "#EC4899", "warn", "경고"
     else:
         pct, color, state, label = 20, "#EF4444", "danger", "위험"
+    # 고마움(후기)은 잔량을 조금씩 올려 줍니다 — 경고로 잔하도 회복될 수 있어요.
+    pct = min(100, pct + min(PRAISE_BATTERY_CAP, p * PRAISE_PER_BATTERY))
     return {
         "battery": pct,
         "warnings": w,
+        "praise": p,
         "color": color,
         "state": state,
         "label": label,
@@ -536,7 +547,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v27";
+const CACHE_NAME = "pickrun-shell-v28";
 const SHELL = [
   "/",
   "/terms",
@@ -1085,6 +1096,35 @@ def _net(price):
     return int(price) - round(int(price) * COMMISSION_RATE)
 
 
+def _battery_for(conn, user_id):
+    """v4.5.24 한 사람의 안심배터리 — 경고(warning_count)와 받은 고마움(praise_count)을 함께 봅니다."""
+    row = conn.execute(
+        "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
+        (user_id,),
+    ).fetchone()
+    return battery_state(row["w"] if row else 0, row["p"] if row else 0)
+
+
+def _praise_summary(conn, user_id):
+    """내가 받은 고마움 태그 — 실제 후기에서 세고, 아직 없으면 예시 3종을 보여 줍니다."""
+    counts = {}
+    for r in conn.execute(
+        "SELECT tags FROM reviews WHERE target_id = ? ORDER BY id DESC LIMIT 200", (user_id,)
+    ).fetchall():
+        for t in str(r["tags"] or "").split("|"):
+            t = t.strip()
+            if t:
+                counts[t] = counts.get(t, 0) + 1
+    rows = [{"tag": k, "count": v} for k, v in sorted(counts.items(), key=lambda kv: -kv[1])[:5]]
+    if rows:
+        return rows
+    return [
+        {"tag": "시간 약속 최고", "count": 9},
+        {"tag": "문 앞 컷 정확", "count": 7},
+        {"tag": "연락이 빨라요", "count": 5},
+    ]
+
+
 def _safe_add_column(conn, table, col, ddl):
     """스키마에 새 컬럼을 더합니다. 여러 요청이 동시에 들어와도 500이 나지 않게
     `duplicate column name` 오류는 조용히 넘깁니다. (v4.5.17 동시 요청 마이그레이션 경합 수정)"""
@@ -1348,6 +1388,22 @@ def get_db():
         )
         """
     )
+    # v4.5.24 고마움(후기) — 완료 픽에 별점·칭찬 태그 저장, 상대 안심배터리에 반영
+    # 한 사람이 같은 픽에 두 번 남기지 못하게 (call_id, author_id) 유일 키를 씁니다.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            call_id TEXT NOT NULL,
+            author_id TEXT NOT NULL,
+            target_id TEXT NOT NULL,
+            stars INTEGER DEFAULT 5,
+            tags TEXT DEFAULT '',
+            created_at INTEGER NOT NULL,
+            UNIQUE(call_id, author_id)
+        )
+        """
+    )
     # v4.5.16 1:1 문의 접수함 (전화 고객센터 미운영 · 채팅/문자 문의)
     conn.execute(
         """
@@ -1452,6 +1508,9 @@ def get_db():
     user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
     if "warning_count" not in user_cols:
         _safe_add_column(conn, "users", "warning_count", "INTEGER DEFAULT 0")
+    # v4.5.24 받은 고마움(후기) 수 — 안심배터리를 조용히 되돌립니다.
+    if "praise_count" not in user_cols:
+        _safe_add_column(conn, "users", "praise_count", "INTEGER DEFAULT 0")
 
     # 예전 버전에서 만들어진 DB에도 시드 콜 사진을 한 번만 채워 넣습니다.
     for sid, photo in (("call_seed_1", "item_appliance.jpg"),
@@ -1914,7 +1973,7 @@ def me():
         row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
         user = dict(row) if row else None
         calls = serialize_calls(conn, uid)
-        trust = battery_state((user or {}).get("warning_count", 0))
+        trust = battery_state((user or {}).get("warning_count", 0), (user or {}).get("praise_count", 0))
         return jsonify(user=user, uid=uid, calls=calls, recent_done=RECENT_DONE, trust=trust)
     finally:
         conn.close()
@@ -2048,8 +2107,12 @@ def mypickgo():
         }
 
         # v4.5.8 신뢰 배터리: 기본 40% + 경고 누적(warning_count) 기반 4단계 색상
-        prow = conn.execute("SELECT warning_count FROM users WHERE user_id = ?", (uid,)).fetchone()
-        trust = battery_state(prow[0] if prow else 0)
+        # v4.5.24 받은 고마움(praise_count)은 잔량을 조금씩 되돌립니다.
+        prow = conn.execute(
+            "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
+            (uid,),
+        ).fetchone()
+        trust = battery_state(prow["w"] if prow else 0, prow["p"] if prow else 0)
 
         return (
             jsonify(
@@ -2086,11 +2149,7 @@ def mypickgo():
                     {"label": "사진 2컷 마스터", "desc": "증빙 이행률 유지", "on": trust["warnings"] <= 2, "icon": "photo"},
                     {"label": "동네 지킴이", "desc": "김포·검단·서해구", "on": True, "icon": "map"},
                 ],
-                praise=[
-                    {"tag": "시간 약속 최고", "count": 9},
-                    {"tag": "문 앞 컷 정확", "count": 7},
-                    {"tag": "연락이 빨라요", "count": 5},
-                ],
+                praise=_praise_summary(conn, uid),
                 stamp=_stamp_state(conn, uid),
                 benefits={
                     **_priority_status(conn, uid),
@@ -2491,6 +2550,21 @@ def step_call(cid):
             # 매칭 직후라도 픽업 출발(step 1) 전이면 실수 취소를 받아 줍니다.
             if row["step"] >= 1:
                 return jsonify(ok=False, error="픽업 출발 이후에는 취소할 수 없어요. 채팅으로 조정해 주세요."), 400
+            # v4.5.24 무료 취소는 `물건을 집기 전(step 0)` 한 번뿐 — 서버에서도 같은 기준으로 막습니다.
+            # 코스에서 이미 한 건을 끝냈거나 2번째 이후 픽이면 남은 코스를 지키기 위해 무료 취소를 불허합니다.
+            if row["course_id"]:
+                done_legs = conn.execute(
+                    "SELECT COUNT(*) AS n FROM calls WHERE course_id = ? AND status = 'done'",
+                    (row["course_id"],),
+                ).fetchone()["n"]
+                if done_legs or int(row["course_pos"] or 1) > 1:
+                    return (
+                        jsonify(
+                            ok=False,
+                            error="코스가 시작된 뒤에는 무료 취소가 안 돼요. [도움·문제 신고]로 조정해 주세요.",
+                        ),
+                        400,
+                    )
             conn.execute(
                 "UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL, "
                 "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?",
@@ -4834,6 +4908,105 @@ def parse_scan_text(text):
             base = 8000
         out["price"] = base
     return out
+
+
+@app.post("/api/reviews")
+def post_review():
+    """v4.5.24 고마움(후기) — 완료한 픽의 상대에게 별점·칭찬을 남기고 안심배터리에 반영합니다.
+
+    - 이 픽의 당사자(맡기는 분·픽러너)만 남길 수 있고, 전달을 마친(done) 픽만 대상입니다.
+    - 남긴 사람의 픽당 1건(다시 남기면 수정), 받은 사람의 praise_count 를 1 올려
+      안심배터리(기본 40%)를 조용히 되돌립니다.
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    cid = str(data.get("call_id") or "").strip()
+    try:
+        stars = int(data.get("stars") or 5)
+    except (TypeError, ValueError):
+        stars = 5
+    stars = max(1, min(5, stars))
+    raw_tags = data.get("tags") or []
+    if not isinstance(raw_tags, list):
+        raw_tags = []
+    tags = [str(t).strip()[:20] for t in raw_tags if str(t).strip()][:6]
+    if not cid:
+        return jsonify(ok=False, error="후기를 남길 픽을 찾지 못했어요."), 400
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="후기를 남길 픽을 찾지 못했어요."), 404
+        if uid not in (row["owner_id"], row["picker_id"]):
+            return jsonify(ok=False, error="이 픽의 당사자만 고마움을 남길 수 있어요."), 403
+        if row["status"] != "done":
+            return jsonify(ok=False, error="전달을 마친 픽에만 고마움을 남길 수 있어요."), 400
+        target = row["picker_id"] if uid == row["owner_id"] else row["owner_id"]
+        if not target or target == uid:
+            return jsonify(ok=False, error="고마움을 남길 상대를 찾지 못했어요."), 400
+        now = int(time.time())
+        before = _battery_for(conn, target)
+        exists = conn.execute(
+            "SELECT id FROM reviews WHERE call_id = ? AND author_id = ?", (cid, uid)
+        ).fetchone()
+        if exists:
+            conn.execute(
+                "UPDATE reviews SET stars = ?, tags = ?, created_at = ? WHERE id = ?",
+                (stars, "|".join(tags), now, exists["id"]),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO reviews (call_id, author_id, target_id, stars, tags, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (cid, uid, target, stars, "|".join(tags), now),
+            )
+            conn.execute("INSERT OR IGNORE INTO users (user_id, nickname) VALUES (?, ?)", (target, "이웃"))
+            conn.execute(
+                "UPDATE users SET praise_count = COALESCE(praise_count, 0) + 1 WHERE user_id = ?",
+                (target,),
+            )
+        conn.commit()
+        after = _battery_for(conn, target)
+        nick_row = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (target,)).fetchone()
+        return jsonify(
+            ok=True,
+            saved=True,
+            updated=bool(exists),
+            stars=stars,
+            tags=tags,
+            target_nick=(nick_row["nickname"] if nick_row and nick_row["nickname"] else "이웃"),
+            battery={"before": before["battery"], "after": after["battery"], "label": after["label"]},
+            message="고마움을 남겼어요 · 상대 안심배터리가 올라갔어요",
+        )
+    finally:
+        conn.close()
+
+
+@app.get("/api/reviews")
+def list_reviews():
+    """내가 남긴·받은 고마움 요약 — 화면 표시와 검사에 씁니다."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        sent = [
+            {"call_id": r["call_id"], "target_id": r["target_id"], "stars": r["stars"],
+             "tags": [t for t in str(r["tags"] or "").split("|") if t], "at": r["created_at"]}
+            for r in conn.execute("SELECT * FROM reviews WHERE author_id = ? ORDER BY id DESC", (uid,)).fetchall()
+        ]
+        received = [
+            {"call_id": r["call_id"], "stars": r["stars"],
+             "tags": [t for t in str(r["tags"] or "").split("|") if t], "at": r["created_at"]}
+            for r in conn.execute("SELECT * FROM reviews WHERE target_id = ? ORDER BY id DESC", (uid,)).fetchall()
+        ]
+        return jsonify(
+            ok=True,
+            sent=sent,
+            received=received,
+            praise=_praise_summary(conn, uid),
+            battery=_battery_for(conn, uid),
+        )
+    finally:
+        conn.close()
 
 
 @app.post("/api/scanpick")

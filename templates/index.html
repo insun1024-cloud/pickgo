@@ -13,9 +13,9 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/static/manifest.json?v=4523">
-<link rel="icon" type="image/png" href="/static/favicon.png?v=4523">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4523">
+<link rel="manifest" href="/static/manifest.json?v=4524">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4524">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4524">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.png" fetchpriority="high">
 <title>픽런 (PickRun) · 동네 가는 길 심부름</title>
@@ -25,8 +25,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4523">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4523">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4524">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4524">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -807,7 +807,7 @@
     transition: background 0.14s ease, color 0.14s ease;
   }
   .cp-btn:active { background: #F5F6F8; color: #191F28; }
-  .cp-btn.del { color: #FFC800; font-size: 13px; }
+  .cp-btn.del { color: #B91C1C; font-size: 13px; }
   .cp-stats {
     display: flex;
     align-items: flex-end;
@@ -2369,26 +2369,7 @@
   .terms-core-item b { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 800; color: var(--navy-800); letter-spacing: -0.02em; }
   .terms-core-item span { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-2); line-height: 1.6; }
 
-  /* ── 축하 폭죽 & 파이팅 배너 ──────────────────────────── */
-  .confetti-layer {
-    position: absolute;
-    inset: 0;
-    z-index: 96;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .confetti-bit {
-    position: absolute;
-    left: 50%;
-    top: 45%;
-    width: 7px;
-    height: 11px;
-    border-radius: 2px;
-    opacity: 0;
-    will-change: transform, opacity;
-    animation: confettiBurst var(--dur, 1.05s) cubic-bezier(0.22, 0.7, 0.3, 1) var(--delay, 0s) forwards;
-  }
-  .confetti-bit.round { width: 8px; height: 8px; border-radius: 50%; }
+  /* ── v4.5.24 응원 배너 (색종이 폭죽은 전면 삭제) ──────────── */
   .cheer {
     position: absolute;
     left: 50%;
@@ -2505,16 +2486,6 @@
     0% { opacity: 0; transform: scale(0.7) rotate(-6deg); }
     60% { opacity: 1; transform: scale(1.06) rotate(1.5deg); }
     100% { opacity: 1; transform: scale(1) rotate(0); }
-  }
-  @keyframes confettiBurst {
-    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); }
-    12% { opacity: 1; }
-    62% { opacity: 1; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1); }
-    100% {
-      opacity: 0;
-      transform: translate3d(calc(var(--dx) * 1.18), calc(var(--dy) + 320px), 0)
-                 rotate(calc(var(--rot) + 240deg)) scale(0.9);
-    }
   }
   @keyframes cheerPop {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-4deg); }
@@ -6875,11 +6846,12 @@
   .dp-pay { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 12px 13px; border-radius: 14px; background: #FFF7EA; border: 1px solid #FFEFB0; }
   .dp-pay span { font-size: 12px; font-weight: 700; color: #8A5100; }
   .dp-pay b { font-size: 18px; font-weight: 900; color: #191F28; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  .dp-route { display: flex; align-items: center; gap: 7px; }
+  .dp-route { display: flex; align-items: center; gap: 7px; min-width: 0; padding-right: 2px; }
   .dp-route .dp-dot { width: 7px; height: 7px; border-radius: 50%; background: #191F28; flex: 0 0 7px; }
   .dp-route .dp-dot.to { background: #FFC800; }
-  .dp-route .dp-line { flex: 1; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, #D9DEE4 0 3px, transparent 3px 6px); min-width: 14px; }
-  .dp-route .dp-area { font-size: 12px; font-weight: 800; color: #191F28; white-space: nowrap; }
+  .dp-route .dp-line { flex: 1 1 auto; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, #D9DEE4 0 3px, transparent 3px 6px); min-width: 10px; }
+  .dp-route .dp-area { font-size: 12px; font-weight: 800; color: #191F28; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 47%; }
+  .dp-route .dp-area:last-child { text-align: right; }
   .dp-hold { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; font-size: 11.5px; font-weight: 600; color: #5C6773; line-height: 1.5; }
   .dp-hold .duo { width: 13px; height: 13px; flex: 0 0 13px; }
 
@@ -7721,7 +7693,7 @@
   .trk-hero .th-k { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #4E5968; }
   .trk-hero .th-k .duo { width: 15px; height: 15px; }
   .trk-hero .th-v { margin-top: 3px; font-size: 20px; font-weight: 900; letter-spacing: -0.045em; color: #191F28; }
-  .trk-hero .th-v em { font-style: normal; color: #191F28; }
+  .trk-hero .th-v em { font-style: normal; color: #191F28; margin-left: 6px; }
   .trk-hero .th-pct { font-size: 13px; font-weight: 900; color: #191F28; padding: 4px 9px; border-radius: 999px; background: #FFF4CC; }
   .trk-bar { position: relative; height: 8px; margin-top: 10px; border-radius: 999px; background: #EEF1F4; overflow: visible; }
   .trk-bar i { display: block; height: 100%; border-radius: 999px; background: #FFC800; }
@@ -7816,6 +7788,145 @@
   .wait-eta b { font-size: 13px; font-weight: 900; color: #191F28; letter-spacing: -0.02em; }
   /* v4.5.23 면책 1줄 — 결제 동의란·안심 링크 맨 아래만 */
   .disclaimer-line { margin: 6px 0 2px; font-size: 10.5px; font-weight: 600; color: #6B7684; line-height: 1.5; letter-spacing: -0.01em; }
+
+  /* ══ v4.5.24 정산 강조 · 진행 다이어트 · 럭셔리 완료 · 고마움 대상 선택 ══ */
+  /* 5) 정산 예정 금액 — 딥블랙 판 위 시그니처 노랑 큰 숫자("돈 버는 맛") */
+  .settle-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: #191F28;
+    box-shadow: 0 10px 22px rgba(25, 31, 40, 0.18), inset 0 0 0 1px rgba(255, 200, 0, 0.16);
+  }
+  .settle-hero .sh-l { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .settle-hero .sh-k { font-size: 10.5px; font-weight: 800; letter-spacing: 0.01em; color: #C7CDD4; }
+  .settle-hero .sh-v {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1.12;
+    color: #FFC800;
+    font-variant-numeric: tabular-nums;
+  }
+  .settle-hero .sh-v em { font-style: normal; font-size: 12px; font-weight: 800; color: #FFE9A3; margin-left: 7px; letter-spacing: -0.02em; white-space: nowrap; }
+  .settle-hero .sh-r { flex: 0 0 auto; text-align: right; font-size: 9.5px; font-weight: 700; color: #9AA4AE; line-height: 1.45; }
+  .settle-hero .sh-r b { display: block; font-size: 10.5px; font-weight: 900; color: #FFC800; }
+  .settle-hero.pop { animation: settlePop 0.42s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  @keyframes settlePop { 0% { transform: scale(0.975); } 62% { transform: scale(1.012); } 100% { transform: scale(1); } }
+
+  /* 4) `1번 도착 예정 HH:MM` · `전체 3건 약 N분` 한 줄 구분 */
+  .trk-hero .th-sub { margin-top: 5px; display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #5C6773; letter-spacing: -0.01em; }
+  .trk-hero .th-sub b { color: #191F28; font-weight: 900; }
+  .trk-hero .th-sub i { font-style: normal; color: #C7CDD4; }
+
+  /* 2) 큰 버튼 아래 작은 보조 버튼 1줄 — [채팅] 작은 버튼 하나(+도움) */
+  .trk-quick { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .trk-quick .tq-chat {
+    flex: 1 1 auto; min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 10px; border-radius: 11px;
+    border: 1px solid #E5E8EB; background: #FFFFFF;
+    color: #191F28; font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em;
+    cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .trk-quick .tq-chat .duo { width: 15px; height: 15px; flex: 0 0 auto; }
+  .trk-quick .tq-chat b { font-weight: 900; }
+  .trk-quick .tq-chat:active { transform: scale(0.99); background: #F7F8FA; }
+  .trk-quick .tq-help {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 36px; padding: 0 11px; border-radius: 11px;
+    border: 1px solid #E5E8EB; background: #FFFFFF; color: #4E5968;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .trk-quick .tq-help .duo { width: 14px; height: 14px; }
+  .trk-quick .tq-help:active { background: #F7F8FA; }
+  /* 접기 안 도구 줄 */
+  .fold-tools { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .fold-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; height: 38px; padding: 0 12px; border-radius: 11px;
+    border: 1px solid #E5E8EB; background: #FFFFFF; color: #191F28;
+    font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; text-align: left;
+  }
+  .fold-link span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .fold-link .duo { width: 15px; height: 15px; flex: 0 0 auto; }
+  .fold-link .fl-go { color: #B0B8C1; font-weight: 900; }
+  .fold-link:active { transform: scale(0.995); background: #F7F8FA; }
+  .fold-link.danger { color: #B91C1C; border-color: #F6D5D5; background: #FFF8F8; }
+
+  /* 6) 대기업·럭셔리 완료 연출 — 시그니처 체크 드로잉 + 골드 링 1회 + 금액 카운트업 */
+  .lux-done {
+    position: fixed; inset: 0; z-index: 92;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: rgba(9, 12, 16, 0.66);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity 0.2s ease;
+  }
+  .lux-done.show { opacity: 1; }
+  .lux-stage {
+    position: relative; width: min(88vw, 330px); padding: 28px 22px 22px;
+    border-radius: 26px; background: #191F28; text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 200, 0, 0.2);
+    transform: translateY(10px) scale(0.97);
+    transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .lux-done.show .lux-stage { transform: translateY(0) scale(1); }
+  .lux-mark { position: relative; width: 88px; height: 88px; margin: 0 auto 14px; }
+  .lux-mark .lux-halo { position: absolute; inset: -9px; border-radius: 50%; border: 1.5px solid rgba(255, 200, 0, 0.55); opacity: 0; }
+  .lux-done.show .lux-halo { animation: luxHalo 1.05s ease-out 0.16s 1; }
+  @keyframes luxHalo { 0% { transform: scale(0.84); opacity: 0.7; } 70% { opacity: 0.16; } 100% { transform: scale(1.3); opacity: 0; } }
+  .lux-mark .lux-disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #232C38, #0F141A 72%); box-shadow: 0 0 0 2px #FFC800, 0 10px 26px rgba(255, 200, 0, 0.22); }
+  .lux-mark svg.lux-tick { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lux-mark svg.lux-tick path { fill: none; stroke: #FFC800; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 62; stroke-dashoffset: 62; }
+  .lux-done.show .lux-mark svg.lux-tick path { animation: luxTick 0.34s cubic-bezier(0.65, 0, 0.35, 1) 0.16s forwards; }
+  @keyframes luxTick { to { stroke-dashoffset: 0; } }
+  .lux-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: #FFC800; }
+  .lux-title { margin-top: 5px; font-size: 16.5px; font-weight: 900; letter-spacing: -0.035em; color: #FFFFFF; }
+  .lux-amt { margin-top: 11px; font-family: var(--font-display); font-size: 31px; font-weight: 900; letter-spacing: -0.05em; color: #FFC800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .lux-amt em { font-style: normal; font-size: 12.5px; font-weight: 800; color: #C7CDD4; margin-left: 4px; letter-spacing: -0.02em; }
+  .lux-sub { margin-top: 6px; font-size: 11px; font-weight: 700; color: #9AA4AE; }
+  .lux-tip { margin-top: 15px; font-size: 9.5px; font-weight: 700; color: #9AA4AE; }
+  @media (prefers-reduced-motion: reduce) {
+    .lux-done, .lux-stage { transition: none; }
+    .lux-done.show .lux-halo { animation: none; }
+    .lux-done.show .lux-mark svg.lux-tick path { animation: none; stroke-dashoffset: 0; }
+  }
+
+  /* 7) 고마움 대상 고르기 (닉네임 · 물품명 · 경로) */
+  .rvs-list { display: flex; flex-direction: column; gap: 7px; }
+  .rvs-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px;
+    border-radius: 14px; border: 1px solid #E5E8EB; background: #FFFFFF;
+    text-align: left; font-family: inherit; cursor: pointer;
+  }
+  .rvs-item:active { transform: scale(0.99); background: #F7F8FA; }
+  .rvs-item.on { border-color: #FFC800; background: #FFFDF3; box-shadow: inset 0 0 0 1px #FFC800; }
+  .rvs-num { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: #FFF4CC; color: #8F6200; font-size: 11.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .rvs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rvs-main b { font-size: 12.5px; font-weight: 900; color: #191F28; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rvs-main span { font-size: 10.5px; font-weight: 700; color: #5C6773; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rvs-go { flex: 0 0 auto; font-size: 15px; font-weight: 900; color: #B0B8C1; }
+  .rv-note {
+    display: flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 9px 11px;
+    border-radius: 11px; background: #FFF8DB; border: 1px solid #FFE9A3;
+    font-size: 11px; font-weight: 800; color: #8F6200; letter-spacing: -0.01em;
+  }
+  .rv-note .duo { width: 14px; height: 14px; flex: 0 0 auto; }
+  .rv-who { display: flex; align-items: center; gap: 6px; margin: 0 0 9px; font-size: 11.5px; font-weight: 800; color: #4E5968; }
+  .rv-who b { color: #191F28; font-weight: 900; }
+  .rv-who .duo { width: 14px; height: 14px; flex: 0 0 auto; }
+
+  /* 1) 출발 확인 시트 — 중간 경유 1줄 + 점선 경로 오른쪽 잘림 방지 */
+  .dp-via { display: flex; align-items: flex-start; gap: 7px; margin: 8px 0 2px; padding: 8px 10px; border-radius: 11px; background: #FFFDF3; border: 1px dashed #FFD84D; }
+  .dp-via[hidden] { display: none !important; }
+  .dp-via .dv-k { flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #8F6200; letter-spacing: -0.01em; }
+  .dp-via .dv-v { flex: 1; min-width: 0; font-size: 11px; font-weight: 800; color: #191F28; line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; }
   .trk-help {
     display: inline-flex;
     align-items: center;
@@ -9932,7 +10043,7 @@
         <span class="rr-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-star"/></svg></span>
         <span class="rr-body">
           <b>고마움 남길 픽 <span id="review-ribbon-count">0</span>건</b>
-          <span>완료한 픽에 별점·칭찬 한마디를 남겨 주세요</span>
+          <span>누구·무슨 물건인지 골라 별점·칭찬을 남겨요</span>
         </span>
         <span class="rr-go" aria-hidden="true">›</span>
       </button>
@@ -10576,6 +10687,20 @@
   </div>
 </div>
 
+<!-- v4.5.24 고마움 남길 픽 고르기 — 누구·무슨 물건(닉네임 · 물품명 · 경로)인지 콕 골라서 -->
+<div id="review-pick-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('review-pick-modal')">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-star"/></svg>누구에게 고마움을 남길까요?</div>
+    <div class="sheet-sub" id="review-pick-sub">고마움을 남길 픽을 골라 주세요</div>
+    <div class="sheet-body">
+      <div class="rvs-list" id="review-pick-list"></div>
+      <button type="button" class="btn btn-outline" onclick="closeModal('review-pick-modal')">나중에</button>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>고마움을 남기면 상대 안심배터리가 올라가요 · 실명·연락처는 서로 보이지 않아요.</div>
+    </div>
+  </div>
+</div>
+
 <!-- v4.5.21 고마움 남기기 — 완료 픽 별점·칭찬 (픽런 시그니처 노랑·딥블록) -->
 <div id="review-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('review-modal')">
   <div class="modal-sheet">
@@ -10583,6 +10708,10 @@
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-star"/></svg>고마움 남기기</div>
     <div class="sheet-sub" id="review-sub">완료한 픽에 별점과 칭찬 한마디를 남겨 주세요</div>
     <div class="sheet-body">
+      <!-- v4.5.24 누구 · 무슨 물건인지 후기 창에서도 한 눈에 -->
+      <div class="rv-who" id="rv-who"></div>
+      <!-- v4.5.24 후기 1줄 안내 — 상대 안심배터리가 올라가요 -->
+      <div class="rv-note"><svg class="duo" aria-hidden="true"><use href="#du-battery"/></svg><span>고마움을 남기면 상대 안심배터리가 올라가요</span></div>
       <div class="rv-stars" id="rv-stars" role="radiogroup" aria-label="별점"></div>
       <div class="review-tags" id="rv-tags"></div>
       <button type="button" class="btn btn-primary" id="review-save-btn" onclick="saveReview()">고마움 남기기</button>
@@ -10903,6 +11032,11 @@
         <span class="dp-dot"></span><span class="dp-area" id="depart-from-area">출발</span>
         <span class="dp-line"></span>
         <span class="dp-dot to"></span><span class="dp-area" id="depart-to-area">도착</span>
+      </div>
+      <!-- v4.5.24 중간 경유 1줄 요약 — 첫 출발지와 마지막 도착지 사이(2건 이상일 때만) -->
+      <div class="dp-via" id="depart-via" hidden>
+        <span class="dv-k">중간 경유</span>
+        <span class="dv-v" id="depart-via-text"></span>
       </div>
       <div class="dp-rows" id="depart-rows"></div>
       <!-- v4.5.19 출발 직전 이동 수단 — 지금 선택된 것이 켜진 채로 뜨고, 탭하면 바로 바뀝니다 -->
@@ -11431,34 +11565,12 @@
     { x: 70, y: 58, label: "검단 안심존" }
   ];
 
-  /* ── 축하 폭죽 + 파이팅 배너 (가볍고 빠르게) ──────────── */
+  /* ── v4.5.24 가벼운 응원 배너 — 알록달록 색종이(테무식 폭죽)는 완전히 걷어냈습니다.
+     매칭·출발 같은 가벼운 순간은 짧은 한 줄로만 알리고,
+     완료의 순간은 아래 luxComplete()가 시그니처 체크·금액 카운트업으로 맡습니다. ── */
   function celebrate(message) {
     const device = document.querySelector(".device");
     if (!device) return;
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!reduced) {
-      const layer = document.createElement("div");
-      layer.className = "confetti-layer";
-      const palette = ["#FFC800", "#FCD34D", "#D97706", "#1F2630", "#14191F", "#FFFFFF"];
-      const count = 34;
-      for (let i = 0; i < count; i += 1) {
-        const bit = document.createElement("i");
-        bit.className = "confetti-bit" + (i % 3 === 0 ? " round" : "");
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-        const spread = 60 + Math.random() * 125;
-        bit.style.setProperty("--dx", Math.cos(angle) * spread + "px");
-        bit.style.setProperty("--dy", (Math.sin(angle) * spread * 0.7 - 45) + "px");
-        bit.style.setProperty("--rot", Math.round(Math.random() * 720 - 360) + "deg");
-        bit.style.setProperty("--delay", (Math.random() * 0.12).toFixed(2) + "s");
-        bit.style.setProperty("--dur", (0.95 + Math.random() * 0.45).toFixed(2) + "s");
-        bit.style.background = palette[i % palette.length];
-        layer.appendChild(bit);
-      }
-      device.appendChild(layer);
-      setTimeout(() => layer.remove(), 1900);
-    }
-
     let cheer = document.getElementById("pickrun-cheer");
     if (!cheer) {
       cheer = document.createElement("div");
@@ -11470,6 +11582,88 @@
     cheer.classList.remove("show");
     void cheer.offsetWidth;
     cheer.classList.add("show");
+  }
+
+  /* ── v4.5.24 럭셔리 완료 연출 (토스·애플페이식)
+     시그니처 노랑·딥 블랙 원형 체크 ✓ 드로잉 + 은은한 골드 링 1회 파동
+     + 정산 금액 0.4초 카운트업 + 묵직한 진동 + 맑고 고급스러운 ‘띠딩~’ 완료음 ── */
+  let luxCloseTimer = null;
+
+  // 맑은 벨 3음(C6 → G6 → C7) — 길게 잦아들며 ‘띠딩~’으로 남습니다.
+  function playLuxDing() {
+    if (typeof notifSoundAllowed === "function" && !notifSoundAllowed()) return false;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      if (!pickrunAudio) pickrunAudio = new Ctx();
+      if (pickrunAudio.state === "suspended" && pickrunAudio.resume) pickrunAudio.resume();
+      const t0 = pickrunAudio.currentTime + 0.02;
+      const master = pickrunAudio.createGain();
+      master.gain.setValueAtTime(0.85, t0);
+      master.connect(pickrunAudio.destination);
+      const bell = (freq, at, vol, dur) => {
+        const osc = pickrunAudio.createOscillator();
+        const gain = pickrunAudio.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t0 + at);
+        gain.gain.setValueAtTime(0.0001, t0 + at);
+        gain.gain.linearRampToValueAtTime(vol, t0 + at + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.012 + dur);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(t0 + at);
+        osc.stop(t0 + at + dur + 0.06);
+      };
+      bell(1046.5, 0, 0.13, 0.42);
+      bell(1567.98, 0.11, 0.095, 0.46);
+      bell(2093.0, 0.23, 0.045, 0.5);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function closeLuxDone() {
+    const box = document.getElementById("lux-done");
+    if (!box) return;
+    box.classList.remove("show");
+    if (luxCloseTimer) clearTimeout(luxCloseTimer);
+    setTimeout(() => { if (box && box.parentNode) box.parentNode.removeChild(box); }, 220);
+  }
+
+  function luxComplete(opts) {
+    const o = opts || {};
+    const net = Math.max(0, Number(o.net) || 0);
+    const device = document.querySelector(".device") || document.body;
+    if (!device) return;
+    const old = document.getElementById("lux-done");
+    if (old) old.parentNode && old.parentNode.removeChild(old);
+    const box = document.createElement("div");
+    box.id = "lux-done";
+    box.className = "lux-done";
+    box.setAttribute("role", "status");
+    box.innerHTML = `
+      <div class="lux-stage" role="dialog" aria-label="${esc(o.title || "픽 완료")}">
+        <div class="lux-mark" aria-hidden="true">
+          <span class="lux-halo"></span>
+          <span class="lux-disc"></span>
+          <svg class="lux-tick" viewBox="0 0 88 88" aria-hidden="true"><path d="M27 46.5 L38.5 58 L61 31.5"/></svg>
+        </div>
+        <div class="lux-kicker">PICKRUN · DONE</div>
+        <div class="lux-title">${esc(o.title || "픽 완료!")}</div>
+        ${net > 0 ? `<div class="lux-amt"><span id="lux-amt-v">0원</span><em>· ${esc(o.amtLabel || "정산 예정")}</em></div>` : ""}
+        <div class="lux-sub">${esc(o.sub || "오늘도 안전하게 한 건 마쳤어요")}</div>
+        <div class="lux-tip">화면을 누르면 닫혀요</div>
+      </div>`;
+    box.addEventListener("click", closeLuxDone);
+    device.appendChild(box);
+    void box.offsetWidth;
+    box.classList.add("show");
+    heavyHaptic();
+    playLuxDing();
+    const amt = box.querySelector("#lux-amt-v");
+    if (amt && net > 0) {
+      countUp(amt, net, { duration: 400, format: v => `${Math.round(v).toLocaleString()}원` });
+    }
+    luxCloseTimer = setTimeout(closeLuxDone, o.holdMs || 2600);
   }
 
   // 음성 안내: 헤더 버튼은 없어졌고, 설정(내 정보)에서만 켜고 끕니다.
@@ -13288,9 +13482,20 @@
     const nextCourse = getMyCourseCalls().find(c => c.status === "active");
     if (nextCourse) {
       speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
-      celebrate("1건 완료! 다음 코스로 이동!");
+      luxComplete({
+        net: doneOne ? Math.round(Number(doneOne.price || 0) * 0.89) : 0,
+        title: "1건 완료!",
+        sub: `다음은 ${callParts(nextCourse).name} 픽이에요`,
+        amtLabel: "이 건 정산 예정",
+        holdMs: 1900
+      });
     } else if (doneOne) {
-      celebrate("도어픽 완료! 정산까지 시원하게!");
+      luxComplete({
+        net: Math.round(Number(doneOne.price || 0) * 0.89),
+        title: isFaceMode(doneOne.mode) ? "대면 전달 완료!" : "도어픽 완료!",
+        sub: "정산은 도착 확인 후에 확정돼요",
+        amtLabel: "정산 예정"
+      });
     }
   }
 
@@ -13456,6 +13661,21 @@
     return `<span class="cr-shot busy">이동 중</span>`;
   }
 
+  // v4.5.24 정산 금액이 처음 보일 때 0.4초 카운트업 + 살짝 톡 튀는(vector) 손맛
+  function pulseSettleHero() {
+    const hero = document.getElementById("settle-hero");
+    const val = document.getElementById("settle-hero-v");
+    if (!hero || !val) return;
+    hero.classList.remove("pop");
+    void hero.offsetWidth;
+    hero.classList.add("pop");
+    const raw = String(val.textContent || "");
+    const target = Number(raw.replace(/[^0-9]/g, "")) || 0;
+    if (!target) return;
+    const plus = raw.trim().charAt(0) === "+";
+    countUp(val, target, { duration: 400, format: v => `${plus ? "+" : ""}${Math.round(v).toLocaleString()}원` });
+  }
+
   function renderActiveCourse(list) {
     const area = document.getElementById("active-mission-area");
     if (!area) return;
@@ -13467,6 +13687,8 @@
     const face = isFaceMode(cur.mode);
     const ownerView = cur.owner_id === myUid;
     const pos = Number(cur.course_pos) || (list.indexOf(cur) + 1);
+    const totalMin = courseMinutes(mode, list);
+    const partner = ownerView ? (cur.picker_nick || "픽러너") : (cur.owner_nick || "맡기는 분");
 
     const rows = list.map((c, i) => {
       const isDone = c.status === "done";
@@ -13484,25 +13706,29 @@
     }).join("");
 
     const w = stepWords(curStep, ownerView, face);
-    const etaCur = etaInfo(cur);
     const arriveText = courseArriveText(cur, list);
     const pct = curStep === 0 ? 15 : curStep === 1 ? 45 : curStep === 2 ? 78 : 100;
-    const actionText = curStep === 0 ? "물건 사진 찍고 출발"
-      : curStep === 1 ? "도착지 근처 이동 중"
-      : curStep === 2 ? (face ? "대면 전달 완료 처리" : "문 앞 사진 찍고 완료")
-      : "정산 완료!";
 
     area.innerHTML = `
       <div class="mission-card live">
         <div class="mission-top">
           <span class="mission-eyebrow"><span class="pulse-dot"></span>코스 진행 중 · ${doneCount}/${list.length} 완료</span>
-          <span class="badge gold">${totals.net.toLocaleString()}원 정산 예정</span>
+          <span class="badge navy">${esc(transitLabel(mode))}</span>
         </div>
-        <!-- v4.5.23 최상단 고정 — 상태·도착 예정·진행률·가장 큰 버튼 하나 -->
+        <!-- v4.5.24 5) 정산 예정 금액 — 접히지 않은 큰 숫자("돈 버는 맛") -->
+        <div class="settle-hero" id="settle-hero">
+          <div class="sh-l">
+            <span class="sh-k">${ownerView ? "이번 코스 결제" : "이번 코스"}</span>
+            <span class="sh-v"><span id="settle-hero-v" data-count-from="0">${ownerView ? "" : "+"}${(ownerView ? totals.gross : totals.net).toLocaleString()}원</span><em>${ownerView ? "결제 예정" : "정산 예정"}</em></span>
+          </div>
+          <span class="sh-r"><b>${list.length}건</b>${ownerView ? "안심이용료 포함" : "수수료 11% 제외"}</span>
+        </div>
+        <!-- v4.5.24 4) 1번 도착 예정 시각 · 전체 3건 약 N분 구분 -->
         <div class="trk-hero">
           <div class="th-l">
             <div class="th-k">${w.kick} · <span>${esc(w.line)}</span></div>
-            <div class="th-v">${esc(arriveText)} <em>도착 예정</em></div>
+            <div class="th-v">${pos}번 도착 예정 <em>${esc(arriveText)}</em></div>
+            <div class="th-sub"><b>전체 ${list.length}건 약 ${totalMin}분</b><i>·</i>${esc(transitLabel(mode))} 기준</div>
           </div>
           <span class="th-pct">${pct}%</span>
         </div>
@@ -13514,43 +13740,41 @@
                <span class="tsl-go" aria-hidden="true">›</span>
              </button>`
           : photoButtonHtml(cur, pos)}
-        <button type="button" class="trk-help" onclick="openHelpRequest('${cur.id}')"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</button>
+        <div class="trk-quick">
+          <button type="button" class="tq-chat" onclick="openChat('${cur.id}')"><svg class="duo" aria-hidden="true"><use href="#du-chat"/></svg><span>채팅 · ${esc(partner)}</span></button>
+          ${curStep >= 1 ? `<button type="button" class="tq-help" onclick="openHelpRequest('${cur.id}')"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</button>` : ""}
+        </div>
 
-        <div class="mission-route" style="margin-top:10px;">내 코스 ${list.length}건 · ${transitLabel(mode)} 기준 약 ${courseMinutes(mode, list)}분</div>
         <div class="course-run">${rows}</div>
-        <div class="mission-route" style="margin-top:10px;">${esc(cur.from_loc)}<svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg>${esc(cur.to_loc)}</div>
-        ${liveEtaHtml(cur)}
+        <!-- v4.5.24 2) 카드 아래 중복 꼬리(누가·단계·지연·또 하나의 버튼)는 이 접기 안으로만 -->
         <div class="trk-fold" id="trk-fold">
           <button type="button" class="trk-fold-btn" onclick="toggleTrkFold()" aria-expanded="false" aria-controls="trk-fold-body">
-            <span>정산·안내 보기</span><svg class="duo" aria-hidden="true"><use href="#du-chevron"/></svg>
+            <span>정산·도구 더보기</span><svg class="duo" aria-hidden="true"><use href="#du-chevron"/></svg>
           </button>
           <div class="trk-fold-body" id="trk-fold-body">
             <div class="pay-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
             ${feeLineHtml(cur.price)}
             <div class="lock-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>픽 출발! 이후 경로·코스 순서·새 픽 추가가 잠깁니다 · 정시 도착 보호</div>
             <div class="mission-cancel-note">출발하면 나머지 코스는 순서대로 진행되고, 새 픽은 담을 수 없어요 — 정시 도착 보호.</div>
+            <div class="delay-row">
+              <span>지연 고지</span>
+              <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
+              <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
+              <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
+            </div>
+            <div class="fold-tools">
+              ${ownerView ? `<button type="button" class="fold-link" onclick="favoritePicker('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-heart"/></svg>단골 픽러너 찜</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="openEvidence('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-doc"/></svg>이용 확인증</span><span class="fl-go" aria-hidden="true">›</span></button>` : `<button type="button" class="fold-link" onclick="openAccessInfo('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-lock"/></svg>출입 정보 보기</span><span class="fl-go" aria-hidden="true">›</span></button>`}
+              <button type="button" class="fold-link" onclick="openSosModal()"><span><svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg>안심센터</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="openHelpRequest('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</span><span class="fl-go" aria-hidden="true">›</span></button>
+              ${(!ownerView && curStep === 0) ? `<button type="button" class="fold-link danger" onclick="cancelMission('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-close"/></svg>매칭 취소 (무료) · 물건 집기 전에만</span><span class="fl-go" aria-hidden="true">›</span></button>` : ""}
+            </div>
           </div>
         </div>
-        ${talkPanelHtml(cur, { mission: true })}
         ${arrivalPickerPanelHtml(cur)}
-        <div class="mission-steps-label">지금 픽 진행 단계</div>
-        ${stepTimelineHtml(curStep, "", cur.mode)}
-        <div class="delay-row">
-          <span>묶음 픽런 지연 고지</span>
-          <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
-          <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
-          <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
-        </div>
-        <div class="mission-actions">
-          ${ownerView ? "" : `<button class="btn btn-primary" onclick="${curStep === 0 ? "beginPickupStart" : (curStep === 2 && !face ? "beginDoorComplete" : "advanceMission")}('${cur.id}')">${actionText}<svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg></button>`}
-          <div class="mission-sub-actions">
-            <button class="btn btn-secondary" onclick="openSosModal()"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>안심센터</button>
-            ${(!ownerView && curStep === 0) ? `<button class="btn btn-danger" onclick="cancelMission('${cur.id}')">매칭 취소 (무료)</button>` : ""}
-          </div>
-          <div class="mission-cancel-note">출발하면 나머지 코스는 순서대로 진행되고, 새 픽은 담을 수 없어요 — 정시 도착 보호.</div>
-        </div>
       </div>
     `;
+    pulseSettleHero();
   }
 
   // 내가 올린 픽이 문 앞에 도착하고 수령 확인을 기다리는 상태인지 (v4.5.4)
@@ -13633,20 +13857,6 @@
     const pickerNet = Math.round(m.price * 0.89);
     const waited = Math.floor(Date.now() / 1000) - Number(m.started_at || 0);
     const delayOpen = waited >= 900;
-    const ownerTools = ownerView ? `
-        <div class="owner-tools">
-          <button type="button" onclick="favoritePicker('${m.id}')"><svg class="duo hand-ico" style="height:15px" aria-hidden="true"><use href="#du-heart"/></svg>단골 픽러너 찜</button>
-          <button type="button" onclick="openEvidence('${m.id}')">이용 확인증</button>
-        </div>
-        <div class="delay-reassign">
-          <span>${delayOpen ? "15분 지연 · 다시 찾기 가능" : "출발 15분 뒤 다시 찾기 열려요"}</span>
-          <button type="button" onclick="reassignPicker('${m.id}')" ${delayOpen ? "" : "disabled style='opacity:.45'"}>다시 찾기</button>
-        </div>` : `
-        <div class="owner-tools">
-          <button type="button" onclick="openAccessInfo('${m.id}')">출입 정보 보기</button>
-          <button type="button" onclick="openVehicleModal('${m.id}')">방문차량 등록 요청</button>
-          <button type="button" onclick="openEvidence('${m.id}')">이용 확인증</button>
-        </div>`;
 
     // 가장 큰 버튼은 하나 — 요청자는 [받는 분께 실시간 도착 링크], 픽러너는 [사진 찍고 다음 단계]
     const bigButton = ownerView
@@ -13661,51 +13871,65 @@
       <div class="mission-card live">
         <div class="mission-top">
           <span class="mission-eyebrow"><span class="pulse-dot"></span>${ownerView ? "픽러너가 움직이고 있어요" : "실시간 픽업 현황 · 파이팅!"}</span>
-          <span class="badge gold">${pickerNet.toLocaleString()}원 정산 예정</span>
+          <span class="badge navy">${esc(callParts(m).name)}</span>
         </div>
+        <!-- v4.5.24 5) 정산 예정 금액 — 크고 확실하게 -->
+        <div class="settle-hero" id="settle-hero">
+          <div class="sh-l">
+            <span class="sh-k">${ownerView ? "이번 픽 결제" : "이번 픽"}</span>
+            <span class="sh-v"><span id="settle-hero-v" data-count-from="0">${ownerView ? "" : "+"}${(ownerView ? Number(m.price || 0) : pickerNet).toLocaleString()}원</span><em>${ownerView ? "결제 완료" : "정산 예정"}</em></span>
+          </div>
+          <span class="sh-r"><b>1건</b>${ownerView ? "안심이용료 포함" : "수수료 11% 제외"}</span>
+        </div>
+        <!-- v4.5.24 4) 도착 예정 시각 + 전체 합산 시간 구분 -->
         <div class="trk-hero">
           <div class="th-l">
             <div class="th-k">${w.kick} · <span>${esc(w.line)}</span></div>
-            <div class="th-v">${esc(etaM.arriveText)} <em>도착 예정</em></div>
+            <div class="th-v">도착 예정 <em>${esc(etaM.arriveText)}</em></div>
+            <div class="th-sub"><b>전체 1건</b><i>·</i>약 ${Number(etaM.mins) || 0}분 · ${esc(transitLabel(etaM.mode))} 기준</div>
           </div>
           <span class="th-pct">${pct}%</span>
         </div>
         <div class="trk-bar"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div>
         ${bigButton}
-        <button type="button" class="trk-help" onclick="openHelpRequest('${m.id}')"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</button>
-        <div class="mission-route" style="margin-top:12px;">${esc(m.from_loc)}<svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg>${esc(m.to_loc)}</div>
-        <div class="mission-item">${esc(m.item)}</div>
-        ${liveEtaHtml(m)}
+        <!-- v4.5.24 2) 중복 버튼·빠른 멘트·진행 단계는 없앨고 — 작은 [채팅] 하나만 -->
+        <div class="trk-quick">
+          <button type="button" class="tq-chat" onclick="openChat('${m.id}')"><svg class="duo" aria-hidden="true"><use href="#du-chat"/></svg><span>채팅 · ${esc(ownerView ? (m.picker_nick || "픽러너") : (m.owner_nick || "맡기는 분"))}</span></button>
+          ${step >= 1 ? `<button type="button" class="tq-help" onclick="openHelpRequest('${m.id}')"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</button>` : ""}
+        </div>
+        <div class="mission-route" style="margin-top:2px;">${esc(m.from_loc)}<svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg>${esc(m.to_loc)}</div>
         <div class="trk-fold" id="trk-fold">
           <button type="button" class="trk-fold-btn" onclick="toggleTrkFold()" aria-expanded="false" aria-controls="trk-fold-body">
-            <span>정산·안내 보기</span><svg class="duo" aria-hidden="true"><use href="#du-chevron"/></svg>
+            <span>정산·도구 더보기</span><svg class="duo" aria-hidden="true"><use href="#du-chevron"/></svg>
           </button>
           <div class="trk-fold-body" id="trk-fold-body">
             <div class="pay-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
             ${feeLineHtml(m.price)}
             <div class="lock-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>픽 출발! 이후 경로·코스 순서·새 픽 추가가 잠깁니다 · 정시 도착 보호</div>
             <div class="mission-cancel-note">${step === 0 ? "출발 전에는 무료로 취소할 수 있어요. 출발 후에는 픽러너 보호를 위해 취소가 제한돼요." : "출발 후에는 픽러너 보호를 위해 취소할 수 없어요. 채팅으로 조정해 주세요."}</div>
+            <div class="delay-row">
+              <span>지연 고지</span>
+              <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
+              <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
+              <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
+            </div>
+            <div class="fold-tools">
+              ${ownerView ? `<button type="button" class="fold-link" onclick="favoritePicker('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-heart"/></svg>단골 픽러너 찜</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="openVehicleModal('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-car"/></svg>방문차량 등록 요청</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="reassignPicker('${m.id}')" ${delayOpen ? "" : "disabled style='opacity:.5'"}><span><svg class="duo" aria-hidden="true"><use href="#du-clock"/></svg>${delayOpen ? "15분 지연 · 다시 찾기" : "다시 찾기(출발 15분 뒤)"}</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="openEvidence('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-doc"/></svg>이용 확인증</span><span class="fl-go" aria-hidden="true">›</span></button>` : `<button type="button" class="fold-link" onclick="openAccessInfo('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-lock"/></svg>출입 정보 보기</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="openVehicleModal('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-car"/></svg>방문차량 등록 요청</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="openEvidence('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-doc"/></svg>이용 확인증</span><span class="fl-go" aria-hidden="true">›</span></button>`}
+              <button type="button" class="fold-link" onclick="openSosModal()"><span><svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg>안심센터</span><span class="fl-go" aria-hidden="true">›</span></button>
+              <button type="button" class="fold-link" onclick="openHelpRequest('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</span><span class="fl-go" aria-hidden="true">›</span></button>
+              ${(!ownerView && step === 0) ? `<button type="button" class="fold-link danger" onclick="cancelMission('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-close"/></svg>매칭 취소 (무료) · 물건 집기 전에만</span><span class="fl-go" aria-hidden="true">›</span></button>` : ""}
+            </div>
           </div>
         </div>
-        ${talkPanelHtml(m, { mission: true })}
-        ${ownerTools}
         ${arrivalPickerPanelHtml(m)}
-        <div class="mission-steps-label">픽 진행 단계</div>
-        ${stepTimelineHtml(step, "", m.mode)}
-        <div class="delay-row">
-          <span>묶음 픽런 지연 고지</span>
-          <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
-          <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
-          <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
-        </div>
-        <div class="mission-actions">
-          <div class="mission-sub-actions">
-            <button class="btn btn-secondary" onclick="openSosModal()"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>안심센터</button>
-            ${(!ownerView && step === 0) ? `<button class="btn btn-danger" onclick="cancelMission('${m.id}')">매칭 취소 (무료)</button>` : ""}
-          </div>
-        </div>
       </div>
     `;
+    pulseSettleHero();
   }
 
   // v4.5.22 정산·안내 접기 (카드 다이어트)
@@ -13816,13 +14040,24 @@
     const nextCourse = getMyCourseCalls().find(c => c.status === "active");
     if (updated && updated.status === "done" && nextCourse) {
       speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
-      celebrate("1건 완료! 다음 코스로 이동!");
+      luxComplete({
+        net: Math.round(Number(updated.price || 0) * 0.89),
+        title: "1건 완료!",
+        sub: `다음은 ${callParts(nextCourse).name} 픽이에요`,
+        amtLabel: "이 건 정산 예정",
+        holdMs: 1900
+      });
       showToast(`1건 완료! 다음은 ${callParts(nextCourse).name} 픽이에요.`, "depart");
     } else if (updated && updated.status === "done" && updated.course_id) {
       const finished = allCalls.filter(c => c.course_id === updated.course_id && c.status === "done");
-      const netSum = finished.reduce((s, c) => s + Math.round(Number(c.price || 0) * 0.85), 0);
+      const netSum = finished.reduce((s, c) => s + Math.round(Number(c.price || 0) * 0.89), 0);
       speakPickrun("코스 픽을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.");
-      celebrate("코스 완료! 정산까지 시원하게!");
+      luxComplete({
+        net: netSum,
+        title: `코스 ${finished.length}건 완료!`,
+        sub: "정산은 도착 확인 후에 확정돼요",
+        amtLabel: "코스 정산 예정"
+      });
       showToast(`코스 ${finished.length}건 모두 완료! (${netSum.toLocaleString()}원 정산 완료)`, "arrive");
     } else if (updated && updated.status === "done") {
       const face = isFaceMode(updated.mode);
@@ -13834,10 +14069,15 @@
         speakPickrun(face ? "대면 전달을 마쳤어요. 수령 확인만 남았습니다."
           : "문 앞 컷 사진을 남겼어요. 정산은 잠시 뒤 확정됩니다.");
       }
-      celebrate(face ? "대면 전달 완료! 정산까지 시원하게!" : "도어픽 완료! 정산까지 시원하게!");
+      luxComplete({
+        net: Math.round(Number(updated.price || 0) * 0.89),
+        title: face ? "대면 전달 완료!" : "도어픽 완료!",
+        sub: asOwner ? "받는 분이 편하게 확인할 수 있어요" : "정산은 도착 확인 후에 확정돼요",
+        amtLabel: "정산 예정"
+      });
       showToast(asOwner
         ? (face ? "대면 전달이 완료됐어요 · 수령 확인을 기다릴게요"
-          : `문 앞 컷 사진이 도착했어요 · 조용히 전달 완료 (${Math.round(updated.price * 0.85).toLocaleString()}원 정산 예정)`)
+          : `문 앞 컷 사진이 도착했어요 · 조용히 전달 완료 (${Math.round(updated.price * 0.89).toLocaleString()}원 정산 예정)`)
         : (face ? "대면 전달을 완료했어요 · 정산은 2시간 안에 확정돼요"
           : "문 앞 컷 사진을 전송했어요 · 벨소리 없이 조용히 전달 완료"), "arrive");
     } else if (updated && updated.step === 1) {
@@ -16163,7 +16403,7 @@
     try { return JSON.parse(localStorage.getItem("pickrun_reviews") || "{}") || {}; } catch (e) { return {}; }
   }
 
-  // 완료된 픽 + 완료된 대화 중 아직 고마움을 안 남긴 건
+  // 완료된 픽 + 완료된 대화 중 아직 고마움을 안 남긴 건 — 누구·무슨 물건인지 함께 담아 둡니다.
   function pendingReviewItems() {
     const done = reviewStore();
     const out = [];
@@ -16172,13 +16412,17 @@
       .forEach(c => {
         if (done[c.id] || out.some(o => o.id === c.id)) return;
         out.push({
-          id: c.id, from_loc: c.from_loc, to_loc: c.to_loc,
+          id: c.id, item: callParts(c).name, from_loc: c.from_loc, to_loc: c.to_loc,
           partner: c.picker_nick || c.owner_nick || "이웃", price: c.price
         });
       });
     ((myData && myData.talk) || []).forEach(r => {
       if (r.status !== "done" || done[r.call_id] || out.some(o => o.id === r.call_id)) return;
-      out.push({ id: r.call_id, from_loc: r.from_loc, to_loc: r.to_loc, partner: r.partner, price: r.price });
+      const live = allCalls.find(x => x.id === r.call_id);
+      out.push({
+        id: r.call_id, item: live ? callParts(live).name : "완료한 픽",
+        from_loc: r.from_loc, to_loc: r.to_loc, partner: r.partner, price: r.price
+      });
     });
     return out;
   }
@@ -16191,13 +16435,40 @@
     el.classList.toggle("hidden", n === 0);
   }
 
+  // v4.5.24 띠를 누르면 — 1건이면 바로 후기 창, 2건 이상이면 누구·무슨 물건인지 먼저 고릅니다.
   function openReviewForNext() {
     const list = pendingReviewItems();
     if (!list.length) {
       showToast("남길 고마움이 없어요 · 모두 남겼어요");
       return;
     }
-    openReviewSheet(list[0].id);
+    if (list.length === 1) { openReviewSheet(list[0].id); return; }
+    openReviewPicker();
+  }
+
+  function openReviewPicker() {
+    const list = pendingReviewItems();
+    const box = document.getElementById("review-pick-list");
+    if (box) {
+      box.innerHTML = list.map((it, i) => `
+        <button type="button" class="rvs-item" onclick="pickReviewTarget('${it.id}')">
+          <span class="rvs-num">${i + 1}</span>
+          <span class="rvs-main">
+            <b>${esc(it.partner)} · ${esc(it.item || "완료한 픽")}</b>
+            <span>${esc(shortPlace(it.from_loc))} → ${esc(shortPlace(it.to_loc))} · ${Number(it.price || 0).toLocaleString()}원</span>
+          </span>
+          <span class="rvs-go" aria-hidden="true">›</span>
+        </button>`).join("");
+    }
+    setText("review-pick-sub", `고마움을 남길 픽 ${list.length}건이에요. 누구·무슨 물건인지 골라 주세요.`);
+    const modal = document.getElementById("review-pick-modal");
+    if (modal) modal.classList.remove("hidden");
+    buzz(10);
+  }
+
+  function pickReviewTarget(cid) {
+    closeModal("review-pick-modal");
+    openReviewSheet(cid);
   }
 
   let reviewTarget = null;
@@ -16206,13 +16477,18 @@
   function openReviewSheet(cid) {
     const c = allCalls.find(x => x.id === cid);
     const item = pendingReviewItems().find(x => x.id === cid)
-      || (c ? { id: c.id, from_loc: c.from_loc, to_loc: c.to_loc,
+      || (c ? { id: c.id, item: callParts(c).name, from_loc: c.from_loc, to_loc: c.to_loc,
                 partner: c.picker_nick || c.owner_nick || "이웃", price: c.price } : null);
     if (!item) { showToast("후기를 남길 픽을 찾지 못했어요.", "alert"); return; }
     reviewTarget = item;
     const saved = reviewStore()[cid] || null;
     reviewStars = saved && saved.stars ? Number(saved.stars) : 5;
-    setText("review-sub", `${shortPlace(item.from_loc)} → ${shortPlace(item.to_loc)} · ${item.partner}`);
+    setText("review-sub", `${shortPlace(item.from_loc)} → ${shortPlace(item.to_loc)}`);
+    // v4.5.24 누구·무슨 물건인지 후기 창 안에서도 한 줄로 확인
+    const who = document.getElementById("rv-who");
+    if (who) {
+      who.innerHTML = `<svg class="duo" aria-hidden="true"><use href="#du-user"/></svg><span><b>${esc(item.partner)}</b> · ${esc(item.item || "완료한 픽")} · ${esc(shortPlace(item.from_loc))} → ${esc(shortPlace(item.to_loc))}</span>`;
+    }
     const stars = document.getElementById("rv-stars");
     if (stars) {
       stars.innerHTML = [1, 2, 3, 4, 5].map(n =>
@@ -16245,19 +16521,40 @@
     buzz(10);
   }
 
-  function saveReview() {
+  async function saveReview() {
     if (!reviewTarget) return;
     const tags = [].slice.call(document.querySelectorAll("#rv-tags button.on")).map(b => b.textContent.trim());
+    const target = reviewTarget;
+    // 1) 화면·기기는 바로 반영 — 서버 저장은 이어서 기다리지 않고 붙입니다(손맛 우선).
     const store = reviewStore();
-    store[reviewTarget.id] = { stars: reviewStars, tags: tags, at: Date.now() };
+    store[target.id] = { stars: reviewStars, tags: tags, at: Date.now() };
     try { localStorage.setItem("pickrun_reviews", JSON.stringify(store)); } catch (e) {}
     closeModal("review-modal");
     renderReviewRibbon();
     renderTalk();
+    if (typeof renderActiveMission === "function") renderActiveMission();
     playPickDing();
     buzz(10);
+    // 2) 서버에 저장 → 상대 안심배터리 반영
+    let res = null;
+    try {
+      const r = await fetch("api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ call_id: target.id, stars: reviewStars, tags: tags })
+      });
+      const d = await r.json();
+      if (r.ok && d && d.ok) res = d;
+    } catch (e) { res = null; }
+    if (typeof loadMyPickgo === "function") loadMyPickgo();
     const left = pendingReviewItems().length;
-    showToast(`고마움을 남겼어요 · 별점 ${reviewStars}점${tags.length ? " · " + tags.join(", ") : ""}${left ? ` (남은 ${left}건)` : ""}`, "honey");
+    const bat = (res && res.battery) || null;
+    const nick = (res && res.target_nick) || target.partner || "상대";
+    const batMsg = bat && bat.after !== bat.before ? ` · ${nick}님 안심배터리 ${bat.before}% → ${bat.after}%` : "";
+    showToast(res
+      ? `고마움을 남겼어요 · 별점 ${reviewStars}점${batMsg}${left ? ` (남은 ${left}건)` : ""}`
+      : `고마움을 남겼어요 · 별점 ${reviewStars}점${tags.length ? " · " + tags.join(", ") : ""}${left ? ` (남은 ${left}건)` : ""}`,
+      "honey");
   }
 
   /* ── 내 정보 ────────────────────────────────────── */
@@ -18294,7 +18591,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.23 업데이트 · 다건 카메라·실시간 도착 링크·보안 잠금", d: "2026.12.09", n: true,
+    { t: "v4.5.24 업데이트 · 진행 다이어트·정산 강조·럭셔리 완료·고마움 개선", d: "2026.12.09", n: true,
+      b: "진행 중 카드 아래에 중복으로 붙어 있던 채팅 패널·빠른 멘트·진행 단계·지연 고지·또 하나의 검정 버튼을 걷어내고, 한 화면에 [내 도착 예정 + 큰 정산 금액 + 큰 노란 사진 버튼 + 1·2·3 목록 + 작은 채팅 버튼]만 남겼어요. 정산 예정금은 딥블랙 판 위 시그니처 노랑 큰 숫자(+24,920원)로 키워 0.4초 카운트업으로 올라갑니다. 상단에는 [1번 도착 예정 18:34]와 [전체 3건 약 11분]을 나눠 적어 어느 기준 시간인지 바로 보이고, [⚡ 출발할까요?] 확인 시트에는 점선 경로 오른쪽이 잘리지 않게 고친 뒤 [중간 경유 1. 구래동 → 2. 불로동/원당동 → 3. 사우동/풍무동] 1줄을 더했어요. 무료 매칭 취소는 물건을 집기 전(step 0)에만 보이고, 사진을 찍고 출발하면 숨겨지며 서버도 같은 기준으로 막습니다. 완료 순간의 알록달록 색종이 폭죽은 걷어내고 시그니처 노랑·딥 블랙 원형 체크 드로잉 + 은은한 골드 링 1회 + 정산 금액 카운트업 + 묵직한 진동 + 맑은 띠딩~ 완료음으로 마무리해요. [고마움 남기기]는 누구·무슨 물건(닉네임 · 물품명 · 경로)인지 골라서 남길 수 있고, 남기면 상대 안심배터리가 올라갑니다." },
+    { t: "v4.5.23 업데이트 · 다건 카메라·실시간 도착 링크·보안 잠금", d: "2026.12.09", n: false,
       b: "진행 중 카드에서 [📸 물건 사진 찍고 출발]을 누르면 경고만 뜼던 문제를 고쳐, 누르는 순간 카메라·사진첩이 바로 열리고 한 장을 고르면 업로드와 단계 전환이 한 번에 끝납니다. 1·2·3 다건 코스는 맨 위 버튼에 [1번 · 물품명]을 밝혀 보여 주고, 각 줄에도 [📸 사진]·[✓ 완료] 버튼을 두어 지금 들른 곳에서 바로 찍을 수 있어요. 매칭 직후 요청자 화면에는 [물건 가지러 오고 있어요]와 도착 예정 시각이 즉시 뜨고, 사진을 찍으면 [물건 받아 출발했어요]로 바뀝니다. 요청자 카드 맨 위에는 [받는 분께 실시간 도착 링크 보내기]를 두어 1초에 복사하고 카톡·문자에 바로 붙여넣을 수 있어요. 연락 방식은 [조용히 문 앞(연락 없이 사진만)]을 추가했고, 서버·API 단계 검증과 보안 헤더·쿠키 잠금, 사진 확장자·용량 검사를 강화했습니다. 상단 ’전국 오픈’ 배지는 겉어냈습니다." },
     { t: "v4.5.22 업데이트 · 대기업 시그니처 25대 (선명도·직관·손맛)", d: "2026.12.09", n: false,
       b: "상하단 바의 뿌연 블러를 걷어내고 순백·연회색 바탕에 딥블랙과 시그니처 노랑으로 대비를 세웠어요. 1·2·3 번호와 [픽 출발!]은 쨍한 노랑 단추로, [+ 담기]는 누르는 단추로 바꾸고 담기면 딥블랙 [✓ 담김]으로 갈립니다. 하단 5탭은 노란 둥근 네모가 0.15초에 미끄러지고, 채팅 목록은 원형 프로필·안 읽음 배지·말풍선 미리보기로 진짜 채팅방처럼 정리했어요. 진행 중 카드는 맨 위에 상태·진행률·가장 큰 [📸 출발 사진 1장 찍고 이동 시작] 버튼을 고정하고 회색 안내 줄은 [정산·안내 보기]로 접었습니다. 스탬프는 회차 숫자와 원형 도장으로 다시 그리고 보상을 [⚡ 2시간 집중 우선 매칭권 + 👑 황금 픽러너 배지]로 바꿨으며, [지금 켜기]를 누른 시점부터 딱 2시간만 유지돼요. 친구추천은 첫 화면 1줄 배너·전용 공유 시트로 옮기고, 친구가 ?invite= 링크로 들어오면 코드 입력 없이 자동 연결되어 첫 픽 완료 순간 둘 다 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권]을 받습니다. 로그인은 카카오 1초 + 네이버·구글·Apple 원형 + 휴대폰 번호로 정리했어요." },
@@ -18445,12 +18744,33 @@
     departEtaFn = o.etaMin || null;
     departCarryLock = !!o.carry;
     renderDepartRows();
+    // v4.5.24 중간 경유 1줄 — 다건 코스에서만 보입니다(1건이면 숨김).
+    const viaEl = document.getElementById("depart-via");
+    const viaTxt = document.getElementById("depart-via-text");
+    const via = String(o.via || "").trim();
+    if (viaTxt) viaTxt.textContent = via;
+    if (viaEl) viaEl.hidden = !via;
     setText("depart-net", Number(net || 0).toLocaleString() + "원");
     if (sub) setText("depart-sub", sub);
     syncDepartTransit();
     const m = document.getElementById("depart-modal");
     if (m) m.classList.remove("hidden");
     buzz(8);
+  }
+
+  // v4.5.24 중간 경유 요약 — `1. 구래동 → 2. 불로동/원당동 → 3. 사우동/풍무동`
+  // 번호 = 그 순번 픽의 출발지, 2번부터는 직전 픽의 도착지를 `/`로 함께 적어
+  // "어디서 집어 어디로 가는지"를 한 줄에서 0.1초에 읽게 해요.
+  function courseViaText(list) {
+    const items = (list || []).filter(Boolean);
+    if (items.length < 2) return "";
+    return items.map((c, i) => {
+      const from = shortPlace(c.from_loc) || "출발지";
+      if (i === 0) return `${i + 1}. ${from}`;
+      const prevTo = shortPlace(items[i - 1].to_loc) || "";
+      const pair = prevTo && prevTo !== from ? `${prevTo}/${from}` : from;
+      return `${i + 1}. ${pair}`;
+    }).join(" → ");
   }
 
   function askDepartPick(id) {
@@ -18471,7 +18791,7 @@
       ["도착지", c.to_loc, c.detail_to || ""],
       ["물품", p.name || c.item || "물건", [p.weight, p.pack].filter(Boolean).join(" · ")]
     ], net, "출발하기 전에 한 번만 확인할게요. 출발하면 경로·순서가 잠겨요.",
-      { etaMin: () => pickEtaMinutes(c), carry: carry });
+      { etaMin: () => pickEtaMinutes(c), carry: carry, via: "" });
   }
 
   function askDepartCourse() {
@@ -18494,7 +18814,7 @@
       ["마지막 도착지", list[list.length - 1].to_loc, list[list.length - 1].detail_to || ""],
       ["물품", list.map(x => callParts(x).name).join(" · ")]
     ], t.net, `${list.length}건 코스로 출발할까요? 출발하면 순서를 바꿀 수 없어요.`,
-      { etaMin: () => courseMinutes(transitMode, list), carry: carry });
+      { etaMin: () => courseMinutes(transitMode, list), carry: carry, via: courseViaText(list) });
   }
 
   function confirmDepart() {
