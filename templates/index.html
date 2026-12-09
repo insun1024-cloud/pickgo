@@ -13,9 +13,9 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/static/manifest.json?v=4526">
-<link rel="icon" type="image/png" href="/static/favicon.png?v=4526">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4526">
+<link rel="manifest" href="/static/manifest.json?v=4527">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4527">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4527">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.png" fetchpriority="high">
 <!-- v4.5.25 리얼 지도(Leaflet · API 키 없이 무료) + 전국 주소 검색(카카오 우편번호 · 키 없이 무료)
@@ -30,8 +30,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4526">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4526">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4527">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4527">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -7002,6 +7002,14 @@
     line-height: 1; box-sizing: border-box;
   }
   .rcs-edit:active { transform: scale(0.96); }
+  /* v4.5.27 첫 방문 — [경로 입력 ›] + "어디서 어디로 가시나요?" 안내 */
+  .rcs-ask { display: none; font-size: 14px; font-weight: 800; color: #6B7684; letter-spacing: -0.03em; }
+  .rc-summary.unset .rcs-path b, .rc-summary.unset .rcs-path > i, .rc-summary.unset .rcs-mode { display: none; }
+  .rc-summary.unset .rcs-ask { display: inline; }
+  .rc-summary.unset .rcs-pin { background: #EEF0F3; }
+  .rc-summary.unset .rcs-pin .duo { --i1: #4E5968; --i2: #4E5968; }
+  .rcs-edit .rcs-go { display: inline-flex; margin-left: 3px; font-size: 14px; line-height: 1; color: inherit; transform: translateY(-0.5px); }
+  .rc-summary.unset .rcs-edit { border-color: #191F28 !important; background: #191F28 !important; color: #FFFFFF !important; }
   /* v4.5.20 이동수단 알약 3개만 — 도보·자전거·차량이 한 줄을 3등분해 꽉 차게 */
   .route-card .rc-quick {
     display: flex; align-items: center; gap: 6px;
@@ -9190,6 +9198,20 @@
     display: inline-flex; align-items: center; gap: 3px; margin-left: auto;
     font-size: 10px; font-weight: 800; color: #2C6EF2; white-space: nowrap;
   }
+  /* v4.5.27 지도 아래 픽러너 위치 공유 뱃지 (맡기는 분 화면) */
+  .live-map-wrap .lm-runner {
+    position: absolute; left: 10px; bottom: 10px; z-index: 4;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 9px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96); border: 1px solid #E5E8EB;
+    font-size: 10.5px; font-weight: 800; color: #111111;
+    box-shadow: 0 3px 9px rgba(17, 24, 32, 0.08);
+  }
+  .live-map-wrap .lm-runner .duo { width: 12px; height: 12px; --i1: #111111; --i2: #111111; }
+  .live-map-wrap .lm-runner b { color: #2C6EF2; }
+  .live-map-wrap .lm-runner.stale { color: #6B7684; }
+  .live-map-wrap .lm-runner.stale b { color: #6B7684; }
+  .live-map-wrap .lm-runner.hidden { display: none; }
   .lm-top .lm-gps .duo { width: 11px; height: 11px; --i1: #2C6EF2; --i2: #2C6EF2; }
   .gps-chip {
     display: inline-flex; align-items: center; gap: 5px;
@@ -9285,6 +9307,9 @@
     box-shadow: none !important;
   }
   .course-panel .cp-start, .cp-start { box-shadow: none !important; }
+  .course-float .cf-go { background: #FFFFFF !important; border: 1px solid #FFFFFF !important; color: #111111 !important; }
+  .course-float .cf-go .duo { --i1: #111111 !important; --i2: #111111 !important; }
+  .cp-ai .duo, .cp-ai svg { --i1: #111111 !important; --i2: #111111 !important; }
   .course-panel .cp-start::after { color: #FFFFFF !important; }
   #depart-confirm-btn:active, .course-panel .cp-start:active, .trk-go:active, .cp-start:active { background: #333333 !important; }
   .trk-go *, .course-panel .cp-start *, .cp-start * { color: #FFFFFF !important; }
@@ -9346,6 +9371,31 @@
   .speed-opt .so-price { color: #5C6773 !important; }
   .amt-chip.on, .quick-amt.active, .preset-btn.active { background: #111111 !important; border-color: #111111 !important; color: #FFFFFF !important; }
 
+
+  /* ── v4.5.27 구역 구분 띠 — 10px 연회색(#EEF0F3) + 상하 1px 실선 ───────── */
+  .zone-divider {
+    display: block !important;
+    width: 100% !important;
+    height: 10px !important;
+    min-height: 10px !important;
+    max-height: 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #EEF0F3 !important;
+    border: 0 !important;
+    border-top: 1px solid #D8DEE4 !important;
+    border-bottom: 1px solid #D8DEE4 !important;
+    box-sizing: content-box !important;
+  }
+  /* 띠 하나로만 갈라지게 — 예전 실밥 경계는 자리만 남기지 않고 접어 둡니다. */
+  .zone-seam {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
 </style>
 
 </head>
@@ -9507,11 +9557,12 @@
             <b>내가 이동하는 길</b><span>이 길 위 심부름만 골라줘요</span>
           </div>
           <!-- v4.5.18 1초 직관 — 평소엔 한 줄, [바꾸기]를 누르면 그 자리에서 펼침 -->
-          <button type="button" class="rc-summary" id="rc-summary" onclick="toggleRouteCard()" aria-expanded="false" aria-controls="rc-body" aria-label="내가 가는 길 펼쳐서 바꾸기">
+          <!-- v4.5.27 첫 방문 1초 직관 — 아직 경로를 넣지 않았으면 [경로 입력 ›]와 안내 문구가 먼저 보입니다 -->
+          <button type="button" class="rc-summary" id="rc-summary" onclick="toggleRouteCard()" aria-expanded="false" aria-controls="rc-body" aria-label="내가 가는 길 경로 입력하기">
             <span class="rcs-pin" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-walk"/></svg></span>
-            <span class="rcs-path"><b id="rc-summary-from">구래역</b><i aria-hidden="true">→</i><b id="rc-summary-to">마전역</b></span>
+            <span class="rcs-path"><b id="rc-summary-from">구래역</b><i aria-hidden="true">→</i><b id="rc-summary-to">마전역</b><span class="rcs-ask" id="rc-summary-ask">어디서 어디로 가시나요?</span></span>
             <span class="rcs-mode" id="rc-summary-mode">도보</span>
-            <span class="rcs-edit">바꾸기</span>
+            <span class="rcs-edit">경로 입력<span class="rcs-go" aria-hidden="true">›</span></span>
           </button>
           <!-- v4.5.20 접힌 한 줄 아래 이동수단 알약 3개만 — [내가 가는 길만] 필터는 아래 필터 줄 하나로 통일 -->
           <div class="rc-quick" id="rc-quick" role="group" aria-label="이동수단 선택">
@@ -9625,6 +9676,9 @@
 
         <div class="mission-wrap"><div id="active-mission-area"></div></div>
       </div>
+
+      <!-- v4.5.27 위(내가 이동하는 길)와 아래(실시간 뜬 픽)를 한눈에 갈라 주는 10px 연회색 구분 띠 -->
+      <div class="zone-divider" id="zone-divider" role="separator" aria-label="내가 이동하는 길과 실시간 뜬 픽 경계"></div>
 
       <!-- v4.5.9 2) 시그니처 경계 — 점선 실밥 + P + → 미니 심볼 + 실시간 픽 목록 라벨 -->
       <div class="zone-seam" role="separator" aria-label="내가 가는 길 설정과 실시간 픽 목록 경계">
@@ -14399,7 +14453,9 @@
         ${arrivalPickerPanelHtml(cur)}
       </div>
     `;
-    renderMiniMap(document.getElementById("trk-map"), cur.from_loc, cur.to_loc, { dash: curStep === 0 });
+    // v4.5.27 맡기는 분 화면이면 서버에 올라온 픽러너 위치를 지도에 함께 그립니다.
+    renderMiniMap(document.getElementById("trk-map"), cur.from_loc, cur.to_loc,
+      { dash: curStep === 0, runner: ownerView ? prRunnerOpt(cur) : null });
     pulseSettleHero();
   }
 
@@ -14516,6 +14572,7 @@
             <span class="lm-v">· <b>${esc(shortPlace(step === 0 ? m.from_loc : m.to_loc))}</b> (약 ${Number(etaM.mins) || 0}분)</span>
             <span class="lm-gps${ownerView ? " hidden" : ""}"><svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg>실시간</span>
           </div>
+          ${ownerView ? `<div class="lm-runner${Number(m.runner_lat || 0) && Number(m.runner_lng || 0) ? "" : " hidden"}" id="lm-runner"><svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg>픽러너 위치 공유 중 · <b>${prRunnerAgeText(m.runner_loc_age) || "방금 전"}</b></div>` : ""}
         </div>
         <!-- v4.5.24 5) 정산 예정 금액 — 크고 확실하게 -->
         <div class="settle-hero" id="settle-hero">
@@ -14574,7 +14631,8 @@
         ${arrivalPickerPanelHtml(m)}
       </div>
     `;
-    renderMiniMap(document.getElementById("trk-map"), m.from_loc, m.to_loc, { dash: step === 0 });
+    renderMiniMap(document.getElementById("trk-map"), m.from_loc, m.to_loc,
+      { dash: step === 0, runner: ownerView ? prRunnerOpt(m) : null });
     if (typeof gpsPaintUi === "function") gpsPaintUi();
     pulseSettleHero();
     // v4.5.26 출발 직후 한 번 — 카드 최상단(지도 + 이동 배너)을 화면 맨 위에 정확히 고정
@@ -14993,14 +15051,21 @@
 
   /* ── 내가 가는 길 루트 (PickRun signature #1) ─────────────── */
   // ROUTE_DEFAULT · ROUTE_KEYS는 스크립트 맨 위(상태 초기화부)에서 선언합니다.
+  // v4.5.27 첫 방문 판별 — 이 기기에 내가 직접 넣은 경로가 있는지
+  // (loadRoute가 스크립트 맨 앞에서 실행되므로 TDZ를 피해 window에 둡니다.)
+  function routeIsSet() { return !!window.__pickrunRouteSet; }
   function loadRoute() {
     try {
       const raw = localStorage.getItem("pickgo_route");
       if (raw) {
         const r = JSON.parse(raw);
-        if (r && r.from && r.to) return { from: String(r.from), to: String(r.to) };
+        if (r && r.from && r.to) {
+          window.__pickrunRouteSet = true;
+          return { from: String(r.from), to: String(r.to) };
+        }
       }
     } catch (e) {}
+    window.__pickrunRouteSet = false;
     return { ...ROUTE_DEFAULT };
   }
 
@@ -15512,6 +15577,12 @@
     setText("rc-summary-from", routeSummaryName(myRoute.from));
     setText("rc-summary-to", routeSummaryName(myRoute.to));
     setText("rc-summary-mode", t.label);
+    // v4.5.27 아직 경로를 넣지 않은 첫 방문 — "어디서 어디로 가시나요?"가 먼저 보입니다.
+    const sumEl = document.getElementById("rc-summary");
+    if (sumEl) {
+      sumEl.classList.toggle("unset", !routeIsSet());
+      sumEl.setAttribute("aria-label", routeIsSet() ? "내가 가는 길 경로 바꾸기" : "내가 가는 길 경로 입력하기");
+    }
     const plus = matched.map(etaMinutes).filter(n => n > 0).map(n => Math.max(1, Math.round(n * t.factor)));
     setText("route-extra", plus.length ? `${t.label} 우회 최대 +${Math.max(...plus)}분` : `${t.label} 우회 거의 없음`);
     renderCoursePanel();
@@ -15599,6 +15670,7 @@
     const to = addrFull("route-in-to", "route-in-to-detail").trim();
     if (!from || !to) { showToast("출발지와 도착지를 모두 적어주세요.", "alert"); return; }
     myRoute = { from, to };
+    window.__pickrunRouteSet = true;
     persistRoute();
     renderCalls();
     renderWaitingRunner();
@@ -15860,7 +15932,8 @@
         `<div class="ai-row${data.focus === a.key ? " hit" : ""}"><span class="ai-rank">${i + 1}</span><div><span class="ai-label">${esc(a.label)}</span><span class="ai-value">${esc(a.value)}</span></div></div>`
       ).join("");
       if (ans) ans.innerHTML = rows;
-      if (reply && data.reply && !data.focus) {
+      // v4.5.27 질문 칩·직접 입력 모두 — 이 픽의 실제 물품·무게·거리로 만든 문장을 함께 보여 줍니다.
+      if (reply && data.reply) {
         reply.textContent = data.reply;
         reply.classList.remove("hidden");
       }
@@ -19290,7 +19363,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.26 업데이트 · 실제 GPS·지도 고정·만화톤 제거 실전 버전", d: "2026.12.09", n: true,
+    { t: "v4.5.27 업데이트 · 실시간 내 위치 공유·안심 링크 자동 만료·1초 구분 띠", d: "2026.12.09", n: true,
+      b: "픽러너가 출발한 뒤에는 휴대폰 위치가 5초·25m 간격으로 서버에 공유되어, 맡기는 분의 진행 카드와 받는 분 안심 링크 지도에 픽러너의 실제 위치가 실시간으로 찍힙니다. 위치는 그 픽에 배정된 픽러너만, 진행 중일 때만 올릴 수 있고 픽이 끝나면 공유도 함께 멈춥니다. 안심 링크는 이제 자동으로 만료됩니다 — 픽 완료 후 1시간, 취소 즉시, 늦어도 만든 날 24시간이 지나면 위치·사진 공개가 닫히고 만료 안내 페이지만 보입니다(LBS 고지·스토어 심사 기준). 첫 화면 [내가 이동하는 길]은 [경로 입력 ›] 버튼과 [어디서 어디로 가시나요?] 안내로 처음 온 사람도 여기가 내 이동 경로를 넣는 곳임을 바로 알 수 있게 했고, 위 [내가 이동하는 길]과 아래 [실시간 뜬 픽] 사이에 10px 연회색 구분 띠를 넣어 두 영역이 한눈에 갈립니다. AI 크기·무게 확인은 질문 칩·직접 입력 모두 그 픽의 물품명·무게·차량 수평 운반·거리를 반영한 자연스러운 문장으로 답합니다." },
+    { t: "v4.5.26 업데이트 · 실제 GPS·지도 고정·만화톤 제거 실전 버전", d: "2026.12.09", n: false,
       b: "휴대폰의 실제 GPS를 받아 픽존 지도에 내 위치를 파란 점으로 표시합니다. 위치 권한이 꺼져 있거나 거부되면 김포 구래 기본 좌표로 안전하게 보여 드리고 한 번만 부드럽게 안내합니다. [내가 가는 길] 빠른 채우기에 [현재 위치]를 더해 지금 있는 곳을 바로 출발지로 잡을 수 있고, 지도 오른쪽 아래 [현재 위치] 버튼으로 내 위치를 한 번에 볼 수 있습니다. [네, 지금 출발할게요]를 누르면 활성 카드의 리얼 지도와 [물건 가지러 이동 중] 배너가 화면 맨 위에 정확히 걸리도록 스크롤을 직접 계산해 고정합니다. 카드·버튼의 둥근 모서리를 10~12px, 배지를 6~8px로 다듬고, 버튼·제목·카드에 남아 있던 이모지를 전부 걷어내 단색 얇은 선형 아이콘으로 통일했습니다. 시그니처 노랑은 로고·픽 출발 FAB·핵심 CTA·진행선에만 쓰고 [담기]·[출금하기]·배지·탭 표시는 순백 + 1px 선 + 딥블랙으로 정리해 노랑 면적을 절반으로 줄였습니다. 상단 기본 문구 [내 닉네임]은 [로그인]으로 바꾸고 닉네임을 정하면 그 이름이 뜨며, 내 정보의 P pay·수익은 실제 값으로만 채우고 예시 기록 안내 1줄을 답니다. 약관에서 판매하지 않는 월정액 요금 조항을 정리했습니다." },
     { t: "v4.5.25 업데이트 · 업계 1등 리얼 지도·은행급 숫자·전버튼 검증", d: "2026.12.09", n: false,
       b: "픽 올리기 첫 화면을 대표 호출 앱처럼 [출발 → 도착] 큼직한 위아래 2단 주소 박스로 바꿨습니다. 김포·검단 예시 목록 대신 카카오 우편번호(키 없이 무료)와 전국 주소 검색이 붙어 도로명·지번·건물명 어디서든 후보가 뜨고, 고르면 상세 주소(동·호수) 칸이 이어집니다. 픽존 지도는 직접 그린 약도를 버리고 Leaflet 리얼 지도로 교체해 실제 도로·아파트·지하철이 보이고 손가락으로 60fps 확대·축소·드래그됩니다. 물건 올리는 사람과 픽러너 모두에게 보이는 금액은 테무식 숫자 굴리기를 걷어내고 순백 카드 위 단단한 검정 고정 숫자로, 완료 화면도 검정 판·게임 팝업 대신 순백 시트 + 노랑 체크 + [8,900원 정산 예정]으로 바꿨습니다. 픽 출발!을 누르면 내가 가는 길 설정이 접히고 맨 위에 리얼 지도 + 깜빡이는 진행 점 + [물건 가지러 이동 중 · 출발지 (약 N분)]이 바로 뜹니다. 내 코스는 탭 바 위 딥블랙 플로팅 바로, 알림은 슬림 딥블랙 알약으로, 화면 배경의 연노랑·파스텔은 걷어내 90% 무채색 도화지로 정리했습니다. 말풍선만 뜨던 껍데기 버튼과 중복 추천 목록을 정리하고, 푸터 표기를 개인사업자 [픽런 654-05-03925]로 바로잡았습니다. 전 버튼 10회 연속 클릭 스트레스 검증까지 마쳤습니다." },
@@ -19320,7 +19395,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.26")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.27")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -19853,6 +19928,8 @@
     updateSfxRow();
     // v4.5.26 실제 GPS — 권한이 이미 허용돼 있으면 앱 진입 즉시 조용히 받아 둡니다.
     if (typeof gpsBoot === "function") setTimeout(gpsBoot, 260);
+    // v4.5.27 픽러너 위치 공유 · 맡기는 분 위치 수신 타이머
+    if (typeof prStartRunnerSync === "function") setTimeout(prStartRunnerSync, 1200);
   });
 
   document.addEventListener("visibilitychange", () => {
@@ -20868,6 +20945,8 @@
     if (prMap && typeof renderLeafletMap === "function") { try { renderLeafletMap((allCalls || []).filter(c => c.status === "open")); } catch (e) {} }
     const trk = document.getElementById("trk-map");
     if (trk && trk.dataset.pair) { trk.dataset.pair = ""; try { renderActiveMission(); } catch (e) {} }
+    // v4.5.27 출발한 픽러너라면 좌표가 바뀔 때마다 서버로 공유(5초·25m 스로틀)
+    if (typeof prShareRunnerLocation === "function") { try { prShareRunnerLocation(false); } catch (e) {} }
   }
 
   function gpsFail(err) {
@@ -20993,6 +21072,115 @@
     requestGps({ then: apply });
   }
 
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.5.27 · 픽러너 실시간 위치 서버 공유
+     - 픽러너가 출발(active)하면 위치를 5초·25m 간격으로 서버에 올립니다.
+     - 맡기는 분 진행 카드와 안심 링크 지도는 서버에 저장된 그 좌표를 그립니다.
+     - 픽이 끝나거나 취소되면 서버가 더 이상 받지 않으므로 공유도 함께 멈춥니다.
+     ══════════════════════════════════════════════════════════════════ */
+  const PR_RUNNER_LOC = { at: 0, okAt: 0, lat: null, lng: null, callId: "", sent: 0, err: 0 };
+  try { window.PR_RUNNER_LOC = PR_RUNNER_LOC; } catch (e) {}
+
+  function prActivePickerCall() {
+    const list = (typeof allCalls !== "undefined" && allCalls) ? allCalls : [];
+    return list.find(c => c && c.status === "active" && c.picker_id && c.picker_id === myUid) || null;
+  }
+
+  function prOwnerTrackingCall() {
+    const list = (typeof allCalls !== "undefined" && allCalls) ? allCalls : [];
+    return list.find(c => c && c.status === "active" && c.owner_id === myUid && c.picker_id) || null;
+  }
+
+  // 5초 · 25m 스로틀 — 배터리·통신을 아끼면서도 화면은 실시간으로 보입니다.
+  function prShareRunnerLocation(force) {
+    const c = prActivePickerCall();
+    if (!c) return;
+    const f = gpsFix();
+    if (!f) return;
+    const now = Date.now();
+    if (!force && PR_RUNNER_LOC.at && now - PR_RUNNER_LOC.at < 5000) return;
+    if (!force && PR_RUNNER_LOC.lat != null &&
+        gpsDistanceM(PR_RUNNER_LOC.lat, PR_RUNNER_LOC.lng, f.lat, f.lng) < 25 &&
+        now - (PR_RUNNER_LOC.okAt || 0) < 60000) return;
+    PR_RUNNER_LOC.at = now;
+    try {
+      fetch(`api/calls/${c.id}/location`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: f.lat, lng: f.lng, acc: f.acc })
+      }).then(r => r.json()).then(d => {
+        if (!d || !d.ok) { PR_RUNNER_LOC.err += 1; return; }
+        PR_RUNNER_LOC.okAt = Date.now();
+        PR_RUNNER_LOC.sent += 1;
+        if (typeof d.lat === "number") {
+          PR_RUNNER_LOC.lat = d.lat;
+          PR_RUNNER_LOC.lng = d.lng;
+          c.runner_lat = d.lat; c.runner_lng = d.lng;
+          c.runner_loc_updated_at = d.updated_at;
+        }
+      }).catch(() => { PR_RUNNER_LOC.err += 1; });
+    } catch (e) { PR_RUNNER_LOC.err += 1; }
+  }
+
+  function prRunnerOpt(c) {
+    if (!c) return null;
+    const lat = Number(c.runner_lat || 0), lng = Number(c.runner_lng || 0);
+    if (!lat || !lng) return null;
+    return { lat: lat, lng: lng, age: c.runner_loc_age, fresh: true };
+  }
+
+  function prRunnerAgeText(sec) {
+    if (sec == null) return "";
+    if (sec < 20) return "방금 전";
+    if (sec < 120) return `${sec}초 전`;
+    return `${Math.max(1, Math.round(sec / 60))}분 전`;
+  }
+
+  // 맡기는 분 화면 — 픽러너 위치가 갱신되면 지도만 다시 그리고, 안내줄을 갱신합니다.
+  let prRunnerPollT = null;
+  async function prPollRunnerLocation() {
+    const c = prOwnerTrackingCall();
+    if (!c) return;
+    let d = null;
+    try {
+      const res = await fetch(`api/calls/${c.id}`);
+      d = await res.json();
+      if (!res.ok || !d || !d.ok) return;
+    } catch (e) { return; }
+    const rp = d.runner || {};
+    const prevAt = Number(c.runner_loc_updated_at || 0);
+    c.runner_lat = rp.lat || 0;
+    c.runner_lng = rp.lng || 0;
+    c.runner_loc_updated_at = rp.updated_at || 0;
+    c.runner_loc_age = rp.age_sec;
+    const badge = document.getElementById("lm-runner");
+    if (badge) {
+      if (rp.lat && rp.lng) {
+        badge.classList.remove("hidden");
+        badge.innerHTML = `<svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg>픽러너 위치 공유 중 · <b>${prRunnerAgeText(rp.age_sec)}</b>`;
+        badge.classList.toggle("stale", !rp.fresh);
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+    const trk = document.getElementById("trk-map");
+    if (trk && rp.lat && rp.lng && Number(rp.updated_at || 0) !== prevAt) {
+      renderMiniMap(trk, c.from_loc, c.to_loc, {
+        dash: Number(c.step || 0) === 0,
+        runner: { lat: rp.lat, lng: rp.lng, age: rp.age_sec, fresh: rp.fresh }
+      });
+    }
+  }
+
+  function prStartRunnerSync() {
+    if (prRunnerPollT) return;
+    prRunnerPollT = setInterval(() => {
+      try { prShareRunnerLocation(false); } catch (e) {}
+      try { prPollRunnerLocation(); } catch (e) {}
+    }, 5000);
+    try { prPollRunnerLocation(); } catch (e) {}
+  }
 
   function leafletOn() {
     return !!(window.L && typeof window.L.map === "function" && typeof window.L.tileLayer === "function");
@@ -21177,7 +21365,10 @@
     const fromGeo = geoForPlace(from);
     // 내 실제 위치가 이 동네(5km) 안에 있을 때만 함께 그립니다 — 엉뚱한 곳에서 지도가 축소되지 않게.
     const gpsNear = (fix && fromGeo && gpsDistanceM(fix.lat, fix.lng, fromGeo.lat, fromGeo.lng) < 5000) ? fix : null;
-    const pair = `${from}|${to}|${gpsNear ? gpsNear.lat.toFixed(4) + "," + gpsNear.lng.toFixed(4) : "nogps"}`;
+    // v4.5.27 픽러너 서버 위치까지 pair에 넣어, 좌표가 바뀌면 지도를 다시 그립니다.
+    const runner = (o.runner && (o.runner.lat || o.runner.lng)) ? o.runner : null;
+    const pair = `${from}|${to}|${gpsNear ? gpsNear.lat.toFixed(4) + "," + gpsNear.lng.toFixed(4) : "nogps"}`
+      + `|${runner ? Number(runner.lat).toFixed(4) + "," + Number(runner.lng).toFixed(4) : "norunner"}`;
     const fallback = () => {
       el.innerHTML =
         '<div class="tm-fallback"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">' +
@@ -21220,6 +21411,18 @@
           }).addTo(map);
         }
         bounds.extend([gpsNear.lat, gpsNear.lng]);
+      }
+      // v4.5.27 서버에 올라온 픽러너 실제 위치 — 요청자·안심 링크와 같은 좌표
+      if (runner) {
+        window.L.marker([runner.lat, runner.lng], {
+          icon: prDivIcon('<div class="pr-runner"><i></i></div>'), interactive: false, zIndexOffset: 950
+        }).addTo(map);
+        if (o.runnerLine !== false && gpsDistanceM(runner.lat, runner.lng, b.lat, b.lng) > 60) {
+          window.L.polyline([[runner.lat, runner.lng], [b.lat, b.lng]], {
+            color: "#111111", weight: 2, opacity: 0.5, dashArray: "4 6"
+          }).addTo(map);
+        }
+        bounds.extend([runner.lat, runner.lng]);
       }
       map.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 });
       el._prMap = map;
@@ -21294,7 +21497,13 @@
       if (body) body.style.display = "none";
     }
     // 2) v4.5.26 실제 GPS — 출발하는 순간 내 위치를 켜고 지도에 파란 점으로
-    if (typeof requestGps === "function") requestGps({ silent: PR_GPS && PR_GPS.state === "ok" });
+    if (typeof requestGps === "function") {
+      requestGps({
+        silent: PR_GPS && PR_GPS.state === "ok",
+        then: function () { try { prShareRunnerLocation(true); } catch (e) {} }
+      });
+    }
+    try { prStartRunnerSync(); } catch (e) {}
     // 3) 카드 최상단(리얼 지도 + 이동 중 배너)을 화면 맨 위에 정확히 고정 — 렌더 직후 여러 번 보정
     window.prMissionLockUntil = Date.now() + 7000;
     [0, 60, 220, 520, 900, 1500, 2600].forEach(function (ms) {

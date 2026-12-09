@@ -30,6 +30,13 @@ def brand_hits(text):
     return [b for b in BANNED_BRANDS if b in text]
 
 
+def Numberish(v):
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def check(name, cond, detail=""):
     mark = "PASS" if cond else "FAIL"
     print(f"[{mark}] {name}" + (f" — {detail}" if detail else ""))
@@ -86,15 +93,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4526"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4526",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4527"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4527",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.26 · 전국 서비스" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.27 · 전국 서비스" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -253,7 +260,7 @@ def client_checks():
     # ── v4.1 첫 화면 개편(루트 바 · 픽 카드) ────────────────
     # ── v4.2.0 실물 사진·실지형 지도·헤더 정리 ──────────────
     check("헤더: 음성 안내 스피커 버튼 제거", 'id="voice-pill"' not in body)
-    check("v4.5.26 헤더: 로고+픽런 · 안심센터 · 로그인 (전국 오픈 배지 제거)",
+    check("v4.5.27 헤더: 로고+픽런 · 안심센터 · 로그인 (전국 오픈 배지 제거)",
           all(k in body for k in ('class="brand"', 'id="sos-pill"', 'id="user-pill"', "로그인", "안심센터"))
           and "내 닉네임</button>" not in body
           and 'class="brand-tag"' not in body and 'class="demo-badge"' not in body)
@@ -531,10 +538,10 @@ def client_checks():
     check("v4.5.18 내 정보 상단 카드(닉네임·안심배터리·P pay 출금)",
           'class="my-hero clean"' in body and 'id="my-bat-pill"' in body
           and 'class="my-pay-card"' in body and "출금하기" in body and "pmark" in body)
-    # v4.5.26 실전 프로 톤 — 카툰 이모지 0개(단색 선형 SVG로 전부 교체)
+    # v4.5.27 실전 프로 톤 — 카툰 이모지 0개(단색 선형 SVG로 전부 교체)
     EMOJI_SET = set("☔⚡✨✅✉⚙🌧👑📸🎁📣💚👁🚶💬📷📍🤝🔗🚲🏁📅🕒⏳")
     emo = sorted(set(ch for ch in body if ch in EMOJI_SET or ord(ch) > 0x1F000))
-    check("v4.5.26 카툰 이모지 0개 — 전부 단색 선형 SVG 아이콘", not emo, str(emo))
+    check("v4.5.27 카툰 이모지 0개 — 전부 단색 선형 SVG 아이콘", not emo, str(emo))
     check("pickgo_uid 쿠키 발급", "pickgo_uid" in r.headers.get("Set-Cookie", ""), r.headers.get("Set-Cookie", "")[:60])
 
     r = c.get("/api/load")
@@ -634,7 +641,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.26", (c.get("/healthz").get_json() or {}).get("version") == "4.5.26",
+    check("앱 버전 4.5.27", (c.get("/healthz").get_json() or {}).get("version") == "4.5.27",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1146,7 +1153,7 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.5.26", "v4.5.26 기준" in terms and "문서 버전 v1.19" in terms)
+    check("약관 기준 버전 v4.5.27", "v4.5.27 기준" in terms and "문서 버전 v1.20" in terms)
     check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
@@ -1158,10 +1165,10 @@ def client_checks():
           all(k in terms for k in ("2시간", "15분", "30만 원", "신뢰 배터리 10점", "증거 패키지")))
     check("금지 물품에 처방약·화기류 명시",
           "처방전이 필요한 전문의약품" in terms and "화기류" in terms)
-    check("v4.5.26 월정액 요금 조항 정리 — 판매하지 않음 + 도입 30일 전 고지(9,900원 0건)",
+    check("v4.5.27 월정액 요금 조항 정리 — 판매하지 않음 + 도입 30일 전 고지(9,900원 0건)",
           "9,900" not in terms and "현재 유료 월정액 상품을 판매하지 않습니다" in terms
           and "시행일 30일 전" in terms and "자동 결제" not in terms)
-    check("약관 문서 버전 v1.19 반영", "문서 버전 v1.19" in terms and "v1.19 (2026-12-09)" in terms)
+    check("약관 문서 버전 v1.20 반영", "문서 버전 v1.20" in terms and "v1.20 (2026-12-09)" in terms and "v1.19 (2026-12-09)" in terms)
     check("v4.5.7 받는 분 실명·연락처 별도 수집 안 함 명시(제2장·제7조·제13조)",
           all(k in terms for k in ("받는 분의 실명과 개인 연락처를 별도로 수집하지 않습니다",
                                    "받는 분의 실명·휴대폰 번호를 입력받지 않으며",
@@ -1359,8 +1366,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.26 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.26"
-          and "pickrun-shell-v30" in pickrun.SW_JS and "logo-512.png?v=4526" in body)
+    check("v4.5.27 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.27"
+          and "pickrun-shell-v31" in pickrun.SW_JS and "logo-512.png?v=4527" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1426,7 +1433,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v30)", sw_body == pickrun.SW_JS and "pickrun-shell-v30" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v31)", sw_body == pickrun.SW_JS and "pickrun-shell-v31" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -2006,10 +2013,10 @@ def client_checks():
     check("v4.5.20 화면 문구 = '내가 가는 길' 통일 ('내 가는 길' 0건)",
           "내가 가는 길" in body and body.count("내 가는 길") <= 1
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
-          and "내가 가는 길만" in body and 'aria-label="내가 가는 길 펼쳐서 바꾸기"' in body)
-    check("v4.5.26 공지사항 최신 = v4.5.26 · 푸터·서비스워커 버전 일치",
-          "v4.5.26 업데이트" in body and "pickrun-shell-v30" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.26")
+          and "내가 가는 길만" in body and 'aria-label="내가 가는 길 경로 입력하기"' in body)
+    check("v4.5.27 공지사항 최신 = v4.5.27 · 푸터·서비스워커 버전 일치",
+          "v4.5.27 업데이트" in body and "pickrun-shell-v31" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.27")
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2611,71 +2618,228 @@ def client_checks():
     check("v4.5.25 ⑮ 개인사업자 '픽런 654-05-03925' + 모든 모달 Escape",
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
-    check("v4.5.26 ⑯ 버전 4.5.26 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.26" and "pickgo-shell" not in body
+    check("v4.5.27 ⑯ 버전 4.5.27 · 전 버튼 검증 배선",
+          pickrun.APP_VERSION == "4.5.27" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
-    # v4.5.26 실전 프로 — 실제 GPS · 지도 고정 · 각진 톤
+    # v4.5.27 실전 프로 — 실제 GPS · 지도 고정 · 각진 톤
     # ══════════════════════════════════════════════════════════
-    check("v4.5.26 1) 핸드폰 실제 GPS — getCurrentPosition + watchPosition",
+    check("v4.5.27 1) 핸드폰 실제 GPS — getCurrentPosition + watchPosition",
           "navigator.geolocation.getCurrentPosition" in body
           and "navigator.geolocation.watchPosition" in body
           and "function requestGps" in body and "function gpsApplyFix" in body
           and "function gpsWatch" in body)
-    check("v4.5.26 1) 내 실제 위치 = 지도 파란 점(.pr-gps) + 정확도 원",
+    check("v4.5.27 1) 내 실제 위치 = 지도 파란 점(.pr-gps) + 정확도 원",
           ".pr-gps" in body and 'class="pr-gps"' in body
           and 'icon: prDivIcon(\'<div class="pr-gps"><i></i></div>\')' in body
           and "fillColor: \"#2C6EF2\"" in body)
-    check("v4.5.26 1) 위치 거부·실패 시 기본 좌표 폴백 + 한 번만 부드러운 토스트",
+    check("v4.5.27 1) 위치 거부·실패 시 기본 좌표 폴백 + 한 번만 부드러운 토스트",
           "function gpsFail" in body and "PR_DEFAULT_GEO" in body
           and "기본 위치(김포 구래)" in body and "function gpsTell" in body)
-    check("v4.5.26 1) 픽존 지도·픽 출발!·앱 진입에 GPS 요청 배선",
+    check("v4.5.27 1) 픽존 지도·픽 출발!·앱 진입에 GPS 요청 배선",
           'name === "map" && typeof requestGps === "function"' in body
           and "function enterDepartLive" in body
           and body.split("function enterDepartLive")[1][:600].count("requestGps(") == 1
           and "setTimeout(gpsBoot, 260)" in body)
-    check("v4.5.26 1) 내가 가는 길 [현재 위치] = 출발지를 실제 GPS로",
+    check("v4.5.27 1) 내가 가는 길 [현재 위치] = 출발지를 실제 GPS로",
           "function gpsUseAsFrom" in body and 'onclick="gpsUseAsFrom()"' in body
           and '"현재 위치"' in body and "function prGoMyLocation" in body
           and 'id="map-locate"' in body)
-    check("v4.5.26 2) 출발 시 카드 최상단 정확 고정 — 좌표 직접 계산(scrollIntoView 미사용)",
+    check("v4.5.27 2) 출발 시 카드 최상단 정확 고정 — 좌표 직접 계산(scrollIntoView 미사용)",
           "function prLockMissionTop" in body
           and "main.scrollTo({ top: target" in body
           and "scrollIntoView({ behavior: \"smooth\", block: \"center\" })" not in body.split("function enterDepartLive")[1][:500]
           and "[0, 60, 220, 520, 900, 1500, 2600]" in body)
-    check("v4.5.26 2) 지도가 카드 맨 위에 — live-map-wrap을 기준으로 고정",
+    check("v4.5.27 2) 지도가 카드 맨 위에 — live-map-wrap을 기준으로 고정",
           'querySelector(".live-map-wrap")' in body and "const anchor = (o.mapFirst === false || !mapWrap) ? card : mapWrap;" in body)
-    check("v4.5.26 3) 각진 모서리 — 카드 12px · 버튼 10px · 배지 7px",
+    check("v4.5.27 3) 각진 모서리 — 카드 12px · 버튼 10px · 배지 7px",
           ".card, .call-card, #call-list .call-card.v2, .mcall" in body
           and ".badge, .count-pill, .status-chip, .hdr-badge" in body
           and "border-radius: 7px !important" in body
           and "border-radius: 10px !important" in body
           and "border-radius: 12px !important" in body)
-    check("v4.5.26 3) 단색 선형 아이콘 .mono — 이모지 자리 전부 교체",
+    check("v4.5.27 3) 단색 선형 아이콘 .mono — 이모지 자리 전부 교체",
           ".duo.mono, .duo.mono * { --i1: currentColor !important; --i2: currentColor !important; }" in body
           and body.count('class="duo mono gico') >= 20
           and 'id="du-umbrella"' in body and 'id="du-crown"' in body and 'id="du-eye"' in body
           and 'id="du-flag"' in body and 'id="du-mail"' in body and 'id="du-gps"' in body)
-    check("v4.5.26 3) 시그니처 노랑 면적 절반 — 담기·출금·배지·탭은 순백+딥블랙",
+    check("v4.5.27 3) 시그니처 노랑 면적 절반 — 담기·출금·배지·탭은 순백+딥블랙",
           "#call-list .call-card.v2 .cc-add2 {\n    background: #FFFFFF !important;" in body
           and ".mp-cta { background: #191F28 !important; color: #FFFFFF !important; }" in body
           and ".tab-pill { background: #F2F4F6 !important" in body
           and ".soon-badge { background: #191F28 !important" in body)
-    check("v4.5.26 4) 상단 기본 문구 = 로그인 (내 닉네임 버튼 0건)",
+    check("v4.5.27 4) 상단 기본 문구 = 로그인 (내 닉네임 버튼 0건)",
           '<span id="user-pill-text">로그인</span>' in body
           and "내 닉네임</button>" not in body
           and 'el.textContent = "내 닉네임"' not in body)
-    check("v4.5.26 4) 내 정보 = 실제 값 연동 + 과장된 샘플 기본값 제거",
+    check("v4.5.27 4) 내 정보 = 실제 값 연동 + 과장된 샘플 기본값 제거",
           'id="pw-balance">0</span>' in body and 'id="my-month">0</span>' in body
           and 'id="my-month-calls">0건 완료' in body
           and 'id="my-nick">픽런 이용자' in body
           and "setText(\"pw-balance\"" in body
           and "const nick = (myUser && myUser.nickname)" in body)
     server_src = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
-    check("v4.5.26 4) 서버 내 정보 닉네임 = 저장된 이름(데모 이름 강제 0건)",
+    check("v4.5.27 4) 서버 내 정보 닉네임 = 저장된 이름(데모 이름 강제 0건)",
           'SELECT nickname FROM users WHERE user_id = ?' in server_src
           and '"nickname": "김포 번개 픽러너"' not in server_src)
+
+    # ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 · 구분 띠 ──────
+    check("v4.5.27 ① 첫 방문 [경로 입력 ›] + 안내 문구(어디서 어디로 가시나요?)",
+          'class="rcs-edit"' in body and "경로 입력" in body and 'class="rcs-go"' in body
+          and 'id="rc-summary-ask"' in body and "어디서 어디로 가시나요?" in body
+          and ".rc-summary.unset .rcs-ask { display: inline; }" in body
+          and ".rc-summary.unset .rcs-path b" in body
+          and 'sumEl.classList.toggle("unset", !routeIsSet())' in body)
+    check("v4.5.27 ② 위·아래 구역 10px 연회색(#EEF0F3) 구분 띠 + 상하 1px 실선",
+          'id="zone-divider"' in body and 'class="zone-divider"' in body
+          and "height: 10px !important" in body
+          and "background: #EEF0F3 !important" in body
+          and "border-top: 1px solid #D8DEE4 !important" in body
+          and "border-bottom: 1px solid #D8DEE4 !important" in body)
+    check("v4.5.27 ③ 픽러너 위치 = 5초·25m 스로틀 + 서버 전송 + 맡기는 분 수신 배선",
+          "function prShareRunnerLocation" in body and "function prPollRunnerLocation" in body
+          and "now - PR_RUNNER_LOC.at < 5000" in body
+          and "gpsDistanceM(PR_RUNNER_LOC.lat" in body
+          and '`api/calls/${c.id}/location`' in body
+          and 'fetch(`api/calls/${c.id}`)' in body
+          and 'id="lm-runner"' in body and "function prRunnerAgeText" in body)
+    check("v4.5.27 ③ 지도에 픽러너 위치 핀(.pr-runner) + 도착지 점선",
+          "pr-runner" in body and "runner: { lat: rp.lat" in body
+          and "const runner = (o.runner && (o.runner.lat || o.runner.lng)) ? o.runner : null;" in body)
+    server_src27 = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
+    check("v4.5.27 ⑤ AI 답변 = 질문 칩에도 실제 물품·무게·거리 문장 표시",
+          "def ai_reply_for" in server_src27 and "def ai_facts" in server_src27
+          and 'reply = ai_reply_for(row, question, focus)' in server_src27
+          and "if (reply && data.reply) {" in body)
+
+    # 서버: 실시간 위치 공유 API
+    owner_h = {"X-User": "u_loc_owner"}
+    pick_h = {"X-User": "u_loc_picker"}
+    r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역",
+                                   "item": "위치 테스트 상자", "category": "box", "weight": "가벼움",
+                                   "prepaid_ok": True, "price": 4000, "high_value_ok": True}, headers=owner_h)
+    j = r.get_json() or {}
+    loc_id = j.get("id")
+    check("v4.5.27 ③ 테스트 픽 생성", bool(loc_id), f"{r.status_code} {loc_id}")
+    r = c.post(f"/api/calls/{loc_id}/location", json={"lat": 37.6, "lng": 126.66}, headers=pick_h)
+    check("v4.5.27 ③ 매칭 전(open)에는 위치 전송 거부", r.status_code in (400, 403), f"{r.status_code}")
+    c.post(f"/api/calls/{loc_id}/accept", json={"transit": "walk", "eta_min": 7}, headers=pick_h)
+    r = c.post(f"/api/calls/{loc_id}/location",
+               json={"lat": 37.6455, "lng": 126.6289, "acc": 18}, headers=pick_h)
+    jl = r.get_json() or {}
+    check("v4.5.27 ③ 배정 픽러너 위치 저장 200 + 좌표 반환",
+          r.status_code == 200 and abs(jl.get("lat", 0) - 37.6455) < 1e-4 and jl.get("updated_at") > 0,
+          f"{r.status_code} {jl.get('lat')}")
+    r = c.post(f"/api/calls/{loc_id}/location", json={"lat": 37.6456, "lng": 126.6290}, headers=pick_h)
+    check("v4.5.27 ③ 5초·25m 스로틀 = 같은 자리 재전송은 skipped",
+          r.status_code == 200 and (r.get_json() or {}).get("skipped") in ("too_soon", "too_close"),
+          str((r.get_json() or {}).get("skipped")))
+    r = c.post(f"/api/calls/{loc_id}/location", json={"lat": 37.7, "lng": 126.7},
+               headers={"X-User": "u_loc_stranger"})
+    check("v4.5.27 ③ 배정되지 않은 사람의 위치 전송 → 403", r.status_code == 403, f"{r.status_code}")
+    r = c.post(f"/api/calls/{loc_id}/location", json={"lat": 200, "lng": 400}, headers=pick_h)
+    check("v4.5.27 ③ 좌표 범위 밖(200,400) → 400", r.status_code == 400, f"{r.status_code}")
+    r = c.get(f"/api/calls/{loc_id}", headers=owner_h)
+    jc = r.get_json() or {}
+    runner = jc.get("runner") or {}
+    check("v4.5.27 ③ GET /api/calls/<id> — 맡기는 분에게 픽러너 최신 위치",
+          r.status_code == 200 and abs(runner.get("lat", 0) - 37.6455) < 1e-4
+          and runner.get("fresh") is True, f"{r.status_code} {runner}")
+    r = c.get(f"/api/calls/{loc_id}", headers={"X-User": "u_loc_stranger"})
+    check("v4.5.27 ③ 진행 중 남의 픽 단건 조회 → 403(IDOR 차단)", r.status_code == 403, f"{r.status_code}")
+    r = c.get("/api/load", headers=owner_h)
+    row = next((x for x in (r.get_json() or {}).get("calls", []) if x.get("id") == loc_id), {})
+    check("v4.5.27 ③ /api/load 목록에도 픽러너 위치 포함",
+          abs(Numberish(row.get("runner_lat")) - 37.6455) < 1e-4,
+          str(row.get("runner_lat")))
+
+    # 서버: 안심 링크 자동 만료
+    r = c.post(f"/api/calls/{loc_id}/safe-link", headers=owner_h)
+    js = r.get_json() or {}
+    token = js.get("token")
+    check("v4.5.27 ④ 안심 링크 생성 = 만료 시각(24시간) 함께 저장",
+          r.status_code == 200 and js.get("expires_at", 0) > int(time.time()) + 3600
+          and js.get("expires_in_min", 0) > 60, str(js.get("expires_in_min")))
+    r = c.get(f"/api/safe/{token}")
+    jsl = r.get_json() or {}
+    safe = jsl.get("safe") or {}
+    check("v4.5.27 ④ 안심 링크 응답에 픽러너 위치·만료 안내 포함(runner_lat·runner_lng·runner_loc_updated_at)",
+          r.status_code == 200 and abs((safe.get("runner") or {}).get("lat", 0) - 37.6455) < 1e-4
+          and abs(Numberish(safe.get("runner_lat")) - 37.6455) < 1e-4
+          and Numberish(safe.get("runner_lng")) > 0 and Numberish(safe.get("runner_loc_updated_at")) > 0
+          and safe.get("expires_text"), str(safe.get("expires_text")))
+    page = c.get(f"/safe/{token}").get_data(as_text=True)
+    check("v4.5.27 ④ 안심 링크 페이지에 실시간 위치 지도 + 만료 안내",
+          "id='safe-map'" in page or 'id="safe-map"' in page
+          and "픽러너 위치 공유 중" in page and "자동으로 만료돼요" in page
+          and "와도 만료되나요" in page)
+    # 완료 → 1시간 유예
+    for _ in range(3):
+        c.post(f"/api/calls/{loc_id}/step", json={"action": "next"}, headers=pick_h)
+    conn = pickrun.get_db()
+    link = conn.execute("SELECT * FROM safe_links WHERE token = ?", (token,)).fetchone()
+    done = conn.execute("SELECT status, done_at FROM calls WHERE id = ?", (loc_id,)).fetchone()
+    conn.close()
+    check("v4.5.27 ④ 픽 완료(done) → 안심 링크 만료 시각 = 완료 + 1시간",
+          done and done["status"] == "done" and link and
+          int(link["expires_at"]) == int(done["done_at"]) + 3600,
+          f"{dict(link) if link else None}")
+    check("v4.5.27 ④ 완료 직후(1시간 유예 안)에는 링크가 아직 열림",
+          c.get(f"/api/safe/{token}").status_code == 200)
+    # 취소 → 즉시 만료
+    r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역",
+                                   "item": "취소 테스트 상자", "category": "box", "weight": "가벼움",
+                                   "prepaid_ok": True, "price": 4000, "high_value_ok": True}, headers=owner_h)
+    cancel_id = (r.get_json() or {}).get("id")
+    tk2 = (c.post(f"/api/calls/{cancel_id}/safe-link", headers=owner_h).get_json() or {}).get("token")
+    c.post(f"/api/calls/{cancel_id}/step", json={"action": "cancel"}, headers=owner_h)
+    r = c.get(f"/api/safe/{tk2}")
+    j2 = r.get_json() or {}
+    check("v4.5.27 ④ 취소 즉시 안심 링크 무효화 → 410 expired",
+          r.status_code == 410 and j2.get("expired") is True, f"{r.status_code} {j2.get('expired')}")
+    page = c.get(f"/safe/{tk2}")
+    check("v4.5.27 ④ 만료 안심 링크 페이지 = 410 + 친절한 안내(물건·사진 없음)",
+          page.status_code == 410 and "안심 링크가 만료됐어요" in page.get_data(as_text=True)
+          and "취소 테스트 상자" not in page.get_data(as_text=True))
+    # 시간 경과 만료
+    conn = pickrun.get_db()
+    conn.execute("UPDATE safe_links SET expires_at = ? WHERE token = ?", (int(time.time()) - 5, token))
+    conn.commit()
+    conn.close()
+    check("v4.5.27 ④ 만료 시각이 지나면 410 (/api/safe·/api/safe-link 둘 다)",
+          c.get(f"/api/safe/{token}").status_code == 410
+          and c.get(f"/api/safe-link/{token}").status_code == 410)
+    # 기존 DB 마이그레이션 안전성
+    conn = pickrun.get_db()
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(safe_links)").fetchall()}
+    ccols = {r[1] for r in conn.execute("PRAGMA table_info(calls)").fetchall()}
+    conn.close()
+    check("v4.5.27 ④ 기존 DB에도 expires_at·revoked_at·runner_lat 안전 추가",
+          {"expires_at", "revoked_at"} <= cols
+          and {"runner_lat", "runner_lng", "runner_loc_updated_at"} <= ccols)
+
+    # AI 크기·무게 — 질문 칩마다 실제 값으로 만든 문장
+    r = c.post("/api/calls/call_seed_13/ai-check", json={"question": "혼자 들 수 있나요?"})
+    a1 = r.get_json() or {}
+    r = c.post("/api/calls/call_seed_13/ai-check", json={"question": "자전거로 가능한가요?"})
+    a2 = r.get_json() or {}
+    r = c.post("/api/calls/call_seed_13/ai-check", json={"question": "걸어서 가능한가요?"})
+    a3 = r.get_json() or {}
+    vals = [str(x.get("value") or "") for x in (a1.get("answers") or [])]
+    check("v4.5.27 ⑤ AI 질문 칩 → 자연스러운 한국어 문장(정해진 값 복붙 아님)",
+          all(x.get("reply") for x in (a1, a2, a3))
+          and len(a1.get("reply") or "") > 20 and "혼자" in (a1.get("reply") or "")
+          and (a1.get("reply") or "") not in vals
+          and ("자전거" in (a2.get("reply") or "") or "차량" in (a2.get("reply") or "")),
+          (a1.get("reply") or "")[:40])
+    check("v4.5.27 ⑤ 차량 수평 운반 픽은 '차량 수평 운반'을 문장에 반영",
+          "차량 수평 운반" in (a2.get("reply") or ""), (a2.get("reply") or "")[:40])
+    r = c.post("/api/calls/call_seed_1/ai-check", json={"question": "이거 뭐예요?"})
+    a4 = r.get_json() or {}
+    check("v4.5.27 ⑤ 칩에 없는 자유 질문도 물품·무게·거리로 되짚어 답변",
+          len(a4.get("reply") or "") > 10 and "픽이에요" in (a4.get("reply") or ""),
+          (a4.get("reply") or "")[:40])
 
     mf = c.get("/static/manifest.json").get_json() or {}
     check("manifest 이름/시작주소/아이콘",

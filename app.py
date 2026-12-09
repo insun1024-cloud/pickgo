@@ -12,6 +12,7 @@
 import base64
 import html as html_lib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -38,7 +39,17 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.26"
+APP_VERSION = "4.5.27"
+
+# ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 ─────────────────
+# 픽러너 위치는 진행 중(active)인 픽에만, 배정된 픽러너만 올릴 수 있습니다.
+RUNNER_LOC_MIN_SEC = 5           # 같은 픽러너 위치 최소 전송 간격(초)
+RUNNER_LOC_MIN_M = 25            # 최소 이동 거리(m) — 이보다 덜 움직이면 다시 보내지 않음
+RUNNER_LOC_FRESH_SEC = 120       # 요청자·안심 링크에서 '실시간'으로 보여 줄 최대 나이
+SAFE_LINK_TTL_SEC = 24 * 3600    # 안심 링크 기본 수명 24시간
+SAFE_LINK_DONE_GRACE_SEC = 3600  # 픽 완료 후 1시간 유예 뒤 자동 만료
+RUNNER_LOC_MAX_LAT = 90.0
+RUNNER_LOC_MAX_LNG = 180.0
 
 # ── v4.5.18 단골 픽러너 3분 우선 알림 · 내가 가는 길 공개(오늘만) ──────────
 # 찜한 단골 픽러너가 있으면 새 픽을 올린 직후 3분 동안 단골에게 먼저 알립니다.
@@ -484,6 +495,146 @@ def ai_focus_key(question):
     return ""
 
 
+def ai_facts(row):
+    """v4.5.27 AI 답변용 사실 묶음 — 물품명·무게·거리·차량 수평 운반을 한곳에서 꺼냅니다."""
+    item = str(row["item"] or "물건").strip() or "물건"
+    try:
+        kg = float(ai_weight_kg(row) or 0)
+    except (TypeError, ValueError):
+        kg = 0.0
+    near = ai_distance_m(row) or 0
+    try:
+        band = int(row["distance_band"] or 0)
+    except (TypeError, ValueError):
+        band = 0
+    if not near and band:
+        near = int(band * 600)
+    try:
+        people = max(1, int(row["people_needed"] or 1))
+    except (TypeError, ValueError):
+        people = 1
+    return {
+        "item": item,
+        "kg": kg,
+        "m": near,
+        "band": band,
+        "people": people,
+        "large": int(row["large_item"] or 0),
+        "two": int(row["two_person"] or 0),
+        "level": int(row["level_carry"] or 0),
+        "transit": str(row["transit"] or ""),
+    }
+
+
+def _dist_text(m):
+    if not m:
+        return ""
+    return f"약 {m / 1000:.1f}km" if m >= 1000 else f"약 {m}m"
+
+
+def _walk_min_text(m):
+    if not m:
+        return ""
+    return f"걸어서 약 {max(1, round(m / 70))}분"  # 분속 70m 기준
+
+
+def _josa(word, with_batchim, without_batchim):
+    """받침 유무로 조사를 골라 문장이 자연스럽게 읽히도록 합니다."""
+    w = str(word or "").strip()
+    if not w:
+        return without_batchim
+    ch = w[-1]
+    if "가" <= ch <= "힣":
+        return with_batchim if (ord(ch) - 0xAC00) % 28 else without_batchim
+    return without_batchim
+
+
+def ai_reply_for(row, question="", focus=""):
+    """v4.5.27 AI 크기·무게 확인 — GEMINI 키가 없어도 질문에 자연스럽고 구체적인 한국어로 답합니다.
+
+    물품명·무게·차량 수평 운반 여부·출발·도착 거리를 그대로 문장에 녹여, 정해진 문구를
+    그대로 돌려주는 '껍데기' 느낌을 줄입니다.
+    """
+    f = ai_facts(row)
+    # 화면에 보이는 이름만 씁니다("케이크 박스 · 차량 수평 운반" → "케이크 박스").
+    item = (f["item"].split(" · ")[0] or f["item"]).strip()
+    kg, m = f["kg"], f["m"]
+    dist = _dist_text(m)
+    walk = _walk_min_text(m)
+    kg_txt = f"약 {kg:.0f}kg" if kg >= 1 else "1kg 안팎"
+    j = lambda a, b: _josa(item, a, b)  # 은/는 · 이/가
+    level_note = "차량 수평 운반이라 차량 픽러너만 수락할 수 있어요. " if f["level"] else ""
+
+    if focus == "people":
+        if f["people"] >= 2:
+            return (f"{item}{j('은', '는')} {f['people']}명이 함께 드는 픽이에요. 혼자 들기엔 {kg_txt}이라 "
+                    "계단이나 엘리베이터에서 무리가 갈 수 있어요.")
+        if f["large"] or f["two"] or kg > 7:
+            tail = f" 출발지에서 도착지까지 {dist}이에요." if dist else ""
+            return (f"{item}{j('은', '는')} {kg_txt} · 혼자는 무리예요. 두 명이 나눠 들거나 손수레를 쓰는 게 좋아요. "
+                    f"엘리베이터 폭과 계단도 미리 확인해 주세요.{tail}")
+        if kg >= 5:
+            mid = f"{dist}라서 걷기보다 자전거·차량이 편해요." if dist else "계단이 있으면 두 명이 나아요."
+            return (f"{item}{j('은', '는')} {kg_txt} · 두 손이 꼭 필요한 무게예요. 혼자 들 수는 있지만 {mid}")
+        if kg > 0:
+            tail = f" {walk} 거리라 손에 들고 걸어도 부담은 적어요." if walk else ""
+            return (f"{item}{j('은', '는')} {kg_txt} · 한 손으로 들 수 있는 무게라 혼자 충분해요."
+                    f"{tail} {level_note}".strip())
+        return (f"{item}{j('은', '는')} 한 손(가방·봉투 하나) 크기로 보여요. 혼자 들 수 있지만 "
+                "사진처럼 깨지기 쉬운 물건이면 두 손으로 받쳐 주세요. " + level_note).strip()
+
+    if focus == "transit":
+        if f["level"]:
+            if dist:
+                return (f"{item}{j('은', '는')} 차량 수평 운반이 필요한 픽이에요. {dist} 거리라 도보·자전거로는 어렵고 "
+                        "차량 픽러너만 수락할 수 있어요.")
+            return f"{item}{j('은', '는')} 차량 수평 운반이 필요한 픽이에요. 도보·자전거로는 어렵고 차량 픽러너만 수락할 수 있어요."
+        if not m and not f["band"]:
+            if f["large"] or kg >= 10:
+                return f"{item}{j('은', '는')} {kg_txt} 대형 물품이라 차량으로 옮기는 걸 권해요."
+            return f"{item}{j('은', '는')} {kg_txt} · 도보·자전거·차량 모두 가능해요. 거리는 픽 상세에서 확인해 주세요."
+        if f["large"] or kg >= 10:
+            return (f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. 차량으로 옮기는 걸 권하고, "
+                    "도보·자전거로는 무리예요.")
+        if kg > 5 or m >= 1500:
+            if m <= 2500 and walk:
+                return (f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. {walk}라 걸어도 되지만, "
+                        "무게 때문에 자전거·차량이 더 편해요.")
+            return (f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. 자전거·차량이면 10분 안쪽이지만 "
+                    "걸어서는 시간이 꽤 걸려요.")
+        if kg <= 3 and m <= 1200:
+            tail = f"({walk}) 자전거·차량으로 가면 더 빠르고, 걸어도 무리 없어요." if walk else "자전거·차량도 가능해요."
+            return f"{item}{j('은', '는')} {kg_txt} · {dist} 거리라 걸어서도 충분해요. " + tail
+        tail = f", 짧은 거리라면 {walk} 정도로 걸어도 됩니다." if walk else " 걸어서는 조금 부담스러워요."
+        return f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. 자전거·차량이 가장 편하고" + tail
+
+    if focus == "size":
+        size = next((a["value"] for a in ai_analyze_call(row) if a["key"] == "size"), "")
+        return (f"{item}{j('은', '는')} {size.replace(' / ', ', ')}. "
+                "실제 포장은 요청자 사진을 한 번 더 확인해 주세요.")
+
+    if focus == "caution":
+        caution = next((a["value"] for a in ai_analyze_call(row) if a["key"] == "caution"), "")
+        pre = f"{item} · {kg_txt}"
+        if f["level"]:
+            pre += " · 차량 수평 운반"
+        if dist:
+            pre += f" · {dist}"
+        return f"{pre}. {caution}."
+
+    # 칩에 없는 자유 질문 — 무엇을 물었는지 몰라도 이 픽의 실제 숫자로 되짚어 줍니다.
+    bits = [f"{item} · {kg_txt}"]
+    if f["level"]:
+        bits.append("차량 수평 운반")
+    elif f["large"] or kg >= 10:
+        bits.append("차량 권장")
+    if dist:
+        bits.append(dist)
+    if f["people"] >= 2:
+        bits.append(f"{f['people']}인 운반")
+    return " · ".join(bits) + " 픽이에요. 혼자 들 수 있는지, 자전거로 되는지, 얼마나 걸리는지 골라서 물어보세요."
+
+
 def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
     """최소 가드 + 무게·거리·인원 할증을 반영한 추천 심부름비(1,000원 단위)."""
     min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed)
@@ -547,7 +698,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v30";
+const CACHE_NAME = "pickrun-shell-v31";
 const SHELL = [
   "/",
   "/terms",
@@ -1125,6 +1276,18 @@ def _praise_summary(conn, user_id):
     ]
 
 
+def _meters_between(lat1, lng1, lat2, lng2):
+    """두 위경도 사이 거리(m) — 픽러너 위치 25m 스로틀에 씁니다."""
+    try:
+        p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
+        dp = p2 - p1
+        dl = math.radians(float(lng2) - float(lng1))
+        a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+        return 6371000.0 * 2 * math.asin(min(1.0, math.sqrt(a)))
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _safe_add_column(conn, table, col, ddl):
     """스키마에 새 컬럼을 더합니다. 여러 요청이 동시에 들어와도 500이 나지 않게
     `duplicate column name` 오류는 조용히 넘깁니다. (v4.5.17 동시 요청 마이그레이션 경합 수정)"""
@@ -1212,6 +1375,9 @@ def get_db():
             waterproof INTEGER DEFAULT 0,
             pay_method TEXT DEFAULT '픽런페이 1초 결제',
             started_at INTEGER DEFAULT 0,
+            runner_lat REAL DEFAULT 0,
+            runner_lng REAL DEFAULT 0,
+            runner_loc_updated_at INTEGER DEFAULT 0,
             created_at INTEGER NOT NULL
         )
         """
@@ -1323,7 +1489,9 @@ def get_db():
         CREATE TABLE IF NOT EXISTS safe_links (
             token TEXT PRIMARY KEY,
             call_id TEXT NOT NULL,
-            created_at INTEGER NOT NULL
+            created_at INTEGER NOT NULL,
+            expires_at INTEGER DEFAULT 0,
+            revoked_at INTEGER DEFAULT 0
         )
         """
     )
@@ -1480,9 +1648,23 @@ def get_db():
         ("waterproof", "INTEGER DEFAULT 0"),
         ("pay_method", "TEXT DEFAULT '픽런페이 1초 결제'"),
         ("started_at", "INTEGER DEFAULT 0"),
+        ("runner_lat", "REAL DEFAULT 0"),
+        ("runner_lng", "REAL DEFAULT 0"),
+        ("runner_loc_updated_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
             _safe_add_column(conn, "calls", col, ddl)
+
+    # v4.5.27 안심 링크 자동 만료 — 기존 DB에도 만료·철회 컬럼을 안전하게 더합니다.
+    link_cols = {row[1] for row in conn.execute("PRAGMA table_info(safe_links)").fetchall()}
+    for col, ddl in (("expires_at", "INTEGER DEFAULT 0"), ("revoked_at", "INTEGER DEFAULT 0")):
+        if col not in link_cols:
+            _safe_add_column(conn, "safe_links", col, ddl)
+    # 수명 정보가 없던 예전 링크는 만든 시각 + 24시간으로 채워 둡니다(무기한 링크 0건).
+    conn.execute(
+        "UPDATE safe_links SET expires_at = created_at + ? WHERE expires_at IS NULL OR expires_at = 0",
+        (SAFE_LINK_TTL_SEC,),
+    )
 
     # v4.5.21 채팅 사진 첨부 — chats.photo 컬럼
     chat_cols = {row[1] for row in conn.execute("PRAGMA table_info(chats)").fetchall()}
@@ -1720,6 +1902,12 @@ def serialize_calls(conn, uid=None):
                     "high_value_ok", "safe_token", "voice_input"):
             d[key] = ex.get(key, 0 if key != "pickup_photo" and key != "safe_token" else "")
         d["net"] = _net(d.get("price") or 0)
+        # v4.5.27 픽러너 최신 위치 — 요청자 트래커·안심 링크 지도가 이 값을 그립니다.
+        rp = _runner_payload(r)
+        d["runner_lat"] = rp["lat"]
+        d["runner_lng"] = rp["lng"]
+        d["runner_loc_updated_at"] = rp["updated_at"]
+        d["runner_loc_age"] = rp["age_sec"]
         # v4.5.16 번개픽: 픽러너에게 +800원 추가 지급(픽런 200원은 수수료 포함 배분)
         d["flash"] = int(d.get("flash") or 0)
         d["flash_bonus"] = FLASH_PICKER_BONUS if d["flash"] else 0
@@ -2546,6 +2734,8 @@ def step_call(cid):
                 if not is_owner:
                     return jsonify(ok=False, error="맡기는 분만 취소할 수 있어요."), 403
                 conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
+                # v4.5.27 취소 즉시 안심 링크 무효화 — 받는 분 화면에 위치·사진이 남지 않게.
+                _expire_safe_links(conn, cid, "canceled")
                 conn.commit()
                 return jsonify(ok=True, refunded=True, calls=serialize_calls(conn, uid))
             if not (is_owner or is_picker):
@@ -2602,6 +2792,8 @@ def step_call(cid):
                 )
                 # v4.5.14 도어픽 완료 즉시 공동현관 비번·방문차량 번호판 서버 자동 삭제
                 conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
+                # v4.5.27 완료 후 1시간 유예 뒤 안심 링크 자동 만료(LBS 고지·스토어 심사 기준)
+                _expire_safe_links(conn, cid, "done")
                 # v4.5.22 초대받은 친구의 첫 픽 완료 → 양쪽 동시 보상 자동 지급
                 auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
             else:
@@ -2806,23 +2998,18 @@ def ai_check(cid):
             )
         answers = ai_analyze_call(row)
         focus = ai_focus_key(question)
-        reply = ""
-        if question:
-            if focus:
-                hit = next((a for a in answers if a["key"] == focus), None)
-                reply = f"{hit['label']} — {hit['value']}" if hit else ""
-            else:
-                reply = "크기·무게·인원·이동수단 4가지만 확인했어요. 아래에서 골라 보세요."
+        # v4.5.27 질문 칩·직접 입력 모두, 이 픽의 실제 물품·무게·거리로 만든 문장으로 답합니다.
+        reply = ai_reply_for(row, question, focus)
         return jsonify(
             ok=True,
             blocked=False,
             call_id=cid,
             question=question,
+            focus=focus if question else "",
             item=row["item"],
             level_carry=int(row["level_carry"] or 0),
             answers=answers,
             reply=reply,
-            focus=focus,
             notice=AI_SCOPE_NOTICE,
         )
     finally:
@@ -3356,9 +3543,98 @@ def set_boundary():
         conn.close()
 
 
+@app.post("/api/calls/<cid>/location")
+def post_runner_location(cid):
+    """v4.5.27 픽러너 실시간 위치 — 배정된 픽러너가 진행 중(active)인 픽에만 올립니다.
+
+    - 좌표 범위를 서버에서 다시 검증합니다(위도 ±90 · 경도 ±180, 0/0 거부).
+    - 같은 픽러너의 5초·25m 이내 중복 전송은 저장하지 않고 그대로 성공으로 돌려줍니다
+      (배터리·통신 절약, 화면은 끊김 없이 계속 실시간).
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    try:
+        lat = float(data.get("lat"))
+        lng = float(data.get("lng"))
+    except (TypeError, ValueError):
+        return jsonify(ok=False, error="좌표를 읽을 수 없어요."), 400
+    if not (-RUNNER_LOC_MAX_LAT <= lat <= RUNNER_LOC_MAX_LAT) or not (-RUNNER_LOC_MAX_LNG <= lng <= RUNNER_LOC_MAX_LNG):
+        return jsonify(ok=False, error="좌표 범위를 벗어났어요."), 400
+    if abs(lat) < 0.0001 and abs(lng) < 0.0001:
+        return jsonify(ok=False, error="좌표 범위를 벗어났어요."), 400
+    try:
+        acc = max(0.0, min(2000.0, float(data.get("acc") or 0)))
+    except (TypeError, ValueError):
+        acc = 0.0
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if not row["picker_id"] or row["picker_id"] != uid:
+            return jsonify(ok=False, error="이 픽에 배정된 픽러너만 위치를 올릴 수 있어요."), 403
+        if row["status"] != "active":
+            return jsonify(ok=False, error="진행 중인 픽에서만 위치를 공유할 수 있어요.",
+                           status=row["status"]), 400
+        now = int(time.time())
+        try:
+            pl = float(row["runner_lat"] or 0)
+            pn = float(row["runner_lng"] or 0)
+            pat = int(row["runner_loc_updated_at"] or 0)
+        except (TypeError, ValueError):
+            pl, pn, pat = 0.0, 0.0, 0
+        if pat and now - pat < RUNNER_LOC_MIN_SEC:
+            return jsonify(ok=True, skipped="too_soon", lat=round(pl, 6), lng=round(pn, 6),
+                           updated_at=pat, age_sec=max(0, now - pat))
+        if pat and _meters_between(pl, pn, lat, lng) < RUNNER_LOC_MIN_M:
+            if now - pat < 60:  # 1분에 한 번은 '살아 있음'을 남깁니다.
+                return jsonify(ok=True, skipped="too_close", lat=round(pl, 6), lng=round(pn, 6),
+                               updated_at=pat, age_sec=max(0, now - pat))
+        conn.execute(
+            "UPDATE calls SET runner_lat = ?, runner_lng = ?, runner_loc_updated_at = ? WHERE id = ?",
+            (round(lat, 6), round(lng, 6), now, cid),
+        )
+        conn.commit()
+        return jsonify(ok=True, call_id=cid, lat=round(lat, 6), lng=round(lng, 6),
+                       updated_at=now, age_sec=0, acc=acc)
+    finally:
+        conn.close()
+
+
+@app.get("/api/calls/<cid>")
+def get_call(cid):
+    """v4.5.27 픽 한 건 최신 상태 — 요청자·픽러너 화면과 안심 링크 지도가 픽러너 위치를 받아 갑니다.
+
+    진행 중·완료된 픽은 당사자(맡기는 분·배정 픽러너)에게만, 아직 열린 픽은 누구나 볼 수 있습니다.
+    """
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["status"] != "open" and uid not in (row["owner_id"], row["picker_id"]):
+            return jsonify(ok=False, error="이 픽의 당사자만 볼 수 있어요."), 403
+        d = dict(row)
+        d.pop("contact", None)
+        d["net"] = _net(d.get("price") or 0)
+        runner = _runner_payload(row)
+        d["runner_lat"] = runner["lat"]
+        d["runner_lng"] = runner["lng"]
+        d["runner_loc_updated_at"] = runner["updated_at"]
+        d["runner"] = runner
+        d["server_now"] = int(time.time())
+        return jsonify(ok=True, call=d, runner=runner)
+    finally:
+        conn.close()
+
+
 @app.post("/api/calls/<cid>/safe-link")
 def make_safe_link(cid):
-    """v4.5.14 받는 분 안심 링크 — 앱 설치 없이 물건 사진·도착 예정·도어픽 컷 확인."""
+    """v4.5.14 받는 분 안심 링크 — 앱 설치 없이 물건 사진·도착 예정·도어픽 컷 확인.
+
+    v4.5.27: 만료 시각을 함께 저장합니다(기본 24시간 · 픽 완료 후 1시간 · 취소 즉시).
+    """
     uid = current_uid()
     conn = get_db()
     try:
@@ -3367,16 +3643,87 @@ def make_safe_link(cid):
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
         if row["owner_id"] != uid:
             return jsonify(ok=False, error="맡기는 분만 안심 링크를 만들 수 있어요."), 403
+        if row["status"] == "canceled":
+            return jsonify(ok=False, error="취소된 픽에는 안심 링크를 만들 수 없어요."), 400
+        now = int(time.time())
         token = row["id"].replace("call_", "")[:10] + uuid.uuid4().hex[:10]
-        conn.execute("INSERT OR REPLACE INTO safe_links (token, call_id, created_at) VALUES (?, ?, ?)",
-                     (token, cid, int(time.time())))
+        expires_at = now + SAFE_LINK_TTL_SEC
+        if row["status"] == "done" and int(row["done_at"] or 0):
+            expires_at = min(expires_at, int(row["done_at"]) + SAFE_LINK_DONE_GRACE_SEC)
+        conn.execute(
+            "INSERT OR REPLACE INTO safe_links (token, call_id, created_at, expires_at, revoked_at) "
+            "VALUES (?, ?, ?, ?, 0)",
+            (token, cid, now, expires_at),
+        )
         _ensure_extra(conn, cid)
         conn.execute("UPDATE call_extras SET safe_token = ? WHERE call_id = ?", (token, cid))
         conn.commit()
+        left_min = max(0, int((expires_at - now) / 60))
         return jsonify(ok=True, token=token, url=f"/safe/{token}",
-                       message="안심 링크를 만들었어요 · 받는 분은 앱 없이 사진과 도착 예정만 확인해요")
+                       expires_at=expires_at, expires_in_min=left_min,
+                       message="안심 링크를 만들었어요 · 받는 분은 앱 없이 사진·도착 예정·실시간 위치만 확인해요")
     finally:
         conn.close()
+
+
+def _expire_safe_links(conn, cid, reason="done"):
+    """v4.5.27 안심 링크 자동 만료 — 완료는 1시간 유예, 취소는 즉시.
+
+    방통위 LBS 고지·스토어 심사 기준: 픽이 끝난 뒤 위치·사진 링크가 계속 열려 있지 않게 합니다.
+    """
+    now = int(time.time())
+    if reason == "canceled":
+        conn.execute(
+            "UPDATE safe_links SET revoked_at = ?, expires_at = ? WHERE call_id = ? AND (revoked_at = 0 OR revoked_at IS NULL)",
+            (now, now, cid),
+        )
+        return now
+    row = conn.execute("SELECT done_at FROM calls WHERE id = ?", (cid,)).fetchone()
+    done_at = int((row["done_at"] if row else 0) or now)
+    expires_at = done_at + SAFE_LINK_DONE_GRACE_SEC
+    conn.execute(
+        "UPDATE safe_links SET expires_at = ? WHERE call_id = ? AND (expires_at = 0 OR expires_at IS NULL OR expires_at > ?)",
+        (expires_at, cid, expires_at),
+    )
+    return expires_at
+
+
+def _safe_link_lookup(conn, token):
+    """안심 링크 상태까지 함께 돌려줍니다 — ('ok'|'expired'|'missing', payload)."""
+    link = conn.execute("SELECT * FROM safe_links WHERE token = ?", (token,)).fetchone()
+    if not link:
+        return "missing", None
+    now = int(time.time())
+    try:
+        exp = int(link["expires_at"] or 0)
+    except (KeyError, IndexError, TypeError):
+        exp = 0
+    try:
+        rev = int(link["revoked_at"] or 0)
+    except (KeyError, IndexError, TypeError):
+        rev = 0
+    if rev or (exp and exp <= now):
+        # 만료된 링크는 물건 이름·사진조차 내려 보내지 않습니다.
+        return "expired", None
+    payload = _safe_link_payload(conn, token)
+    if not payload:
+        return "missing", None
+    return "ok", payload
+
+
+def _runner_payload(row):
+    """픽러너 최신 위치(서버 저장값) — 오래된 좌표는 fresh=false로 내려보냅니다."""
+    try:
+        lat = float(row["runner_lat"] or 0)
+        lng = float(row["runner_lng"] or 0)
+        at = int(row["runner_loc_updated_at"] or 0)
+    except (KeyError, IndexError, TypeError, ValueError):
+        return {"lat": 0.0, "lng": 0.0, "updated_at": 0, "age_sec": None, "fresh": False}
+    if not lat and not lng:
+        return {"lat": 0.0, "lng": 0.0, "updated_at": 0, "age_sec": None, "fresh": False}
+    age = max(0, int(time.time()) - at) if at else None
+    return {"lat": round(lat, 6), "lng": round(lng, 6), "updated_at": at,
+            "age_sec": age, "fresh": bool(age is not None and age <= RUNNER_LOC_FRESH_SEC)}
 
 
 def _safe_link_payload(conn, token):
@@ -3398,6 +3745,11 @@ def _safe_link_payload(conn, token):
         eta_min = 8 if step <= 1 else 3
     eta_text = d.get("eta") or (f"약 {eta_min}분 뒤 도착" if eta_min else "픽러너 확인 중")
     soon = bool(d.get("status") == "active" and step >= 2 and 0 < eta_min <= 3)
+    runner = _runner_payload(row)
+    try:
+        expires_at = int(link["expires_at"] or 0)
+    except (KeyError, IndexError, TypeError):
+        expires_at = 0
     return {
         "token": token,
         "item": d.get("item"),
@@ -3416,6 +3768,13 @@ def _safe_link_payload(conn, token):
         "town": town,
         "price": d.get("price"),
         "soon": soon,
+        "runner": runner,
+        # 같은 값을 최상위 키로도 내려 요청자·안심 링크 응답이 같은 이름을 씁니다.
+        "runner_lat": runner["lat"],
+        "runner_lng": runner["lng"],
+        "runner_loc_updated_at": runner["updated_at"],
+        "expires_at": expires_at,
+        "expires_text": (time.strftime("%m월 %d일 %H:%M", time.localtime(expires_at)) if expires_at else ""),
         "no_personal_info": True,
     }
 
@@ -3424,7 +3783,10 @@ def _safe_link_payload(conn, token):
 def safe_link_api(token):
     conn = get_db()
     try:
-        payload = _safe_link_payload(conn, token)
+        state, payload = _safe_link_lookup(conn, token)
+        if state == "expired":
+            return jsonify(ok=False, expired=True,
+                           error="안심 링크가 만료됐어요 · 픽이 끝나거나 취소되면 위치·사진 공개도 함께 멈춰요"), 410
         if not payload:
             return jsonify(ok=False, error="링크가 만료됐거나 찾을 수 없어요."), 404
         return jsonify(ok=True, safe=payload)
@@ -3432,16 +3794,56 @@ def safe_link_api(token):
         conn.close()
 
 
+def _safe_link_expired_html(missing=False):
+    """v4.5.27 만료·없는 안심 링크 안내 페이지 — 남은 정보(물건·사진·위치)를 전혀 싣지 않습니다."""
+    title = "안심 링크가 만료됐어요" if not missing else "링크를 찾을 수 없어요"
+    line = ("픽이 끝나거나 취소되면 받는 분 안심 링크의 위치·사진 공개도 함께 멈춰요. "
+            "새 링크가 필요하면 맡기는 분께 다시 요청해 주세요.") if not missing else \
+        "주소가 잘못됐거나 이미 삭제된 링크예요. 맡기는 분께 새 링크를 요청해 주세요."
+    return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>픽런 안심 링크 · {title}</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#F3F4F6;color:#191F28;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.025em;line-height:1.5}}
+.wrap{{max-width:430px;margin:0 auto;padding:56px 20px 40px;text-align:center}}
+.mark{{width:52px;height:52px;margin:0 auto 16px;border-radius:14px;background:#FFFFFF;border:1px solid #E5E8EB;display:flex;align-items:center;justify-content:center;font-size:24px;color:#4E5968}}
+h1{{font-size:18px;font-weight:900;margin:0 0 8px}}
+p{{margin:0 auto;max-width:330px;font-size:13px;font-weight:600;color:#6B7684}}
+.card{{margin-top:18px;background:#fff;border:1px solid #EEF0F3;border-radius:14px;padding:16px;text-align:left;font-size:12.5px;color:#4E5968;line-height:1.6}}
+.cta{{margin-top:16px;display:block;text-decoration:none;padding:13px 10px;border-radius:12px;background:#191F28;color:#fff;font-weight:900;font-size:13.5px}}
+.foot{{margin-top:22px;font-size:11px;color:#AEB6C0;line-height:1.6}}
+</style></head><body><div class="wrap">
+<div class="mark">P</div>
+<h1>{title}</h1>
+<p>{line}</p>
+<div class="card"><b style="color:#191F28">왜 만료되나요?</b><br>픽런 안심 링크는 받는 분의 위치·사진만 잠깐 보여 주는 링크예요.<br>픽 완료 후 1시간, 취소 즉시, 늦어도 만든 날 24시간이 지나면 자동으로 닫힙니다.</div>
+<a class="cta" href="/">픽런 열기</a>
+<div class="foot">픽런(PickRun) · 대표 신인선 · 사업자등록번호 654-05-03925<br>인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)</div>
+</div></body></html>"""
+
+
+@app.get("/api/safe-link/<token>")
+def safe_link_api_alias(token):
+    """v4.5.27 안심 링크 조회 API 별칭 — /api/safe/<token>과 같은 응답(만료 시 410)."""
+    return safe_link_api(token)
+
+
 @app.get("/safe/<token>")
 def safe_link_page(token):
-    """받는 분 안심 링크 웹 페이지 — 개인정보(이름·연락처·상세주소)를 수집·표시하지 않습니다."""
+    """받는 분 안심 링크 웹 페이지 — 개인정보(이름·연락처·상세주소)를 수집·표시하지 않습니다.
+
+    v4.5.27: 만료(완료 후 1시간 · 취소 즉시 · 24시간)된 링크는 410과 함께 안내 페이지만 보여 줍니다.
+    """
     conn = get_db()
     try:
-        payload = _safe_link_payload(conn, token)
+        state, payload = _safe_link_lookup(conn, token)
     finally:
         conn.close()
+    if state == "expired":
+        return Response(_safe_link_expired_html(), status=410, mimetype="text/html; charset=utf-8")
     if not payload:
-        return Response("<h1>링크를 찾을 수 없습니다</h1>", status=404, mimetype="text/html; charset=utf-8")
+        return Response(_safe_link_expired_html(missing=True), status=404, mimetype="text/html; charset=utf-8")
     e = html_lib.escape
     pic = payload["door_photo"] or payload["pickup_photo"] or payload["photo"] or ""
     pic_html = ("<img src='/static/%s' alt='전달 사진'>" % e(pic)) if pic else \
@@ -3460,6 +3862,43 @@ def safe_link_page(token):
     pic_caption = ("<div class='cap'>도어픽 완료 컷 · 문 앞에 조용히 전달됐어요</div>"
                    if payload["door_photo"] else
                    "<div class='cap'>전달이 끝나면 문 앞 컷이 이 자리에 자동 공개돼요</div>")
+    # v4.5.27 픽러너 실시간 위치 지도 — 서버에 저장된 좌표만, 도로명·상세주소는 그리지 않습니다.
+    runner = payload.get("runner") or {}
+    has_loc = bool(runner.get("lat") and runner.get("lng"))
+    if has_loc:
+        _age = runner.get("age_sec")
+        if _age is None:
+            _fresh = "방금 전"
+        elif _age < 20:
+            _fresh = "방금 전"
+        elif _age < 120:
+            _fresh = f"{_age}초 전"
+        else:
+            _fresh = f"{max(1, _age // 60)}분 전"
+        map_block = (
+            f"<div class='map' id='safe-map' data-lat='{runner['lat']}' data-lng='{runner['lng']}'></div>"
+            f"<div class='map-cap'><i></i>픽러너 위치 공유 중 · 마지막 확인 {e(_fresh)}</div>"
+        )
+        map_script = (
+            "<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'><script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>"
+            ""
+            "<script>(function(){var el=document.getElementById('safe-map');if(!el||!window.L)return;"
+            "var lat=parseFloat(el.dataset.lat),lng=parseFloat(el.dataset.lng);"
+            "var m=L.map(el,{zoomControl:false,attributionControl:true,dragging:false,scrollWheelZoom:false,"
+            "doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});"
+            "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,"
+            "attribution:'© OpenStreetMap contributors',crossOrigin:true}).addTo(m);"
+            "L.circle([lat,lng],{radius:60,color:'#2C6EF2',weight:1,opacity:.4,fillColor:'#2C6EF2',fillOpacity:.10}).addTo(m);"
+            "L.marker([lat,lng],{icon:L.divIcon({className:'sm-runner',html:'<i></i>',iconSize:[0,0]})}).addTo(m);"
+            "m.setView([lat,lng],16);setTimeout(function(){m.invalidateSize();},120);})();</script>"
+        )
+    else:
+        map_block = "<div class='map ph'><span>픽러너가 출발하면 지도에 실시간 위치가 표시돼요</span></div>"
+        map_script = ""
+    expire_line = (f"<div class='expire'>이 링크는 {e(payload.get('expires_text') or '')}에 자동으로 만료돼요 · "
+                   "픽이 끝나면 1시간 뒤, 취소되면 바로 위치 공유가 멈춰요</div>"
+                   if payload.get("expires_text") else
+                   "<div class='expire'>픽이 끝나면 1시간 뒤, 취소되면 바로 위치 공유가 멈춰요</div>")
     html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
@@ -3491,6 +3930,15 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
 .steps .st.done i{{background:#191F28}}.steps .st.on i{{background:#FF8A00}}.steps .st.on{{color:#A15C00}}.steps .st.done{{color:#191F28}}
 .cap{{padding:8px 12px;font-size:11.5px;font-weight:700;color:#8B95A1;background:#fff;border-top:1px solid #EEF0F3}}
 .now{{margin-top:10px;font-size:13px;font-weight:800;color:#191F28}}
+.map{{margin-top:10px;height:158px;border-radius:14px;overflow:hidden;background:#F4F5F7;border:1px solid #EEF0F3}}
+.map.ph{{display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;color:#8B95A1;font-weight:700;font-size:12.5px}}
+.map .leaflet-tile-pane{{filter:grayscale(.2) contrast(.98) brightness(1.03)}}
+.map-cap{{margin-top:7px;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#1D4ED8}}
+.map-cap i{{width:7px;height:7px;border-radius:99px;background:#2C6EF2;box-shadow:0 0 0 3px rgba(44,110,242,.16)}}
+.sm-runner{{position:relative;width:18px;height:18px;border-radius:99px;background:#2C6EF2 !important;border:3px solid #fff !important;box-shadow:0 2px 6px rgba(17,24,39,.28)}}
+.sm-runner i{{position:absolute;inset:-9px;border-radius:99px;background:rgba(44,110,242,.16);animation:smPulse 1.6s ease-out infinite}}
+@keyframes smPulse{{0%{{transform:scale(.6);opacity:.9}}100%{{transform:scale(1.35);opacity:0}}}}
+.expire{{margin-top:10px;font-size:11.5px;font-weight:700;color:#8B95A1;line-height:1.5}}
 </style></head><body><div class="wrap">
 <div class="brand"><i></i>픽런 안심 링크</div>
 <div class="card">
@@ -3499,6 +3947,7 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
   <div class="sub">{e(payload['town'])} 도착 · 지금 <b>{e(payload['step_label'])}</b></div>
   <div class="eta"><span>도착 예정</span><b>{e(payload['eta'] or '픽러너 확인 중')}</b></div>
   <div class="steps">{steps_html}</div>
+  {map_block}
   <div class="now">지금 어디즘? · {e(payload['step_label'])} ({payload['progress_pct']}%)</div>
   <div class="pic">{pic_html}</div>
   {pic_caption}
@@ -3512,9 +3961,10 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
 </div>
 <div class="privacy">이 링크는 물건 사진·도착 예정·전달 컷만 보여 줍니다. 받는 분의 이름·연락처·상세 주소는 수집하지 않아요.</div>
 <div class="disclaimer" style="margin-top:8px;font-size:11.5px;color:#AEB6C0;line-height:1.55">{e(HANDOFF_DISCLAIMER)}</div>
+{expire_line}
 <div class="cta"><a class="a1" href="/?ref=safe-owner">나도 동네 심부름 올리기</a><a class="a2" href="/?ref=safe-runner">출퇴근길 용돈 벌기</a></div>
 <div class="foot">픽런(PickRun) · 대표 신인선 · 사업자등록번호 654-05-03925<br>인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)<br>통신판매중개자 · 운송 심부름만 중개 · 물건값 거래 미관여</div>
-</div></body></html>"""
+</div>{map_script}</body></html>"""
     return Response(html, mimetype="text/html; charset=utf-8")
 
 
