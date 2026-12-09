@@ -86,15 +86,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4524"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4524",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4525"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4525",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.24 · 전국 서비스" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.25 · 전국 서비스" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -136,13 +136,18 @@ def client_checks():
     check("v4.5.15 양방향 후기·신뢰(픽러너 별점+태그 · VIP 단골 요청자)",
           "function reviewCardHtml" in body and "시간 약속 정확" in body
           and "VIP 단골" in body and "주소 정확" in body)
-    check("v4.5.21 자주 가는 길 짝꿍 픽", "자주 가는 길 짝꿍 픽" in body and "function openCommuteBuddy" in body
-          and "자주 가는 길 등록" in body)
+    check("v4.5.25 가짜 버튼 제거 — 짝꿍 찾기·자주 가는 길 등록·사장님 문의·월정액 0건",
+          "짝꿍 찾기" not in body and "자주 가는 길 등록" not in body
+          and "function openCommuteBuddy" not in body and "function saveCommuteRoute" not in body
+          and "function askBusiness" not in body and "월 9,900원" not in body
+          and "사장님 픽런 비즈니스" not in body)
     check("v4.5.15 부재 시 대체 장소 1탭(경비실·무인택배함·관리사무소)",
           'id="alt-places"' in body and "function pickAltPlace" in body
           and all(k in body for k in ("경비실", "무인택배함", "관리사무소")))
-    check("v4.5.15 자주 시키는 코스 3슬롯 1초 재요청",
-          'id="fav-slots"' in body and "function renderFavSlots" in body and "1초 재요청" in body)
+    check("v4.5.25 내 코스 = 탭 바 위 딥블랙 플로팅 바 + 1→2→3 타임라인",
+          'id="course-float"' in body and "function renderCourseFloat" in body
+          and 'id="cf-k"' in body and "scrollCoursePanel" in body
+          and ".cp-row" in body and 'id="fav-slots"' not in body)
     check("v4.5.15 수수료 11% 투명 공개 1줄(89%/11%)",
           "function feeLineHtml" in body and "(89%)" in body and "(11%)" in body)
     check("v4.5.15 [도움 요청] 1탭 즉시 접수 + 정산 보류",
@@ -164,9 +169,9 @@ def client_checks():
           "function speakKo" in body and "rate = 0.98" in body and "voice_pref" in body)
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
-    check("픽런 시그니처 표현으로 교체(중고 직거래·동네 직거래)",
-          "중고 직거래" in body and "중고 직거래</b><span>9,000원" in body
-          and "applyTemplate('junggo'" in body and "danggeun" not in body)
+    check("픽런 시그니처 표현 유지(중고 직거래·동네 심부름) + 타사 흔적 0",
+          "중고 직거래" in body and "동네 심부름" in body
+          and "danggeun" not in body and "당근" not in body)
     check("슬로건: 픽하고 바로 달리는 동네 심부름",
           "픽하고 바로 달리는 동네 심부름" in body)
     check("시그니처 호칭 픽러너(정산·신뢰·활동)",
@@ -232,12 +237,15 @@ def client_checks():
     check("금액·시간 숫자 고정폭(tabular-nums)", "font-variant-numeric: tabular-nums" in body)
     check("터치 프레스 피드백(scale 0.97 · 커스텀 이징)",
           "scale(0.97)" in body and "cubic-bezier(0.2, 0.8, 0.2, 1)" in body)
-    check("내 정보 허브(프로필·스탬프·4타일·설정·공지·비즈니스)",
+    check("v4.5.25 내 정보 허브 — 중복 1개씩(스탬프 1·가계부 1·공지 1·FAQ 1·약관 1)",
           all(k in body for k in ('id="my-areas"', 'id="stamp-slots"', "픽런 스탬프", "내 픽러너 활동",
-                                  "내가 올린 픽", "픽런 수익 가계부", "맞춤 알림 알림", "공지사항",
-                                  "사장님 픽런 비즈니스", "월 300건 수익 시뮬")))
-    check("자주 가는 곳 빠른 채우기(집·회사·자주 가는 곳)",
-          all(k in body for k in ('id="qf-chips"', "자주 가는 곳", "집", "회사")))
+                                  "내가 올린 픽", "픽런 수익 가계부", "맞춤 알림", "공지사항"))
+          and body.count('id="stamp-card"') == 1
+          and 'id="area-row-sub"' not in body)
+    check("v4.5.25 주소 박스 1줄 칩 = 최근 요청한 곳 · + 집 · + 회사 · 캡처로 채우기",
+          all(k in body for k in ('최근 요청한 곳', '+ 집</button>', '+ 회사</button>',
+                                  'id="scanpick-btn"', 'onclick="openRepeatPicker()"'))
+          and 'id="qf-chips"' not in body)
     check("하단 탭 5개 + 가운데 → 시그니처 버튼",
           body.count('class="tab-btn') == 5 and "tab-btn center" in body
           and 'class="fab-arw"' in body)
@@ -399,27 +407,28 @@ def client_checks():
     check("금액 패널: 빠른 선택 3,000·5,000·8,000·15,000",
           all(f'onclick="pickPrice({v}, this)">{v:,}</button>' in body for v in (3000, 5000, 8000, 15000)))
     # ── v4.4.1 현실 픽 템플릿 · 출발·도착 루트 히어로 카드 ──
-    check("원터치 추천 템플릿 4종(중고 9,000·빵집·반찬 5,500·차키 10,000·세탁 7,000)",
-          all(k in body for k in ("중고 직거래</b><span>9,000원", "단골 빵집·반찬</b><span>5,500원",
-                                  "차키·서류 급전</b><span>10,000원", "세탁·등기</b><span>7,000원",
-                                  "applyTemplate")))
+    check("v4.5.25 빠른 채우기는 1줄(원터치 9종)만 — 현실 픽 4가지·자주 가는 곳 중복 제거",
+          'class="tpl-block"' not in body and 'class="quickfill' not in body
+          and 'id="living-row"' in body and body.count('class="living-chip pill') >= 8)
     check("픽 올리기: 옛 비현실 예시(커피 사오기·편의점 픽업) 제거",
           "커피 사오기" not in body and "편의점 픽업" not in body
           and "커피 사오기" not in body.split("<script", 1)[0])
-    check("출발·도착 루트 히어로 카드(첫 화면 상단 · 대형 2단)",
-          'class="route-hero"' in body and 'id="route-hero"' in body
-          and body.index('id="route-hero"') < body.index('class="card form-card"')
-          and 'class="rh-stop rh-from"' in body and 'class="rh-stop rh-to"' in body
-          and 'class="rh-field"' in body and 'class="rh-line"' in body)
-    check("루트 카드: 출발(잉크)·도착(앰버) 점 라벨 + 볼드 입력",
-          '>출발<span class="rh-sub"' in body and '>도착<span class="rh-sub"' in body
-          and ".rh-label .dot { background: #191F28 !important; box-shadow: none !important; }" in body
-          and ".rh-to .rh-label .dot { background: #FFC800 !important; box-shadow: none !important; }" in body
-          and ".rh-label { color: #191F28 !important; font-weight: 800; }" in body)
-    check("루트 카드: 보기 쉬운 플레이스홀더 + 출발·도착 바꾸기",
-          'placeholder="예: 풍무동 중고 직거래 장소"' in body
-          and 'placeholder="예: 사우동 아이파크 102동 문 앞"' in body
-          and "swapRoute()" in body)
+    check("v4.5.25 픽 올리기 최상단 = 출발 → 도착 큼직한 위아래 2단 박스 (무엇을?보다 위)",
+          'class="rt-hero"' in body and 'id="route-hero"' in body
+          and body.index('id="route-hero"') < body.index('id="req-item"')
+          and 'class="rt-stop from"' in body and 'class="rt-stop to"' in body
+          and 'class="rt-field"' in body and 'class="rt-mid"' in body
+          and body.count('id="req-from"') == 1 and body.count('id="req-to"') == 1)
+    check("v4.5.25 루트 박스: 출발(잉크 점)·도착(노랑 링 점) 라벨 + 16.5px 볼드 입력",
+          '>출발<span class="rt-sub">어디서 받아볼까요</span>' in body
+          and '>도착<span class="rt-sub">어디로 갖다드릴까요</span>' in body
+          and ".rt-dot { width: 7px; height: 7px; border-radius: 50%; background: #191F28; flex: 0 0 auto; }" in body
+          and ".rt-stop.to .rt-dot { background: #FFC800; box-shadow: 0 0 0 2px #FFF4CC; }" in body
+          and "font-size: 16.5px; font-weight: 800" in body)
+    check("v4.5.25 루트 박스: 검색칸임이 0.1초에 보이는 돋보기 + 플레이스홀더 + 바꾸기",
+          'placeholder="주소·건물명으로 검색"' in body
+          and 'class="rt-find"' in body and "openAddrSearch('from')" in body
+          and 'class="rt-swap"' in body and "swapRoute()" in body)
     check("v4.5.7 받는 분 이름·연락처 입력칸 완전 삭제",
           'id="req-contact"' not in body
           and 'class="rh-recv-label"' not in body
@@ -434,9 +443,9 @@ def client_checks():
           and "talkPanelHtml(cur, { mission: true })" not in body
           and 'class="tq-chat"' in body and "function openChat" in body
           and "채팅 · ${esc(" in body)
-    check("v4.5.24 진행 카드 = 큰 정산 금액 + 1번 도착 예정 + 전체 N건 약 N분 + 1·2·3 목록",
+    check("v4.5.25 진행 카드 = 큰 정산 금액 + 1번 도착 예정 + 전체 N건 약 N분 + 1·2·3 목록",
           'class="settle-hero"' in body and 'id="settle-hero-v"' in body
-          and '"정산 예정"}</em>' in body and '${ownerView ? "" : "+"}' in body
+          and '"정산 예정"}</em>' in body
           and "번 도착 예정 <em>" in body
           and "전체 ${list.length}건 약 ${totalMin}분" in body
           and 'class="course-run"' in body and 'class="fold-link' in body)
@@ -452,7 +461,8 @@ def client_checks():
           and "(b.urgent ? 1 : 0) - (a.urgent ? 1 : 0)" in body)
     check("신뢰 배터리 가드(3만원 이상 · 80% 미만 차단)", 'id="trust-guard-modal"' in body
           and "battery >= 80" in body and "guardHighValue" in body)
-    check("월정액 픽 안내(구 패스 명칭 제거)", "월정액 픽" in body and "월 9,900원" in body)
+    check("v4.5.25 월정액 픽 업셀 카드 제거(가짜 버튼 정리)", "월정액 픽 <em>" not in body
+          and "월 9,900원" not in body and "사장님 픽런 비즈니스" not in body)
     check("구 명칭(동네 사장님 단골배송 패스) 미노출", "동네 사장님 단골배송 패스" not in body)
     check("지금 뜬 픽 부제: 1줄(내 경로 위 픽 · 최대 3건)",
           '<p class="section-note">내 경로 위 픽 · 최대 3건</p>' in body)
@@ -464,7 +474,8 @@ def client_checks():
           and "이 구간 추천 금액" in body)
     check("본인 픽 잡기 차단 안내(자전거래 방지)",
           "본인이 올린 픽은 직접 잡을 수 없어요" in body)
-    check("내 정보 월정액 픽 안내", "월정액 픽" in body and "월 9,900원" in body)
+    check("v4.5.25 내 정보 월정액 픽 잔여 카드 0건", "월 9,900원" not in body
+          and body.count('class="biz-card') == 0)
     # ── v4.5.5 픽 요청하기 · 물건값 사전 정산 확인창 ──
     check("픽 올리기 최종 버튼 = '픽 요청하기 · 금액'",
           'id="req-submit-btn"' in body and "픽 요청하기 · " in body
@@ -627,7 +638,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.24", (c.get("/healthz").get_json() or {}).get("version") == "4.5.24",
+    check("앱 버전 4.5.25", (c.get("/healthz").get_json() or {}).get("version") == "4.5.25",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1252,11 +1263,10 @@ def client_checks():
           and 'id="req-from-detail"' in body and 'id="req-to-detail"' in body
           and 'id="route-in-from-sugg"' in body
           and all(k in body for k in ("김포 구래역 2번 출구", "이마트24 마전역점", "사우동 아이파크 102동")))
-    check("v4.5.8 ① 자주 가는 곳 = 내 저장 장소 + 최근 사용 주소(예시 칩 제거)",
-          'id="qf-chips"' in body and 'id="qf-recent"' in body
-          and "내 저장 장소" in body and "최근 사용한 주소" in body
-          and "function fillSavedPlace" in body and "pickgo_places_v2" in body
-          and "PLACES_DEFAULT" not in body)
+    check("v4.5.25 내 장소 = 저장 장소 시트 1개(예시 칩 없음) · 집/회사 1탭",
+          'id="place-rows"' in body and "function fillSavedPlace" in body
+          and "pickgo_places_v2" in body and "PLACES_DEFAULT" not in body
+          and 'id="qf-chips"' not in body and "quickPickPlace('home')" in body)
     check("v4.5.8 ② 무게 필수 · 직접 입력(kg) · 대형/2인 옵션",
           'id="req-weight-kg"' in body and "직접 입력 ( ___ kg )" in body
           and "대형 (TV·가전 등)" in body and "2인 운반 필요" in body
@@ -1268,7 +1278,7 @@ def client_checks():
           and 'id="reco-fee-amt"' in body and "function applyRecoFee" in body
           and "5kg 초과" in body and "20,000원" in body)
     check("v4.5.8 ② 모든 선택란 기타(직접 입력) + CCTV 정확한 지점명 안내",
-          "기타 (직접 입력)" in body and "function applyTemplate" in body and 'id="item-etc"' in body
+          "기타 (직접 입력)" in body and "function applyTemplate" in body
           and 'id="req-pack-etc"' in body and 'id="req-mode-etc"' in body
           and "CCTV가 확보된 정확한 지점명" in body
           and all(k in body for k in ("이마트24 마전역점", "세븐일레븐 구래중심점", "1층 경비실")))
@@ -1353,8 +1363,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.24 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.24"
-          and "pickrun-shell-v28" in pickrun.SW_JS and "logo-512.png?v=4524" in body)
+    check("v4.5.25 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.25"
+          and "pickrun-shell-v29" in pickrun.SW_JS and "logo-512.png?v=4525" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1419,7 +1429,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v28" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v29)", sw_body == pickrun.SW_JS and "pickrun-shell-v29" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -1451,9 +1461,10 @@ def client_checks():
     check("v4.5.15 화면: 가로 스크롤 페이드 · 카드 여백 압축",
           "mask-image: linear-gradient(90deg" in body
           and "call-card.v2" in body)
-    check("v4.5.14 화면: 말로 3초 픽 마이크 · 지난번 그대로 · 안심링크 · 확인증",
+    check("v4.5.25 화면: 말로 3초 픽 마이크 · 최근 요청 1초 채우기 · 안심링크 · 확인증",
           'id="mic-btn"' in body and "function startPickVoice" in body
-          and "function repeatLastPick" in body and 'id="repeat-bar"' in body
+          and "function openRepeatPicker" in body and "최근 요청한 곳" in body
+          and 'id="recent-pick-modal"' in body
           and 'id="safe-link-modal"' in body and "function openEvidence" in body)
     check("v4.5.14 화면: 현장 옵션(공동현관 비번·전달 위치·엘리베이터·차량 진입)",
           'id="req-gate-code"' in body and 'id="handoff-chips"' in body
@@ -1823,11 +1834,12 @@ def client_checks():
     check("v4.5.18 옛 용어 0건(가까픽·종일픽·골라픽·스캔픽·꿀픽·생활픽·픽런 톡·마이 픽런)",
           not any(k in body for k in ("가까픽", "종일픽", "골라픽", "스캔픽", "꿀픽", "생활픽",
                                       "픽런 톡", "마이 픽런", "픽 페이")))
-    check("v4.5.22 픽 올리기 3줄 — 1.무엇을? · 2.어디서 어디로? · 3.얼마에? + 세부 옵션 접기",
-          'class="req-step"' in body and "무엇을?" in body
-          and "어디서 어디로?" in body and "얼마에?" in body
-          and body.index('rs-no">1<') < body.index('id="req-item"') < body.index('id="route-hero"')
+    check("v4.5.25 픽 올리기 = 주소 2단(최상단) → 1.무엇을? → 2.얼마에? + 세부 옵션 접힘",
+          'class="req-step"' in body and "무엇을?" in body and "얼마에?" in body
+          and body.index('id="route-hero"') < body.index('id="req-item"')
+          and body.index('id="req-item"') < body.index('id="req-price"')
           and 'id="req-more"' in body and "toggleReqMore" in body
+          and ".req-more { display: none; max-height: 0; }" in body
           and "세부 옵션 더보기" in body)
     check("v4.5.18 카톡 캡처·글 불러오기 — 실제 사진첩 이미지 선택·미리보기",
           'id="scan-image"' in body and 'type="file" accept="image/*"' in body
@@ -1847,16 +1859,17 @@ def client_checks():
           and "function openMySettings" in body and "openBlocksSheet" in body
           and "openTerms" in body)
 
-    check("v4.5.18 카카오T식 [+ 집] [+ 회사] — 저장 주소 없으면 등록 시트",
-          body.count('class="qpr-btn"') >= 4 and "function quickPickPlace" in body
-          and "function quickRoutePlace" in body and "function savedPlaceOf" in body
-          and "openPlacesModal()" in body.split("function quickPlaceOrRegister")[1][:400])
+    check("v4.5.25 [+ 집] [+ 회사] 1탭 — 저장 주소 없으면 내 장소 시트로",
+          "function quickPickPlace" in body and "function quickRoutePlace" in body
+          and "function savedPlaceOf" in body and "openPlacesModal()" in body
+          and '+ 집</button>' in body and '+ 회사</button>' in body)
     check("v4.5.18 이용기록 카드 = 날짜·출발·도착·금액 표 정리",
           ".pick-row { display: grid" in body and "grid-template-columns: 46px minmax(0,1fr) auto" in body)
-    check("v4.5.18 내 정보 맨 아래 (주)픽런 | 사업자정보확인 1줄",
-          "(주)픽런 | 사업자정보확인" in body and "function openBizInfo" in body
+    check("v4.5.25 사업자 표기 = 개인사업자 '픽런 | 사업자정보확인' ((주)픽런 0건)",
+          "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
+          and "function openBizInfo" in body
           and 'id="biz-modal"' in body and "654-05-03925" in body
-          and ".biz-line {" in body)
+          and "개인사업자" in body and ".biz-line {" in body)
     # ── v4.5.18 API ────────────────────────────────────────
     fav_call = next((x for x in (c.get("/api/load").get_json() or {}).get("calls", [])
                      if x.get("owner_id") == (me.get("uid") or "")), None)
@@ -1911,8 +1924,8 @@ def client_checks():
     check("v4.5.16 사업자 푸터 표준(통신판매업 신고 진행 중 · 개인정보 보호책임자 · 면책 1줄)",
           "통신판매업 신고 진행 중" in body and "개인정보 보호책임자 신인선" in body
           and "픽런은 통신판매중개자이며 이동·전달 거래의 당사자가 아닙니다" in body)
-    check("v4.5.18 공지사항 리스트 · 앱 버전 v4.5.18 (최신)",
-          'id="notice-modal"' in body and "최신 업데이트 · 운영 안내" in body
+    check("v4.5.25 공지사항 리스트 · 앱 버전 v4.5.25 (최신)",
+          'id="notice-modal"' in body and 'id="notice-body"' in body
           and "앱 버전 v" in body and "function openNoticeSheet" in body)
 
     # ══ v4.5.19 이동수단·출발확인·마감 수정 ══════════════════
@@ -1996,9 +2009,9 @@ def client_checks():
           "내가 가는 길" in body and body.count("내 가는 길") <= 1
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and 'aria-label="내가 가는 길 펼쳐서 바꾸기"' in body)
-    check("v4.5.24 공지사항 최신 = v4.5.24 · 푸터·서비스워커 버전 일치",
-          "v4.5.24 업데이트" in body and "pickrun-shell-v28" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.24")
+    check("v4.5.25 공지사항 최신 = v4.5.25 · 푸터·서비스워커 버전 일치",
+          "v4.5.25 업데이트" in body and "pickrun-shell-v29" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.25")
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2113,7 +2126,7 @@ def client_checks():
     check("v4.5.21 출퇴근 문구 전면 해제 → 일상 이동(가는 길)으로 통일",
           "출퇴근" not in body and "퇴근" not in body and "출근" not in body
           and "출발 ↔ 도착 뒤집기" in body and "갈 때 그대로 · 올 때는 반대로 1초" in body
-          and "자주 가는 길 짝꿍 픽" in body and "자주 가는 길 등록" in body
+          and "자주 가는 길 짝꿍 픽" not in body and "자주 가는 길 등록" not in body
           and "내가 가는 길 + 반경 알림" in body and "가는 길 수익" in body
           and "가는 길 수익 자랑" in body)
     check("v4.5.21 목적 외·직거래 1차 가드(클라이언트 + 서버 동일 기준)",
@@ -2204,9 +2217,10 @@ def client_checks():
           "function buzz(ms)" in body and 'pickrunSound("tick")' in body
           and "tick: { notes: [[1180.0, 0, 0.016]]" in body
           and "transform: scale(0.96)" in body)
-    check("v4.5.22 11) 픽 잡기 위/아래 구역 — 10px 띠 + ⚡ 실시간 뜬 픽 · N건",
+    check("v4.5.25 11) 픽 잡기 위/아래 구역 — 10px 띠 + 실시간 뜬 픽 · N건(⚡ 이모지 대신 선형 아이콘)",
           ".zone-seam {" in body and "height: 10px" in body
-          and 'id="live-feed-count"' in body and "⚡ 실시간 뜬 픽" in body)
+          and 'id="live-feed-count"' in body and "실시간 뜬 픽" in body
+          and "#du-fast" in body and "⚡ 실시간 뜬 픽" not in body)
     check("v4.5.22 12) 토스트 스프링 등장 · 위로 빨려 퇴장",
           "@keyframes prToastIn" in body and "@keyframes prToastOut" in body
           and "cubic-bezier(0.22, 1, 0.36, 1)" in body and 'classList.add("show", "in")' in body
@@ -2216,9 +2230,10 @@ def client_checks():
           and "2시간 집중 우선 매칭권" in body and "황금 픽러너" in body
           and "안심이용료 500원 면제 쿠폰" not in body
           and "function activatePriorityPass" in body and 'id="stamp-timer"' in body)
-    check("v4.5.22 14) 내 정보 4구역 + 3단 혜택 카드(게이지·지금 켜기·친구추천)",
+    check("v4.5.25 14) 내 정보 4구역 + 혜택 2단(지금 켜기·친구추천) + 스탬프 카드 1개",
           body.count('class="my-zone"') >= 4 and 'class="my-benefit-card"' in body
-          and 'id="mbc-pass-btn"' in body and 'id="mbc-stamp-bar"' in body
+          and 'id="mbc-pass-btn"' in body and body.count('id="stamp-card"') == 1
+          and 'id="mbc-stamp-bar"' not in body
           and "border-top: 10px solid" in body)
     app_src = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
     check("v4.5.22 15) 도착 3분 전 딱 1회 알림 + 안심 링크 곧 도착 배지",
@@ -2227,8 +2242,8 @@ def client_checks():
     check("v4.5.22 16) 코스 도착 예정 카운트 + 타인 경유지 비공개 + 시그니처 도착 멘트",
           "앞선 경유지" in body and "function liveEtaHtml" in body
           and "예상보다" in body and "function arrivalSignatureHtml" in body)
-    check("v4.5.22 17) 픽 올리기 3줄 + 세부 옵션 접기",
-          "무엇을?" in body and "어디서 어디로?" in body and "얼마에?" in body
+    check("v4.5.25 17) 픽 올리기 = 주소 2단 + 무엇을? + 얼마에? + 세부 옵션 접기",
+          "무엇을?" in body and "얼마에?" in body and 'class="rt-hero"' in body
           and "세부 옵션 더보기" in body)
     check("v4.5.22 18) 상단 초대 제거 → 🎁 친구추천 1줄 배너 + ?invite= 자동 연결",
           'id="invite-pill"' not in body and 'id="ref-banner"' in body
@@ -2435,12 +2450,14 @@ def client_checks():
           '${pos}번 도착 예정 <em>' in body and "전체 ${list.length}건 약 ${totalMin}분" in body
           and 'class="th-sub"' in body)
     # ⑤ 정산 금액 강조
-    check("v4.5.24 ⑤ +금액 정산 예정 = 딥블랙 판 + 시그니처 노랑 26px 큰 숫자",
-          ".settle-hero {" in body and "background: #191F28;" in body
-          and "font-size: 26px;" in body and "color: #FFC800;" in body
-          and "${ownerView ? \"\" : \"+\"}" in body)
-    check("v4.5.24 ⑤ 정산 금액 0.4초 카운트업(pulseSettleHero)", "function pulseSettleHero" in body
-          and "duration: 400" in body)
+    check("v4.5.25 ⑤ 정산 예정 = 순백 카드 + 딥블랙 고정 숫자(tabular-nums) · 검정 판·노랑 큰 숫자 폐기",
+          ".settle-hero {" in body and "background: #FFFFFF !important;" in body
+          and ".settle-hero .sh-v { color: #111111 !important;" in body
+          and "font-variant-numeric: tabular-nums" in body
+          and '${ownerView ? "" : "+"}' not in body)
+    check("v4.5.25 ⑤ 돈 숫자 카운트업/롤링 전면 제거 — 고정 숫자만",
+          "function pulseSettleHero" in body and "countUp(amt, net" not in body
+          and "countUp(_pay" not in body and "test. length" not in body)
     # ⑥ 색종이 폭죽 제거 + 럭셔리 완료
     check("v4.5.24 ⑥ 테무식 색종이 폭죽 0건(코드·CSS 전체)",
           "confetti" not in body and "confettiBurst" not in body)
@@ -2524,6 +2541,81 @@ def client_checks():
     r = c.post(f"/api/calls/{made[0]}/step", json={"action": "cancel"}, headers=CXL_PICKER)
     check("v4.5.24 무료 취소 = 물건 집고 출발한 뒤 차단(400)",
           r.status_code == 400 and "취소" in (r.get_json() or {}).get("error", ""), f"{r.status_code}")
+
+    # ══ v4.5.25 업계 1등 · 리얼 지도 · 은행급 숫자 · 16대 항목 ══
+    check("v4.5.25 ① 픽 올리기 최상단 출발→도착 2단 박스 (무엇을?보다 위)",
+          'class="rt-hero"' in body and body.index('id="route-hero"') < body.index('id="req-item"')
+          and 'class="rt-stop from"' in body and 'class="rt-stop to"' in body
+          and body.count('id="req-from"') == 1 and body.count('id="req-to"') == 1)
+    check("v4.5.25 ①+ 최근 요청한 곳 · + 집 · + 회사 · 캡처로 채우기 1줄 칩",
+          all(k in body for k in ("최근 요청한 곳", "+ 집</button>", "+ 회사</button>",
+                                  "캡처로 채우기", "openRepeatPicker()", "openScanPick()")))
+    check("v4.5.25 ② 내가 가는 길 검색칸 = 흰 바탕 1.5px 테두리 + 돋보기 + [검색]",
+          'class="route-find-btn"' in body
+          and body.count('class="route-find-btn"') == 2
+          and "border: 1.5px solid #DDE1E6 !important" in body
+          and 'placeholder="주소·건물명으로 검색"' in body)
+    check("v4.5.25 ③ 전국 주소 검색 = 카카오 우편번호(kakaocdn) + OSM 폴백 + 상세 주소",
+          "t1.kakaocdn.net/mapjsapi/bundle/postcode" in body
+          and 'id="addr-modal"' in body and 'id="addr-frame-wrap"' in body
+          and "function openAddrSearch" in body and "function onAddrPicked" in body
+          and "nominatim.openstreetmap.org" in body and "function osmSearch" in body)
+    check("v4.5.25 ④ 90% 무채색 도화지 — 순백·연회색·딥블랙 + 노랑은 핵심만",
+          "(#FFFFFF)" in body and "#F4F5F7" in body and "#191F28" in body
+          and "/* ④ 90% 무채색 도화지" in body)
+    check("v4.5.25 ⑤ 돈 숫자 카운트업 전면 제거 · 고정 숫자",
+          "countUp(amt, net" not in body and "countUp(_pay" not in body
+          and "정산 예정" in body and "tabular-nums" in body)
+    check("v4.5.25 ⑤+ 완료 화면 = 순백 시트 + 노랑 체크 + [8,900원 정산 예정] (PICKRUN DONE 0건)",
+          'class="lux-tick"' in body and "PICKRUN · DONE" not in body
+          and ".lux-stage {" in body and "background: #FFFFFF !important;" in body
+          and "정산 예정" in body)
+    check("v4.5.25 ⑥ 픽존 지도 = Leaflet 리얼 지도 + 무료 타일 + 폴백 유지",
+          "unpkg.com/leaflet@1.9.4" in body and 'id="leaflet-map"' in body
+          and "function initPrMap" in body and "function renderLeafletMap" in body
+          and "tile.openstreetmap.org" in body
+          and 'id="map-zoom"' in body and "ADDR_DB" in body)
+    check("v4.5.25 ⑥+ 상단 핫동네는 김포 고정이 아니라 실제 데이터 기준",
+          "function renderAreaHint" in body and "counts[k] >= 2" in body
+          and "arr.sort" not in body)
+    check("v4.5.25 ⑦ 카드 뿌연 그림자 제거 + 카툰 이모지 정리(선형 SVG)",
+          ".card, .call-card, .talk-row, .route-card, .course-panel, .stamp-card, .mcall, .mission-card {" in body
+          and "box-shadow: none;" in body
+          and "⚡ 실시간 뜬 픽" not in body and "🛵" not in body)
+    check("v4.5.25 ⑧ 트래커 상단 4단계 얇은 선 + 리얼 미니 지도",
+          'class="trk-steps"' in body and "function trkStepsHtml" in body
+          and 'id="trk-map"' in body and "function renderMiniMap" in body
+          and "픽업지" in body and "전달 완료" in body)
+    check("v4.5.25 ⑨ 내 코스 = 탭 바 위 딥블랙 플로팅 바 + 1→2→3 세로 타임라인",
+          'id="course-float"' in body and "function renderCourseFloat" in body
+          and 'id="cf-k"' in body and ".cp-row:not(:last-child)::after" in body)
+    check("v4.5.25 ⑩ 상단 알림 = 슬림 1줄 딥블랙 알약 + 0.38s/0.32s 모션 + ✓",
+          "@keyframes prToastDown" in body and "@keyframes prToastUp" in body
+          and "background: #191F28 !important;" in body
+          and "0.38s cubic-bezier(0.22, 1, 0.36, 1)" in body
+          and "0.32s cubic-bezier(0.4, 0, 0.2, 1)" in body
+          and "function enterDepartLive" in body)
+    check("v4.5.25 ⑪ 픽 출발! → 즉시 [물건 가지러 이동 중] 리얼 지도 화면",
+          "function enterDepartLive" in body and "물건 가지러 이동 중" in body
+          and 'class="live-map-wrap"' in body and "lmPulse" in body
+          and "enterDepartLive()" in body)
+    check("v4.5.25 ⑫ 가짜 버튼 0 — 짝꿍 찾기·자주 가는 길 등록·사장님 문의·월정액 제거",
+          "짝꿍 찾기" not in body and "자주 가는 길 등록" not in body
+          and "사장님 픽런 비즈니스" not in body and "월 9,900원" not in body
+          and "window.prompt" not in body and 'id="qr-modal"' in body)
+    check("v4.5.25 ⑬ 세부 옵션 더보기 = 처음부터 확실히 접힘",
+          ".req-more { display: none; max-height: 0; }" in body
+          and "function toggleReqMore" in body)
+    check("v4.5.25 ⑭ 픽 잡기·내 정보 중복 정리 (내 동네 설정·양쪽 수수료 면제 0건)",
+          'id="area-row-sub"' not in body and "양쪽 수수료 1회 면제" not in body
+          and body.count('id="stamp-card"') == 1
+          and body.count('class="help-item"') == 1)
+    check("v4.5.25 ⑮ 개인사업자 '픽런 654-05-03925' + 모든 모달 Escape",
+          "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
+          and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
+    check("v4.5.25 ⑯ 버전 4.5.25 · 전 버튼 검증 배선",
+          pickrun.APP_VERSION == "4.5.25" and "pickgo-shell" not in body
+          and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     mf = c.get("/static/manifest.json").get_json() or {}
     check("manifest 이름/시작주소/아이콘",
