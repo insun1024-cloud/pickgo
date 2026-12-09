@@ -13,9 +13,9 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/static/manifest.json?v=4530">
-<link rel="icon" type="image/png" href="/static/favicon.png?v=4530">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4530">
+<link rel="manifest" href="/static/manifest.json?v=4531">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4531">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4531">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.png" fetchpriority="high">
 <!-- v4.5.25 리얼 지도(Leaflet · API 키 없이 무료) + 전국 주소 검색(카카오 우편번호 · 키 없이 무료)
@@ -30,8 +30,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4530">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4530">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4531">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4531">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -9809,14 +9809,15 @@
     box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.6) !important;
     animation: prPulseDot 1.5s var(--pr-ease) infinite !important;
   }
+  /* v4.5.31 [1] 빨간 영문 배지는 걷어냈습니다 — 한국어 [실시간] 칩은 아래 v4.5.31 블록이 그립니다. */
   .live-tag {
     display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto;
-    height: 15px; padding: 0 5px; border-radius: 4px;
-    background: #FF3B30; color: #FFFFFF;
-    font-size: 8.5px; font-weight: 900; letter-spacing: 0.06em; line-height: 1;
+    height: 16px; padding: 0 6px 0 5px; border-radius: 999px;
+    background: #FFF4CC; color: #8F6200; border: 1px solid #FFE08A;
+    font-size: 8.8px; font-weight: 900; letter-spacing: -0.02em; line-height: 1;
   }
   .live-tag::before {
-    content: ""; width: 3.5px; height: 3.5px; border-radius: 50%; background: #FFFFFF;
+    content: ""; width: 4.5px; height: 4.5px; border-radius: 50%; background: #FFC800;
     animation: prLiveBlink 1.1s ease-in-out infinite;
   }
   @keyframes prLiveBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
@@ -10169,6 +10170,294 @@
   }
   #chat-modal .chat-safe-line button { border: 0; background: none; padding: 2px 2px; font-family: inherit; font-size: 10.5px; font-weight: 800; color: #5C6773; text-decoration: underline; }
   #chat-modal .chat-safe-line .duo { width: 11px; height: 11px; --i1: #8A94A3; --i2: #8A94A3; }
+
+  /* ══════════════════════════════════════════════════════════════
+     v4.5.31 12대 정밀 마감 — 실시간 생동감 · 코스 담기 · 초대 · 반경 연동
+     (v4.5.30 위에 12가지 + 로그인 시트 반응만 덧입힙니다 · 기존 기능 100% 유지)
+     ══════════════════════════════════════════════════════════════ */
+  :root { --pr-spring: cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* ── [1] 빨간 LIVE 제거 — 한국어 [● 실시간] 칩 + 앞으로 흐르는 › › › ── */
+  .live-tag {
+    background: #FFF4CC !important; color: #8F6200 !important;
+    border: 1px solid #FFE08A !important; height: 16px !important;
+    padding: 0 6px 0 5px !important; border-radius: 999px !important;
+    font-size: 8.8px !important; font-weight: 900 !important; letter-spacing: -0.02em !important;
+    gap: 3px !important;
+  }
+  .live-tag::before {
+    width: 4.5px !important; height: 4.5px !important; background: #FFC800 !important;
+    box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.18) !important;
+  }
+  .live-strip .live-tag { height: 15px !important; font-size: 8.4px !important; }
+  .live-map-wrap .lm-top .live-tag { margin-left: 0 !important; }
+  .live-flow { display: inline-flex; align-items: center; gap: 0; margin-left: -1px; flex: 0 0 auto; }
+  .live-flow i {
+    font-style: normal; font-size: 11px; font-weight: 900; line-height: 1; color: #FFC800;
+    opacity: 0.2; animation: prLiveGo 1.15s linear infinite;
+  }
+  .live-flow i:nth-child(2) { animation-delay: 0.16s; }
+  .live-flow i:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes prLiveGo {
+    0% { opacity: 0.16; transform: translateX(-1px); }
+    38% { opacity: 1; }
+    100% { opacity: 0.16; transform: translateX(2px); }
+  }
+
+  /* ── [1] 진행 바 — 정적인 링 대신 지금 이동수단 아이콘 + 노란 빛 물결 ── */
+  .trk-bar .trk-mode-ico {
+    position: absolute; top: 50%; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+    border-radius: 50%; background: #FFC800; border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 9px rgba(255, 200, 0, 0.48);
+    display: inline-flex; align-items: center; justify-content: center;
+    animation: trkRide 1.7s var(--pr-spring) infinite; pointer-events: none;
+  }
+  .trk-bar .trk-mode-ico .duo { width: 13px; height: 13px; --i1: #181A1F; --i2: #181A1F; }
+  @keyframes trkRide {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(2px, -3px); }
+  }
+  .trk-bar i { overflow: hidden; }
+  .trk-bar i::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 42%;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.9) 50%, rgba(255,255,255,0) 100%);
+    animation: trkWave 1.9s linear infinite;
+  }
+  @keyframes trkWave { from { left: -42%; } to { left: 100%; } }
+  .trk-bar b { display: none !important; }
+
+  /* ── [1] 지도 — 내 위치·픽러너 마커 2겹 파동 + 또렷한 경로 흐름 ── */
+  .leaflet-marker-icon .pr-me::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    border-radius: 50%; background: rgba(255, 200, 0, 0.2);
+    animation: prMeWave2 2.2s var(--pr-ease) infinite; pointer-events: none;
+  }
+  .leaflet-marker-icon .pr-me::after { animation-duration: 1.55s; }
+  @keyframes prMeWave2 {
+    0% { transform: scale(0.3); opacity: 0.95; }
+    70% { transform: scale(1.15); opacity: 0; }
+    100% { transform: scale(1.15); opacity: 0; }
+  }
+  .leaflet-marker-icon .pr-gps::before, .leaflet-marker-icon .pr-gps::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+    border-radius: 50%; background: rgba(44, 110, 242, 0.16);
+    animation: prGpsWave 2s var(--pr-ease) infinite; pointer-events: none;
+  }
+  .leaflet-marker-icon .pr-gps::after { animation-delay: -1s; background: rgba(44, 110, 242, 0.1); }
+  @keyframes prGpsWave {
+    0% { transform: scale(0.34); opacity: 0.95; }
+    70% { transform: scale(1.12); opacity: 0; }
+    100% { transform: scale(1.12); opacity: 0; }
+  }
+  .leaflet-overlay-pane path.pr-flow { stroke-width: 3.6px; }
+  .leaflet-overlay-pane path.pr-flow-slow { stroke-width: 3.2px; animation-duration: 1.35s; }
+  @media (prefers-reduced-motion: reduce) {
+    .live-flow i, .trk-bar .trk-mode-ico, .trk-bar i::after,
+    .leaflet-marker-icon .pr-me::before, .leaflet-marker-icon .pr-gps::before,
+    .leaflet-marker-icon .pr-gps::after { animation: none !important; }
+  }
+
+  /* ── [2] [+ 코스 담기] — 연노랑 바탕 + 노란 테두리 + 굵은 먹색 ── */
+  #call-list .call-card.v2 .cc-add2 {
+    background: #FFF8DB !important; border: 2px solid #FFC800 !important; color: #181A1F !important;
+    font-weight: 900 !important; letter-spacing: -0.01em !important; word-spacing: 1.5px !important;
+    height: 36px !important; padding: 0 12px !important;
+    box-shadow: 0 1px 0 rgba(255, 200, 0, 0.16) !important;
+  }
+  #call-list .call-card.v2 .cc-add2.added {
+    background: #FFC800 !important; border-color: #FFC800 !important; color: #181A1F !important;
+    box-shadow: 0 3px 10px rgba(255, 200, 0, 0.34) !important;
+  }
+  #call-list .call-card.v2 .cc-add2:active { background: #FFE979 !important; transform: scale(0.96); }
+  #call-list .call-card.v2 .cc-add2.added:active { background: #F0BC00 !important; }
+  .pin-card .pc-add {
+    background: #FFF8DB !important; border: 1.5px solid #FFC800 !important; color: #181A1F !important; font-weight: 900 !important;
+  }
+  .pin-card .pc-add.added { background: #FFC800 !important; border-color: #FFC800 !important; color: #181A1F !important; }
+  .mc-add {
+    flex: 0 0 auto; align-self: stretch; margin: 0 0 0 2px; padding: 0 9px;
+    border-radius: 9px; border: 1.5px solid #FFC800; background: #FFF8DB; color: #181A1F;
+    font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mc-add.added { background: #FFC800; color: #181A1F; }
+  .mc-add:active { transform: scale(0.96); }
+  .mc-add.locked { background: #F5F6F8; border-color: #E5E8EB; color: #8A94A3; }
+
+  /* ── [3] 상단 안심센터 아이콘 + [초대] 알약 ── */
+  .sos-pill.icon-only {
+    width: 34px; height: 34px; padding: 0 !important; justify-content: center; gap: 0;
+    background: #FFF8DB; border-color: #FFE08A;
+  }
+  .sos-pill.icon-only::after { content: none !important; display: none !important; }
+  .sos-pill.icon-only .ic { width: 18px; height: 18px; --i1: #8F6200; --i2: #FFC800; }
+  .sos-pill.icon-only:active { background: #FFF1B8; }
+  #invite-pill { gap: 2px; }
+  #invite-pill .ip-txt { font-size: 11.5px; font-weight: 900; letter-spacing: -0.02em; }
+  @media (max-width: 374px) {
+    .sos-pill.icon-only { width: 31px; height: 31px; }
+    .sos-pill.icon-only .ic { width: 16px; height: 16px; }
+    #invite-pill { height: 31px; padding: 0 7px 0 6px; }
+    #invite-pill .ip-txt { font-size: 10.5px; }
+  }
+
+  /* ── [3] 목록 중단 혜택 띠 (2~3번째 카드 사이) ── */
+  .list-gift {
+    display: flex; align-items: center; gap: 7px; width: 100%; margin: 0;
+    padding: 10px 12px; border-radius: 12px; border: 1px dashed #FFD75E; background: #FFFDF4;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; color: #8A5100;
+    letter-spacing: -0.03em; line-height: 1.35; text-align: left; word-break: keep-all;
+  }
+  .list-gift .lg-gift { flex: 0 0 auto; display: inline-flex; color: #C08700; }
+  .list-gift .lg-gift .duo { width: 15px; height: 15px; --i1: #C08700; --i2: #FFC800; }
+  .list-gift .lg-go { flex: 0 0 auto; margin-left: auto; font-size: 13px; font-weight: 900; color: #C08700; }
+  .list-gift:active { background: #FFF6D8; }
+
+  /* ── [3] 공유 시트 — 원형 브랜드 아이콘 5종 한 줄 ── */
+  .inv-share-row { grid-template-columns: repeat(5, 1fr) !important; gap: 4px !important; }
+  .inv-share, .inv-share.copy {
+    background: none !important; border: 0 !important; border-radius: 0 !important;
+    color: #4E5968 !important; box-shadow: none !important;
+  }
+  .inv-share i {
+    width: 46px !important; height: 46px !important; border-radius: 50% !important;
+    border: 0 !important; font-size: 17px !important;
+  }
+  .inv-share.copy i { background: #191F28 !important; color: #FFFFFF !important; }
+  .inv-share.copy i svg { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
+  .inv-share.kakao i { background: #FEE500 !important; }
+  .inv-share.kakao i svg { --i1: #191600 !important; --i2: #191600 !important; }
+  .inv-share.insta i {
+    background: linear-gradient(135deg, #FEDA75 0%, #FA7E1E 30%, #D62976 60%, #962FBF 82%, #4F5BD5 100%) !important;
+  }
+  .inv-share.insta i svg { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
+  .inv-share.sms i { background: #34C759 !important; }
+  .inv-share.sms i svg { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
+  .inv-share.more i { background: #F2F4F6 !important; color: #4E5968 !important; }
+
+  /* ── ④ 내 코스 제목 · 1건 담김 배지 ── */
+  .cp-title .cp-count { font-size: 12px !important; font-weight: 800 !important; color: #5C6773 !important; align-items: flex-start; }
+  .cp-title .cp-count::before { content: "·"; margin: 0 4px 0 1px; color: #C7CDD4; font-weight: 900; }
+  .cp-title .cp-count b {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 19px; height: 19px; padding: 0 5px; margin-right: 2px;
+    border-radius: 999px; background: #FFC800; color: #181A1F;
+    font-size: 11.5px; font-weight: 900; line-height: 1;
+  }
+  .cp-title .cp-count em { font-style: normal; margin-left: 4px; font-size: 10.5px; font-weight: 700; color: #8A94A3; }
+  .rc-ends .rc-edit::after { content: none !important; display: none !important; }
+
+  /* ── ⑤⑦ 픽존 지도 — 반경 안 픽만 · [↻ 새 픽] · 반경 숫자 ── */
+  #tab-map .section-head .count-row { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  #map-radius-note b { color: #181A1F; font-weight: 900; }
+  #map-radius-note .mr-go { color: #C08700; font-weight: 900; }
+  .map-radius-empty {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    margin: 0; padding: 22px 16px; border-radius: 12px; background: #FFFFFF; border: 1px dashed #E5E8EB;
+    text-align: center;
+  }
+  .map-radius-empty b { font-size: 13px; font-weight: 900; color: #181A1F; letter-spacing: -0.03em; }
+  .map-radius-empty span { font-size: 11.5px; font-weight: 700; color: #6B7684; line-height: 1.5; }
+  .map-radius-empty button {
+    height: 36px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #FFC800;
+    background: #FFF8DB; color: #181A1F; font-family: inherit; font-size: 12px; font-weight: 900;
+  }
+
+  /* ── ⑥⑦ 지도 근처 픽 카드 = 누르는 본문 + [+ 코스 담기] 한 줄 ── */
+  .mcall { padding: 0 !important; gap: 0 !important; align-items: stretch !important; }
+  .mcall .mc-hit {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+    padding: 12px 6px 12px 13px; background: none; border: 0; border-radius: 12px;
+    font-family: inherit; color: inherit; text-align: left; cursor: pointer;
+  }
+  .mcall .mc-hit:active { background: #F7F8FA; }
+  .mcall .mc-side {
+    flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+    gap: 6px; padding: 10px 11px 10px 2px;
+  }
+  .mcall .mc-add { height: 30px; padding: 0 10px; letter-spacing: 0 !important; word-spacing: 1px; }
+
+  /* ── ⑨ 당겨서 새로고침 — 고무줄 스프링 + 노란 원형 회전 ── */
+  .app-main { overscroll-behavior-y: contain; }
+  .app-main > section { transition: transform 0.42s var(--pr-spring); }
+  .app-main.ptr-pulling > section { transition: none; }
+  .ptr { height: 70px; }
+  .ptr-dots::after {
+    content: ""; position: absolute; inset: -9px; border-radius: 50%;
+    border: 2.5px solid #FFE9A8; border-top-color: #FFC800;
+    opacity: 0; transition: opacity 0.14s ease;
+  }
+  .ptr.armed .ptr-dots::after { opacity: 0.75; }
+  .ptr.refreshing .ptr-dots::after { opacity: 1; animation: ptrSpin 0.62s linear infinite; }
+  .ptr.refreshing .ptr-dots { animation: none; }
+  .ptr.refreshing .pd-a, .ptr.refreshing .pd-b { animation: none; }
+  @keyframes ptrSpin { to { transform: rotate(360deg); } }
+  .ptr.done .ptr-dots::after { display: none; }
+
+  /* ── ⑩ 픽 올리기 — 핵심 메모 1줄 ── */
+  .req-note-field { margin-top: 9px; }
+  .req-note-field > label { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; font-size: 12px; font-weight: 800; color: #4E5968; }
+  .req-note-field input { height: 46px !important; }
+  .req-note-field .rn-hint { margin-top: 5px; font-size: 10.5px; font-weight: 700; color: #8A94A3; }
+
+  /* ── ⑪ 지금 픽 많은 곳 — 라벨 윗줄 · 동네 칩 아랫줄(한 글자도 안 잘림) ── */
+  .area-hint {
+    flex-direction: column !important; align-items: stretch !important; gap: 7px !important;
+    padding: 9px 11px 10px !important;
+  }
+  .area-hint .ah-k { display: inline-flex; align-items: center; font-size: 11.5px; }
+  .area-hint .ah-chips { width: 100%; display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 3px; }
+  .area-hint .ah-chip { flex: 0 0 auto; max-width: none; text-overflow: clip; }
+
+  /* ── ⑫ 담기는 순간 톡! — 코스 카드 노란 테두리 + 배지 + 하단 카트 바 ── */
+  .course-panel { transition: border-color 0.16s ease, box-shadow 0.18s ease; }
+  .course-panel.filled {
+    border: 2px solid #FFC800 !important;
+    box-shadow: 0 0 0 4px rgba(255, 200, 0, 0.12), 0 14px 32px rgba(25, 31, 40, 0.08) !important;
+  }
+  .course-panel.pop { animation: cpPop 0.44s var(--pr-spring); }
+  @keyframes cpPop {
+    0% { transform: scale(1); }
+    36% { transform: scale(1.014); }
+    100% { transform: scale(1); }
+  }
+  .course-float .cf-k { display: inline-flex; align-items: center; gap: 5px; font-weight: 900 !important; }
+  .course-float .cf-go { font-weight: 900 !important; }
+  #call-list .call-card.cc-pop { animation: ccPop 0.4s var(--pr-spring); }
+  @keyframes ccPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.008); }
+    100% { transform: scale(1); }
+  }
+
+  /* ── ⑬ 로그인 시트 — 고른 소셜 표시 + [입장하기] 바로 보이게 ── */
+  .auth-3s, .auth-social { position: relative; }
+  .auth-3s.picked, .auth-social.picked {
+    box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.24) !important; border-color: #FFC800 !important;
+  }
+  .auth-social.picked { background: #FFF8DB !important; }
+  .auth-social.picked::after, .auth-3s.picked::after {
+    content: "✓"; position: absolute; top: -5px; right: -4px;
+    width: 16px; height: 16px; border-radius: 50%; background: #FFC800; color: #181A1F;
+    font-size: 9.5px; font-weight: 900; line-height: 16px; text-align: center;
+    box-shadow: 0 1px 4px rgba(24, 26, 31, 0.16);
+  }
+  .auth-3s.picked::after { right: 10px; top: 6px; }
+  #auth-save-btn.auth-flash { animation: authFlash 1.15s var(--pr-spring) 2; }
+  @keyframes authFlash {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.5); }
+    55% { box-shadow: 0 0 0 8px rgba(255, 200, 0, 0); }
+  }
+
+  /* ── ⑭ 정산 계좌 은행 10곳 — 1글자 네모 대신 고유 심볼 마크 ── */
+  .bank-tile { height: 68px !important; gap: 6px !important; }
+  .bank-tile .bt-logo {
+    width: 32px !important; height: 32px !important; border-radius: 0 !important;
+    background: transparent !important; color: inherit !important; font-size: 0 !important;
+    display: inline-flex !important; align-items: center; justify-content: center;
+  }
+  .bank-tile .bt-logo svg { width: 30px; height: 30px; display: block; }
+  .bank-tile span.bt-nm { font-size: 10.5px; font-weight: 800; color: #181A1F; letter-spacing: -0.03em; }
 </style>
 
 </head>
@@ -10293,16 +10582,22 @@
           <svg class="duo" aria-hidden="true"><use href="#du-bell"/></svg>
           <span class="notif-badge hidden" id="notif-badge" aria-hidden="true">0</span>
         </button>
-        <button type="button" class="sos-pill" id="sos-pill" onclick="openSosModal()" aria-label="안심센터 · 위급 상황 긴급 도움">
-          <svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg><span>안심센터</span>
+        <!-- v4.5.31 [3] 안심센터 글자를 방패 아이콘 1개로 압축 — [초대] 자리를 비웁니다(긴급/신고 기능은 그대로). -->
+        <button type="button" class="sos-pill icon-only" id="sos-pill" onclick="openSosModal()" aria-label="안심센터 · 위급 상황 긴급 도움" title="안심센터">
+          <svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg><span class="visually-hidden">안심센터</span>
+        </button>
+        <!-- v4.5.31 [3] 피클식 [초대] 알약 — 360·390·430px 모두 안 잘림 -->
+        <button type="button" class="invite-pill" id="invite-pill" onclick="openInviteQuick()" aria-label="친구 초대 · 둘 다 500원 무료 + 2시간 우선 매칭권">
+          <svg class="duo" aria-hidden="true"><use href="#du-gift"/></svg><span class="ip-txt">초대</span>
         </button>
         <button type="button" id="user-pill" class="user-pill" onclick="openAuthModal()"><svg class="duo mono" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:3px;"><use href="#du-user"/></svg><span id="user-pill-text">로그인</span></button>
       </div>
     </div>
     <div class="live-strip hidden" id="live-strip" role="status" aria-live="polite" onclick="scrollToMission()">
       <span class="ls-dot" aria-hidden="true"></span>
-      <span class="live-tag" aria-hidden="true">LIVE</span>
+      <span class="live-tag" aria-hidden="true">실시간</span>
       <span id="live-strip-text">픽러너 이동 중 · 4분 뒤 도착</span>
+      <span class="live-flow" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
       <span class="ls-go" aria-hidden="true">›</span>
     </div>
   </header>
@@ -10427,7 +10722,7 @@
         <!-- 내 코스 장바구니 · 최대 3건 · 순서 위아래 변경 -->
         <section class="course-panel hidden" id="course-panel" aria-label="내 코스">
           <div class="cp-head">
-            <span class="cp-title"><svg class="duo cp-ico" aria-hidden="true"><use href="#du-ledger"/></svg>내 코스<span class="cp-count"><b id="course-count">0</b>/3</span></span>
+            <span class="cp-title"><svg class="duo cp-ico" aria-hidden="true"><use href="#du-ledger"/></svg>내 코스<span class="cp-count"><b id="course-count">0</b>건 담김<em>(최대 3건)</em></span></span>
             <button type="button" class="cp-clear" onclick="clearCourse()">코스 비우기</button>
           </div>
           <div class="cp-body">
@@ -10474,7 +10769,7 @@
         <div class="section-head">
           <div class="sh-left">
             <h2><svg class="duo sh-ico" aria-hidden="true"><use href="#du-fast"/></svg><span id="live-feed-title">실시간 뜬 픽 · <b id="live-feed-count">0</b>건</span><span class="lf-max hidden" id="live-feed-max"></span></h2>
-            <p class="section-note" id="live-feed-sub">마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요</p>
+            <p class="section-note" id="live-feed-sub">1건만 담아도 바로 출발! <span class="ln-sub">(최대 3건까지 한 번에)</span></p>
           </div>
           <div class="count-row">
             <span class="count-pill" id="call-count">0건</span>
@@ -10749,9 +11044,13 @@
       <div class="section-head">
         <div>
           <h2>지도 근처 픽</h2>
-          <p class="section-note">핀을 누르면 아래 카드가 강조되고, 카드를 누르면 상세가 열려요.</p>
+          <!-- v4.5.31 ⑤ 반경 안에 들어온 픽만 — 숫자를 그대로 읽히게 -->
+          <p class="section-note" id="map-radius-note">내 위치 기준 <b>반경 1km</b> 안 픽 <b>0건</b> · 핀을 누르면 카드가 강조돼요</p>
         </div>
-        <span class="count-pill" id="map-call-count">0</span>
+        <div class="count-row">
+          <span class="count-pill" id="map-call-count">0</span>
+          <button type="button" class="newpick-btn" id="map-newpick-btn" onclick="refreshPicks()" aria-label="지도 근처 새 픽 새로 불러오기">↻ 새 픽</button>
+        </div>
       </div>
       <div id="map-call-list" class="map-calls"></div>
     </section>
@@ -10871,6 +11170,12 @@
           <div class="field-err-inline hidden" id="pay-keyword-err">물건값 수금·대납 표현이 들어 있어요 · 현장 착불·입금 대기는 등록할 수 없습니다.</div>
           <div class="field-err-inline hidden" id="purpose-guard-err">픽런 밖에서 거래하려는 내용이 들어 있어요 · 등록할 수 없습니다.</div>
         </div>
+        <!-- v4.5.31 ⑩ 세부 옵션에 숨어 있던 요청사항을 물건 이름 바로 아래 [핵심 메모] 1줄로 -->
+        <div class="field req-note-field">
+          <label for="req-note"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-megaphone"/></svg>핵심 메모 <span class="opt-tag">선택</span></label>
+          <input id="req-note" type="text" maxlength="100" placeholder="예: 빵은 봉투째로, 문 앞에 소리 없이 놓아 주세요" oninput="checkPayKeywords()">
+          <div class="rn-hint">픽러너에게 꼭 전할 한 줄이면 충분해요 · 공동현관 비번은 아래 세부 옵션에서</div>
+        </div>
         <div class="field">
           <label for="req-photo">물건·픽업 사진 올리기 <span class="opt-tag">선택</span></label>
           <label class="upload" for="req-photo" id="photo-drop">
@@ -10982,10 +11287,6 @@
       </button>
       <div class="req-more" id="req-more">
         <div class="card form-card">
-        <div class="field">
-          <label for="req-note">요청사항 <span class="opt-tag">선택</span></label>
-          <input id="req-note" type="text" maxlength="100" placeholder="예: 빵은 봉투째로, 문 앞에 소리 없이 놓아 주세요" oninput="checkPayKeywords()">
-        </div>
         <div class="field">
           <label>포장 · 손잡이 상태 (픽러너 배려)</label>
           <div class="preset-row" id="pack-presets">
@@ -11981,16 +12282,16 @@
         <span id="auth-invite-text"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-gift"/></svg>이웃님이 보낸 초대장 · 첫 픽을 완료하면 둘 다 혜택</span>
       </div>
       <!-- v4.5.22 대기업 표준 로그인 — 카카오 1초 + 네이버·구글·Apple 원형 -->
-      <button type="button" class="auth-3s kakao" onclick="startWithKakao()">
+      <button type="button" class="auth-3s kakao" onclick="startWithKakao(this)">
         <svg class="duo" style="width:19px;height:19px;--i1:#181A1F;--i2:#181A1F;" aria-hidden="true"><use href="#du-chat"/></svg>
         카카오로 1초 시작
       </button>
       <div class="auth-socials" role="group" aria-label="다른 방법으로 시작">
-        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버')"><i aria-hidden="true">N</i>네이버</button>
-        <button type="button" class="auth-social google" onclick="startWithProvider('구글')"><i aria-hidden="true">G</i>구글</button>
-        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple')"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.7 2.3 2.9 2.2 1.2 0 1.6-.7 3-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.9-1.1-2.9-3.5ZM14.2 6.3c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.7-1.3Z"/></svg></i>Apple</button>
+        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버', this)"><i aria-hidden="true">N</i>네이버</button>
+        <button type="button" class="auth-social google" onclick="startWithProvider('구글', this)"><i aria-hidden="true">G</i>구글</button>
+        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple', this)"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.7 2.3 2.9 2.2 1.2 0 1.6-.7 3-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.9-1.1-2.9-3.5ZM14.2 6.3c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.7-1.3Z"/></svg></i>Apple</button>
       </div>
-      <button type="button" class="auth-phone-link" onclick="startWithPhone()">휴대폰 번호로 시작</button>
+      <button type="button" class="auth-phone-link" onclick="startWithPhone(this)">휴대폰 번호로 시작</button>
       <div class="auth-terms-line">시범판은 네 가지 방법 모두 바로 입장할 수 있어요 · 정식판은 본인인증으로 연결됩니다.</div>
       <div class="field" style="margin-top:12px;">
         <label for="auth-nick">사용할 닉네임</label>
@@ -12009,7 +12310,7 @@
         <span><b>[선택]</b> 마케팅 정보 수신(이벤트·혜택 알림)에 동의합니다.</span>
       </label>
       <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>인증 배지는 계정 인증을 마치면 표시돼요. 상대에게는 닉네임과 인증 배지만 보입니다.</div>
-      <button type="button" class="btn btn-primary" id="auth-save-btn" onclick="saveAuth()">동의하고 시작하기</button>
+      <button type="button" class="btn btn-primary" id="auth-save-btn" onclick="saveAuth()">동의하고 입장하기</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('auth-modal')">닫기</button>
     </div>
   </div>
@@ -12847,11 +13148,21 @@
         <span class="il-url" id="invite-code">링크를 만드는 중…</span>
         <button type="button" class="il-copy" onclick="copyInviteLink()">복사</button>
       </div>
+      <!-- v4.5.31 [3] 공유 시트 표준 — 원형 브랜드 아이콘 5종 한 줄(검은 네모 깨짐 제거) -->
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-chat"/></svg></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-mail"/></svg></i>문자</button>
-        <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">⋯</i>더보기</button>
+        <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#191600" d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.4 1.6 4.5 4 5.8-.2.7-.7 2.4-.8 2.8 0 .3.1.4.4.3.4-.1 2.7-1.8 3.4-2.3.6.1 1.3.2 2 .2 5 0 9-3.1 9-6.9s-4-6.8-9-6.8Z"/></svg>
+        </i>카카오톡</button>
+        <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5" fill="none" stroke="#FFFFFF" stroke-width="1.9"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#FFFFFF" stroke-width="1.9"/><circle cx="17.1" cy="6.9" r="1.25" fill="#FFFFFF"/></svg>
+        </i>인스타 DM</button>
+        <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3.4c-4.8 0-8.7 3-8.7 6.7 0 2.2 1.3 4.1 3.4 5.4l-.7 3 3.2-1.7c.9.2 1.8.3 2.8.3 4.8 0 8.7-3 8.7-6.7S16.8 3.4 12 3.4Z" fill="#FFFFFF"/></svg>
+        </i>문자</button>
+        <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
+        </i>더보기</button>
       </div>
       <div class="inv-reward-line">친구가 첫 픽을 완료하는 순간 · 초대한 나와 친구 <b>둘 다</b> 동시 지급<br>안심이용료 500원 무료 + 2시간 우선 매칭권</div>
       <div class="inv-status-mini" id="invite-status">링크를 만들면 자동으로 복사돼요 · 친구는 코드 입력 없이 바로 연결돼요</div>
@@ -12881,7 +13192,7 @@
     <span class="cf-k" id="cf-k">1건 담김</span>
     <span class="cf-v" id="cf-v"><b>0원</b> 정산 예정</span>
   </button>
-  <button type="button" class="cf-go" onclick="askDepartCourse()">픽 출발!<svg class="duo" aria-hidden="true"><use href="#du-arrow"/></svg></button>
+  <button type="button" class="cf-go" onclick="askDepartCourse()">지금 출발<svg class="duo" aria-hidden="true"><use href="#du-arrow"/></svg></button>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite">
@@ -13347,6 +13658,7 @@
   function openAuthModal() {
     document.getElementById("auth-nick").value = myUser ? myUser.nickname : "";
     document.getElementById("auth-modal").classList.remove("hidden");
+    document.querySelectorAll("#auth-modal .auth-3s.picked, #auth-modal .auth-social.picked").forEach(b => b.classList.remove("picked"));
     checkAuthReady();
   }
 
@@ -15417,8 +15729,9 @@
           <div class="tm-map" id="trk-map"></div>
           <div class="lm-top">
             <span class="lm-dot" aria-hidden="true"></span>
-            <span class="live-tag" aria-label="실시간">LIVE</span>
+            <span class="live-tag" aria-label="실시간">실시간</span>
             <span class="lm-k">${curStep === 0 ? "물건 가지러 이동 중" : "다음 전달지로 이동 중"}</span>
+            <span class="live-flow" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
             <span class="lm-v">· <b>${esc(shortPlace(curStep === 0 ? cur.from_loc : cur.to_loc))}</b> (${pos}번째 · 전체 약 ${totalMin}분)</span>
           </div>
         </div>
@@ -15439,7 +15752,7 @@
           </div>
           <span class="th-pct">${pct}%</span>
         </div>
-        <div class="trk-bar"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div>
+        <div class="trk-bar"><i style="width:${pct}%"></i><span class="trk-mode-ico" aria-hidden="true" style="left:${pct}%">${PICKRUN_ICONS[mode] || PICKRUN_ICONS.walk}</span></div>
         ${typeof trkStepsHtml === "function" ? trkStepsHtml(curStep) : ""}
         ${ownerView
           ? `<button type="button" class="trk-safelink" onclick="quickSafeLink('${cur.id}')">
@@ -15597,8 +15910,9 @@
           <div class="tm-map" id="trk-map"></div>
           <div class="lm-top">
             <span class="lm-dot" aria-hidden="true"></span>
-            <span class="live-tag" aria-label="실시간">LIVE</span>
+            <span class="live-tag" aria-label="실시간">실시간</span>
             <span class="lm-k">${step === 0 ? (ownerView ? "픽러너가 물건 가지러 이동 중" : "물건 가지러 이동 중") : (ownerView ? "전달하러 이동 중" : "물건 받아 이동 중")}</span>
+            <span class="live-flow" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
             <span class="lm-v">· <b>${esc(shortPlace(step === 0 ? m.from_loc : m.to_loc))}</b> (약 ${Number(etaM.mins) || 0}분)</span>
             <span class="lm-gps${ownerView ? " hidden" : ""}"><svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg>실시간</span>
           </div>
@@ -15621,7 +15935,7 @@
           </div>
           <span class="th-pct">${pct}%</span>
         </div>
-        <div class="trk-bar"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div>
+        <div class="trk-bar"><i style="width:${pct}%"></i><span class="trk-mode-ico" aria-hidden="true" style="left:${pct}%">${PICKRUN_ICONS[etaM.mode] || PICKRUN_ICONS.walk}</span></div>
         ${typeof trkStepsHtml === "function" ? trkStepsHtml(step) : ""}
         ${bigButton}
         <!-- v4.5.24 2) 중복 버튼·빠른 멘트·진행 단계는 없앨고 — 작은 [채팅] 하나만 -->
@@ -15779,6 +16093,9 @@
       if (!res.ok) { showToast(data.error || "처리 실패", "alert"); return; }
       allCalls = data.calls;
       playPickDing();
+      // v4.5.31 ⑧ [전달 완료] 등 핵심 단계 — 처리되면 이중 진동으로 확실히 손맛을 남깁니다.
+      buzz(16);
+      setTimeout(() => { try { buzz(14); } catch (e) {} }, 95);
       renderActiveMission();
       renderCalls();
       renderMap();
@@ -16185,6 +16502,7 @@
 
   function setTransit(mode) {
     if (!TRANSITS[mode]) return;
+    if (mode !== transitMode) buzz(16);
     transitMode = mode;
     try { localStorage.setItem("pickgo_transit", mode); } catch (e) {}
     renderCalls();
@@ -16267,17 +16585,31 @@
       return;
     }
     courseBasket.push(id);
-    renderCoursePanel();
+    renderCoursePanel(true);
     renderCalls();
     playTapSfx();
-    buzz(10);
-    showToast(`내 코스 ${courseBasket.length}번째로 담았어요. ↑↓로 방문 순서를 정해 보세요.`, "depart");
+    // v4.5.31 ⑧⑫ 담기는 순간 [톡!] — 18ms + 살짝 늦은 14ms 이중 진동, 카드도 톡 튑니다.
+    buzz(18);
+    setTimeout(() => { try { buzz(14); } catch (e) {} }, 85);
+    popJustAddedCard(id);
+    showToast(`내 코스에 담겼어요 · ${courseBasket.length}건 (최대 3건)`, "depart");
+  }
+
+  // v4.5.31 ⑫ 담은 카드만 살짝 튀어 오르는 피드백
+  function popJustAddedCard(id) {
+    try {
+      const card = document.querySelector(`#call-list .call-card[onclick*="'${id}'"]`);
+      if (!card) return;
+      card.classList.add("cc-pop");
+      setTimeout(() => card.classList.remove("cc-pop"), 460);
+    } catch (e) {}
   }
 
   function removeFromCourse(id) {
     courseBasket = courseBasket.filter(x => x !== id);
     renderCoursePanel();
     renderCalls();
+    buzz(12);
   }
 
   function clearCourse() {
@@ -16285,6 +16617,7 @@
     courseBasket = [];
     renderCoursePanel();
     renderCalls();
+    buzz(12);
     showToast("코스를 비웠어요. 다시 담아도 순서는 자유롭게 정할 수 있어요.");
   }
 
@@ -16392,12 +16725,13 @@
     el.innerHTML = `<span class="cp-k">${esc(cap)} </span><b class="cp-v">${val}</b>`;
   }
 
-  function renderCoursePanel() {
+  function renderCoursePanel(justAdded) {
     const panel = document.getElementById("course-panel");
     if (!panel) return;
     const list = courseCalls();
     if (!list.length) {
       panel.classList.add("hidden");
+      panel.classList.remove("filled", "pop");
       setText("course-count", 0);
       setCourseStat("course-time", `${transitLabel()} 약`, "0분");
       setCourseStat("course-earn", "0건 ·", "0원");
@@ -16413,6 +16747,14 @@
       return;
     }
     panel.classList.remove("hidden");
+    // v4.5.31 ⑫ 담기면 코스 카드 외곽이 선명한 노란 2px — 0.1초에 "여기에 담겼구나"
+    panel.classList.toggle("filled", list.length > 0);
+    if (justAdded) {
+      panel.classList.remove("pop");
+      try { void panel.offsetWidth; } catch (e) {}
+      panel.classList.add("pop");
+      setTimeout(() => panel.classList.remove("pop"), 480);
+    }
     setText("course-count", list.length);
     const aiBtn = document.getElementById("course-ai-btn");
     if (aiBtn) aiBtn.disabled = list.length < 2;
@@ -16470,6 +16812,8 @@
     const eta = {};
     list.forEach(c => { eta[c.id] = pickEtaMinutes(c); });
     if (!busyStart("course-start")) return;
+    // v4.5.31 ⑧ [확정하고 지금 출발하기] — 누르는 순간 18ms, 출발 성공에 이중 진동
+    buzz(18);
     try {
       const res = await fetch("api/course/start", {
         method: "POST",
@@ -16487,6 +16831,8 @@
       loadMyPickgo();
       speakPickrun(`${ids.length}건 코스로 출발할게요. 순서대로 안전하게 다녀오겠습니다.`);
       celebrate(`${ids.length}건 코스 출발! 순서대로 안전하게!`);
+      buzz(20);
+      setTimeout(() => { try { buzz(16); } catch (e) {} }, 110);
       showToast(`${ids.length}건 코스를 출발했어요. 진행 중에는 경로·순서·새 픽이 잠깁니다 — 정시 도착 보호.`, "depart");
       brandPulse();
       announcePick("지금 출발할게요. 안전하게 다녀오세요.");
@@ -16862,6 +17208,12 @@
       btn.classList.add("spin");
       setTimeout(() => btn.classList.remove("spin"), 700);
     }
+    // v4.5.31 ⑦ 지도 헤더의 [↻ 새 픽]도 같이 돌아 새로 불러왔음을 보여 줍니다.
+    const mbtn = document.getElementById("map-newpick-btn");
+    if (mbtn) {
+      mbtn.classList.add("spin");
+      setTimeout(() => mbtn.classList.remove("spin"), 700);
+    }
     try {
       const res = await fetch("api/load");
       if (res.ok) {
@@ -16948,7 +17300,7 @@
       return;
     }
 
-    listEl.innerHTML = calls.map(c => {
+    listEl.innerHTML = calls.map((c, ci) => {
       const p = callParts(c);
       const mine = c.owner_id === myUid;
       const near3 = !mine && routeExtraOf(c) <= 3;
@@ -16963,10 +17315,18 @@
       const inCourse = courseBasket.includes(c.id);
       const addBtn = mine
         ? `<span class="cc-own">내가 올린 픽</span>`
-        : `<button type="button" class="cc-add2${inCourse ? " added" : ""}" onclick="toggleCourseFromCard(event,'${c.id}')" aria-pressed="${inCourse ? "true" : "false"}" aria-label="${inCourse ? esc(p.name) + " 내 코스에서 빼기" : esc(p.name) + " 내 코스에 담기"}">${inCourse ? "✓ 담김" : "＋ 내 길에 담기"}</button>`;
+        : `<button type="button" class="cc-add2${inCourse ? " added" : ""}" onclick="toggleCourseFromCard(event,'${c.id}')" aria-pressed="${inCourse ? "true" : "false"}" aria-label="${inCourse ? esc(p.name) + " 코스에서 빼기" : esc(p.name) + " 코스에 담기"}">${inCourse ? "✓ 코스 담김" : "+ 코스 담기"}</button>`;
       // v4.5.29 내 길 위 픽이면 [내 길에서 +N분] — 담으면 바로 내 동선에 얹힌다는 뜻을 카드에서 바로 보여 줍니다.
       const onMyWay = routeIsSet() && routeMatch(c);
       const etaTxt = onMyWay ? `내 길에서 ${etaChip(c)}` : etaChip(c);
+      // v4.5.31 [3] 목록 2~3번째 사이 1줄 혜택 띠 — 스크롤 끝까지 안 내려도 혜택이 바로 보입니다.
+      const giftBand = ci === 1
+        ? `<button type="button" class="list-gift" onclick="openInviteQuick()" aria-label="친구 초대 혜택 보기 · 둘 다 500원 무료 + 2시간 우선 매칭권">
+            <span class="lg-gift" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-gift"/></svg></span>
+            <span>친구 초대하면 둘 다 500원 무료 + 2시간 우선 매칭권</span>
+            <span class="lg-go" aria-hidden="true">›</span>
+          </button>`
+        : "";
       return `
       <article class="call-card v2${mine ? " mine" : ""}${near3 ? " near3" : ""}${flash ? " flash" : ""}" onclick="openCallSheet('${c.id}')" role="button" tabindex="0"
         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCallSheet('${c.id}');}"
@@ -16984,7 +17344,7 @@
           <div class="cc-price"><span class="num">${c.price.toLocaleString()}</span><span class="won">원</span></div>
           ${addBtn}
         </div>
-      </article>`;
+      </article>${giftBand}`;
     }).join("");
   }
 
@@ -17523,16 +17883,16 @@
      은행 타일 → 계좌번호 → 1원 보내기 → 입금자명 픽런XXXX 4자리 확인
      ══════════════════════════════════════════════════════════════ */
   const PAYOUT_BANKS = [
-    { n: "카카오뱅크", bg: "#FFE812", fg: "#191600", s: "카" },
-    { n: "토스뱅크", bg: "#0064FF", fg: "#FFFFFF", s: "토" },
-    { n: "KB국민", bg: "#FFB800", fg: "#3A2A00", s: "KB" },
-    { n: "신한", bg: "#0046FF", fg: "#FFFFFF", s: "신" },
-    { n: "우리", bg: "#0067AC", fg: "#FFFFFF", s: "우" },
-    { n: "하나", bg: "#008485", fg: "#FFFFFF", s: "하" },
-    { n: "NH농협", bg: "#00A651", fg: "#FFFFFF", s: "NH" },
-    { n: "IBK기업", bg: "#00A0E9", fg: "#FFFFFF", s: "IBK" },
-    { n: "새마을", bg: "#009E60", fg: "#FFFFFF", s: "새" },
-    { n: "우체국", bg: "#E60012", fg: "#FFFFFF", s: "우" }
+    { n: "카카오뱅크", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#FFE812"/><path d="M11.4 8.6h2v14.8h-2z" fill="#191600"/><path d="M13.2 8.6h4.4a3.6 3.6 0 0 1 0 7.2h-4.4z" fill="#191600"/><path d="M13.2 15.8h5a4 4 0 0 1 0 8h-5z" fill="#191600"/></svg>` },
+    { n: "토스뱅크", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0064FF"/><path d="M7.6 22.2c4 0 6.8-2.1 8.6-5.8 1.5-3 3.1-4.9 5.6-5.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="23.4" cy="9.6" r="2.6" fill="#FFFFFF"/></svg>` },
+    { n: "KB국민", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.6l3.5 9.1 9.7 3.6-9.7 3.6L16 29.4l-3.5-10.5L2.8 15.3l9.7-3.6z" fill="#FFB800"/></svg>` },
+    { n: "신한", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0046FF"/><path d="M22.2 10.8c-1.6-1.6-3.7-2.4-5.9-2.4-3.2 0-5.5 1.8-5.5 4.4 0 2.1 1.5 3.4 4.4 4.1l2.3.6c2.1.5 3 1.2 3 2.3 0 1.3-1.3 2.1-3.2 2.1-2 0-3.8-.9-5.4-2.4" fill="none" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round"/></svg>` },
+    { n: "우리", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0067AC"/><path d="M25.4 8.4c-2.6.4-4.7 1.7-6.3 3.9l-2.6 3.6-3.6.4c-2.7.4-4.6 1.7-5.6 3.9 2.2.2 3.9.1 5.2-.3 1.6-.5 2.9-1.5 3.9-3l2.6-3.9 4.2-.6 2.2-4z" fill="#FFFFFF"/></svg>` },
+    { n: "하나", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.6" y="1.6" width="28.8" height="28.8" rx="9.4" fill="#008485"/><path d="M11 9.6v12.8M21 9.6v12.8M11 16h10" fill="none" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round"/><circle cx="24.4" cy="8.4" r="2" fill="#8FD3A8"/></svg>` },
+    { n: "NH농협", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#00A651"/><path d="M16 25.6V15.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><path d="M16.2 15.8c-1.2-1.2-3.2-2.6-5.4-3.4-1.9-.7-3.4-.8-4.4-.6.2 2.4 1.4 4.2 3.3 5.1 2.1.9 4.6.4 6.5-1.1z" fill="#FFFFFF"/><path d="M16.2 18.4c1.2-1.2 3.2-2.6 5.4-3.4 1.9-.7 3.4-.8 4.4-.6-.2 2.4-1.4 4.2-3.3 5.1-2.1.9-4.6.4-6.5-1.1z" fill="#C6E86F"/></svg>` },
+    { n: "IBK기업", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#00A0E9"/><circle cx="10" cy="9.4" r="1.5" fill="#FFFFFF"/><path d="M10 12.6v8.2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><path d="M15.4 9.6h4.2a3.3 3.3 0 0 1 0 6.6h-4.2z" fill="#FFFFFF"/><path d="M15.4 15.8h4.9a3.6 3.6 0 0 1 0 7.2h-4.9z" fill="#FFFFFF"/></svg>` },
+    { n: "새마을", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#009E60"/><path d="M7 21.6V10.4l4.6 5.8 4.6-5.8v11.2" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.4 12.6a5 5 0 1 0 .1 5.6" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/><path d="M22.6 16.2h3" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/></svg>` },
+    { n: "우체국", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#E60012"/><path d="M24.8 8.8c-2.2.4-4.1 1.5-5.7 3.2l-2.8 3.1-3.8-.3 3.2 2.6-1.7 4.9 4.2-2.7 4.2 2.7-1.7-4.9 3.1-2.7c2-1.8 2.7-3.9 2-5.9z" fill="#FFFFFF"/></svg>` }
   ];
   let payoutAccount = null;
   let bankPick = null;
@@ -17596,8 +17956,8 @@
     const box = document.getElementById("bank-tiles");
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
-      `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" style="background:${b.bg};color:${b.fg};">${b.s}</span>${b.n}
+      `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
+        <span class="bt-logo" aria-hidden="true">${b.svg}</span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -18400,7 +18760,10 @@
     const liveEl = document.getElementById("map-live-count");
     if (!spotsEl || !pinsEl) return;
 
-    const open = allCalls.filter(c => c.status === "open");
+    const allOpen = allCalls.filter(c => c.status === "open");
+    // v4.5.31 ⑤ 반경 슬라이더·빠른 버튼과 지도 핀·숫자·목록을 실시간 연동 — 반경 안 픽만 남깁니다.
+    const rs = mapRadiusState();
+    const open = allOpen.filter(c => distanceOfCall(c, rs.center) <= rs.radius);
     if (selectedMapCall && !open.some(c => c.id === selectedMapCall)) selectedMapCall = null;
 
     // v4.5.25 진짜 리얼 지도(Leaflet) — 실제 도로·아파트·지하철이 보이는 지도 위에 핀을 찍습니다.
@@ -18437,6 +18800,12 @@
 
     if (countEl) countEl.textContent = open.length + "건";
     if (liveEl) liveEl.textContent = open.length;
+    const radiusNote = document.getElementById("map-radius-note");
+    if (radiusNote) {
+      radiusNote.innerHTML = open.length
+        ? `내 위치 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안 픽 <b>${open.length}건</b> · 핀을 누르면 카드가 강조돼요`
+        : `내 위치 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안에 지금 뜬 픽이 없어요`;
+    }
     renderAreaHint(open);
 
     // v4.5.18 지도에서 동네 힌트를 누르면 그 동네 픽만 아래 목록에 모아 보여 줍니다.
@@ -18444,19 +18813,34 @@
       ? open.filter(c => areaNameOf(c.from_loc) === mapAreaFilter || areaNameOf(c.to_loc) === mapAreaFilter)
       : open;
     if (listEl) {
-      listEl.innerHTML = shown.length
-        ? shown.map(c => {
+      if (shown.length) {
+        listEl.innerHTML = shown.map(c => {
           const sel = c.id === selectedMapCall ? " focus" : "";
-          return `<button type="button" class="mcall${sel}" data-call="${c.id}" onclick="openFromMap('${c.id}')">
-            <span class="mc-thumb">${thumbHtml(c)}</span>
-            <span class="mc-body">
-              <span class="mc-route"><em>${esc(c.from_loc)}</em><svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg><em>${esc(c.to_loc)}</em></span>
-              <span class="mc-item">${esc(c.item)}</span>
+          const inC = courseBasket.includes(c.id);
+          return `<div class="mcall${sel}" data-call="${c.id}">
+            <button type="button" class="mc-hit" onclick="openFromMap('${c.id}')" aria-label="${esc(c.from_loc)} → ${esc(c.to_loc)} 픽 상세 보기">
+              <span class="mc-thumb">${thumbHtml(c)}</span>
+              <span class="mc-body">
+                <span class="mc-route"><em>${esc(c.from_loc)}</em><svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg><em>${esc(c.to_loc)}</em></span>
+                <span class="mc-item">${esc(c.item)}</span>
+              </span>
+            </button>
+            <span class="mc-side">
+              <span class="mc-price"><b>${c.price.toLocaleString()}원</b><span>실수령 ${Math.round(c.price * 0.89).toLocaleString()}</span></span>
+              <button type="button" class="mc-add${inC ? " added" : (courseLocked() ? " locked" : "")}" onclick="toggleCourseFromCard(event,'${c.id}');renderMap();" aria-pressed="${inC ? "true" : "false"}" aria-label="${inC ? esc(c.item) + " 코스에서 빼기" : esc(c.item) + " 코스에 담기"}">${inC ? "✓ 코스 담김" : (courseLocked() ? "출발 중" : "+ 코스 담기")}</button>
             </span>
-            <span class="mc-price"><b>${c.price.toLocaleString()}원</b><span>실수령 ${Math.round(c.price * 0.89).toLocaleString()}</span></span>
-          </button>`;
-        }).join("")
-        : `<div class="card" style="padding:30px 18px;text-align:center;">${mascotHTML()}<div style="font-family:var(--font-display);font-size:13.5px;font-weight:800;color:var(--navy-800);">지금은 지도에 뜬 픽이 없어요!</div><div style="margin-top:5px;font-size:12.5px;font-weight:600;color:var(--muted-2);line-height:1.6;">새 픽이 올라오면 지도 핀으로 바로 보여드릴게요.</div></div>`;
+          </div>`;
+        }).join("");
+      } else if (allOpen.length && !open.length) {
+        // v4.5.31 ⑤ 반경 밖으로 밀려 비었을 때 — 1탭으로 반경을 넓히면 바로 채워집니다.
+        listEl.innerHTML = `<div class="map-radius-empty">
+          <b>반경 ${esc(boundaryLabel(rs.radius))} 안에 뜬 픽이 없어요</b>
+          <span>반경을 넓히면 지도와 이 목록에 바로 나타나요.</span>
+          <button type="button" onclick="widenBoundary()">반경 넓히기</button>
+        </div>`;
+      } else {
+        listEl.innerHTML = `<div class="card" style="padding:30px 18px;text-align:center;">${mascotHTML()}<div style="font-family:var(--font-display);font-size:13.5px;font-weight:800;color:var(--navy-800);">지금은 지도에 뜬 픽이 없어요!</div><div style="margin-top:5px;font-size:12.5px;font-weight:600;color:var(--muted-2);line-height:1.6;">새 픽이 올라오면 지도 핀으로 바로 보여드릴게요.</div></div>`;
+      }
     }
 
     if (!lfOn) {
@@ -19625,8 +20009,9 @@
     const ptr = document.getElementById("ptr");
     if (!main || !ptr || main.dataset.ptr === "1") return;
     main.dataset.ptr = "1";
-    const TRIGGER = 104;          // 95~110px 사이 — 살짝만 당겼을 때는 새로고침되지 않습니다.
-    const MAX_VISUAL = 100;
+    const TRIGGER = 68;           // v4.5.31 ⑨ 68px 부근에서 [톡!] — 손끝을 따라 깊게 당겨집니다.
+    const MAX_PULL = 130;         // 최대 당김 130px (110~130px 구간)
+    const RELEASE_MS = 420;       // 놓으면 0.42s 스프링 복귀
     const label = ptr.querySelector("b");
     const setLabel = (t) => { if (label) label.textContent = t; };
     let startY = 0;
@@ -19655,19 +20040,19 @@
     main.addEventListener("touchmove", (e) => {
       if (!pulling || !e.touches.length) return;
       rawDist = Math.max(0, e.touches[0].clientY - startY);
-      // 고무줄 탄성: 처음엔 손끝을 따라오고, 깊게 당길수록 천천히 늘어납니다.
-      const eased = rawDist <= 0 ? 0 : Math.round((1 - Math.exp(-rawDist / 130)) * 160);
+      // 고무줄 탄성: 처음엔 손끝을 따라오고, 깊게 당길수록 천천히 늘어나 최대 130px까지.
+      const eased = rawDist <= 0 ? 0 : Math.round((1 - Math.exp(-rawDist / 150)) * 220);
       if (rawDist > 4) ptr.classList.add("on");
       // v4.5.18 인디케이터는 상단에 고정 — 움직임은 두 색 점(크기·회전)이 담당합니다.
-      // v4.5.18 두 색 시그니처 점 — 당긴 비율만큼 커지고 같이 돌아갑니다.
-      setDots((0.62 + Math.min(1, eased / 88) * 0.5).toFixed(2), rawDist * 1.8);
-      setPull(Math.min(86, eased * 0.62));
+      // v4.5.31 ⑨ 두 색 점 + 노란 원형 리프레시 링 — 당긴 비율만큼 커지고 같이 돌아갑니다.
+      setDots((0.62 + Math.min(1, eased / 104) * 0.5).toFixed(2), rawDist * 1.8);
+      setPull(Math.min(MAX_PULL, eased));
       const nowArmed = rawDist >= TRIGGER;
       if (nowArmed !== armed) {
         armed = nowArmed;
         ptr.classList.toggle("armed", armed);
         setLabel(armed ? "놓으면 새 픽을 불러와요" : "조금 더 당겨 주세요");
-        buzz(armed ? 8 : 4);
+        if (armed) { buzz(16); }
       }
     }, { passive: true });
     main.addEventListener("touchend", () => {
@@ -19677,8 +20062,8 @@
       ptr.style.transition = "";
       ptr.style.transform = "";
       if (rawDist >= TRIGGER) {
-        // 탁! 하고 묵직하게 — 이중 진동 + 짧은 완료음 + 두 색 점 교차 회전
-        try { if (navigator.vibrate) navigator.vibrate([12, 40, 18]); } catch (err) {}
+        // v4.5.31 ⑨ 톡! 하고 묵직하게 — 이중 진동 + 짧은 완료음 + 노란 링 회전
+        try { if (navigator.vibrate) navigator.vibrate([14, 44, 18]); } catch (err) {}
         playPickDing();
         ptr.classList.add("refreshing");
         setDots(1, 0);
@@ -20672,35 +21057,54 @@
     }
     return ready;
   }
-  function startWithKakao() {
+  // v4.5.31 ⑬ 소셜을 고르면 선택 표시(✓) + 아래 [동의하고 입장하기]가 바로 보이게 스크롤·강조
+  function markAuthPicked(btn, name) {
+    document.querySelectorAll("#auth-modal .auth-3s, #auth-modal .auth-social").forEach(b => b.classList.remove("picked"));
+    if (btn && btn.classList) btn.classList.add("picked");
+    const save = document.getElementById("auth-save-btn");
+    if (save) {
+      save.classList.remove("auth-flash");
+      setTimeout(() => {
+        try { if (save.scrollIntoView) save.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        save.classList.add("auth-flash");
+        setTimeout(() => save.classList.remove("auth-flash"), 2600);
+      }, 70);
+    }
+    showToast(`${name}로 시작할 준비가 됐어요 · 아래 [동의하고 입장하기]를 눌러 주세요`, "honey");
+  }
+
+  function startWithKakao(btn) {
     const age = document.getElementById("auth-age");
     const terms = document.getElementById("auth-terms");
     if (age) age.checked = true;
     if (terms) terms.checked = true;
     checkAuthReady();
-    showToast("카카오 인증 연결 · 시범판은 바로 입장할 수 있어요", "honey");
     const nick = document.getElementById("auth-nick");
     if (nick && !nick.value.trim()) nick.value = "김포이웃";
+    markAuthPicked(btn, "카카오");
+    buzz(14);
     brandPulse();
   }
-  function startWithProvider(name) {
+  function startWithProvider(name, btn) {
     const age = document.getElementById("auth-age");
     const terms = document.getElementById("auth-terms");
     if (age) age.checked = true;
     if (terms) terms.checked = true;
     checkAuthReady();
-    showToast(`${name} 계정으로 시작 · 시범판은 바로 입장할 수 있어요`, "honey");
     const nick = document.getElementById("auth-nick");
     if (nick && !nick.value.trim()) nick.value = "김포이웃";
+    markAuthPicked(btn, name);
+    buzz(14);
     brandPulse();
   }
-  function startWithPhone() {
+  function startWithPhone(btn) {
     const age = document.getElementById("auth-age");
     const terms = document.getElementById("auth-terms");
     if (age) age.checked = true;
     if (terms) terms.checked = true;
     checkAuthReady();
-    showToast("휴대폰 번호 인증 · 시범판은 바로 입장할 수 있어요", "depart");
+    markAuthPicked(null, "휴대폰 번호");
+    buzz(14);
   }
 
   /* ── 내 계정 관리 ─────────────────────────────────────── */
@@ -20823,7 +21227,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.30 업데이트 · 대기업 11대 마감 + 채팅방 풀스크린(키보드 튕김 0)", d: "2026.12.10", n: true,
+    { t: "v4.5.31 업데이트 · 12대 정밀 마감 + 초대·코스 담기·반경 연동", d: "2026.12.10", n: true,
+      b: "어색하던 빨간 영문 실시간 배지를 전부 걷어내고 한국어 [● 실시간] 칩과 문구 옆으로 차례대로 흐르는 [› › ›] 화살표로 바꿨습니다. 진행 바에 박혀 있던 정적인 검은 링 대신 지금 이동수단(도보·자전거·차량) 미니 아이콘이 진행 바 위에서 톡톡 움직이고, 노란 빛 물결이 왼쪽에서 오른쪽으로 스르륵 흐릅니다. 지도 위 내 위치·픽러너 마커에는 2겹 실시간 파동 링을, 경로 점선에는 더 또렷한 흐름을 넣었습니다. [＋ 내 길에 담기]는 [＋ 코스 담기]로 바뀌고 담기면 [✓ 코스 담김] — 하얀 카드에 묻혀 있던 버튼을 연노랑(#FFF8DB) 바탕 + 노란 테두리 + 굵은 먹색 글씨로 올려 0.5초에 눈에 꽂힙니다. 상단은 [안심센터] 글자를 방패 아이콘 버튼으로 압축하고 그 자리에 [초대] 알약 버튼을 놓았으며(360·390·430px 안 잘림), 목록 2~3번째 픽 사이에 [친구 초대하면 둘 다 500원 무료 + 2시간 우선 매칭권] 얇은 혜택 띠를 넣었습니다. 친구에게 픽런 추천 시트는 검게 깨지던 [링크 복사]를 걷어내고 링크 복사·카카오톡·인스타 DM·문자·더보기 원형 브랜드 아이콘 5종 한 줄로 통일했습니다. 목록 서브 문구는 [1건만 담아도 바로 출발! (최대 3건까지 한 번에)], 코스 제목은 [내 코스 · 1건 담김 (최대 3건)]으로 명확해졌고, 경로 입력 칸의 겹쳐 보이던 [› ›] 화살표도 1개로 정리했습니다. 픽존 지도의 반경 슬라이더(300m~5km)·빠른 버튼은 이제 지도 핀·[지도 근처 픽 N건]·아래 목록과 실시간으로 연동돼 반경 안 픽만 남고, 지도 카드에도 [+ 코스 담기]와 [↻ 새 픽]이 붙었습니다. [지금 픽 많은 곳]은 라벨과 동네 칩을 위/아래로 갈라 [구래동 5건]이 반토막 나던 잘림을 없앴고, 담으면 코스 카드 외곽이 노란 2px로 감싸지며 숫자 배지와 [톡!] 애니메이션, 아래 목록을 보는 중엔 [1건 담김 · 8,900원 | 지금 출발 ›] 카트 바가 쓱 올라옵니다. 도보·자전거·차량 전환, 코스 담기, 확정하고 지금 출발하기, 전달 완료, 1원 인증·출금마다 진동을 통일했고, 당겨서 새로고침은 최대 130px까지 고무줄처럼 깊게 당겨져 68px 부근에서 톡! 진동과 노란 원형 회전, 놓으면 0.42s 스프링으로 돌아옵니다. 픽 올리기의 [핵심 메모]는 물건 이름 바로 아래 1줄로 꺼내 누구나 바로 적을 수 있게 했고, 로그인 시트는 소셜을 고르면 ✓ 표시와 함께 [동의하고 입장하기]가 바로 보이도록 연결했습니다. 정산 계좌 연결의 은행 10곳은 가짜 같은 1글자 네모를 걷어내고 카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협·IBK기업·새마을·우체국 각 은행 고유 심볼을 선명한 인라인 SVG로 넣어 실제 계좌 연결 창과 같은 신뢰감을 냈습니다." },
+    { t: "v4.5.30 업데이트 · 대기업 11대 마감 + 채팅방 풀스크린(키보드 튕김 0)", d: "2026.12.10", n: false,
       b: "[물건 가지러 이동 중] 앞의 죽은 점을 은은하게 퍼졌다 줄어드는 노란 펄스 점과 작은 LIVE 뱃지로 바꾸고, 지도 위 내 위치 핀에는 실시간 파동 링 · 경로 점선에는 목적지로 흐르는 애니메이션을 넣었습니다(픽러너·요청자·안심 링크 모두). [출발]·[도착]을 누르면 반쪽 시트 대신 화면 100%를 쓰는 카카오T식 풀스크린 주소 검색이 스르륵 열려, 목록이 늘어나도 아래 칸을 밀어내며 튕기는 일이 없습니다(전국 주소는 수도권·현재 지역 우선, 최대 5건). 출금은 대기업 표준대로 계좌가 연결돼 있지 않으면 [정산 계좌 연결]이 먼저 열립니다 — 은행 타일(카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협 등) → 계좌번호 → [1원 보내기] → 입금자명 픽런XXXX 4자리 확인 → 연결되면 바로 출금 확인으로 이어지고, 이미 연결된 계좌는 [은행명 · •••• 1234]와 [계좌 변경] 1탭으로 끝납니다. 하단 5탭·아코디언·토스트·시트·풀스크린 검색이 cubic-bezier(0.22, 1, 0.36, 1) 감속으로 물 흐르듯 전환되고, 모든 버튼에 0.16초 눌림 탄성(scale 0.975)이 붙었습니다. 1·2·3건 코스는 중간 완료에 [N번째 전달 완료 · 남은 픽 N건], 마지막에는 묵직한 진동과 띠딩~ 소리와 함께 [N건 코스 모두 완수했어요!] 시그니처 카드에 완료한 각 픽의 노란 ✓와 최종 정산 합계를 보여 줍니다. 코스 버튼은 검정 [픽 출발!] 대신 노란 단일 주인공 [N건 확정하고 지금 출발하기 · 5,340원]이 되고, 그 버튼이 화면에 보일 땐 아래 플로팅 바가 숨어 버튼이 두 개 겹치지 않습니다. 경로 입력 칸은 흰 바탕·선명한 테두리·[입력·변경 ›]로 [여기에 쓰는 칸]임을 1초에 알리고, 모달 안쪽도 ● ─ 노란 점 표식과 [출발할 역·동네·주소] 플레이스홀더로 통일했습니다. 뒤집기는 흰색+얇은 테두리로 가볍게, 도보·자전거·차량 선택은 연노랑(#FFF8DB)+노란 테두리로 바꾸고 핵심 실행 버튼은 픽런 노랑(#FFC800)+먹색 글씨(#181A1F)로 통일했습니다. AI 도우미는 브라우저 기계음 자동 재생을 끄고 차임음+말풍선으로 정제했으며, CLOVA Voice·OpenAI TTS 키만 연결하면 바로 자연스러운 음성이 나오도록 POST /api/tts를 준비했습니다. 픽존 지도에는 내 위치(또는 출발지) 중심의 은은한 노란 반경 동그라미(L.circle)가 살아나 300m~5km 슬라이더·빠른 버튼을 따라 실시간으로 커지고 줄어듭니다. 황금 픽러너 우선 매칭권이 켜져 있는 동안만 픽 잡기 상단과 내 정보에 [황금 픽러너 적용 중 · 01:58:42] 초 단위 배지가 고정 표시되고, 끄면 완전히 숨어 평소 화면은 그대로 깔끔합니다. 채팅방은 반쪽 시트를 걷어내고 화면 100%(100dvh) 고정으로 바꿔, 입력칸을 눌러 키보드가 올라와도 헤더·메시지 목록·하단 입력 바(+·입력칸·마이크·전송)가 튕기거나 잘리지 않습니다." },
     { t: "v4.5.29 업데이트 · 첫 화면 슈퍼 울트라(큰 경로 입력·2층 구역·2열 픽 카드)", d: "2026.12.09", n: false,
       b: "첫 화면에서 시선을 흩트리던 [안심배터리 40% · 보통 3분 연결] 줄을 걷어냈습니다(내 정보 맨 위에 그대로 있습니다). [내가 이동하는 길]의 경로 입력은 손가락으로 바로 누를 수 있는 큼직한 2단 입력 박스로 키우고, 왼쪽에 검은 점 출발 · 노란 점 도착을 세로로 이어 붙였습니다. 경로가 없으면 [어디서 출발해 어디로 가시나요?] 안내와 큰 검은 [경로 입력 ›] 단추가 먼저 보이고, 넣으면 출발지·도착지가 17px 굵은 글씨로 뜨며 도보·자전거·차량 3버튼이 아래에 그대로 남습니다. 위 구역은 연회색(#F4F6F8) 판, 아래 [실시간 뜬 픽]은 순백으로 갈라 10px 구분 띠를 넣었고, 중간에 끼어 있던 친구추천 배너는 픽 목록 맨 아래로 내렸습니다(좁은 화면에서 글자가 붙어 보이던 줄간격도 고쳤습니다). 경로를 넣으면 섹션 제목이 [내 길 위 맞춤 픽 N건 · 최대 +XX,000원]으로 바뀌고 [마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요] 안내가 한 줄 따라붙습니다. 필터 칩은 [전체·내 길 위·500m 이내·오늘 안에] 4개로 정리해 360px 화면에서도 잘리지 않고, 픽 카드는 왼쪽(사진·제목·구래동에서 받아 → 마전동 갖다주기·내 길에서 +N분·조회/같은 길)과 오른쪽(금액·[＋ 내 길에 담기]) 2열로 정렬해 단추가 가운데 붕 뜨지 않습니다." },
@@ -20861,7 +21267,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.30")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.31")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -22157,6 +22563,19 @@
       if (!prBoundaryCircle && typeof paintLeafletBoundary === "function") paintLeafletBoundary();
       updateBoundaryRadius(true);
     }
+    // v4.5.31 ⑤ 반경 안 픽만 — 지도 핀 · N건 · 목록을 같은 기준으로 바로 다시 계산
+    scheduleMapRadiusRender();
+  }
+
+  // 슬라이더를 빠르게 움직여도 죽 돌리지 않게 90ms에 한 번만 지도를 다시 그립니다.
+  let mapRadiusTimer = 0;
+  function scheduleMapRadiusRender() {
+    if (typeof renderMap !== "function") return;
+    if (mapRadiusTimer) return;
+    mapRadiusTimer = setTimeout(() => {
+      mapRadiusTimer = 0;
+      try { renderMap(); } catch (e) {}
+    }, 90);
   }
 
   function setBoundaryPreset(el, m) {
@@ -22317,6 +22736,17 @@
     if (!inviteLink) { createInvite(); return; }
     try { location.href = "sms:?body=" + encodeURIComponent(inviteShareText()); }
     catch (e) { copyText(inviteShareText()); showToast("문자 문구를 복사했어요", "honey"); }
+  }
+
+  // v4.5.31 [3] 인스타 DM — 문구+링크를 복사한 뒤 인스타 다이렉트를 엽니다(막히면 복사만).
+  function shareInviteInsta() {
+    if (!inviteLink) { createInvite(); return; }
+    copyText(inviteShareText());
+    buzz(12);
+    showToast("인스타 DM에 붙여넣을 문구와 링크를 복사했어요", "honey");
+    setTimeout(() => {
+      try { window.open("https://www.instagram.com/direct/inbox/", "_blank", "noopener"); } catch (e) {}
+    }, 260);
   }
 
   // 서버가 그린 ?invite= 코드 → 로그인 화면 배지 + 첫 화면 배너 + 자동 연결
@@ -22858,6 +23288,18 @@
     return [PR_DEFAULT_GEO.lat, PR_DEFAULT_GEO.lng];
   }
 
+  // v4.5.31 ⑤ 반경(boundaryRadius) 안에 들어온 픽만 — 슬라이더·빠른 버튼을 움직이면
+  // 지도 핀 · [지도 근처 픽 N건] · 아래 목록이 같은 기준으로 동시에 다시 계산됩니다.
+  function mapRadiusState() {
+    return { center: boundaryCenterGeo(), radius: Math.max(300, Number(boundaryRadius) || 1000) };
+  }
+  function distanceOfCall(c, center) {
+    try {
+      const g = geoForPlace(c && c.from_loc);
+      return gpsDistanceM(center[0], center[1], g.lat, g.lng);
+    } catch (e) { return 0; }
+  }
+
   function paintLeafletBoundary() {
     if (!prMapLayers || !prMapLayers.boundary || !window.L) return null;
     const L_ = window.L;
@@ -22939,18 +23381,20 @@
       });
     }
 
-    // 지금 뜬 픽 — 가격 핀 (같은 동네 여러 건은 겹치지 않게 살짝 흩어 놓습니다)
-    const areaCount = {};
+    // 지금 뜬 픽 — 가격 핀 (같은 자리에 겹치는 핀은 최소 간격을 두고 살짝 흘어 놓습니다)
+    const placedGeo = [];
     open.forEach(c => {
       const g = geoForPlace(c.from_loc);
-      const areaKey = String(c.from_loc || "").replace(/\s.*$/, "").slice(0, 6);
-      const idx = (areaCount[areaKey] = (areaCount[areaKey] || 0) + 1) - 1;
-      if (idx > 0) {
-        const ang = idx * 2.39996;
-        const rad = 0.0009 * Math.sqrt(idx) * 1.6;
+      // v4.5.31 한 자리에 몰린 핀도 가격까지 읽히도록 120m 간격으로 부드럽게 밀어냅니다.
+      let guard = 0;
+      while (placedGeo.some(p => gpsDistanceM(p.lat, p.lng, g.lat, g.lng) < 120) && guard < 9) {
+        guard++;
+        const ang = guard * 2.39996 + (String(c.id || "").length % 7);
+        const rad = 0.0011 * guard;
         g.lat += rad * Math.cos(ang);
         g.lng += (rad * Math.sin(ang)) / Math.cos(g.lat * Math.PI / 180);
       }
+      placedGeo.push({ lat: g.lat, lng: g.lng });
       const sel = c.id === selectedMapCall;
       const cls = "pr-pin" + (sel ? " sel" : "") + (c.owner_id === myUid ? " owner" : "");
       const icon = prDivIcon(`<span class="pp-body"><span class="pp-dot"></span><b>${Number(c.price || 0).toLocaleString()}원</b></span>`, cls);
@@ -22980,23 +23424,30 @@
         if (!b) return;
         const g = geoForPlace(p.dataset.place || "");
         const pt = map.latLngToContainerPoint([g.lat, g.lng]);
-        const hit = placed.some(q => Math.abs(q.x - pt.x) < 66 && Math.abs(q.y - pt.y) < 26);
+        const hit = placed.some(q => Math.abs(q.x - pt.x) < 58 && Math.abs(q.y - pt.y) < 24);
         if (hit) p.classList.add("tight");
         else placed.push(pt);
       });
     } catch (e) {}
 
-    // 처음 열 때는 지금 뜬 픽이 모두 보이게 화면을 맞추고, 사용자가 움직이면 그대로 둡니다.
+    // 처음 열 때는 내 반경(동그라미)이 한눈에 들어오게 화면을 맞추고, 사용자가 움직이면 그대로 둡니다.
+    // v4.5.31 [5] 반경이 기준이므로 지도도 반경 원에 맞춰 — 슬라이더를 좁히면 핀·라벨이 더 크게 보입니다.
     if (!prUserMoved && open.length) {
       try {
         map.invalidateSize();
-        const pts = open.map(c => {
-          const g = geoForPlace(c.from_loc);
-          return [g.lat, g.lng];
-        });
-        prFitting = true;
-        map.fitBounds(pts, { paddingTopLeft: [46, 34], paddingBottomRight: [58, 34], maxZoom: 14 });
-        setTimeout(function () { prFitting = false; }, 500);
+        if (prBoundaryCircle && prBoundaryCircle.getBounds) {
+          prFitting = true;
+          map.fitBounds(prBoundaryCircle.getBounds(), { padding: [16, 16], maxZoom: 15 });
+          setTimeout(function () { prFitting = false; }, 500);
+        } else {
+          const pts = open.map(c => {
+            const g = geoForPlace(c.from_loc);
+            return [g.lat, g.lng];
+          });
+          prFitting = true;
+          map.fitBounds(pts, { paddingTopLeft: [46, 34], paddingBottomRight: [58, 34], maxZoom: 14 });
+          setTimeout(function () { prFitting = false; }, 500);
+        }
       } catch (e) { prFitting = false; }
     }
     const host = map.getContainer();
@@ -23095,7 +23546,8 @@
     const onCallsTab = document.getElementById("tab-calls") && !document.getElementById("tab-calls").classList.contains("hidden");
     if (!list.length || !onCallsTab) { bar.classList.remove("show"); bar.classList.remove("hold"); return; }
     const t = courseTotals(list);
-    setText("cf-k", `${list.length}건 담김`);
+    // v4.5.31 ⑫ 대표 배달앱 카트 바처럼 [1건 담김 · 8,900원 | 지금 출발 ›]
+    setText("cf-k", `${list.length}건 담김 · ${Number(t.gross || 0).toLocaleString()}원`);
     const v = document.getElementById("cf-v");
     if (v) v.innerHTML = `<b>${Number(t.net || 0).toLocaleString()}원</b> 정산 예정 · ${esc(transitLabel())} ${courseMinutes(transitMode, list)}분`;
     // v4.5.30 ⑥ 위 코스 카드의 큰 노란 버튼이 화면에 보이면 중복 플로팅 바는 숨김(버튼 2개 겹침 0)

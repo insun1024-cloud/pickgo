@@ -39,7 +39,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.30"
+APP_VERSION = "4.5.31"
 
 # ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 ─────────────────
 # 픽러너 위치는 진행 중(active)인 픽에만, 배정된 픽러너만 올릴 수 있습니다.
@@ -698,7 +698,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v35";
+const CACHE_NAME = "pickrun-shell-v36";
 const SHELL = [
   "/",
   "/terms",
@@ -3932,7 +3932,13 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
 .now{{margin-top:10px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#191F28}}
 .now .live-dot{{width:7px;height:7px;border-radius:99px;background:#FFC800;animation:nowPulse 1.5s ease-out infinite}}
 @keyframes nowPulse{{0%{{box-shadow:0 0 0 0 rgba(255,200,0,.62)}}62%{{box-shadow:0 0 0 8px rgba(255,200,0,0)}}100%{{box-shadow:0 0 0 0 rgba(255,200,0,0)}}}}
-.now .live-tag{{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:4px;background:#FF3B30;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.06em}}
+.now .live-tag{{display:inline-flex;align-items:center;gap:3px;height:16px;padding:0 6px 0 5px;border-radius:99px;background:#FFF4CC;color:#8F6200;border:1px solid #FFE08A;font-size:8.8px;font-weight:900;letter-spacing:-.02em}}
+.now .live-tag::before{{content:"";width:4.5px;height:4.5px;border-radius:50%;background:#FFC800;box-shadow:0 0 0 2px rgba(255,200,0,.18);animation:nowBlink 1.1s ease-in-out infinite}}
+@keyframes nowBlink{{0%,100%{{opacity:1}}50%{{opacity:.25}}}}
+.now .live-flow{{display:inline-flex;align-items:center}}
+.now .live-flow i{{font-style:normal;font-size:11px;font-weight:900;line-height:1;color:#FFC800;opacity:.2;animation:nowGo 1.15s linear infinite}}
+.now .live-flow i:nth-child(2){{animation-delay:.16s}}.now .live-flow i:nth-child(3){{animation-delay:.32s}}
+@keyframes nowGo{{0%{{opacity:.16;transform:translateX(-1px)}}38%{{opacity:1}}100%{{opacity:.16;transform:translateX(2px)}}}}
 .map{{margin-top:10px;height:158px;border-radius:14px;overflow:hidden;background:#F4F5F7;border:1px solid #EEF0F3}}
 .map.ph{{display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;color:#8B95A1;font-weight:700;font-size:12.5px}}
 .map .leaflet-tile-pane{{filter:grayscale(.2) contrast(.98) brightness(1.03)}}
@@ -3951,7 +3957,7 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
   <div class="eta"><span>도착 예정</span><b>{e(payload['eta'] or '픽러너 확인 중')}</b></div>
   <div class="steps">{steps_html}</div>
   {map_block}
-  <div class="now"><span class="live-dot"></span><span class="live-tag">LIVE</span>지금 어디즘? · {e(payload['step_label'])} ({payload['progress_pct']}%)</div>
+  <div class="now"><span class="live-dot"></span><span class="live-tag">실시간</span>지금 어디즘? · {e(payload['step_label'])} ({payload['progress_pct']}%)<span class="live-flow" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></div>
   <div class="pic">{pic_html}</div>
   {pic_caption}
   <div style="margin-top:10px">
