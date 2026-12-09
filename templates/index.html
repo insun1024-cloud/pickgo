@@ -13,9 +13,9 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/static/manifest.json?v=4529">
-<link rel="icon" type="image/png" href="/static/favicon.png?v=4529">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4529">
+<link rel="manifest" href="/static/manifest.json?v=4530">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4530">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4530">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.png" fetchpriority="high">
 <!-- v4.5.25 리얼 지도(Leaflet · API 키 없이 무료) + 전국 주소 검색(카카오 우편번호 · 키 없이 무료)
@@ -30,8 +30,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4529">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4529">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4530">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4530">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -9786,6 +9786,389 @@
     overflow: visible !important; text-overflow: clip !important; word-break: keep-all;
   }
   .zone-live .ref-banner .rb-s b { margin: 0 1px; }
+
+  /* ══════════════════════════════════════════════════════════════
+     v4.5.30 대기업 11대 마감 — LIVE 신호 · 풀스크린 주소 · 노란 주인공
+     (v4.5.29 슈퍼 울트라 원본 위에 11가지만 덧입힙니다)
+     ══════════════════════════════════════════════════════════════ */
+  :root { --pr-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* [1] 살아 움직이는 LIVE 신호 — 죽은 검은 점 → 노란 펄스 점 + 작은 LIVE 뱃지 */
+  .pulse-dot, .mission-card.live .pulse-dot {
+    background: #FFC800 !important;
+    box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.18) !important;
+    animation: prPulseDot 1.5s var(--pr-ease) infinite !important;
+  }
+  @keyframes prPulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.62); }
+    62% { box-shadow: 0 0 0 8px rgba(255, 200, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 200, 0, 0); }
+  }
+  .live-map-wrap .lm-dot {
+    background: #FFC800 !important;
+    box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.6) !important;
+    animation: prPulseDot 1.5s var(--pr-ease) infinite !important;
+  }
+  .live-tag {
+    display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto;
+    height: 15px; padding: 0 5px; border-radius: 4px;
+    background: #FF3B30; color: #FFFFFF;
+    font-size: 8.5px; font-weight: 900; letter-spacing: 0.06em; line-height: 1;
+  }
+  .live-tag::before {
+    content: ""; width: 3.5px; height: 3.5px; border-radius: 50%; background: #FFFFFF;
+    animation: prLiveBlink 1.1s ease-in-out infinite;
+  }
+  @keyframes prLiveBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .live-map-wrap .lm-top .live-tag { margin-left: 1px; }
+  .live-strip .ls-dot {
+    background: #FFC800 !important;
+    box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.6) !important;
+    animation: prPulseDot 1.5s var(--pr-ease) infinite !important;
+  }
+  .live-strip .live-tag { height: 14px; font-size: 8px; }
+  .trk-steps .ts-seg.done .ts-dot, .trk-steps .ts-seg.now .ts-dot { background: #FFC800 !important; }
+  .trk-steps .ts-seg.done .ts-line, .trk-steps .ts-seg.now .ts-line { background: #FFC800 !important; }
+  .trk-bar i { background: #FFC800 !important; }
+  .trk-bar b { background: #FFC800 !important; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.22) !important; }
+  /* [10] 픽존 반경 슬라이더도 픽런 노랑 톤 유지 */
+  .bp-slider {
+    accent-color: #FFC800 !important;
+    background: transparent;
+  }
+  .bp-slider::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, #FFC800 0%, #FFC800 var(--bp-fill, 15%), #E5E8EB var(--bp-fill, 15%), #E5E8EB 100%) !important;
+  }
+  .bp-slider::-moz-range-track { background: #E5E8EB !important; }
+  .bp-slider::-moz-range-progress { background: #FFC800 !important; }
+  .bp-slider::-webkit-slider-thumb {
+    border-color: #FFC800 !important; background: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(255, 200, 0, 0.45) !important;
+  }
+  .bp-slider::-moz-range-thumb { border-color: #FFC800 !important; background: #FFFFFF !important; }
+  /* 지도 위 내 위치 핀 — 카카오T식 실시간 파동 링 */
+  .leaflet-marker-icon .pr-me { position: relative; }
+  .leaflet-marker-icon .pr-me::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+    background: rgba(255, 200, 0, 0.22);
+    animation: prMeWave 2.2s var(--pr-ease) infinite;
+    pointer-events: none;
+  }
+  @keyframes prMeWave {
+    0% { transform: scale(0.35); opacity: 0.9; }
+    70% { transform: scale(1.05); opacity: 0; }
+    100% { transform: scale(1.05); opacity: 0; }
+  }
+  /* 경로 점선 — 목적지 방향으로 은은하게 흐르는 애니메이션 */
+  .leaflet-overlay-pane path.pr-flow {
+    animation: prFlow 1.15s linear infinite;
+  }
+  @keyframes prFlow { to { stroke-dashoffset: -24; } }
+  .leaflet-overlay-pane path.pr-flow-slow { animation: prFlow 1.8s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot, .pr-me::after, .leaflet-overlay-pane path.pr-flow, .leaflet-overlay-pane path.pr-flow-slow { animation: none !important; }
+  }
+
+  /* [2] 카카오T식 풀스크린 주소 검색 — 반쪽 시트 없이 화면 100% */
+  .addr-full {
+    position: fixed; inset: 0; z-index: 230;
+    display: flex; flex-direction: column;
+    background: #FFFFFF;
+    transform: translateY(102%); visibility: hidden;
+    transition: transform 0.32s var(--pr-ease), visibility 0s linear 0.32s;
+    will-change: transform;
+  }
+  .addr-full.open { transform: translateY(0); visibility: visible; transition: transform 0.32s var(--pr-ease); }
+  .addr-full-top {
+    flex: 0 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+    border-bottom: 1px solid #EEF0F3; background: #FFFFFF;
+  }
+  .addr-full-head { display: flex; align-items: center; gap: 8px; }
+  .addr-full-title { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.03em; color: #181A1F; }
+  .addr-full-close {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E5E8EB;
+    background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; color: #181A1F;
+  }
+  .addr-full-close:active { transform: scale(0.94); }
+  .addr-full-pins { display: flex; align-items: center; gap: 5px; margin-top: 9px; }
+  .afp-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .afp-dot.from { background: #181A1F; }
+  .afp-dot.to { background: #FFC800; box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.18); }
+  .afp-line { flex: 0 0 auto; width: 16px; height: 1.5px; background-image: linear-gradient(90deg, #C7CDD4 0 3px, transparent 3px 6px); background-size: 6px 1.5px; }
+  .afp-k { font-size: 10.5px; font-weight: 900; color: #4E5968; letter-spacing: -0.02em; }
+  .addr-full-search {
+    display: flex; align-items: center; gap: 8px; margin-top: 9px;
+    height: 48px; padding: 0 12px; border-radius: 12px;
+    border: 1.5px solid #181A1F; background: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(24, 26, 31, 0.06);
+  }
+  .addr-full-search input {
+    flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent;
+    font-family: inherit; font-size: 15px; font-weight: 800; color: #181A1F; letter-spacing: -0.03em;
+  }
+  .addr-full-search input::placeholder { color: #9AA3AE; font-weight: 700; }
+  .addr-full-search .duo { width: 18px; height: 18px; flex: 0 0 18px; --i1: #181A1F; --i2: #FFC800; }
+  .addr-full-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 10px 16px 40px; }
+  .addr-full-list { display: flex; flex-direction: column; gap: 7px; }
+  .addr-full-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px;
+    border: 1px solid #E8EBEE; border-radius: 12px; background: #FFFFFF; text-align: left;
+    font-family: inherit; transition: transform 0.16s var(--pr-ease), background 0.16s ease, border-color 0.16s ease;
+  }
+  .addr-full-item:active { transform: scale(0.975); background: #F7F8FA; }
+  .addr-full-item .af-ico {
+    width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: #F4F5F7;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .addr-full-item .af-ico .duo { width: 18px; height: 18px; --i1: #181A1F; --i2: #FFC800; }
+  .addr-full-item .af-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .addr-full-item .af-body b { font-size: 14px; font-weight: 900; letter-spacing: -0.03em; color: #181A1F; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .addr-full-item .af-body span { font-size: 11.5px; font-weight: 600; color: #6B7684; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .addr-full-item .af-tag { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #5C6773; background: #F4F5F7; border-radius: 5px; padding: 3px 6px; }
+  .addr-full-item .af-tag.g { background: #FFF8DB; color: #8A5100; }
+  .addr-full-empty { padding: 30px 6px; text-align: center; font-size: 12.5px; font-weight: 700; color: #8A94A3; line-height: 1.6; }
+  .addr-full-hint { margin: 0 0 8px; font-size: 11px; font-weight: 800; color: #8A94A3; letter-spacing: -0.02em; }
+  .addr-full-kakao {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    height: 46px; margin-top: 10px; border-radius: 12px; border: 1px solid #E5E8EB; background: #FFFFFF;
+    font-family: inherit; font-size: 12.5px; font-weight: 900; color: #181A1F; letter-spacing: -0.02em;
+  }
+  .addr-full-kakao:active { transform: scale(0.98); background: #F7F8FA; }
+
+  /* ⑦ 경로 입력 펼침 카드 — 밋밋한 라벨이 아니라 [여기에 쓰는 칸]으로 */
+  .rc-ends { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .rc-ends .rc-end {
+    flex: 1 1 auto; flex-direction: row; align-items: center; gap: 8px;
+    width: 100%; padding: 10px 11px; border-radius: 12px;
+    background: #FFFFFF; border: 1.5px solid #D8DEE4;
+    box-shadow: 0 1px 2px rgba(24, 26, 31, 0.03);
+    transition: transform 0.16s var(--pr-ease), border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .rc-ends .rc-end:active { transform: scale(0.985); border-color: #FFC800; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.16); }
+  .rc-ends .rc-end.to { align-items: center; text-align: left; }
+  .rc-ends .rc-end-k {
+    flex: 0 0 auto; width: 34px; font-size: 10px; font-weight: 900; color: #4E5968; letter-spacing: -0.02em;
+  }
+  .rc-ends .rc-end-k::before { width: 7px; height: 7px; }
+  .rc-ends .rc-end.from .rc-end-k::before { background: #181A1F; box-shadow: 0 0 0 2px rgba(24, 26, 31, 0.10); }
+  .rc-ends .rc-end.to .rc-end-k { color: #8A5100; }
+  .rc-ends .rc-end.to .rc-end-k::before { background: #FFC800; box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.20); }
+  .rc-ends .rc-place { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 800; }
+  .rc-ends .rc-edit {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+    height: 26px; padding: 0 8px; border-radius: 7px;
+    background: #F4F5F7; color: #181A1F; font-size: 10.5px; font-weight: 900; letter-spacing: -0.03em;
+  }
+  .rc-ends .rc-edit .duo { width: 12px; height: 12px; --i1: #181A1F; --i2: #FFC800; }
+  .rc-ends .rc-edit .rc-go { font-size: 12px; color: #8A94A3; margin-left: 1px; }
+  /* 모달 안쪽 입력칸 — 겉 카드와 같은 ● ─ 노란 점 표식 + 직관 플레이스홀더 */
+  #route-modal .field { padding-left: 0; }
+  #route-modal .field::after { content: none !important; display: none !important; }
+  #route-modal .rf-pins {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    display: flex; align-items: center; gap: 3px; pointer-events: none; z-index: 2;
+  }
+  #route-modal .rf-pins i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+  #route-modal .rf-pins i.a { background: #181A1F; }
+  #route-modal .rf-pins i.b { background: #FFC800; box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.18); }
+  #route-modal .rf-pins span { width: 9px; height: 1.5px; background-image: linear-gradient(90deg, #C7CDD4 0 3px, transparent 3px 5px); background-size: 5px 1.5px; }
+  #route-modal .field input[type="text"], #route-modal .field input:not([type]) {
+    padding-left: 40px !important; border: 1.5px solid #D8DEE4 !important; background: #FFFFFF !important;
+    font-weight: 800 !important; color: #181A1F !important;
+  }
+  #route-modal .field input:focus { border-color: #FFC800 !important; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.18) !important; }
+
+  /* ⑧ 칙칙한 검은 버튼 정리 — 뒤집기는 흰색, 이동수단은 연노랑, 핵심 실행은 시그니처 노랑 */
+  .flip-btn, .flip-btn:active {
+    background: #FFFFFF !important; color: #181A1F !important;
+    border: 1px solid #D8DEE4 !important; box-shadow: none !important;
+  }
+  .flip-btn .flip-arrow { color: #8A5100 !important; }
+  .flip-btn:active { background: #F7F8FA !important; border-color: #FFC800 !important; }
+  .rc-mode.active, .rcq-mode.active, #rc-modes .rc-mode.active {
+    background: #FFF8DB !important; border: 1.5px solid #FFC800 !important;
+    color: #181A1F !important; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.14) !important;
+  }
+  .rc-mode.active .m-ico { box-shadow: none !important; }
+  .rc-mode.active .duo, .rcq-mode.active .duo, #rc-modes .rc-mode.active .duo, #rc-quick .rcq-mode.active .duo {
+    --i1: #181A1F !important; --i2: #B88600 !important;
+  }
+  .course-panel .cp-start, .cp-start {
+    background: #FFC800 !important; border: 0 !important; color: #181A1F !important;
+    box-shadow: 0 10px 22px rgba(255, 200, 0, 0.34), inset 0 -2px 0 rgba(24, 26, 31, 0.10) !important;
+  }
+  .course-panel .cp-start *, .cp-start * { color: #181A1F !important; }
+  .course-panel .cp-start .duo, .cp-start .duo { --i1: #181A1F !important; --i2: #181A1F !important; }
+  .course-panel .cp-start::after { color: #181A1F !important; }
+  #depart-confirm-btn:active, .course-panel .cp-start:active, .cp-start:active {
+    background: #F0BC00 !important; transform: scale(0.985);
+  }
+  .course-panel .cp-start.locked { background: #F2F4F6 !important; color: #5C6773 !important; box-shadow: none !important; }
+  /* 핵심 실행(진행 다음 단계·픽 올리기 완료)도 노랑으로 통일 — 검정으로 죽어 보이지 않게 */
+  .trk-go, #post-submit-btn, .pc-go, .mypost-go, #req-submit-btn, #req-submit {
+    background: #FFC800 !important; border: 0 !important; color: #181A1F !important;
+    box-shadow: 0 8px 20px rgba(255, 200, 0, 0.28) !important;
+  }
+  .trk-go *, #req-submit-btn *, #post-submit-btn *, .pc-go * { color: #181A1F !important; }
+  .trk-go .duo, #post-submit-btn .duo, .pc-go .duo, .pc-go .ic, #req-submit-btn .duo { --i1: #181A1F !important; --i2: #181A1F !important; }
+
+  /* ⑥ 코스 확정 버튼과 하단 플로팅 바 중복 제거 — 큰 버튼이 보이면 바는 숨김 */
+  .course-float.hold { display: none !important; }
+  .course-float .cf-go { background: #FFC800 !important; border: 0 !important; color: #181A1F !important; }
+  .course-float .cf-go .duo { --i1: #181A1F !important; --i2: #181A1F !important; }
+
+  /* ⑪ 황금 픽러너 상단 고정 미니 배지 */
+  .gold-badge {
+    display: none; align-items: center; gap: 6px;
+    margin: 0 0 8px; padding: 6px 10px; border-radius: 9px;
+    background: linear-gradient(90deg, #FFF8DB 0%, #FFF4C2 100%);
+    border: 1px solid #FFE08A;
+    font-size: 11px; font-weight: 900; letter-spacing: -0.03em; color: #7A4E00;
+    font-variant-numeric: tabular-nums;
+  }
+  .gold-badge.on { display: inline-flex; }
+  .gold-badge .gb-ico { width: 14px; height: 14px; flex: 0 0 14px; --i1: #7A4E00; --i2: #FFC800; }
+  .gold-badge b { color: #5C3A00; font-weight: 900; }
+  .gold-badge .gb-time { margin-left: 1px; color: #181A1F; font-weight: 900; }
+  .gold-badge .gb-time::before { content: "·"; margin-right: 4px; color: #8A5100; font-weight: 900; }
+  body.addr-full-on { overflow: hidden; }
+  .trk-steps .ts-seg.now .ts-dot { box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.28) !important; }
+  .trk-steps .ts-seg.now .ts-lb { font-weight: 900 !important; }
+  .my-zone .gold-badge { margin-bottom: 9px; }
+
+  /* ④ 60fps 대기업급 모션 — 탭·아코디언·토스트·시트·버튼 눌림 */
+  .page-in { animation: prPageIn 0.26s var(--pr-ease) both; }
+  @keyframes prPageIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+  .trk-fold-body { transition: max-height 0.3s var(--pr-ease), opacity 0.2s ease, padding 0.24s var(--pr-ease); }
+  .route-card .rc-body { transition: max-height 0.34s var(--pr-ease), opacity 0.22s ease !important; }
+  .addr-sugg, .addr-detail-wrap, .addr-detail { transition: opacity 0.18s ease, transform 0.18s var(--pr-ease); }
+  .toast { transition: transform 0.28s var(--pr-ease), opacity 0.2s ease; will-change: transform, opacity; }
+  .modal-backdrop { transition: opacity 0.2s ease; }
+  .modal-sheet { will-change: transform, opacity; }
+  #app-main, .modal-sheet, .sheet-body, .chat-log, .addr-full-body, .voice-log {
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scroll-behavior: smooth;
+  }
+  button, .chip, .rc-mode, .rcq-mode, .preset-btn, .cc-add2, .tab-btn, .mp-cta, .mbc-btn, .cp-btn, .fold-link, .qpr-btn, .bp-presets button {
+    transition: transform 0.16s var(--pr-ease), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active, .chip:active, .rc-mode:active, .rcq-mode:active, .preset-btn:active,
+  .cc-add2:active, .mp-cta:active, .mbc-btn:active, .cp-btn:active, .fold-link:active, .qpr-btn:active {
+    transform: scale(0.975);
+  }
+  .call-card, .cp-card, .mission-card, .my-pay-card, .mc-thumb { transition: transform 0.18s var(--pr-ease), box-shadow 0.18s ease; }
+  .call-card:active { transform: scale(0.988); }
+  .tc-tab i, .tab-pill { transition: transform 0.22s var(--pr-ease), opacity 0.22s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .page-in { animation: none; }
+    button, .call-card, .cp-card { transition: none; }
+  }
+
+  /* ⑤ 코스 완수 시그니처 — 완료한 각 픽 노란 ✓ + 최종 정산 합계 */
+  .lux-picks { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 2px; width: 100%; }
+  .lux-pick {
+    display: flex; align-items: center; gap: 7px; padding: 6px 9px;
+    border-radius: 9px; background: #FFF8DB; border: 1px solid #FFE08A; text-align: left;
+  }
+  .lux-pick .lpk-tick {
+    width: 16px; height: 16px; flex: 0 0 16px; border-radius: 50%;
+    background: #FFC800; color: #181A1F; font-size: 10px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lux-pick b { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 900; color: #181A1F; letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lux-pick em { flex: 0 0 auto; font-style: normal; font-size: 11px; font-weight: 900; color: #8A5100; font-variant-numeric: tabular-nums; }
+
+  /* [3] 1원 인증 정산 계좌 연결 시트 */
+  .bank-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .bank-tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    height: 62px; border-radius: 12px; border: 1.5px solid #E5E8EB; background: #FFFFFF;
+    font-family: inherit; font-size: 11px; font-weight: 800; color: #181A1F; letter-spacing: -0.03em;
+  }
+  .bank-tile .bt-logo { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #FFFFFF; }
+  .bank-tile.on { border-color: #FFC800; background: #FFF8DB; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.14); }
+  .bank-tile:active { transform: scale(0.975); }
+  .bank-field { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 0 12px; height: 48px; border-radius: 12px; border: 1.5px solid #D8DEE4; background: #FFFFFF; }
+  .bank-field input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 15px; font-weight: 800; color: #181A1F; letter-spacing: -0.02em; }
+  .bank-field input::placeholder { color: #9AA3AE; font-weight: 700; }
+  .bank-field.bad { border-color: #E5484D; background: #FFF6F6; }
+  .bank-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 12px 13px; border-radius: 12px; background: #FFF8DB; border: 1px dashed #E9C74A; }
+  .bank-code .bc-k { font-size: 11.5px; font-weight: 800; color: #7A4E00; letter-spacing: -0.02em; }
+  .bank-code b { font-size: 16px; font-weight: 900; color: #181A1F; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+  .bank-steps { display: flex; gap: 5px; margin-bottom: 10px; }
+  .bank-steps span { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 10px; font-weight: 900; color: #9AA3AE; letter-spacing: -0.02em; }
+  .bank-steps span i { height: 3px; border-radius: 99px; background: #E5E8EB; }
+  .bank-steps span.on { color: #181A1F; }
+  .bank-steps span.on i { background: #FFC800; }
+  .money-link-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #F4F5F7; }
+  .money-link-row b { font-size: 12px; font-weight: 900; color: #181A1F; letter-spacing: -0.02em; }
+  .money-link-row button { flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #D8DEE4; background: #FFFFFF; font-family: inherit; font-size: 11px; font-weight: 900; color: #181A1F; }
+  #bank-send-btn, #bank-verify-btn {
+    background: #FFC800 !important; border: 0 !important; color: #181A1F !important;
+    box-shadow: 0 8px 18px rgba(255, 200, 0, 0.26) !important;
+  }
+  #chat-modal .vc-send, #chat-modal .chat-send {
+    background: #FFC800 !important; border: 0 !important; color: #181A1F !important;
+    box-shadow: none !important;
+  }
+  #chat-modal .vc-send .duo { --i1: #181A1F !important; --i2: #B88600 !important; }
+
+  /* ⑫ 채팅방 — 반쪽 시트 대신 화면 100%(100dvh) 고정. 키보드가 올라와도 튕김 0 */
+  body.chat-on { overflow: hidden; }
+  #chat-modal.chat-full {
+    align-items: stretch; justify-content: stretch;
+    padding: 0; background: #FFFFFF;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    animation: none;
+  }
+  #chat-modal.chat-full .chat-room {
+    position: fixed; left: 0; right: 0; top: 0;
+    width: 100%; max-width: 100%;
+    height: 100vh; height: 100dvh; max-height: 100dvh;
+    margin: 0; padding: 0; border-radius: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden; animation: none; will-change: height, top;
+    background: #FFFFFF;
+  }
+  #chat-modal .chat-head {
+    flex: 0 0 auto; display: flex; align-items: flex-start; gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top)) 14px 9px;
+    border-bottom: 1px solid #EEF0F3; background: #FFFFFF;
+  }
+  #chat-modal .chat-head-l { flex: 1 1 auto; min-width: 0; }
+  #chat-modal .chat-head .sheet-sub { margin: 2px 0 0; font-size: 11px; line-height: 1.45; }
+  #chat-modal .chat-close {
+    flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px;
+    border: 1px solid #E5E8EB; background: #FFFFFF; color: #181A1F;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  #chat-modal .chat-close:active { transform: scale(0.94); background: #F4F5F7; }
+  #chat-modal .chat-scroll {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding: 10px 14px 12px;
+  }
+  #chat-modal .chat-log { max-height: none; min-height: 0; height: auto; overflow: visible; padding: 0; background: transparent; }
+  #chat-modal .chat-bottom {
+    flex: 0 0 auto;
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid #EEF0F3; background: #FFFFFF;
+    box-shadow: 0 -6px 16px rgba(24, 26, 31, 0.04);
+  }
+  #chat-modal .chat-input-row { display: flex; align-items: center; gap: 6px; }
+  #chat-modal #chat-input {
+    flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 12px;
+    border-radius: 12px; border: 1.5px solid #D8DEE4; background: #FFFFFF;
+    font-family: inherit; font-size: 15px; font-weight: 700; color: #181A1F; letter-spacing: -0.03em;
+  }
+  #chat-modal #chat-input:focus { border-color: #FFC800; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.16); outline: 0; }
+  #chat-modal .chat-safe-line {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    margin-top: 5px; font-size: 10.5px; font-weight: 700; color: #8A94A3;
+  }
+  #chat-modal .chat-safe-line button { border: 0; background: none; padding: 2px 2px; font-family: inherit; font-size: 10.5px; font-weight: 800; color: #5C6773; text-decoration: underline; }
+  #chat-modal .chat-safe-line .duo { width: 11px; height: 11px; --i1: #8A94A3; --i2: #8A94A3; }
 </style>
 
 </head>
@@ -9918,6 +10301,7 @@
     </div>
     <div class="live-strip hidden" id="live-strip" role="status" aria-live="polite" onclick="scrollToMission()">
       <span class="ls-dot" aria-hidden="true"></span>
+      <span class="live-tag" aria-hidden="true">LIVE</span>
       <span id="live-strip-text">픽러너 이동 중 · 4분 뒤 도착</span>
       <span class="ls-go" aria-hidden="true">›</span>
     </div>
@@ -9936,6 +10320,11 @@
     <section id="tab-calls">
       <!-- v4.5.9 1) 내 영역 — 내가 가는 길 경로·신뢰·완료 소식 (웜 크림 종이 한 장) -->
       <div class="zone-mine" role="group" aria-label="내가 가는 길 설정과 상태">
+        <!-- v4.5.30 ⑪ 황금 픽러너 — 우선 매칭권이 켜져 있는 동안만 상단 1줄 배지(초 단위 카운트다운) -->
+        <div class="gold-badge" id="gold-badge-home" role="status" aria-live="off">
+          <svg class="duo gb-ico" aria-hidden="true"><use href="#du-crown"/></svg>
+          <b>황금 픽러너 적용 중</b><span class="gb-time" id="gold-badge-home-time">00:00:00</span>
+        </div>
         <!-- v4.5.16 상단 '내가 가는 길 그대로' 띠 배너 제거 → 첫 화면 여백·가독성 극대화 -->
 
         <!-- v4.5.12 내가 가는 길 설정 패널 — 위(경로 설정)·아래(지금 뜬 픽)를 1초에 구분 -->
@@ -9992,13 +10381,16 @@
           </button>
 
           <div class="rc-ends">
-            <button type="button" class="rc-end from" onclick="openRouteSheet('from')" aria-label="출발지 변경">
+            <!-- v4.5.30 [2] [출발]을 누르면 반쪽 시트 대신 화면 100% 풀스크린 주소 검색이 스르륵 -->
+            <button type="button" class="rc-end from" onclick="openAddrFull('rfrom')" aria-label="출발지 주소 검색 · 입력">
               <span class="rc-end-k">출발</span>
               <span class="rc-place" id="route-from">김포 구래역 2번 출구</span>
+              <span class="rc-edit" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg>입력·변경<span class="rc-go">›</span></span>
             </button>
-            <button type="button" class="rc-end to" onclick="openRouteSheet('to')" aria-label="도착지 변경">
+            <button type="button" class="rc-end to" onclick="openAddrFull('rto')" aria-label="도착지 주소 검색 · 입력">
               <span class="rc-end-k">도착</span>
               <span class="rc-place" id="route-to">인천 마전역 1번 출구</span>
+              <span class="rc-edit" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg>입력·변경<span class="rc-go">›</span></span>
             </button>
           </div>
 
@@ -11181,6 +11573,11 @@
       <!-- 2) [P] pay · 내 지갑·정산 -->
       <div class="my-zone">
         <div class="my-zone-head"><svg class="duo" aria-hidden="true"><use href="#du-wallet"/></svg>[P] pay · 내 지갑·정산</div>
+        <!-- v4.5.30 ⑪ 내 정보에서도 우선 매칭권이 켜져 있는 동안만 보이는 고정 배지 -->
+        <div class="gold-badge" id="gold-badge-my" role="status" aria-live="off">
+          <svg class="duo gb-ico" aria-hidden="true"><use href="#du-crown"/></svg>
+          <b>황금 픽러너 적용 중</b><span class="gb-time" id="gold-badge-my-time">00:00:00</span>
+        </div>
         <div class="my-hero clean">
         <div class="my-pay-card" aria-label="P pay 지갑">
           <div class="mp-l">
@@ -11685,33 +12082,42 @@
 </div>
 
 <!-- CHAT & 050 MODAL -->
-<div id="chat-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('chat-modal')">
-  <div class="modal-sheet">
-    <div class="sheet-grip"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-chat"/></svg>채팅</div>
-      <button type="button" class="cphone-btn" onclick="showSafeCallNotice()"><svg class="duo ic" aria-hidden="true"><use href="#du-phone"/></svg>연결 안 될 때만 안심통화</button>
-    </div>
-    <div class="sheet-sub" id="chat-sub">번호 공유는 자동 차단 · 연락은 채팅으로, 부재·긴급할 때만 050 안심통화</div>
-    <div class="proof-line"><svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg>사진 2장 인증 · 물건 사진과 문 앞 사진의 촬영 시각이 자동 기록돼요</div>
-    <div id="chat-log" class="chat-log"></div>
-    <!-- v4.5.16 5초 영상 확인 · 050 안심통화 -->
-    <div class="video-check-bar">
-      <button type="button" class="vc-send" onclick="sendVideoCheck()"><svg class="duo" style="width:14px;height:14px;--i1:#FFFFFF;--i2:#FFC800;" aria-hidden="true"><use href="#du-camera"/></svg> 5초 영상 확인</button>
-      <button type="button" id="chat-050-btn" onclick="showSafeCallNotice()">050 안심통화</button>
-    </div>
-    <div id="chat-vc"></div>
-    <div class="chat-input-row" id="chat-input-row">
-      <!-- v4.5.21 [+] 사진 첨부 · [입력창] · [마이크] 말로 쓰기 · [전송] 한 줄 -->
-      <button type="button" class="chat-plus" id="chat-plus-btn" onclick="pickChatPhoto()" aria-label="사진 첨부">
-        <svg class="duo" aria-hidden="true"><use href="#du-plus"/></svg>
+<!-- v4.5.30 ⑫ 채팅방 — 반쪽 시트 대신 화면 100% 고정. 키보드가 올라와도 헤더·입력바가 튕기지 않습니다. -->
+<div id="chat-modal" class="modal-backdrop hidden chat-full" onclick="if(event.target===this) closeModal('chat-modal')">
+  <div class="modal-sheet chat-room">
+    <div class="chat-head">
+      <div class="chat-head-l">
+        <div class="sheet-title" style="margin:0;"><svg class="duo ic" aria-hidden="true"><use href="#du-chat"/></svg>채팅</div>
+        <div class="sheet-sub" id="chat-sub">번호 공유는 자동 차단 · 연락은 채팅으로, 부재·긴급할 때만 050 안심통화</div>
+      </div>
+      <button type="button" class="chat-close" onclick="closeChatRoom()" aria-label="채팅 닫기">
+        <svg class="duo" aria-hidden="true" style="width:18px;height:18px;"><use href="#du-close"/></svg>
       </button>
-      <input type="file" id="chat-photo-input" accept="image/*" class="hidden" onchange="onChatPhoto(event)">
-      <input id="chat-input" type="text" placeholder="예: 문 앞에 잘 놓았습니다!">
-      <button type="button" class="chat-mic" id="chat-mic-btn" onclick="startChatVoice()" aria-label="말로 쓰기">
-        <svg class="duo" aria-hidden="true"><use href="#du-mic"/></svg>
-      </button>
-      <button type="button" class="btn btn-primary chat-send" onclick="sendChat()">전송</button>
+    </div>
+    <div class="chat-scroll" id="chat-scroll">
+      <div class="proof-line"><svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg>사진 2장 인증 · 물건 사진과 문 앞 사진의 촬영 시각이 자동 기록돼요</div>
+      <div id="chat-log" class="chat-log"></div>
+      <!-- v4.5.16 5초 영상 확인 · 050 안심통화 -->
+      <div class="video-check-bar">
+        <button type="button" class="vc-send" onclick="sendVideoCheck()"><svg class="duo" style="width:14px;height:14px;--i1:#FFFFFF;--i2:#FFC800;" aria-hidden="true"><use href="#du-camera"/></svg> 5초 영상 확인</button>
+        <button type="button" id="chat-050-btn" onclick="showSafeCallNotice()">050 안심통화</button>
+      </div>
+      <div id="chat-vc"></div>
+    </div>
+    <div class="chat-bottom" id="chat-bottom">
+      <div class="chat-input-row" id="chat-input-row">
+        <!-- v4.5.21 [+] 사진 첨부 · [입력창] · [마이크] 말로 쓰기 · [전송] 한 줄 -->
+        <button type="button" class="chat-plus" id="chat-plus-btn" onclick="pickChatPhoto()" aria-label="사진 첨부">
+          <svg class="duo" aria-hidden="true"><use href="#du-plus"/></svg>
+        </button>
+        <input type="file" id="chat-photo-input" accept="image/*" class="hidden" onchange="onChatPhoto(event)">
+        <input id="chat-input" type="text" placeholder="예: 문 앞에 잘 놓았습니다!" autocomplete="off">
+        <button type="button" class="chat-mic" id="chat-mic-btn" onclick="startChatVoice()" aria-label="말로 쓰기">
+          <svg class="duo" aria-hidden="true"><use href="#du-mic"/></svg>
+        </button>
+        <button type="button" class="btn btn-primary chat-send" onclick="sendChat()">전송</button>
+      </div>
+      <div class="chat-safe-line"><svg class="duo" aria-hidden="true"><use href="#du-phone"/></svg><button type="button" onclick="showSafeCallNotice()">연결 안 될 때만 안심통화</button></div>
     </div>
   </div>
 </div>
@@ -11923,8 +12329,9 @@
       </div>
       <div class="field">
         <label for="route-in-from">출발</label>
-        <input id="route-in-from" type="text" maxlength="40" placeholder="주소·건물명으로 검색" autocomplete="off" onfocus="setAddrTarget('rfrom')" oninput="onAddrInput('rfrom', this.value)">
-        <button type="button" class="route-find-btn" onclick="openAddrSearch('from')" aria-label="전국 주소 검색">검색</button>
+        <span class="rf-pins" aria-hidden="true"><i class="a"></i><span></span><i class="b"></i></span>
+        <input id="route-in-from" type="text" maxlength="40" placeholder="출발할 역·동네·주소" autocomplete="off" onfocus="setAddrTarget('rfrom')" oninput="onAddrInput('rfrom', this.value)">
+        <button type="button" class="route-find-btn" onclick="openAddrFull('rfrom')" aria-label="전국 주소 검색">검색</button>
         <div class="addr-sugg hidden" id="route-in-from-sugg" role="listbox" aria-label="출발지 주소 후보"></div>
         <div class="addr-detail hidden" id="route-in-from-detail-wrap">
           <input id="route-in-from-detail" type="text" maxlength="40" placeholder="상세 주소 (동·호수 등)">
@@ -11932,8 +12339,9 @@
       </div>
       <div class="field">
         <label for="route-in-to">도착</label>
-        <input id="route-in-to" type="text" maxlength="40" placeholder="주소·건물명으로 검색" autocomplete="off" onfocus="setAddrTarget('rto')" oninput="onAddrInput('rto', this.value)">
-        <button type="button" class="route-find-btn" onclick="openAddrSearch('to')" aria-label="전국 주소 검색">검색</button>
+        <span class="rf-pins" aria-hidden="true"><i class="a"></i><span></span><i class="b"></i></span>
+        <input id="route-in-to" type="text" maxlength="40" placeholder="도착할 역·동네·주소" autocomplete="off" onfocus="setAddrTarget('rto')" oninput="onAddrInput('rto', this.value)">
+        <button type="button" class="route-find-btn" onclick="openAddrFull('rto')" aria-label="전국 주소 검색">검색</button>
         <div class="addr-sugg hidden" id="route-in-to-sugg" role="listbox" aria-label="도착지 주소 후보"></div>
         <div class="addr-detail hidden" id="route-in-to-detail-wrap">
           <input id="route-in-to-detail" type="text" maxlength="40" placeholder="상세 주소 (동·호수 등)">
@@ -11942,6 +12350,69 @@
       <div class="route-presets" id="route-preset-chips"></div>
       <button type="button" class="btn btn-primary" onclick="saveRoute()">이 루트로 픽 보기</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('route-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- v4.5.30 [2] 카카오T식 풀스크린 주소 검색 — 상단 검색창 1개 + 아래 결과 목록만.
+     반쪽 시트 안에서 목록이 늘어나 아래 칸을 밀어내며 튕기던 문제를 구조적으로 없앱니다. -->
+<div id="addr-full" class="addr-full" role="dialog" aria-modal="true" aria-label="주소 검색">
+  <div class="addr-full-top">
+    <div class="addr-full-head">
+      <span class="addr-full-title" id="addr-full-title">출발지 주소 검색</span>
+      <button type="button" class="addr-full-close" onclick="closeAddrFull()" aria-label="주소 검색 닫기">
+        <svg class="duo" aria-hidden="true" style="width:17px;height:17px;"><use href="#du-close"/></svg>
+      </button>
+    </div>
+    <div class="addr-full-pins">
+      <i class="afp-dot from" aria-hidden="true"></i><span class="afp-line" aria-hidden="true"></span><i class="afp-dot to" aria-hidden="true"></i>
+      <span class="afp-k" id="addr-full-k">출발</span>
+    </div>
+    <div class="addr-full-search">
+      <svg class="duo" aria-hidden="true"><use href="#du-search"/></svg>
+      <input id="addr-full-input" type="text" maxlength="40" placeholder="출발할 역·동네·주소" autocomplete="off"
+             oninput="onAddrFullInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();addrFullFirst();}">
+    </div>
+  </div>
+  <div class="addr-full-body">
+    <div class="addr-full-list" id="addr-full-list" role="listbox" aria-label="주소 검색 결과"></div>
+    <button type="button" class="addr-full-kakao" onclick="addrFullKakao()">
+      <svg class="duo" aria-hidden="true" style="width:15px;height:15px;--i1:#181A1F;--i2:#FFC800;"><use href="#du-search"/></svg>
+      카카오 우편번호로 도로명·지번 검색
+    </button>
+  </div>
+</div>
+
+<!-- v4.5.30 [3] 대기업 표준 1원 인증 정산 계좌 연결 -->
+<div id="bank-link-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBankLink()">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-wallet"/></svg>정산 계좌 연결</div>
+    <div class="sheet-sub">출금받을 계좌를 1회만 연결하면 다음부터 1탭으로 출금돼요. 계좌 확인은 1원 송금으로 합니다.</div>
+    <div class="sheet-body">
+      <div class="bank-steps" id="bank-steps" aria-hidden="true">
+        <span class="on"><i></i>은행 선택</span><span><i></i>계좌 입력</span><span><i></i>1원 인증</span>
+      </div>
+      <div id="bank-step-one">
+        <div class="bank-tiles" id="bank-tiles" role="group" aria-label="은행 선택"></div>
+        <div class="bank-field" id="bank-no-field">
+          <input id="bank-account" type="tel" inputmode="numeric" maxlength="20" placeholder="계좌번호 (숫자만)" autocomplete="off" oninput="onBankAccountInput(this)">
+        </div>
+        <button type="button" class="btn btn-primary" id="bank-send-btn" onclick="bankSendOneWon()" style="margin-top:10px;">1원 보내고 계좌 확인</button>
+      </div>
+      <div id="bank-step-two" class="hidden">
+        <div class="bank-code">
+          <span class="bc-k">통장에 찍힌 입금자명 4자리</span>
+          <b id="bank-code-value">픽런0000</b>
+        </div>
+        <div class="bank-field" id="bank-code-field">
+          <input id="bank-code-input" type="tel" inputmode="numeric" maxlength="4" placeholder="입금자명 뒤 4자리" autocomplete="off" oninput="onBankCodeInput(this)">
+        </div>
+        <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>1원을 보냈어요. 통장 입금 내역의 입금자명 <b id="bank-code-hint">픽런0000</b> 뒤 4자리를 적어 주세요.</div>
+        <button type="button" class="btn btn-primary" id="bank-verify-btn" onclick="bankVerify()" style="margin-top:10px;">확인하고 연결 완료</button>
+        <button type="button" class="btn btn-outline" onclick="bankBackStep()">계좌번호 다시 쓰기</button>
+      </div>
+      <button type="button" class="btn btn-outline" onclick="closeBankLink()">나중에 연결</button>
     </div>
   </div>
 </div>
@@ -12135,6 +12606,11 @@
     <div class="sheet-sub" id="money-sub">금액과 받는 곳을 확인한 뒤 마지막 버튼을 눌러 주세요.</div>
     <div class="sheet-body">
       <div class="dp-rows" id="money-rows"></div>
+      <!-- v4.5.30 [3] 계좌가 이미 연결돼 있으면 [계좌 변경] 1탭 -->
+      <div class="money-link-row hidden" id="money-link-row">
+        <b>받는 계좌</b>
+        <button type="button" id="money-link-btn" onclick="moneyChangeAccount()">계좌 변경</button>
+      </div>
       <div class="dp-pay"><span id="money-pay-label">실수령액</span><b id="money-pay-value">0원</b></div>
       <div class="ms-caution"><svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg><span id="money-caution">누르면 바로 처리돼요. 처리 후에는 되돌릴 수 없어요.</span></div>
       <button type="button" class="btn btn-primary" id="money-confirm-btn" onclick="confirmMoney()">확인했어요, 진행할게요</button>
@@ -12471,7 +12947,7 @@
       <button type="button" class="btn btn-outline" onclick="closeVoiceHelper()">닫기</button>
     </div>
     <div class="v-status" id="v-status"><span class="v-dot"></span><span id="v-status-text">음성 안내 꺼짐 · 글로만 안내해요</span></div>
-    <div class="v-note">자동으로 소리를 내지 않아요. 필요할 때만 [음성 켜기]를 누르면 한국어 음성으로 안내하고, 지원하지 않는 환경은 글로만 안내해요.</div>
+    <div class="v-note" id="v-note">자동으로 소리를 내지 않아요. [음성 켜기]를 눌러도 브라우저 기계음은 틀지 않고, 고급 음성 API(CLOVA·OpenAI)가 연결되면 그때 자연스러운 목소리로 읽어 드려요.</div>
   </div>
 </div>
 
@@ -12727,6 +13203,9 @@
         <div class="lux-title">${esc(o.title || "픽 완료!")}</div>
         ${net > 0 ? `<div class="lux-amt">${Math.round(net).toLocaleString()}원<em>${esc(o.amtLabel || "정산 예정")}</em></div>` : ""}
         <div class="lux-sub">${esc(o.sub || "오늘도 안전하게 한 건 마쳤어요")}</div>
+        ${Array.isArray(o.picks) && o.picks.length ? `<div class="lux-picks">${o.picks.map(pk =>
+          `<div class="lux-pick"><span class="lpk-tick" aria-hidden="true">✓</span><b>${esc(pk.name || "픽")}</b><em>${Math.round(Number(pk.net) || 0).toLocaleString()}원</em></div>`
+        ).join("")}</div>` : ""}
         ${o.next ? `<div class="lux-next" id="lux-next">
           <span class="ln-k">이어서 잡을 같은 길 픽 1건</span>
           <span class="ln-item">${esc(o.next.item || "주변 픽")}</span>
@@ -12921,6 +13400,13 @@
       const el = document.getElementById(id);
       if (el) el.classList.toggle("hidden", id !== "tab-" + page && id !== "sub-" + page);
     });
+    // v4.5.30 ④ 탭 전환도 툭 끊기지 않게 — 보이는 화면만 0.26초 감속으로 떠오릅니다.
+    const shown = document.getElementById("tab-" + page) || document.getElementById("sub-" + page);
+    if (shown) {
+      shown.classList.remove("page-in");
+      void shown.offsetWidth;
+      shown.classList.add("page-in");
+    }
     const activeTab = SUB_PARENT[page] || page;
     buzz(10);
     const rp = document.getElementById("role-btn-picker");
@@ -14931,6 +15417,7 @@
           <div class="tm-map" id="trk-map"></div>
           <div class="lm-top">
             <span class="lm-dot" aria-hidden="true"></span>
+            <span class="live-tag" aria-label="실시간">LIVE</span>
             <span class="lm-k">${curStep === 0 ? "물건 가지러 이동 중" : "다음 전달지로 이동 중"}</span>
             <span class="lm-v">· <b>${esc(shortPlace(curStep === 0 ? cur.from_loc : cur.to_loc))}</b> (${pos}번째 · 전체 약 ${totalMin}분)</span>
           </div>
@@ -15110,6 +15597,7 @@
           <div class="tm-map" id="trk-map"></div>
           <div class="lm-top">
             <span class="lm-dot" aria-hidden="true"></span>
+            <span class="live-tag" aria-label="실시간">LIVE</span>
             <span class="lm-k">${step === 0 ? (ownerView ? "픽러너가 물건 가지러 이동 중" : "물건 가지러 이동 중") : (ownerView ? "전달하러 이동 중" : "물건 받아 이동 중")}</span>
             <span class="lm-v">· <b>${esc(shortPlace(step === 0 ? m.from_loc : m.to_loc))}</b> (약 ${Number(etaM.mins) || 0}분)</span>
             <span class="lm-gps${ownerView ? " hidden" : ""}"><svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg>실시간</span>
@@ -15299,7 +15787,38 @@
       const nextCourse = getMyCourseCalls().find(c => c.status === "active");
       // v4.5.28 완료 직후 — 같은 길 대기 픽 1건을 제안해 회전율을 이어 갑니다.
       const nxt = updated && updated.status === "done" ? nextPickSuggestion(id) : null;
-      if (updated && updated.status === "done" && nextCourse) {
+      // v4.5.30 ⑤ 1·2·3건 코스 완수 시그니처 — 중간은 남은 픽, 마지막은 모두 완수
+      const courseId = updated && updated.course_id;
+      const courseAll = courseId ? allCalls.filter(c => c.course_id === courseId) : [];
+      const courseDone = courseAll.filter(c => c.status === "done");
+      const courseLeft = courseAll.filter(c => c.status === "active" || c.status === "open");
+      const donePicks = courseDone.map(c => ({ name: callParts(c).name, net: Math.round(Number(c.price || 0) * 0.89) }));
+      if (updated && updated.status === "done" && courseId && courseLeft.length) {
+        const pos = Number(updated.course_pos) || courseDone.length;
+        const nextC = courseLeft[0];
+        speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
+        luxComplete({
+          net: Math.round(Number(updated.price || 0) * 0.89),
+          title: `${pos}번째 전달 완료 · 남은 픽 ${courseLeft.length}건`,
+          sub: `다음은 ${callParts(nextC).name} 픽이에요`,
+          amtLabel: "방금 쌓인 금액",
+          picks: donePicks,
+          holdMs: 2600
+        });
+        showToast(`${pos}번째 전달 완료 · 남은 픽 ${courseLeft.length}건 (다음은 ${callParts(nextC).name})`, "depart");
+      } else if (updated && updated.status === "done" && courseId && courseDone.length > 1) {
+        const netSum = courseDone.reduce((s, c) => s + Math.round(Number(c.price || 0) * 0.89), 0);
+        speakPickrun(`코스 ${courseDone.length}건을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.`);
+        luxComplete({
+          net: netSum,
+          title: `${courseDone.length}건 코스 모두 완수했어요!`,
+          sub: `완료 ${courseDone.length}건 · 정산은 도착 확인 후에 확정돼요`,
+          amtLabel: "최종 정산 합계",
+          picks: donePicks,
+          next: nxt
+        });
+        showToast(`${courseDone.length}건 코스 모두 완수! (${netSum.toLocaleString()}원 정산 예정)`, "arrive");
+      } else if (updated && updated.status === "done" && nextCourse) {
         speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
         luxComplete({
           net: Math.round(Number(updated.price || 0) * 0.89),
@@ -15309,18 +15828,6 @@
           holdMs: 1900
         });
         showToast(`1건 완료! 다음은 ${callParts(nextCourse).name} 픽이에요.`, "depart");
-      } else if (updated && updated.status === "done" && updated.course_id) {
-        const finished = allCalls.filter(c => c.course_id === updated.course_id && c.status === "done");
-        const netSum = finished.reduce((s, c) => s + Math.round(Number(c.price || 0) * 0.89), 0);
-        speakPickrun("코스 픽을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.");
-        luxComplete({
-          net: netSum,
-          title: `코스 ${finished.length}건 완료!`,
-          sub: "정산은 도착 확인 후에 확정돼요",
-          amtLabel: "코스 정산 예정",
-          next: nxt
-        });
-        showToast(`코스 ${finished.length}건 모두 완료! (${netSum.toLocaleString()}원 정산 완료)`, "arrive");
       } else if (updated && updated.status === "done") {
         const face = isFaceMode(updated.mode);
         const asOwner = updated.owner_id === myUid;
@@ -15413,6 +15920,9 @@
   async function openChat(cid) {
     activeChatCallId = cid;
     document.getElementById("chat-modal").classList.remove("hidden");
+    // v4.5.30 ⑫ 풀스크린 채팅방 — 키보드가 올라와도 입력바가 튕기지 않게 뷰포트에 고정
+    document.body.classList.add("chat-on");
+    if (typeof bindChatViewport === "function") bindChatViewport();
     const room = myData && (myData.talk || []).find(r => r.call_id === cid);
     const sub = document.getElementById("chat-sub");
     if (sub) {
@@ -15424,6 +15934,14 @@
       room.unread = 0;
       renderTalk();
     }
+    const myCall = allCalls.find(c => c.id === cid);
+    const iAmParty = !!(myCall && (myCall.owner_id === myUid || myCall.picker_id === myUid));
+    // v4.5.30 ⑫ 남의 진행·완료 픽 대화는 애초에 요청하지 않습니다(불필요한 403·콘솔 오류 0).
+    if (myCall && (myCall.status === "active" || myCall.status === "done") && !iAmParty) {
+      renderChatMessages([]);
+      renderVideoCheck(null);
+      return;
+    }
     try {
       const res = await fetch(`api/calls/${cid}/chat`);
       const data = await res.json();
@@ -15432,7 +15950,7 @@
       renderChatMessages([]);
     }
     // v4.5.16 050 안심통화 허용/거부 + 5초 영상 확인 상태
-    const call = allCalls.find(c => c.id === cid);
+    const call = myCall;
     const callBtn = document.getElementById("chat-050-btn");
     if (callBtn) {
       const deny = !!(call && call.contact_mode && call.contact_mode !== "부재 시 050 안심통화");
@@ -15442,7 +15960,8 @@
     }
     renderVideoCheck(null);
     // v4.5.21 예시 대화(실제 픽 없음)는 5초 영상 확인을 조회하지 않습니다 — 불필요한 404·콘솔 오류 0.
-    if (!call) return;
+    // v4.5.30 ⑫ 당사자가 아니면 조회 자체를 하지 않아 403 콘솔 오류도 0.
+    if (!call || !iAmParty) return;
     try {
       const vres = await fetch(`api/calls/${cid}/video-check`);
       const v = await vres.json();
@@ -15614,6 +16133,8 @@
       </div>`;
     }).join("");
     log.scrollTop = log.scrollHeight;
+    const sc = document.getElementById("chat-scroll");
+    if (sc) sc.scrollTop = sc.scrollHeight;
   }
 
   /* ── 내가 가는 길 루트 (PickRun signature #1) ─────────────── */
@@ -15881,7 +16402,7 @@
       setCourseStat("course-time", `${transitLabel()} 약`, "0분");
       setCourseStat("course-earn", "0건 ·", "0원");
       const emptyBtn = document.getElementById("course-start-btn");
-      if (emptyBtn) emptyBtn.textContent = "픽 출발! (0건)";
+      if (emptyBtn) emptyBtn.textContent = "0건 확정하고 지금 출발하기";
       const emptyList = document.getElementById("course-list");
       if (emptyList) { emptyList.innerHTML = ""; emptyList.classList.add("single"); }
       const emptyModes = document.getElementById("course-mode-estimates");
@@ -15925,7 +16446,8 @@
       ).join("");
     }
     const startBtn = document.getElementById("course-start-btn");
-    if (startBtn) startBtn.textContent = `픽 출발! (${list.length}건)`;
+    // v4.5.30 ⑥ 검정 [픽 출발! (N건)] → 노란 단일 주인공 [N건 확정하고 지금 출발하기 · 5,340원]
+    if (startBtn) startBtn.textContent = `${list.length}건 확정하고 지금 출발하기 · ${Number(totals.net || 0).toLocaleString()}원`;
     if (typeof renderCourseFloat === "function") renderCourseFloat();
   }
 
@@ -16790,7 +17312,11 @@
                 kind: "전국", lat: Number(x.lat), lng: Number(x.lon)
               };
             });
-            paintAddrSugg(which, local.concat(globals));
+            // v4.5.30 [2] 수도권·현재 지역을 먼저, 최대 5건만 — 엉뚱한 지방 주소가 갑자기 붙어 흔들리지 않게
+            const near = addrMetroFirst(globals).slice(0, 5);
+            const seen = {};
+            local.forEach(c => { seen[c.name] = 1; });
+            paintAddrSugg(which, local.slice(0, 3).concat(near.filter(c => !seen[c.name])));
           })
           .catch(() => {});
       }, 350);
@@ -16815,15 +17341,17 @@
     if (input) input.value = c.name;
     box.classList.add("hidden");
     box.innerHTML = "";
+    const isRoutePick = (which === "rfrom" || which === "rto");
     const wrap = document.getElementById(t.wrap);
-    if (wrap) wrap.classList.remove("hidden");
+    // v4.5.30 [2] 내가 가는 길 루트 입력은 상세 주소 칸을 열거나 포커스로 튕기지 않습니다.
+    if (wrap && !isRoutePick) wrap.classList.remove("hidden");
     const conf = document.getElementById(t.confirmed);
     if (conf) {
       conf.classList.remove("hidden");
       conf.innerHTML = `<svg class="duo ic" aria-hidden="true"><use href="#du-check"/></svg>주소 확정 · ${esc(c.addr)}`;
     }
     const detail = document.getElementById(t.detail);
-    if (detail) {
+    if (detail && !isRoutePick) {
       detail.setAttribute("placeholder", "상세 주소 (동·호수, 층, " + (c.kind === "역" ? "출구 앞" : "가게 앞") + " 등)");
       if (detail.focus) detail.focus();
     }
@@ -16833,6 +17361,335 @@
     rememberAddr(c.name);
     showToast(`${c.name} 주소를 확정했어요 · 상세 주소를 더하면 더 정확해요`, "arrive");
     brandPulse();
+  }
+
+  // v4.5.30 [2] 수도권·현재 활동 지역 우선 정렬 (전국 주소 후보가 지방으로 튀지 않게)
+  function addrMetroFirst(list) {
+    const near = /서울|인천|경기|김포|부천|검단|마전|구래|당하|불로/;
+    return (list || []).slice().sort((a, b) => {
+      const A = near.test(`${a.name} ${a.addr}`) ? 1 : 0;
+      const B = near.test(`${b.name} ${b.addr}`) ? 1 : 0;
+      return B - A;
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     v4.5.30 [2] 카카오T식 풀스크린 주소 검색
+     — 상단 검색창 1개 + 아래 결과 목록만. 밀려 내려갈 칸이 없어 튕김 0%.
+     ══════════════════════════════════════════════════════════════ */
+  let addrFullTarget = "rfrom";
+  let addrFullList = [];
+  let addrFullSeq = 0;
+  let addrFullTimer = null;
+  let addrSearchReturn = null;
+
+  function addrFullIsRoute(which) {
+    return which === "rfrom" || which === "rto";
+  }
+
+  function openAddrFull(which) {
+    const key = ADDR_TARGETS[which] ? which : "rfrom";
+    if (addrFullIsRoute(key) && courseLocked()) {
+      showToast("픽 출발! 이후에는 경로를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      return;
+    }
+    addrFullTarget = key;
+    const isFrom = (key === "rfrom" || key === "from");
+    setText("addr-full-title", `${isFrom ? "출발지" : "도착지"} 주소 검색`);
+    setText("addr-full-k", isFrom ? "출발" : "도착");
+    const pins = document.querySelector("#addr-full .addr-full-pins");
+    if (pins) {
+      const dots = pins.querySelectorAll(".afp-dot");
+      if (dots[0]) dots[0].style.background = isFrom ? "#181A1F" : "#FFC800";
+      if (dots[1]) dots[1].style.opacity = isFrom ? "0.35" : "1";
+    }
+    const inp = document.getElementById("addr-full-input");
+    if (inp) {
+      inp.value = "";
+      inp.setAttribute("placeholder", isFrom ? "출발할 역·동네·주소" : "도착할 역·동네·주소");
+    }
+    addrFullList = [];
+    paintAddrFull([]);
+    const el = document.getElementById("addr-full");
+    if (!el) return;
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
+    document.body.classList.add("addr-full-on");
+    if (typeof buzz === "function") buzz(8);
+    setTimeout(() => { try { inp && inp.focus(); } catch (e) {} }, 300);
+  }
+
+  function closeAddrFull() {
+    const el = document.getElementById("addr-full");
+    if (el) { el.classList.remove("open"); el.setAttribute("aria-hidden", "true"); }
+    document.body.classList.remove("addr-full-on");
+  }
+
+  function paintAddrFull(list) {
+    const box = document.getElementById("addr-full-list");
+    if (!box) return;
+    addrFullList = Array.isArray(list) ? list : [];
+    if (!addrFullList.length) {
+      box.innerHTML = `<div class="addr-full-empty">역·동네·도로명·건물명 어느 것으로든 찾아보세요.<br>예: 구래역, 마전동, 완정로188번길</div>`;
+      return;
+    }
+    box.innerHTML = addrFullList.map((c, i) => {
+      const tag = c.kind === "전국" ? "전국" : (c.kind || "주소");
+      return `<button type="button" class="addr-full-item" role="option" onclick="pickAddrFull(${i})">
+        <span class="af-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-pin"/></svg></span>
+        <span class="af-body"><b>${esc(c.name)}</b><span>${esc(c.addr || "")}</span></span>
+        <span class="af-tag${c.kind === "전국" ? " g" : ""}">${esc(tag)}</span>
+      </button>`;
+    }).join("");
+  }
+
+  function onAddrFullInput(value) {
+    const q = String(value || "").trim();
+    const local = addrMatches(q).slice(0, 5);
+    paintAddrFull(addrMetroFirst(local));
+    clearTimeout(addrFullTimer);
+    if (q.length < 2) return;
+    const seq = ++addrFullSeq;
+    addrFullTimer = setTimeout(() => {
+      fetch("https://nominatim.openstreetmap.org/search?format=json&limit=8&countrycodes=kr&accept-language=ko&q=" + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(arr => {
+          if (seq !== addrFullSeq || !Array.isArray(arr)) return;
+          const inp = document.getElementById("addr-full-input");
+          if (!inp || String(inp.value || "").trim() !== q) return;
+          const globals = arr.map(x => {
+            const parts = String(x.display_name || "").split(",");
+            return {
+              name: (parts[0] || x.display_name || "").trim(),
+              addr: parts.slice(1, 4).join(" ").trim() || x.display_name,
+              kind: "전국", lat: Number(x.lat), lng: Number(x.lon)
+            };
+          });
+          const seen = {};
+          local.forEach(c => { seen[c.name] = 1; });
+          paintAddrFull(addrMetroFirst(local.slice(0, 3).concat(addrMetroFirst(globals).slice(0, 5).filter(c => !seen[c.name]))));
+        })
+        .catch(() => {});
+    }, 280);
+  }
+
+  function addrFullFirst() {
+    if (addrFullList.length) pickAddrFull(0);
+  }
+
+  function pickAddrFull(i) {
+    const c = addrFullList[i];
+    if (!c) return;
+    const which = addrFullTarget;
+    const t = ADDR_TARGETS[which];
+    if (t) {
+      const input = document.getElementById(t.input);
+      if (input) input.value = c.name;
+    }
+    if (c.lat != null && c.lng != null && !isNaN(c.lat)) rememberGeo(c.name, Number(c.lat), Number(c.lng));
+    rememberAddr(c.name);
+    if (addrFullIsRoute(which)) {
+      const cur = myRoute || { from: "", to: "" };
+      myRoute = which === "rfrom" ? { from: c.name, to: cur.to } : { from: cur.from, to: c.name };
+      window.__pickrunRouteSet = true;
+      persistRoute();
+      renderCalls();
+      closeAddrFull();
+      if (typeof closeModal === "function" && (document.getElementById("route-modal") || {}).classList.contains("hidden") === false) {
+        // 모달에서 골랐다면 모달은 그대로 두고 값만 반영합니다.
+      }
+      showToast(`${which === "rfrom" ? "출발지" : "도착지"}를 ${c.name}(으)로 넣었어요`, "arrive");
+      brandPulse();
+      return;
+    }
+    // 픽 올리기 — 상세 주소 칸은 열어 두되 강제 포커스로 화면을 튕기지 않습니다.
+    const wrap = t && document.getElementById(t.wrap);
+    if (wrap) wrap.classList.remove("hidden");
+    closeAddrFull();
+    updatePriceGuide();
+    showToast(`${c.name} 주소를 넣었어요 · 상세 주소(동·호수)만 더해 주세요`, "arrive");
+    brandPulse();
+  }
+
+  function addrFullKakao() {
+    const which = addrFullTarget === "rto" ? "to" : "from";
+    addrSearchReturn = addrFullTarget;
+    closeAddrFull();
+    setTimeout(() => { try { openAddrSearch(which); } catch (e) {} }, 180);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     v4.5.30 [3] 대기업 표준 1원 인증 — 정산 계좌 연결 & 출금
+     은행 타일 → 계좌번호 → 1원 보내기 → 입금자명 픽런XXXX 4자리 확인
+     ══════════════════════════════════════════════════════════════ */
+  const PAYOUT_BANKS = [
+    { n: "카카오뱅크", bg: "#FFE812", fg: "#191600", s: "카" },
+    { n: "토스뱅크", bg: "#0064FF", fg: "#FFFFFF", s: "토" },
+    { n: "KB국민", bg: "#FFB800", fg: "#3A2A00", s: "KB" },
+    { n: "신한", bg: "#0046FF", fg: "#FFFFFF", s: "신" },
+    { n: "우리", bg: "#0067AC", fg: "#FFFFFF", s: "우" },
+    { n: "하나", bg: "#008485", fg: "#FFFFFF", s: "하" },
+    { n: "NH농협", bg: "#00A651", fg: "#FFFFFF", s: "NH" },
+    { n: "IBK기업", bg: "#00A0E9", fg: "#FFFFFF", s: "IBK" },
+    { n: "새마을", bg: "#009E60", fg: "#FFFFFF", s: "새" },
+    { n: "우체국", bg: "#E60012", fg: "#FFFFFF", s: "우" }
+  ];
+  let payoutAccount = null;
+  let bankPick = null;
+  let bankCode = "";
+  let bankPendingInstant = false;
+
+  function loadPayoutAccount() {
+    try {
+      const raw = localStorage.getItem("pickrun_payout_account");
+      const d = raw ? JSON.parse(raw) : null;
+      if (d && d.bank && d.last4) payoutAccount = d;
+    } catch (e) { payoutAccount = null; }
+    return payoutAccount;
+  }
+
+  function payoutAccountReady() {
+    if (payoutAccount && payoutAccount.bank && payoutAccount.last4) return true;
+    return !!(payLinked && payLinked.method === "계좌이체" && payLinked.masked);
+  }
+
+  function linkedAccountLabel() {
+    if (payoutAccount && payoutAccount.bank && payoutAccount.last4) {
+      return `${payoutAccount.bank} · •••• ${payoutAccount.last4}`;
+    }
+    if (payLinked && payLinked.masked) return payLinked.masked;
+    return "정산 계좌 연결 전";
+  }
+
+  function bankStepsPaint(step) {
+    const box = document.getElementById("bank-steps");
+    if (!box) return;
+    box.querySelectorAll("span").forEach((sp, i) => sp.classList.toggle("on", i <= step));
+  }
+
+  function openBankLink(instant) {
+    bankPendingInstant = instant === true;
+    bankCode = "";
+    loadPayoutAccount();
+    bankPick = (payoutAccount && payoutAccount.bank) || null;
+    const acc = document.getElementById("bank-account");
+    if (acc) { acc.value = ""; acc.classList.remove("bad"); }
+    const code = document.getElementById("bank-code-input");
+    if (code) { code.value = ""; code.classList.remove("bad"); }
+    const one = document.getElementById("bank-step-one");
+    const two = document.getElementById("bank-step-two");
+    if (one) one.classList.remove("hidden");
+    if (two) two.classList.add("hidden");
+    bankStepsPaint(0);
+    renderBankTiles();
+    document.getElementById("bank-link-modal").classList.remove("hidden");
+    buzz(8);
+  }
+
+  function closeBankLink() {
+    closeModal("bank-link-modal");
+    bankPick = null;
+    bankCode = "";
+  }
+
+  function renderBankTiles() {
+    const box = document.getElementById("bank-tiles");
+    if (!box) return;
+    box.innerHTML = PAYOUT_BANKS.map(b =>
+      `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" onclick="pickPayoutBank('${b.n}')">
+        <span class="bt-logo" style="background:${b.bg};color:${b.fg};">${b.s}</span>${b.n}
+      </button>`).join("");
+  }
+
+  function pickPayoutBank(name) {
+    bankPick = name;
+    renderBankTiles();
+    bankStepsPaint(1);
+    buzz(8);
+  }
+
+  function onBankAccountInput(el) {
+    const digits = String((el && el.value) || "").replace(/\D/g, "").slice(0, 16);
+    if (el) { el.value = digits; el.classList.remove("bad"); }
+    const f = document.getElementById("bank-no-field");
+    if (f) f.classList.remove("bad");
+  }
+
+  function bankSendOneWon() {
+    const acc = document.getElementById("bank-account");
+    const digits = String((acc && acc.value) || "").replace(/\D/g, "");
+    if (!bankPick) { showToast("은행을 먼저 골라 주세요.", "alert"); return; }
+    if (digits.length < 8) {
+      showToast("계좌번호를 다시 확인해 주세요.", "alert");
+      const f = document.getElementById("bank-no-field");
+      if (f) f.classList.add("bad");
+      if (acc && acc.focus) acc.focus();
+      return;
+    }
+    bankCode = String(Math.floor(1000 + Math.random() * 9000));
+    setText("bank-code-value", "픽런" + bankCode);
+    setText("bank-code-hint", "픽런" + bankCode);
+    const one = document.getElementById("bank-step-one");
+    const two = document.getElementById("bank-step-two");
+    if (one) one.classList.add("hidden");
+    if (two) two.classList.remove("hidden");
+    bankStepsPaint(2);
+    playPickDing();
+    heavyHaptic();
+    const code = document.getElementById("bank-code-input");
+    setTimeout(() => { try { code && code.focus(); } catch (e) {} }, 160);
+    showToast(`${bankPick} 계좌로 1원을 보냈어요 · 입금자명 뒤 4자리를 확인해 주세요`, "arrive");
+  }
+
+  function onBankCodeInput(el) {
+    const v = String((el && el.value) || "").replace(/\D/g, "").slice(0, 4);
+    if (el) { el.value = v; el.classList.remove("bad"); }
+    const f = document.getElementById("bank-code-field");
+    if (f) f.classList.remove("bad");
+  }
+
+  function bankBackStep() {
+    const one = document.getElementById("bank-step-one");
+    const two = document.getElementById("bank-step-two");
+    if (one) one.classList.remove("hidden");
+    if (two) two.classList.add("hidden");
+    bankStepsPaint(1);
+  }
+
+  async function bankVerify() {
+    const inp = document.getElementById("bank-code-input");
+    const v = String((inp && inp.value) || "").replace(/\D/g, "");
+    if (v.length !== 4) { showToast("입금자명 뒤 4자리를 적어 주세요.", "alert"); return; }
+    if (v !== bankCode) {
+      const f = document.getElementById("bank-code-field");
+      if (f) f.classList.add("bad");
+      if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
+      showToast("입금자명이 달라요 · 통장에 찍힌 4자리를 다시 확인해 주세요", "alert");
+      return;
+    }
+    const acc = document.getElementById("bank-account");
+    const digits = String((acc && acc.value) || "").replace(/\D/g, "");
+    const last4 = digits.slice(-4);
+    payoutAccount = { bank: bankPick, last4, at: Date.now() };
+    try { localStorage.setItem("pickrun_payout_account", JSON.stringify(payoutAccount)); } catch (e) {}
+    try {
+      const res = await fetch("api/pay/link", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ method: "계좌이체", last4, holder: bankPick })
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        payLinked = data.linked;
+        if (payInfo) payInfo.linked = data.linked;
+      }
+    } catch (e) { /* 오프라인이어도 로컬 연결은 유지 */ }
+    renderPayCard();
+    setText("pw-linked", linkedAccountLabel());
+    closeBankLink();
+    heavyHaptic();
+    playLuxDing();
+    showToast(`${bankPick} · •••• ${last4} 연결 완료 · 이제 바로 출금할 수 있어요`, "honey");
+    setTimeout(() => requestPayout(bankPendingInstant), 420);
   }
 
   function addrFull(inputId, detailId) {
@@ -17998,6 +18855,13 @@
     setText("mbc-pass-sub", on
       ? `남은 시간 ${fmtPassLeft(left)} · 새 픽이 나보다 먼저 알림`
       : (benefitState.eligible ? "받을 수 있어요 · [지금 켜기] 2시간 시작" : "스탬프 5회를 채우면 받아요"));
+    // v4.5.30 ⑪ 황금 픽러너 — 켜져 있는 동안만(boostEndsAt > now) 상단 고정 미니 배지, 끓면 숨김
+    if (typeof window !== "undefined") window.boostEndsAt = on ? benefitState.passUntil : 0;
+    [["gold-badge-home", "gold-badge-home-time"], ["gold-badge-my", "gold-badge-my-time"]].forEach(pair => {
+      const el = document.getElementById(pair[0]);
+      if (el) el.classList.toggle("on", on);
+      if (on) setText(pair[1], fmtPassLeft(left));
+    });
     if (passTimer && typeof clearInterval === "function") { clearInterval(passTimer); passTimer = null; }
     if (on && typeof setInterval === "function") passTimer = setInterval(tickPriorityPass, 1000);
     if (!on && benefitState.passUntil) benefitState.passUntil = 0;
@@ -18276,8 +19140,10 @@
     const isInstant = instant === true;
     const bal = Number(String((document.getElementById("pw-balance") || {}).textContent || "0").replace(/[^0-9]/g, "")) || 0;
     if (bal <= 0) { showToast("출금할 수익이 아직 없어요. 픽을 마치면 바로 쌓여요.", "alert"); return; }
+    // v4.5.30 [3] 대기업 표준 — 계좌가 연결돼 있지 않으면 출금 확인창보다 [정산 계좌 연결]이 먼저.
+    if (!payoutAccountReady()) { openBankLink(isInstant); return; }
     const fee = isInstant ? 500 : 0;
-    const linked = (payLinked && payLinked.masked) || "정산 계좌 연결 전";
+    const linked = linkedAccountLabel();
     openMoneyConfirm({
       title: isInstant ? "1초 즉시 출금할까요?" : "주 1회 무료 정산할까요?",
       sub: "금액과 받는 곳을 확인한 뒤 마지막 버튼을 눌러 주세요.",
@@ -18293,6 +19159,7 @@
         ? "실비 500원을 뺀 금액이 바로 들어가요. 한 번 처리하면 되돌릴 수 없어요."
         : "주 1회 무료 정산은 영업일 기준으로 순서대로 들어가요.",
       confirmText: isInstant ? "네, 1초 지금 출금할게요" : "네, 무료로 정산할게요",
+      onLink: () => openBankLink(isInstant),
       onConfirm: () => doPayout(isInstant, bal)
     });
     announcePick("출금 금액과 받는 계좌를 먼저 확인할게요.");
@@ -18512,6 +19379,8 @@
     if (!el) return;
     const wasOpen = !el.classList.contains("hidden");
     el.classList.add("hidden");
+    if (id === "chat-modal") document.body.classList.remove("chat-on");
+    if (id === "bank-link-modal") { bankPick = null; bankCode = ""; }
     if (wasOpen && el.classList.contains("modal-backdrop")) {
       el.classList.remove("closing");
       void el.offsetWidth;
@@ -19954,7 +20823,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.29 업데이트 · 첫 화면 슈퍼 울트라(큰 경로 입력·2층 구역·2열 픽 카드)", d: "2026.12.09", n: true,
+    { t: "v4.5.30 업데이트 · 대기업 11대 마감 + 채팅방 풀스크린(키보드 튕김 0)", d: "2026.12.10", n: true,
+      b: "[물건 가지러 이동 중] 앞의 죽은 점을 은은하게 퍼졌다 줄어드는 노란 펄스 점과 작은 LIVE 뱃지로 바꾸고, 지도 위 내 위치 핀에는 실시간 파동 링 · 경로 점선에는 목적지로 흐르는 애니메이션을 넣었습니다(픽러너·요청자·안심 링크 모두). [출발]·[도착]을 누르면 반쪽 시트 대신 화면 100%를 쓰는 카카오T식 풀스크린 주소 검색이 스르륵 열려, 목록이 늘어나도 아래 칸을 밀어내며 튕기는 일이 없습니다(전국 주소는 수도권·현재 지역 우선, 최대 5건). 출금은 대기업 표준대로 계좌가 연결돼 있지 않으면 [정산 계좌 연결]이 먼저 열립니다 — 은행 타일(카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협 등) → 계좌번호 → [1원 보내기] → 입금자명 픽런XXXX 4자리 확인 → 연결되면 바로 출금 확인으로 이어지고, 이미 연결된 계좌는 [은행명 · •••• 1234]와 [계좌 변경] 1탭으로 끝납니다. 하단 5탭·아코디언·토스트·시트·풀스크린 검색이 cubic-bezier(0.22, 1, 0.36, 1) 감속으로 물 흐르듯 전환되고, 모든 버튼에 0.16초 눌림 탄성(scale 0.975)이 붙었습니다. 1·2·3건 코스는 중간 완료에 [N번째 전달 완료 · 남은 픽 N건], 마지막에는 묵직한 진동과 띠딩~ 소리와 함께 [N건 코스 모두 완수했어요!] 시그니처 카드에 완료한 각 픽의 노란 ✓와 최종 정산 합계를 보여 줍니다. 코스 버튼은 검정 [픽 출발!] 대신 노란 단일 주인공 [N건 확정하고 지금 출발하기 · 5,340원]이 되고, 그 버튼이 화면에 보일 땐 아래 플로팅 바가 숨어 버튼이 두 개 겹치지 않습니다. 경로 입력 칸은 흰 바탕·선명한 테두리·[입력·변경 ›]로 [여기에 쓰는 칸]임을 1초에 알리고, 모달 안쪽도 ● ─ 노란 점 표식과 [출발할 역·동네·주소] 플레이스홀더로 통일했습니다. 뒤집기는 흰색+얇은 테두리로 가볍게, 도보·자전거·차량 선택은 연노랑(#FFF8DB)+노란 테두리로 바꾸고 핵심 실행 버튼은 픽런 노랑(#FFC800)+먹색 글씨(#181A1F)로 통일했습니다. AI 도우미는 브라우저 기계음 자동 재생을 끄고 차임음+말풍선으로 정제했으며, CLOVA Voice·OpenAI TTS 키만 연결하면 바로 자연스러운 음성이 나오도록 POST /api/tts를 준비했습니다. 픽존 지도에는 내 위치(또는 출발지) 중심의 은은한 노란 반경 동그라미(L.circle)가 살아나 300m~5km 슬라이더·빠른 버튼을 따라 실시간으로 커지고 줄어듭니다. 황금 픽러너 우선 매칭권이 켜져 있는 동안만 픽 잡기 상단과 내 정보에 [황금 픽러너 적용 중 · 01:58:42] 초 단위 배지가 고정 표시되고, 끄면 완전히 숨어 평소 화면은 그대로 깔끔합니다. 채팅방은 반쪽 시트를 걷어내고 화면 100%(100dvh) 고정으로 바꿔, 입력칸을 눌러 키보드가 올라와도 헤더·메시지 목록·하단 입력 바(+·입력칸·마이크·전송)가 튕기거나 잘리지 않습니다." },
+    { t: "v4.5.29 업데이트 · 첫 화면 슈퍼 울트라(큰 경로 입력·2층 구역·2열 픽 카드)", d: "2026.12.09", n: false,
       b: "첫 화면에서 시선을 흩트리던 [안심배터리 40% · 보통 3분 연결] 줄을 걷어냈습니다(내 정보 맨 위에 그대로 있습니다). [내가 이동하는 길]의 경로 입력은 손가락으로 바로 누를 수 있는 큼직한 2단 입력 박스로 키우고, 왼쪽에 검은 점 출발 · 노란 점 도착을 세로로 이어 붙였습니다. 경로가 없으면 [어디서 출발해 어디로 가시나요?] 안내와 큰 검은 [경로 입력 ›] 단추가 먼저 보이고, 넣으면 출발지·도착지가 17px 굵은 글씨로 뜨며 도보·자전거·차량 3버튼이 아래에 그대로 남습니다. 위 구역은 연회색(#F4F6F8) 판, 아래 [실시간 뜬 픽]은 순백으로 갈라 10px 구분 띠를 넣었고, 중간에 끼어 있던 친구추천 배너는 픽 목록 맨 아래로 내렸습니다(좁은 화면에서 글자가 붙어 보이던 줄간격도 고쳤습니다). 경로를 넣으면 섹션 제목이 [내 길 위 맞춤 픽 N건 · 최대 +XX,000원]으로 바뀌고 [마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요] 안내가 한 줄 따라붙습니다. 필터 칩은 [전체·내 길 위·500m 이내·오늘 안에] 4개로 정리해 360px 화면에서도 잘리지 않고, 픽 카드는 왼쪽(사진·제목·구래동에서 받아 → 마전동 갖다주기·내 길에서 +N분·조회/같은 길)과 오른쪽(금액·[＋ 내 길에 담기]) 2열로 정렬해 단추가 가운데 붕 뜨지 않습니다." },
     { t: "v4.5.28 업데이트 · 출시 전 UI/UX 최종 마감(버튼 위계·이어잡기·다시 올리기)", d: "2026.12.09", n: false,
       b: "진행 중 카드에서 검정 큰 버튼 두 개가 겹쳐 보이던 문제를 고쳤습니다. [채팅 · 닉네임]은 [도움·문제 신고]와 같은 순백 + 1px 회색 선 버튼으로 내리고, 메인 행동은 픽런 시그니처 노랑([#FFC800]) 단독 큰 버튼 [물건 받았어요 ›]·[도착했어요 ›] 하나만 남겼습니다. 마지막 대면 전달은 대표 배달·호출 앱처럼 [밀어서 전달 완료 →] 슬라이드 바로 바꿔 80% 이상 밀면 진동과 함께 완료되고, 덜 밀면 탄성으로 돌아옵니다(키보드 화살표·스크린리더 지원). 픽을 완료하면 빈 화면으로 끝내지 않고 그 자리에서 [이어서 잡을 같은 길 픽 1건]을 경로·정산 금액과 함께 한 건만 제안해 [바로 담기]로 이어서 달릴 수 있습니다. 픽 올리기 맨 위에는 직전에 보낸 픽을 1탭에 그대로 채우는 [최근 보낸 픽 다시 올리기] 칩을 두고(없으면 숨김), 급한 건은 [지금 바로 급해요 (+1,000원)] 1탭 토글로 바로 얹습니다. 결제·단계 진행·슬라이드 완료 버튼은 처리 중 연타를 잠그고, 금액·거리·도착 시각 숫자는 tabular 수치로 줄맞춤했으며, 주요 탭·버튼 터치 영역을 44px 이상으로 키우고 키보드가 올라오면 시트 아래 여백이 함께 확보됩니다." },
@@ -19990,7 +20861,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.29")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.30")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -20222,9 +21093,20 @@
     setText("money-caution", cfg.caution || "누르면 바로 처리돼요. 처리 후에는 되돌릴 수 없어요.");
     const btn = document.getElementById("money-confirm-btn");
     if (btn) btn.textContent = cfg.confirmText || "확인했어요, 진행할게요";
+    // v4.5.30 [3] 이미 연결된 계좌는 [계좌 변경] 1탭
+    const linkRow = document.getElementById("money-link-row");
+    if (linkRow) linkRow.classList.toggle("hidden", typeof cfg.onLink !== "function");
     const m = document.getElementById("money-modal");
     if (m) m.classList.remove("hidden");
     buzz(8);
+  }
+
+  function moneyChangeAccount() {
+    const cfg = moneyPending || {};
+    const link = cfg.onLink;
+    moneyPending = null;
+    closeModal("money-modal");
+    if (typeof link === "function") setTimeout(link, 120);
   }
 
   function cancelMoney() {
@@ -20695,28 +21577,43 @@
     if (!text) return false;
     lastVoiceAnswer = String(text);
     if (!voiceGuideOn) return false;
-    if (!ttsSupported()) {
-      updateVoiceGuideButton();
-      return false;
-    }
+    // v4.5.30 ⑨ 싸구려 기계음(speechSynthesis) 대신 고급 음성 API만 사용합니다.
+    // 키가 아직 없으면 아무 소리도 틀지 않고, 깔끔한 말풍선 글로만 안내합니다.
+    const sheet = document.getElementById("voice-sheet");
+    if (sheet) sheet.classList.add("v-speaking");
+    speakCloud(text).then(ok => {
+      if (sheet) sheet.classList.remove("v-speaking");
+      if (!ok) setVoiceFallbackNote();
+    });
+    return true;
+  }
+
+  // v4.5.30 ⑨ 서버 고급 음성(POST /api/tts) — CLOVA Voice · OpenAI TTS 키만 연결하면 바로 재생
+  let ttsCloudCache = null;
+  async function speakCloud(text) {
+    const clean = speechClean(text).slice(0, 300);
+    if (!clean || typeof fetch !== "function") return false;
     try {
-      window.speechSynthesis.cancel();
-      const u = new window.SpeechSynthesisUtterance(speechClean(text).slice(0, 320));
-      u.lang = "ko-KR";
-      // v4.5.15 사람 비서 같은 톤: 조금 느리게, 살짝 낮게, 한국어 음성 우선 선택
-      const voice_pref = pickKoreanVoice();
-      if (voice_pref) u.voice = voice_pref;
-      u.rate = 0.98;
-      u.pitch = 1.02;
-      u.volume = 1;
-      const sheet = document.getElementById("voice-sheet");
-      u.onstart = () => { if (sheet) sheet.classList.add("v-speaking"); };
-      u.onend = () => { if (sheet) sheet.classList.remove("v-speaking"); };
-      window.speechSynthesis.speak(u);
+      const res = await fetch("api/tts", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean })
+      });
+      if (!res.ok) return false;
+      const ct = String(res.headers.get("content-type") || "");
+      if (ct.indexOf("audio") !== 0) return false;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.onended = () => { try { URL.revokeObjectURL(url); } catch (e) {} };
+      await audio.play();
+      ttsCloudCache = true;
       return true;
-    } catch (e) {
-      return false;
-    }
+    } catch (e) { return false; }
+  }
+
+  function setVoiceFallbackNote() {
+    const note = document.getElementById("v-note");
+    if (note) note.textContent = "고급 음성 API 키가 연결되면 자연스러운 음성으로 읽어 드려요. 지금은 글로만 안내합니다(기계음 0).";
   }
 
   function stopVoice() {
@@ -20787,11 +21684,14 @@
     if (!modal) return;
     modal.classList.remove("hidden");
     brandPulse();
+    // v4.5.30 ⑨ AI 도우미를 누르면 먼저 맑은 차임음(띠딩~) 한 번 · 기계음 자동 재생 없음
+    playTalkDing();
+    buzz(10);
     const log = document.getElementById("voice-log");
     if (log && !log.dataset.ready) {
-      appendVoiceMsg("안녕하세요, 픽런 음성 AI 도우미예요.\n환불·수수료·정산·내가 가는 길만·배터리·무게를 물어보시면 바로 음성으로 안내해 드려요.", "bot");
+      appendVoiceMsg("안녕하세요, 픽런 음성 AI 도우미예요.\n환불·수수료·정산·내가 가는 길만·배터리·무게를 물어보시면 바로 안내해 드려요.", "bot");
       log.dataset.ready = "1";
-      speakKo("안녕하세요, 픽런 음성 AI 도우미예요. 궁금한 점을 묻어보세요.");
+      speakKo("안녕하세요, 픽런 음성 AI 도우미예요. 궁금한 점을 물어보세요.");
     }
     updateVoiceGuideButton();
   }
@@ -21252,6 +22152,11 @@
       b.classList.toggle("active", m === boundaryRadius);
     });
     renderBoundaryCircle();
+    // v4.5.30 ⑩ 리얼 지도 위 노란 반경 동그라미도 슬라이더를 따라 실시간으로
+    if (typeof updateBoundaryRadius === "function") {
+      if (!prBoundaryCircle && typeof paintLeafletBoundary === "function") paintLeafletBoundary();
+      updateBoundaryRadius(true);
+    }
   }
 
   function setBoundaryPreset(el, m) {
@@ -21921,7 +22826,8 @@
         pins: window.L.layerGroup().addTo(prMap),
         route: window.L.layerGroup().addTo(prMap),
         safe: window.L.layerGroup().addTo(prMap),
-        me: window.L.layerGroup().addTo(prMap)
+        me: window.L.layerGroup().addTo(prMap),
+        boundary: window.L.layerGroup().addTo(prMap)
       };
       const canvas = document.getElementById("map-canvas");
       if (canvas) canvas.classList.add("lf-on");
@@ -21937,11 +22843,64 @@
   }
 
   // 픽존 지도 — 실제 도로·아파트·지하철이 보이는 리얼 지도에 핀·경로를 그립니다.
+  // v4.5.30 ⑩ 픽존 반경 — 내 위치(또는 출발지) 중심 은은한 노란 동그라미
+  let prBoundaryCircle = null;
+  function boundaryCenterGeo() {
+    const fix = (typeof gpsFix === "function") ? gpsFix() : null;
+    if (fix && fix.lat && fix.lng) {
+      const base = myRoute.from ? geoForPlace(myRoute.from) : null;
+      if (!base || gpsDistanceM(fix.lat, fix.lng, base.lat, base.lng) < 8000) return [fix.lat, fix.lng];
+    }
+    if (myRoute.from) {
+      const a = geoForPlace(myRoute.from);
+      return [a.lat, a.lng];
+    }
+    return [PR_DEFAULT_GEO.lat, PR_DEFAULT_GEO.lng];
+  }
+
+  function paintLeafletBoundary() {
+    if (!prMapLayers || !prMapLayers.boundary || !window.L) return null;
+    const L_ = window.L;
+    if (!myRoute.from && !gpsFix()) return null;
+    const center = boundaryCenterGeo();
+    prMapLayers.boundary.clearLayers();
+    prBoundaryCircle = L_.circle(center, {
+      radius: Number(boundaryRadius) || 1000,
+      color: "#E0A800", weight: 1.4, opacity: 0.9,
+      fillColor: "#FFC800", fillOpacity: 0.10, dashArray: "5 7", interactive: false
+    }).addTo(prMapLayers.boundary);
+    return prBoundaryCircle;
+  }
+
+  // 슬라이더·빠른 버튼 조작 0.18초 감속으로 반경이 커지고 줄어듭니다.
+  function updateBoundaryRadius(animate) {
+    if (!prBoundaryCircle || !prBoundaryCircle.setRadius) return;
+    const target = Number(boundaryRadius) || 1000;
+    if (!animate) { try { prBoundaryCircle.setRadius(target); } catch (e) {} return; }
+    const from = Number(prBoundaryCircle.getRadius ? prBoundaryCircle.getRadius() : target) || target;
+    if (Math.abs(from - target) < 1) return;
+    const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    const dur = 180;
+    const stepNow = () => ((window.performance && performance.now) ? performance.now() : Date.now());
+    function step() {
+      const k = Math.min(1, (stepNow() - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      try { prBoundaryCircle.setRadius(from + (target - from) * e); } catch (err) { return; }
+      if (k < 1) (window.requestAnimationFrame || setTimeout)(step, 16);
+    }
+    step();
+  }
+
   function renderLeafletMap(open) {
     const map = initPrMap();
     if (!map || !prMapLayers) return false;
     const L_ = window.L;
     ["pins", "route", "safe", "me"].forEach(k => prMapLayers[k].clearLayers());
+    if (prMapLayers.boundary) prMapLayers.boundary.clearLayers();
+    prBoundaryCircle = null;
+
+    // v4.5.30 ⑩ 픽존 반경 — 내 위치(또는 출발지) 중심의 은은한 노란 동그라미(L.circle)
+    prBoundaryCircle = paintLeafletBoundary();
 
     // 내가 가는 길 (실선) + 내 위치 점
     if (myRoute.from && myRoute.to) {
@@ -21949,6 +22908,9 @@
       const b = geoForPlace(myRoute.to);
       L_.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#FFFFFF", weight: 7, opacity: 0.9 }).addTo(prMapLayers.route);
       L_.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#111111", weight: 3.5, opacity: 0.92 }).addTo(prMapLayers.route);
+      L_.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
+        color: "#FFC800", weight: 2.2, opacity: 0.85, dashArray: "7 9", className: "pr-flow-slow", interactive: false
+      }).addTo(prMapLayers.route);
       L_.marker([a.lat, a.lng], { icon: prDivIcon('<div class="pr-me"></div>'), interactive: false, keyboard: false }).addTo(prMapLayers.me);
     }
 
@@ -22001,20 +22963,12 @@
       mk.addTo(prMapLayers.pins);
       if (sel) {
         const t = geoForPlace(c.to_loc);
-        L_.polyline([[g.lat, g.lng], [t.lat, t.lng]], { color: "#111111", weight: 2.4, dashArray: "5 5", opacity: 0.85 }).addTo(prMapLayers.route);
+        L_.polyline([[g.lat, g.lng], [t.lat, t.lng]], { color: "#111111", weight: 2.4, dashArray: "5 5", opacity: 0.85, className: "pr-flow-slow" }).addTo(prMapLayers.route);
         L_.circleMarker([t.lat, t.lng], { radius: 5, color: "#FFFFFF", weight: 2, fillColor: "#111111", fillOpacity: 1 }).addTo(prMapLayers.route);
       }
     });
 
-    // 경계 반경
-    if (myRoute.from) {
-      const a = geoForPlace(myRoute.from);
-      const m = Number(boundaryRadius) || 1000;
-      L_.circle([a.lat, a.lng], {
-        radius: m, color: "#B0B8C1", weight: 1.2, opacity: 0.9,
-        fillColor: "#B0B8C1", fillOpacity: 0.05, dashArray: "4 5", interactive: false
-      }).addTo(prMapLayers.route);
-    }
+    // v4.5.30 ⑩ 경계 반경은 위 paintLeafletBoundary()가 노란 L.circle로 한 번만 그립니다.
 
     // 겹치는 가격 라벨은 점만 남기고 접습니다 (지도 앱과 같은 라벨 정리)
     try {
@@ -22096,7 +23050,7 @@
       const a = geoForPlace(from);
       const b = geoForPlace(to);
       window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#FFFFFF", weight: 7, opacity: 0.9 }).addTo(map);
-      window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#111111", weight: 3.2, opacity: 0.9, dashArray: o.dash ? "6 6" : null }).addTo(map);
+      window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#111111", weight: 3.2, opacity: 0.9, dashArray: o.dash ? "6 6" : null, className: o.dash ? "pr-flow" : "" }).addTo(map);
       window.L.marker([a.lat, a.lng], { icon: prDivIcon('<div class="pr-me"></div>'), interactive: false }).addTo(map);
       window.L.marker([b.lat, b.lng], {
         icon: prDivIcon('<div class="pr-safe" style="border-color:#191F28"><svg class="duo" aria-hidden="true"><use href="#du-arrive"/></svg></div>'),
@@ -22139,12 +23093,28 @@
     if (!bar) return;
     const list = (typeof courseCalls === "function") ? courseCalls() : [];
     const onCallsTab = document.getElementById("tab-calls") && !document.getElementById("tab-calls").classList.contains("hidden");
-    if (!list.length || !onCallsTab) { bar.classList.remove("show"); return; }
+    if (!list.length || !onCallsTab) { bar.classList.remove("show"); bar.classList.remove("hold"); return; }
     const t = courseTotals(list);
     setText("cf-k", `${list.length}건 담김`);
     const v = document.getElementById("cf-v");
     if (v) v.innerHTML = `<b>${Number(t.net || 0).toLocaleString()}원</b> 정산 예정 · ${esc(transitLabel())} ${courseMinutes(transitMode, list)}분`;
+    // v4.5.30 ⑥ 위 코스 카드의 큰 노란 버튼이 화면에 보이면 중복 플로팅 바는 숨김(버튼 2개 겹침 0)
+    bar.classList.toggle("hold", courseStartBtnVisible());
     bar.classList.add("show");
+  }
+
+  function courseStartBtnVisible() {
+    const btn = document.getElementById("course-start-btn");
+    const main = document.getElementById("app-main");
+    const panel = document.getElementById("course-panel");
+    if (!btn || !main || !panel || panel.classList.contains("hidden")) return false;
+    if (typeof btn.getBoundingClientRect !== "function" || typeof main.getBoundingClientRect !== "function") return false;
+    try {
+      const r = btn.getBoundingClientRect();
+      const m = main.getBoundingClientRect();
+      if (!r.height) return false;
+      return r.top < (m.bottom - 6) && r.bottom > (m.top + 6);
+    } catch (e) { return false; }
   }
 
   function scrollCoursePanel() {
@@ -22265,12 +23235,15 @@
   function onAddrPicked(data) {
     const road = (data && (data.roadAddress || data.jibunAddress || data.address)) || "";
     const extra = (data && data.bname) ? "" : "";
-    const which = addrSearchTarget;
+    const which = (addrSearchReturn && ADDR_TARGETS[addrSearchReturn]) ? addrSearchReturn : addrSearchTarget;
+    addrSearchReturn = null;
     const t = ADDR_TARGETS[which] || ADDR_TARGETS.from;
     const input = document.getElementById(t.input);
     if (input) input.value = road || "";
+    const isRoute = (which === "rfrom" || which === "rto");
     const wrap = document.getElementById(t.wrap);
-    if (wrap) wrap.classList.remove("hidden");
+    // v4.5.30 [2] 내가 가는 길 루트에서는 숨은 '상세 주소' 칸을 열고 강제 포커스로 튕기지 않습니다.
+    if (wrap && !isRoute) wrap.classList.remove("hidden");
     const box = document.getElementById(t.sugg);
     if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
     const conf = t.confirmed ? document.getElementById(t.confirmed) : null;
@@ -22279,7 +23252,15 @@
       conf.innerHTML = `<svg class="duo ic" aria-hidden="true"><use href="#du-check"/></svg>주소 확정 · ${esc(road)}`;
     }
     const detail = document.getElementById(t.detail);
-    if (detail) { detail.setAttribute("placeholder", "상세 주소 (동·호수, 층 등)"); try { detail.focus(); } catch (e) {} }
+    if (detail && !isRoute) { detail.setAttribute("placeholder", "상세 주소 (동·호수, 층 등)"); try { detail.focus(); } catch (e) {} }
+    // v4.5.30 루트 입력은 고른 순간 바로 저장돼 홈 카드에 반영됩니다.
+    if (isRoute) {
+      if (which === "rfrom") myRoute = { from: road, to: myRoute.to };
+      else myRoute = { from: myRoute.from, to: road };
+      window.__pickrunRouteSet = true;
+      persistRoute();
+      renderCalls();
+    }
     // 좌표를 함께 기억해 지도에 정확히 찍습니다.
     if (data && data.autoJibunAddress) { /* 지번 주소는 좌표를 따로 조회 */ }
     osmGeocode(road).then(g => { if (g) rememberGeo(road, g.lat, g.lng); }).catch(() => {});
@@ -22411,13 +23392,80 @@
 
   /* ── 9) 요청자 트래커 상단 — 얇은 4단계 선 ─────────────────────────── */
   function trkStepsHtml(step) {
-    const labels = ["픽업지", "이동 중", "도착", "전달 완료"];
+    // v4.5.30 [1] 픽업지 이동 → 물건 픽업 → 전달 중 → 완료 — 지금 단계 불이 확실히 켜짐
+    const labels = ["픽업지 이동", "물건 픽업", "전달 중", "완료"];
     const now = Math.max(0, Math.min(3, Number(step) || 0));
     return `<div class="trk-steps" aria-hidden="true">` + labels.map((lb, i) => {
       const cls = i < now ? "done" : (i === now ? "now" : "");
       return `<span class="ts-seg ${cls}"><span class="ts-line"></span><span class="ts-dot"></span><span class="ts-lb">${lb}</span></span>`;
     }).join("") + `</div>`;
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     v4.5.30 ⑫ 풀스크린 채팅 — 모바일 키보드가 올라와도 튕김 0
+     visualViewport에 맞춰 방 높이·상단을 고정하고, 마지막 메시지를 유지합니다.
+     ══════════════════════════════════════════════════════════════ */
+  let chatVvBound = false;
+  function bindChatViewport() {
+    const room = document.querySelector("#chat-modal .chat-room");
+    if (!room) return;
+    const paint = () => {
+      const modal = document.getElementById("chat-modal");
+      if (!modal || modal.classList.contains("hidden")) {
+        room.style.height = "";
+        room.style.top = "";
+        return;
+      }
+      const vv = window.visualViewport;
+      if (vv && vv.height) {
+        room.style.height = Math.round(vv.height) + "px";
+        room.style.top = Math.round(vv.offsetTop) + "px";
+      } else {
+        room.style.height = "";
+        room.style.top = "";
+      }
+      const sc = document.getElementById("chat-scroll");
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    };
+    paint();
+    setTimeout(paint, 60);
+    if (chatVvBound) return;
+    chatVvBound = true;
+    const vv = window.visualViewport;
+    if (vv) {
+      vv.addEventListener("resize", paint);
+      vv.addEventListener("scroll", paint);
+    }
+    window.addEventListener("resize", paint);
+    const inp = document.getElementById("chat-input");
+    if (inp) {
+      inp.addEventListener("focus", () => setTimeout(paint, 120));
+      inp.addEventListener("blur", () => setTimeout(paint, 120));
+    }
+  }
+
+  function closeChatRoom() {
+    document.body.classList.remove("chat-on");
+    closeModal("chat-modal");
+  }
+
+  // 내 코스 플로팅 바 — 스크롤에 따라 [큰 노란 버튼이 보이면 숨김]을 실시간 반영
+  (function bindCourseFloatScroll() {
+    const main = document.getElementById("app-main");
+    if (!main || main.dataset.cfScroll === "1") return;
+    main.dataset.cfScroll = "1";
+    let raf = 0;
+    main.addEventListener("scroll", function () {
+      if (raf) return;
+      raf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 60); })(function () {
+        raf = 0;
+        const bar = document.getElementById("course-float");
+        if (bar && bar.classList.contains("show") && typeof renderCourseFloat === "function") renderCourseFloat();
+      });
+    }, { passive: true });
+  })();
+
+  loadPayoutAccount();
 
   initInviteFromUrl();
   checkReservedReminder();

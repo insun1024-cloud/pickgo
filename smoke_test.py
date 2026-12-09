@@ -93,15 +93,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4529"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4529",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4530"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4530",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.29 · 전국 서비스" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.30 · 전국 서비스" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -172,8 +172,10 @@ def client_checks():
     check("v4.5.15 AI '무게·크기 계산 중...' 0.5초 생각 모션",
           "무게·크기 계산 중" in body and "function aiThinking" in body
           and "450" in body)
-    check("v4.5.15 자연스러운 한국어 음성 + /api/tts 확장 슬롯",
-          "function speakKo" in body and "rate = 0.98" in body and "voice_pref" in body)
+    check("v4.5.30 ⑨ 싸구려 기계음 제거 + 고급 음성(POST /api/tts) 연동 준비",
+          "function speakKo" in body and "function speakCloud" in body
+          and "speechSynthesis.speak" not in body
+          and "/api/tts" in body and '/api/tts' in open(os.path.join(os.path.dirname(__file__), "app.py"), encoding="utf-8").read())
     check("화면에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(body), str(brand_hits(body)))
     check("픽런 시그니처 표현 유지(중고 직거래·동네 심부름) + 타사 흔적 0",
@@ -644,7 +646,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.29", (c.get("/healthz").get_json() or {}).get("version") == "4.5.29",
+    check("앱 버전 4.5.30", (c.get("/healthz").get_json() or {}).get("version") == "4.5.30",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1324,7 +1326,7 @@ def client_checks():
           'id="brand-btn"' in body and 'class="brand-btn"' in body
           and "brandBreath" in body and "brandPop" in body and "function brandPulse" in body
           and 'id="voice-modal"' in body and "function openVoiceHelper" in body
-          and "speechSynthesis" in body and 'u.lang = "ko-KR"' in body
+          and "speechSynthesis" in body and "speakCloud" in body
           and "function toggleVoiceGuide" in body and "function replayVoice" in body
           and "다시 듣기" in body and "음성 끄기" in body and "startVoiceInput" in body)
     check("v4.5.18 사람 비서 톤 음성 안내 + 로고 반짝",
@@ -1369,8 +1371,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.29 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.29"
-          and "pickrun-shell-v33" in pickrun.SW_JS and "logo-512.png?v=4529" in body)
+    check("v4.5.30 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.30"
+          and "pickrun-shell-v35" in pickrun.SW_JS and "logo-512.png?v=4530" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1436,7 +1438,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v33)", sw_body == pickrun.SW_JS and "pickrun-shell-v33" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v35)", sw_body == pickrun.SW_JS and "pickrun-shell-v35" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -2017,9 +2019,9 @@ def client_checks():
           "내가 가는 길" in body and body.count("내 가는 길") <= 1
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and 'aria-label="내가 가는 길 경로 입력하기"' in body)
-    check("v4.5.29 공지사항 최신 = v4.5.29 · 푸터·서비스워커 버전 일치",
-          "v4.5.29 업데이트" in body and "pickrun-shell-v33" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.29")
+    check("v4.5.30 공지사항 최신 = v4.5.30 · 푸터·서비스워커 버전 일치",
+          "v4.5.30 업데이트" in body and "pickrun-shell-v35" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.30")
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2474,7 +2476,7 @@ def client_checks():
           and 'class="lux-halo"' in body and "luxTick" in body and "luxHalo" in body)
     check("v4.5.24 ⑥ 완료음 = 맑은 3음 띠딩~ + 묵직한 진동",
           "function playLuxDing" in body and "1046.5" in body and "1567.98" in body
-          and "heavyHaptic();" in body.split("function luxComplete")[1][:2200])
+          and "heavyHaptic();" in body.split("function luxComplete")[1][:4200])
     check("v4.5.24 ⑥ 완료 시나리오 = 1건/코스/단건 모두 럭셔리 연출",
           body.count("luxComplete({") >= 4 and 'celebrate("1건 완료' not in body
           and 'celebrate("코스 완료' not in body)
@@ -2621,8 +2623,8 @@ def client_checks():
     check("v4.5.25 ⑮ 개인사업자 '픽런 654-05-03925' + 모든 모달 Escape",
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
-    check("v4.5.29 ⑯ 버전 4.5.29 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.29" and "pickgo-shell" not in body
+    check("v4.5.30 ⑯ 버전 4.5.30 · 전 버튼 검증 배선",
+          pickrun.APP_VERSION == "4.5.30" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -2888,10 +2890,10 @@ def client_checks():
           "function busyStart" in body and "function busyEnd" in body
           and "function busyBtn" in body and "busyStart(\"confirm-request\")" in body
           and "busyStart(\"advance:\" + id)" in body and ".is-busy" in body)
-    check("v4.5.29 ⑤ 버전 통일 = 4.5.29 · ?v=4529 · shell-v33",
-          "PickRun v4.5.29 · 전국 서비스" in body and "?v=4529" in body
-          and "?v=4528" not in body and "v4.5.29 업데이트" in body
-          and "pickrun-shell-v33" in pickrun.SW_JS)
+    check("v4.5.30 ⑤ 버전 통일 = 4.5.30 · ?v=4530 · shell-v35",
+          "PickRun v4.5.30 · 전국 서비스" in body and "?v=4530" in body
+          and "?v=4529" not in body and "v4.5.30 업데이트" in body
+          and "pickrun-shell-v35" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('id="zone-divider"', 1)[0]
@@ -2992,10 +2994,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.29", health.get("version") == "4.5.29", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.30", health.get("version") == "4.5.30", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v33", "pickrun-shell-v33" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v35", "pickrun-shell-v35" in swjs)
     finally:
         proc.terminate()
         try:

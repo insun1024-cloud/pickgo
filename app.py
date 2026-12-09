@@ -39,7 +39,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.29"
+APP_VERSION = "4.5.30"
 
 # ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 ─────────────────
 # 픽러너 위치는 진행 중(active)인 픽에만, 배정된 픽러너만 올릴 수 있습니다.
@@ -698,7 +698,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v33";
+const CACHE_NAME = "pickrun-shell-v35";
 const SHELL = [
   "/",
   "/terms",
@@ -3929,7 +3929,10 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
 .steps .st i{{display:block;width:100%;height:4px;border-radius:99px;background:#E8EBEE}}
 .steps .st.done i{{background:#191F28}}.steps .st.on i{{background:#FF8A00}}.steps .st.on{{color:#A15C00}}.steps .st.done{{color:#191F28}}
 .cap{{padding:8px 12px;font-size:11.5px;font-weight:700;color:#8B95A1;background:#fff;border-top:1px solid #EEF0F3}}
-.now{{margin-top:10px;font-size:13px;font-weight:800;color:#191F28}}
+.now{{margin-top:10px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#191F28}}
+.now .live-dot{{width:7px;height:7px;border-radius:99px;background:#FFC800;animation:nowPulse 1.5s ease-out infinite}}
+@keyframes nowPulse{{0%{{box-shadow:0 0 0 0 rgba(255,200,0,.62)}}62%{{box-shadow:0 0 0 8px rgba(255,200,0,0)}}100%{{box-shadow:0 0 0 0 rgba(255,200,0,0)}}}}
+.now .live-tag{{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:4px;background:#FF3B30;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.06em}}
 .map{{margin-top:10px;height:158px;border-radius:14px;overflow:hidden;background:#F4F5F7;border:1px solid #EEF0F3}}
 .map.ph{{display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;color:#8B95A1;font-weight:700;font-size:12.5px}}
 .map .leaflet-tile-pane{{filter:grayscale(.2) contrast(.98) brightness(1.03)}}
@@ -3948,7 +3951,7 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
   <div class="eta"><span>도착 예정</span><b>{e(payload['eta'] or '픽러너 확인 중')}</b></div>
   <div class="steps">{steps_html}</div>
   {map_block}
-  <div class="now">지금 어디즘? · {e(payload['step_label'])} ({payload['progress_pct']}%)</div>
+  <div class="now"><span class="live-dot"></span><span class="live-tag">LIVE</span>지금 어디즘? · {e(payload['step_label'])} ({payload['progress_pct']}%)</div>
   <div class="pic">{pic_html}</div>
   {pic_caption}
   <div style="margin-top:10px">
@@ -5280,6 +5283,71 @@ def my_payout():
                    arrived=amount - fee if amount >= fee else 0,
                    label="1초 즉시 출금" if instant else "주 1회 무료 정산",
                    method=data.get("method") or "계좌이체")
+
+
+# ── v4.5.30 ⑨ 고급 AI 음성(TTS) 연동 준비 ───────────────────────────────
+# 브라우저 기본 기계음(speechSynthesis)은 기본 OFF. 아래 키만 넣으면
+# POST /api/tts 가 자연스러운 음성을 바로 돌려줍니다.
+#   PICKRUN_TTS_PROVIDER = "openai" | "clova"
+#   PICKRUN_TTS_API_KEY  = 발급받은 키 (OpenAI는 OPENAI_API_KEY 도 인정)
+TTS_PROVIDER = os.environ.get("PICKRUN_TTS_PROVIDER", "").strip().lower()
+TTS_API_KEY = (os.environ.get("PICKRUN_TTS_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
+TTS_VOICE = os.environ.get("PICKRUN_TTS_VOICE", "nara").strip() or "nara"
+TTS_MAX_CHARS = 320
+
+
+def _tts_configured():
+    return bool(TTS_PROVIDER and TTS_API_KEY)
+
+
+@app.get("/api/tts")
+def tts_status():
+    """고급 음성 연결 상태 — 화면은 이 값으로 [음성 켜기] 가능 여부를 정합니다."""
+    return jsonify(
+        ok=True,
+        configured=_tts_configured(),
+        provider=TTS_PROVIDER or None,
+        voice=(TTS_VOICE if _tts_configured() else None),
+        hint=("연결됨 · 자연스러운 AI 음성으로 안내해요" if _tts_configured()
+              else "PICKRUN_TTS_PROVIDER(openai|clova) · PICKRUN_TTS_API_KEY 를 넣으면 바로 자연스러운 음성이 켜져요"),
+    )
+
+
+@app.post("/api/tts")
+def tts_speak():
+    """텍스트 → 고급 AI 음성. 키가 없으면 기계음을 대신 틀지 않고 조용히 글 안내만 합니다."""
+    data = request.get_json(silent=True) or {}
+    text = str(data.get("text") or "").strip()[:TTS_MAX_CHARS]
+    if not text:
+        return jsonify(ok=False, configured=_tts_configured(), error="읽어 줄 문장이 없어요."), 400
+    if not _tts_configured():
+        return jsonify(ok=False, configured=False, spoken=False,
+                       hint="고급 음성 API 키가 아직 연결되지 않아 글 안내만 했어요."), 200
+    if TTS_PROVIDER != "openai":
+        # CLOVA Voice는 별도 client_id/secret·speaker 파라미터가 필요해 연결 지점만 준비해 둡니다.
+        return jsonify(ok=False, configured=True, spoken=False, provider=TTS_PROVIDER,
+                       hint="CLOVA Voice 연동 지점이 준비됐어요 · 키와 스피커 설정을 넣으면 재생됩니다."), 501
+    try:
+        import urllib.request
+        payload = json.dumps({
+            "model": os.environ.get("PICKRUN_TTS_MODEL", "gpt-4o-mini-tts"),
+            "voice": TTS_VOICE if TTS_VOICE in ("alloy", "echo", "fable", "onyx", "nova", "shimmer", "coral", "sage") else "nova",
+            "input": text,
+            "response_format": "mp3",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.openai.com/v1/audio/speech",
+            data=payload,
+            headers={"Authorization": "Bearer " + TTS_API_KEY, "Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            audio = resp.read(2 * 1024 * 1024)
+        return Response(audio, mimetype="audio/mpeg",
+                        headers={"Cache-Control": "no-store", "X-Pickrun-TTS": "openai"})
+    except Exception as exc:  # 네트워크·키 오류는 조용히 글 안내로 넘깁니다.
+        return jsonify(ok=False, configured=True, spoken=False, error=str(exc)[:120],
+                       hint="지금은 음성을 만들지 못했어요 · 글 안내로 보여드릴게요."), 200
 
 
 @app.post("/api/me/pay-convert")
