@@ -13,9 +13,9 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/static/manifest.json?v=4527">
-<link rel="icon" type="image/png" href="/static/favicon.png?v=4527">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4527">
+<link rel="manifest" href="/static/manifest.json?v=4528">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4528">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4528">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.png" fetchpriority="high">
 <!-- v4.5.25 리얼 지도(Leaflet · API 키 없이 무료) + 전국 주소 검색(카카오 우편번호 · 키 없이 무료)
@@ -30,8 +30,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4527">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4527">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4528">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4528">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -9301,19 +9301,21 @@
 
   /* 2) 버튼 — 노랑은 FAB 하나만. 나머지 주요 버튼은 진한 검정 */
   #depart-confirm-btn, .btn-primary, .depart-sheet .btn-primary,
-  .course-panel .cp-start, .cp-start, .trk-go, .trk-go.photo, .pc-go, .cc-go,
-  .mbc-btn.yes:not([disabled]), .inv-share.copy, .tq-chat, .talk-receipt-btn {
+  .course-panel .cp-start, .cp-start, .pc-go, .cc-go,
+  .mbc-btn.yes:not([disabled]), .inv-share.copy, .talk-receipt-btn {
     background: #111111 !important; border: 1px solid #111111 !important; color: #FFFFFF !important;
     box-shadow: none !important;
   }
+  /* v4.5.28 메인 액션(.trk-go)과 보조 채팅(.tq-chat)은 이 검정 묶음에서 빠집니다 —
+     노랑 단독 메인 + 순백 보조 2단 위계(아래 v4.5.28 블록에서 정의). */
   .course-panel .cp-start, .cp-start { box-shadow: none !important; }
   .course-float .cf-go { background: #FFFFFF !important; border: 1px solid #FFFFFF !important; color: #111111 !important; }
   .course-float .cf-go .duo { --i1: #111111 !important; --i2: #111111 !important; }
   .cp-ai .duo, .cp-ai svg { --i1: #111111 !important; --i2: #111111 !important; }
   .course-panel .cp-start::after { color: #FFFFFF !important; }
-  #depart-confirm-btn:active, .course-panel .cp-start:active, .trk-go:active, .cp-start:active { background: #333333 !important; }
-  .trk-go *, .course-panel .cp-start *, .cp-start * { color: #FFFFFF !important; }
-  .trk-go .duo, .course-panel .cp-start .duo, .cp-start .duo { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
+  #depart-confirm-btn:active, .course-panel .cp-start:active, .cp-start:active { background: #333333 !important; }
+  .course-panel .cp-start *, .cp-start * { color: #FFFFFF !important; }
+  .course-panel .cp-start .duo, .cp-start .duo { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
   .tab-btn.center .fab, .tab-btn.center.active .fab {
     background: #FFC800 !important; color: #111111 !important; box-shadow: none !important;
   }
@@ -9396,6 +9398,180 @@
     padding: 0 !important;
     border: 0 !important;
   }
+
+  /* ══════════ v4.5.28 최종 마감 — 1초에 읽히는 진행 카드 ══════════ */
+  /* 1) 보조 버튼은 순백 + 1px 선 + 검정 글씨 (도움·문제 신고와 같은 무게) */
+  .trk-quick .tq-chat, .trk-quick .tq-help {
+    height: 44px !important;
+    border: 1px solid #D8DEE4 !important;
+    background: #FFFFFF !important;
+    color: #191F28 !important;
+    box-shadow: none !important;
+    font-weight: 800 !important;
+  }
+  .trk-quick .tq-chat .duo, .trk-quick .tq-help .duo { --i1: #191F28 !important; --i2: #191F28 !important; }
+  .trk-quick .tq-help { color: #4E5968 !important; }
+  .trk-quick .tq-help .duo { --i1: #4E5968 !important; --i2: #4E5968 !important; }
+  .trk-quick .tq-chat * { color: #191F28 !important; }
+  .trk-quick .tq-chat:active, .trk-quick .tq-help:active { background: #F2F4F6 !important; transform: scale(0.99); }
+
+  /* 2) 메인 액션은 픽런 시그니처 노랑 단독 — 검정 위계 중복 제거 */
+  .trk-go, .trk-go.photo, .trk-go.trk-go-photo {
+    height: 56px !important;
+    background: #FFC800 !important;
+    border: 1px solid #FFC800 !important;
+    color: #191F28 !important;
+    box-shadow: 0 1px 0 rgba(25, 31, 40, 0.06) !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .trk-go:active { background: #F0BC00 !important; border-color: #F0BC00 !important; transform: scale(0.985); }
+  .trk-go *, .trk-go .tg-txt b, .trk-go .tg-txt span { color: #191F28 !important; }
+  .trk-go .tg-txt span { letter-spacing: -0.02em !important; }
+  .trk-go .tg-txt b { opacity: 0.72 !important; }
+  .trk-go .duo, .trk-go .gico { --i1: #191F28 !important; --i2: #191F28 !important; }
+  /* 완료된 픽은 버튼이 아니라 정보 라벨 — 무채색 납작 */
+  .trk-go.finish, .trk-go[disabled] {
+    background: #F2F4F6 !important; border: 1px solid #E5E8EB !important;
+    color: #4E5968 !important; box-shadow: none !important;
+  }
+
+  /* 3) 밀어서 전달 완료 — 대표 배달·호출 앱의 슬라이드 바 방식 */
+  .trk-slide {
+    position: relative;
+    height: 56px;
+    margin-top: 12px;
+    border-radius: 12px;
+    background: #FFF4CC;
+    border: 1px solid #FFE08A;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .trk-slide .ts-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background: #FFC800;
+    border-radius: 11px;
+  }
+  .trk-slide .ts-hint {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding-left: 34px;
+    font-size: 14px; font-weight: 900; letter-spacing: -0.03em; color: #8F6200;
+    pointer-events: none;
+  }
+  .trk-slide .ts-hint b { color: #191F28; margin: 0 3px; }
+  .trk-slide .ts-hint > span { display: block; }
+
+  /* 3-1) 진행 카드 왼쪽 4px 갈색 띠는 걷어냅니다 — 1px 회색 테두리 하나로 정리 */
+  .mission-card.live::before, .mission-card.live:before { display: none !important; }
+  .trk-slide .ts-knob {
+    position: absolute; left: 4px; top: 4px;
+    width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 10px;
+    background: #191F28; color: #FFC800;
+    font-family: inherit; cursor: grab;
+    box-shadow: 0 4px 12px rgba(25, 31, 40, 0.24);
+    transition: left 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    touch-action: none;
+  }
+  .trk-slide .ts-knob .duo { --i1: #FFC800 !important; --i2: #FFC800 !important; width: 20px; height: 20px; }
+  .trk-slide .ts-knob:focus-visible { outline: 3px solid #191F28; outline-offset: 2px; }
+  .trk-slide.dragging .ts-knob { transition: none; cursor: grabbing; }
+  .trk-slide.armed { background: #FFC800; border-color: #FFC800; }
+  .trk-slide.armed .ts-hint { color: #191F28; }
+
+  /* 4) 완료 화면 — 이어서 잡을 같은 길 픽 1건 */
+  .lux-next {
+    margin-top: 14px; padding: 12px;
+    border-radius: 12px; background: #F7F8FA; border: 1px solid #E5E8EB;
+    text-align: left;
+  }
+  .lux-next .ln-k { display: block; font-size: 10.5px; font-weight: 800; color: #4E5968; letter-spacing: -0.01em; }
+  .lux-next .ln-item { display: block; margin-top: 3px; font-size: 14px; font-weight: 900; color: #191F28; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lux-next .ln-route { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #5C6773; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lux-next .ln-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+  .lux-next .ln-amt { font-size: 15px; font-weight: 900; color: #191F28; letter-spacing: -0.03em; }
+  .lux-next .ln-amt em { font-style: normal; margin-left: 5px; font-size: 10px; font-weight: 800; color: #5C6773; }
+  .lux-next .ln-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 0 16px;
+    border: 1px solid #FFC800; border-radius: 10px; background: #FFC800; color: #191F28;
+    font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer;
+  }
+  .lux-next .ln-btn:active { background: #F0BC00; transform: scale(0.98); }
+
+  /* 5) 픽 올리기 — 최근 보낸 픽 1초 다시 올리기 */
+  .last-pick {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 52px; margin: 2px 0 10px; padding: 9px 12px;
+    border: 1px solid #D8DEE4; border-radius: 12px; background: #FFFFFF;
+    font-family: inherit; text-align: left; cursor: pointer;
+  }
+  .last-pick.hidden, .last-pick[hidden] { display: none !important; }
+  .last-pick .lp-ico {
+    flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    background: #FFF4CC;
+  }
+  .last-pick .lp-ico .duo { width: 17px; height: 17px; --i1: #191F28 !important; --i2: #191F28 !important; }
+  .last-pick .lp-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .last-pick .lp-k { font-size: 10.5px; font-weight: 800; color: #5C6773; letter-spacing: -0.01em; }
+  .last-pick .lp-v { font-size: 13px; font-weight: 900; color: #191F28; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .last-pick .lp-go { flex: 0 0 auto; font-size: 18px; font-weight: 900; color: #B0B8C1; }
+  .last-pick:active { background: #F7F8FA; transform: scale(0.995); }
+
+  /* 6) 번개픽 — 한눈에 들어오는 1탭 토글 */
+  .req-flash-card { margin-top: 10px; padding: 12px 14px !important; }
+  .req-flash-card .field { margin: 0; }
+  .req-flash-card .field > label { margin-bottom: 7px; }
+  .flash-box {
+    display: flex !important; align-items: center; gap: 10px;
+    width: 100%; min-height: 60px !important; padding: 11px 13px !important;
+    border: 1px solid #D8DEE4 !important; border-radius: 12px !important;
+    background: #FFFFFF !important; cursor: pointer; text-align: left;
+  }
+  .flash-box.on { border-color: #FFC800 !important; background: #FFF9E5 !important; }
+  .flash-box .fb-ico {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: #F2F4F6;
+  }
+  .flash-box.on .fb-ico { background: #FFC800; }
+  .flash-box .fb-ico .duo { width: 18px; height: 18px; --i1: #191F28 !important; --i2: #191F28 !important; }
+  .flash-box .fb-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .flash-box .fb-title { font-size: 14px; font-weight: 900; color: #191F28 !important; letter-spacing: -0.03em; }
+  .flash-box .fb-sub { font-size: 10.5px; font-weight: 700; color: #5C6773 !important; letter-spacing: -0.01em; }
+  .flash-box:active { transform: scale(0.995); }
+
+  /* 7) 숫자·금액·거리·시간은 은행 앱처럼 줄맞춤(tabular) */
+  .sh-v, .sh-r b, .th-v, .th-sub, .th-pct, .cc-price, .cc-net, .cc-eta, .cc-time,
+  .rp-amt, .lux-amt, .last-pick .lp-v, .ln-amt, .fs-pay, .fs-net, .sum-fee,
+  .req-price, .price-big, .amount-big, .pay-row b, .dp-eta, .dl-state,
+  .map-pin .cap, .cr-num, .tsl-txt span, .wait-eta b, .km-num, .distance-num {
+    font-variant-numeric: tabular-nums !important;
+    font-feature-settings: "tnum" 1 !important;
+  }
+
+  /* 8) 주요 탭·버튼 터치 영역 44px 이상 */
+  .tab-btn { min-height: 48px; }
+  .fold-link { min-height: 44px !important; }
+  .rt-chip { min-height: 44px; }
+  .preset-btn { min-height: 36px; }
+
+  /* 9) 모바일 키보드가 확인 버튼을 가리지 않게 — 시트 여백·스크롤 확보 */
+  .kb-open .sheet, .kb-open .modal-sheet {
+    max-height: calc(100vh - var(--kb-inset, 0px) - 10px) !important;
+    padding-bottom: calc(16px + var(--kb-inset, 0px)) !important;
+    overscroll-behavior: contain;
+  }
+  .kb-open .sheet-body, .kb-open .modal-body { padding-bottom: 28px !important; }
+
+  /* 10) 저장 중 연타 방지 — 눌린 버튼은 즉시 잠금 표시 */
+  .is-busy { opacity: 0.62 !important; pointer-events: none !important; }
+  body { font-variant-numeric: tabular-nums; }
 </style>
 
 </head>
@@ -9991,6 +10167,16 @@
         <p>가는 길 픽러너에게 · 1분이면 올려요</p>
       </div>
 
+      <!-- v4.5.28 재이용 습관 — 직전에 보낸 픽을 1탭으로 그대로(없으면 숨김) -->
+      <button type="button" class="last-pick hidden" id="last-pick" onclick="reapplyLastPick()" aria-label="최근 보낸 픽을 1탭으로 다시 올리기">
+        <span class="lp-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-clock"/></svg></span>
+        <span class="lp-body">
+          <span class="lp-k">최근 보낸 픽 다시 올리기</span>
+          <span class="lp-v" id="last-pick-text">출발 → 도착 · 물건 · 0원</span>
+        </span>
+        <span class="lp-go" aria-hidden="true">›</span>
+      </button>
+
       <div class="rt-hero" id="route-hero" aria-label="출발지와 도착지 입력">
         <div class="rt-stop from">
           <span class="rt-k"><i class="rt-dot" aria-hidden="true"></i>출발<span class="rt-sub">어디서 받아볼까요</span></span>
@@ -10170,6 +10356,26 @@
           <div class="total-line">
             <span>맡기는 분 부담 총액 · 심부름비 + 안심이용료 500원</span>
             <b id="total-pay-label">3,500원</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- v4.5.28 객체단가 — 급한 픽은 결제 금액 바로 아래에서 1탭 토글(+1,000원) -->
+      <div class="card form-card req-flash-card">
+        <div class="field">
+          <label>급한 픽인가요? <span style="font-weight:600;color:var(--muted-2);">· 1탭이면 끝</span></label>
+          <button type="button" class="flash-box" id="flash-box" role="switch" aria-checked="false" onclick="toggleFlash()"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFlash();}">
+            <span class="fb-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-bolt"/></svg></span>
+            <span class="fb-body">
+              <span class="fb-title">지금 바로 급해요 (+1,000원)</span>
+              <span class="fb-sub">번개픽 켜기 · 반경 안 같은 길 픽러너에게 먼저 알림</span>
+            </span>
+            <span class="flash-switch" aria-hidden="true"></span>
+          </button>
+          <div class="flash-split hidden" id="flash-split">
+            <span>픽러너 추가 지급 <b>+800원</b></span>
+            <span>픽런 <b>200원</b> (수수료 포함)</span>
           </div>
         </div>
       </div>
@@ -10391,23 +10597,6 @@
           </div>
         </div>
 
-        <!-- v4.5.16  번개픽 스위치 (+1,000원 · 픽러너 +800 / 픽런 200) -->
-        <div class="field">
-          <label><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-bolt"/></svg>번개픽 <span style="font-weight:600;color:var(--muted-2);">· 선택</span></label>
-          <div class="flash-box" id="flash-box" role="switch" aria-checked="false" tabindex="0" onclick="toggleFlash()"
-               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFlash();}">
-            <span class="fb-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-bolt"/></svg></span>
-            <span class="fb-body">
-              <span class="fb-title">번개픽 켜기 · +1,000원</span>
-              <span class="fb-sub">반경 안, 같은 길 픽러너에게 우선 알림 · 카드에 앰버 → 테두리 점등</span>
-            </span>
-            <span class="flash-switch" aria-hidden="true"></span>
-          </div>
-          <div class="flash-split hidden" id="flash-split">
-            <span>픽러너 추가 지급 <b>+800원</b></span>
-            <span>픽런 <b>200원</b> (수수료 포함)</span>
-          </div>
-        </div>
           <div class="divider"></div>
         <div class="form-intro">
           <b>심부름 · 물건 픽업 요청</b>
@@ -12333,7 +12522,16 @@
         <div class="lux-title">${esc(o.title || "픽 완료!")}</div>
         ${net > 0 ? `<div class="lux-amt">${Math.round(net).toLocaleString()}원<em>${esc(o.amtLabel || "정산 예정")}</em></div>` : ""}
         <div class="lux-sub">${esc(o.sub || "오늘도 안전하게 한 건 마쳤어요")}</div>
-        <div class="lux-tip">화면을 누르면 닫혀요</div>
+        ${o.next ? `<div class="lux-next" id="lux-next">
+          <span class="ln-k">이어서 잡을 같은 길 픽 1건</span>
+          <span class="ln-item">${esc(o.next.item || "주변 픽")}</span>
+          <span class="ln-route">${esc(shortPlace(o.next.from))} → ${esc(shortPlace(o.next.to))}</span>
+          <span class="ln-foot">
+            <span class="ln-amt">+${Math.round(Number(o.next.net) || 0).toLocaleString()}원<em>정산 예정</em></span>
+            <button type="button" class="ln-btn" onclick="grabNextPick('${o.next.id}')">바로 담기</button>
+          </span>
+        </div>` : ""}
+        <div class="lux-tip">${o.next ? "바로 담기를 누르면 내 코스에 담겨요" : "화면을 누르면 닫혀요"}</div>
       </div>`;
     box.addEventListener("click", closeLuxDone);
     device.appendChild(box);
@@ -12341,7 +12539,36 @@
     box.classList.add("show");
     heavyHaptic();
     playLuxDing();
-    luxCloseTimer = setTimeout(closeLuxDone, o.holdMs || 2600);
+    const hold = o.next ? Math.max(Number(o.holdMs) || 0, 6500) : (o.holdMs || 2600);
+    luxCloseTimer = setTimeout(closeLuxDone, hold);
+  }
+
+  // v4.5.28 완료 직후 — 이어서 잡을 같은 길 픽 1건을 코스에 바로 담습니다.
+  function grabNextPick(id) {
+    if (!id) return;
+    closeLuxDone();
+    addToCourse(id);
+    switchTab("calls");
+    const c = allCalls.find(x => x.id === id);
+    if (c) showToast(`${callParts(c).name} 픽을 담았어요 · 출발하면 바로 이어서 달려요`, "depart");
+  }
+
+  // 지금 내 위치·경로 기준으로, 방금 끝낸 픽과 같은 길(도착지 근처)의 대기 픽 1건
+  function nextPickSuggestion(excludeId) {
+    const base = (allCalls || []).find(c => c.id === excludeId) || {};
+    const open = (allCalls || []).filter(c => c.status === "open" && c.id !== excludeId && c.owner_id !== myUid);
+    if (!open.length) return null;
+    const key = s => String(s || "").replace(/\s+/g, "").slice(0, 6);
+    const k = key(base.to_loc || base.from_loc);
+    const near = k ? open.filter(c => key(c.from_loc) === k || key(c.to_loc) === k) : [];
+    const pick = (near.length ? near : open)[0];
+    return {
+      id: pick.id,
+      item: callParts(pick).name,
+      from: pick.from_loc,
+      to: pick.to_loc,
+      net: Math.round(Number(pick.price || 0) * 0.89)
+    };
   }
 
   // 음성 안내: 헤더 버튼은 없어졌고, 설정(내 정보)에서만 켜고 끕니다.
@@ -13619,6 +13846,7 @@
   }
 
   // v4.5.5 최종 확인창에서 [금액 결제하기] → 이때 서버 등록이 일어납니다.
+  // v4.5.28 연타 방지 — 결제 버튼이 두 번 눌려도 픽은 한 번만 등록됩니다.
   async function confirmRequest() {
     // v4.5.20 약관 동의 없이는 결제(등록)되지 않습니다 — 버튼 disabled와 이중 가드
     const terms = document.getElementById("confirm-pay-terms");
@@ -13626,11 +13854,21 @@
       showToast("상품정보 및 결제 대행 서비스 이용약관에 동의해야 결제할 수 있어요.", "alert");
       return;
     }
+    if (!busyStart("confirm-request")) return;
+    const payBtn = document.getElementById("confirm-pay-btn");
+    busyBtn(payBtn, true);
     closeModal("confirm-modal");
     // v4.5.18 결제처럼 돈이 나가는 순간은 묵직한 이중 진동 + 완료음
     heavyHaptic();
     playPickDing();
-    await postRequest();
+    try {
+      await postRequest();
+    } finally {
+      busyBtn(payBtn, false);
+      // 다시 열 때는 약관 동의 상태에 맞춰 잠금을 복원합니다(연타 방지 뒤 상태 꼬임 없음).
+      if (typeof syncPayAgree === "function") syncPayAgree();
+      busyEnd("confirm-request");
+    }
   }
 
   // v4.5.5 최종 확인창에서 [아니요] → 서버 등록 없이 모달만 닫고, 작성 내용은 그대로 유지합니다.
@@ -13708,6 +13946,12 @@
     const data = await res.json();
     if (!res.ok) { showToast(data.error || "등록 실패", "alert"); return; }
     allCalls = data.calls;
+    // v4.5.28 방금 보낸 픽을 이 기기에 남겨 두고, 픽 올리기 맨 위에 1탭 칩으로 다시 띄웁니다.
+    saveLastPick({
+      from: from_loc, to: to_loc, item: itemRaw, price: selectedPrice,
+      detail_from: detailFrom, detail_to: detailTo,
+      at: Date.now()
+    });
     rememberAddr(from_loc);
     rememberAddr(to_loc);
     document.getElementById("req-from").value = "";
@@ -14167,11 +14411,13 @@
         holdMs: 1900
       });
     } else if (doneOne) {
+      const asOwner = doneOne.owner_id === myUid;
       luxComplete({
         net: Math.round(Number(doneOne.price || 0) * 0.89),
         title: isFaceMode(doneOne.mode) ? "대면 전달 완료!" : "도어픽 완료!",
         sub: "정산은 도착 확인 후에 확정돼요",
-        amtLabel: "정산 예정"
+        amtLabel: "정산 예정",
+        next: asOwner ? null : nextPickSuggestion(doneOne.id)
       });
     }
   }
@@ -14304,6 +14550,7 @@
   }
 
   // v4.5.23 큰 사진 버튼 하나 — [1번 · 생일 케이크] 물건 사진 찍고 출발 / 문 앞 사진 찍고 완료
+  // v4.5.28 이동 단계는 문구를 짧게(물건 받았어요 › · 도착했어요 ›), 마지막 대면 전달은 밀어서 완료.
   function photoButtonHtml(c, pos) {
     const step = Math.max(0, Math.min(3, Number(c.step) || 0));
     const face = isFaceMode(c.mode);
@@ -14311,14 +14558,14 @@
     if (step === 0) {
       return `<button type="button" class="trk-go trk-go-photo" onclick="beginPickupStart('${c.id}')">
         <span class="tg-ico" aria-hidden="true"><svg class="duo mono gico" aria-hidden="true"><use href="#du-camera"/></svg></span>
-        <span class="tg-txt"><b>${esc(label)}</b><span>물건 사진 찍고 출발</span></span>
+        <span class="tg-txt"><b>${esc(label)}</b><span>물건 받았어요 ›</span></span>
       </button>`;
     }
     if (step === 1) {
-      return `<button type="button" class="trk-go" onclick="advanceMission('${c.id}')"><svg class="duo mono gico" aria-hidden="true"><use href="#du-pin"/></svg>도착지에 도착했어요 · 다음 단계</button>`;
+      return `<button type="button" class="trk-go" onclick="advanceMission('${c.id}')"><svg class="duo mono gico" aria-hidden="true"><use href="#du-pin"/></svg>도착했어요 ›</button>`;
     }
     if (step === 2 && face) {
-      return `<button type="button" class="trk-go" onclick="advanceMission('${c.id}')"><svg class="duo mono gico" aria-hidden="true"><use href="#du-hand"/></svg>대면 전달 완료 처리</button>`;
+      return trkSlideHtml(c);
     }
     if (step === 2) {
       return `<button type="button" class="trk-go trk-go-photo trk-go-door" onclick="beginDoorComplete('${c.id}')">
@@ -14327,6 +14574,96 @@
       </button>`;
     }
     return `<button type="button" class="trk-go finish" disabled>✓ 정산 완료</button>`;
+  }
+
+  // v4.5.28 밀어서 전달 완료 — 80% 이상 밀면 진동과 함께 완료, 덜 밀면 탄성 복귀.
+  // 키보드(→/Enter)·ARIA 지원을 함께 두어 자동 검사와 접근성에서도 같은 동작을 합니다.
+  function trkSlideHtml(c) {
+    return `<div class="trk-slide" id="trk-slide" data-call="${c.id}" role="group" aria-label="밀어서 전달 완료">
+      <span class="ts-fill" id="trk-slide-fill" aria-hidden="true"></span>
+      <span class="ts-hint" id="trk-slide-hint"><span>밀어서 <b>전달 완료</b> →</span></span>
+      <button type="button" class="ts-knob" id="trk-slide-knob"
+        aria-label="밀어서 전달 완료 · 오른쪽 화살표 키로도 완료할 수 있어요"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" role="slider"
+        onpointerdown="trkSlideDown(event)"
+        onkeydown="trkSlideKey(event)">
+        <svg class="duo" aria-hidden="true"><use href="#du-arrow"/></svg>
+      </button>
+    </div>`;
+  }
+
+  let trkSlideState = null;
+  function trkSlideDown(ev) {
+    const bar = document.getElementById("trk-slide");
+    const knob = document.getElementById("trk-slide-knob");
+    if (!bar || !knob || !ev) return;
+    const rect = bar.getBoundingClientRect ? bar.getBoundingClientRect() : { left: 0, width: 300 };
+    trkSlideState = { startX: ev.clientX || 0, left0: 4, width: rect.width || 300, max: Math.max(40, (rect.width || 300) - 56), moved: 0 };
+    bar.classList.add("dragging");
+    try { knob.setPointerCapture && knob.setPointerCapture(ev.pointerId); } catch (e) {}
+    if (ev.preventDefault) ev.preventDefault();
+  }
+  function trkSlideMove(ev) {
+    if (!trkSlideState) return;
+    const bar = document.getElementById("trk-slide");
+    const knob = document.getElementById("trk-slide-knob");
+    const fill = document.getElementById("trk-slide-fill");
+    if (!bar || !knob) return;
+    const dx = Math.max(0, Math.min(trkSlideState.max, (ev.clientX || 0) - trkSlideState.startX));
+    const pct = trkSlideState.max ? dx / trkSlideState.max : 0;
+    trkSlideState.moved = dx;
+    knob.style.left = (4 + dx) + "px";
+    if (fill) fill.style.width = (56 + dx) + "px";
+    bar.classList.toggle("armed", pct >= 0.8);
+    try { knob.setAttribute("aria-valuenow", String(Math.round(pct * 100))); } catch (e) {}
+  }
+  function trkSlideUp() {
+    if (!trkSlideState) return;
+    const bar = document.getElementById("trk-slide");
+    const knob = document.getElementById("trk-slide-knob");
+    const fill = document.getElementById("trk-slide-fill");
+    const st = trkSlideState;
+    trkSlideState = null;
+    if (!bar || !knob) return;
+    bar.classList.remove("dragging");
+    const pct = st.max ? st.moved / st.max : 0;
+    if (pct >= 0.8) {
+      trkSlideComplete(bar.getAttribute("data-call"));
+      return;
+    }
+    // 덜 밀면 탄성 복귀
+    bar.classList.remove("armed");
+    knob.style.left = "4px";
+    if (fill) fill.style.width = "0px";
+    try { knob.setAttribute("aria-valuenow", "0"); } catch (e) {}
+    if (st.moved > 8) showToast("끝까지 밀면 전달이 완료돼요.");
+  }
+  function trkSlideKey(ev) {
+    if (!ev) return;
+    if (ev.key === "ArrowRight" || ev.key === "Enter" || ev.key === " ") {
+      if (ev.preventDefault) ev.preventDefault();
+      const bar = document.getElementById("trk-slide");
+      if (bar) {
+        const knob = document.getElementById("trk-slide-knob");
+        const fill = document.getElementById("trk-slide-fill");
+        if (knob) knob.style.left = "calc(100% - 52px)";
+        if (fill) fill.style.width = "100%";
+        trkSlideComplete(bar.getAttribute("data-call"));
+      }
+    }
+  }
+  async function trkSlideComplete(id) {
+    if (!id) return;
+    if (!busyStart("slide:" + id)) return;
+    const bar = document.getElementById("trk-slide");
+    if (bar) bar.classList.add("armed");
+    if (typeof buzz === "function") buzz(28);
+    try { heavyHaptic(); } catch (e) {}
+    try {
+      await advanceMission(id);
+    } finally {
+      busyEnd("slide:" + id);
+    }
   }
 
   // 코스 1·2·3 각 줄의 작은 [ 사진] ·  완료
@@ -14705,6 +15042,8 @@
       showToast("차량 수평 운반 픽이에요 · 차량으로 잡았어요.", "car");
     }
     const hadCourse = courseBasket.length > 0;
+    if (!busyStart("accept:" + id)) return;
+    try {
     const res = await fetch(`api/calls/${id}/accept`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -14729,72 +15068,85 @@
     showToast("픽 출발! 안전 에스크로가 지켜드려요.", "depart");
     brandPulse();
     announcePick("지금 출발할게요. 안전하게 다녀오세요.");
+    } finally {
+      busyEnd("accept:" + id);
+    }
   }
 
   async function advanceMission(id) {
-    const res = await fetch(`api/calls/${id}/step`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "next" })
-    });
-    const data = await res.json();
-    if (!res.ok) { showToast(data.error || "처리 실패", "alert"); return; }
-    allCalls = data.calls;
-    playPickDing();
-    renderActiveMission();
-    renderCalls();
-    renderMap();
-    loadMyPickgo();
-    const updated = allCalls.find(c => c.id === id);
-    const nextCourse = getMyCourseCalls().find(c => c.status === "active");
-    if (updated && updated.status === "done" && nextCourse) {
-      speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
-      luxComplete({
-        net: Math.round(Number(updated.price || 0) * 0.89),
-        title: "1건 완료!",
-        sub: `다음은 ${callParts(nextCourse).name} 픽이에요`,
-        amtLabel: "이 건 정산 예정",
-        holdMs: 1900
+    // v4.5.28 연타 방지 — 같은 픽의 단계 처리가 끝나기 전에 두 번 눌려도 한 번만 보냅니다.
+    if (!busyStart("advance:" + id)) return;
+    try {
+      const res = await fetch(`api/calls/${id}/step`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "next" })
       });
-      showToast(`1건 완료! 다음은 ${callParts(nextCourse).name} 픽이에요.`, "depart");
-    } else if (updated && updated.status === "done" && updated.course_id) {
-      const finished = allCalls.filter(c => c.course_id === updated.course_id && c.status === "done");
-      const netSum = finished.reduce((s, c) => s + Math.round(Number(c.price || 0) * 0.89), 0);
-      speakPickrun("코스 픽을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.");
-      luxComplete({
-        net: netSum,
-        title: `코스 ${finished.length}건 완료!`,
-        sub: "정산은 도착 확인 후에 확정돼요",
-        amtLabel: "코스 정산 예정"
-      });
-      showToast(`코스 ${finished.length}건 모두 완료! (${netSum.toLocaleString()}원 정산 완료)`, "arrive");
-    } else if (updated && updated.status === "done") {
-      const face = isFaceMode(updated.mode);
-      const asOwner = updated.owner_id === myUid;
-      if (asOwner) {
-        speakPickrun(face ? "대면 전달을 마쳤어요. 수령 확인만 남았습니다."
-          : "문 앞 컷 사진을 남겼어요. 조용히 전달 완료했어요.");
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || "처리 실패", "alert"); return; }
+      allCalls = data.calls;
+      playPickDing();
+      renderActiveMission();
+      renderCalls();
+      renderMap();
+      loadMyPickgo();
+      const updated = allCalls.find(c => c.id === id);
+      const nextCourse = getMyCourseCalls().find(c => c.status === "active");
+      // v4.5.28 완료 직후 — 같은 길 대기 픽 1건을 제안해 회전율을 이어 갑니다.
+      const nxt = updated && updated.status === "done" ? nextPickSuggestion(id) : null;
+      if (updated && updated.status === "done" && nextCourse) {
+        speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
+        luxComplete({
+          net: Math.round(Number(updated.price || 0) * 0.89),
+          title: "1건 완료!",
+          sub: `다음은 ${callParts(nextCourse).name} 픽이에요`,
+          amtLabel: "이 건 정산 예정",
+          holdMs: 1900
+        });
+        showToast(`1건 완료! 다음은 ${callParts(nextCourse).name} 픽이에요.`, "depart");
+      } else if (updated && updated.status === "done" && updated.course_id) {
+        const finished = allCalls.filter(c => c.course_id === updated.course_id && c.status === "done");
+        const netSum = finished.reduce((s, c) => s + Math.round(Number(c.price || 0) * 0.89), 0);
+        speakPickrun("코스 픽을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.");
+        luxComplete({
+          net: netSum,
+          title: `코스 ${finished.length}건 완료!`,
+          sub: "정산은 도착 확인 후에 확정돼요",
+          amtLabel: "코스 정산 예정",
+          next: nxt
+        });
+        showToast(`코스 ${finished.length}건 모두 완료! (${netSum.toLocaleString()}원 정산 완료)`, "arrive");
+      } else if (updated && updated.status === "done") {
+        const face = isFaceMode(updated.mode);
+        const asOwner = updated.owner_id === myUid;
+        if (asOwner) {
+          speakPickrun(face ? "대면 전달을 마쳤어요. 수령 확인만 남았습니다."
+            : "문 앞 컷 사진을 남겼어요. 조용히 전달 완료했어요.");
+        } else {
+          speakPickrun(face ? "대면 전달을 마쳤어요. 수령 확인만 남았습니다."
+            : "문 앞 컷 사진을 남겼어요. 정산은 잠시 뒤 확정됩니다.");
+        }
+        luxComplete({
+          net: Math.round(Number(updated.price || 0) * 0.89),
+          title: face ? "대면 전달 완료!" : "도어픽 완료!",
+          sub: asOwner ? "받는 분이 편하게 확인할 수 있어요" : "정산은 도착 확인 후에 확정돼요",
+          amtLabel: "정산 예정",
+          next: asOwner ? null : nxt
+        });
+        showToast(asOwner
+          ? (face ? "대면 전달이 완료됐어요 · 수령 확인을 기다릴게요"
+            : `문 앞 컷 사진이 도착했어요 · 조용히 전달 완료 (${Math.round(updated.price * 0.89).toLocaleString()}원 정산 예정)`)
+          : (face ? "대면 전달을 완료했어요 · 정산은 2시간 안에 확정돼요"
+            : "문 앞 컷 사진을 전송했어요 · 벨소리 없이 조용히 전달 완료"), "arrive");
+      } else if (updated && updated.step === 1) {
+        speakPickrun("픽러너가 방금 출발했어요.");
+        showToast("픽러너가 출발했습니다! (물건 사진 등록 완료)", "depart");
       } else {
-        speakPickrun(face ? "대면 전달을 마쳤어요. 수령 확인만 남았습니다."
-          : "문 앞 컷 사진을 남겼어요. 정산은 잠시 뒤 확정됩니다.");
+        speakPickrun("픽러너가 곧 도착해요. 5분 남았습니다.");
+        showToast("픽러너가 조금 있으면 도착합니다! (도착 5분 전)", "arrive");
       }
-      luxComplete({
-        net: Math.round(Number(updated.price || 0) * 0.89),
-        title: face ? "대면 전달 완료!" : "도어픽 완료!",
-        sub: asOwner ? "받는 분이 편하게 확인할 수 있어요" : "정산은 도착 확인 후에 확정돼요",
-        amtLabel: "정산 예정"
-      });
-      showToast(asOwner
-        ? (face ? "대면 전달이 완료됐어요 · 수령 확인을 기다릴게요"
-          : `문 앞 컷 사진이 도착했어요 · 조용히 전달 완료 (${Math.round(updated.price * 0.89).toLocaleString()}원 정산 예정)`)
-        : (face ? "대면 전달을 완료했어요 · 정산은 2시간 안에 확정돼요"
-          : "문 앞 컷 사진을 전송했어요 · 벨소리 없이 조용히 전달 완료"), "arrive");
-    } else if (updated && updated.step === 1) {
-      speakPickrun("픽러너가 방금 출발했어요.");
-      showToast("픽러너가 출발했습니다! (물건 사진 등록 완료)", "depart");
-    } else {
-      speakPickrun("픽러너가 곧 도착해요. 5분 남았습니다.");
-      showToast("픽러너가 조금 있으면 도착합니다! (도착 5분 전)", "arrive");
+    } finally {
+      busyEnd("advance:" + id);
     }
   }
 
@@ -14816,31 +15168,41 @@
   }
 
   async function cancelMission(id) {
-    const res = await fetch(`api/calls/${id}/step`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "cancel" })
-    });
-    const data = await res.json();
-    if (!res.ok) { showToast(data.error || "취소 불가", "alert"); return; }
-    allCalls = data.calls;
-    renderActiveMission();
-    renderCalls();
-    renderMap();
-    loadMyPickgo();
-    showToast("픽 매칭을 취소했어요.");
+    if (!busyStart("cancel:" + id)) return;
+    try {
+      const res = await fetch(`api/calls/${id}/step`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "cancel" })
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || "취소 불가", "alert"); return; }
+      allCalls = data.calls;
+      renderActiveMission();
+      renderCalls();
+      renderMap();
+      loadMyPickgo();
+      showToast("픽 매칭을 취소했어요.");
+    } finally {
+      busyEnd("cancel:" + id);
+    }
   }
 
   // 시그니처 수령 확인 · [픽 받았어요] → 2시간 대기 없이 정산 즉시 확정 (v4.5.4)
   async function confirmReceipt(id) {
-    const res = await fetch(`api/calls/${id}/confirm-receipt`, { method: "POST" });
-    const data = await res.json();
-    if (!res.ok || !data.ok) { showToast((data && data.error) || "수령 확인을 누르지 못했어요.", "alert"); return; }
-    if (data.calls) { allCalls = data.calls; renderCalls(); renderMap(); renderActiveMission(); }
-    closeModal("call-sheet");
-    loadMyPickgo();
-    showToast(data.settled || "수령 확인 완료 · 정산 확정", "ledger");
-    speakPickrun("확인해 주셔서 고마워요. 정산이 바로 확정됐어요.");
+    if (!busyStart("receipt:" + id)) return;
+    try {
+      const res = await fetch(`api/calls/${id}/confirm-receipt`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { showToast((data && data.error) || "수령 확인을 누르지 못했어요.", "alert"); return; }
+      if (data.calls) { allCalls = data.calls; renderCalls(); renderMap(); renderActiveMission(); }
+      closeModal("call-sheet");
+      loadMyPickgo();
+      showToast(data.settled || "수령 확인 완료 · 정산 확정", "ledger");
+      speakPickrun("확인해 주셔서 고마워요. 정산이 바로 확정됐어요.");
+    } finally {
+      busyEnd("receipt:" + id);
+    }
   }
 
   async function openChat(cid) {
@@ -15380,25 +15742,30 @@
     const ids = list.map(c => c.id);
     const eta = {};
     list.forEach(c => { eta[c.id] = pickEtaMinutes(c); });
-    const res = await fetch("api/course/start", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids: ids, mode: transitMode, eta: eta })
-    });
-    const data = await res.json();
-    if (!res.ok) { showToast(data.error || "코스 출발에 실패했어요.", "alert"); return; }
-    allCalls = data.calls;
-    courseBasket = [];
-    renderCoursePanel();
-    renderCalls();
-    renderMap();
-    renderActiveMission();
-    loadMyPickgo();
-    speakPickrun(`${ids.length}건 코스로 출발할게요. 순서대로 안전하게 다녀오겠습니다.`);
-    celebrate(`${ids.length}건 코스 출발! 순서대로 안전하게!`);
-    showToast(`${ids.length}건 코스를 출발했어요. 진행 중에는 경로·순서·새 픽이 잠깁니다 — 정시 도착 보호.`, "depart");
-    brandPulse();
-    announcePick("지금 출발할게요. 안전하게 다녀오세요.");
+    if (!busyStart("course-start")) return;
+    try {
+      const res = await fetch("api/course/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: ids, mode: transitMode, eta: eta })
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || "코스 출발에 실패했어요.", "alert"); return; }
+      allCalls = data.calls;
+      courseBasket = [];
+      renderCoursePanel();
+      renderCalls();
+      renderMap();
+      renderActiveMission();
+      loadMyPickgo();
+      speakPickrun(`${ids.length}건 코스로 출발할게요. 순서대로 안전하게 다녀오겠습니다.`);
+      celebrate(`${ids.length}건 코스 출발! 순서대로 안전하게!`);
+      showToast(`${ids.length}건 코스를 출발했어요. 진행 중에는 경로·순서·새 픽이 잠깁니다 — 정시 도착 보호.`, "depart");
+      brandPulse();
+      announcePick("지금 출발할게요. 안전하게 다녀오세요.");
+    } finally {
+      busyEnd("course-start");
+    }
   }
 
   function etaMinutes(c) {
@@ -19363,7 +19730,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.27 업데이트 · 실시간 내 위치 공유·안심 링크 자동 만료·1초 구분 띠", d: "2026.12.09", n: true,
+    { t: "v4.5.28 업데이트 · 출시 전 UI/UX 최종 마감(버튼 위계·이어잡기·다시 올리기)", d: "2026.12.09", n: true,
+      b: "진행 중 카드에서 검정 큰 버튼 두 개가 겹쳐 보이던 문제를 고쳤습니다. [채팅 · 닉네임]은 [도움·문제 신고]와 같은 순백 + 1px 회색 선 버튼으로 내리고, 메인 행동은 픽런 시그니처 노랑([#FFC800]) 단독 큰 버튼 [물건 받았어요 ›]·[도착했어요 ›] 하나만 남겼습니다. 마지막 대면 전달은 대표 배달·호출 앱처럼 [밀어서 전달 완료 →] 슬라이드 바로 바꿔 80% 이상 밀면 진동과 함께 완료되고, 덜 밀면 탄성으로 돌아옵니다(키보드 화살표·스크린리더 지원). 픽을 완료하면 빈 화면으로 끝내지 않고 그 자리에서 [이어서 잡을 같은 길 픽 1건]을 경로·정산 금액과 함께 한 건만 제안해 [바로 담기]로 이어서 달릴 수 있습니다. 픽 올리기 맨 위에는 직전에 보낸 픽을 1탭에 그대로 채우는 [최근 보낸 픽 다시 올리기] 칩을 두고(없으면 숨김), 급한 건은 [지금 바로 급해요 (+1,000원)] 1탭 토글로 바로 얹습니다. 결제·단계 진행·슬라이드 완료 버튼은 처리 중 연타를 잠그고, 금액·거리·도착 시각 숫자는 tabular 수치로 줄맞춤했으며, 주요 탭·버튼 터치 영역을 44px 이상으로 키우고 키보드가 올라오면 시트 아래 여백이 함께 확보됩니다." },
+    { t: "v4.5.27 업데이트 · 실시간 내 위치 공유·안심 링크 자동 만료·1초 구분 띠", d: "2026.12.09", n: false,
       b: "픽러너가 출발한 뒤에는 휴대폰 위치가 5초·25m 간격으로 서버에 공유되어, 맡기는 분의 진행 카드와 받는 분 안심 링크 지도에 픽러너의 실제 위치가 실시간으로 찍힙니다. 위치는 그 픽에 배정된 픽러너만, 진행 중일 때만 올릴 수 있고 픽이 끝나면 공유도 함께 멈춥니다. 안심 링크는 이제 자동으로 만료됩니다 — 픽 완료 후 1시간, 취소 즉시, 늦어도 만든 날 24시간이 지나면 위치·사진 공개가 닫히고 만료 안내 페이지만 보입니다(LBS 고지·스토어 심사 기준). 첫 화면 [내가 이동하는 길]은 [경로 입력 ›] 버튼과 [어디서 어디로 가시나요?] 안내로 처음 온 사람도 여기가 내 이동 경로를 넣는 곳임을 바로 알 수 있게 했고, 위 [내가 이동하는 길]과 아래 [실시간 뜬 픽] 사이에 10px 연회색 구분 띠를 넣어 두 영역이 한눈에 갈립니다. AI 크기·무게 확인은 질문 칩·직접 입력 모두 그 픽의 물품명·무게·차량 수평 운반·거리를 반영한 자연스러운 문장으로 답합니다." },
     { t: "v4.5.26 업데이트 · 실제 GPS·지도 고정·만화톤 제거 실전 버전", d: "2026.12.09", n: false,
       b: "휴대폰의 실제 GPS를 받아 픽존 지도에 내 위치를 파란 점으로 표시합니다. 위치 권한이 꺼져 있거나 거부되면 김포 구래 기본 좌표로 안전하게 보여 드리고 한 번만 부드럽게 안내합니다. [내가 가는 길] 빠른 채우기에 [현재 위치]를 더해 지금 있는 곳을 바로 출발지로 잡을 수 있고, 지도 오른쪽 아래 [현재 위치] 버튼으로 내 위치를 한 번에 볼 수 있습니다. [네, 지금 출발할게요]를 누르면 활성 카드의 리얼 지도와 [물건 가지러 이동 중] 배너가 화면 맨 위에 정확히 걸리도록 스크롤을 직접 계산해 고정합니다. 카드·버튼의 둥근 모서리를 10~12px, 배지를 6~8px로 다듬고, 버튼·제목·카드에 남아 있던 이모지를 전부 걷어내 단색 얇은 선형 아이콘으로 통일했습니다. 시그니처 노랑은 로고·픽 출발 FAB·핵심 CTA·진행선에만 쓰고 [담기]·[출금하기]·배지·탭 표시는 순백 + 1px 선 + 딥블랙으로 정리해 노랑 면적을 절반으로 줄였습니다. 상단 기본 문구 [내 닉네임]은 [로그인]으로 바꾸고 닉네임을 정하면 그 이름이 뜨며, 내 정보의 P pay·수익은 실제 값으로만 채우고 예시 기록 안내 1줄을 답니다. 약관에서 판매하지 않는 월정액 요금 조항을 정리했습니다." },
@@ -19395,7 +19764,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.27")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.28")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -19910,6 +20279,104 @@
     switchTab("mypickgo");
   }
 
+  /* ══════════════════════════════════════════════════════════
+     v4.5.28 최종 마감 — 연타 방지 · 최근 보낸 픽 1탭 · 키보드 여백
+     ══════════════════════════════════════════════════════════ */
+  const __busyKeys = Object.create(null);
+  function busyStart(key) {
+    const k = String(key || "default");
+    if (__busyKeys[k]) return false;
+    __busyKeys[k] = true;
+    return true;
+  }
+  function busyEnd(key) { __busyKeys[String(key || "default")] = false; }
+  function busyBtn(el, on) {
+    if (!el || !el.classList) return;
+    el.classList.toggle("is-busy", !!on);
+    if (on) { el.setAttribute("aria-busy", "true"); el.disabled = true; }
+    else { el.removeAttribute("aria-busy"); el.disabled = false; }
+  }
+
+  const LAST_PICK_KEY = "pickrun_last_sent";
+  function saveLastPick(p) {
+    if (!p) return;
+    try { localStorage.setItem(LAST_PICK_KEY, JSON.stringify(p)); } catch (e) {}
+    renderLastPick();
+  }
+  function getLastPick() {
+    try {
+      const raw = localStorage.getItem(LAST_PICK_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && (p.from || p.from_loc) && (p.to || p.to_loc)) {
+          return {
+            from: p.from || p.from_loc, to: p.to || p.to_loc,
+            item: p.item || "물건", price: Number(p.price) || MIN_FEE,
+            detail_from: p.detail_from || "", detail_to: p.detail_to || ""
+          };
+        }
+      }
+    } catch (e) {}
+    // 저장된 값이 없으면 서버에 남은 내 최근 픽(등록·완료 포함)으로 대신합니다.
+    const mine = (typeof allCalls !== "undefined" ? allCalls : [])
+      .filter(c => c.owner_id === myUid && c.from_loc && c.to_loc);
+    if (!mine.length) return null;
+    const c = mine[mine.length - 1];
+    return {
+      from: c.from_loc, to: c.to_loc, item: c.item || "물건",
+      price: Number(c.price) || MIN_FEE,
+      detail_from: c.detail_from || "", detail_to: c.detail_to || ""
+    };
+  }
+  // 픽 올리기 상단 — 직전에 보낸 픽을 1탭에 그대로 채워 주는 칩(없으면 숨김)
+  function renderLastPick() {
+    const el = document.getElementById("last-pick");
+    if (!el) return;
+    const p = getLastPick();
+    if (!p) { el.classList.add("hidden"); return; }
+    el.classList.remove("hidden");
+    setText("last-pick-text", `${shortPlace(p.from)} → ${shortPlace(p.to)} · ${p.item} · ${Number(p.price || 0).toLocaleString()}원`);
+  }
+  function reapplyLastPick() {
+    const p = getLastPick();
+    if (!p) { showToast("다시 올릴 지난 픽이 없어요. 이번에 한 번 올려 두면 다음부터 1초예요.", "alert"); return; }
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+    set("req-from", p.from); set("req-to", p.to); set("req-item", p.item);
+    set("req-from-detail", p.detail_from); set("req-to-detail", p.detail_to);
+    ["req-from-detail-wrap", "req-to-detail-wrap"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", !(id.indexOf("from") >= 0 ? p.detail_from : p.detail_to));
+    });
+    selectedPrice = Number(p.price) || MIN_FEE;
+    bumpAmount(); updateFeeSummary(); updateFeeGuide(); updatePriceGuide();
+    switchTab("request");
+    showRepeatConfirm({ from_loc: p.from, to_loc: p.to, item: p.item, price: p.price });
+    buzz(10);
+    showToast("최근 보낸 픽을 그대로 채웠어요 · 금액·시간만 확인하고 올리면 돼요", "depart");
+  }
+
+  // 실제 휴대폰 키보드가 올라온 만큼 시트 아래에 여백을 확보합니다.
+  function bindKeyboardInset() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const apply = () => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+      document.documentElement.style.setProperty("--kb-inset", kb + "px");
+      document.body.classList.toggle("kb-open", kb > 80);
+    };
+    try { vv.addEventListener("resize", apply); vv.addEventListener("scroll", apply); } catch (e) {}
+    apply();
+  }
+  // 입력칸을 누르면 그 칸을 화면 가운데로 — 확인 버튼이 가려지지 않게
+  function bindFocusScroll() {
+    document.addEventListener("focusin", (ev) => {
+      const t = ev && ev.target;
+      if (!t || !t.tagName) return;
+      if (!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      setTimeout(() => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 260);
+    }, true);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initSplash();
     loadNotifSettings();
@@ -19930,6 +20397,15 @@
     if (typeof gpsBoot === "function") setTimeout(gpsBoot, 260);
     // v4.5.27 픽러너 위치 공유 · 맡기는 분 위치 수신 타이머
     if (typeof prStartRunnerSync === "function") setTimeout(prStartRunnerSync, 1200);
+    // v4.5.28 슬라이드 드래그 추적 · 키보드 여백 · 최근 보낸 픽 칩
+    try {
+      document.addEventListener("pointermove", trkSlideMove);
+      document.addEventListener("pointerup", trkSlideUp);
+      document.addEventListener("pointercancel", trkSlideUp);
+    } catch (e) {}
+    bindKeyboardInset();
+    bindFocusScroll();
+    renderLastPick();
   });
 
   document.addEventListener("visibilitychange", () => {
