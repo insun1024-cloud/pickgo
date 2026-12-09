@@ -22,6 +22,13 @@ from flask import Flask, Response, jsonify, make_response, render_template, requ
 
 app = Flask(__name__)
 
+# v4.5.23 세션·요청 잠금 — 쿠키는 스크립트에서 읽지 못하게(HttpOnly), 다른 사이트 전송은 Lax만.
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    MAX_CONTENT_LENGTH=8 * 1024 * 1024,  # 사진 base64 본문 상한(2MB 원본의 4/3 + 여유)
+)
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", BASE_DIR)
 try:
@@ -31,7 +38,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.21"
+APP_VERSION = "4.5.23"
 
 # ── v4.5.18 단골 픽러너 3분 우선 알림 · 내가 가는 길 공개(오늘만) ──────────
 # 찜한 단골 픽러너가 있으면 새 픽을 올린 직후 3분 동안 단골에게 먼저 알립니다.
@@ -82,10 +89,28 @@ FLASH_PLATFORM_SHARE = 200
 PAYOUT_WEEKLY_FREE = 0
 PAYOUT_INSTANT_FEE = 500
 PAY_CONVERT_BONUS_RATE = 0.02
-# 050 안심통화: 채팅만(전화 완전 거부) vs 부재 시에만 허용
+# 050 안심통화: 채팅만(전화 완전 거부) / 조용히 문 앞(연락 없이 사진만) / 부재 시에만 허용
 CONTACT_TALK_ONLY = "채팅만"
+CONTACT_QUIET_DOOR = "조용히 문 앞"
 CONTACT_050_ON_FALLBACK = "부재 시 050 안심통화"
-CONTACT_MODES = (CONTACT_TALK_ONLY, CONTACT_050_ON_FALLBACK)
+CONTACT_MODES = (CONTACT_TALK_ONLY, CONTACT_QUIET_DOOR, CONTACT_050_ON_FALLBACK)
+CONTACT_MODE_HINTS = {
+    CONTACT_TALK_ONLY: "050 통화 버튼 비활성 · 부재 시 지정한 도어픽·대체 장소로 바로 전환",
+    CONTACT_QUIET_DOOR: "벨·전화·채팅 요청 없이 문 앞에 두고 사진 1장만 남겨요",
+    CONTACT_050_ON_FALLBACK: "픽 진행 중에만 한시적으로 안심번호 연결 · 완료 즉시 자동 만료",
+}
+
+# v4.5.23 업로드 잠금 — 허용 확장자·용량·파일 시그니처(매직바이트)까지 서버가 확인합니다.
+ALLOWED_IMAGE_EXT = ("png", "jpg", "jpeg", "webp", "gif")
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+IMAGE_SIGNATURES = (
+    (b"\x89PNG\r\n\x1a\n", "png"),
+    (b"\xff\xd8\xff", "jpg"),
+    (b"GIF87a", "gif"),
+    (b"GIF89a", "gif"),
+)
+# 배송·전달 면책 1줄 — 결제 동의란과 안심 링크에만 조용히 둡니다(첫 화면 노출 금지).
+HANDOFF_DISCLAIMER = "픽러너는 겉면 상태만 확인해 전달하며, 개봉·내부 물품 확인은 하지 않습니다."
 
 # ── v4.5.14 요금·수수료 최종 확정 ─────────────────────────────
 # 픽러너 중개수수료 11%(실수령 89%, 국내 최저 수준) · 요청자 안심이용료 500원 고정
@@ -511,7 +536,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v25";
+const CACHE_NAME = "pickrun-shell-v27";
 const SHELL = [
   "/",
   "/terms",
@@ -1275,6 +1300,32 @@ def get_db():
         )
         """
     )
+    # v4.5.22 스탬프·친구추천 보상 — 안심이용료 500원 무료 쿠폰 · 2시간 우선 매칭권
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS coupons (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'safe_fee_500',
+            amount INTEGER NOT NULL DEFAULT 500,
+            note TEXT DEFAULT '',
+            created_at INTEGER NOT NULL,
+            used_at INTEGER DEFAULT 0
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS priority_passes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            source TEXT DEFAULT 'stamp',
+            started_at INTEGER DEFAULT 0,
+            expires_at INTEGER DEFAULT 0,
+            created_at INTEGER NOT NULL
+        )
+        """
+    )
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS buddies (
@@ -1323,6 +1374,11 @@ def get_db():
         """
     )
     # 이미 만들어진 DB(이전 버전)에도 새 컬럼을 조용히 더해 줍니다.
+    inv_cols = {row[1] for row in conn.execute("PRAGMA table_info(invites)").fetchall()}
+    for col, ddl in (("invitee_nick", "TEXT DEFAULT ''"), ("reward_given", "INTEGER DEFAULT 0"),
+                     ("first_pick_call", "TEXT DEFAULT ''")):
+        if col not in inv_cols:
+            conn.execute(f"ALTER TABLE invites ADD COLUMN {col} {ddl}")
     existing = {row[1] for row in conn.execute("PRAGMA table_info(calls)").fetchall()}
     for col, ddl in (
         ("category", "TEXT DEFAULT 'box'"),
@@ -1640,23 +1696,50 @@ def auto_confirm_receipts(conn):
     conn.commit()
 
 
+def _sniff_image(raw):
+    """파일 앞부분 서명으로 실제 이미지 종류를 확인합니다(확장자 위장 차단)."""
+    if not raw:
+        return ""
+    for sig, ext in IMAGE_SIGNATURES:
+        if raw.startswith(sig):
+            return ext
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "webp"
+    return ""
+
+
 def save_photo_data(data_uri, cid, suffix=""):
-    """픽 올리기에서 받은 사진(data URL)을 static/uploads에 저장하고 상대 경로를 돌려줍니다."""
+    """픽 올리기에서 받은 사진(data URL)을 static/uploads에 안전하게 저장합니다.
+
+    v4.5.23 잠금: 허용 확장자(png·jpg·jpeg·webp·gif) · 2MB 제한 · 매직바이트 검사 ·
+    파일명은 영문·숫자·-·_만 남깁니다(경로 이탈·덮어쓰기 차단).
+    """
     if not isinstance(data_uri, str) or not data_uri:
         return None
-    m = re.match(r"^data:image/(png|jpe?g|webp);base64,(.+)$", data_uri, re.S)
+    m = re.match(r"^data:image/(png|jpe?g|webp|gif);base64,(.+)$", data_uri, re.S)
     if not m:
         return None
+    declared = m.group(1).lower()
+    declared = "jpg" if declared in ("jpeg", "jpg") else declared
+    payload = m.group(2)
+    # base64 글자 수로 먼저 상한을 확인해 디코딩 전에 메모리를 지킵니다.
+    if len(payload) > (MAX_UPLOAD_BYTES // 3 + 1) * 4:
+        return None
     try:
-        raw = base64.b64decode(m.group(2), validate=True)
+        raw = base64.b64decode(payload, validate=True)
     except Exception:
         return None
-    if not raw or len(raw) > 2 * 1024 * 1024:
+    if not raw or len(raw) > MAX_UPLOAD_BYTES:
         return None
-    ext = "jpg" if m.group(1) in ("jpeg", "jpg") else m.group(1)
+    sniffed = _sniff_image(raw)
+    if not sniffed or sniffed not in ALLOWED_IMAGE_EXT or sniffed != declared:
+        return None
+    ext = sniffed
+    safe_cid = re.sub(r"[^A-Za-z0-9_-]", "", str(cid or ""))[:40] or uuid.uuid4().hex[:12]
+    safe_suffix = re.sub(r"[^A-Za-z0-9_-]", "", str(suffix or ""))[:40]
     try:
         os.makedirs(PHOTO_DIR, exist_ok=True)
-        name = f"{re.sub(r'[^A-Za-z0-9_-]', '', cid)[:40]}{suffix}.{ext}"
+        name = f"{safe_cid}{safe_suffix}.{ext}"
         with open(os.path.join(PHOTO_DIR, name), "wb") as f:
             f.write(raw)
     except OSError:
@@ -1755,14 +1838,29 @@ def md_to_html(md):
 
 @app.get("/")
 def index():
-    resp = make_response(render_template("index.html", app_version=APP_VERSION, business=BUSINESS_INFO))
+    # v4.5.22 친구추천 링크(?invite=코드) 자동 인식 — 로그인 화면 배지까지 서버가 그려 줍니다.
+    invite_code = str(request.args.get("invite") or "").strip().upper()[:16]
+    resp = make_response(render_template("index.html", app_version=APP_VERSION, business=BUSINESS_INFO,
+                                         invite_code=invite_code))
     if not request.cookies.get("pickgo_uid"):
         resp.set_cookie(
             "pickgo_uid",
             "u_" + uuid.uuid4().hex[:12],
             max_age=60 * 60 * 24 * 365,
-            samesite="Lax",
+            httponly=True,          # v4.5.23 스크립트에서 읽지 못하게
+            samesite="Lax",         # 다른 사이트 발 요청에는 쿠키를 보내지 않음
+            secure=request.is_secure,
         )
+    return resp
+
+
+@app.after_request
+def _lock_response(resp):
+    """v4.5.23 보안 헤더 — 브라우저가 파일 종류를 취사부리지 않게, 남의 사이트가 앱을 감싸지 못하게 막습니다."""
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     return resp
 
 
@@ -1993,7 +2091,13 @@ def mypickgo():
                     {"tag": "문 앞 컷 정확", "count": 7},
                     {"tag": "연락이 빨라요", "count": 5},
                 ],
-                stamp={"count": 3, "goal": 5, "reward": "안심이용료 500원 면제 쿠폰"},
+                stamp=_stamp_state(conn, uid),
+                benefits={
+                    **_priority_status(conn, uid),
+                    "free_500": conn.execute(
+                        "SELECT COUNT(*) FROM coupons WHERE user_id = ? AND used_at = 0", (uid,)
+                    ).fetchone()[0],
+                },
                 picks=picks,
                 posted=posted,
                 ledger={"month_label": "12월", "rows": ledger_rows, "total": total},
@@ -2393,6 +2497,11 @@ def step_call(cid):
                 (cid,),
             )
         else:
+            # v4.5.23 IDOR 차단: 진행 단계는 이 픽에 매칭된 픽러너 본인만 넘길 수 있습니다.
+            if not row["picker_id"] or row["picker_id"] != uid:
+                return jsonify(ok=False, error="매칭된 픽러너만 진행할 수 있어요."), 403
+            if row["status"] not in ("active", "open"):
+                return jsonify(ok=False, error="진행 중인 픽에서만 단계를 넘길 수 있어요."), 400
             next_step = min(3, int(row["step"]) + 1)
             # v4.5.14 픽 집기 1컷 없이는 픽업 출발(step 1)로 넘어갈 수 없습니다.
             if next_step >= 1 and int(row["step"] or 0) == 0:
@@ -2416,6 +2525,8 @@ def step_call(cid):
                 )
                 # v4.5.14 도어픽 완료 즉시 공동현관 비번·방문차량 번호판 서버 자동 삭제
                 conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
+                # v4.5.22 초대받은 친구의 첫 픽 완료 → 양쪽 동시 보상 자동 지급
+                auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
             else:
                 conn.execute(
                     "UPDATE calls SET step = ?, status = ? WHERE id = ?",
@@ -2602,6 +2713,9 @@ def ai_check(cid):
         row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
         if not row:
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        # v4.5.23 진행·완료된 남의 픽은 AI 확인으로도 열리지 않습니다(IDOR 차단).
+        if row["status"] != "open" and current_uid() not in (row["owner_id"], row["picker_id"]):
+            return jsonify(ok=False, error="이 픽의 당사자만 확인할 수 있어요."), 403
         hits = ai_question_hits(question)
         if hits:
             return jsonify(
@@ -2640,8 +2754,15 @@ def ai_check(cid):
 
 @app.get("/api/calls/<cid>/chat")
 def get_chat(cid):
+    uid = current_uid()
     conn = get_db()
     try:
+        # v4.5.23 IDOR 차단: 매칭·완료된 픽의 대화는 당사자에게만 보입니다.
+        # (아직 아무도 잡지 않은 공개 픽과 화면용 예시 대화방은 그대로 열어 둡니다.)
+        row = _call_or_404(conn, cid)
+        if row and row["status"] in ("active", "done"):
+            if uid not in (row["owner_id"], row["picker_id"]):
+                return jsonify(ok=False, error="이 픽의 당사자만 대화를 볼 수 있어요."), 403
         rows = conn.execute(
             "SELECT id, sender_id, sender_nick, message, photo, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
             (cid,),
@@ -2665,6 +2786,11 @@ def post_chat(cid):
     clean, was_masked = mask_contacts(raw)
     conn = get_db()
     try:
+        # v4.5.23 IDOR 차단: 매칭·완료된 픽의 대화방에는 당사자만 쓸 수 있습니다.
+        row = _call_or_404(conn, cid)
+        if row and row["status"] in ("active", "done"):
+            if uid not in (row["owner_id"], row["picker_id"]):
+                return jsonify(ok=False, error="이 픽의 당사자만 대화할 수 있어요."), 403
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "김포 번개 픽러너"
         conn.execute(
@@ -2760,6 +2886,69 @@ def pickup_photo(cid):
         conn.commit()
         return jsonify(ok=True, pickup_photo=photo, pickup_photo_at=now,
                        message="픽 집기 1컷을 기록했어요 · 이제 이동을 시작할 수 있어요",
+                       calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/photo")
+def upload_call_photo(cid):
+    """v4.5.23 물건 사진 · 문 앞 사진 — 사진 업로드와 다음 단계를 한 번에 처리합니다.
+
+    픽러너가 카메라·사진첩에서 1장을 고르면 이 요청 하나로 저장 + 단계 전환까지 끝나,
+    "사진을 찍으세요" 경고만 뜨고 카메라가 안 열리던 이전 흐름을 없앴습니다.
+    - kind=pickup : 출발 물건 사진(필수) → step 0 → 1 (물건 받아 출발)
+    - kind=door   : 문 앞 사진 → step 2 → 3 (조용히 전달 완료 · 비번·번호판 파기)
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    kind = str(data.get("kind") or "pickup").strip().lower()
+    if kind not in ("pickup", "door"):
+        return jsonify(ok=False, error="사진 종류를 확인해 주세요."), 400
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        # IDOR 차단: 이 픽에 매칭된 픽러너 본인만 사진을 올릴 수 있습니다.
+        if not row["picker_id"] or row["picker_id"] != uid:
+            return jsonify(ok=False, error="매칭된 픽러너만 사진을 올릴 수 있어요."), 403
+        if row["status"] != "active":
+            return jsonify(ok=False, error="진행 중인 픽에서만 사진을 올릴 수 있어요."), 400
+        step = int(row["step"] or 0)
+        now = int(time.time())
+        if kind == "pickup":
+            if step != 0:
+                return jsonify(ok=False, error="이미 출발한 픽이에요. 문 앞 사진을 올려 주세요."), 400
+            photo = save_photo_data(data.get("photo"), cid, "_pick")
+            if not photo:
+                return jsonify(ok=False, error="사진을 읽지 못했어요(jpg·png·webp·gif · 2MB 이하). 다시 골라 주세요."), 400
+            _ensure_extra(conn, cid)
+            conn.execute("UPDATE call_extras SET pickup_photo = ?, pickup_photo_at = ? WHERE call_id = ?",
+                         (photo, now, cid))
+            conn.execute("UPDATE calls SET step = 1, status = 'active' WHERE id = ?", (cid,))
+            conn.commit()
+            return jsonify(ok=True, kind=kind, photo=photo, step=1, status="active",
+                           message="물건 사진을 찍었어요 · 물건 받아 출발했어요",
+                           calls=serialize_calls(conn, uid))
+        # kind == "door"
+        if is_face_mode(row["mode"]):
+            return jsonify(ok=False, error="대면 전달은 직접 전달로 완료해 주세요."), 400
+        if step < 2:
+            return jsonify(ok=False, error="도착지에 도착한 뒤에 문 앞 사진을 올릴 수 있어요."), 400
+        photo = save_photo_data(data.get("photo"), cid, "_done")
+        if not photo:
+            return jsonify(ok=False, error="사진을 읽지 못했어요(jpg·png·webp·gif · 2MB 이하). 다시 골라 주세요."), 400
+        conn.execute(
+            "UPDATE calls SET photo_done = ?, photo_done_at = ?, step = 3, status = 'done', done_at = ? WHERE id = ?",
+            (photo, now, now, cid),
+        )
+        # 도어픽 완료 즉시 공동현관 비번·방문차량 번호판 서버 자동 삭제
+        conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
+        auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
+        conn.commit()
+        return jsonify(ok=True, kind=kind, photo=photo, step=3, status="done",
+                       message="문 앞 사진을 남겼어요 · 조용히 전달 완료",
                        calls=serialize_calls(conn, uid))
     finally:
         conn.close()
@@ -3124,13 +3313,14 @@ def _safe_link_payload(conn, token):
     d = dict(row)
     town = " ".join(str(d.get("to_loc") or "").split()[:1]) or "도착지"
     step = max(0, min(3, int(d.get("step") or 0)))
-    step_labels = ("픽러너 찾는 중", "픽러너 수락", "픽 집기 완료 · 이동 중", "도어픽 완료")
+    step_labels = ("픽러너 찾는 중", "픽러너 수락", "물건 사진 찍고 이동 중", "문 앞 사진 · 전달 완료")
     if d.get("status") == "done":
         step = 3
     eta_min = int(d.get("eta_min") or 0)
     if not eta_min and d.get("status") == "active":
         eta_min = 8 if step <= 1 else 3
     eta_text = d.get("eta") or (f"약 {eta_min}분 뒤 도착" if eta_min else "픽러너 확인 중")
+    soon = bool(d.get("status") == "active" and step >= 2 and 0 < eta_min <= 3)
     return {
         "token": token,
         "item": d.get("item"),
@@ -3148,6 +3338,7 @@ def _safe_link_payload(conn, token):
                          "픽러너 찾는 중" if d.get("status") == "open" else "취소됨"),
         "town": town,
         "price": d.get("price"),
+        "soon": soon,
         "no_personal_info": True,
     }
 
@@ -3180,13 +3371,15 @@ def safe_link_page(token):
         "<div class='ph'>전달 사진 준비 중</div>"
     status_cls = payload["status"] if payload["status"] in ("open", "active", "done") else "open"
     step = int(payload.get("step") or 0)
-    step_names = ("찾는 중", "수락", "픽 집기", "도어픽")
+    step_names = ("찾는 중", "수락", "물건 사진", "문 앞 사진")
     steps_html = "".join(
         f"<span class='st{' done' if i < step else ' on' if i == step else ''}'><i></i>{n}</span>"
         for i, n in enumerate(step_names)
     )
     done_badge = ("<span class='tag done' style='margin-left:6px'>도어픽 완료</span>"
                   if payload["door_photo"] else "")
+    if payload.get("soon"):
+        done_badge += "<span class='tag soon'>곧 도착해요</span>"
     pic_caption = ("<div class='cap'>도어픽 완료 컷 · 문 앞에 조용히 전달됐어요</div>"
                    if payload["door_photo"] else
                    "<div class='cap'>전달이 끝나면 문 앞 컷이 이 자리에 자동 공개돼요</div>")
@@ -3203,6 +3396,8 @@ def safe_link_page(token):
 .card{{margin-top:14px;background:#fff;border:1px solid #EEF0F3;border-radius:18px;padding:16px;box-shadow:0 2px 8px rgba(25,31,40,.05)}}
 .tag{{display:inline-block;height:24px;line-height:24px;padding:0 9px;border-radius:99px;background:#FFF7EA;color:#8A5100;font-size:12.5px;font-weight:800}}
 .tag.done{{background:#E9F8F1;color:#0B7A4B}}.tag.active{{background:#EEF4FF;color:#1D4ED8}}
+.tag.soon{{background:#FFC800;color:#191F28;margin-left:6px;animation:soonPulse 1.2s ease-in-out infinite}}
+@keyframes soonPulse{{0%,100%{{opacity:1}}50%{{opacity:.55}}}}
 h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-weight:600}}
 .pic{{margin-top:12px;border-radius:14px;overflow:hidden;background:#F7F8FA;border:1px solid #EEF0F3}}
 .pic img{{display:block;width:100%;height:auto}}.ph{{padding:44px 0;text-align:center;color:#8B95A1;font-weight:700;font-size:12.5px}}
@@ -3239,6 +3434,7 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
   <div class="sub" style="margin-top:8px">30초마다 자동으로 새로고침돼요 · 새로고침 없이도 최신 진행으로 보여드려요</div>
 </div>
 <div class="privacy">이 링크는 물건 사진·도착 예정·전달 컷만 보여 줍니다. 받는 분의 이름·연락처·상세 주소는 수집하지 않아요.</div>
+<div class="disclaimer" style="margin-top:8px;font-size:11.5px;color:#AEB6C0;line-height:1.55">{e(HANDOFF_DISCLAIMER)}</div>
 <div class="cta"><a class="a1" href="/?ref=safe-owner">나도 동네 심부름 올리기</a><a class="a2" href="/?ref=safe-runner">출퇴근길 용돈 벌기</a></div>
 <div class="foot">픽런(PickRun) · 대표 신인선 · 사업자등록번호 654-05-03925<br>인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)<br>통신판매중개자 · 운송 심부름만 중개 · 물건값 거래 미관여</div>
 </div></body></html>"""
@@ -3556,6 +3752,115 @@ def toggle_autopay():
         conn.close()
 
 
+
+# ══════════════════════════════════════════════════════════════════════
+# v4.5.22 스탬프 보상 · 친구추천 보상 — 회사 비용 0원 구조
+#   스탬프 5회  → ⚡ 2시간 집중 우선 매칭권 + 👑 황금 픽러너 배지
+#   친구추천 첫 픽 완료 → 양쪽 동시 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권]
+#   (기존 `안심이용료 500원 면제 쿠폰` 적자 문구는 스탬프에서 완전히 뺐습니다)
+# ══════════════════════════════════════════════════════════════════════
+PRIORITY_PASS_SEC = 2 * 60 * 60
+STAMP_GOAL = 5
+STAMP_DEMO_BASE = 3  # 체험 데모 기본 도장 수 (실제 완료 1건마다 +1)
+
+
+def _stamp_raw(conn, uid):
+    live = conn.execute(
+        "SELECT COUNT(*) FROM calls WHERE status = 'done' AND picker_id = ? AND done_at > 0", (uid,)
+    ).fetchone()[0]
+    return STAMP_DEMO_BASE + int(live or 0)
+
+
+def _stamp_state(conn, uid):
+    raw = _stamp_raw(conn, uid)
+    count = raw % STAMP_GOAL
+    if count == 0 and raw > 0:
+        count = STAMP_GOAL
+    earned = raw // STAMP_GOAL
+    used = conn.execute(
+        "SELECT COUNT(*) FROM priority_passes WHERE user_id = ? AND source = 'stamp'", (uid,)
+    ).fetchone()[0]
+    return {
+        "count": min(count, STAMP_GOAL),
+        "goal": STAMP_GOAL,
+        "raw": raw,
+        "earned": earned,
+        "used": int(used or 0),
+        "reward": "⚡ 2시간 집중 우선 매칭권 + 👑 황금 픽러너 배지",
+        "eligible": earned > int(used or 0),
+    }
+
+
+def _priority_status(conn, uid):
+    now = int(time.time())
+    active = conn.execute(
+        "SELECT * FROM priority_passes WHERE user_id = ? AND expires_at > ? ORDER BY expires_at DESC LIMIT 1",
+        (uid, now),
+    ).fetchone()
+    held = conn.execute(
+        "SELECT COUNT(*) FROM priority_passes WHERE user_id = ? AND expires_at = 0", (uid,)
+    ).fetchone()[0]
+    st = _stamp_state(conn, uid)
+    return {
+        "active": bool(active),
+        "expires_at": int(active["expires_at"]) if active else 0,
+        "remain_sec": max(0, int(active["expires_at"]) - now) if active else 0,
+        "held": int(held or 0),
+        "stamp": st,
+        "eligible": bool(active) or int(held or 0) > 0 or st["eligible"],
+        "badge": "👑 황금 픽러너" if (active or int(held or 0) > 0) else "",
+    }
+
+
+def _grant_coupon(conn, uid, note, now=None):
+    now = now or int(time.time())
+    conn.execute(
+        "INSERT INTO coupons (user_id, kind, amount, note, created_at) VALUES (?, 'safe_fee_500', 500, ?, ?)",
+        (uid, note, now),
+    )
+
+
+def _grant_priority_hold(conn, uid, source, now=None):
+    now = now or int(time.time())
+    conn.execute(
+        "INSERT INTO priority_passes (user_id, source, started_at, expires_at, created_at) VALUES (?, ?, 0, 0, ?)",
+        (uid, source, now),
+    )
+
+
+def _grant_invite_rewards(conn, inv, now=None):
+    """초대받은 친구의 첫 픽 완료 순간 — 초대한 사람·친구 양쪽에 동시 지급 (1회)."""
+    now = now or int(time.time())
+    if not inv or inv["reward_given"] or not inv["invited_uid"]:
+        return False
+    for uid in (inv["owner_id"], inv["invited_uid"]):
+        if not uid:
+            continue
+        _grant_coupon(conn, uid, "친구추천 첫 픽 완료 · 안심이용료 500원 무료", now)
+        _grant_priority_hold(conn, uid, "invite", now)
+    conn.execute(
+        "UPDATE invites SET first_pick_done = 1, waiver_owner = 1, waiver_invited = 1, reward_given = 1 WHERE code = ?",
+        (inv["code"],),
+    )
+    return True
+
+
+def auto_grant_invite_rewards(conn, participant_uids, call_id=""):
+    """픽 완료 시 호출 — 이 사용자가 초대받은 친구라면 양쪽 보상을 자동 지급합니다."""
+    done_any = False
+    for uid in participant_uids:
+        if not uid:
+            continue
+        rows = conn.execute(
+            "SELECT * FROM invites WHERE invited_uid = ? AND first_pick_done = 0 AND reward_given = 0",
+            (uid,),
+        ).fetchall()
+        for inv in rows:
+            if _grant_invite_rewards(conn, inv):
+                conn.execute("UPDATE invites SET first_pick_call = ? WHERE code = ?", (call_id, inv["code"]))
+                done_any = True
+    return done_any
+
 @app.post("/api/invite/new")
 def invite_new():
     uid = current_uid()
@@ -3566,7 +3871,8 @@ def invite_new():
                      (code, uid, int(time.time())))
         conn.commit()
         return jsonify(ok=True, code=code, link=f"/?invite={code}",
-                       rule="초대받은 친구가 첫 픽을 실제 완료했을 때만 양쪽 다음 픽 수수료 1회 면제")
+                       rule="친구가 첫 픽을 실제 완료하면 둘 다 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권]",
+                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True})
     finally:
         conn.close()
 
@@ -3583,10 +3889,26 @@ def invite_claim():
             return jsonify(ok=False, error="초대 링크를 찾을 수 없어요."), 404
         if row["owner_id"] == uid:
             return jsonify(ok=False, error="내 초대 링크는 내가 쓸 수 없어요."), 400
-        conn.execute("UPDATE invites SET invited_uid = ? WHERE code = ?", (uid, code))
+        # v4.5.23 중복·횗취 차단: 이미 다른 사람이 받은 초대장은 그대로 두고,
+        # 한 사람이 여러 초대장으로 보상을 중복 수령하지 않도록 첫 초대만 연결합니다.
+        if row["invited_uid"] and row["invited_uid"] != uid:
+            return jsonify(ok=False, error="이미 다른 분이 받은 초대 링크예요."), 409
+        mine = conn.execute(
+            "SELECT code FROM invites WHERE invited_uid = ? AND reward_given = 0 AND code <> ? LIMIT 1",
+            (uid, code),
+        ).fetchone()
+        if mine:
+            return jsonify(ok=True, code=mine["code"], joined=False, already=True,
+                           message="이미 초대장이 연결되어 있어요 · 첫 픽을 완료하면 보상이 들어요"), 200
+        u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
+        conn.execute("UPDATE invites SET invited_uid = ?, invitee_nick = ? WHERE code = ?",
+                     (uid, (u["nickname"] if u else "") or "", code))
         conn.commit()
+        owner = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (row["owner_id"],)).fetchone()
         return jsonify(ok=True, code=code, joined=True,
-                       message="초대를 받았어요 · 첫 픽을 완료하면 양쪽 수수료가 1회 면제돼요")
+                       owner_nick=(owner["nickname"] if owner else "이웃"),
+                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True},
+                       message="초대장을 받았어요 · 첫 픽을 완료하면 둘 다 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권]")
     finally:
         conn.close()
 
@@ -3610,10 +3932,60 @@ def invite_complete():
         ).fetchone()[0]
         if done <= 0 and not data.get("simulate"):
             return jsonify(ok=False, error="초대받은 친구의 첫 픽 완료가 확인되면 면제가 적용돼요.", first_pick_done=False), 409
-        conn.execute("UPDATE invites SET first_pick_done = 1, waiver_owner = 1, waiver_invited = 1 WHERE code = ?", (code,))
+        if not row["invited_uid"]:
+            conn.execute("UPDATE invites SET invited_uid = ? WHERE code = ?", (uid, code))
+            row = conn.execute("SELECT * FROM invites WHERE code = ?", (code,)).fetchone()
+        _grant_invite_rewards(conn, row)
         conn.commit()
         return jsonify(ok=True, first_pick_done=True, waiver={"owner": True, "invited": True},
-                       message="첫 픽 완료 확인 · 양쪽 다음 픽 수수료 1회 면제")
+                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True},
+                       message="첫 픽 완료 확인 · 둘 다 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권] 지급")
+    finally:
+        conn.close()
+
+
+@app.get("/api/benefit/priority")
+def benefit_priority():
+    uid = current_uid()
+    conn = get_db()
+    try:
+        return jsonify(ok=True, **_priority_status(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/benefit/priority/start")
+def benefit_priority_start():
+    """[지금 켜기] — 누른 시점부터 딱 2시간만 유효합니다(무한 유지 방지)."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        now = int(time.time())
+        st = _priority_status(conn, uid)
+        if st["active"]:
+            return jsonify(ok=True, already=True, expires_at=st["expires_at"],
+                           remain_sec=st["remain_sec"], message="이미 2시간 우선 매칭권이 켜져 있어요")
+        held = conn.execute(
+            "SELECT * FROM priority_passes WHERE user_id = ? AND expires_at = 0 ORDER BY id ASC LIMIT 1", (uid,)
+        ).fetchone()
+        if held:
+            conn.execute("UPDATE priority_passes SET started_at = ?, expires_at = ? WHERE id = ?",
+                         (now, now + PRIORITY_PASS_SEC, held["id"]))
+            source = held["source"]
+        else:
+            stamp = _stamp_state(conn, uid)
+            if not stamp["eligible"]:
+                return jsonify(ok=False, error=f"스탬프 {stamp['goal']}회를 채우면 켤 수 있어요.",
+                               stamp=stamp), 409
+            conn.execute(
+                "INSERT INTO priority_passes (user_id, source, started_at, expires_at, created_at) VALUES (?, 'stamp', ?, ?, ?)",
+                (uid, now, now + PRIORITY_PASS_SEC, now),
+            )
+            source = "stamp"
+        conn.commit()
+        return jsonify(ok=True, started=True, source=source, expires_at=now + PRIORITY_PASS_SEC,
+                       remain_sec=PRIORITY_PASS_SEC, badge="👑 황금 픽러너",
+                       message="⚡ 2시간 집중 우선 매칭권을 켰어요 · 남은 시간 01:59:59")
     finally:
         conn.close()
 
@@ -3624,10 +3996,30 @@ def invite_status():
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT code, owner_id, invited_uid, first_pick_done, waiver_owner, waiver_invited FROM invites "
-            "WHERE owner_id = ? OR invited_uid = ? ORDER BY created_at DESC", (uid, uid),
+            "SELECT code, owner_id, invited_uid, invitee_nick, first_pick_done, waiver_owner, waiver_invited, reward_given "
+            "FROM invites WHERE owner_id = ? OR invited_uid = ? ORDER BY created_at DESC", (uid, uid),
         ).fetchall()
         return jsonify(ok=True, invites=[dict(r) for r in rows])
+    finally:
+        conn.close()
+
+
+@app.get("/api/invite/peek")
+def invite_peek():
+    """초대 링크(?invite=CODE) 자동 인식 — 로그인 화면에 `🎁 OO님이 보낸 초대장` 배지를 띄웁니다."""
+    code = str(request.args.get("code") or "").strip().upper()
+    if not code:
+        return jsonify(ok=False, error="초대 코드가 없어요."), 400
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM invites WHERE code = ?", (code,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="초대 링크를 찾을 수 없어요."), 404
+        owner = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (row["owner_id"],)).fetchone()
+        return jsonify(ok=True, code=code,
+                       owner_nick=(owner["nickname"] if owner else "이웃"),
+                       mine=(row["owner_id"] == current_uid()),
+                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True})
     finally:
         conn.close()
 

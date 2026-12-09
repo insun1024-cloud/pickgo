@@ -86,15 +86,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4521"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4521",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4523"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4523",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.21 · 전국 서비스" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.23 · 전국 서비스" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -225,8 +225,8 @@ def client_checks():
           and 'id="rc-summary-from"' in body and 'id="rc-summary-to"' in body)
     check("첫 화면: 기본 루트 김포 구래역 → 인천 마전역",
           'id="route-from">김포 구래역' in body and 'id="route-to">인천 마전역' in body)
-    check("픽 진행 4단계 타임라인 라벨",
-          all(t in body for t in ("픽 매칭", "픽업 이동 중", "문 앞 도착", "도어픽 2컷 완료")))
+    check("픽 진행 4단계 타임라인 라벨(v4.5.23 쉬운 말)",
+          all(t in body for t in ("픽 매칭", "물건 사진 · 이동", "문 앞 도착", "문 앞 사진 완료")))
     check("유리 헤더·탭바(blur 14px) 적용",
           "backdrop-filter: blur(14px)" in body and "background: rgba(255, 255, 255, 0.86)" in body)
     check("금액·시간 숫자 고정폭(tabular-nums)", "font-variant-numeric: tabular-nums" in body)
@@ -245,9 +245,9 @@ def client_checks():
     # ── v4.1 첫 화면 개편(루트 바 · 픽 카드) ────────────────
     # ── v4.2.0 실물 사진·실지형 지도·헤더 정리 ──────────────
     check("헤더: 음성 안내 스피커 버튼 제거", 'id="voice-pill"' not in body)
-    check("헤더: 로고+지역 배지·안심센터·내 닉네임",
-          all(k in body for k in ('class="brand"', 'class="demo-badge"', "전국 오픈",
-                                  'id="sos-pill"', 'id="user-pill"', "내 닉네임", "안심센터")))
+    check("v4.5.23 헤더: 로고+픽런 · 안심센터 · 내 닉네임 (전국 오픈 배지 제거)",
+          all(k in body for k in ('class="brand"', 'id="sos-pill"', 'id="user-pill"', "내 닉네임", "안심센터"))
+          and 'class="brand-tag"' not in body and 'class="demo-badge"' not in body)
     check("헤더: 빨간 112 상시 노출 없음",
           'aria-label="안전콜 112"' not in body and "<span>112</span>" not in body)
 
@@ -376,8 +376,8 @@ def client_checks():
           and "tags.filter(Boolean).slice(0, 2)" not in body)
 
     # ── 체험 데모 고지 · 법적/UX 구멍 ──────────────────────
-    check("v4.5.19 상단 = 전국 오픈 배지(지역 한정 문구 제거)", 'class="demo-badge"' in body
-          and "전국 오픈" in body and "김포·검단 오픈" not in body
+    check("v4.5.23 상단 노란 배지 제거 — 로고 · 픽런만", 'class="demo-badge"' not in body
+          and 'class="brand-tag"' not in body
           and "PickRun v" in body and "· 전국 서비스" in body)
     check("미완성 문구(체험·데모·샘플·모의·가상·테스트) 화면 미노출",
           not any(w in body for w in ("체험", "데모", "샘플", "모의", "가상", "테스트")),
@@ -512,9 +512,13 @@ def client_checks():
           'class="my-hero clean"' in body and 'id="my-bat-pill"' in body
           and 'class="my-pay-card"' in body and "출금하기" in body and "pmark" in body)
     # v4.5.18: 비·눈 날씨 글리프(🌧️ U+1F327)는 요구 문구라 시그니처 배지와 함께 허용합니다.
-    check("이모지는 시그니처 배지(⚡·🕒·🌧️·📣·💚·📷)만 — 장식용 이모지 0개",
-          set(ch for ch in body if ord(ch) > 0x1F000) <= {"\U0001F552", "\U0001F327", "\U0001F4E3", "\U0001F49A",
-                                                           "\U0001F441", "\U0001F6B6", "\U0001F4AC", "\U0001F525", "\U0001F4F7"},
+    # v4.5.22 시그니처 이모지 목록 — 대기업 톤에서 쓰기로 한 배지·상태 글리프만 허용합니다.
+    check("이모지는 시그니처 배지(⚡·🕒·🌧️·📣·🎁·📅·📸·👑·🚲·📍·🤝)만 — 장식용 이모지 0개",
+          set(ch for ch in body if ord(ch) > 0x1F000) <= {
+              "\U0001F552", "\U0001F327", "\U0001F4E3", "\U0001F49A", "\U0001F441", "\U0001F6B6",
+              "\U0001F4AC", "\U0001F525", "\U0001F4F7",
+              "\U0001F381", "\U0001F4C5", "\U0001F4F8", "\U0001F451", "\U0001F6B2", "\U0001F4CD",
+              "\U0001F91D", "\U0001F3C1", "\U0001F517", "\U0001F6F5"},
           str(sorted(set(ch for ch in body if ord(ch) > 0x1F000))))
     check("pickgo_uid 쿠키 발급", "pickgo_uid" in r.headers.get("Set-Cookie", ""), r.headers.get("Set-Cookie", "")[:60])
 
@@ -615,7 +619,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.21", (c.get("/healthz").get_json() or {}).get("version") == "4.5.21",
+    check("앱 버전 4.5.23", (c.get("/healthz").get_json() or {}).get("version") == "4.5.23",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1127,7 +1131,7 @@ def client_checks():
                                    "크롤링", "재가입", "생성형 AI", "118", "1833-6972")))
     check("약관에 타사 상호 0건(당근·다이소·쿠팡·배민·스타벅스·닌텐도)",
           not brand_hits(terms), str(brand_hits(terms)))
-    check("약관 기준 버전 v4.5.21", "v4.5.21 기준" in terms and "문서 버전 v1.16" in terms)
+    check("약관 기준 버전 v4.5.23", "v4.5.23 기준" in terms and "문서 버전 v1.18" in terms)
     check("약관 호칭 통일: 픽 요청자 (의뢰인 0건)", "픽 요청자" in terms and "의뢰인" not in terms)
     check("분쟁·자동화 운영정책 제4장 신설(5개 조항)",
           all(k in terms for k in ("제4장 분쟁·자동화 운영정책", "중개 플랫폼의 지위와 책임의 한계",
@@ -1142,7 +1146,7 @@ def client_checks():
     check("월정액 픽 상품 조항(월 9,900원·30일·자동 갱신·해지·7일 전액 환불·일할 계산)",
           all(k in terms for k in ("월정액 픽", "9,900원", "30일", "자동 결제", "해지",
                                    "7일 이내", "일할 계산")))
-    check("약관 문서 버전 v1.16 반영", "문서 버전 v1.16" in terms and "v1.16 (2026-12-09)" in terms)
+    check("약관 문서 버전 v1.18 반영", "문서 버전 v1.18" in terms and "v1.18 (2026-12-09)" in terms)
     check("v4.5.7 받는 분 실명·연락처 별도 수집 안 함 명시(제2장·제7조·제13조)",
           all(k in terms for k in ("받는 분의 실명과 개인 연락처를 별도로 수집하지 않습니다",
                                    "받는 분의 실명·휴대폰 번호를 입력받지 않으며",
@@ -1222,10 +1226,10 @@ def client_checks():
     check("v4.5.7 도어픽은 벨소리 없이 문 앞 컷 사진 도착 알림",
           "문 앞 컷 사진이 도착했어요" in body and "벨소리·호출 없이 조용히 전달됐어요" in body
           and "function getIncomingArrivalCall" in body)
-    check("v4.5.7 도어픽 문 앞 컷 사진 올려 전송",
-          "function doorCutHtml" in body and "function pickDoorPhoto" in body
-          and "function sendDoorPhotoAndComplete" in body and "door-photo" in body
-          and "문 앞 컷 사진 올리기" in body and "벨소리 없이 조용히 전달돼요" in body)
+    check("v4.5.23 문 앞 사진 = 누르면 카메라 · 사진 1장이면 전달 완료",
+          "function beginDoorComplete" in body and "function openPhotoCapture" in body
+          and "function uploadCallPhoto" in body and 'id="door-photo-input"' in body
+          and 'capture="environment"' in body and "문 앞 사진 찍고 완료" in body)
     check("v4.5.7 대면 픽 단계·완료 문구 분리",
           "PICK_STEPS_FACE" in body and "대면 전달 완료 처리" in body
           and "function isFaceMode" in body)
@@ -1341,8 +1345,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.21 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.21"
-          and "pickrun-shell-v25" in pickrun.SW_JS and "logo-512.png?v=4521" in body)
+    check("v4.5.23 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.23"
+          and "pickrun-shell-v27" in pickrun.SW_JS and "logo-512.png?v=4523" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1407,7 +1411,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v25" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS", sw_body == pickrun.SW_JS and "pickrun-shell-v27" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -1811,11 +1815,12 @@ def client_checks():
     check("v4.5.18 옛 용어 0건(가까픽·종일픽·골라픽·스캔픽·꿀픽·생활픽·픽런 톡·마이 픽런)",
           not any(k in body for k in ("가까픽", "종일픽", "골라픽", "스캔픽", "꿀픽", "생활픽",
                                       "픽런 톡", "마이 픽런", "픽 페이")))
-    check("v4.5.18 픽 올리기 3칸 — 1.어디서→어디로 · 2.무슨 물건 · 3.얼마",
-          'class="req-step"' in body and "어디서 → 어디로" in body
-          and "무슨 물건이에요?" in body and "얼마 드릴까요?" in body
+    check("v4.5.22 픽 올리기 3줄 — 1.무엇을? · 2.어디서 어디로? · 3.얼마에? + 세부 옵션 접기",
+          'class="req-step"' in body and "무엇을?" in body
+          and "어디서 어디로?" in body and "얼마에?" in body
+          and body.index('rs-no">1<') < body.index('id="req-item"') < body.index('id="route-hero"')
           and 'id="req-more"' in body and "toggleReqMore" in body
-          and "자세한 요청 더 쓰기" in body)
+          and "세부 옵션 더보기" in body)
     check("v4.5.18 카톡 캡처·글 불러오기 — 실제 사진첩 이미지 선택·미리보기",
           'id="scan-image"' in body and 'type="file" accept="image/*"' in body
           and 'id="scan-photo-preview"' in body and "FileReader" in body)
@@ -1889,8 +1894,9 @@ def client_checks():
           and pub2.get("mine") is None)
 
     # ══ v4.5.16 대기업 기본 라인 — 로그인·계정·차단·공지·정책·문의 ══
-    check("v4.5.16 로그인 시트: 카카오 3초 · 휴대폰 시작 · 14세/필수동의/선택 마케팅",
-          "카카오로 3초 시작" in body and "휴대폰 번호로 시작" in body
+    check("v4.5.22 로그인 시트: 카카오 1초 · 네이버·구글·Apple 원형 · 휴대폰 시작 · 14세/필수동의/선택 마케팅",
+          "카카오로 1초 시작" in body and "휴대폰 번호로 시작" in body
+          and "auth-social naver" in body and "auth-social google" in body and "auth-social apple" in body
           and 'id="auth-age"' in body and 'id="auth-terms"' in body
           and 'id="auth-marketing"' in body and "만 14세 이상" in body
           and "function checkAuthReady" in body)
@@ -1982,9 +1988,9 @@ def client_checks():
           "내가 가는 길" in body and body.count("내 가는 길") <= 1
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and 'aria-label="내가 가는 길 펼쳐서 바꾸기"' in body)
-    check("v4.5.21 공지사항 최신 = v4.5.21 · 푸터·서비스워커 버전 일치",
-          "v4.5.21 업데이트" in body and "pickrun-shell-v25" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.21")
+    check("v4.5.23 공지사항 최신 = v4.5.23 · 푸터·서비스워커 버전 일치",
+          "v4.5.23 업데이트" in body and "pickrun-shell-v27" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.23")
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2003,9 +2009,10 @@ def client_checks():
           'id="inq-fields"' in body and 'id="inq-photo"' in body
           and "function attachInquiryPhoto" in body and "function selectInquiryField" in body
           and "안전·신고" in body)
-    check("v4.5.16 트래커 안 [받는 분께 실시간 위치·안심 링크 보내기]",
-          "받는 분께 실시간 위치·안심 링크 보내기" in body and "function openSafeLink" in body
-          and "match-safe" in body)
+    check("v4.5.23 요청자 카드 최상단 [받는 분께 실시간 도착 링크 보내기] · 1초 복사",
+          "받는 분께 실시간 도착 링크 보내기" in body and "function quickSafeLink" in body
+          and "function openSafeLink" in body and 'class="trk-safelink"' in body
+          and "안심 링크 복사됐어요 · 카톡·문자에 바로 붙여넣기 하세요!" in body)
     check("v4.5.18 스르륵 모션(배경 0.18s · 시트 0.22s · blur 중첩 제거)",
           "animation: fadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
           and "animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
@@ -2150,10 +2157,244 @@ def client_checks():
               c.post("/api/calls/call_seed_1/chat", json={"photo": TINY_IMG}),
               c.post("/api/calls/call_seed_1/chat", json={"message": "   "})))
 
+    # ══ v4.5.22 대기업 시그니처 25대 ═════════════════════════════════
+    check("v4.5.22 1) 1·2·3 번호·픽 출발! = 쨍한 노랑(#FFC800)+딥블랙, → 화살표",
+          ".cp-num" in body and "background: #FFC800 !important" in body
+          and '.course-panel .cp-start::after' in body and 'content: "→"' in body
+          and "font-weight: 900 !important" in body)
+    check("v4.5.22 2) 채팅 목록 = 원형 프로필 + 안 읽음 노란 배지 + 말풍선 미리보기",
+          'class="talk-av' in body and 'class="ta-dot"' in body
+          and 'class="talk-tags"' in body and 'class="ti-open"' in body
+          and 'class="talk-preview"' in body)
+    check("v4.5.22 3) 진행 중 카드 = 최상단 상태·진행률·가장 큰 사진 버튼 + 정산·안내 접기",
+          'class="trk-hero"' in body and 'class="trk-bar"' in body
+          and 'class="trk-go' in body and "출발 사진 1장 찍고 이동 시작" in body
+          and "function toggleTrkFold" in body and "정산·안내 보기" in body
+          and "도움·문제 신고" in body)
+    check("v4.5.22 4) 아이폰 헤더 잘림 0 — 모바일 전체 .brand-en 숨김 + 가로 넘침 방지",
+          ".brand-en { display: none !important; }" in body
+          and "@media (min-width: 441px)" in body
+          and ".header-row { overflow: hidden" in body)
+    check("v4.5.22 5) 상하단 바 블러 제거 = 완전 불투명 순백",
+          ".app-header {" in body and "-webkit-backdrop-filter: none !important" in body
+          and ".tabbar {" in body and "backdrop-filter: none !important" in body
+          and "background: #FFFFFF !important" in body)
+    check("v4.5.22 6) 전체 고대비 톤 — 회색 글씨 #5C6773·#6B7684, 선 #E5E8EB",
+          "#8B95A1" not in body and "#5C6773" in body and "#6B7684" in body
+          and "#E5E8EB" in body)
+    check("v4.5.22 7) 반경 슬라이더 = 연속 드래그(step 10) + 노랑 채움 + 눈금",
+          'id="bp-slider"' in body and 'step="10"' in body and 'id="bp-ticks"' in body
+          and "--bp-fill" in body and "function bpGrab" in body and "function onBoundarySlider" in body)
+    check("v4.5.22 8) [+ 담기] = 노랑 단추 / [✓ 담김] = 딥블랙 채움",
+          '#call-list .call-card.v2 .cc-add2 {' in body
+          and "#call-list .call-card.v2 .cc-add2.added {" in body
+          and "background: #191F28 !important" in body)
+    check("v4.5.22 9) 하단 5탭 슬라이딩 둥근 네모 인디케이터",
+          'id="tab-pill"' in body and ".tab-pill {" in body
+          and "transition: left 0.15s" in body and "function updateTabPill" in body)
+    check("v4.5.22 10) iOS 손맛 — 진동 없으면 5ms 틱음 + 눌림 반발 모션",
+          "function buzz(ms)" in body and 'pickrunSound("tick")' in body
+          and "tick: { notes: [[1180.0, 0, 0.016]]" in body
+          and "transform: scale(0.96)" in body)
+    check("v4.5.22 11) 픽 잡기 위/아래 구역 — 10px 띠 + ⚡ 실시간 뜬 픽 · N건",
+          ".zone-seam {" in body and "height: 10px" in body
+          and 'id="live-feed-count"' in body and "⚡ 실시간 뜬 픽" in body)
+    check("v4.5.22 12) 토스트 스프링 등장 · 위로 빨려 퇴장",
+          "@keyframes prToastIn" in body and "@keyframes prToastOut" in body
+          and "cubic-bezier(0.22, 1, 0.36, 1)" in body and 'classList.add("show", "in")' in body
+          and 'classList.add("out")' in body)
+    check("v4.5.22 13) 스탬프 = 회차 숫자·원형 도장 + 2시간 우선 매칭권(옛 500원 면제 제거)",
+          'class="ss-stamp"' in body and "stampSlam" in body
+          and "2시간 집중 우선 매칭권" in body and "황금 픽러너" in body
+          and "안심이용료 500원 면제 쿠폰" not in body
+          and "function activatePriorityPass" in body and 'id="stamp-timer"' in body)
+    check("v4.5.22 14) 내 정보 4구역 + 3단 혜택 카드(게이지·지금 켜기·친구추천)",
+          body.count('class="my-zone"') >= 4 and 'class="my-benefit-card"' in body
+          and 'id="mbc-pass-btn"' in body and 'id="mbc-stamp-bar"' in body
+          and "border-top: 10px solid" in body)
+    app_src = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
+    check("v4.5.22 15) 도착 3분 전 딱 1회 알림 + 안심 링크 곧 도착 배지",
+          "픽러너가 거의 다 왔어요!" in body and "nearNotified" in body
+          and "곧 도착해요" in app_src and '"soon": soon' in app_src)
+    check("v4.5.22 16) 코스 도착 예정 카운트 + 타인 경유지 비공개 + 시그니처 도착 멘트",
+          "앞선 경유지" in body and "function liveEtaHtml" in body
+          and "예상보다" in body and "function arrivalSignatureHtml" in body)
+    check("v4.5.22 17) 픽 올리기 3줄 + 세부 옵션 접기",
+          "무엇을?" in body and "어디서 어디로?" in body and "얼마에?" in body
+          and "세부 옵션 더보기" in body)
+    check("v4.5.22 18) 상단 초대 제거 → 🎁 친구추천 1줄 배너 + ?invite= 자동 연결",
+          'id="invite-pill"' not in body and 'id="ref-banner"' in body
+          and "function initInviteFromUrl" in body and 'data-invite=' in body
+          and "function claimInviteCode" in body)
+    check("v4.5.22 19) 로그인 = 카카오 1초 + 네이버·구글·Apple 원형 + 휴대폰",
+          "카카오로 1초 시작" in body and 'class="auth-social naver"' in body
+          and 'class="auth-social google"' in body and 'class="auth-social apple"' in body
+          and 'class="auth-phone-link"' in body)
+    check("v4.5.22 20) 예약 픽 분리 배지 + 30분 전 리마인드",
+          "📅 예약 픽" in body and 'badge reserved' in body
+          and "function checkReservedReminder" in body and "슬슬 출발할까요?" in body)
+    check("v4.5.22 21) 친구추천 공유 시트 = 링크 박스 + 원형 아이콘 한 줄",
+          'class="inv-link-box"' in body and 'class="inv-share-row"' in body
+          and "function copyInviteLink" in body and "function shareInviteKakao" in body
+          and "function shareInviteSms" in body and "function shareInviteMore" in body)
+    check("v4.5.22 22) 지도 핀치 = touch-action none + GPU translate3d",
+          "touch-action: none" in body and "translate3d(" in body and "will-change: transform" in body)
+    check("v4.5.22 23) 빈 화면 시그니처(배지·1줄·행동 버튼)",
+          "function emptySignHtml" in body and 'class="empty-sign"' in body
+          and "es-act" in body and "반경 넓히기" in body)
+    check("v4.5.22 24) 16px 여백·둥글기 + safe-area + 아이폰 글씨 확대 차단",
+          "-webkit-text-size-adjust: 100%" in body and "text-size-adjust: 100%" in body
+          and "viewport-fit=cover" in body and "env(safe-area-inset-bottom)" in body)
+    check("v4.5.22 25) 로딩 스켈레톤 카드",
+          "function skeletonCards" in body and 'class="sk-card"' in body and "skSweep" in body)
+
+    # 스탬프 보상 API — 미달이면 409, 달성하면 2시간 카운트다운
+    bp1 = c.get("/api/benefit/priority")
+    b1 = bp1.get_json() or {}
+    check("v4.5.22 스탬프 보상 API — 상태·게이지·남은 시간",
+          bp1.status_code == 200 and b1.get("ok") is True
+          and (b1.get("stamp") or {}).get("goal") == 5
+          and (b1.get("stamp") or {}).get("reward", "").find("2시간") >= 0, b1.get("stamp"))
+    bp2 = c.post("/api/benefit/priority/start", json={})
+    b2 = bp2.get_json() or {}
+    eligible = bool((b1.get("stamp") or {}).get("eligible")) or int(b1.get("held") or 0) > 0
+    if eligible:
+        check("v4.5.22 [지금 켜기] = 누른 시점부터 딱 2시간(7200초)",
+              bp2.status_code == 200 and b2.get("ok") is True
+              and 7100 <= int(b2.get("remain_sec") or 0) <= 7200, b2.get("expires_at"))
+    else:
+        check("v4.5.22 스탬프 미달이면 [지금 켜기] 409(무한 지급 차단)",
+              bp2.status_code == 409 and b2.get("ok") is False, b2.get("error"))
+
+    # 친구추천 — 새 보상 문구 · ?invite= 자동 인식 · 첫 픽 완료 시 양쪽 동시 지급
+    inv_new = c.post("/api/invite/new", json={})
+    inv = inv_new.get_json() or {}
+    check("v4.5.22 친구추천 보상 = 양쪽 [안심이용료 500원 무료 + 2시간 우선 매칭권]",
+          inv_new.status_code == 200 and "2시간" in inv.get("rule", "")
+          and (inv.get("reward") or {}).get("both_sides") is True, inv.get("rule"))
+    peek = c.get(f"/api/invite/peek?code={inv.get('code', '')}")
+    pk = peek.get_json() or {}
+    check("v4.5.22 ?invite= 코드 자동 인식(peek) — 초대한 사람 이름",
+          peek.status_code == 200 and pk.get("ok") is True and pk.get("mine") is True, pk)
+
+
+    # 친구추천 실지급 — 다른 사용자(c2)가 초대 링크로 들어와 첫 픽을 완료한 상황
+    c2 = pickrun.app.test_client()
+    c2.get("/")
+    claim = c2.post("/api/invite/claim", json={"code": inv.get("code", "")})
+    cl = claim.get_json() or {}
+    check("v4.5.22 초대 링크 클레임 = 코드 입력 없이 연결 · 초대한 사람 이름",
+          claim.status_code == 200 and cl.get("ok") is True and bool(cl.get("owner_nick")), cl)
+    done_inv = c2.post("/api/invite/complete", json={"code": inv.get("code", ""), "simulate": True})
+    di = done_inv.get_json() or {}
+    check("v4.5.22 첫 픽 완료 → 양쪽 동시 지급(안심이용료 500원 무료 + 2시간 우선 매칭권)",
+          done_inv.status_code == 200 and di.get("first_pick_done") is True
+          and (di.get("reward") or {}).get("both_sides") is True, di.get("message"))
+    owner_me = c.get("/api/mypickgo").get_json() or {}
+    friend_me = c2.get("/api/mypickgo").get_json() or {}
+    ob = owner_me.get("benefits") or {}
+    fb = friend_me.get("benefits") or {}
+    check("v4.5.22 초대한 사람·친구 양쪽 지갑에 쿠폰·우선 매칭권 보유",
+          int(ob.get("free_500") or 0) >= 1 and int(ob.get("held") or 0) >= 1
+          and int(fb.get("free_500") or 0) >= 1 and int(fb.get("held") or 0) >= 1,
+          {"owner": {"free_500": ob.get("free_500"), "held": ob.get("held")},
+           "friend": {"free_500": fb.get("free_500"), "held": fb.get("held")}})
+    st = friend_me.get("stamp") or {}
+    check("v4.5.22 스탬프 보상 문구가 서버에서도 2시간 우선 매칭권",
+          "2시간" in str(st.get("reward", "")) and int(st.get("goal") or 0) == 5, st.get("reward"))
+
     # 회원 탈퇴(계정 삭제)
     dl = c.post("/api/me/delete", json={"confirm": "탈퇴"})
     check("v4.5.16 회원 탈퇴(계정 삭제)", dl.status_code == 200 and (dl.get_json() or {}).get("deleted") is True)
 
+
+    # ══ v4.5.23 다건 카메라 · 실시간 도착 링크 · 서버·보안 잠금 ══════════
+    SHOOT_OWNER = {"X-User": "u_4523_owner"}
+    SHOOT_PICKER = {"X-User": "u_4523_picker"}
+    SHOOT_THIEF = {"X-User": "u_4523_thief"}
+    r = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역 1번 출구",
+                                   "item": "생일 케이크", "price": 7000, "prepaid_ok": True,
+                                   "mode": "도어픽(문 앞 비대면) · 픽런페이",
+                                   "contact_mode": "조용히 문 앞"},
+               headers=SHOOT_OWNER)
+    shoot_id = (r.get_json() or {}).get("id")
+    got = next((x for x in (r.get_json() or {}).get("calls", []) if x.get("id") == shoot_id), {})
+    check("v4.5.23 연락 방식 [조용히 문 앞(연락 없이 사진만)] 서버 저장",
+          r.status_code == 200 and got.get("contact_mode") == "조용히 문 앞", got.get("contact_mode"))
+    r = c.post(f"/api/calls/{shoot_id}/accept", json={"transit": "bike", "eta_min": 9}, headers=SHOOT_PICKER)
+    check("v4.5.23 매칭 즉시 물건 가지러 가는 단계(step 0) + 도착 예정 저장",
+          r.status_code == 200
+          and next((x for x in (r.get_json() or {}).get("calls", []) if x.get("id") == shoot_id), {}).get("step") == 0,
+          f"{r.status_code}")
+    # 사진은 매칭된 픽러너만 — 요청자·제3자는 403 (IDOR 차단)
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "pickup", "photo": TINY_IMG}, headers=SHOOT_OWNER)
+    check("v4.5.23 물건 사진: 맡기는 분(요청자)은 올릴 수 없음(403)", r.status_code == 403, f"{r.status_code}")
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "pickup", "photo": TINY_IMG}, headers=SHOOT_THIEF)
+    check("v4.5.23 물건 사진: 제3자 IDOR 차단(403)", r.status_code == 403, f"{r.status_code}")
+    r = c.post(f"/api/calls/{shoot_id}/step", json={"action": "next"}, headers=SHOOT_THIEF)
+    check("v4.5.23 진행 단계: 제3자·요청자는 넘길 수 없음(403)",
+          r.status_code == 403 and c.post(f"/api/calls/{shoot_id}/step", json={"action": "next"},
+                                          headers=SHOOT_OWNER).status_code == 403)
+    # 픽러너가 사진 1장 → 업로드 + 단계 전환(step 1)이 한 번에
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "pickup", "photo": TINY_IMG}, headers=SHOOT_PICKER)
+    pd = next((x for x in (r.get_json() or {}).get("calls", []) if x.get("id") == shoot_id), {})
+    check("v4.5.23 사진 1장 = 업로드 + [물건 받아 출발](step 1) 한 번에",
+          r.status_code == 200 and pd.get("step") == 1 and bool(pd.get("pickup_photo"))
+          and "물건 받아 출발" in (r.get_json() or {}).get("message", ""),
+          f"{r.status_code} {pd.get('step')}")
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "pickup", "photo": TINY_IMG}, headers=SHOOT_PICKER)
+    check("v4.5.23 이미 출발한 픽에 물건 사진 재전송은 막힘(400)", r.status_code == 400, f"{r.status_code}")
+    # 잘못된 파일 — svg·이름만 이미지·2MB 초과는 서버가 거른다
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "door", "photo": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="},
+               headers=SHOOT_PICKER)
+    check("v4.5.23 업로드: 허용 밖 확장자(svg) 거부", r.status_code == 400, f"{r.status_code}")
+    fake_png = "data:image/png;base64," + TINY_IMG.split(",", 1)[1]
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "door", "photo": fake_png}, headers=SHOOT_PICKER)
+    check("v4.5.23 업로드: 확장자만 PNG로 속인 JPEG 거부(매직바이트)", r.status_code == 400, f"{r.status_code}")
+    big = "data:image/jpeg;base64," + ("A" * (3 * 1024 * 1024))
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "door", "photo": big}, headers=SHOOT_PICKER)
+    check("v4.5.23 업로드: 2MB 초과 거부", r.status_code == 400, f"{r.status_code}")
+    # 도착(step 2) 뒤 문 앞 사진 1장 → 조용히 전달 완료(done)
+    c.post(f"/api/calls/{shoot_id}/step", json={"action": "next"}, headers=SHOOT_PICKER)
+    r = c.post(f"/api/calls/{shoot_id}/photo", json={"kind": "door", "photo": TINY_IMG}, headers=SHOOT_PICKER)
+    dd = next((x for x in (r.get_json() or {}).get("calls", []) if x.get("id") == shoot_id), {})
+    check("v4.5.23 문 앞 사진 1장 = [문 앞 사진 찍고 완료] · 전달 완료(step 3)",
+          r.status_code == 200 and dd.get("step") == 3 and dd.get("status") == "done"
+          and bool(dd.get("photo_done")), f"{r.status_code} {dd.get('status')}")
+    # 진행 중 대화는 당사자만 (IDOR)
+    r = c.get(f"/api/calls/{shoot_id}/chat", headers=SHOOT_THIEF)
+    check("v4.5.23 진행·완료 픽 대화: 제3자 열람 차단(403)", r.status_code == 403, f"{r.status_code}")
+    r = c.post(f"/api/calls/{shoot_id}/chat", json={"message": "엿보기"}, headers=SHOOT_THIEF)
+    check("v4.5.23 진행·완료 픽 대화: 제3자 쓰기 차단(403)", r.status_code == 403, f"{r.status_code}")
+    # 안심 링크 — 받는 분 페이지에 면책 1줄 · 도착 예정 · 사진
+    r = c.post(f"/api/calls/{shoot_id}/safe-link", json={}, headers=SHOOT_OWNER)
+    tok = (r.get_json() or {}).get("token", "")
+    r = c.get(f"/safe/{tok}")
+    page = r.get_data(as_text=True)
+    check("v4.5.23 안심 링크: 도착 예정·문 앞 사진·면책 1줄",
+          r.status_code == 200 and "도착 예정" in page and "문 앞 사진" in page
+          and "픽러너는 겉면 상태만 확인해 전달하며, 개봉·내부 물품 확인은 하지 않습니다." in page)
+    r = c.post("/api/calls", json={"from_loc": "김포 장기동", "to_loc": "김포 구래동",
+                                   "item": "잘못된 연락 방식", "price": 4000, "prepaid_ok": True,
+                                   "contact_mode": "몰래 두기"},
+               headers=SHOOT_OWNER)
+    fb = next((x for x in (r.get_json() or {}).get("calls", []) if x.get("item") == "잘못된 연락 방식"), {})
+    check("v4.5.23 알 수 없는 연락 방식은 기본값으로 안전하게 저장",
+          r.status_code == 200 and fb.get("contact_mode") == "부재 시 050 안심통화", fb.get("contact_mode"))
+
+    # 보안 헤더 · 쿠키 잠금 (모든 응답)
+    h = c.get("/")
+    hd = h.headers
+    check("v4.5.23 보안 헤더 3종(nosniff · SAMEORIGIN · strict-origin-when-cross-origin)",
+          hd.get("X-Content-Type-Options") == "nosniff"
+          and hd.get("X-Frame-Options") == "SAMEORIGIN"
+          and hd.get("Referrer-Policy") == "strict-origin-when-cross-origin",
+          str({k: hd.get(k) for k in ("X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy")}))
+    sc = h.headers.get("Set-Cookie", "")
+    check("v4.5.23 세션 쿠키 HttpOnly + SameSite=Lax",
+          "HttpOnly" in sc and "SameSite=Lax" in sc, sc[:80])
+    ha = c.get("/api/load")
+    check("v4.5.23 API 응답에도 보안 헤더", ha.headers.get("X-Content-Type-Options") == "nosniff")
 
     mf = c.get("/static/manifest.json").get_json() or {}
     check("manifest 이름/시작주소/아이콘",
