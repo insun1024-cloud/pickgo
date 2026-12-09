@@ -38,7 +38,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.25"
+APP_VERSION = "4.5.26"
 
 # ── v4.5.18 단골 픽러너 3분 우선 알림 · 내가 가는 길 공개(오늘만) ──────────
 # 찜한 단골 픽러너가 있으면 새 픽을 올린 직후 3분 동안 단골에게 먼저 알립니다.
@@ -547,7 +547,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v29";
+const CACHE_NAME = "pickrun-shell-v30";
 const SHELL = [
   "/",
   "/terms",
@@ -2113,6 +2113,9 @@ def mypickgo():
             (uid,),
         ).fetchone()
         trust = battery_state(prow["w"] if prow else 0, prow["p"] if prow else 0)
+        # v4.5.26 내 정보 닉네임 = 실제 저장된 이름(없으면 중립 기본값). 데모 이름을 강제로 덮어쓰지 않습니다.
+        nrow = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
+        my_nick = (nrow["nickname"].strip() if nrow and nrow["nickname"] else "") or "픽런 이용자"
 
         return (
             jsonify(
@@ -2120,7 +2123,7 @@ def mypickgo():
                 demo=True,
                 demo_note="체험 데모용 샘플 기록이에요. 실제 정산·출금과 연결되지 않습니다.",
                 profile={
-                    "nickname": "김포 번개 픽러너",
+                    "nickname": my_nick,
                     "level": "Lv.4",
                     "battery": trust["battery"],
                     "battery_color": trust["color"],
