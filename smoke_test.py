@@ -93,15 +93,15 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4528"
-    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4528",
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4529"
+    check("OG: og:image = P+→ 로고 + 캐시버스터 v=4529",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
           '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.28 · 전국 서비스" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.29 · 전국 서비스" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -308,7 +308,10 @@ def client_checks():
     check("첫 화면: 내가 가는 길 루트 바(출발·도착·매치 수)",
           all(k in body for k in ('class="route-card collapsed"', 'id="route-from"', 'id="route-to"',
                                   'id="route-match-count"', "내가 가는 길")))
-    check("첫 화면: 신뢰 요약 한 줄 바", 'class="stat-strip"' in body and 'id="stat-battery"' in body)
+    check("v4.5.29 첫 화면 상단 안심배터리 줄 제거 · 내 정보에 유지",
+          'class="stat-strip"' not in body.split('<div class="zone-mine"')[1].split('id="zone-divider"')[0]
+          and 'id="stat-battery"' not in body
+          and 'id="my-bat-pct"' in body and "안심배터리 자세히 보기" in body)
     check("픽 카드: 썸네일 + 동선 바 + 잡기(상세 시트 연결)",
           all(k in body for k in ('cc-thumb', 'cc-path', 'ccp-rail', 'cc-time', 'openCallSheet')))
     # ── v4.5.2 픽 잡기 시그니처·비주얼 경로 ──
@@ -381,8 +384,8 @@ def client_checks():
                                   "function removeFromCourse(", "function startCourse(",
                                   "function courseMinutes(", "function renderCoursePanel(",
                                   "api/course/start")))
-    check("지금 뜬 픽 부제 = 1줄(내 경로 위 픽 · 최대 3건)",
-          '<p class="section-note">내 경로 위 픽 · 최대 3건</p>' in body)
+    check("지금 뜬 픽 부제 = 행동 안내 1줄(마음에 드는 픽을 내 길에 담아…)",
+          'id="live-feed-sub"' in body and "마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요" in body)
     check("v4.5.18 상세 시트에 픽 출발! · + 같이 담기 · AI 확인",
           "+ 같이 담기" in body and "담김 ✓" in body and "AI 크기·무게 확인" in body
           and "sheet-quick" in body)
@@ -472,8 +475,8 @@ def client_checks():
     check("v4.5.25 월정액 픽 업셀 카드 제거(가짜 버튼 정리)", "월정액 픽 <em>" not in body
           and "월 9,900원" not in body and "사장님 픽런 비즈니스" not in body)
     check("구 명칭(동네 사장님 단골배송 패스) 미노출", "동네 사장님 단골배송 패스" not in body)
-    check("지금 뜬 픽 부제: 1줄(내 경로 위 픽 · 최대 3건)",
-          '<p class="section-note">내 경로 위 픽 · 최대 3건</p>' in body)
+    check("지금 뜬 픽 부제: 행동 안내 1줄(같은 문구 유지)",
+          "마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요" in body)
     check("v4.5.18 첫 화면에서 '방금 완료' 띠 제거(시선 방해 0)",
           'class="social-proof" id="social-proof"' not in body
           and "function renderSocialProof" in body)
@@ -641,7 +644,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.28", (c.get("/healthz").get_json() or {}).get("version") == "4.5.28",
+    check("앱 버전 4.5.29", (c.get("/healthz").get_json() or {}).get("version") == "4.5.29",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1310,10 +1313,10 @@ def client_checks():
           "function addToCourseFromMap" in body and "pc-add" in body
           and "acceptFromMap" in body and "map-route-live" in body)
     check("v4.5.15 신뢰 배터리 40% 시작 · 정상=앰버 / 위험=레드 (3색 팔레트)",
-          "기본 40%에서 시작" in body and "bat-state" in body
+          "기본 ${bat}%에서 시작해요" in body and "bat-state" in body
           and 'bar.style.background = state === "danger" ? "#D92D20" : "#FFC800";' in body
           and "function applyBatteryUi" in body
-          and 'id="my-bat-state"' in body and 'id="stat-battery"' in body)
+          and 'id="my-bat-state"' in body and 'id="my-bat-pct"' in body)
     check("v4.5.8 ⑤ 내 정보 재미 요소(가는 길 수익·거리·배지·고마움 칭찬)",
           all(k in body for k in ('id="mf-earn"', 'id="mf-dist"', 'id="mf-badges"', 'id="mf-praise"'))
           and "가는 길 수익" in body and "이동 거리" in body and "고마움" in body)
@@ -1366,8 +1369,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.28 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.28"
-          and "pickrun-shell-v32" in pickrun.SW_JS and "logo-512.png?v=4528" in body)
+    check("v4.5.29 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.29"
+          and "pickrun-shell-v33" in pickrun.SW_JS and "logo-512.png?v=4529" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1433,7 +1436,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v32)", sw_body == pickrun.SW_JS and "pickrun-shell-v32" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v33)", sw_body == pickrun.SW_JS and "pickrun-shell-v33" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -1816,12 +1819,12 @@ def client_checks():
     check("v4.5.18 ⑨ ⚡ 내 길 +3분 이내 앰버 포인트 칩",
           ".badge.near3tag" in body and "내 길 +" in body
           and "routeExtraOf(c) <= 3" in body)
-    check("v4.5.18 ⑩ 안심배터리 · 보통 3분 연결 아코디언(그 자리에서 펼침)",
-          'id="trust-acc"' in body and 'id="trust-acc-body"' in body
+    check("v4.5.18 ⑩ 안심배터리 아코디언 → v4.5.29 홈에서 내 정보로 이동(중복 0)",
+          'id="trust-acc"' not in body and 'id="trust-acc-body"' not in body
           and "function toggleTrustAcc" in body and "function fillTrustAcc" in body
-          and "내 정보에서 자세히 보기" in body and "aria-expanded" in body
+          and 'id="my-bat-pill"' in body and "안심배터리 자세히 보기" in body
           and "function goMyPickgo" in body
-          and 'class="ss-head"' in body and 'role="switch"' in body)
+          and 'id="my-bat-pct"' in body and 'id="my-bat-bar"' in body)
 
     # ── v4.5.18 최종: 시그니처 노랑 · 1초 직관 · 최종 용어 · 반응 카운터 ──
     check("v4.5.18 시그니처 노랑 #FFC800 · 딥 블랙 #191F28 · 순백 #FFFFFF",
@@ -1950,7 +1953,7 @@ def client_checks():
           "document.querySelectorAll(\"#rc-quick .rcq-mode\")" in body
           and 'document.querySelectorAll("#rc-modes .rc-mode")' in body
           and 'setText("rc-summary-mode"' in body
-          and 'onclick="setFilter(\'route\', this)">내가 가는 길<' in body)
+          and "setFilter('route', this)" in body and "내 길 위" in body)
     check("v4.5.19 출발 확인 시트 이동 수단 칩 3개(도보·자전거·차량)",
           'id="depart-transit"' in body and 'id="depart-transit-chips"' in body
           and all(f'data-dtmode="{m}"' in body for m in ("walk", "bike", "car"))
@@ -2014,9 +2017,9 @@ def client_checks():
           "내가 가는 길" in body and body.count("내 가는 길") <= 1
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and 'aria-label="내가 가는 길 경로 입력하기"' in body)
-    check("v4.5.28 공지사항 최신 = v4.5.28 · 푸터·서비스워커 버전 일치",
-          "v4.5.28 업데이트" in body and "pickrun-shell-v32" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.28")
+    check("v4.5.29 공지사항 최신 = v4.5.29 · 푸터·서비스워커 버전 일치",
+          "v4.5.29 업데이트" in body and "pickrun-shell-v33" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.29")
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2618,8 +2621,8 @@ def client_checks():
     check("v4.5.25 ⑮ 개인사업자 '픽런 654-05-03925' + 모든 모달 Escape",
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
-    check("v4.5.28 ⑯ 버전 4.5.28 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.28" and "pickgo-shell" not in body
+    check("v4.5.29 ⑯ 버전 4.5.29 · 전 버튼 검증 배선",
+          pickrun.APP_VERSION == "4.5.29" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -2885,9 +2888,76 @@ def client_checks():
           "function busyStart" in body and "function busyEnd" in body
           and "function busyBtn" in body and "busyStart(\"confirm-request\")" in body
           and "busyStart(\"advance:\" + id)" in body and ".is-busy" in body)
-    check("v4.5.28 ⑤ 버전 통일 = 4.5.28 · ?v=4528 · shell-v32",
-          "PickRun v4.5.28 · 전국 서비스" in body and "?v=4528" in body
-          and "?v=4527" not in body and "v4.5.28 업데이트" in body)
+    check("v4.5.29 ⑤ 버전 통일 = 4.5.29 · ?v=4529 · shell-v33",
+          "PickRun v4.5.29 · 전국 서비스" in body and "?v=4529" in body
+          and "?v=4528" not in body and "v4.5.29 업데이트" in body
+          and "pickrun-shell-v33" in pickrun.SW_JS)
+
+    # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
+    zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('id="zone-divider"', 1)[0]
+    zone_live_block = body.split('<div class="zone-live"', 1)[-1].split('<section id="tab-map"', 1)[0]
+    sum_block = body.split('id="rc-summary"', 1)[-1].split("</button>", 1)[0]
+    card_block = body.split("listEl.innerHTML = calls.map", 1)[-1].split("}).join(", 1)[0]
+    chips_block = body.split('id="pick-chips"', 1)[-1].split('id="call-list"', 1)[0]
+
+    check("v4.5.29 ① 홈 상단 [안심배터리 40% · 보통 3분 연결] 줄 제거",
+          'class="stat-strip"' not in zone_mine_block
+          and 'id="stat-battery"' not in body
+          and "보통 3분 연결" not in zone_mine_block)
+    check("v4.5.29 ① 경로 입력 = 큼직한 2단 입력 박스(min-height 72px · #F2F4F6 · 선명한 테두리)",
+          "min-height: 72px !important" in body
+          and ".route-card .rc-summary" in body and "background: #F2F4F6 !important" in body
+          and "border: 1px solid #D8DEE4 !important" in body
+          and '<i class="rcs-dot from"></i>' in body and '<i class="rcs-dot to"></i>' in body
+          and '<span class="rcs-k">출발</span>' in body and '<span class="rcs-k">도착</span>' in body)
+    check("v4.5.29 ① 경로 입력 전 = 검은 점/노란 점 + [어디서 출발해 어디로 가시나요?] + 큰 [경로 입력 ›]",
+          'id="rc-summary-ask"' in body and "어디서 출발해 어디로 가시나요?" in body
+          and ".rc-summary.unset .rcs-row { display: none !important; }" in body
+          and ".rc-summary.unset .rcs-ask {" in body and "font-size: 15.5px !important" in body
+          and ".rc-summary.unset .rcs-edit {" in body and "height: 46px !important" in body)
+    check("v4.5.29 ① 경로 입력 후 = 출발지 → 도착지 17px 굵은 글씨 + 도보·자전거·차량 3버튼 유지",
+          ".route-card .rc-summary .rcs-path .rcs-row b {" in body
+          and "font-size: 17px !important" in body
+          and body.count('data-qmode=') == 3 and 'id="rc-quick"' in body
+          and "height: 40px !important" in body)
+    check("v4.5.29 ② 위 구역 = 연회색 #F4F6F8 판 / 아래 구역 = 순백 · 10px 구분 띠",
+          "background: #F4F6F8 !important" in body
+          and ".zone-live, #tab-calls .zone-live { background: #FFFFFF !important;" in body
+          and 'id="zone-divider"' in body and "height: 10px !important" in body)
+    check("v4.5.29 ② 친구추천 배너 = 픽 목록 맨 아래로 이동(중간 끼임 0)",
+          'id="ref-banner"' in zone_live_block
+          and zone_live_block.index('id="call-list"') < zone_live_block.index('id="ref-banner"')
+          and zone_live_block.index('id="pick-chips"') < zone_live_block.index('id="ref-banner"'))
+    check("v4.5.29 ② 친구추천 문구 = 양쪽 모두 · 좁은 화면에서 글자 안 붙게(line-height·keep-all)",
+          "양쪽 모두" in body and "안심이용료 500원 무료 + 2시간 우선 매칭권" in body
+          and ".zone-live .ref-banner .rb-s {" in body and "line-height: 1.5 !important" in body
+          and "word-break: keep-all" in body)
+    check("v4.5.29 ③ 섹션 제목 = [내 길 위 맞춤 픽 N건 · 최대 +XX,000원] + 행동 안내 1줄",
+          'id="live-feed-title"' in body and 'id="live-feed-max"' in body
+          and 'id="live-feed-sub"' in body
+          and "마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요" in body
+          and "내 길 위 맞춤 픽 <b id=\"live-feed-count\">" in body
+          and "최대 +${maxWon.toLocaleString()}원" in body
+          and "`실시간 뜬 픽 · <b id=\"live-feed-count\">" in body)
+    check("v4.5.29 ④ 필터 칩 = 전체·내 길 위·500m 이내·오늘 안에 4개 한 줄",
+          chips_block.count('class="chip') == 4
+          and all(k in chips_block for k in ("전체", "내 길 위", "500m 이내", "오늘 안에"))
+          and "flex-wrap: nowrap !important" in body
+          and 'id="pick-chips"' in body and "height: 34px !important" in body)
+    check("v4.5.29 ④ 픽 카드 2열 = 왼쪽(사진·제목·경로·내 길 배지·조회) / 오른쪽(금액·담기)",
+          'class="cc-foot2"' in card_block and 'cc-rseg' in card_block
+          and "에서 받아" in card_block and "갖다주기" in card_block
+          and 'class="cc-right"' in card_block
+          and card_block.split('<div class="cc-right">', 1)[-1].index('cc-price')
+          < card_block.split('<div class="cc-right">', 1)[-1].index('${addBtn}')
+          and card_block.index('cc-thumb') < card_block.index('cc-main') < card_block.index('cc-right')
+          and "내 길에서 ${etaChip(c)}" in card_block)
+    check("v4.5.29 ④ [＋ 내 길에 담기] ↔ [✓ 담김] 토글 + 카드 높이 정리 CSS",
+          "＋ 내 길에 담기" in card_block and "✓ 담김" in card_block
+          and "#call-list .call-card.v2 .cc-add2 {" in body
+          and "height: 32px !important" in body
+          and "#call-list .call-card.v2 .cc-right {" in body
+          and "justify-content: space-between !important" in body)
 
     mf = c.get("/static/manifest.json").get_json() or {}
     check("manifest 이름/시작주소/아이콘",
@@ -2922,10 +2992,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.28", health.get("version") == "4.5.28", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.29", health.get("version") == "4.5.29", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v32", "pickrun-shell-v32" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v33", "pickrun-shell-v33" in swjs)
     finally:
         proc.terminate()
         try:
