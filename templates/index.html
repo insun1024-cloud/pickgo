@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽런(PickRun). 픽하고 바로 달려, 기본 3,000원부터.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="light">
@@ -13,9 +13,9 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/static/manifest.json?v=4531">
-<link rel="icon" type="image/png" href="/static/favicon.png?v=4531">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4531">
+<link rel="manifest" href="/static/manifest.json?v=4532">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4532">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4532">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.png" fetchpriority="high">
 <!-- v4.5.25 리얼 지도(Leaflet · API 키 없이 무료) + 전국 주소 검색(카카오 우편번호 · 키 없이 무료)
@@ -30,8 +30,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4531">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4531">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4532">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4532">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -4545,9 +4545,28 @@
   .v-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
   .v-chip { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid #F5F6F8; background: #FFFFFF; font-family: inherit; font-size: 10.5px; font-weight: 800; color: #4E5968; cursor: pointer; }
   .v-chip:active { transform: scale(0.96); }
-  .v-input-row { display: flex; gap: 6px; margin-top: 9px; }
-  .v-input-row input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 11px; border: 1px solid #F5F6F8; background: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 600; }
-  .v-input-row .btn { width: auto; padding: 0 12px; height: 40px; font-size: 12.5px; }
+  .v-input-row { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
+  .v-input-row input { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #E5E8EB; background: #FFFFFF; font-family: inherit; font-size: 12.5px; font-weight: 600; }
+  .v-input-row input:focus { border-color: #FFC800; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.16); outline: 0; }
+  .v-input-row .btn { width: auto; padding: 0 12px; height: 44px; font-size: 12.5px; }
+  /* v4.5.32 ⑥ [마이크] 아이콘 + 노란 [전송] — 1초에 읽히는 두 버튼만 */
+  .v-input-row .v-mic {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid #E5E8EB; background: #FFFFFF; color: #191F28;
+    cursor: pointer; transition: transform 0.12s var(--pr-spring), background 0.16s ease;
+  }
+  .v-input-row .v-mic .duo { width: 19px; height: 19px; --i1: #191F28 !important; --i2: #FFC800 !important; }
+  .v-input-row .v-mic:active { transform: scale(0.94); background: #F4F5F7; }
+  .v-input-row .v-mic.listening { background: #FFF4CC; border-color: #FFC800; animation: vMicPulse 1s ease-in-out infinite; }
+  @keyframes vMicPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(255, 200, 0, 0); } }
+  .v-input-row .v-send {
+    flex: 0 0 auto; min-width: 62px; height: 44px; padding: 0 14px; border-radius: 12px;
+    border: 0; background: #FFC800; color: #191F28;
+    font-family: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em;
+    cursor: pointer;
+  }
+  .v-input-row .v-send:active { background: #F0BC00; transform: scale(0.97); }
   .v-actions { display: flex; gap: 6px; margin-top: 9px; }
   .v-actions .btn { flex: 1; height: 36px; font-size: 12.5px; }
   .v-status { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 10px; font-weight: 700; color: #5C6773; }
@@ -8282,10 +8301,14 @@
     font-weight: 900;
     color: #FFFFFF;
   }
-  .auth-social.naver i { background: #03C75A; }
-  .auth-social.google i { background: #FFFFFF; border: 1px solid #E5E8EB; color: #191F28; font-size: 17px; }
+  /* v4.5.32 ⑦ 로그인 소셜도 공식 심볼 파일 그대로 (네이버 = 공식 그린 N, 구글 = 4색 G, Apple = 공식 로고) */
+  .auth-social.naver i { background: transparent; }
+  .auth-social.google i { background: #FFFFFF; border: 1px solid #E5E8EB; }
   .auth-social.apple i { background: #191F28; }
-  .auth-social.apple i svg { width: 18px; height: 18px; fill: #FFFFFF; }
+  .auth-social i img { display: block; width: 22px; height: 22px; object-fit: contain; }
+  .auth-social.naver i img { width: 36px; height: 36px; }
+  .auth-social.apple i img { width: 18px; height: 18px; }
+  .auth-3s.kakao img { display: block; width: 20px; height: 20px; }
   .auth-phone-link {
     display: block;
     width: 100%;
@@ -8781,9 +8804,10 @@
   .toast {
     top: calc(54px + env(safe-area-inset-top)) !important;
     bottom: auto !important;
-    height: 40px !important;
-    padding: 0 14px 0 12px !important;
-    border-radius: 999px !important;
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 9px 16px 9px 12px !important;
+    border-radius: 20px !important;
     background: #191F28 !important;
     border: 0 !important;
     color: #FFFFFF !important;
@@ -8816,8 +8840,11 @@
   .toast-cap { display: none !important; }
   .toast-msg {
     font-size: 12.5px !important; font-weight: 700 !important; color: #FFFFFF !important;
-    margin: 0 !important; letter-spacing: -0.03em; line-height: 1.2;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin: 0 !important; letter-spacing: -0.03em; line-height: 1.35;
+    /* v4.5.32 ④ 말줄임(정시 도…) 제거 — 최대 2줄까지 온전히 보여 줍니다 */
+    white-space: normal !important; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    word-break: keep-all; overflow-wrap: anywhere;
   }
 
   /* ⑨ 내 코스 — 하단 딥블랙 플로팅 바 + 1→2→3 세로 타임라인 */
@@ -9484,24 +9511,16 @@
   .trk-slide.armed { background: #FFC800; border-color: #FFC800; }
   .trk-slide.armed .ts-hint { color: #191F28; }
 
-  /* 4) 완료 화면 — 이어서 잡을 같은 길 픽 1건 */
-  .lux-next {
-    margin-top: 14px; padding: 12px;
-    border-radius: 12px; background: #F7F8FA; border: 1px solid #E5E8EB;
-    text-align: left;
+  /* 4) 완료 화면 — [확인 · 새 픽 보러가기] 하나로 확실하게 매듭짓기 */
+  .lux-go {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    width: 100%; min-height: 50px; margin-top: 16px; padding: 0 16px;
+    border: 1px solid #FFC800; border-radius: 12px; background: #FFC800; color: #191F28;
+    font-family: inherit; font-size: 14.5px; font-weight: 900; letter-spacing: -0.03em;
+    cursor: pointer; box-shadow: 0 8px 20px rgba(255, 200, 0, 0.28);
   }
-  .lux-next .ln-k { display: block; font-size: 10.5px; font-weight: 800; color: #4E5968; letter-spacing: -0.01em; }
-  .lux-next .ln-item { display: block; margin-top: 3px; font-size: 14px; font-weight: 900; color: #191F28; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lux-next .ln-route { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #5C6773; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lux-next .ln-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
-  .lux-next .ln-amt { font-size: 15px; font-weight: 900; color: #191F28; letter-spacing: -0.03em; }
-  .lux-next .ln-amt em { font-style: normal; margin-left: 5px; font-size: 10px; font-weight: 800; color: #5C6773; }
-  .lux-next .ln-btn {
-    flex: 0 0 auto; min-height: 44px; padding: 0 16px;
-    border: 1px solid #FFC800; border-radius: 10px; background: #FFC800; color: #191F28;
-    font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer;
-  }
-  .lux-next .ln-btn:active { background: #F0BC00; transform: scale(0.98); }
+  .lux-go .duo { width: 15px; height: 15px; --i1: #191F28; --i2: #191F28; }
+  .lux-go:active { background: #F0BC00; transform: scale(0.985); }
 
   /* 5) 픽 올리기 — 최근 보낸 픽 1초 다시 올리기 */
   .last-pick {
@@ -10081,7 +10100,8 @@
   .lux-pick em { flex: 0 0 auto; font-style: normal; font-size: 11px; font-weight: 900; color: #8A5100; font-variant-numeric: tabular-nums; }
 
   /* [3] 1원 인증 정산 계좌 연결 시트 */
-  .bank-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  /* v4.5.32 3) 은행 10곳 = 5열 × 2줄로 딱 맞춰 마지막 한 칸만 남는 어색함을 없앴습니다 */
+  .bank-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .bank-tile {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
     height: 62px; border-radius: 12px; border: 1.5px solid #E5E8EB; background: #FFFFFF;
@@ -10115,8 +10135,14 @@
   }
   #chat-modal .vc-send .duo { --i1: #181A1F !important; --i2: #B88600 !important; }
 
-  /* ⑫ 채팅방 — 반쪽 시트 대신 화면 100%(100dvh) 고정. 키보드가 올라와도 튕김 0 */
-  body.chat-on { overflow: hidden; }
+  /* ⑫ 채팅방 — 반쪽 시트 대신 화면 100%(100dvh) 고정. 키보드가 올라와도 튕김 0
+     v4.5.32 2): 뒤 화면 스크롤을 html·body 모두 완전히 잠그고,
+     <meta viewport interactive-widget=resizes-content> + 100dvh 가 한 몸으로 줄어듭니다. */
+  html:has(body.chat-on), body.chat-on {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    height: 100%;
+  }
   #chat-modal.chat-full {
     align-items: stretch; justify-content: stretch;
     padding: 0; background: #FFFFFF;
@@ -10129,8 +10155,10 @@
     height: 100vh; height: 100dvh; max-height: 100dvh;
     margin: 0; padding: 0; border-radius: 0;
     display: flex; flex-direction: column;
-    overflow: hidden; animation: none; will-change: height, top;
+    overflow: hidden; animation: none;
     background: #FFFFFF;
+    /* v4.5.32 2) 높이·top 을 JS로 만지지 않는 대신, 브라우저 리사이즈를 그대로 따릅니다 */
+    transition: none;
   }
   #chat-modal .chat-head {
     flex: 0 0 auto; display: flex; align-items: flex-start; gap: 10px;
@@ -10325,14 +10353,10 @@
   }
   .inv-share.copy i { background: #191F28 !important; color: #FFFFFF !important; }
   .inv-share.copy i svg { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
-  .inv-share.kakao i { background: #FEE500 !important; }
-  .inv-share.kakao i svg { --i1: #191600 !important; --i2: #191600 !important; }
-  .inv-share.insta i {
-    background: linear-gradient(135deg, #FEDA75 0%, #FA7E1E 30%, #D62976 60%, #962FBF 82%, #4F5BD5 100%) !important;
-  }
-  .inv-share.insta i svg { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
-  .inv-share.sms i { background: #34C759 !important; }
-  .inv-share.sms i svg { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
+  /* v4.5.32 ⑦ 카톡·인스타 DM·문자 — CSS로 흉내 내던 원형을 걷어내고 공식 아이콘 파일을 그대로 씁니다.
+     (카카오톡 = 공식 노란 말풍선 TALK, 인스타 DM = 공식 그라데이션 + 종이비행기, 문자 = 공식 초록 말풍선) */
+  .inv-share.kakao i, .inv-share.insta i, .inv-share.sms i { background: transparent !important; }
+  .inv-share i img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: contain; }
   .inv-share.more i { background: #F2F4F6 !important; color: #4E5968 !important; }
 
   /* ── ④ 내 코스 제목 · 1건 담김 배지 ── */
@@ -10457,6 +10481,7 @@
     display: inline-flex !important; align-items: center; justify-content: center;
   }
   .bank-tile .bt-logo svg { width: 30px; height: 30px; display: block; }
+  .bank-tile .bt-logo img { width: 30px; height: 30px; display: block; border-radius: 50%; object-fit: contain; }
   .bank-tile span.bt-nm { font-size: 10.5px; font-weight: 800; color: #181A1F; letter-spacing: -0.03em; }
 </style>
 
@@ -12283,13 +12308,13 @@
       </div>
       <!-- v4.5.22 대기업 표준 로그인 — 카카오 1초 + 네이버·구글·Apple 원형 -->
       <button type="button" class="auth-3s kakao" onclick="startWithKakao(this)">
-        <svg class="duo" style="width:19px;height:19px;--i1:#181A1F;--i2:#181A1F;" aria-hidden="true"><use href="#du-chat"/></svg>
+        <img src="/static/brand/kakao-bubble.svg?v=4532" alt="" width="20" height="20" decoding="async">
         카카오로 1초 시작
       </button>
       <div class="auth-socials" role="group" aria-label="다른 방법으로 시작">
-        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버', this)"><i aria-hidden="true">N</i>네이버</button>
-        <button type="button" class="auth-social google" onclick="startWithProvider('구글', this)"><i aria-hidden="true">G</i>구글</button>
-        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple', this)"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.7 2.3 2.9 2.2 1.2 0 1.6-.7 3-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.9-1.1-2.9-3.5ZM14.2 6.3c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.7-1.3Z"/></svg></i>Apple</button>
+        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버', this)"><i aria-hidden="true"><img src="/static/brand/naver.svg?v=4532" alt="" width="36" height="36" decoding="async"></i>네이버</button>
+        <button type="button" class="auth-social google" onclick="startWithProvider('구글', this)"><i aria-hidden="true"><img src="/static/brand/google.svg?v=4532" alt="" width="20" height="20" decoding="async"></i>구글</button>
+        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple', this)"><i aria-hidden="true"><img src="/static/brand/apple-white.svg?v=4532" alt="" width="18" height="18" decoding="async"></i>Apple</button>
       </div>
       <button type="button" class="auth-phone-link" onclick="startWithPhone(this)">휴대폰 번호로 시작</button>
       <div class="auth-terms-line">시범판은 네 가지 방법 모두 바로 입장할 수 있어요 · 정식판은 본인인증으로 연결됩니다.</div>
@@ -13070,8 +13095,8 @@
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-chat"/></svg></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-mail"/></svg></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4532" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4532" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -13152,13 +13177,13 @@
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#191600" d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.4 1.6 4.5 4 5.8-.2.7-.7 2.4-.8 2.8 0 .3.1.4.4.3.4-.1 2.7-1.8 3.4-2.3.6.1 1.3.2 2 .2 5 0 9-3.1 9-6.9s-4-6.8-9-6.8Z"/></svg>
+          <img src="/static/brand/kakaotalk.svg?v=4532" alt="" width="46" height="46" decoding="async">
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5" fill="none" stroke="#FFFFFF" stroke-width="1.9"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#FFFFFF" stroke-width="1.9"/><circle cx="17.1" cy="6.9" r="1.25" fill="#FFFFFF"/></svg>
+          <img src="/static/brand/instagram-dm.svg?v=4532" alt="" width="46" height="46" decoding="async">
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3.4c-4.8 0-8.7 3-8.7 6.7 0 2.2 1.3 4.1 3.4 5.4l-.7 3 3.2-1.7c.9.2 1.8.3 2.8.3 4.8 0 8.7-3 8.7-6.7S16.8 3.4 12 3.4Z" fill="#FFFFFF"/></svg>
+          <img src="/static/brand/sms.svg?v=4532" alt="" width="46" height="46" decoding="async">
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -13234,7 +13259,7 @@
       <img class="v-avatar" src="/static/logo.png" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 음성 AI 도우미</div>
-        <div class="sheet-sub" style="margin:2px 0 0;">로고를 눌렀어요 · 궁금한 건 글로 바로, 원하면 [음성 켜기]로 들어요</div>
+        <div class="sheet-sub" style="margin:2px 0 0;">로고를 눌렀어요 · 궁금한 건 글로 적거나 [마이크]로 말해 보세요</div>
       </div>
       <button type="button" class="v-chip" id="v-mute-btn" onclick="toggleVoiceGuide()">음성 켜기</button>
     </div>
@@ -13248,10 +13273,13 @@
       <button type="button" class="v-chip" onclick="askVoice('무게')">무게·대형</button>
       <button type="button" class="v-chip" onclick="askVoice('안전')">안전</button>
     </div>
+    <!-- v4.5.32 ⑥ 검은 [묻기]·[말로] 대신 — [마이크 아이콘] + 노란 [전송] 한 줄 -->
     <div class="v-input-row">
       <input id="voice-input" type="text" placeholder="예: 5kg 이불은 심부름비 얼마부터?" onkeydown="if(event.key==='Enter'){event.preventDefault();sendVoiceMsg();}">
-      <button type="button" class="btn btn-primary" onclick="sendVoiceMsg()">묻기</button>
-      <button type="button" class="btn btn-secondary" id="v-talk-btn" onclick="startVoiceInput()" aria-label="말로 묻기">말로</button>
+      <button type="button" class="v-mic" id="v-talk-btn" onclick="startVoiceInput()" aria-label="말로 묻기">
+        <svg class="duo" aria-hidden="true"><use href="#du-mic"/></svg>
+      </button>
+      <button type="button" class="v-send" id="v-send-btn" onclick="sendVoiceMsg()">전송</button>
     </div>
     <div class="v-actions">
       <button type="button" class="btn btn-outline" id="v-replay-btn" onclick="replayVoice()">다시 듣기</button>
@@ -13357,7 +13385,7 @@
     car: { label: "차량", factor: 0.34 }
   };
   const COURSE_MAX = 3;
-  const COURSE_LOCK_MSG = "진행 중인 코스를 마친 뒤 새로 담을 수 있어요 — 정시 도착 보호";
+  const COURSE_LOCK_MSG = "지금 배달 마친 뒤 새로 담을 수 있어요";
   const COURSE_FULL_MSG = "안전과 정시 도착을 위해 코스는 최대 3건까지만 담을 수 있어요";
   let transitMode = loadTransitMode();
   let courseBasket = [];
@@ -13517,16 +13545,9 @@
         ${Array.isArray(o.picks) && o.picks.length ? `<div class="lux-picks">${o.picks.map(pk =>
           `<div class="lux-pick"><span class="lpk-tick" aria-hidden="true">✓</span><b>${esc(pk.name || "픽")}</b><em>${Math.round(Number(pk.net) || 0).toLocaleString()}원</em></div>`
         ).join("")}</div>` : ""}
-        ${o.next ? `<div class="lux-next" id="lux-next">
-          <span class="ln-k">이어서 잡을 같은 길 픽 1건</span>
-          <span class="ln-item">${esc(o.next.item || "주변 픽")}</span>
-          <span class="ln-route">${esc(shortPlace(o.next.from))} → ${esc(shortPlace(o.next.to))}</span>
-          <span class="ln-foot">
-            <span class="ln-amt">+${Math.round(Number(o.next.net) || 0).toLocaleString()}원<em>정산 예정</em></span>
-            <button type="button" class="ln-btn" onclick="grabNextPick('${o.next.id}')">바로 담기</button>
-          </span>
-        </div>` : ""}
-        <div class="lux-tip">${o.next ? "바로 담기를 누르면 내 코스에 담겨요" : "화면을 누르면 닫혀요"}</div>
+        ${o.final
+          ? `<button type="button" class="lux-go" onclick="event.stopPropagation(); confirmDoneAndBrowse()">확인 · 새 픽 보러가기<svg class="duo" aria-hidden="true"><use href="#du-chevron-right"/></svg></button>`
+          : `<div class="lux-tip">화면을 누르면 닫혀요</div>`}
       </div>`;
     box.addEventListener("click", closeLuxDone);
     device.appendChild(box);
@@ -13534,36 +13555,33 @@
     box.classList.add("show");
     heavyHaptic();
     playLuxDing();
-    const hold = o.next ? Math.max(Number(o.holdMs) || 0, 6500) : (o.holdMs || 2600);
-    luxCloseTimer = setTimeout(closeLuxDone, hold);
+    // v4.5.32 1) 최종 완료는 [확인 · 새 픽 보러가기]를 누를 때까지 화면에 남겨 "진짜 끝"을 확실히 매듭짓습니다.
+    const hold = o.final ? 0 : (o.holdMs || 2600);
+    if (hold > 0) luxCloseTimer = setTimeout(closeLuxDone, hold);
   }
 
-  // v4.5.28 완료 직후 — 이어서 잡을 같은 길 픽 1건을 코스에 바로 담습니다.
-  function grabNextPick(id) {
-    if (!id) return;
+  // v4.5.32 1) 완료 화면을 [확인 · 새 픽 보러가기]로 닫고, 홈(픽 잡기)에서 새 픽을 둘러봅니다.
+  //  (완료 화면 안에 다른 픽을 끼워 넣지 않고, "끝났다"는 사실만 깔끔하게 남깁니다.)
+  function confirmDoneAndBrowse() {
     closeLuxDone();
-    addToCourse(id);
     switchTab("calls");
-    const c = allCalls.find(x => x.id === id);
-    if (c) showToast(`${callParts(c).name} 픽을 담았어요 · 출발하면 바로 이어서 달려요`, "depart");
+    const main = document.getElementById("app-main");
+    if (main && main.scrollTo) { try { main.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { main.scrollTop = 0; } }
+    setTimeout(() => showToast("새 픽을 둘러보세요 · 지금 뜬 픽에서 바로 잡을 수 있어요", "honey"), 260);
+    refreshCallsQuiet();
   }
 
-  // 지금 내 위치·경로 기준으로, 방금 끝낸 픽과 같은 길(도착지 근처)의 대기 픽 1건
-  function nextPickSuggestion(excludeId) {
-    const base = (allCalls || []).find(c => c.id === excludeId) || {};
-    const open = (allCalls || []).filter(c => c.status === "open" && c.id !== excludeId && c.owner_id !== myUid);
-    if (!open.length) return null;
-    const key = s => String(s || "").replace(/\s+/g, "").slice(0, 6);
-    const k = key(base.to_loc || base.from_loc);
-    const near = k ? open.filter(c => key(c.from_loc) === k || key(c.to_loc) === k) : [];
-    const pick = (near.length ? near : open)[0];
-    return {
-      id: pick.id,
-      item: callParts(pick).name,
-      from: pick.from_loc,
-      to: pick.to_loc,
-      net: Math.round(Number(pick.price || 0) * 0.89)
-    };
+  async function refreshCallsQuiet() {
+    try {
+      const res = await fetch("api/load");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.calls)) {
+        allCalls = data.calls;
+        renderCalls();
+        renderMap();
+      }
+    } catch (e) {}
   }
 
   // 음성 안내: 헤더 버튼은 없어졌고, 설정(내 정보)에서만 켜고 끕니다.
@@ -15061,7 +15079,7 @@
     renderCalls();
     renderMap();
     loadMyPickgo();
-    playPickDing();
+    playAlertTone();
     speakPickrun("새 픽이 올라왔어요. 가까운 픽러너에게 바로 알릴게요.");
     celebrate("픽 요청이 완료됐어요! 지금 뜬 픽에 올라갔습니다.");
     showToast("픽 요청이 완료됐어요! 지금 뜬 픽에 올라갔습니다.", "depart");
@@ -15415,12 +15433,14 @@
       });
     } else if (doneOne) {
       const asOwner = doneOne.owner_id === myUid;
+      const oneNet = Math.round(Number(doneOne.price || 0) * 0.89);
       luxComplete({
-        net: Math.round(Number(doneOne.price || 0) * 0.89),
-        title: isFaceMode(doneOne.mode) ? "대면 전달 완료!" : "도어픽 완료!",
-        sub: "정산은 도착 확인 후에 확정돼요",
-        amtLabel: "정산 예정",
-        next: asOwner ? null : nextPickSuggestion(doneOne.id)
+        net: oneNet,
+        title: "오늘의 픽 모두 완수했어요!",
+        sub: isFaceMode(doneOne.mode) ? "대면 전달까지 마쳤어요 · 수고하셨어요!" : "문 앞에 조용히 전달했어요 · 수고하셨어요!",
+        amtLabel: asOwner ? "정산 예정" : "정산 예정",
+        picks: [{ name: callParts(doneOne).name, net: oneNet }],
+        final: true
       });
     }
   }
@@ -15493,7 +15513,7 @@
     setText("near-time", `도착 약 ${Math.max(1, e.remain)}분 전`);
     if (!nearNotified[mine.id]) {
       nearNotified[mine.id] = true;
-      try { if (typeof playTalkDing === "function") playTalkDing(); } catch (err) {}
+      try { if (typeof playAlertTone === "function") playAlertTone(); } catch (err) {}
       buzz(10);
       showToast(`픽러너가 거의 다 왔어요! (도착 약 ${Math.max(1, e.remain)}분 전)`, "arrive");
     }
@@ -15516,8 +15536,8 @@
       const key = c.id + ":" + String(c.deadline);
       if (reservedReminded[key]) return;
       reservedReminded[key] = true;
-      try { if (typeof playTalkDing === "function") playTalkDing(); } catch (e) {}
-      buzz(10);
+      try { if (typeof playAlertTone === "function") playAlertTone(); } catch (e) {}
+      buzz(12);
       showToast(`⏰ 예약하신 ${callParts(c).name}, 오늘 ${c.deadline}까지 전달 잊지 않으셨죠? 슬슬 출발할까요?`, "arrive");
     });
   }
@@ -16102,8 +16122,6 @@
       loadMyPickgo();
       const updated = allCalls.find(c => c.id === id);
       const nextCourse = getMyCourseCalls().find(c => c.status === "active");
-      // v4.5.28 완료 직후 — 같은 길 대기 픽 1건을 제안해 회전율을 이어 갑니다.
-      const nxt = updated && updated.status === "done" ? nextPickSuggestion(id) : null;
       // v4.5.30 ⑤ 1·2·3건 코스 완수 시그니처 — 중간은 남은 픽, 마지막은 모두 완수
       const courseId = updated && updated.course_id;
       const courseAll = courseId ? allCalls.filter(c => c.course_id === courseId) : [];
@@ -16128,11 +16146,11 @@
         speakPickrun(`코스 ${courseDone.length}건을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.`);
         luxComplete({
           net: netSum,
-          title: `${courseDone.length}건 코스 모두 완수했어요!`,
-          sub: `완료 ${courseDone.length}건 · 정산은 도착 확인 후에 확정돼요`,
+          title: "오늘의 픽 모두 완수했어요!",
+          sub: `${courseDone.length}건 코스를 모두 마쳤어요 · 수고하셨어요!`,
           amtLabel: "최종 정산 합계",
           picks: donePicks,
-          next: nxt
+          final: true
         });
         showToast(`${courseDone.length}건 코스 모두 완수! (${netSum.toLocaleString()}원 정산 예정)`, "arrive");
       } else if (updated && updated.status === "done" && nextCourse) {
@@ -16155,12 +16173,15 @@
           speakPickrun(face ? "대면 전달을 마쳤어요. 수령 확인만 남았습니다."
             : "문 앞 컷 사진을 남겼어요. 정산은 잠시 뒤 확정됩니다.");
         }
+        const oneNet = Math.round(Number(updated.price || 0) * 0.89);
         luxComplete({
-          net: Math.round(Number(updated.price || 0) * 0.89),
-          title: face ? "대면 전달 완료!" : "도어픽 완료!",
-          sub: asOwner ? "받는 분이 편하게 확인할 수 있어요" : "정산은 도착 확인 후에 확정돼요",
+          net: oneNet,
+          title: "오늘의 픽 모두 완수했어요!",
+          sub: asOwner ? "받는 분이 편하게 확인할 수 있어요 · 수고하셨어요!"
+                       : (face ? "대면 전달까지 마쳤어요 · 수고하셨어요!" : "문 앞에 조용히 전달했어요 · 수고하셨어요!"),
           amtLabel: "정산 예정",
-          next: asOwner ? null : nxt
+          picks: [{ name: callParts(updated).name, net: oneNet }],
+          final: true
         });
         showToast(asOwner
           ? (face ? "대면 전달이 완료됐어요 · 수령 확인을 기다릴게요"
@@ -16587,7 +16608,7 @@
     courseBasket.push(id);
     renderCoursePanel(true);
     renderCalls();
-    playTapSfx();
+
     // v4.5.31 ⑧⑫ 담기는 순간 [톡!] — 18ms + 살짝 늦은 14ms 이중 진동, 카드도 톡 튑니다.
     buzz(18);
     setTimeout(() => { try { buzz(14); } catch (e) {} }, 85);
@@ -16631,7 +16652,7 @@
     }
     if (courseBasket.includes(id)) {
       removeFromCourse(id);
-      playTapSfx();
+
       buzz(10);
       showToast("코스에서 뺐어요 · 다시 담아도 순서는 자유롭게 정할 수 있어요");
       return;
@@ -17882,17 +17903,24 @@
      v4.5.30 [3] 대기업 표준 1원 인증 — 정산 계좌 연결 & 출금
      은행 타일 → 계좌번호 → 1원 보내기 → 입금자명 픽런XXXX 4자리 확인
      ══════════════════════════════════════════════════════════════ */
+  // v4.5.32 3) 정산 계좌 은행 10곳 — 직접 그린 근사 벡터를 전부 버리고 실제 공식 심볼(CI) 파일을 그대로 내장합니다.
+  //  · 출처: 한국 금융기관 공식 심볼을 담은 오픈소스 아이콘 세트(korea_bank_icons · MIT, 금융결제원 기관코드 기준)
+  //    → 카카오뱅크(090) · 토스뱅크(092) · KB국민(004) · 신한(088) · 우리(020) · 하나(081) · NH농협(011)
+  //      · IBK기업(003) · 새마을금고(045) · 우체국(071)
+  //  · 파일: pickgo/static/banks/*.svg (앱에 내장 · 네트워크 없이 표시 · 배포 zip 에 함께 포함)
+  //  · 위키미디어의 공식 CI 원본(카카오뱅크·KB·신한·우리·기업·농협·하나·토스뱅크·우체국)과 눈으로 대조해
+  //    심볼 모양·색이 같은 것을 확인했습니다. 임의로 새로 그린 그림은 한 개도 없습니다.
   const PAYOUT_BANKS = [
-    { n: "카카오뱅크", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#FFE812"/><path d="M11.4 8.6h2v14.8h-2z" fill="#191600"/><path d="M13.2 8.6h4.4a3.6 3.6 0 0 1 0 7.2h-4.4z" fill="#191600"/><path d="M13.2 15.8h5a4 4 0 0 1 0 8h-5z" fill="#191600"/></svg>` },
-    { n: "토스뱅크", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0064FF"/><path d="M7.6 22.2c4 0 6.8-2.1 8.6-5.8 1.5-3 3.1-4.9 5.6-5.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="23.4" cy="9.6" r="2.6" fill="#FFFFFF"/></svg>` },
-    { n: "KB국민", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.6l3.5 9.1 9.7 3.6-9.7 3.6L16 29.4l-3.5-10.5L2.8 15.3l9.7-3.6z" fill="#FFB800"/></svg>` },
-    { n: "신한", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0046FF"/><path d="M22.2 10.8c-1.6-1.6-3.7-2.4-5.9-2.4-3.2 0-5.5 1.8-5.5 4.4 0 2.1 1.5 3.4 4.4 4.1l2.3.6c2.1.5 3 1.2 3 2.3 0 1.3-1.3 2.1-3.2 2.1-2 0-3.8-.9-5.4-2.4" fill="none" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round"/></svg>` },
-    { n: "우리", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0067AC"/><path d="M25.4 8.4c-2.6.4-4.7 1.7-6.3 3.9l-2.6 3.6-3.6.4c-2.7.4-4.6 1.7-5.6 3.9 2.2.2 3.9.1 5.2-.3 1.6-.5 2.9-1.5 3.9-3l2.6-3.9 4.2-.6 2.2-4z" fill="#FFFFFF"/></svg>` },
-    { n: "하나", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.6" y="1.6" width="28.8" height="28.8" rx="9.4" fill="#008485"/><path d="M11 9.6v12.8M21 9.6v12.8M11 16h10" fill="none" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round"/><circle cx="24.4" cy="8.4" r="2" fill="#8FD3A8"/></svg>` },
-    { n: "NH농협", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#00A651"/><path d="M16 25.6V15.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><path d="M16.2 15.8c-1.2-1.2-3.2-2.6-5.4-3.4-1.9-.7-3.4-.8-4.4-.6.2 2.4 1.4 4.2 3.3 5.1 2.1.9 4.6.4 6.5-1.1z" fill="#FFFFFF"/><path d="M16.2 18.4c1.2-1.2 3.2-2.6 5.4-3.4 1.9-.7 3.4-.8 4.4-.6-.2 2.4-1.4 4.2-3.3 5.1-2.1.9-4.6.4-6.5-1.1z" fill="#C6E86F"/></svg>` },
-    { n: "IBK기업", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#00A0E9"/><circle cx="10" cy="9.4" r="1.5" fill="#FFFFFF"/><path d="M10 12.6v8.2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><path d="M15.4 9.6h4.2a3.3 3.3 0 0 1 0 6.6h-4.2z" fill="#FFFFFF"/><path d="M15.4 15.8h4.9a3.6 3.6 0 0 1 0 7.2h-4.9z" fill="#FFFFFF"/></svg>` },
-    { n: "새마을", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#009E60"/><path d="M7 21.6V10.4l4.6 5.8 4.6-5.8v11.2" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.4 12.6a5 5 0 1 0 .1 5.6" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/><path d="M22.6 16.2h3" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/></svg>` },
-    { n: "우체국", svg: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#E60012"/><path d="M24.8 8.8c-2.2.4-4.1 1.5-5.7 3.2l-2.8 3.1-3.8-.3 3.2 2.6-1.7 4.9 4.2-2.7 4.2 2.7-1.7-4.9 3.1-2.7c2-1.8 2.7-3.9 2-5.9z" fill="#FFFFFF"/></svg>` }
+    { n: "카카오뱅크", f: "kakaobank.svg" },
+    { n: "토스뱅크", f: "tossbank.svg" },
+    { n: "KB국민", f: "kb.svg" },
+    { n: "신한", f: "shinhan.svg" },
+    { n: "우리", f: "woori.svg" },
+    { n: "하나", f: "hana.svg" },
+    { n: "NH농협", f: "nh.svg" },
+    { n: "IBK기업", f: "ibk.svg" },
+    { n: "새마을", f: "saemaul.svg" },
+    { n: "우체국", f: "post.svg" }
   ];
   let payoutAccount = null;
   let bankPick = null;
@@ -17957,7 +17985,7 @@
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true">${b.svg}</span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4532" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -18662,14 +18690,14 @@
   function mapZoomStep(dir) {
     mapZoomTo(mapZoom * (dir > 0 ? 1.4 : 1 / 1.4), null, null, true);
     buzz(10);
-    playTapSfx();
+
   }
 
   function mapZoomReset() {
     mapZoom = 1; mapPanX = 0; mapPanY = 0;
     mapZoomApply(true);
     buzz(10);
-    playTapSfx();
+
   }
 
   function initMapZoom() {
@@ -18998,7 +19026,7 @@
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    playTapSfx();
+
     buzz(10);
     renderTalk();
   }
@@ -19121,7 +19149,7 @@
       b.classList.toggle("off", !on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    playTapSfx();
+
     buzz(10);
   }
 
@@ -19648,7 +19676,7 @@
     },
     {
       keys: ["수수료", "요금", "얼마", "가격", "비용", "이용료"],
-      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 3,000원부터(맡기는 분이 정한)\n· 맡기는 분 안심이용료: 500원\n· 픽러너 중개수수료: 심부름비의 11%(예: 7,000원 픽 → 1,050원 차감, 5,950원 수령)\n결제금은 완료 전까지 에스크로에 보관돼요."
+      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 3,000원부터(맡기는 분이 정한)\n· 맡기는 분 안심이용료: 500원\n· 픽러너 중개수수료: 심부름비의 11%(예: 7,000원 픽 → 770원 차감, 6,230원 수령)\n결제금은 완료 전까지 에스크로에 보관돼요."
     },
     {
       keys: ["정산", "입금", "출금", "받을", "돈 들어"],
@@ -20768,6 +20796,8 @@
     // 모두 따뜻한 사인파 · 어택 5ms · 잔향 감쇠 · 가벼운 10ms 진동
     const plans = {
       pick: { notes: [[659.25, 0, 0.095], [987.77, 0.115, 0.08]], vib: 10 },
+      // v4.5.32 ⑤ 중요한 알림 전용 — 익숙하고 짧은 2음(낮은 음 → 한 옥타브 위)
+      alert: { notes: [[783.99, 0, 0.085], [1046.5, 0.12, 0.07]], vib: 12 },
       tap: { notes: [[880.0, 0, 0.05]], vib: 10 },
       tick: { notes: [[1180.0, 0, 0.016]], vib: 0 },
       ding: { notes: [[783.99, 0, 0.075]], vib: 10 }
@@ -20796,9 +20826,11 @@
       return true;
     } catch (e) { return false; }
   }
-  function playPickDing() { return pickrunSound("pick"); }
-  function playTapSfx() { return pickrunSound("tap"); }
-  function playTalkDing() { return pickrunSound("ding"); }
+  /* v4.5.32 ⑤ 자잘한 웹 전자음 제거 — 평소엔 핸드폰 기본 진동(햅틱)만.
+     소리는 [최종 완료]와 [중요 알림(새 픽·예약 30분 전·도착 임박)] 두 갈래에만 남겼습니다. */
+  function playPickDing() { buzz(12); return false; }   // 담기·출발·사진·수락 — 소리 없이 진동만
+  function playTalkDing() { buzz(8); return false; }    // 말풍선·도착 안내 — 소리 없이 진동만
+  function playAlertTone() { return pickrunSound("alert"); }  // 중요한 알림에만 짧은 2음
   function toggleSoundSetting() {
     notifSettings.sound = !(notifSettings.sound !== false);
     saveNotifSettings();
@@ -20892,11 +20924,18 @@
     if (h < 24) return `${h}시간 전`;
     return `${Math.floor(h / 24)}일 전`;
   }
+  let lastUnreadCount = -1;
   async function loadNotifications(silent) {
     try {
       const res = await fetch("api/notifications?limit=20");
       const data = await res.json();
       if (!data || !data.ok) return;
+      const unreadNow = Number(data.unread || 0);
+      // v4.5.32 ⑤ 새 픽·중요 알림이 도착한 순간에만 짧은 2음 (처음 불러올 땐 조용히)
+      if (lastUnreadCount >= 0 && unreadNow > lastUnreadCount) {
+        try { playAlertTone(); } catch (e) {}
+      }
+      lastUnreadCount = unreadNow;
       notifData = data;
       renderNotifBadge();
       renderNotifList();
@@ -21227,7 +21266,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.31 업데이트 · 12대 정밀 마감 + 초대·코스 담기·반경 연동", d: "2026.12.10", n: true,
+    { t: "v4.5.32 업데이트 · 완료 매듭짓기 + 키보드 튕김 0 + 은행·브랜드 공식 로고", d: "2026.12.10", n: true,
+      b: "픽을 마치면 완료 화면이 [오늘의 픽 모두 완수했어요! · 정산 예정 금액 · 수고하셨어요!]와 완료한 픽별 노란 ✓, 정산 합계만 남기고 깔끔하게 끝납니다. 화면에 끼어들던 [같은 길 후속 픽] 박스는 걷어내고, 아래 [확인 · 새 픽 보러가기]를 누르면 완료 창이 닫히며 홈의 지금 뜬 픽으로 이어집니다. 채팅방은 viewport meta 의 interactive-widget=resizes-content + 100dvh 로 바꾸고 visualViewport 높이·top을 JS로 덮어쓰던 코드를 전부 걷어내, 키보드가 올라와도 헤더·입력바가 1px도 흔들리지 않습니다(뒤 화면 스크롤 완전 잠금). 정산 계좌 연결의 은행 10곳은 직접 그린 근사 그림을 버리고 카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협·IBK기업·새마을금고·우체국의 실제 공식 심볼(CI) 파일을 앱에 내장했습니다. 초대·안심 링크 시트의 카카오톡(공식 노란 말풍선)·인스타 DM(공식 그라데이션 + 종이비행기)·문자(공식 초록 말풍선)와 로그인 시트의 카카오·네이버·구글·Apple도 공식 아이콘 그대로 교체했습니다. 상단 알림은 [정시 도…]처럼 잘리지 않고 최대 2줄까지 온전히 보이며, 진행 중 담기 안내는 [지금 배달 마친 뒤 새로 담을 수 있어요]로 짧아졌습니다. 일반 버튼·탭·담기의 웹 전자음은 걷어내 평소엔 진동만, 소리는 최종 완료와 새 픽·예약 30분 전·도착 임박 알림에만 남겼습니다. AI 도우미는 검은 [묻기][말로] 대신 [마이크 아이콘] + 노란 [전송]으로 정리하고, 고급 음성 키가 연결되지 않은 배포에서는 [음성 끄기]·[다시 듣기]를 숨깁니다. 수수료 안내의 옛 15% 예시 숫자도 11% 기준(7,000원 픽 → 770원 차감 · 6,230원 수령)으로 바로잡았고, 픽 완료·취소 즉시 픽러너 위치 좌표를 0으로 파기하며 계정 삭제 안내(/account-delete)를 새로 열었습니다." },
+    { t: "v4.5.31 업데이트 · 12대 정밀 마감 + 초대·코스 담기·반경 연동", d: "2026.12.10", n: false,
       b: "어색하던 빨간 영문 실시간 배지를 전부 걷어내고 한국어 [● 실시간] 칩과 문구 옆으로 차례대로 흐르는 [› › ›] 화살표로 바꿨습니다. 진행 바에 박혀 있던 정적인 검은 링 대신 지금 이동수단(도보·자전거·차량) 미니 아이콘이 진행 바 위에서 톡톡 움직이고, 노란 빛 물결이 왼쪽에서 오른쪽으로 스르륵 흐릅니다. 지도 위 내 위치·픽러너 마커에는 2겹 실시간 파동 링을, 경로 점선에는 더 또렷한 흐름을 넣었습니다. [＋ 내 길에 담기]는 [＋ 코스 담기]로 바뀌고 담기면 [✓ 코스 담김] — 하얀 카드에 묻혀 있던 버튼을 연노랑(#FFF8DB) 바탕 + 노란 테두리 + 굵은 먹색 글씨로 올려 0.5초에 눈에 꽂힙니다. 상단은 [안심센터] 글자를 방패 아이콘 버튼으로 압축하고 그 자리에 [초대] 알약 버튼을 놓았으며(360·390·430px 안 잘림), 목록 2~3번째 픽 사이에 [친구 초대하면 둘 다 500원 무료 + 2시간 우선 매칭권] 얇은 혜택 띠를 넣었습니다. 친구에게 픽런 추천 시트는 검게 깨지던 [링크 복사]를 걷어내고 링크 복사·카카오톡·인스타 DM·문자·더보기 원형 브랜드 아이콘 5종 한 줄로 통일했습니다. 목록 서브 문구는 [1건만 담아도 바로 출발! (최대 3건까지 한 번에)], 코스 제목은 [내 코스 · 1건 담김 (최대 3건)]으로 명확해졌고, 경로 입력 칸의 겹쳐 보이던 [› ›] 화살표도 1개로 정리했습니다. 픽존 지도의 반경 슬라이더(300m~5km)·빠른 버튼은 이제 지도 핀·[지도 근처 픽 N건]·아래 목록과 실시간으로 연동돼 반경 안 픽만 남고, 지도 카드에도 [+ 코스 담기]와 [↻ 새 픽]이 붙었습니다. [지금 픽 많은 곳]은 라벨과 동네 칩을 위/아래로 갈라 [구래동 5건]이 반토막 나던 잘림을 없앴고, 담으면 코스 카드 외곽이 노란 2px로 감싸지며 숫자 배지와 [톡!] 애니메이션, 아래 목록을 보는 중엔 [1건 담김 · 8,900원 | 지금 출발 ›] 카트 바가 쓱 올라옵니다. 도보·자전거·차량 전환, 코스 담기, 확정하고 지금 출발하기, 전달 완료, 1원 인증·출금마다 진동을 통일했고, 당겨서 새로고침은 최대 130px까지 고무줄처럼 깊게 당겨져 68px 부근에서 톡! 진동과 노란 원형 회전, 놓으면 0.42s 스프링으로 돌아옵니다. 픽 올리기의 [핵심 메모]는 물건 이름 바로 아래 1줄로 꺼내 누구나 바로 적을 수 있게 했고, 로그인 시트는 소셜을 고르면 ✓ 표시와 함께 [동의하고 입장하기]가 바로 보이도록 연결했습니다. 정산 계좌 연결의 은행 10곳은 가짜 같은 1글자 네모를 걷어내고 카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협·IBK기업·새마을·우체국 각 은행 고유 심볼을 선명한 인라인 SVG로 넣어 실제 계좌 연결 창과 같은 신뢰감을 냈습니다." },
     { t: "v4.5.30 업데이트 · 대기업 11대 마감 + 채팅방 풀스크린(키보드 튕김 0)", d: "2026.12.10", n: false,
       b: "[물건 가지러 이동 중] 앞의 죽은 점을 은은하게 퍼졌다 줄어드는 노란 펄스 점과 작은 LIVE 뱃지로 바꾸고, 지도 위 내 위치 핀에는 실시간 파동 링 · 경로 점선에는 목적지로 흐르는 애니메이션을 넣었습니다(픽러너·요청자·안심 링크 모두). [출발]·[도착]을 누르면 반쪽 시트 대신 화면 100%를 쓰는 카카오T식 풀스크린 주소 검색이 스르륵 열려, 목록이 늘어나도 아래 칸을 밀어내며 튕기는 일이 없습니다(전국 주소는 수도권·현재 지역 우선, 최대 5건). 출금은 대기업 표준대로 계좌가 연결돼 있지 않으면 [정산 계좌 연결]이 먼저 열립니다 — 은행 타일(카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협 등) → 계좌번호 → [1원 보내기] → 입금자명 픽런XXXX 4자리 확인 → 연결되면 바로 출금 확인으로 이어지고, 이미 연결된 계좌는 [은행명 · •••• 1234]와 [계좌 변경] 1탭으로 끝납니다. 하단 5탭·아코디언·토스트·시트·풀스크린 검색이 cubic-bezier(0.22, 1, 0.36, 1) 감속으로 물 흐르듯 전환되고, 모든 버튼에 0.16초 눌림 탄성(scale 0.975)이 붙었습니다. 1·2·3건 코스는 중간 완료에 [N번째 전달 완료 · 남은 픽 N건], 마지막에는 묵직한 진동과 띠딩~ 소리와 함께 [N건 코스 모두 완수했어요!] 시그니처 카드에 완료한 각 픽의 노란 ✓와 최종 정산 합계를 보여 줍니다. 코스 버튼은 검정 [픽 출발!] 대신 노란 단일 주인공 [N건 확정하고 지금 출발하기 · 5,340원]이 되고, 그 버튼이 화면에 보일 땐 아래 플로팅 바가 숨어 버튼이 두 개 겹치지 않습니다. 경로 입력 칸은 흰 바탕·선명한 테두리·[입력·변경 ›]로 [여기에 쓰는 칸]임을 1초에 알리고, 모달 안쪽도 ● ─ 노란 점 표식과 [출발할 역·동네·주소] 플레이스홀더로 통일했습니다. 뒤집기는 흰색+얇은 테두리로 가볍게, 도보·자전거·차량 선택은 연노랑(#FFF8DB)+노란 테두리로 바꾸고 핵심 실행 버튼은 픽런 노랑(#FFC800)+먹색 글씨(#181A1F)로 통일했습니다. AI 도우미는 브라우저 기계음 자동 재생을 끄고 차임음+말풍선으로 정제했으며, CLOVA Voice·OpenAI TTS 키만 연결하면 바로 자연스러운 음성이 나오도록 POST /api/tts를 준비했습니다. 픽존 지도에는 내 위치(또는 출발지) 중심의 은은한 노란 반경 동그라미(L.circle)가 살아나 300m~5km 슬라이더·빠른 버튼을 따라 실시간으로 커지고 줄어듭니다. 황금 픽러너 우선 매칭권이 켜져 있는 동안만 픽 잡기 상단과 내 정보에 [황금 픽러너 적용 중 · 01:58:42] 초 단위 배지가 고정 표시되고, 끄면 완전히 숨어 평소 화면은 그대로 깔끔합니다. 채팅방은 반쪽 시트를 걷어내고 화면 100%(100dvh) 고정으로 바꿔, 입력칸을 눌러 키보드가 올라와도 헤더·메시지 목록·하단 입력 바(+·입력칸·마이크·전송)가 튕기거나 잘리지 않습니다." },
@@ -21267,7 +21308,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.31")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.32")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -22100,6 +22141,30 @@
       speakKo("안녕하세요, 픽런 음성 AI 도우미예요. 궁금한 점을 물어보세요.");
     }
     updateVoiceGuideButton();
+    syncVoiceKeyState();
+  }
+
+  // v4.5.32 ⑥ 고급 음성 키(OpenAI/CLOVA) 미연결이면 [음성 끄기]·[다시 듣기]를 숨기고,
+  //  GET /api/tts 가 configured=true 로 답하는 배포에서만 자동으로 다시 보여 줍니다.
+  let ttsKeyConfigured = null;
+  async function syncVoiceKeyState() {
+    if (ttsKeyConfigured !== null) { applyVoiceKeyState(); return; }
+    try {
+      const res = await fetch("api/tts");
+      const d = await res.json();
+      ttsKeyConfigured = !!(d && d.configured);
+    } catch (e) {
+      ttsKeyConfigured = false;
+    }
+    applyVoiceKeyState();
+  }
+
+  function applyVoiceKeyState() {
+    const on = ttsKeyConfigured === true;
+    ["v-mute-btn", "v-replay-btn", "v-status", "v-note"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", !on);
+    });
   }
 
   function closeVoiceHelper() {
@@ -22317,7 +22382,7 @@
       setText("safe-link-url", d.url);
       setText("safe-link-preview", "받는 분은 앱 설치 없이 물건 사진 · 도착 예정 · 문 앞 사진만 확인해요. 이름·연락처·상세 주소는 수집하지 않아요.");
       copyText(safeLinkUrl);
-      playTapSfx(); buzz(12);
+      buzz(12);
       showToast("안심 링크 복사됐어요 · 카톡·문자에 바로 붙여넣기 하세요!", "arrive");
       document.getElementById("safe-link-modal").classList.remove("hidden");
     } catch (e) { showToast("안심 링크를 만들지 못했어요.", "alert"); }
@@ -22702,7 +22767,7 @@
   function copyInviteLink() {
     if (!inviteLink) { createInvite(); return; }
     copyText(inviteLink);
-    playTapSfx(); buzz(10);
+    buzz(10);
     setText("invite-status", "링크를 복사했어요 · 붙여넣기만 하면 돼요");
     showToast("초대 링크를 복사했어요", "honey");
   }
@@ -23857,43 +23922,20 @@
      v4.5.30 ⑫ 풀스크린 채팅 — 모바일 키보드가 올라와도 튕김 0
      visualViewport에 맞춰 방 높이·상단을 고정하고, 마지막 메시지를 유지합니다.
      ══════════════════════════════════════════════════════════════ */
-  let chatVvBound = false;
   function bindChatViewport() {
-    const room = document.querySelector("#chat-modal .chat-room");
-    if (!room) return;
-    const paint = () => {
-      const modal = document.getElementById("chat-modal");
-      if (!modal || modal.classList.contains("hidden")) {
-        room.style.height = "";
-        room.style.top = "";
-        return;
-      }
-      const vv = window.visualViewport;
-      if (vv && vv.height) {
-        room.style.height = Math.round(vv.height) + "px";
-        room.style.top = Math.round(vv.offsetTop) + "px";
-      } else {
-        room.style.height = "";
-        room.style.top = "";
-      }
-      const sc = document.getElementById("chat-scroll");
-      if (sc) sc.scrollTop = sc.scrollHeight;
-    };
-    paint();
-    setTimeout(paint, 60);
-    if (chatVvBound) return;
-    chatVvBound = true;
-    const vv = window.visualViewport;
-    if (vv) {
-      vv.addEventListener("resize", paint);
-      vv.addEventListener("scroll", paint);
-    }
-    window.addEventListener("resize", paint);
-    const inp = document.getElementById("chat-input");
-    if (inp) {
-      inp.addEventListener("focus", () => setTimeout(paint, 120));
-      inp.addEventListener("blur", () => setTimeout(paint, 120));
-    }
+    // v4.5.32 2) 채팅방 키보드 `와다와다` 튕김 완전 제거
+    //  - 예전에는 visualViewport 의 resize·scroll 마다 높이와 top 을 JS로 덮어쓰고
+    //    focus·blur 때 setTimeout 을 겹쳐 걸어, 브라우저가 그리는 값과 스크립트가 넣는 값이
+    //    서로 밀어내며 화면이 흔들렸습니다. 이제 그 코드를 전부 걷어냈습니다.
+    //  - <meta viewport interactive-widget=resizes-content> + 100dvh 로 안드로이드 크롬이
+    //    키보드 높이만큼 레이아웃 자체를 줄여 주므로 헤더·입력바가 1px도 흔들리지 않습니다.
+    //  - 여기서는 방을 열 때 마지막 메시지로만 내려 주고, 뒤 화면 스크롤을 잠급니다.
+    document.body.classList.add("chat-on");
+    const sc = document.getElementById("chat-scroll");
+    if (!sc) return;
+    const toBottom = () => { sc.scrollTop = sc.scrollHeight; };
+    toBottom();
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(toBottom);
   }
 
   function closeChatRoom() {

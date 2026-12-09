@@ -39,7 +39,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.31"
+APP_VERSION = "4.5.32"
 
 # ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 ─────────────────
 # 픽러너 위치는 진행 중(active)인 픽에만, 배정된 픽러너만 올릴 수 있습니다.
@@ -698,7 +698,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v36";
+const CACHE_NAME = "pickrun-shell-v37";
 const SHELL = [
   "/",
   "/terms",
@@ -2736,6 +2736,8 @@ def step_call(cid):
                 conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
                 # v4.5.27 취소 즉시 안심 링크 무효화 — 받는 분 화면에 위치·사진이 남지 않게.
                 _expire_safe_links(conn, cid, "canceled")
+                # v4.5.32 취소 즉시 픽러너 위치 좌표 파기 (LBS 신고 기준)
+                _purge_runner_location(conn, cid)
                 conn.commit()
                 return jsonify(ok=True, refunded=True, calls=serialize_calls(conn, uid))
             if not (is_owner or is_picker):
@@ -2763,6 +2765,8 @@ def step_call(cid):
                 "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?",
                 (cid,),
             )
+            # v4.5.32 매칭이 풀리면 픽러너 위치도 즉시 파기
+            _purge_runner_location(conn, cid)
         else:
             # v4.5.23 IDOR 차단: 진행 단계는 이 픽에 매칭된 픽러너 본인만 넘길 수 있습니다.
             if not row["picker_id"] or row["picker_id"] != uid:
@@ -2794,6 +2798,8 @@ def step_call(cid):
                 conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
                 # v4.5.27 완료 후 1시간 유예 뒤 안심 링크 자동 만료(LBS 고지·스토어 심사 기준)
                 _expire_safe_links(conn, cid, "done")
+                # v4.5.32 배달 완료 즉시 픽러너 위치 좌표 파기 (방통위 LBS 신고 기준)
+                _purge_runner_location(conn, cid)
                 # v4.5.22 초대받은 친구의 첫 픽 완료 → 양쪽 동시 보상 자동 지급
                 auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
             else:
@@ -2961,6 +2967,7 @@ def arrival_resolve(cid):
             (now, mode, action, now, 1 if simulated else 0, cid),
         )
         conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
+        _purge_runner_location(conn, cid)
         conn.commit()
         return jsonify(ok=True, resolved=action, settled=note, simulated=simulated,
                        message=f"{note}으로 정리했어요 · 2시간 뒤 정산이 자동 확정됩니다",
@@ -3209,6 +3216,8 @@ def upload_call_photo(cid):
         )
         # 도어픽 완료 즉시 공동현관 비번·방문차량 번호판 서버 자동 삭제
         conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
+        # v4.5.32 배달 완료 즉시 픽러너 위치 좌표 파기 (방통위 LBS 신고 기준)
+        _purge_runner_location(conn, cid)
         auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
         conn.commit()
         return jsonify(ok=True, kind=kind, photo=photo, step=3, status="done",
@@ -3664,6 +3673,17 @@ def make_safe_link(cid):
                        message="안심 링크를 만들었어요 · 받는 분은 앱 없이 사진·도착 예정·실시간 위치만 확인해요")
     finally:
         conn.close()
+
+
+def _purge_runner_location(conn, cid):
+    """v4.5.32 방통위 LBS 신고 기준 — 픽 완료·취소 즉시 픽러너 위치 좌표를 0으로 파기합니다.
+
+    (위치정보의 보유기간: 목적 달성 시 지체 없이 파기 · 별도 백업 없음)
+    """
+    conn.execute(
+        "UPDATE calls SET runner_lat = 0, runner_lng = 0, runner_loc_updated_at = 0 WHERE id = ?",
+        (cid,),
+    )
 
 
 def _expire_safe_links(conn, cid, reason="done"):
@@ -4907,6 +4927,72 @@ def policy_page(kind):
     body_html = md_to_html(chunk) if chunk else "<p>문서를 불러오지 못했습니다.</p>"
     return render_template("terms.html", body_html=body_html, app_version=APP_VERSION,
                            business=BUSINESS_INFO, doc_title=title, doc_kind=kind)
+
+
+@app.get("/account-delete")
+def account_delete_page():
+    """v4.5.32 구글 플레이 필수 — 계정·데이터 삭제 안내 웹 링크 (/account-delete).
+
+    플레이스토어 '데이터 보안' 섹션의 계정 삭제 URL로 바로 넣을 수 있는 공개 페이지입니다.
+    앱 설치 없이도 삭제 요청 경로와 삭제·보관 기간을 확인할 수 있습니다.
+    """
+    body = """
+# 픽런(PickRun) 계정 삭제 안내
+
+픽런 계정과 저장된 정보를 삭제하는 방법을 안내합니다. 앱을 설치하지 않아도 아래 방법으로 요청할 수 있습니다.
+
+## 1. 삭제 요청 방법
+
+- **앱에서 바로 (가장 빠름)**: 내 정보 → 설정 → 계정 관리 → **계정 삭제**
+- **이 페이지에서 요청**: 아래 **삭제 요청 메일 보내기** 버튼을 눌러 가입에 쓴 이름·닉네임을 적어 보내기
+- **이메일 요청**: insun1024@gmail.com 으로 제목 `계정 삭제 요청` 과 함께 가입 닉네임(또는 휴대폰 번호)을 보내기
+
+접수된 요청은 영업일 기준 7일 안에 본인 확인 후 처리하며, 처리 결과를 같은 이메일로 알려 드립니다.
+
+## 2. 삭제하면 바로 지워지는 정보 (지체 없이)
+
+- 닉네임, 프로필 사진
+- 휴대폰 번호 등 가입·인증 정보
+- 정산 계좌 정보(은행명·계좌번호)
+- 픽러너 위치 좌표와 위치 갱신 시각
+- 공동현관 비밀번호, 방문 차량 번호판 등 현장 출입 정보
+- 채팅 메시지와 픽 사진(물건 사진·문 앞 사진)
+
+## 3. 30일 뒤 자동으로 파기되는 정보
+
+- 서비스 장애·분쟁 대응을 위한 **백업 사본**: 삭제 요청일로부터 30일 이내 복구 불가능한 방법으로 파기
+- 진행 중이던 픽의 종료 처리 기록: 진행 중인 픽이 모두 끝난 뒤 30일 이내 파기
+
+## 4. 법령에 따라 일정 기간 보관하는 정보
+
+전자상거래 등에서의 소비자보호에 관한 법률에 따라 아래 기록만 **법정 기간 동안 최소한으로** 보관합니다(다른 정보와 분리 보관).
+
+- 계약 또는 청약철회 등에 관한 기록: 5년
+- 대금 결제 및 재화 등의 공급에 관한 기록: 5년
+- 소비자 불만 또는 분쟁 처리에 관한 기록: 3년
+- 표시·광고에 관한 기록: 6개월
+
+보관 기간이 끝난 정보는 복구할 수 없는 방법으로 즉시 파기합니다.
+
+## 5. 알아두실 점
+
+- 계정을 삭제하면 **되돌릴 수 없으며**, 같은 닉네임으로 다시 가입해도 이전 픽 기록·정산 내역은 복구되지 않습니다.
+- 정산이 확정되지 않은 금액이 있으면 정산 완료 후 삭제를 진행합니다.
+- 다른 사람의 픽 진행 기록에 남은 상대방의 정보는 상대방 보호를 위해 최소한으로만 남기고, 계정 식별 정보는 익명 처리합니다.
+
+## 6. 문의
+
+- 이메일: insun1024@gmail.com
+- 앱 안: 내 정보 → 1:1 문의 (24시간 접수)
+"""
+    body_html = md_to_html(body)
+    extra = ('<div style="margin:18px 0 6px"><a href="mailto:insun1024@gmail.com'
+             '?subject=%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD" '
+             'style="display:inline-flex;align-items:center;justify-content:center;width:100%;'
+             'min-height:48px;padding:12px 16px;border-radius:12px;background:#FFC800;color:#191F28;'
+             'font-weight:900;text-decoration:none;font-size:14px">삭제 요청 메일 보내기</a></div>')
+    return render_template("terms.html", body_html=body_html + extra, app_version=APP_VERSION,
+                           business=BUSINESS_INFO, doc_title="계정 삭제 안내", doc_kind="account-delete")
 
 
 @app.get("/api/policy")
