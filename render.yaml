@@ -29,3 +29,8 @@ services:
         value: /tmp/pickgo-data
       - key: FLASK_ENV
         value: production
+      # v4.5.35 실제 카카오맵 — 카카오 디벨로퍼스 JavaScript 키를 여기에 등록하세요.
+      # (플랫폼 도메인에 https://pickrun.kr, https://pickgo-3pb1.onrender.com 등록 필요)
+      # 값이 비어 있으면 OSM 지도 → 앱 내장 벡터 지도로 자동 폴백합니다.
+      - key: KAKAO_MAP_KEY
+        sync: false

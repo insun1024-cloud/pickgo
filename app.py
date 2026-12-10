@@ -43,7 +43,14 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.34"
+APP_VERSION = "4.5.35"
+
+# ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
+# 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
+# 플랫폼에 등록해야 지도가 뜹니다. 키가 없으면 브라우저가 OSM(Leaflet) 지도로,
+# 그것도 안 되면 앱 내장 벡터 지도로 안전하게 내려갑니다(앱은 그대로 동작).
+KAKAO_MAP_KEY = (os.environ.get("KAKAO_MAP_KEY") or os.environ.get("KAKAO_JS_KEY") or "").strip()
+KAKAO_MAP_SDK = "https://dapi.kakao.com/v2/maps/sdk.js"
 
 # ── v4.5.34 Gemini 2.5 Flash 실연동 (AI 도우미 · AI 크기·무게 확인) ─────────
 # Render에 등록된 GEMINI_API_KEY 환경변수를 그대로 씁니다. 추가 pip 패키지 없이
@@ -57,7 +64,7 @@ AI_DAILY_LIMIT = 30              # 과금 방어 — 사용자(쿠키 uid)당 1�
 AI_HELP_QUESTION_MAX = 300
 AI_HELP_SYSTEM = (
     "너는 픽런(PickRun)의 24시간 AI 고객센터 상담원이다. 픽런은 동네 배달·심부름 매칭 앱이고,"
-    " 전화 상담은 운영하지 않는다. 아래 확정 사실만 근거로 한국어로 간결하게 답한다.\n"
+    " 유선 고객센터는 010-2715-3499이고 앱 내 채팅·문자로 24시간 접수한다. 아래 확정 사실만 근거로 한국어로 간결하게 답한다.\n"
     "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,000원(5kg 초과 8,000원, 대형·2인 20,000원)이다."
     " 맡기는 분 안심이용료 500원, 픽러너 중개수수료는 심부름비의 11%(픽러너 89% 수령)다."
     " 결제금은 완료 전까지 에스크로에 보관되고, 맡기는 분이 [픽 받았어요]를 누르면 즉시 정산된다."
@@ -392,8 +399,14 @@ def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people
 # 가격·가치·상품 품질·추천 여부는 어떤 경우에도 답하지 않습니다(질문 즉시 차단).
 AI_SCOPE_NOTICE = "AI 안내는 참고용이며, 최종 수락 전 사진과 크기를 꼭 확인하세요"
 AI_REFUSE_MESSAGE = (
-    "픽런 AI 크기·무게 확인은 물건의 가격·가치·상품 품질·추천 여부는 안내하지 않습니다. "
-    "크기·무게·인원·이동수단으로 운반 가능한지만 확인해 드려요."
+    "크기·무게·거리·예상 시간 외의 질문은 안내해 드릴 수 없어요. "
+    "물건의 크기·무게·혼자 들 수 있는지(인원·이동수단)와 이동 거리·예상 시간만 확인해 드려요."
+)
+# v4.5.35 AI 도우미(24시간)에서도 물건의 가격·가치·품질은 답하지 않습니다.
+# (서비스 수수료·환불 같은 우리 약관 안내는 그대로 답합니다.)
+AI_ITEM_PRICE_PATTERN = re.compile(
+    r"(물건값|물건 가격|물건가격|시세|중고가|가성비|값어치|정품|짝퉁|진품|품질|"
+    r"이 물건 얼마|얼마에 팔|얼마에 사|사도 돼|살까|팔까|추천해|믿을 만|믿을만)"
 )
 AI_REFUSE_PATTERN = re.compile(
     r"(물건값|값어치|가격|비용|요금|얼마(?!나)|싼|비싼|싸게|비싸|이득|남는|남겨|할만|할 만|"
@@ -524,12 +537,41 @@ def ai_analyze_call(row):
     else:
         caution = "문 앞에 놓기 전 파손 없는지 사진 1장 남겨 주세요"
 
+    # 5) 이동 거리·예상 시간 — 거리와 이동수단 속도만으로 계산합니다(가격·비용 없음)
+    eta = ai_eta_answer(row)
+
     return [
         {"key": "size", "label": "예상 크기·무게", "value": size},
         {"key": "people", "label": "혼자 / 2인", "value": who},
         {"key": "transit", "label": "이동수단", "value": transit},
+        {"key": "eta", "label": "이동 거리·예상 시간", "value": eta},
         {"key": "caution", "label": "주의점", "value": caution},
     ]
+
+
+def ai_eta_answer(row):
+    """픽의 거리·예상 시간 한 줄 — 가격·비용 없이 거리와 이동수단 속도만 씁니다."""
+    try:
+        near = ai_distance_m(row)
+    except (TypeError, ValueError):
+        near = 0
+    try:
+        band = int(row["distance_band"] or 0)
+    except (TypeError, ValueError):
+        band = 0
+    if not near and band:
+        near = int(band * 600)
+    if not near:
+        return "출발·도착 주소를 넣으면 거리와 예상 시간을 계산해 드려요"
+    dist_txt = f"약 {near/1000:.1f}km" if near >= 1000 else f"약 {near}m"
+    mode_txt = str(row["transit"] or "")
+    speed = 400 if "차" in mode_txt else (250 if "자전거" in mode_txt else 70)
+    label = "차량" if speed == 400 else ("자전거" if speed == 250 else "도보")
+    if int(row["level_carry"] or 0):
+        speed, label = 400, "차량"
+    mins = max(1, int(round(near / speed)))
+    tail = "(수평 고정)" if int(row["level_carry"] or 0) else ""
+    return f"{dist_txt} · {label} 약 {mins}분{tail}"
 
 
 def ai_focus_key(question):
@@ -537,7 +579,8 @@ def ai_focus_key(question):
     q = str(question or "")
     table = (
         ("people", ("혼자", "들 수", "무게", "무거", "한 명", "인원", "몇 명", "2명", "두 명", "2인", "3인")),
-        ("transit", ("자전거", "걸어", "도보", "차량", "차로", "이동", "거리", "몇 분", "시간", "걸려")),
+        ("eta", ("거리", "몇 분", "시간", "걸려", "도착", "얼마나 걸", "소요")),
+        ("transit", ("자전거", "걸어", "도보", "차량", "차로", "이동")),
         ("size", ("크기", "사이즈", "포장", "부피", "cm", "박스")),
         ("caution", ("주의", "조심", "깨", "흔들", "눕", "안전")),
     )
@@ -925,6 +968,8 @@ def ai_size_answers(row):
         if not val:
             return None
         out.append({"key": key, "label": label, "value": val})
+    # 거리·예상 시간은 모델이 아니라 서버가 계산해 마지막에서 두 번째에 끼웁니다.
+    out.insert(3, {"key": "eta", "label": "이동 거리·예상 시간", "value": ai_eta_answer(row)})
     return out
 
 
@@ -950,7 +995,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v39";
+const CACHE_NAME = "pickrun-shell-v40";
 const SHELL = [
   "/",
   "/terms",
@@ -1695,6 +1740,7 @@ def get_db():
             entry_hint TEXT DEFAULT '',
             handoff_spot TEXT DEFAULT '',
             elevator TEXT DEFAULT '',
+            floor_label TEXT DEFAULT '',
             vehicle_entry TEXT DEFAULT '',
             vehicle_plate TEXT DEFAULT '',
             updated_at INTEGER DEFAULT 0
@@ -1935,6 +1981,11 @@ def get_db():
     ):
         if col not in existing:
             _safe_add_column(conn, "calls", col, ddl)
+
+    # v4.5.35 층수(엘리베이터·계단 안내) — 기존 DB에도 조용히 더합니다.
+    access_cols = {row[1] for row in conn.execute("PRAGMA table_info(access_info)").fetchall()}
+    if "floor_label" not in access_cols:
+        _safe_add_column(conn, "access_info", "floor_label", "TEXT DEFAULT ''")
 
     # v4.5.27 안심 링크 자동 만료 — 기존 DB에도 만료·철회 컬럼을 안전하게 더합니다.
     link_cols = {row[1] for row in conn.execute("PRAGMA table_info(safe_links)").fetchall()}
@@ -2369,7 +2420,8 @@ def index():
     # v4.5.22 친구추천 링크(?invite=코드) 자동 인식 — 로그인 화면 배지까지 서버가 그려 줍니다.
     invite_code = str(request.args.get("invite") or "").strip().upper()[:16]
     resp = make_response(render_template("index.html", app_version=APP_VERSION, business=BUSINESS_INFO,
-                                         invite_code=invite_code))
+                                         invite_code=invite_code, kakao_map_key=KAKAO_MAP_KEY,
+                                         kakao_map_sdk=KAKAO_MAP_SDK))
     if not request.cookies.get("pickgo_uid"):
         resp.set_cookie(
             "pickgo_uid",
@@ -2395,6 +2447,21 @@ def _lock_response(resp):
 @app.get("/healthz")
 def healthz():
     return jsonify(ok=True, version=APP_VERSION)
+
+
+@app.get("/api/map/config")
+def map_config():
+    """v4.5.35 지도 설정 — 카카오 JS 키는 브라우저 공개값(도메인 제한)이라 그대로 내려 줍니다.
+
+    키가 없으면 provider="fallback" — 화면은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 내려갑니다.
+    """
+    return jsonify(
+        ok=True,
+        provider="kakao" if KAKAO_MAP_KEY else "fallback",
+        jsKey=KAKAO_MAP_KEY,
+        sdk=KAKAO_MAP_SDK,
+        libraries="services,clusterer",
+    )
 
 
 # v4.5.34 PWA 매니페스트 — GET /manifest.json과 /static/manifest.json이 같은 내용을 냅니다.
@@ -2532,6 +2599,13 @@ def mypickgo():
                     "net": _net(r["price"]),
                     "live": True,
                     "demo": False,
+                    # v4.5.35 활동 내역 — 완료 시각·문 앞 인증샷 썸네일
+                    "call_id": r["id"],
+                    "done_at": int(r["done_at"] or 0),
+                    "created_at": int(r["created_at"] or 0),
+                    "photo_done": r["photo_done"] or "",
+                    "role": "전달",
+                    "status": "전달 완료",
                 },
             )
 
@@ -2563,6 +2637,12 @@ def mypickgo():
                     "receipt_ready": receipt_ready,
                     "receipt_confirmed": 1 if r["receipt_confirmed"] else 0,
                     "demo": False,
+                    # v4.5.35 활동 내역 — 완료 시각·문 앞 인증샷 썸네일·상태 코드
+                    "done_at": int(r["done_at"] or 0),
+                    "created_at": int(r["created_at"] or 0),
+                    "photo_done": r["photo_done"] or "",
+                    "role": "부탁",
+                    "raw_status": r["status"],
                 },
             )
 
@@ -2892,20 +2972,21 @@ def create_call():
         )
         gate_code = re.sub(r"\D", "", str(data.get("gate_code") or ""))[:8]
         handoff_spot = str(data.get("handoff_spot") or "").strip()[:20]
-        if handoff_spot not in ("문고리 걸기", "문 앞 놓기", "경비실·택배함"):
+        if handoff_spot not in ("문고리 걸기", "문 앞 놓기", "경비실·택배함", "직접 받기"):
             handoff_spot = ""
         elevator = str(data.get("elevator") or "").strip()
-        if elevator not in ("있음", "없음(계단)"):
+        if elevator not in ("있음", "엘리베이터 있음", "없음(계단)", "계단만 있음"):
             elevator = ""
         vehicle_entry = str(data.get("vehicle_entry") or "").strip()
         if vehicle_entry not in ("차량 진입 가능", "1층·정문 밖 전달"):
             vehicle_entry = ""
         entry_hint = str(data.get("entry_hint") or "").strip()[:60]
-        if gate_code or handoff_spot or elevator or vehicle_entry or entry_hint:
+        floor_label = re.sub(r"[^0-9B지하층~\-]", "", str(data.get("floor_label") or "").strip())[:12]
+        if gate_code or handoff_spot or elevator or vehicle_entry or entry_hint or floor_label:
             conn.execute(
                 "INSERT OR REPLACE INTO access_info (call_id, gate_code, entry_hint, handoff_spot, elevator, "
-                "vehicle_entry, vehicle_plate, updated_at) VALUES (?, ?, ?, ?, ?, ?, '', ?)",
-                (cid, gate_code, entry_hint, handoff_spot, elevator, vehicle_entry, int(time.time())),
+                "floor_label, vehicle_entry, vehicle_plate, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, '', ?)",
+                (cid, gate_code, entry_hint, handoff_spot, elevator, floor_label, vehicle_entry, int(time.time())),
             )
         # v4.5.18 단골 픽러너 3분 우선 알림 — 찜한 단골이 있으면 등록 직후 3분 먼저 알립니다.
         fav_nicks = [r["picker_nick"] for r in conn.execute(
@@ -3397,6 +3478,12 @@ def ai_help():
         return jsonify(ok=False, error="궁금한 점을 한 줄로 적어 주세요."), 400
     conn = get_db()
     try:
+        # v4.5.35 책임 경계 — 물건의 가격·가치·품질·추천은 AI가 답하지 않습니다.
+        if AI_ITEM_PRICE_PATTERN.search(question):
+            return jsonify(ok=True, engine="guard", fallback=False, blocked=True,
+                          answer=("크기·무게·거리·예상 시간 외의 질문은 안내해 드릴 수 없어요. "
+                                  "물건의 가격·가치·품질·추천 여부는 픽런이 판단하지 않아요."),
+                          quota=ai_quota_info(conn, uid))
         if not gemini_available():
             return jsonify(ok=True, engine="rules", fallback=True, reason="no_key",
                           answer="", quota=ai_quota_info(conn, uid))
@@ -3824,18 +3911,19 @@ def set_access_info(cid):
             return jsonify(ok=False, error="매칭 전에만 출입 정보를 바꿀 수 있어요."), 400
         gate_code = re.sub(r"\D", "", str(data.get("gate_code") or ""))[:8]
         handoff = str(data.get("handoff_spot") or "").strip()[:20]
-        if handoff not in ("문고리 걸기", "문 앞 놓기", "경비실·택배함"):
+        if handoff not in ("문고리 걸기", "문 앞 놓기", "경비실·택배함", "직접 받기"):
             handoff = ""
         elevator = str(data.get("elevator") or "").strip()
-        if elevator not in ("있음", "없음(계단)"):
+        if elevator not in ("있음", "엘리베이터 있음", "없음(계단)", "계단만 있음"):
             elevator = ""
         vehicle = str(data.get("vehicle_entry") or "").strip()
         if vehicle not in ("차량 진입 가능", "1층·정문 밖 전달"):
             vehicle = ""
+        floor_label = re.sub(r"[^0-9B지하층~\-]", "", str(data.get("floor_label") or "").strip())[:12]
         conn.execute(
             "INSERT OR REPLACE INTO access_info (call_id, gate_code, entry_hint, handoff_spot, elevator, "
-            "vehicle_entry, vehicle_plate, updated_at) VALUES (?, ?, ?, ?, ?, ?, '', ?)",
-            (cid, gate_code, str(data.get("entry_hint") or "").strip()[:60], handoff, elevator, vehicle,
+            "floor_label, vehicle_entry, vehicle_plate, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, '', ?)",
+            (cid, gate_code, str(data.get("entry_hint") or "").strip()[:60], handoff, elevator, floor_label, vehicle,
              int(time.time())),
         )
         conn.commit()
@@ -4413,7 +4501,7 @@ def repeat_last():
             "living_type": d.get("living_type") or "", "level_carry": d.get("level_carry") or 0,
             "gate_code_set": bool(a.get("gate_code")), "handoff_spot": a.get("handoff_spot") or "",
             "elevator": a.get("elevator") or "", "vehicle_entry": a.get("vehicle_entry") or "",
-            "entry_hint": a.get("entry_hint") or "",
+            "entry_hint": a.get("entry_hint") or "", "floor_label": a.get("floor_label") or "",
         }, net=_net(d.get("price") or 0))
     finally:
         conn.close()
@@ -4495,6 +4583,7 @@ def repeat_recent():
                 "elevator": a.get("elevator") or "",
                 "vehicle_entry": a.get("vehicle_entry") or "",
                 "entry_hint": a.get("entry_hint") or "",
+                "floor_label": a.get("floor_label") or "",
                 "created_at": d.get("created_at") or 0,
             })
         return jsonify(ok=True, items=items, count=len(items))
@@ -5134,7 +5223,7 @@ def inquiry_list():
             "ORDER BY id DESC LIMIT 20", (uid,)
         ).fetchall()
         return jsonify(ok=True, items=[dict(r, number=f"Q{100000 + int(r['id'])}") for r in rows],
-                       kinds=list(INQUIRY_KINDS), channel="24시간 접수 · 앱 내 채팅·문자 회신 (전화 상담 미운영)")
+                       kinds=list(INQUIRY_KINDS), channel="24시간 접수 · 앱 내 채팅·문자 회신 (유선 고객센터 010-2715-3499)")
     finally:
         conn.close()
 
