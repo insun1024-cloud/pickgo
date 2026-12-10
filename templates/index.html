@@ -13,9 +13,9 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/static/manifest.json?v=4532">
-<link rel="icon" type="image/png" href="/static/favicon.png?v=4532">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4532">
+<link rel="manifest" href="/static/manifest.json?v=4533">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4533">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4533">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.png" fetchpriority="high">
 <!-- v4.5.25 리얼 지도(Leaflet · API 키 없이 무료) + 전국 주소 검색(카카오 우편번호 · 키 없이 무료)
@@ -30,8 +30,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickgo-3pb1.onrender.com/">
-<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4532">
-<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4532">
+<meta property="og:image" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4533">
+<meta property="og:image:secure_url" content="https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4533">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -9743,6 +9743,9 @@
   #call-list .call-card.v2 .cc-rseg {
     display: inline-flex; align-items: baseline; gap: 0; white-space: nowrap; min-width: 0;
   }
+  /* v4.5.33 건네는 말은 형태소가 붙는 [에서]와 달리 한 칸 띄어야 합니다.
+     (inline-flex 안의 앞 공백은 사라지므로 margin으로 확실히 띄웁니다.) */
+  #call-list .call-card.v2 .cc-rseg .cc-verb { margin-left: 3px; }
   #call-list .call-card.v2 .cc-rseg .cc-arrow { margin: 0 3px 0 0; }
   #call-list .call-card.v2 .cc-route b {
     max-width: none !important; font-size: 12.5px !important; font-weight: 900 !important;
@@ -11952,14 +11955,6 @@
         </div>
         <div class="stamp-slots" id="stamp-slots"></div>
         <div class="stamp-foot" id="stamp-foot">2건만 더 뛰면&nbsp;<b>2시간 우선 매칭권 + 황금 픽러너 배지!</b></div>
-        <div class="stamp-reward">
-          <span class="sr-l">
-            <span class="sr-t">2시간 집중 우선 매칭권 + 황금 픽러너 배지</span>
-            <span class="sr-s" id="stamp-reward-sub">5번째 도장을 찍으면 바로 켤 수 있어요 · 회사 비용 0원</span>
-            <span class="stamp-timer" id="stamp-timer" aria-live="polite"></span>
-          </span>
-          <button type="button" class="sr-go" id="stamp-reward-btn" onclick="activatePriorityPass()" disabled>지금 켜기</button>
-        </div>
       </div>
       </div><!-- /3) 스탬프·혜택 구역 -->
 
@@ -12071,7 +12066,7 @@
       <div class="my-list">
         <button type="button" class="my-row" onclick="toggleSfx()" id="sfx-row">
           <span class="ri"><svg class="duo ic" aria-hidden="true"><use href="#du-sound"/></svg></span>
-          <span class="rb"><b>효과음·진동</b><span id="sfx-row-sub">켜짐 · 맑은 띠딩~ 소리와 10ms 톡</span></span>
+          <span class="rb"><b>효과음·진동</b><span id="sfx-row-sub">켜짐 · 최종 완료·중요 알림 소리와 터치 진동</span></span>
           <span class="switch on" id="sfx-switch" aria-hidden="true"></span>
         </button>
         <button type="button" class="my-row" onclick="openCouponModal()">
@@ -12308,13 +12303,13 @@
       </div>
       <!-- v4.5.22 대기업 표준 로그인 — 카카오 1초 + 네이버·구글·Apple 원형 -->
       <button type="button" class="auth-3s kakao" onclick="startWithKakao(this)">
-        <img src="/static/brand/kakao-bubble.svg?v=4532" alt="" width="20" height="20" decoding="async">
+        <img src="/static/brand/kakao-bubble.svg?v=4533" alt="" width="20" height="20" decoding="async">
         카카오로 1초 시작
       </button>
       <div class="auth-socials" role="group" aria-label="다른 방법으로 시작">
-        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버', this)"><i aria-hidden="true"><img src="/static/brand/naver.svg?v=4532" alt="" width="36" height="36" decoding="async"></i>네이버</button>
-        <button type="button" class="auth-social google" onclick="startWithProvider('구글', this)"><i aria-hidden="true"><img src="/static/brand/google.svg?v=4532" alt="" width="20" height="20" decoding="async"></i>구글</button>
-        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple', this)"><i aria-hidden="true"><img src="/static/brand/apple-white.svg?v=4532" alt="" width="18" height="18" decoding="async"></i>Apple</button>
+        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버', this)"><i aria-hidden="true"><img src="/static/brand/naver.svg?v=4533" alt="" width="36" height="36" decoding="async"></i>네이버</button>
+        <button type="button" class="auth-social google" onclick="startWithProvider('구글', this)"><i aria-hidden="true"><img src="/static/brand/google.svg?v=4533" alt="" width="20" height="20" decoding="async"></i>구글</button>
+        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple', this)"><i aria-hidden="true"><img src="/static/brand/apple-white.svg?v=4533" alt="" width="18" height="18" decoding="async"></i>Apple</button>
       </div>
       <button type="button" class="auth-phone-link" onclick="startWithPhone(this)">휴대폰 번호로 시작</button>
       <div class="auth-terms-line">시범판은 네 가지 방법 모두 바로 입장할 수 있어요 · 정식판은 본인인증으로 연결됩니다.</div>
@@ -13033,7 +13028,7 @@
             <span class="fb-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-sound"/></svg></span>
             <span class="fb-body">
               <span class="fb-title">효과음</span>
-              <span class="fb-sub" id="sound-sub">픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요</span>
+              <span class="fb-sub" id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>
             </span>
             <span class="flash-switch" aria-hidden="true"></span>
           </div>
@@ -13095,8 +13090,8 @@
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4532" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4532" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4533" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4533" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -13177,13 +13172,13 @@
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <img src="/static/brand/kakaotalk.svg?v=4532" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/kakaotalk.svg?v=4533" alt="" width="46" height="46" decoding="async">
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <img src="/static/brand/instagram-dm.svg?v=4532" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/instagram-dm.svg?v=4533" alt="" width="46" height="46" decoding="async">
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <img src="/static/brand/sms.svg?v=4532" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/sms.svg?v=4533" alt="" width="46" height="46" decoding="async">
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -13598,7 +13593,7 @@
     const sub = document.getElementById("sfx-row-sub");
     if (sub) {
       sub.textContent = on
-        ? "켜짐 · 맑은 띠딩~ 소리와 10ms 톡"
+        ? "켜짐 · 최종 완료·중요 알림 소리와 터치 진동"
         : "꺼짐 · 화면과 토스트로만 안내해요";
     }
   }
@@ -17355,7 +17350,7 @@
         <div class="cc-thumb">${thumbHtml(c, p.name)}</div>
         <div class="cc-main">
           <div class="cc-name">${flash ? '<span class="cc-flag" aria-label="번개픽"><svg class="duo mono gico" aria-hidden="true"><use href="#du-bolt"/></svg></span>' : ""}${wet ? '<span class="cc-flag" aria-label="젖음 주의"><svg class="duo mono gico" aria-hidden="true"><use href="#du-umbrella"/></svg></span>' : ""}${esc(p.name)}</div>
-          <div class="cc-route"><span class="cc-rseg"><b>${esc(shortPlace(c.from_loc))}</b>에서 받아</span><span class="cc-rseg"><i class="cc-arrow" aria-hidden="true">→</i><b>${esc(shortPlace(c.to_loc))}</b> 갖다주기</span></div>
+          <div class="cc-route"><span class="cc-rseg"><b>${esc(shortPlace(c.from_loc))}</b>에서 받아</span><span class="cc-rseg"><i class="cc-arrow" aria-hidden="true">→</i><b>${esc(shortPlace(c.to_loc))}</b><span class="cc-verb">갖다주기</span></span></div>
           <div class="cc-foot2">
             <span class="cc-eta${etaClass}${near3 ? " hot" : ""}">${esc(etaTxt)}</span>
             <span class="cc-stats" aria-label="조회 ${views} · 같은 길 ${sameRoute}"><span><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-eye"/></svg> ${views}</span><span class="dot" aria-hidden="true">·</span><span><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-walk"/></svg>같은 길 ${sameRoute}</span></span>
@@ -17985,7 +17980,7 @@
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4532" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4533" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -19247,17 +19242,7 @@
     const left = passLeftMs();
     const on = left > 0;
     benefitState.active = on;
-    const timer = document.getElementById("stamp-timer");
-    if (timer) {
-      timer.classList.toggle("show", on);
-      timer.textContent = on ? `남은 시간 ${fmtPassLeft(left)} · 황금 픽러너` : "";
-    }
-    const btn = document.getElementById("stamp-reward-btn");
-    if (btn) {
-      btn.disabled = !on && !benefitState.eligible;
-      btn.classList.toggle("on", on);
-      btn.textContent = on ? "사용 중" : "지금 켜기";
-    }
+    // v4.5.33 보유 혜택 1곳(내 혜택 카드)에서만 켜고·남은 시간을 보여 줍니다.
     const mb = document.getElementById("mbc-pass-btn");
     if (mb) {
       mb.disabled = !on && !benefitState.eligible;
@@ -19309,14 +19294,6 @@
     setText("mbc-stamp-sub", remain > 0 ? `${remain}건만 더 뛰면 2시간 우선 매칭권` : "조건을 채웠어요 · 지금 켤 수 있어요");
     const bar = document.getElementById("mbc-stamp-bar");
     if (bar) bar.style.width = Math.min(100, Math.round((count / Math.max(1, goal)) * 100)) + "%";
-    const sub = document.getElementById("stamp-reward-sub");
-    if (sub) {
-      sub.textContent = passLeftMs() > 0
-        ? "지금 2시간 우선 매칭이 켜져 있어요 · 끝나면 다시 받을 수 있어요"
-        : (benefitState.eligible
-          ? "받을 수 있어요 · [지금 켜기]를 누른 시점부터 2시간"
-          : `${remain}건만 더 뛰면 [지금 켜기]가 열려요 · 회사 비용 0원`);
-    }
   }
 
   async function activatePriorityPass() {
@@ -20834,7 +20811,7 @@
   function toggleSoundSetting() {
     notifSettings.sound = !(notifSettings.sound !== false);
     saveNotifSettings();
-    showToast(notifSettings.sound ? "효과음 `띠딩~` 을 켰어요" : "효과음을 꿨아요 · 진동도 함께 멈춰요", notifSettings.sound ? "honey" : "depart");
+    showToast(notifSettings.sound ? "효과음·진동을 켰어요" : "효과음·진동을 꿨아요", notifSettings.sound ? "honey" : "depart");
   }
 
   function notifQuietNow() {
@@ -20875,7 +20852,7 @@
       sbox.setAttribute("aria-checked", notifSettings.sound !== false ? "true" : "false");
     }
     setText("sound-sub", notifSettings.sound !== false
-      ? "픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"
+      ? "최종 완료·중요 알림 소리와 진동을 켜요"
       : "효과음·진동을 꿨아요");
     updateSfxRow();
   }
@@ -21266,7 +21243,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.32 업데이트 · 완료 매듭짓기 + 키보드 튕김 0 + 은행·브랜드 공식 로고", d: "2026.12.10", n: true,
+    { t: "v4.5.33 업데이트 · 픽 카드 경로 띄어쓰기 + 내 정보 혜택 한 곳 정리", d: "2026.12.10", n: true,
+      b: "픽 카드의 경로 줄이 [구래동에서 받아 → 구래동 갖다주기]처럼 도착 동네와 [갖다주기] 사이를 한 칸 띄워 읽기 쉽게 바뀌었습니다. 내 정보의 [2시간 집중 우선 매칭권 · 지금 켜기]는 [내 혜택] 카드 한 곳에만 남기고, 스탬프 카드 안에 겹쳐 평생던 보상 블록을 걷어냈습니다(스탬프 카드는 도장 진척·[N건만 더 뛰면 …] 안내만 남아 한눈에 읽힙니다). [효과음·진동] 설명도 지금 동작 그대로 [켜짐 · 최종 완료·중요 알림 소리와 터치 진동]으로 바로잡았습니다." },
+    { t: "v4.5.32 업데이트 · 완료 매듭짓기 + 키보드 튕김 0 + 은행·브랜드 공식 로고", d: "2026.12.10", n: false,
       b: "픽을 마치면 완료 화면이 [오늘의 픽 모두 완수했어요! · 정산 예정 금액 · 수고하셨어요!]와 완료한 픽별 노란 ✓, 정산 합계만 남기고 깔끔하게 끝납니다. 화면에 끼어들던 [같은 길 후속 픽] 박스는 걷어내고, 아래 [확인 · 새 픽 보러가기]를 누르면 완료 창이 닫히며 홈의 지금 뜬 픽으로 이어집니다. 채팅방은 viewport meta 의 interactive-widget=resizes-content + 100dvh 로 바꾸고 visualViewport 높이·top을 JS로 덮어쓰던 코드를 전부 걷어내, 키보드가 올라와도 헤더·입력바가 1px도 흔들리지 않습니다(뒤 화면 스크롤 완전 잠금). 정산 계좌 연결의 은행 10곳은 직접 그린 근사 그림을 버리고 카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협·IBK기업·새마을금고·우체국의 실제 공식 심볼(CI) 파일을 앱에 내장했습니다. 초대·안심 링크 시트의 카카오톡(공식 노란 말풍선)·인스타 DM(공식 그라데이션 + 종이비행기)·문자(공식 초록 말풍선)와 로그인 시트의 카카오·네이버·구글·Apple도 공식 아이콘 그대로 교체했습니다. 상단 알림은 [정시 도…]처럼 잘리지 않고 최대 2줄까지 온전히 보이며, 진행 중 담기 안내는 [지금 배달 마친 뒤 새로 담을 수 있어요]로 짧아졌습니다. 일반 버튼·탭·담기의 웹 전자음은 걷어내 평소엔 진동만, 소리는 최종 완료와 새 픽·예약 30분 전·도착 임박 알림에만 남겼습니다. AI 도우미는 검은 [묻기][말로] 대신 [마이크 아이콘] + 노란 [전송]으로 정리하고, 고급 음성 키가 연결되지 않은 배포에서는 [음성 끄기]·[다시 듣기]를 숨깁니다. 수수료 안내의 옛 15% 예시 숫자도 11% 기준(7,000원 픽 → 770원 차감 · 6,230원 수령)으로 바로잡았고, 픽 완료·취소 즉시 픽러너 위치 좌표를 0으로 파기하며 계정 삭제 안내(/account-delete)를 새로 열었습니다." },
     { t: "v4.5.31 업데이트 · 12대 정밀 마감 + 초대·코스 담기·반경 연동", d: "2026.12.10", n: false,
       b: "어색하던 빨간 영문 실시간 배지를 전부 걷어내고 한국어 [● 실시간] 칩과 문구 옆으로 차례대로 흐르는 [› › ›] 화살표로 바꿨습니다. 진행 바에 박혀 있던 정적인 검은 링 대신 지금 이동수단(도보·자전거·차량) 미니 아이콘이 진행 바 위에서 톡톡 움직이고, 노란 빛 물결이 왼쪽에서 오른쪽으로 스르륵 흐릅니다. 지도 위 내 위치·픽러너 마커에는 2겹 실시간 파동 링을, 경로 점선에는 더 또렷한 흐름을 넣었습니다. [＋ 내 길에 담기]는 [＋ 코스 담기]로 바뀌고 담기면 [✓ 코스 담김] — 하얀 카드에 묻혀 있던 버튼을 연노랑(#FFF8DB) 바탕 + 노란 테두리 + 굵은 먹색 글씨로 올려 0.5초에 눈에 꽂힙니다. 상단은 [안심센터] 글자를 방패 아이콘 버튼으로 압축하고 그 자리에 [초대] 알약 버튼을 놓았으며(360·390·430px 안 잘림), 목록 2~3번째 픽 사이에 [친구 초대하면 둘 다 500원 무료 + 2시간 우선 매칭권] 얇은 혜택 띠를 넣었습니다. 친구에게 픽런 추천 시트는 검게 깨지던 [링크 복사]를 걷어내고 링크 복사·카카오톡·인스타 DM·문자·더보기 원형 브랜드 아이콘 5종 한 줄로 통일했습니다. 목록 서브 문구는 [1건만 담아도 바로 출발! (최대 3건까지 한 번에)], 코스 제목은 [내 코스 · 1건 담김 (최대 3건)]으로 명확해졌고, 경로 입력 칸의 겹쳐 보이던 [› ›] 화살표도 1개로 정리했습니다. 픽존 지도의 반경 슬라이더(300m~5km)·빠른 버튼은 이제 지도 핀·[지도 근처 픽 N건]·아래 목록과 실시간으로 연동돼 반경 안 픽만 남고, 지도 카드에도 [+ 코스 담기]와 [↻ 새 픽]이 붙었습니다. [지금 픽 많은 곳]은 라벨과 동네 칩을 위/아래로 갈라 [구래동 5건]이 반토막 나던 잘림을 없앴고, 담으면 코스 카드 외곽이 노란 2px로 감싸지며 숫자 배지와 [톡!] 애니메이션, 아래 목록을 보는 중엔 [1건 담김 · 8,900원 | 지금 출발 ›] 카트 바가 쓱 올라옵니다. 도보·자전거·차량 전환, 코스 담기, 확정하고 지금 출발하기, 전달 완료, 1원 인증·출금마다 진동을 통일했고, 당겨서 새로고침은 최대 130px까지 고무줄처럼 깊게 당겨져 68px 부근에서 톡! 진동과 노란 원형 회전, 놓으면 0.42s 스프링으로 돌아옵니다. 픽 올리기의 [핵심 메모]는 물건 이름 바로 아래 1줄로 꺼내 누구나 바로 적을 수 있게 했고, 로그인 시트는 소셜을 고르면 ✓ 표시와 함께 [동의하고 입장하기]가 바로 보이도록 연결했습니다. 정산 계좌 연결의 은행 10곳은 가짜 같은 1글자 네모를 걷어내고 카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협·IBK기업·새마을·우체국 각 은행 고유 심볼을 선명한 인라인 SVG로 넣어 실제 계좌 연결 창과 같은 신뢰감을 냈습니다." },
@@ -21308,7 +21287,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.32")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.33")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }

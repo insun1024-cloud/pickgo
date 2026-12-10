@@ -39,7 +39,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.32"
+APP_VERSION = "4.5.33"
 
 # ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 ─────────────────
 # 픽러너 위치는 진행 중(active)인 픽에만, 배정된 픽러너만 올릴 수 있습니다.
@@ -698,7 +698,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v37";
+const CACHE_NAME = "pickrun-shell-v38";
 const SHELL = [
   "/",
   "/terms",

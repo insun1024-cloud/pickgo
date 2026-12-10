@@ -99,7 +99,7 @@ def client_checks():
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4532"
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4533"
     check("OG: og:image = P+→ 로고 + 캐시버스터 v=4532",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) 로고",
@@ -107,7 +107,7 @@ def client_checks():
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.32 · 전국 서비스" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.33 · 전국 서비스" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -652,7 +652,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.32", (c.get("/healthz").get_json() or {}).get("version") == "4.5.32",
+    check("앱 버전 4.5.33", (c.get("/healthz").get_json() or {}).get("version") == "4.5.33",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1377,8 +1377,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.32 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.32"
-          and "pickrun-shell-v37" in pickrun.SW_JS and "logo-512.png?v=4532" in body)
+    check("v4.5.33 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.33"
+          and "pickrun-shell-v38" in pickrun.SW_JS and "logo-512.png?v=4533" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1444,7 +1444,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v37)", sw_body == pickrun.SW_JS and "pickrun-shell-v37" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v37)", sw_body == pickrun.SW_JS and "pickrun-shell-v38" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -2027,9 +2027,9 @@ def client_checks():
           "내가 가는 길" in body and body.count("내 가는 길") <= 1
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and 'aria-label="내가 가는 길 경로 입력하기"' in body)
-    check("v4.5.32 공지사항 최신 = v4.5.32 · 푸터·서비스워커 버전 일치",
-          "v4.5.32 업데이트" in body and "pickrun-shell-v37" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.32")
+    check("v4.5.33 공지사항 최신 = v4.5.33 · 푸터·서비스워커 버전 일치",
+          "v4.5.33 업데이트" in body and "pickrun-shell-v38" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.33")
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2247,7 +2247,7 @@ def client_checks():
           'class="ss-stamp"' in body and "stampSlam" in body
           and "2시간 집중 우선 매칭권" in body and "황금 픽러너" in body
           and "안심이용료 500원 면제 쿠폰" not in body
-          and "function activatePriorityPass" in body and 'id="stamp-timer"' in body)
+          and "function activatePriorityPass" in body and 'id="mbc-pass-btn"' in body)
     check("v4.5.25 14) 내 정보 4구역 + 혜택 2단(지금 켜기·친구추천) + 스탬프 카드 1개",
           body.count('class="my-zone"') >= 4 and 'class="my-benefit-card"' in body
           and 'id="mbc-pass-btn"' in body and body.count('id="stamp-card"') == 1
@@ -2631,8 +2631,8 @@ def client_checks():
     check("v4.5.25 ⑮ 개인사업자 '픽런 654-05-03925' + 모든 모달 Escape",
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
-    check("v4.5.32 ⑯ 버전 4.5.32 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.32" and "pickgo-shell" not in body
+    check("v4.5.33 ⑯ 버전 4.5.33 · 전 버튼 검증 배선",
+          pickrun.APP_VERSION == "4.5.33" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -2903,10 +2903,10 @@ def client_checks():
           "function busyStart" in body and "function busyEnd" in body
           and "function busyBtn" in body and "busyStart(\"confirm-request\")" in body
           and "busyStart(\"advance:\" + id)" in body and ".is-busy" in body)
-    check("v4.5.32 ⑤ 버전 통일 = 4.5.32 · ?v=4532 · shell-v37",
-          "PickRun v4.5.32 · 전국 서비스" in body and "?v=4532" in body
-          and "?v=4531" not in body and "v4.5.32 업데이트" in body
-          and "pickrun-shell-v37" in pickrun.SW_JS)
+    check("v4.5.32 ⑤ 버전 통일 = 4.5.33 · ?v=4533 · shell-v38",
+          "PickRun v4.5.33 · 전국 서비스" in body and "?v=4533" in body
+          and "?v=4531" not in body and "v4.5.33 업데이트" in body
+          and "pickrun-shell-v38" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('id="zone-divider"', 1)[0]
@@ -3019,7 +3019,7 @@ def client_checks():
           and "동의하고 입장하기" in body and "auth-flash" in body)
     check("v4.5.32 ③ 은행 10곳 = 공식 CI 파일 내장(/static/banks/*.svg)",
           "const PAYOUT_BANKS" in body
-          and body.count("/static/banks/${b.f}?v=4532") == 1
+          and body.count("/static/banks/${b.f}?v=4533") == 1
           and 'class="bt-logo" aria-hidden="true"' in body
           and ".bank-tile .bt-logo img { width: 30px" in body
           and "svg: `<svg viewBox" not in body.split("const PAYOUT_BANKS")[1].split("];")[0])
@@ -3041,7 +3041,7 @@ def client_checks():
     check("v4.5.32 ⑦ 공유·로그인 공식 아이콘 파일 7종 실재",
           set(BRAND_FILES).issubset(set(brand_present)),
           f"{len(brand_present)}개: {brand_present}")
-    ok_brand_refs = all(("/static/brand/%s?v=4532" % f) in body for f in
+    ok_brand_refs = all(("/static/brand/%s?v=4533" % f) in body for f in
                         ("kakaotalk.svg", "instagram-dm.svg", "sms.svg",
                          "kakao-bubble.svg", "naver.svg", "google.svg", "apple-white.svg"))
     check("v4.5.32 ⑦ 카톡·인스타 DM·문자·카카오·네이버·구글·Apple = 공식 아이콘 참조",
@@ -3130,6 +3130,33 @@ def client_checks():
           and not row2["runner_lat"] and not row2["runner_lng"] and not row2["runner_loc_updated_at"],
           f"{done.status_code} {dict(row2) if row2 else None}")
 
+    # ══════════ v4.5.33 라이브 감사 마지막 3가지 ══════════
+    card_block33 = body.split('<article class="call-card v2', 1)[-1]
+    check("v4.5.33 ① 픽 카드 경로 = [구래동에서 받아] + [→ 구래동 갖다주기] (도착 동네와 한 칸 띄움)",
+          '<span class="cc-verb">갖다주기</span>' in card_block33
+          and "</b><span class=\"cc-verb\">갖다주기</span>" in card_block33
+          and '#call-list .call-card.v2 .cc-rseg .cc-verb { margin-left: 3px; }' in body
+          # inline-flex 안의 앞 공백은 사라지므로, 원문 공백에 기대지 않습니다
+          and "</b> 갖다주기" not in body)
+    check("v4.5.33 ② 내 정보 [2시간 집중 우선 매칭권 · 지금 켜기] = 딱 1곳(내 혜택 카드)",
+          body.count('onclick="activatePriorityPass()"') == 1
+          and body.count('<span class="mbc-t">2시간 집중 우선 매칭권</span>') == 1
+          and 'id="stamp-reward"' not in body and 'id="stamp-reward-btn"' not in body
+          and 'id="stamp-timer"' not in body and 'id="mbc-pass-btn"' in body
+          and body.count('id="stamp-card"') == 1
+          and "getElementById(\"stamp-reward-btn\")" not in body
+          and "getElementById(\"stamp-reward-sub\")" not in body)
+    check("v4.5.33 ③ 효과음·진동 설명 = 지금 동작(최종 완료·중요 알림 소리 + 터치 진동)",
+          'id="sfx-row-sub">켜짐 · 최종 완료·중요 알림 소리와 터치 진동</span>' in body
+          and '"켜짐 · 맑은 띠딩~ 소리와 10ms 톡"' not in body
+          and 'id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>' in body
+          and '"픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"' not in body)
+    check("v4.5.33 ④ 버전 = 4.5.33 · shell-v38 · ?v=4533 · 공지 1건(이전 항목 n:false)",
+          pickrun.APP_VERSION == "4.5.33" and "pickrun-shell-v38" in pickrun.SW_JS
+          and "?v=4533" in body and "?v=4532" not in body
+          and 'window.APP_VERSION || "4.5.33"' in body
+          and "{ t: \"v4.5.33 업데이트" in body)
+
     mf = c.get("/static/manifest.json").get_json() or {}
     check("manifest 이름/시작주소/아이콘",
           mf.get("short_name") == "픽런" and mf.get("name", "").startswith("픽런 (PickRun)")
@@ -3163,10 +3190,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.32", health.get("version") == "4.5.32", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.33", health.get("version") == "4.5.33", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v37", "pickrun-shell-v37" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v38", "pickrun-shell-v38" in swjs)
     finally:
         proc.terminate()
         try:
