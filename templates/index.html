@@ -11,12 +11,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="manifest" href="/manifest.json?v=4538">
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4538">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4538">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4538">
+<link rel="manifest" href="/manifest.json?v=4539">
+<!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
+     Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4539" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4539">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4539">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4539">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.svg" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
@@ -38,19 +39,45 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,000원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4538">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4538">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4539">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4539">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4538">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4539">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
 <style>
+  /* ── v4.5.39 서체 = Pretendard 100% 로컬 서빙 (피클과 같은 자간 -0.02em · 400/500/600/700)
+       · PretendardVariable  = 가장 많이 쓰는 한글 2,352자 + 영문·기호 (548KB, 첫 화면용)
+       · PretendardExtra     = 그 밖의 드문 한글 11,172자 (필요할 때만 브라우저가 받아요)
+       · Paperlogy           = 큰 제목·금액 숫자만 (로컬)
+       카톡 인앱 브라우저에서 CDN이 늦거나 막혀도 같은 서버에서 오므로 폰트가 바뀌지 않습니다. ── */
+  @font-face {
+    font-family: "Pretendard Variable";
+    font-style: normal;
+    font-weight: 45 920;
+    font-display: swap;
+    src: url("/static/fonts/PretendardVariable.woff2?v=4539") format("woff2");
+  }
+  @font-face {
+    font-family: "Pretendard";
+    font-style: normal;
+    font-weight: 45 920;
+    font-display: swap;
+    src: url("/static/fonts/PretendardVariable.woff2?v=4539") format("woff2");
+  }
+  @font-face {
+    font-family: "Pretendard Extra";
+    font-style: normal;
+    font-weight: 45 920;
+    font-display: swap;
+    src: url("/static/fonts/PretendardExtra.woff2?v=4539") format("woff2");
+  }
   /* ── v4.5.37 디스플레이 서체 · Paperlogy (무료 OFL · 과하지 않은 모던 디스플레이)
        본문·주소·버튼은 Pretendard 400~600, 큰 제목·금액 숫자만 Paperlogy 600~700. ── */
   @font-face {
@@ -58,14 +85,14 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2") format("woff2");
+    src: url("/static/fonts/Paperlogy-6SemiBold.woff2?v=4539") format("woff2");
   }
   @font-face {
     font-family: "Paperlogy";
     font-style: normal;
     font-weight: 700;
     font-display: swap;
-    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2") format("woff2");
+    src: url("/static/fonts/Paperlogy-7Bold.woff2?v=4539") format("woff2");
   }
 
   :root {
@@ -91,14 +118,15 @@
     --shadow-1: 0 1px 2px rgba(25, 31, 40, 0.04);
     --shadow-2: 0 2px 8px rgba(25, 31, 40, 0.06), 0 12px 28px rgba(25, 31, 40, 0.07);
     --shadow-3: 0 18px 48px rgba(25, 31, 40, 0.14);
-    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    --font: "Pretendard Variable", "Pretendard Extra", Pretendard, -apple-system, BlinkMacSystemFont,
             "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
-    --font-display: "Paperlogy", "Pretendard Variable", Pretendard, -apple-system,
+    --font-display: "Paperlogy", "Pretendard Variable", "Pretendard Extra", Pretendard, -apple-system,
             BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     margin: 0;
     background: #F5F6F8;
@@ -106,9 +134,11 @@
     font-family: var(--font);
     font-size: 15px;
     line-height: 1.45;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    font-synthesis-weight: none;
     word-break: keep-all;
     overflow: hidden;
   }
@@ -1418,7 +1448,7 @@
     justify-content: center;
     gap: 6px;
     width: 100%;
-    height: 50px;
+    height: 48px;
     padding: 0 16px;
     border: none;
     border-radius: 12px;
@@ -3549,8 +3579,9 @@
   .sh-body { flex: 1; min-width: 0; }
   .sh-name { font-size: 16px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sh-meta { margin-top: 3px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
-  .sh-price { display: flex; align-items: baseline; gap: 4px; margin-top: 5px; font-size: 19px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
-  .sh-price em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--gold-600); }
+  .sh-price { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; margin-top: 5px; font-size: 19px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
+  .sh-price .sh-won { flex: 0 0 auto; white-space: nowrap; font-weight: 600; }
+  .sh-price em { flex: 0 0 auto; white-space: nowrap; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--gold-600); }
   .sheet-sec { margin-top: 15px; }
   .sheet-sec-title { margin-bottom: 8px; font-size: 12px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
 
@@ -5637,7 +5668,7 @@
 
   /* ── 버튼 ─────────────────────────────────────────────────── */
   .btn {
-    height: 50px;
+    height: 48px;
     border-radius: 12px;
     font-size: 14.5px;
     font-weight: 600;
@@ -9104,7 +9135,7 @@
   .course-float .cf-go {
     flex: 0 0 auto; height: 46px; padding: 0 15px; border-radius: 13px;
     border: 0; background: #FFC800; color: #191F28;
-    font-family: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: -0.035em;
+    font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -0.035em;
     display: inline-flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap;
   }
   .course-float .cf-go .duo { width: 15px; height: 15px; --i1: #191F28; --i2: #191F28; }
@@ -9775,7 +9806,7 @@
   /* 4) 완료 화면 — [확인 · 새 픽 보러가기] 하나로 확실하게 매듭짓기 */
   .lux-go {
     display: flex; align-items: center; justify-content: center; gap: 5px;
-    width: 100%; min-height: 50px; margin-top: 16px; padding: 0 16px;
+    width: 100%; min-height: 48px; margin-top: 16px; padding: 0 16px;
     border: 1px solid #FFC800; border-radius: 12px; background: #FFC800; color: #191F28;
     font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em;
     cursor: pointer; box-shadow: 0 8px 20px rgba(255, 200, 0, 0.28);
@@ -9943,7 +9974,9 @@
     font-size: 15.5px !important; line-height: 1.25 !important; white-space: normal !important;
     min-width: 0;
   }
-  .zone-live > .section-head h2 #live-feed-title { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zone-live > .section-head h2 #live-feed-title { flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip; }
+  /* v4.5.39 [올라온 픽 12개 · 이 중 최대 3개까지 담기] — 숫자와 한도가 한 번에 읽히게 */
+  #live-feed-title .lf-lim { margin-left: 4px; font-size: 13px; font-weight: 500; color: #6B7684; letter-spacing: -0.02em; white-space: nowrap; }
   .zone-live > .section-head h2 .lf-max { display: none !important; }
   .zone-live > .section-head h2 b { font-weight: 700; font-variant-numeric: tabular-nums; }
   .lf-max {
@@ -10821,7 +10854,7 @@
   .inv-set-head {
     margin-bottom: 8px; padding: 6px 10px; border-radius: 999px;
     background: #FFC800; color: #191F28; text-align: center;
-    font-size: 12.5px; font-weight: 800; letter-spacing: -0.03em;
+    font-size: 12.5px; font-weight: 700; letter-spacing: -0.03em;
   }
   .inv-set-rows { display: flex; flex-direction: column; }
   .inv-set .inv-perk {
@@ -10831,15 +10864,15 @@
   .inv-set .inv-perk .ip-ico { margin-bottom: 0; flex: 0 0 auto; }
   .inv-set .inv-perk .ip-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .inv-set .inv-perk b { font-size: 14px; }
-  .inv-set .inv-perk .ip-ck { flex: 0 0 auto; font-size: 14px; font-weight: 800; color: #B88600; }
+  .inv-set .inv-perk .ip-ck { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: #B88600; }
   .inv-plus {
     align-self: center; width: 26px; height: 26px; margin: -3px 0; border-radius: 50%;
     background: #FFC800; color: #191F28; display: flex; align-items: center; justify-content: center;
-    font-size: 16px; font-weight: 800; line-height: 1; position: relative; z-index: 1;
+    font-size: 16px; font-weight: 700; line-height: 1; position: relative; z-index: 1;
     box-shadow: 0 2px 6px rgba(255, 200, 0, 0.4);
   }
   .inv-set-foot { margin-top: 9px; text-align: center; font-size: 11.5px; font-weight: 700; color: #8F6200; }
-  .inv-set-foot b { color: #191F28; font-weight: 800; }
+  .inv-set-foot b { color: #191F28; font-weight: 700; }
   .inv-contacts {
     width: 100%; height: 46px; margin-top: 8px;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -11176,23 +11209,23 @@
   .zone-seam .zs-mark { width: 22px; height: 10px; opacity: 0.5; }
   .zone-seam .zs-label { font-size: 12.5px; font-weight: 500; color: #6B7684; letter-spacing: -0.01em; }
 
-  /* 3) 가는 길 픽 보기 — 확실한 노란 CTA 한 개 */
-  .route-go-wrap { padding: 12px 16px 4px; background: #FFFFFF; }
+  /* 3) 가는 길 픽 보기 — v4.5.39 대표 배달앱 표준 비율(높이 44px · 모서리 12px · 15px SemiBold).
+     쨍한 노란 바를 걷어내고 차분한 회색(#F2F4F6) 버튼으로 낮춰, 위 [경로 입력 ›] 단추와
+     시선이 겹치지 않게 했습니다. 숫자 배지는 없앴습니다(목록 제목과 충돌). */
+  .route-go-wrap { padding: 10px 16px 2px; background: #FFFFFF; }
   .route-go-btn {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; height: 54px; border: 0; border-radius: 14px;
-    background: #FFC800; color: #191F28;
-    font-size: 17px; font-weight: 700; letter-spacing: -0.03em; cursor: pointer;
-    box-shadow: 0 6px 14px rgba(255, 200, 0, 0.28);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; height: 44px; padding: 0 14px;
+    border: 1px solid #E8EBEE; border-radius: 12px;
+    background: #F2F4F6; color: #191F28;
+    font-size: 15px; font-weight: 600; letter-spacing: -0.02em; cursor: pointer;
+    box-shadow: none;
     transition: transform 0.12s ease, background 0.12s ease;
   }
-  .route-go-btn:active { transform: scale(0.985); background: #F0BC00; }
-  .route-go-btn .rgb-n {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px;
-    background: #191F28; color: #FFC800; font-size: 13px; font-weight: 600;
-  }
-  .route-go-sub { margin: 8px 2px 0; text-align: center; font-size: 12.5px; font-weight: 400; color: #6B7684; }
+  .route-go-btn:active { transform: scale(0.99); background: #E5E8EB; }
+  .route-go-btn .rgo-chev { margin-left: 1px; color: #8B95A1; display: inline-flex; align-items: center; }
+  .route-go-btn .rgo-chev svg { width: 14px; height: 14px; }
+  .route-go-sub { margin: 7px 2px 0; text-align: center; font-size: 12px; font-weight: 400; color: #8B95A1; }
 
   /* 4) 동네 앱식 리스트 — 둥근 테두리 박스·가짜 아이콘 박스 제거 */
   #call-list, .map-calls { display: block; gap: 0 !important; margin: 6px 16px 0; background: #FFFFFF; border-radius: var(--sheet-r); overflow: hidden; }
@@ -11328,7 +11361,7 @@
     display: flex; align-items: center; justify-content: center; gap: 6px;
     width: 100%; height: 52px; margin: 0 0 12px;
     border: 0; border-radius: 14px; background: #FFC800; color: #191F28;
-    font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.03em;
+    font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: -0.03em;
     cursor: pointer; box-shadow: 0 6px 16px rgba(255, 200, 0, 0.28);
   }
   .vp-done:active { transform: scale(0.99); background: #F7C21A; }
@@ -11415,14 +11448,33 @@
   .sheet-x:active { background: #E5E8EB; }
   .modal-sheet { position: relative; }
 
-  /* 14) 상세 시트 [내 수령] 한 줄 금액 */
+  /* 14) 상세 시트 [내 수령] 한 줄 금액 — v4.5.39 아이폰 실화면에서 [내 / 수령], [5, / 340원]으로
+     두 줄로 찢어졌습니다. 라벨·금액은 절대 줄바꿈 없이(nowrap) 고정하고, 오른쪽 설명은 좁으면
+     아래 줄로 내려 금액이 절대 쪼개지지 않게 했습니다. */
   .net-only {
-    display: flex; align-items: baseline; gap: 8px; padding: 16px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "k v" "s s";
+    align-items: baseline; column-gap: 8px; row-gap: 3px; padding: 16px;
     border-radius: 14px; background: #F8F9FA;
   }
-  .net-only .no-k { font-size: 13px; font-weight: 500; color: #6B7684; }
-  .net-only .no-v { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #191F28; letter-spacing: -0.035em; }
-  .net-only .no-s { margin-left: auto; font-size: 12px; font-weight: 400; color: #6B7684; text-align: right; }
+  .net-only .no-k {
+    grid-area: k; flex: 0 0 auto; white-space: nowrap; word-break: keep-all;
+    font-size: 13px; font-weight: 500; color: #6B7684;
+  }
+  .net-only .no-v {
+    grid-area: v; justify-self: start; flex: 0 0 auto; white-space: nowrap; word-break: keep-all;
+    font-family: var(--font-display); font-size: clamp(19px, 5.2vw, 22px); font-weight: 700;
+    color: #191F28; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+  }
+  .net-only .no-s {
+    grid-area: s; margin: 2px 0 0; white-space: normal; word-break: keep-all;
+    font-size: 11.5px; font-weight: 400; color: #6B7684; text-align: left; line-height: 1.4;
+  }
+  /* 폭에 여유가 있는 기기(가로 430px 이상)에서는 오른쪽에 나란히 — 금액은 그대로 한 줄 */
+  @media (min-width: 430px) {
+    .net-only { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "k v s"; }
+    .net-only .no-s { margin: 0 0 0 auto; text-align: right; align-self: baseline; }
+  }
 
   /* 15) [가는 길 픽 보기] 누른 순간 — 한 번 밝아졌다 가라앉는 확인 손맛 */
   @keyframes routeGoPulse {
@@ -11711,12 +11763,12 @@
           </div><!-- /rc-body -->
         </div>
 
-        <!-- v4.5.37 확실한 노란 CTA — 누르면 바로 아래 목록으로 부드럽게 내려가고 제목이 [출발 → 도착 가는 길 픽 N건]으로 바뀝니다. -->
+        <!-- v4.5.39 내 가는 길 픽 보기 — 44px 슬림 버튼(숫자 배지 없음)·누르면 바로 아래 목록으로 부드럽게 내려갑니다. -->
         <div class="route-go-wrap" id="route-go-wrap">
-          <button type="button" class="route-go-btn" id="route-go-btn" onclick="gotoRoutePicks()" aria-label="가는 길 픽 보기">
-            <svg class="duo" style="width:19px;height:19px" aria-hidden="true"><use href="#du-search"/></svg>
-            <span id="route-go-label">가는 길 픽 보기</span>
-            <span class="rgb-n" id="route-go-count">0개</span>
+          <button type="button" class="route-go-btn" id="route-go-btn" onclick="gotoRoutePicks()" aria-label="내 가는 길 픽 보기">
+            <svg class="duo" style="width:16px;height:16px" aria-hidden="true"><use href="#du-search"/></svg>
+            <span id="route-go-label">내 가는 길 픽 보기</span>
+            <span class="rgo-chev" aria-hidden="true"><svg class="duo mono" aria-hidden="true"><use href="#du-chevron"/></svg></span>
           </button>
           <div class="route-go-sub" id="route-go-sub">가는 길 픽러너가 심부름을 대신 전해 드려요 · 기본 3,000원</div>
         </div>
@@ -11770,8 +11822,8 @@
       <div class="zone-live">
         <div class="section-head">
           <div class="sh-left">
-            <h2><svg class="duo sh-ico" aria-hidden="true"><use href="#du-fast"/></svg><span id="live-feed-title">올라온 픽 · <b id="live-feed-count">0</b>개</span><span class="lf-max hidden" id="live-feed-max"></span></h2>
-            <p class="section-note" id="live-feed-sub">1건만 담아도 바로 출발! <span class="ln-sub">(최대 3개까지 담기)</span></p>
+            <h2><svg class="duo sh-ico" aria-hidden="true"><use href="#du-fast"/></svg><span id="live-feed-title">올라온 픽 <b id="live-feed-count">0</b>개<span class="lf-lim">· 이 중 최대 3개까지 담기</span></span><span class="lf-max hidden" id="live-feed-max"></span></h2>
+            <p class="section-note" id="live-feed-sub">1건만 담아도 바로 출발!</p>
           </div>
           <div class="count-row">
             <span class="count-pill" id="call-count">0건</span>
@@ -13149,7 +13201,7 @@
         </button>
         <button type="button" class="my-row" onclick="toggleNotices(this)" aria-expanded="false" id="notice-toggle">
           <span class="ri gold"><svg class="duo ic" aria-hidden="true"><use href="#du-megaphone"/></svg></span>
-          <span class="rb"><b>공지사항</b><span>v4.5.38 · 담기·출발·지도 첫 화면 정리</span></span>
+          <span class="rb"><b>공지사항</b><span>v4.5.39 · 아이폰 폰트·금액 줄바꿈·슬림 버튼</span></span>
           <span class="chev" id="notice-chev"><svg class="duo ic" aria-hidden="true"><use href="#du-chevron"/></svg></span>
         </button>
         <div class="notice-body hidden" id="notice-body">
@@ -13379,13 +13431,13 @@
       </div>
       <!-- v4.5.22 대기업 표준 로그인 — 카카오 1초 + 네이버·구글·Apple 원형 -->
       <button type="button" class="auth-3s kakao" onclick="startWithKakao(this)">
-        <img src="/static/brand/kakao-bubble.svg?v=4538" alt="" width="20" height="20" decoding="async">
+        <img src="/static/brand/kakao-bubble.svg?v=4539" alt="" width="20" height="20" decoding="async">
         카카오로 1초 시작
       </button>
       <div class="auth-socials" role="group" aria-label="다른 방법으로 시작">
-        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버', this)"><i aria-hidden="true"><img src="/static/brand/naver.svg?v=4538" alt="" width="36" height="36" decoding="async"></i>네이버</button>
-        <button type="button" class="auth-social google" onclick="startWithProvider('구글', this)"><i aria-hidden="true"><img src="/static/brand/google.svg?v=4538" alt="" width="20" height="20" decoding="async"></i>구글</button>
-        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple', this)"><i aria-hidden="true"><img src="/static/brand/apple-white.svg?v=4538" alt="" width="18" height="18" decoding="async"></i>Apple</button>
+        <button type="button" class="auth-social naver" onclick="startWithProvider('네이버', this)"><i aria-hidden="true"><img src="/static/brand/naver.svg?v=4539" alt="" width="36" height="36" decoding="async"></i>네이버</button>
+        <button type="button" class="auth-social google" onclick="startWithProvider('구글', this)"><i aria-hidden="true"><img src="/static/brand/google.svg?v=4539" alt="" width="20" height="20" decoding="async"></i>구글</button>
+        <button type="button" class="auth-social apple" onclick="startWithProvider('Apple', this)"><i aria-hidden="true"><img src="/static/brand/apple-white.svg?v=4539" alt="" width="18" height="18" decoding="async"></i>Apple</button>
       </div>
       <button type="button" class="auth-phone-link" onclick="startWithPhone(this)">휴대폰 번호로 시작</button>
       <div class="auth-terms-line">시범판은 네 가지 방법 모두 바로 입장할 수 있어요 · 정식판은 본인인증으로 연결됩니다.</div>
@@ -14191,8 +14243,8 @@
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4538" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4538" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4539" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4539" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -14306,13 +14358,13 @@
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <img src="/static/brand/kakaotalk.svg?v=4538" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/kakaotalk.svg?v=4539" alt="" width="46" height="46" decoding="async">
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <img src="/static/brand/instagram-dm.svg?v=4538" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/instagram-dm.svg?v=4539" alt="" width="46" height="46" decoding="async">
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <img src="/static/brand/sms.svg?v=4538" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/sms.svg?v=4539" alt="" width="46" height="46" decoding="async">
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -18953,17 +19005,14 @@
     const maxWon = onWay.reduce((s, c) => s + (Number(c.price) || 0), 0);
     const titleEl = document.getElementById("live-feed-title");
     const maxEl = document.getElementById("live-feed-max");
-    const goCount = document.getElementById("route-go-count");
     const goLabel = document.getElementById("route-go-label");
-    // v4.5.38 [6]  [N건] 도배 정리 — 개수는 '개', 담기 한도는 '개'로 통일해 [최대 3건]과 헷갈리지 않게
-    if (goCount) goCount.textContent = `${onWay.length || calls.length}개`;
-    if (goLabel) {
-      goLabel.textContent = routeIsSet() ? "가는 길 픽 보기" : "가는 길 픽 보기";
-    }
+    if (goLabel) goLabel.textContent = "내 가는 길 픽 보기";
+    // v4.5.39 [올라온 픽 12개 · 이 중 최대 3개까지 담기] — 개수와 담기 한도를 한 줄에서 한 번에 읽습니다.
+    const lfLim = '<span class="lf-lim">· 이 중 최대 3개까지 담기</span>';
     if (titleEl) {
       titleEl.innerHTML = routeIsSet()
-        ? `${esc(shortPlace(myRoute.from))} → ${esc(shortPlace(myRoute.to))} 픽 <b id="live-feed-count">${onWay.length}</b>개`
-        : `올라온 픽 · <b id="live-feed-count">${calls.length}</b>개`;
+        ? `${esc(shortPlace(myRoute.from))} → ${esc(shortPlace(myRoute.to))} 픽 <b id="live-feed-count">${onWay.length}</b>개${lfLim}`
+        : `올라온 픽 <b id="live-feed-count">${calls.length}</b>개${lfLim}`;
     }
     // v4.5.38 [6]  오른쪽 끝이 잘리던 [최대 +37,...] 칩은 제거 — 제목 한 줄이 온전히 보입니다.
     if (maxEl) { maxEl.textContent = ""; maxEl.classList.add("hidden"); }
@@ -19156,7 +19205,7 @@
           <div class="sh-name">${esc(p.name)}</div>
           <div class="sh-meta">${esc(c.owner_nick)} · ${esc(modeShort(c.mode))}${matched ? " · 내가 가는 길 위" : ""}</div>
           ${sheetBadgeHtml(c)}
-          <div class="sh-price">${c.price.toLocaleString()}원<em>내 수령 ${net.toLocaleString()}원</em></div>
+          <div class="sh-price"><span class="sh-won">${c.price.toLocaleString()}원</span><em>내 수령 ${net.toLocaleString()}원</em></div>
         </div>
       </div>
       <div class="pay-strip sheet-pay"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>
@@ -19669,7 +19718,7 @@
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4538" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4539" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -21254,7 +21303,7 @@
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=4538" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=4539" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -22068,7 +22117,7 @@
     setTimeout(function () { try { fn(); } catch (e) {} }, typeof ms === "number" ? ms : 500);
   }
 
-  function showToast(msg, type) {
+  function showToast(msg, type, holdMs) {
     const el = document.getElementById("toast");
     const txt = document.getElementById("toast-msg");
     const ico = document.getElementById("toast-icon");
@@ -22087,7 +22136,7 @@
       el.classList.remove("in");
       el.classList.add("out");
       window._t2 = setTimeout(() => { el.classList.remove("show", "out"); }, 320);
-    }, 2900);
+    }, Math.max(1800, Number(holdMs) || (String(msg || "").length > 34 ? 4200 : 2900)));
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -22777,6 +22826,54 @@
   }
   /* ── v4.5.16 시그니처 `띠딩~` 효과음 (Web Audio · 외부 파일 없이) ── */
   let pickrunAudio = null;
+
+  /* ══ v4.5.39 아이폰 터치 오디오 언락 ══════════════════════════════════
+     아이폰 사파리·카톡 인앱은 ‘사용자가 직접 누른 순간’이 아니면 소리를 막습니다.
+     그래서 화면 어디든 첫 터치가 들어오는 순간 AudioContext를 만들어 깨워 두고
+     무음 버퍼를 한 번 재생합니다. 이후 담기·출발·완료·도착 알림음이 중간에
+     suspended 상태로 떨어져 소리가 안 나는 일이 없어집니다.
+     (참고: 아이폰 웹에서는 진동 API 자체가 없어 진동은 앱(TestFlight)에서만 됩니다.) */
+  let prAudioUnlocked = false;
+  function prUnlockAudio() {
+    if (prAudioUnlocked) return false;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    const kick = function (ctx) {
+      if (!ctx) return;
+      try {
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        if (src.start) src.start(0);
+      } catch (e) {}
+    };
+    try {
+      if (!pickrunAudio) pickrunAudio = new Ctx();
+      if (pickrunAudio.state === "suspended" && pickrunAudio.resume) {
+        try { pickrunAudio.resume().then(function () { kick(pickrunAudio); }).catch(function () {}); } catch (e) {}
+      }
+      kick(pickrunAudio);
+    } catch (e) {}
+    try {
+      if (!arrivalAudioCtx) arrivalAudioCtx = new Ctx();
+      if (arrivalAudioCtx.state === "suspended" && arrivalAudioCtx.resume) {
+        try { arrivalAudioCtx.resume().then(function () { kick(arrivalAudioCtx); }).catch(function () {}); } catch (e) {}
+      }
+    } catch (e) {}
+    prAudioUnlocked = (pickrunAudio && pickrunAudio.state === "running");
+    return prAudioUnlocked;
+  }
+  // 첫 터치·클릭·키 입력마다 시도하고, 한 번 깨어나면 스스로 리스너를 걷어냅니다.
+  (function bindPrAudioUnlock() {
+    const EVS = ["pointerdown", "touchstart", "mousedown", "keydown", "click"];
+    const opt = { capture: true, passive: true };
+    const handler = function () {
+      if (!prUnlockAudio()) return;
+      EVS.forEach(function (ev) { try { document.removeEventListener(ev, handler, opt); } catch (e) {} });
+    };
+    EVS.forEach(function (ev) { try { document.addEventListener(ev, handler, opt); } catch (e) {} });
+  })();
   function notifSoundAllowed() {
     if (!notifSettings.push) return false;
     if (notifSettings.sound === false) return false;
@@ -22785,6 +22882,7 @@
   }
   function pickrunSound(kind) {
     if (!notifSoundAllowed()) return false;
+    try { prUnlockAudio(); } catch (e) {}
     // v4.5.21 톤 3종 — pick: 핵심 동작(담기·출발·완료) 2음 · tap: 담기/빼기 초경량 1음 · ding: 톡 알림 1음
     // 모두 따뜻한 사인파 · 어택 5ms · 잔향 감쇠 · 가벼운 10ms 진동
     const plans = {
@@ -23259,7 +23357,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.38 업데이트 · 담기 → 추가 담기 · 하단 출발 바 · 내 위치 출발 · 지도 첫 시야", d: "2026.12.10", n: true,
+    { t: "v4.5.39 업데이트 · 아이폰 폰트·금액 줄바꿈·슬림 버튼·터치 소리", d: "2026.12.10", n: true,
+      b: "아이폰에서 직접 쓰시며 찍어 주신 화면 그대로 고쳤습니다. 폰트는 Pretendard를 외부 CDN이 아니라 우리 서버에서 직접 내려받게 바꿔, 카톡 안에서도 뭉툭한 기본 폰트로 떨어지지 않고 같은 자간(-0.02em)·굵기(400·500·600·700)로 또렷하게 나옵니다. 상세 화면의 [내 수령 5, / 340원]이 두 줄로 찢어지던 문제는 라벨과 금액을 절대 줄바꿈 없이 고정하고 화면 폭에 맞춰 크기가 줄어들게 해 어떤 금액에서도 한 줄로 나옵니다. 홈의 거대한 노란 바는 숫자 배지를 빼고 44px 슬림 버튼([내 가는 길 픽 보기])으로 낮춰 위 [경로 입력 ›] 버튼과 시선이 겹치지 않게 했고, 아래 목록 제목은 [올라온 픽 12개 · 이 중 최대 3개까지 담기]로 한 번에 읽히게 바꿨습니다. 아이폰 소리는 화면을 처음 터치하는 순간 오디오를 깨워 두어 무음 스위치가 켜져 있지 않으면 담기·출발·완료 소리가 확실히 나고, 지도·홈의 [내 위치]를 직접 누르면 위치를 그때 새로 요청하며 카톡 인앱이거나 위치 권한이 꺼져 있으면 Safari로 열기·설정 > 개인정보 보호 > 위치 서비스 안내를 띄웁니다. 아이폰 웹은 진동 기능이 없어 진동은 앱에서만 울립니다." },
+    { t: "v4.5.38 업데이트 · 담기 → 추가 담기 · 하단 출발 바 · 내 위치 출발 · 지도 첫 시야", d: "2026.12.10", n: false,
       b: "직접 써 보시며 짚어 주신 7가지만 정확히 다듬었습니다. [+ 담기]는 연노랑 바탕 + 노란 테두리의 35px 버튼이 되어 손가락으로 누르기 쉽고, 1건을 담는 순간 나머지 카드가 자동으로 [+ 추가 담기]로 바뀌며 4번째를 누르면 [담기는 한 번에 3개까지만 가능해요!]로 알려 드립니다. 담는 순간 탭 바 위로 올라오는 하단 바는 큰 글씨 [1건 담김 · 6,000원] + 노란 [지금 출발할까요? ›] + 한 줄 힌트 [1건만 담아도 바로 출발! · 최대 3건까지 추가 담기 가능]으로 바뀌었습니다. 픽존 지도는 처음부터 level 5~6으로 열려 500m~1km 우리 동네와 주변 픽이 한눈에 들어오고(후쿠오카 줌아웃 가드는 그대로), 픽 올리기는 [출발 → 도착]이 맨 위로 올라오고 그 아래 거대한 노란 배너 대신 슬림한 [타자 귀찮으면 말로 5초 만에 다 채워 드려요] 한 줄 카드가 자리합니다. 말로 5초 픽 녹음 중에는 큰 [말 다 했어요 · 바로 적기] 버튼으로 직접 끝낼 수 있고, 홈은 앱을 켜자마자 실시간 내 위치가 출발지에 [마전동 내 위치]로 자동 입력되며 도착지 옆 [☆ 자주 가는 곳]에 저장해 두면 다음부터 1탭으로 불러옵니다. 픽 올리기의 동·호수 상세 주소 칸은 처음부터 항상 보이고, [N건]이 세 번 겹치던 표기는 [올라온 픽 5개 · 최대 3개 담기]처럼 개로 통일했으며, 친구 초대는 [혜택 1 + 혜택 2 · 둘 다 2가지 전부 받아요!] 한 장의 세트 카드로 묶었습니다. 당겨서 새로고침은 최대 108px까지 손끝을 따라오고 놓으면 0.6초 iOS 스프링으로 붕~ 하고 안착합니다." },
     { t: "v4.5.37 업데이트 · 80대도 0.5초에 읽는 화면 · 말로 5초 픽 · 지도 60fps", d: "2026.12.10", n: false,
       b: "앱 전체를 [공부하지 않아도 쓰는 화면]으로 다시 그렸습니다. 두꺼운 800~900 굵기와 겹겹이 테두리 박스를 걷어내고 본문은 Pretendard 400~600, 큰 제목·금액만 Paperlogy로 정갈하게 세웠으며, 픽 카드는 흰 바탕 + 1px 구분선 위에 1줄 구래동 → 마전동 · 9,000원, 2줄 생일 케이크 2호 박스 · 오늘 18:00까지, 3줄 내 근처 400m · 내 길에서 +3분 [＋ 담기]로 뒤집었습니다. [가는 길 픽 보기]는 출발·도착 아래 확실한 노란 버튼 하나로 모으고 누르면 목록으로 내려가 제목이 [출발 → 도착 가는 길 픽 N건]으로 바뀝니다. 픽 올리기는 [말로 5초 만에 픽 올리기] 배너가 맨 위에 서고, 말하는 동안 목소리에 맞춰 파형이 살아 움직이며 끝나면 띠딩♪ 소리와 함께 Gemini가 출발·도착·물건·받는 분·금액을 정리해 [가는 길 픽러너에게 부탁할까요?] 카드로 띄우고 음성으로도 읽어 줍니다([네, 부탁할게요!] · 다시 말하기 · 바로 적기, 요청 직후엔 수수료 0원 [바로 취소]). 픽존 지도는 지도 위 손가락을 순정 카카오맵 제스처에 100% 넘겨 티맵급으로 부드럽게 움직이고, 앱을 열면 후쿠오카까지 풀리던 화면 대신 0초에 내 위치 우리 동네(500m~1km)로 열리며 오른쪽 아래 버튼에 [내 위치]라고 적었습니다. 채팅은 설명·안내 박스·후기 카드를 걷어내고 알약 3개와 얇은 구분선 목록만, 내 정보는 맨 위 [이번 달 번 돈 + 출금·정산] 카드와 1줄 메뉴 4개(지금 가는 중·지난 내역·친구 초대 혜택·설정·안심센터)로 다이어트했고, 지난 내역은 눌렀을 때만 펼쳐집니다. 알림함에는 우측 상단 X를 넣어 어르신도 갇히지 않게 했고, AI 도우미·FAQ에서 대표자 개인 전화번호를 걷어냈습니다." },
@@ -23311,7 +23411,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.38")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.39")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -25442,11 +25542,37 @@
     return PR_GPS.at ? Math.max(0, Math.round((Date.now() - PR_GPS.at) / 1000)) : null;
   }
 
-  // 부드러운 안내 — 같은 말을 반복하지 않습니다.
-  function gpsTell(msg, kind) {
-    if (PR_GPS.told === msg) return;
+  // 부드러운 안내 — 같은 말을 반복하지 않습니다. (직접 누른 경우 force로 다시 보여 줍니다)
+  function gpsTell(msg, kind, force) {
+    if (!force && PR_GPS.told === msg) return;
     PR_GPS.told = msg;
     try { showToast(msg, kind || "fast"); } catch (e) {}
+  }
+
+  /* v4.5.39 카톡·인스타 인앱 브라우저 판별 — 이 안에서는 위치 권한 창이 안 뜨는 경우가 많습니다. */
+  function prInAppBrowser() {
+    const ua = navigator.userAgent || "";
+    if (/KAKAOTALK/i.test(ua)) return "카카오톡";
+    if (/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(ua)) return "이 앱";
+    return "";
+  }
+  /* [내 위치]를 직접 눌렀는데 실패했을 때 — 무엇을 하면 되는지 한 번에 알려 줍니다. */
+  function gpsManualGuide(err) {
+    const code = err && err.code;
+    const inapp = prInAppBrowser();
+    let msg;
+    if (inapp) {
+      msg = inapp + " 안에서는 위치가 잡히지 않아요 · 오른쪽 위 ⋯에서 ‘Safari로 열기’ 후 [내 위치]를 다시 눌러 주세요";
+    } else if (code === 1 || PR_GPS.state === "denied") {
+      msg = "위치 권한이 꺼져 있어요 · 설정 > 개인정보 보호 > 위치 서비스에서 Safari를 켜고 [내 위치]를 다시 눌러 주세요";
+    } else if (code === 3) {
+      msg = "위치를 찾는 데 시간이 걸려요 · 잠시 뒤 [내 위치]를 다시 눌러 주세요 (실내에서는 창가에서)";
+    } else if (PR_GPS.state === "unsupported") {
+      msg = "이 브라우저는 위치 기능을 지원하지 않아요 · Safari로 열어 주세요";
+    } else {
+      msg = "지금 위치를 받을 수 없어요 · 잠시 뒤 [내 위치]를 다시 누르거나 Safari로 열어 주세요";
+    }
+    gpsTell(msg, "alert", true);
   }
 
   function gpsStateLabel() {
@@ -25498,10 +25624,12 @@
     if (typeof prShareRunnerLocation === "function") { try { prShareRunnerLocation(false); } catch (e) {} }
   }
 
-  function gpsFail(err) {
+  function gpsFail(err, opts) {
     const code = err && err.code;
     PR_GPS.state = (code === 1) ? "denied" : "error";
     gpsPaintUi();
+    // v4.5.39 직접 누른 경우 — 사파리/설정 안내를 확실하게 한 번 더
+    if (opts && opts.manual) { gpsManualGuide(err); return; }
     if (code === 1) {
       gpsTell("위치 권한이 꺼져 있어 기본 위치(김포 구래)로 보여 드려요 · 브라우저 설정에서 위치를 켜면 실제 내 위치가 나와요", "alert");
     } else if (code === 3) {
@@ -25534,7 +25662,10 @@
     if (!gpsSupported()) {
       PR_GPS.state = "unsupported";
       gpsPaintUi();
-      if (!o.silent) gpsTell("이 브라우저는 위치 기능을 지원하지 않아 기본 위치로 보여 드려요");
+      if (!o.silent) {
+        if (o.manual) gpsManualGuide({ code: 0 });
+        else gpsTell("이 브라우저는 위치 기능을 지원하지 않아 기본 위치로 보여 드려요");
+      }
       return;
     }
     if (PR_GPS.state === "asking") return;
@@ -25554,7 +25685,7 @@
           if (typeof o.then === "function") o.then(gpsFix());
         },
         function (err) {
-          gpsFail(err);
+          gpsFail(err, o);
           if (typeof o.fail === "function") o.fail(err);
         },
         { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 }
@@ -25590,6 +25721,8 @@
 
   // 지도 [현재 위치] 버튼 — 실제 내 위치로 이동(권한이 없으면 그때 요청)
   function prGoMyLocation() {
+    // v4.5.39 [내 위치]를 직접 누르면 그때 항상 새로 요청합니다 (인앱/iOS 권한 꺼짐 안내 포함)
+    try { if (PR_GPS.state === "asking") return; } catch (e) {}
     const go = function () {
       const f = gpsFix();
       if (!f) return;
@@ -25604,7 +25737,7 @@
       showToast(`현재 위치로 이동했어요 · 정확도 ±${Math.round(f.acc || 30)}m`, "fast");
     };
     if (gpsFix() && gpsAgeSec() != null && gpsAgeSec() < 120) { go(); return; }
-    requestGps({ then: go });
+    requestGps({ then: go, manual: true });
   }
 
   // 내가 가는 길 — 출발지를 지금 내 위치로
@@ -25622,7 +25755,7 @@
       if (typeof onAddrInput === "function") { try { onAddrInput("rfrom", "현재 위치"); } catch (e) {} }
     };
     if (gpsFix() && gpsAgeSec() != null && gpsAgeSec() < 120) { apply(); return; }
-    requestGps({ then: apply });
+    requestGps({ then: apply, manual: true });
   }
 
 

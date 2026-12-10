@@ -8,7 +8,23 @@
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <title>픽런(PickRun) 이용약관 · 개인정보처리방침</title>
+<!-- v4.5.39 본문 폰트 = Pretendard 로컬 서빙(외부 CDN 지연·차단과 무관) -->
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4539" crossorigin>
 <style>
+  @font-face {
+    font-family: "Pretendard";
+    font-style: normal;
+    font-weight: 45 920;
+    font-display: swap;
+    src: url("/static/fonts/PretendardVariable.woff2?v=4539") format("woff2");
+  }
+  @font-face {
+    font-family: "Pretendard Extra";
+    font-style: normal;
+    font-weight: 45 920;
+    font-display: swap;
+    src: url("/static/fonts/PretendardExtra.woff2?v=4539") format("woff2");
+  }
   :root {
     --bg: #F5F6FA; --surface: #FFFFFF; --border: #DCE2EE;
     --text: #0F172A; --muted: #52607A; --primary: #122347; --soft: #E8EDF7;
@@ -19,7 +35,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-family: "Pretendard", "Pretendard Extra", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     line-height: 1.68;
   }
   .wrap { max-width: 760px; margin: 0 auto; padding: 18px 18px 60px; }
