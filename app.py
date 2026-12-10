@@ -70,6 +70,7 @@ GEMINI_MODELS = ([GEMINI_MODEL] + [m for m in ("gemini-2.5-flash-lite", "gemini-
                  if m != GEMINI_MODEL])
 GEMINI_HELP_TOKENS = 900
 AI_LAST_ERROR = {"model": "", "status": 0, "msg": "", "at": 0}
+AI_LAST_TRACE = []            # v4.5.40 진단 — 마지막 시도(최대 6개)의 모델·HTTP·후보·finishReason
 AI_DAILY_LIMIT = 30              # 과금 방어 — 사용자(쿠키 uid)당 1일 AI 호출 30회
 AI_HELP_QUESTION_MAX = 300
 AI_HELP_SYSTEM = (
@@ -936,6 +937,15 @@ def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, js
     for model in (models or GEMINI_MODELS):
         for budget, tokens in ((0, want_tokens), (None, max(want_tokens, 2048))):
             body, status = _gemini_request(model, parts, system_text, temperature, tokens, json_mode, budget)
+            info = {"model": model, "budget": budget, "http": status}
+            if body is not None:
+                cands = body.get("candidates") or []
+                info["cands"] = len(cands)
+                info["finish"] = (cands[0].get("finishReason") if cands else None)
+                info["block"] = (body.get("promptFeedback") or {}).get("blockReason")
+                info["keys"] = sorted(body.keys())[:6]
+            AI_LAST_TRACE.append(info)
+            del AI_LAST_TRACE[:-6]
             if body is None:
                 if status in (400, 401, 403):
                     return None          # 키·권한 문제 — 다른 모델도 같습니다
@@ -3673,9 +3683,28 @@ def ai_voice():
 
 @app.get("/api/ai/diag")
 def ai_diag():
-    """v4.5.40 AI 연결 진단 — 키 값은 절대 내보내지 않고 상태·모델·최근 오류만 보여 줍니다."""
-    return jsonify(ok=True, version=APP_VERSION, key=gemini_available(), model=GEMINI_MODEL,
-                   models=GEMINI_MODELS, last=AI_LAST_ERROR)
+    """v4.5.40 AI 연결 진단 — 키 값은 절대 내보내지 않고 상태·모델·최근 시도만 보여 줍니다.
+
+    `?probe=1`이면 아주 짧은 시험 호출 1회를 더해 응답 구조(후보 수·finishReason·차단 사유)를
+    함께 돌려줍니다. 키 값 자체는 어떤 경우에도 나가지 않습니다.
+    """
+    out = {"ok": True, "version": APP_VERSION, "key": gemini_available(), "model": GEMINI_MODEL,
+           "models": GEMINI_MODELS, "last": AI_LAST_ERROR, "trace": AI_LAST_TRACE}
+    if request.args.get("probe") == "1" and gemini_available():
+        body, status = _gemini_request(GEMINI_MODEL, [{"text": "핑"}],
+                                       "아주 짧게 '준비 완료'라고만 답해.", 0.0, 64, False, 0)
+        probe = {"http": status}
+        if body is not None:
+            cands = body.get("candidates") or []
+            probe.update({
+                "cands": len(cands),
+                "finish": (cands[0].get("finishReason") if cands else None),
+                "block": (body.get("promptFeedback") or {}).get("blockReason"),
+                "keys": sorted(body.keys())[:8],
+                "text_len": len(_gemini_text_of(body) or ""),
+            })
+        out["probe"] = probe
+    return jsonify(out)
 
 
 @app.get("/api/calls/<cid>/chat")
