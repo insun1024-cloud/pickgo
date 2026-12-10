@@ -94,20 +94,21 @@ def client_checks():
     check("GET / → 200", r.status_code == 200, f"{r.status_code}")
     check("메인 화면에 브랜드 표기", "픽런" in body and "PickRun" in body)
     check("로고 경로 /static/logo.png", '/static/logo.png' in body)
-    check("PWA manifest 연결", '/static/manifest.json' in body)
+    check("PWA manifest 연결", '<link rel="manifest" href="/manifest.json?v=4534">' in body
+          and '/static/manifest.json' in c.get('/sw.js').get_data(as_text=True))
     check("apple-mobile-web-app-capable 메타", "apple-mobile-web-app-capable" in body)
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickgo-3pb1.onrender.com/static/logo-512.png?v=4533"
+    OG_IMG = "https://pickgo-3pb1.onrender.com/static/icons/icon-512.png?v=4534"
     check("OG: og:image = P+→ 로고 + 캐시버스터 v=4532",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
-    check("OG: og:image:alt = 픽런(PickRun) 로고",
-          '<meta property="og:image:alt" content="픽런 P + → 로고">' in head)
+    check("OG: og:image:alt = 픽런 P + → 아이콘",
+          '<meta property="og:image:alt" content="픽런 P + → 아이콘">' in head)
     check("화면에 옛 브랜드명(픽고·PickGo) 없음",
           "픽고" not in body and "PickGo" not in body,
           str([l.strip()[:40] for l in body.splitlines() if "픽고" in l or "PickGo" in l][:3]))
-    check("푸터 브랜드·버전 표기", "PickRun v4.5.33 · 전국 서비스" in body)
+    check("푸터 브랜드·버전 표기", "PickRun v4.5.34 · 전국 서비스" in body)
     # ── v4.5.15 대기업 시그니처 (2색 SVG · 3색 팔레트 · 손맛 · 신뢰) ──
     check("v4.5.15 만화풍 PNG 스티커 아이콘 0건(화면 전체)",
           not re.search(r"/static/icon_[a-z]+\\.png", body),
@@ -516,7 +517,7 @@ def client_checks():
     check("[금액 결제하기] = 약관 동의 가드 + 등록 실행 + 완료 토스트",
           "async function confirmRequest() {" in body
           and 'id="confirm-pay-terms"' in body
-          and body.split("async function confirmRequest() {")[1][:600].count("await postRequest();") == 1
+          and body.split("async function confirmRequest() {")[1][:1800].count("await postRequest();") == 1
           and "픽 요청이 완료됐어요! 지금 뜬 픽에 올라갔습니다." in body)
     check("고액(3만원 이상) 확인은 같은 창에 통합(이중 팝업 없음)",
           'id="confirm-high-note"' in body and "selectedPrice >= 30000" in body
@@ -652,7 +653,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.33", (c.get("/healthz").get_json() or {}).get("version") == "4.5.33",
+    check("앱 버전 4.5.34", (c.get("/healthz").get_json() or {}).get("version") == "4.5.34",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1377,8 +1378,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.33 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.33"
-          and "pickrun-shell-v38" in pickrun.SW_JS and "logo-512.png?v=4533" in body)
+    check("v4.5.34 캐시 키 갱신(버전·서비스워커·og 이미지)", pickrun.APP_VERSION == "4.5.34"
+          and "pickrun-shell-v39" in pickrun.SW_JS and "/static/icons/icon-512.png?v=4534" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1444,7 +1445,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v37)", sw_body == pickrun.SW_JS and "pickrun-shell-v38" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v39)", sw_body == pickrun.SW_JS and "pickrun-shell-v39" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -2027,9 +2028,9 @@ def client_checks():
           "내가 가는 길" in body and body.count("내 가는 길") <= 1
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and 'aria-label="내가 가는 길 경로 입력하기"' in body)
-    check("v4.5.33 공지사항 최신 = v4.5.33 · 푸터·서비스워커 버전 일치",
-          "v4.5.33 업데이트" in body and "pickrun-shell-v38" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.33")
+    check("v4.5.34 공지사항 최신 = v4.5.34 · 푸터·서비스워커 버전 일치",
+          "v4.5.34 업데이트" in body and "pickrun-shell-v39" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.34")
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2631,8 +2632,8 @@ def client_checks():
     check("v4.5.25 ⑮ 개인사업자 '픽런 654-05-03925' + 모든 모달 Escape",
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
-    check("v4.5.33 ⑯ 버전 4.5.33 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.33" and "pickgo-shell" not in body
+    check("v4.5.33 ⑯ 버전 4.5.34 · 전 버튼 검증 배선",
+          pickrun.APP_VERSION == "4.5.34" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -2903,10 +2904,10 @@ def client_checks():
           "function busyStart" in body and "function busyEnd" in body
           and "function busyBtn" in body and "busyStart(\"confirm-request\")" in body
           and "busyStart(\"advance:\" + id)" in body and ".is-busy" in body)
-    check("v4.5.32 ⑤ 버전 통일 = 4.5.33 · ?v=4533 · shell-v38",
-          "PickRun v4.5.33 · 전국 서비스" in body and "?v=4533" in body
-          and "?v=4531" not in body and "v4.5.33 업데이트" in body
-          and "pickrun-shell-v38" in pickrun.SW_JS)
+    check("v4.5.32 ⑤ 버전 통일 = 4.5.34 · ?v=4534 · shell-v39",
+          "PickRun v4.5.34 · 전국 서비스" in body and "?v=4534" in body
+          and "?v=4531" not in body and "v4.5.34 업데이트" in body
+          and "pickrun-shell-v39" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('id="zone-divider"', 1)[0]
@@ -3019,7 +3020,7 @@ def client_checks():
           and "동의하고 입장하기" in body and "auth-flash" in body)
     check("v4.5.32 ③ 은행 10곳 = 공식 CI 파일 내장(/static/banks/*.svg)",
           "const PAYOUT_BANKS" in body
-          and body.count("/static/banks/${b.f}?v=4533") == 1
+          and body.count("/static/banks/${b.f}?v=4534") == 1
           and 'class="bt-logo" aria-hidden="true"' in body
           and ".bank-tile .bt-logo img { width: 30px" in body
           and "svg: `<svg viewBox" not in body.split("const PAYOUT_BANKS")[1].split("];")[0])
@@ -3041,7 +3042,7 @@ def client_checks():
     check("v4.5.32 ⑦ 공유·로그인 공식 아이콘 파일 7종 실재",
           set(BRAND_FILES).issubset(set(brand_present)),
           f"{len(brand_present)}개: {brand_present}")
-    ok_brand_refs = all(("/static/brand/%s?v=4533" % f) in body for f in
+    ok_brand_refs = all(("/static/brand/%s?v=4534" % f) in body for f in
                         ("kakaotalk.svg", "instagram-dm.svg", "sms.svg",
                          "kakao-bubble.svg", "naver.svg", "google.svg", "apple-white.svg"))
     check("v4.5.32 ⑦ 카톡·인스타 DM·문자·카카오·네이버·구글·Apple = 공식 아이콘 참조",
@@ -3151,11 +3152,156 @@ def client_checks():
           and '"켜짐 · 맑은 띠딩~ 소리와 10ms 톡"' not in body
           and 'id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>' in body
           and '"픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"' not in body)
-    check("v4.5.33 ④ 버전 = 4.5.33 · shell-v38 · ?v=4533 · 공지 1건(이전 항목 n:false)",
-          pickrun.APP_VERSION == "4.5.33" and "pickrun-shell-v38" in pickrun.SW_JS
-          and "?v=4533" in body and "?v=4532" not in body
-          and 'window.APP_VERSION || "4.5.33"' in body
-          and "{ t: \"v4.5.33 업데이트" in body)
+    check("v4.5.33 ④ 버전 = 4.5.34 · shell-v39 · ?v=4534 · 공지 1건(이전 항목 n:false)",
+          pickrun.APP_VERSION == "4.5.34" and "pickrun-shell-v39" in pickrun.SW_JS
+          and "?v=4534" in body and "?v=4533" not in body
+          and 'window.APP_VERSION || "4.5.34"' in body
+          and '{ t: "v4.5.33 업데이트 · 픽 카드 경로 띄어쓰기 + 내 정보 혜택 한 곳 정리", d: "2026.12.10", n: false,' in body
+          and '{ t: "v4.5.34 업데이트' in body)
+
+    # ══════════════════════════════════════════════════════════════════
+    # v4.5.34 실연동 완전체 — 실시간 GPS · Gemini 2.5 Flash · 포트원 V2 · PWA
+    # ══════════════════════════════════════════════════════════════════
+    check("v4.5.34 ① 실시간 GPS — watchPosition·5초 서버 공유·핀 부드러운 이동·남은 거리/ETA",
+          "navigator.geolocation.watchPosition" in body
+          and "function prShareRunnerLocation" in body
+          and "api/calls/${c.id}/location" in body
+          and "function prRunnerRemain" in body and "setLatLng" in body
+          and ".leaflet-marker-icon.pr-runner-icon { transition: transform 0.9s linear; }" in body
+          and "픽러너 위치 공유 중" in body and "남은 " in body)
+    check("v4.5.34 ① GPS 권한 거부·미지원이면 기존 경로 안내로 fallback · 완료/취소 좌표 0 유지",
+          "function gpsFail" in body and "기본 위치(김포 구래)" in body
+          and "def _purge_runner_location" in open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
+          and "runner_lat = 0, runner_lng = 0" in open(os.path.join(HERE, "app.py"), encoding="utf-8").read())
+
+    app_src = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
+    reqs = open(os.path.join(HERE, "requirements.txt"), encoding="utf-8").read()
+    check("v4.5.34 ② Gemini 2.5 Flash REST — 표준 라이브러리만 · 모델 고정 · 추가 패키지 0",
+          pickrun.GEMINI_MODEL == "gemini-2.5-flash"
+          and pickrun.GEMINI_ENDPOINT == ("https://generativelanguage.googleapis.com/v1beta/models/"
+                                          "{model}:generateContent")
+          and "urllib.request" in app_src and "import google" not in app_src
+          and "google-generativeai" not in reqs and "google-genai" not in reqs)
+    check("v4.5.34 ② AI 도우미 시스템 프롬프트 = 약관·11%·3,000원·1원 인증·분쟁·안전·직거래 제재",
+          all(k in pickrun.AI_HELP_SYSTEM for k in
+              ("11%", "3,000원", "1원", "분쟁", "안심센터", "에스크로", "도어픽", "직거래"))
+          and pickrun.AI_DAILY_LIMIT == 30)
+    check("v4.5.34 ② AI 크기·무게 프롬프트 = 운반만 · 물건값/가격 금지 · JSON 4줄",
+          "물건값·가격·품질·추천은 절대 말하지 않는다" in pickrun.AI_SIZE_SYSTEM
+          and all(k in pickrun.AI_SIZE_SYSTEM for k in ("size", "people", "transit", "caution")))
+
+    d = c.post("/api/ai/help", json={"q": "수수료가 얼마예요?"}).get_json() or {}
+    check("v4.5.34 ② AI 도우미 — 키 없으면 규칙 답변 fallback(engine=rules) · 1일 30회 쿼터",
+          d.get("ok") is True and d.get("engine") == "rules" and d.get("fallback") is True
+          and (d.get("quota") or {}).get("limit") == 30 and (d.get("quota") or {}).get("left") == 30)
+    check("v4.5.34 ② AI 도우미 빈 질문 = 400",
+          c.post("/api/ai/help", json={"q": "   "}).status_code == 400)
+
+    _cid = ((c.get("/api/load").get_json() or {}).get("calls") or [{}])[0].get("id")
+    d = c.post(f"/api/calls/{_cid}/ai-check", json={"question": ""}).get_json() or {}
+    fee = d.get("fee_tip") or {}
+    check("v4.5.34 ② AI 크기·무게 확인 = 4답변 + 권장 심부름비(수수료 11% 제외) + engine/quota",
+          d.get("ok") is True and len(d.get("answers") or []) == 4
+          and fee.get("amount", 0) >= 3000
+          and fee.get("net") == round(fee.get("amount", 0) * 0.89)
+          and "물건값 아님" in (fee.get("note") or "")
+          and d.get("engine") in ("gemini", "rules")
+          and (d.get("quota") or {}).get("limit") == 30)
+    check("v4.5.34 ② AI 가격·품질 질문은 AI 앞단에서 그대로 차단",
+          (c.post(f"/api/calls/{_cid}/ai-check",
+                  json={"question": "이 물건 얼마짜리야? 살까?"}).get_json() or {}).get("blocked") is True)
+
+    # Gemini 경로 실증 — 네트워크 없이 응답 본문이 그대로 화면 답변이 되는지
+    _prev_key, _prev_gen = pickrun.GEMINI_API_KEY, pickrun.gemini_generate
+    _prev_limit = pickrun.AI_DAILY_LIMIT
+    try:
+        conn = pickrun.get_db()
+        conn.execute("DELETE FROM ai_usage")
+        conn.commit()
+        conn.close()
+        pickrun.GEMINI_API_KEY = "test-key"
+        pickrun.gemini_generate = lambda *a, **k: "심부름비의 11%가 수수료이고 최소 심부름비는 3,000원이에요."
+        d = c.post("/api/ai/help", json={"q": "수수료 알려줘"}).get_json() or {}
+        check("v4.5.34 ② Gemini 응답 → AI 도우미 답변(engine=gemini) · 쿼터 1회 차감",
+              d.get("engine") == "gemini" and "11%" in (d.get("answer") or "")
+              and (d.get("quota") or {}).get("used") == 1)
+        pickrun.gemini_generate = lambda *a, **k: json.dumps(
+            {"size": "약 3kg · 한 손 가방 하나", "people": "혼자 가능",
+             "transit": "도보·자전거 가능", "caution": "수평으로 들고 이동"})
+        d = c.post(f"/api/calls/{_cid}/ai-check", json={"question": "혼자 들 수 있나요?"}).get_json() or {}
+        check("v4.5.34 ② 사진/설명 분석 JSON → 4답변(engine=gemini) · 권장 요금 유지",
+              d.get("engine") == "gemini" and len(d.get("answers") or []) == 4
+              and d["answers"][0]["value"].startswith("약 3kg")
+              and (d.get("fee_tip") or {}).get("amount", 0) >= 3000)
+        pickrun.AI_DAILY_LIMIT = 3   # 위 두 번 사용 + 1회 남음
+        pickrun.gemini_generate = lambda *a, **k: None
+        pickrun.AI_DAILY_LIMIT = 3
+        r3 = c.post("/api/ai/help", json={"q": "환불은요?"}).get_json() or {}
+        r4 = c.post("/api/ai/help", json={"q": "환불은요?"}).get_json() or {}
+        check("v4.5.34 ② 일일 한도 — 넘으면 Gemini 호출 없이 규칙 답변(quota)",
+              r3.get("engine") == "rules" and r3.get("reason") == "api_error"
+              and r4.get("reason") == "quota" and (r4.get("quota") or {}).get("left") == 0)
+    finally:
+        pickrun.GEMINI_API_KEY, pickrun.gemini_generate = _prev_key, _prev_gen
+        pickrun.AI_DAILY_LIMIT = _prev_limit
+
+    cfg = c.get("/api/payments/portone/config").get_json() or {}
+    check("v4.5.34 ③ 포트원 V2 — config(키 없으면 screen) · SDK 주소 · verify 경로",
+          cfg.get("ok") is True and cfg.get("configured") is False and cfg.get("mode") == "screen"
+          and cfg.get("sdk_url") == "https://cdn.portone.io/v2/browser-sdk.js"
+          and cfg.get("verify_url") == "/api/payments/portone/verify"
+          and cfg.get("currency") == "CURRENCY_KRW"
+          and "window.PICKRUN_PORTONE_SDK" in body)
+    v = c.post("/api/payments/portone/verify",
+               json={"payment_id": "pickrun-smoke-1", "amount": 3500}).get_json() or {}
+    check("v4.5.34 ③ 결제 검증 — 키 없으면 verified=false(실결제로 가장하지 않음)",
+          v.get("ok") is True and v.get("verified") is False and v.get("mode") == "screen")
+    check("v4.5.34 ③ 결제창은 설정된 배포에서만 — requestPayment · 검증 실패 시 등록 중단",
+          "PortOne.requestPayment" in body and "prPortonePay(payAmount)" in body
+          and "if (!paid) return;" in body
+          and "def portone_verify" in app_src
+          and "api.portone.io/payments/" in app_src
+          and "PORTONE_API_SECRET" in app_src)
+    conn = pickrun.get_db()
+    pay_cols = {r[1] for r in conn.execute("PRAGMA table_info(payments)").fetchall()}
+    conn.close()
+    check("v4.5.34 ③ payments 검증 기록 테이블(paymentId 1회만 적립)",
+          {"payment_id", "uid", "call_id", "amount", "status", "verified_at"} <= pay_cols)
+    env_ex = open(os.path.join(HERE, ".env.example"), encoding="utf-8").read()
+    check("v4.5.34 ③ .env.example = PORTONE_STORE_ID·CHANNEL_KEY·API_SECRET·GEMINI_API_KEY",
+          all(k in env_ex for k in ("PORTONE_STORE_ID", "PORTONE_CHANNEL_KEY", "PORTONE_API_SECRET",
+                                    "GEMINI_API_KEY")))
+
+    check("v4.5.34 ④ 첫 화면 하단 사업자 정보(상호·대표·등록번호 / 주소 / 고객센터)",
+          '<div class="biz-legal" id="biz-legal">' in body
+          and "<b>상호</b> 픽런 · <b>대표</b> 신인선 · <b>사업자등록번호</b> 654-05-03925" in body
+          and "인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)" in body
+          and "insun1024@gmail.com · 010-2715-3499" in body)
+
+    mf_resp = c.get("/manifest.json")
+    mfj = mf_resp.get_json() or {}
+    check("v4.5.34 ④ GET /manifest.json = 200 · application/manifest+json · 아이콘 4종 · 기본 3,000원",
+          mf_resp.status_code == 200
+          and "manifest+json" in (mf_resp.headers.get("Content-Type") or "")
+          and mfj.get("start_url") == "/" and mfj.get("display") == "standalone"
+          and len(mfj.get("icons") or []) == 4
+          and "3,000원" in (mfj.get("description") or "")
+          and "5,000원" not in (mfj.get("description") or ""))
+    icon_paths = [i.get("src") for i in (mfj.get("icons") or [])] + [
+        "/static/icons/icon-192.png", "/static/icons/apple-touch-icon-180.png"]
+    check("v4.5.34 ④ static/icons 5종 실제 파일 200",
+          all(p and c.get(p).status_code == 200 for p in icon_paths)
+          and all("static/icons/" in (p or "") for p in icon_paths))
+    head_html = body.split("</head>", 1)[0]
+    check("v4.5.34 ④ head: manifest·icon·apple-touch-icon → /manifest.json · static/icons",
+          '<link rel="manifest" href="/manifest.json?v=4534">' in head_html
+          and 'href="/static/icons/icon-192.png?v=4534"' in head_html
+          and 'href="/static/icons/apple-touch-icon-180.png?v=4534"' in head_html)
+    check("v4.5.34 ④ OG 카드 = 픽런 아이콘 512 · og:url/제목/설명",
+          'content="https://pickgo-3pb1.onrender.com/static/icons/icon-512.png?v=4534"' in head_html
+          and '<meta property="og:url" content="https://pickgo-3pb1.onrender.com/">' in head_html
+          and '<meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">' in head_html
+          and "og:description" in head_html)
 
     mf = c.get("/static/manifest.json").get_json() or {}
     check("manifest 이름/시작주소/아이콘",
@@ -3182,7 +3328,7 @@ def server_checks():
             except Exception:
                 time.sleep(0.4)
         check("실제 서버 기동 (python app.py)", ok)
-        for path in ("/", "/api/load", "/terms", "/sw.js"):
+        for path in ("/", "/api/load", "/terms", "/sw.js", "/manifest.json", "/account-delete"):
             with urllib.request.urlopen(BASE + path, timeout=10) as resp:
                 check(f"실서버 GET {path} → 200", resp.status == 200, f"{resp.status}")
         with urllib.request.urlopen(BASE + "/api/load", timeout=10) as resp:
@@ -3190,10 +3336,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.33", health.get("version") == "4.5.33", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.34", health.get("version") == "4.5.34", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v38", "pickrun-shell-v38" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v39", "pickrun-shell-v39" in swjs)
     finally:
         proc.terminate()
         try:

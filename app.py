@@ -10,6 +10,7 @@
 """
 
 import base64
+import datetime
 import html as html_lib
 import json
 import math
@@ -17,6 +18,9 @@ import os
 import re
 import sqlite3
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 import zlib
 from flask import Flask, Response, jsonify, make_response, render_template, request
@@ -39,7 +43,55 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.33"
+APP_VERSION = "4.5.34"
+
+# ── v4.5.34 Gemini 2.5 Flash 실연동 (AI 도우미 · AI 크기·무게 확인) ─────────
+# Render에 등록된 GEMINI_API_KEY 환경변수를 그대로 씁니다. 추가 pip 패키지 없이
+# 표준 라이브러리(urllib.request)로 REST를 호출해 의존성 충돌을 만들지 않습니다.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_TIMEOUT_SEC = 12          # 무료 서버·모바일에서 기다리게 하지 않는 상한
+GEMINI_MAX_OUTPUT_TOKENS = 480
+AI_DAILY_LIMIT = 30              # 과금 방어 — 사용자(쿠키 uid)당 1일 AI 호출 30회
+AI_HELP_QUESTION_MAX = 300
+AI_HELP_SYSTEM = (
+    "너는 픽런(PickRun)의 24시간 AI 고객센터 상담원이다. 픽런은 동네 배달·심부름 매칭 앱이고,"
+    " 전화 상담은 운영하지 않는다. 아래 확정 사실만 근거로 한국어로 간결하게 답한다.\n"
+    "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,000원(5kg 초과 8,000원, 대형·2인 20,000원)이다."
+    " 맡기는 분 안심이용료 500원, 픽러너 중개수수료는 심부름비의 11%(픽러너 89% 수령)다."
+    " 결제금은 완료 전까지 에스크로에 보관되고, 맡기는 분이 [픽 받았어요]를 누르면 즉시 정산된다."
+    " 2시간 무응답이면 자동 확정, 분쟁·이의·신고가 있으면 확인이 끝날 때까지 정산이 보류된다."
+    " 출금은 계좌 인증(1원 입금자명 4자리 확인)이 끝나야 된다.\n"
+    "[취소·환불] 픽러너 수락 전·매칭 실패·출발 전 실수 취소는 전액 환불. 출발 후 취소는 제한되고,"
+    " 승인 시 기본료 2,000원 + 이동 구간 50% 보상. 카드 환불은 카드사 처리로 3~7영업일 걸린다.\n"
+    "[안전] 기본은 문 앞 비대면 도어픽(픽업 컷·문 앞 컷). 위급 상황은 상단 안심센터 → 112 연결."
+    " 대면 전달은 CCTV가 있는 안심 픽존에서만. 위험물·현금·귀금속·불법물품은 접수 불가."
+    "[금지] 앱 밖 직거래 유도, 번호·계좌 공유는 금지(1회 경고·2회 7일 정지·3회 영구 정지)."
+    " 픽런은 운송만 중개하며 물건값·상품 가치·품질·추천은 판단하지 않고 물품 대금에 관여하지 않는다.\n"
+    "[말투] 반말·존댓말 섞지 말고 정중한 해요체. 3~5문장, 350자 이내. 목록이 필요하면 '·'로 2~3줄."
+    " 확정되지 않은 내용은 추측하지 말고 '앱 내 채팅·문자 문의로 접수해 주세요'라고 안내한다."
+    " 인사말·되묻는 질문으로 시작하지 말고 바로 답한다.\n\n"
+    "[이용약관·운영정책 발췌]\n{terms}"
+)
+AI_SIZE_SYSTEM = (
+    "너는 픽런(PickRun)의 'AI 크기·무게 확인' 도우미다. 픽 사진과 물건 설명을 보고"
+    " 운반 가능성만 판단한다. 반드시 JSON 하나만 출력한다(설명 문장 없이).\n"
+    '{"size": "예상 크기·무게 한 줄(예: 약 3kg · 한 손 가방 하나 크기)", '
+    '"people": "혼자/2인 판단 한 줄", "transit": "도보·자전거·차량 중 가능한 이동수단 한 줄", '
+    '"caution": "운반 시 주의점 한 줄"}\n'
+    "각 값은 45자 이내, 물건값·가격·품질·추천은 절대 말하지 않는다. 확실하지 않으면"
+    " '사진만으로는 어려워요 · 요청자에게 한 번 더 확인'처럼 솔직하게 쓴다."
+)
+# ── v4.5.34 포트원(PortOne) V2 결제 — 키가 없으면 기존 안전 모의 결제 ────────
+# PORTONE_STORE_ID·PORTONE_CHANNEL_KEY(브라우저 공개값)와 PORTONE_API_SECRET(서버 전용)이
+# 모두 있으면 실제 결제창을 부르고 서버에서 결제 내역을 다시 확인합니다.
+PORTONE_STORE_ID = os.environ.get("PORTONE_STORE_ID", "").strip()
+PORTONE_CHANNEL_KEY = os.environ.get("PORTONE_CHANNEL_KEY", "").strip()
+PORTONE_API_SECRET = os.environ.get("PORTONE_API_SECRET", "").strip()
+PORTONE_API_BASE = "https://api.portone.io"
+PORTONE_TIMEOUT_SEC = 10
+PORTONE_MAX_AMOUNT = 1000000
 
 # ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 ─────────────────
 # 픽러너 위치는 진행 중(active)인 픽에만, 배정된 픽러너만 올릴 수 있습니다.
@@ -674,23 +726,223 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
 # 일어나는 것처럼 보이게 하지 않습니다. 키를 넣으면 해당 기능의 실제 연결 지점만 켜집니다.
 # 자세한 발급·연결 순서는 README.md의 "정식 출시 연동 준비"를 보세요.
 INTEGRATIONS = {
-    "portone": {"env": "PORTONE_API_KEY", "label": "실결제(PG·에스크로)", "demo": "결제 없이 화면 금액만 표시"},
+    "portone": {"env": "PORTONE_STORE_ID", "label": "실결제(PG·에스크로)", "demo": "결제 없이 화면 금액만 표시"},
     "kakao_map": {"env": "KAKAO_MAP_KEY", "label": "카카오맵·GPS", "demo": "김포·검단 벡터 지도로 대체"},
     "pass_auth": {"env": "PASS_AUTH_KEY", "label": "PASS 본인인증", "demo": "닉네임 체험 계정(미인증)"},
     "safe_number": {"env": "SAFE_NUMBER_KEY", "label": "050 안심번호", "demo": "안내 모달만 표시(통화 연결 없음)"},
 }
 
 
+def _portone_configured():
+    return bool(PORTONE_STORE_ID and PORTONE_CHANNEL_KEY and PORTONE_API_SECRET)
+
+
 def integration_status():
-    return {
-        key: {
+    out = {}
+    for key, meta in INTEGRATIONS.items():
+        configured = _portone_configured() if key == "portone" else bool(os.environ.get(meta["env"]))
+        out[key] = {
             "label": meta["label"],
-            "configured": bool(os.environ.get(meta["env"])),
+            "configured": configured,
             "env": meta["env"],
-            "demo": meta["demo"] if not os.environ.get(meta["env"]) else None,
+            "demo": meta["demo"] if not configured else None,
         }
-        for key, meta in INTEGRATIONS.items()
-    }
+    return out
+
+
+# ══════════════════════════════════════════════════════════════════════
+# v4.5.34 Gemini 2.5 Flash 실연동 — AI 도우미(정책 안내) · AI 크기·무게 확인
+#   · 표준 라이브러리(urllib)만 사용해 Render의 기존 패키지와 충돌하지 않습니다.
+#   · 키가 없거나 API 오류·일일 한도 초과면 기존 규칙 기반 답변으로 안전하게 fallback.
+# ══════════════════════════════════════════════════════════════════════
+
+
+def _kst_day(now=None):
+    """일일 AI 한도를 한국 시간 날짜(YYYY-MM-DD)로 나눕니다."""
+    ts = time.time() if now is None else float(now)
+    kst = datetime.datetime.fromtimestamp(ts, datetime.timezone(datetime.timedelta(hours=9)))
+    return kst.strftime("%Y-%m-%d")
+
+
+def ai_quota_used(conn, uid):
+    row = conn.execute("SELECT count FROM ai_usage WHERE uid = ? AND day = ?", (uid, _kst_day())).fetchone()
+    return int(row["count"] or 0) if row else 0
+
+
+def ai_quota_take(conn, uid, amount=1):
+    """과금 방어 — 사용자(쿠키 uid)당 1일 AI 호출 30회. (allowed, used_after, limit)을 돌려줍니다."""
+    day = _kst_day()
+    used = ai_quota_used(conn, uid)
+    if used + amount > AI_DAILY_LIMIT:
+        return False, used, AI_DAILY_LIMIT
+    conn.execute(
+        "INSERT INTO ai_usage (uid, day, count) VALUES (?, ?, ?) "
+        "ON CONFLICT(uid, day) DO UPDATE SET count = count + excluded.count",
+        (uid, day, amount),
+    )
+    conn.commit()
+    return True, used + amount, AI_DAILY_LIMIT
+
+
+def ai_quota_info(conn, uid):
+    used = ai_quota_used(conn, uid)
+    return {"used": used, "limit": AI_DAILY_LIMIT, "left": max(0, AI_DAILY_LIMIT - used), "day": _kst_day()}
+
+
+def _terms_excerpt(limit=2600):
+    """AI 도우미 시스템 프롬프트에 넣을 약관 발췌 — 파일이 없으면 빈 문자열."""
+    try:
+        with open(TERMS_PATH, "r", encoding="utf-8") as f:
+            raw = f.read()
+    except OSError:
+        return ""
+    keep = []
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        if re.search(r"(수수료|정산|환불|취소|보상|분쟁|위치|개인정보|배상|금지)", s):
+            keep.append(s[:150])
+        if sum(len(k) for k in keep) >= limit:
+            break
+    return "\n".join(keep)[:limit]
+
+
+def gemini_available():
+    return bool(GEMINI_API_KEY)
+
+
+def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, json_mode=False):
+    """Gemini 2.5 Flash REST 호출 — 표준 라이브러리만 사용합니다.
+
+    실패(키 미설정 · 네트워크 · 쿼터 · 안전 차단)는 예외 대신 None을 돌려주고,
+    호출부는 기존 규칙 기반 답변으로 안전하게 fallback합니다.
+    """
+    if not GEMINI_API_KEY:
+        return None
+    gen = {"temperature": float(temperature), "maxOutputTokens": int(max_tokens or GEMINI_MAX_OUTPUT_TOKENS)}
+    if json_mode:
+        gen["responseMimeType"] = "application/json"
+    payload = {"contents": [{"role": "user", "parts": parts}], "generationConfig": gen}
+    if system_text:
+        payload["systemInstruction"] = {"parts": [{"text": system_text}]}
+    url = GEMINI_ENDPOINT.format(model=urllib.parse.quote(GEMINI_MODEL, safe=""))
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=GEMINI_TIMEOUT_SEC) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError):
+        return None
+    try:
+        cands = body.get("candidates") or []
+        if not cands:
+            return None
+        if str(cands[0].get("finishReason") or "").upper() in ("SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT"):
+            return None
+        chunks = [p.get("text", "") for p in ((cands[0].get("content") or {}).get("parts") or [])]
+        text = "".join(chunks).strip()
+        return text or None
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def ai_help_answer(question):
+    """24시간 AI 고객센터 — 약관·수수료·정산·분쟁·안전을 Gemini 2.5 Flash로 안내."""
+    system = AI_HELP_SYSTEM.format(terms=_terms_excerpt() or "(약관 파일 없음 — 아래 확정 규칙만 사용)")
+    parts = [
+        {"text": f"질문: {question}"},
+        {"text": "위 확정 사실만으로 한국어로 짧고 정확하게 답해 주세요. 없는 내용은 추측하지 마세요."},
+    ]
+    text = gemini_generate(parts, system_text=system, temperature=0.3, max_tokens=420)
+    return text.strip()[:700] if text else None
+
+
+def _photo_inline_data(row):
+    """픽 사진을 Gemini inlineData(base64)로 — 파일이 없으면 None."""
+    photo = str(row["photo"] or "")
+    if not photo or photo.startswith("data:"):
+        return None
+    safe = re.sub(r"[^A-Za-z0-9_./-]", "", photo)[:120]
+    if not safe.startswith("uploads/"):
+        return None
+    path = os.path.join(os.path.dirname(PHOTO_DIR), safe)
+    try:
+        with open(path, "rb") as f:
+            raw = f.read(2 * 1024 * 1024 + 1)
+    except OSError:
+        return None
+    if not raw or len(raw) > 2 * 1024 * 1024:
+        return None
+    ext = safe.rsplit(".", 1)[-1].lower()
+    mime = {"png": "image/png", "webp": "image/webp", "gif": "image/gif"}.get(ext, "image/jpeg")
+    return {"mimeType": mime, "data": base64.b64encode(raw).decode("ascii")}
+
+
+def ai_size_answers(row):
+    """AI 크기·무게 확인 — 사진/설명을 Gemini 2.5 Flash로 분석해 4가지만 돌려줍니다.
+
+    실패하면 None → 호출부가 기존 규칙 엔진(ai_analyze_call)으로 답합니다.
+    """
+    f = ai_facts(row)
+    desc = (
+        f"물건: {f['item']}\n"
+        f"무게 표기: {row['weight'] or '없음'} ({f['kg']:.1f}kg)\n"
+        f"포장: {row['pack'] or '없음'}\n"
+        f"출발·도착 거리: {_dist_text(f['m']) or '모름'}\n"
+        f"2인 필요 표시: {'예' if (f['two'] or f['people'] >= 2) else '아니오'}\n"
+        f"차량 수평 운반: {'예' if f['level'] else '아니오'}\n"
+        f"요청자 메모: {str(row['note'] or '')[:160]}"
+    )
+    parts = [{"text": "아래 픽의 사진과 설명을 보고 운반 가능성만 판단해 JSON으로 답해 주세요.\n" + desc}]
+    inline = _photo_inline_data(row)
+    if inline:
+        parts.append({"inlineData": inline})
+    text = gemini_generate(parts, system_text=AI_SIZE_SYSTEM, temperature=0.2, max_tokens=420, json_mode=True)
+    if not text:
+        return None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        m = re.search(r"\{.*\}", text, re.S)
+        data = None
+        if m:
+            try:
+                data = json.loads(m.group(0))
+            except ValueError:
+                data = None
+    if not isinstance(data, dict):
+        return None
+    labels = (("size", "예상 크기·무게"), ("people", "혼자 / 2인"),
+              ("transit", "이동수단"), ("caution", "주의점"))
+    out = []
+    for key, label in labels:
+        val = str(data.get(key) or "").strip().replace("\n", " ")[:110]
+        if not val:
+            return None
+        out.append({"key": key, "label": label, "value": val})
+    return out
+
+
+def _portone_get_payment(payment_id):
+    """포트원 V2 결제 단건 조회 — 서버 시크릿으로만 호출합니다."""
+    url = f"{PORTONE_API_BASE}/payments/{urllib.parse.quote(str(payment_id), safe='')}"
+    req = urllib.request.Request(url, headers={"Authorization": f"PortOne {PORTONE_API_SECRET}"})
+    try:
+        with urllib.request.urlopen(req, timeout=PORTONE_TIMEOUT_SEC) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        try:
+            return {"_error": exc.code, "_body": json.loads(exc.read().decode("utf-8"))}
+        except Exception:
+            return {"_error": exc.code}
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return None
+
 
 # 서비스워커 원문. 별도 .js 파일 없이 앱 코드 안에서 바로 내보냅니다.
 SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 두 번째 실행부터 빠르게 뜨게 합니다.
@@ -698,16 +950,20 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v38";
+const CACHE_NAME = "pickrun-shell-v39";
 const SHELL = [
   "/",
   "/terms",
+  "/manifest.json",
+  "/static/manifest.json",
+  "/static/icons/icon-192.png",
+  "/static/icons/icon-512.png",
+  "/static/icons/apple-touch-icon-180.png",
   "/static/logo.png",
   "/static/logo-192.png",
   "/static/logo-512.png",
   "/static/apple-touch-icon.png",
   "/static/favicon.png",
-  "/static/manifest.json",
   "/static/item_chair.jpg",
   "/static/item_cake.jpg",
   "/static/item_appliance.jpg"
@@ -1309,6 +1565,31 @@ def get_db():
             verified INTEGER DEFAULT 0,
             auth_method TEXT DEFAULT 'demo',
             warning_count INTEGER DEFAULT 0
+        )
+        """
+    )
+    # v4.5.34 AI 일일 한도(과금 방어) — 사용자별·한국 날짜별 호출 횟수
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ai_usage (
+            uid TEXT NOT NULL,
+            day TEXT NOT NULL,
+            count INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (uid, day)
+        )
+        """
+    )
+    # v4.5.34 포트원 V2 결제 검증 기록 — 같은 paymentId를 두 번 적립하지 않습니다.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS payments (
+            payment_id TEXT PRIMARY KEY,
+            uid TEXT NOT NULL DEFAULT '',
+            call_id TEXT DEFAULT '',
+            amount INTEGER NOT NULL DEFAULT 0,
+            status TEXT DEFAULT '',
+            method TEXT DEFAULT '',
+            verified_at INTEGER DEFAULT 0
         )
         """
     )
@@ -2114,6 +2395,51 @@ def _lock_response(resp):
 @app.get("/healthz")
 def healthz():
     return jsonify(ok=True, version=APP_VERSION)
+
+
+# v4.5.34 PWA 매니페스트 — GET /manifest.json과 /static/manifest.json이 같은 내용을 냅니다.
+# 아이콘은 static/icons/ (192·512·1024·apple-touch 180).
+MANIFEST_JSON = {
+    "name": "픽런 (PickRun) · 동네 가는 길 심부름",
+    "short_name": "픽런",
+    "description": "가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름. 기본 3,000원부터, 사진 2컷으로 안심 정산.",
+    "lang": "ko",
+    "dir": "ltr",
+    "id": "/",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "display_override": ["standalone", "minimal-ui", "browser"],
+    "orientation": "portrait",
+    "background_color": "#FFFFFF",
+    "theme_color": "#FFFFFF",
+    "categories": ["shopping", "lifestyle", "utilities"],
+    "icons": [
+        {"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/static/icons/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"},
+        {"src": "/static/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ],
+    "shortcuts": [
+        {"name": "픽 올리기", "short_name": "픽 올리기", "url": "/?tab=request",
+         "icons": [{"src": "/static/icons/icon-192.png", "sizes": "192x192"}]},
+        {"name": "픽존 지도", "short_name": "픽존 지도", "url": "/?tab=map",
+         "icons": [{"src": "/static/icons/icon-192.png", "sizes": "192x192"}]},
+        {"name": "픽런 톡", "short_name": "채팅", "url": "/?tab=talk",
+         "icons": [{"src": "/static/icons/icon-192.png", "sizes": "192x192"}]},
+        {"name": "내 정보", "short_name": "내 정보", "url": "/?tab=mypickgo",
+         "icons": [{"src": "/static/icons/icon-192.png", "sizes": "192x192"}]},
+    ],
+}
+
+
+@app.get("/manifest.json")
+def manifest_json():
+    """v4.5.34 PWA 매니페스트 — 스토어·카카오톡 미리보기가 읽는 표준 주소."""
+    resp = jsonify(MANIFEST_JSON)
+    resp.headers["Content-Type"] = "application/manifest+json; charset=utf-8"
+    resp.headers["Cache-Control"] = "public, max-age=600"
+    return resp
 
 
 @app.get("/api/integrations")
@@ -2980,17 +3306,20 @@ def arrival_resolve(cid):
 def ai_check(cid):
     """AI 크기·무게 확인 — 해당 픽의 크기·무게·인원·이동수단만 분석합니다.
 
-    가격·비용·상품 품질·추천 여부를 묻는 질문은 답하지 않고 즉시 차단 메시지를 돌려줍니다.
+    v4.5.34: 사진(base64 inlineData)·물건 설명을 Gemini 2.5 Flash로 분석하고,
+    키 미설정·API 오류·1일 30회 초과면 기존 규칙 엔진으로 안전하게 fallback합니다.
+    가격·상품 품질·추천 여부를 묻는 질문은 AI 앞에서 먼저 차단합니다.
     """
     data = request.get_json(silent=True) or {}
     question = str(data.get("question") or "").strip()[:120]
+    uid = current_uid()
     conn = get_db()
     try:
         row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
         if not row:
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
         # v4.5.23 진행·완료된 남의 픽은 AI 확인으로도 열리지 않습니다(IDOR 차단).
-        if row["status"] != "open" and current_uid() not in (row["owner_id"], row["picker_id"]):
+        if row["status"] != "open" and uid not in (row["owner_id"], row["picker_id"]):
             return jsonify(ok=False, error="이 픽의 당사자만 확인할 수 있어요."), 403
         hits = ai_question_hits(question)
         if hits:
@@ -3003,13 +3332,38 @@ def ai_check(cid):
                 message=AI_REFUSE_MESSAGE,
                 notice=AI_SCOPE_NOTICE,
             )
-        answers = ai_analyze_call(row)
+        quota = ai_quota_info(conn, uid)
+        allowed, used, limit = (False, quota["used"], quota["limit"])
+        engine = "rules"
+        answers = None
+        reply = None
+        if gemini_available() and quota["left"] > 0:
+            allowed, used, limit = ai_quota_take(conn, uid)
+            if allowed:
+                answers = ai_size_answers(row)
+                if answers:
+                    engine = "gemini"
+                    focus_key = ai_focus_key(question)
+                    if question and focus_key:
+                        reply = next((a["value"] for a in answers if a["key"] == focus_key), None)
+                    if not reply:
+                        reply = " ".join(a["value"] for a in answers[:3]) if question else ""
+        if not answers:
+            answers = ai_analyze_call(row)
         focus = ai_focus_key(question)
         # v4.5.27 질문 칩·직접 입력 모두, 이 픽의 실제 물품·무게·거리로 만든 문장으로 답합니다.
-        reply = ai_reply_for(row, question, focus)
+        if not reply:
+            reply = ai_reply_for(row, question, focus)
+        # 권장 요금 팁 — 회사 요금 기준(11%·최소 3,000원)으로만 계산하고 물건값은 다루지 않습니다.
+        try:
+            fee = recommended_fee_for(ai_weight_kg(row), int(row["large_item"] or 0), int(row["two_person"] or 0),
+                                      int(row["distance_band"] or 0), int(row["people_needed"] or 1))
+        except (TypeError, ValueError):
+            fee = MIN_FEE
         return jsonify(
             ok=True,
             blocked=False,
+            engine=engine,
             call_id=cid,
             question=question,
             focus=focus if question else "",
@@ -3017,8 +3371,46 @@ def ai_check(cid):
             level_carry=int(row["level_carry"] or 0),
             answers=answers,
             reply=reply,
+            fee_tip={
+                "amount": int(fee),
+                "net": _net(int(fee)),
+                "note": "픽런 기준 권장 심부름비 · 수수료 11% 제외 금액이에요(물건값 아님)",
+            },
+            quota={"used": used, "limit": limit, "left": max(0, limit - used)},
             notice=AI_SCOPE_NOTICE,
         )
+    finally:
+        conn.close()
+
+
+@app.post("/api/ai/help")
+def ai_help():
+    """v4.5.34 24시간 AI 고객센터(도우미) — 약관·수수료·정산·분쟁·안전을 Gemini가 안내.
+
+    키 미설정·API 오류·한도 초과면 engine="rules"와 함께 fallback=True를 돌려주고,
+    앱은 이미 갖고 있는 약관 기반 규칙 답변(botAnswer)으로 이어서 안내합니다.
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    question = str(data.get("q") or "").strip()[:AI_HELP_QUESTION_MAX]
+    if not question:
+        return jsonify(ok=False, error="궁금한 점을 한 줄로 적어 주세요."), 400
+    conn = get_db()
+    try:
+        if not gemini_available():
+            return jsonify(ok=True, engine="rules", fallback=True, reason="no_key",
+                          answer="", quota=ai_quota_info(conn, uid))
+        allowed, used, limit = ai_quota_take(conn, uid)
+        if not allowed:
+            return jsonify(ok=True, engine="rules", fallback=True, reason="quota",
+                          answer="", quota={"used": used, "limit": limit, "left": 0},
+                          message=f"오늘 AI 상담 {limit}회를 다 썼어요 · 앱 내 채팅·문자 문의로 남겨 주세요")
+        answer = ai_help_answer(question)
+        if not answer:
+            return jsonify(ok=True, engine="rules", fallback=True, reason="api_error",
+                          answer="", quota={"used": used, "limit": limit, "left": max(0, limit - used)})
+        return jsonify(ok=True, engine="gemini", fallback=False, answer=answer,
+                      quota={"used": used, "limit": limit, "left": max(0, limit - used)})
     finally:
         conn.close()
 
@@ -5276,6 +5668,87 @@ def pay_prepay():
         brand=PAY_BRAND,
         payer=uid[:6],
     )
+
+
+@app.get("/api/payments/portone/config")
+def portone_config():
+    """v4.5.34 포트원 V2 결제 설정 — 브라우저에 공개해도 되는 값만 내려 줍니다.
+
+    키가 없으면 configured=false·mode="mock"으로 알려 주고, 앱은 기존 안전한 모의 결제로
+    동작합니다(실결제가 일어난 것처럼 보이게 하지 않음).
+    """
+    configured = _portone_configured()
+    return jsonify(
+        ok=True,
+        configured=configured,
+        mode="portone" if configured else "screen",
+        store_id=PORTONE_STORE_ID if configured else "",
+        channel_key=PORTONE_CHANNEL_KEY if configured else "",
+        currency="CURRENCY_KRW",
+        sdk_url="https://cdn.portone.io/v2/browser-sdk.js",
+        verify_url="/api/payments/portone/verify",
+        message=("포트원 V2 결제창으로 결제하고 서버에서 결제 내역을 다시 확인해요"
+                 if configured else "포트원 키가 없어 기존 안전 모의 결제로 동작해요"),
+    )
+
+
+@app.post("/api/payments/portone/verify")
+def portone_verify():
+    """v4.5.34 포트원 V2 결제 서버 검증 — 결제창이 끝난 뒤 금액·상태를 다시 확인합니다.
+
+    - 키 미설정: verified=false · mode="mock" (모의 결제 흐름은 앱이 그대로 이어 감)
+    - 키 설정: GET https://api.portone.io/payments/<id> 로 상태(PAID)·금액을 대조
+    - 같은 paymentId는 두 번 적립하지 않습니다(payments 테이블 PK).
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    payment_id = str(data.get("payment_id") or "").strip()[:80]
+    call_id = str(data.get("call_id") or "").strip()[:40]
+    try:
+        amount = int(data.get("amount") or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    if not _portone_configured():
+        return jsonify(ok=True, configured=False, mode="screen", verified=False, amount=amount,
+                       message="포트원 키가 없어 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 진행해요")
+    if not payment_id or not re.match(r"^[A-Za-z0-9_\-]{4,80}$", payment_id):
+        return jsonify(ok=False, error="결제 번호를 확인해 주세요."), 400
+    if amount <= 0 or amount > PORTONE_MAX_AMOUNT:
+        return jsonify(ok=False, error="결제 금액을 확인해 주세요."), 400
+    conn = get_db()
+    try:
+        prev = conn.execute("SELECT * FROM payments WHERE payment_id = ?", (payment_id,)).fetchone()
+        if prev and int(prev["verified_at"] or 0):
+            return jsonify(ok=True, configured=True, verified=True, duplicate=True,
+                           payment_id=payment_id, amount=int(prev["amount"] or 0), status=prev["status"])
+        pay = _portone_get_payment(payment_id)
+        if pay is None:
+            return jsonify(ok=False, error="결제 확인 서버에 연결하지 못했어요 · 잠시 뒤 다시 시도해 주세요."), 502
+        if pay.get("_error"):
+            return jsonify(ok=False, error="결제 내역을 찾을 수 없어요.", status=pay.get("_error")), 400
+        status = str(pay.get("status") or "")
+        paid_total = 0
+        try:
+            paid_total = int(((pay.get("amount") or {}).get("total")) or 0)
+        except (TypeError, ValueError):
+            paid_total = 0
+        if status != "PAID":
+            return jsonify(ok=False, verified=False, status=status,
+                           error=f"결제가 완료되지 않았어요({status or '상태 없음'})"), 400
+        if paid_total != amount:
+            return jsonify(ok=False, verified=False, status=status, paid=paid_total,
+                           error="결제 금액이 요청 금액과 달라요 · 결제를 진행하지 않았어요"), 400
+        conn.execute(
+            "INSERT OR REPLACE INTO payments (payment_id, uid, call_id, amount, status, method, verified_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (payment_id, uid, call_id, paid_total, status, str(pay.get("method") or "")[:40], int(time.time())),
+        )
+        conn.commit()
+        return jsonify(ok=True, configured=True, verified=True, payment_id=payment_id,
+                       amount=paid_total, status=status, method=str(pay.get("method") or ""),
+                       receipt=payment_id)
+    finally:
+        conn.close()
 
 
 @app.get("/api/calls/<cid>/video-check")
