@@ -26114,13 +26114,18 @@
           const dLat = r / 111320;
           const dLng = r / (111320 * Math.cos(c[0] * Math.PI / 180));
           kFitPoints([[c[0] - dLat, c[1] - dLng], [c[0] + dLat, c[1] + dLng]], 16);
-        } else if (open.length) {
+        } else if (myRoute.from && myRoute.to && open.length) {
+          // 내가 가는 길을 넣었을 때만 핀 전체를 한 화면에 — 그 전에는 내 동네(500m) 고정
           const near = prNearPts(open.map(function (c) { const g = geoForPlace(c.from_loc); return [g.lat, g.lng]; }), 3000);
           if (near.length >= 2) kFitPoints(near, 40);
           else {
             const h = prMapHomeGeo();
             try { prKMap.setLevel(4); prKMap.setCenter(kLatLng(h.lat, h.lng)); } catch (e) {}
           }
+        } else {
+          // v4.5.37 지도를 열면 0초에 내 위치 우리 동네(약 500m)로 — 전국/일본으로 풀리지 않습니다.
+          const h = prMapHomeGeo();
+          try { prKMap.setLevel(4); prKMap.setCenter(kLatLng(h.lat, h.lng)); } catch (e) {}
         }
       }
       setTimeout(function () { try { map.relayout(); } catch (e) {} }, 80);
