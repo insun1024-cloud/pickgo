@@ -43,7 +43,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.36"
+APP_VERSION = "4.5.37"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -64,7 +64,7 @@ AI_DAILY_LIMIT = 30              # 과금 방어 — 사용자(쿠키 uid)당 1�
 AI_HELP_QUESTION_MAX = 300
 AI_HELP_SYSTEM = (
     "너는 픽런(PickRun)의 24시간 AI 고객센터 상담원이다. 픽런은 동네 배달·심부름 매칭 앱이고,"
-    " 유선 고객센터는 010-2715-3499이고 앱 내 채팅·문자로 24시간 접수한다. 아래 확정 사실만 근거로 한국어로 간결하게 답한다.\n"
+    " 앱 내 채팅·문자로 24시간 접수한다. 아래 확정 사실만 근거로 한국어로 간결하게 답한다.\n"
     "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,000원(5kg 초과 8,000원, 대형·2인 20,000원)이다."
     " 맡기는 분 안심이용료 500원, 픽러너 중개수수료는 심부름비의 11%(픽러너 89% 수령)다."
     " 결제금은 완료 전까지 에스크로에 보관되고, 맡기는 분이 [픽 받았어요]를 누르면 즉시 정산된다."
@@ -995,7 +995,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v41";
+const CACHE_NAME = "pickrun-shell-v42";
 const SHELL = [
   "/",
   "/terms",
@@ -4685,31 +4685,64 @@ def route_public_set():
 VOICE_FROM_RE = re.compile(r"(.+?)(?:에서|부터)\s*(.+?)(?:로|으로|까지)")
 
 
-def parse_voice_pick(text):
-    """v4.5.14 `말로 3초 픽 올리기` — 자연어 한 마디에서 출발·도착·물건을 뽑습니다.
+VOICE_ITEM_WORDS = ("케이크", "꽃다발", "꽃바구니", "꽃", "서류", "택배", "반찬", "빵", "약",
+                    "옷", "세탁물", "노트북", "책", "이불", "소포", "상자", "박스", "커피", "음식")
 
-    음성인식(STT)은 브라우저가 하고, 서버는 텍스트만 파싱합니다. 완벽한 이해가 아니라
-    초안 채우기용이며, 화면에서 사용자가 고칠 수 있습니다.
+
+def parse_voice_pick(text):
+    """v4.5.37 `말로 5초 픽` 규칙 파서 — Gemini가 없거나 실패할 때의 안전한 2차 경로.
+
+    완벽한 이해가 아니라 초안이며, 화면에서 사용자가 고칠 수 있습니다.
     """
     raw = re.sub(r"\s+", " ", str(text or "")).strip()
-    out = {"from_loc": "", "to_loc": "", "item": "", "mode": "", "level_carry": 0,
-           "transcript": raw, "confidence": "draft"}
+    out = {"from_loc": "", "to_loc": "", "to_detail": "", "item": "", "receiver": "", "when": "",
+           "mode": "", "level_carry": 0, "weight_kg": 0.0, "people": 1, "note": "",
+           "transcript": raw, "engine": "rule"}
     if not raw:
         return out
-    m = VOICE_FROM_RE.search(raw)
+    # 1) "A에서 B로/까지" — 가장 흔한 말투
+    m = re.search(r"([가-힣A-Za-z0-9]{2,20})\s*(?:에서|부터)\s*([가-힣A-Za-z0-9 ]{1,30}?)\s*(?:로|으로|까지)", raw)
     if m:
         out["from_loc"] = m.group(1).strip()[-40:]
-        out["to_loc"] = re.split(r"\s*(?:까지|로|으로)\s*", m.group(2).strip())[0][:40]
-        rest = raw[m.end():]
+        out["to_loc"] = m.group(2).strip()[:40]
     else:
+        # 2) "여기서 B로" — 여기 = 앞에서 말한 동네
+        here = raw.find("여기서")
+        m2 = re.search(r"([가-힣A-Za-z0-9 ]{2,30}?)\s*(?:로|으로|까지)", raw)
+        if here >= 0:
+            before = raw[:here]
+            places = re.findall(r"([가-힣]{2,6}(?:동|읍|면|역|아파트))", before)
+            out["from_loc"] = places[-1] if places else "현재 위치"
+            tail = raw[here + len("여기서"):]
+            m3 = re.search(r"([가-힣A-Za-z0-9 ]{2,30}?)\s*(?:로|으로|까지)", tail)
+            out["to_loc"] = (m3.group(1).strip() if m3 else tail.strip())[-40:]
+        else:
+            # 3) "B로 보내줘"만 있으면 도착지만
+            if m2:
+                out["to_loc"] = m2.group(1).strip()[-40:]
+            places = re.findall(r"([가-힣]{2,6}(?:동|읍|면|역|아파트))", raw)
+            if places and not out["from_loc"]:
+                out["from_loc"] = places[0]
+    # 상세(동·호수)
+    md = re.search(r"(\d{1,4}\s*동(?:\s*\d{1,4}\s*호)?)", raw)
+    if md:
+        out["to_detail"] = md.group(1).strip()[:40]
+    # 물건 — 알려진 물건 단어를 먼저 찾고, 없으면 문장에서 동작어를 걷어 냅니다.
+    for w in VOICE_ITEM_WORDS:
+        if w in raw:
+            out["item"] = w
+            break
+    if not out["item"]:
         rest = raw
-    item = rest.strip()
-    for _ in range(4):
-        item = re.sub(r"(보내|전달|갖다|배달|픽업|픽|부탁|해줘|해 줘|줘|좀|빨리)\s*$", "", item).strip()
-    item = re.sub(r"^(까지|로|으로|에서|부터|에)\s*", "", item).strip()
-    item = re.sub(r"\s{2,}", " ", item)
-    out["item"] = item[:60]
-    if is_level_carry("", raw):
+        for seg in [out["from_loc"], out["to_loc"]]:
+            if seg:
+                rest = rest.replace(seg, " ")
+        rest = re.sub(r"(나|저|지금|좀|빨리|여기서|거기서|살거든|있잖아|문 앞|현관|집)", " ", rest)
+        rest = re.sub(r"(보내|전달|갖다|배달|픽업|픽|부탁|해줘|해 줘|줘)\s*$", "", rest).strip()
+        rest = re.sub(r"[?？!.]+", " ", rest)
+        rest = re.sub(r"\s{2,}", " ", rest).strip()
+        out["item"] = rest[:60]
+    if is_level_carry("", raw) or "케이크" in raw:
         out["level_carry"] = 1
         out["mode"] = "케이크·꽃(차량 수평 운반)"
     if "문 앞" in raw or "도어" in raw:
@@ -4718,18 +4751,119 @@ def parse_voice_pick(text):
         out["mode"] = "경비실·관리실 맡김"
     elif "직접" in raw or "대면" in raw:
         out["mode"] = "직접 대면(안심 픽존)"
+    if "어머니" in raw or "엄마" in raw or "부모님" in raw:
+        out["receiver"] = "부모님"
+    elif "친구" in raw:
+        out["receiver"] = "친구"
+    mt = re.search(r"(오늘\s*)?(\d{1,2})\s*시", raw)
+    if mt:
+        h = int(mt.group(2))
+        if h <= 9:
+            h += 12   # 배달은 저녁 시간대가 많아 7시 → 19시로 읽습니다
+        out["when"] = f"오늘 {h:02d}:00까지"
+    elif "지금" in raw or "바로" in raw:
+        out["when"] = "지금 바로"
     mkg = re.search(r"(\d+(?:\.\d+)?)\s*(?:kg|킬로)", raw)
     if mkg:
         out["weight_kg"] = float(mkg.group(1))
+    if "두 명" in raw or "2명" in raw or "이인" in raw:
+        out["people"] = 2
+    return out
+
+
+VOICE_AI_SYSTEM = (
+    "너는 픽런(PickRun) 동네 심부름 앱의 음성 접수 도우미다. "
+    "손님이 편하게 말한 한 마디에서 심부름 정보를 뽑아 JSON으로만 답한다. "
+    "모르는 값은 빈 문자열로 두고 절대 지어내지 않는다. "
+    "금액은 심부름비(3,000~500,000원)이며 물건값이 아니다."
+)
+
+
+def parse_voice_pick_ai(text):
+    """v4.5.37 말로 5초 픽 — Gemini 2.5 Flash가 구어체를 출발·도착·물건·받는 분·시간·금액으로 정리.
+
+    실패하면 None을 돌려주고 호출부는 규칙 파서로 안전하게 내려갑니다.
+    """
+    if not gemini_available():
+        return None
+    prompt = (
+        "다음 문장을 픽런 심부름 요청으로 정리해 JSON만 답해라.\n"
+        "문장: \"" + str(text or "")[:400] + "\"\n\n"
+        "키 설명:\n"
+        "- from_loc: 물건을 받아 갈 곳 (동네·건물·역 이름, 30자 이내)\n"
+        "- to_loc: 물건을 갖다 줄 곳 (동네·건물, 40자 이내)\n"
+        "- to_detail: 도착 상세 (동·호수·층, 없으면 \"\")\n"
+        "- item: 물건 이름 (20자 이내)\n"
+        "- receiver: 받는 분 호칭 (본인이면 \"본인\", 없으면 \"\")\n"
+        "- when: \"지금 바로\" 또는 \"오늘 HH:MM까지\" 또는 \"오늘 안에\"\n"
+        "- level_carry: 케이크·꽃처럼 눕히면 안 되는 물건이면 true\n"
+        "- weight_kg: 무게를 말했으면 숫자, 아니면 0\n"
+        "- people: 2인 운반이 필요하면 2, 아니면 1\n"
+        "- note: 픽러너에게 전할 한 줄 (없으면 \"\")\n"
+        "- price: 추천 심부름비(원). 같은 동네 가벼운 물건 5,000원, 먼 동네·무거우면 올려서 3,000~30,000\n"
+        "답은 위 키만 가진 JSON 객체 하나."
+    )
+    raw = gemini_generate([{"text": prompt}], system_text=VOICE_AI_SYSTEM, temperature=0.2,
+                          max_tokens=600, json_mode=True)
+    if not raw:
+        return None
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        m = re.search(r"\{.*\}", raw, re.S)
+        if not m:
+            return None
+        try:
+            d = json.loads(m.group(0))
+        except ValueError:
+            return None
+    if not isinstance(d, dict):
+        return None
+    out = {
+        "from_loc": str(d.get("from_loc") or "").strip()[:40],
+        "to_loc": str(d.get("to_loc") or "").strip()[:40],
+        "to_detail": str(d.get("to_detail") or "").strip()[:40],
+        "item": str(d.get("item") or "").strip()[:60],
+        "receiver": str(d.get("receiver") or "").strip()[:16],
+        "when": str(d.get("when") or "").strip()[:24],
+        "note": str(d.get("note") or "").strip()[:100],
+        "level_carry": 1 if d.get("level_carry") else 0,
+        "weight_kg": 0.0,
+        "people": 2 if str(d.get("people") or "") in ("2", "2.0") else 1,
+        "price": 0,
+        "engine": "gemini",
+    }
+    try:
+        out["weight_kg"] = max(0.0, min(99.0, float(d.get("weight_kg") or 0)))
+    except (TypeError, ValueError):
+        out["weight_kg"] = 0.0
+    try:
+        out["price"] = max(0, min(500000, int(float(d.get("price") or 0))))
+    except (TypeError, ValueError):
+        out["price"] = 0
     return out
 
 
 @app.post("/api/voice-parse")
 def voice_parse():
+    """v4.5.37 말로 5초 픽 — Gemini가 구어체를 정리하고, 실패하면 규칙 파서로 안전하게 내려갑니다."""
     data = request.get_json(silent=True) or {}
-    parsed = parse_voice_pick(data.get("text"))
-    return jsonify(ok=True, parsed=parsed, fill=bool(parsed["from_loc"] and parsed["to_loc"]),
-                   message="한 마디로 초안을 채웠어요 · 화면에서 확인하고 고칠 수 있어요")
+    text = data.get("text")
+    parsed = parse_voice_pick(text)
+    ai = parse_voice_pick_ai(text)
+    if ai:
+        # AI가 뽑은 값이 비어 있으면 규칙 파서 값으로 채웁니다(둘 다 사람이 화면에서 고칠 수 있어요).
+        for k in ("from_loc", "to_loc", "item"):
+            if not ai.get(k) and parsed.get(k):
+                ai[k] = parsed[k]
+        if not ai.get("level_carry") and parsed.get("level_carry"):
+            ai["level_carry"] = 1
+        parsed = ai
+    parsed.setdefault("engine", "rule")
+    parsed["transcript"] = str(text or "")[:300]
+    return jsonify(ok=True, parsed=parsed, engine=parsed.get("engine", "rule"),
+                   fill=bool(parsed.get("from_loc") and parsed.get("to_loc")),
+                   message="한 마디로 정리했어요 · 화면에서 확인하고 고칠 수 있어요")
 
 
 @app.get("/api/me/card")
@@ -5223,7 +5357,7 @@ def inquiry_list():
             "ORDER BY id DESC LIMIT 20", (uid,)
         ).fetchall()
         return jsonify(ok=True, items=[dict(r, number=f"Q{100000 + int(r['id'])}") for r in rows],
-                       kinds=list(INQUIRY_KINDS), channel="24시간 접수 · 앱 내 채팅·문자 회신 (유선 고객센터 010-2715-3499)")
+                       kinds=list(INQUIRY_KINDS), channel="24시간 접수 · 앱 내 채팅·문자 회신")
     finally:
         conn.close()
 
