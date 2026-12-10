@@ -3380,10 +3380,25 @@ def client_checks():
     check("v4.5.40 ① [말로 묻기] 녹음 폴백 = MediaRecorder → api/ai/voice",
           "function startAiRecording()" in body and "new MediaRecorder(" in body
           and "api/ai/voice" in body and "blobToWavBase64" in body)
-    check("v4.5.40 ① Gemini thinkingBudget 0 + 모델 폴백 + 진단",
-          'gen["thinkingConfig"] = {"thinkingBudget": int(thinking_budget)}' in open(
-              os.path.join(HERE, "app.py"), encoding="utf-8").read()
-          and "GEMINI_MODELS" in open(os.path.join(HERE, "app.py"), encoding="utf-8").read())
+    app_src = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
+    check("v4.5.40 ① Gemini thinkingBudget 0 + 모델 자동 선택 + 진단",
+          'gen["thinkingConfig"] = {"thinkingBudget": int(thinking_budget)}' in app_src
+          and "def gemini_models(" in app_src and "GEMINI_LIST_ENDPOINT" in app_src)
+    # v4.5.40 라이브 실측 — gemini-2.5-flash는 2026년에 "new users"에게 404로 닫혔습니다.
+    #  모델 이름을 박아 두지 않고 API가 알려 주는 목록에서 최신 flash를 고르는지 확인합니다.
+    listrows = [("gemini-2.5-flash", ["generateContent"]),
+                ("gemini-3.5-flash-lite", ["generateContent"]),
+                ("gemini-3.5-flash", ["generateContent"]),
+                ("gemini-3.6-flash-preview", ["generateContent"]),
+                ("text-embedding-004", ["embedContent"]),
+                ("imagen-4", ["predict"])]
+    ranked = sorted([r for r in listrows if pickrun._gemini_model_score(r[0], r[1]) > 0],
+                    key=lambda r: -pickrun._gemini_model_score(r[0], r[1]))
+    check("v4.5.40 ① 모델 선택 = 최신 안정 flash 먼저 · embedding/imagen 제외",
+          [r[0] for r in ranked][:2] == ["gemini-3.5-flash", "gemini-3.5-flash-lite"],
+          str([r[0] for r in ranked]))
+    check("v4.5.40 ① 404 모델은 기억해 두고 건너뜀(_GEMINI_DEAD)",
+          "_GEMINI_DEAD.add(model)" in app_src and 'status == 404' in app_src)
 
     r_ai = c.post("/api/ai/help", json={"q": "마전역에서 구래동까지 케이크 보내고 싶은데 어떻게 해요?"})
     ai = r_ai.get_json() or {}
@@ -3408,7 +3423,7 @@ def client_checks():
     check("v4.5.40 ① POST /api/ai/voice 10초 초과 → 413 안내", r_v1.status_code == 413)
     diag = c.get("/api/ai/diag").get_json() or {}
     check("v4.5.40 ① /api/ai/diag = 키 값 없이 상태·모델만",
-          diag.get("ok") is True and "key" in diag and "models" in diag
+          diag.get("ok") is True and "key" in diag and "models" in diag and "available" in diag
           and "AIza" not in json.dumps(diag) and "api_key" not in json.dumps(diag).lower())
 
     # ══════════════════════════════════════════════════════════════════

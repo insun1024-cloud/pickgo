@@ -66,8 +66,16 @@ GEMINI_TIMEOUT_SEC = 12          # 무료 서버·모바일에서 기다리게 �
 GEMINI_MAX_OUTPUT_TOKENS = 480
 # v4.5.40 Gemini 2.5 Flash는 생각(thinking) 토큰이 출력 한도를 먼저 먹으면 빈 답이 옵니다.
 #   → thinkingBudget 0으로 끄고, 그래도 비면 한도를 키운 같은 모델 → 다른 모델 순서로 다시 시도합니다.
-GEMINI_MODELS = ([GEMINI_MODEL] + [m for m in ("gemini-2.5-flash-lite", "gemini-2.0-flash")
+# v4.5.40 Gemini 2.5 Flash는 2026년 들어 "new users"에게 404로 닫혔습니다(라이브 실측).
+#   → 모델 이름을 코드에 박아 두지 않고, 키로 쓸 수 있는 모델 목록을 API에서 직접 받아
+#     flash 계열을 최신 순으로 고릅니다(하루 한 번만 조회 · 404 모델은 기억해 두고 건너뜀).
+GEMINI_MODELS = ([GEMINI_MODEL] + [m for m in ("gemini-3.5-flash-lite", "gemini-3.5-flash",
+                                               "gemini-3-flash", "gemini-2.5-flash-lite",
+                                               "gemini-2.0-flash")
                  if m != GEMINI_MODEL])
+GEMINI_LIST_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models"
+_GEMINI_MODEL_CACHE = {"list": [], "at": 0}
+_GEMINI_DEAD = set()             # 404로 닫힌 모델 — 이번 프로세스에서는 다시 시도하지 않음
 GEMINI_HELP_TOKENS = 900
 AI_LAST_ERROR = {"model": "", "status": 0, "msg": "", "at": 0}
 AI_LAST_TRACE = []            # v4.5.40 진단 — 마지막 시도(최대 6개)의 모델·HTTP·후보·finishReason
@@ -866,6 +874,66 @@ def gemini_available():
     return bool(GEMINI_API_KEY)
 
 
+def _gemini_model_score(name, methods=None):
+    """쓸 수 있는 모델 중 '짧은 한국어 답변'에 맞는 순서를 매깁니다(아니면 -1)."""
+    n = str(name or "").lower().replace("models/", "")
+    if methods is not None and "generateContent" not in (methods or []):
+        return -1
+    if any(x in n for x in ("embed", "aqa", "tts", "image", "imagen", "veo", "live",
+                            "audio", "native-audio", "vision", "learnlm")):
+        return -1
+    family = 0.0
+    if "flash-lite" in n:
+        family = 45.0
+    elif "flash" in n:
+        family = 50.0
+    elif "pro" in n:
+        family = 20.0
+    else:
+        return -1
+    version = 0.0
+    m = re.search(r"(\d+(?:\.\d+)?)", n)
+    if m:
+        try:
+            version = float(m.group(1))
+        except ValueError:
+            version = 0.0
+    score = version * 100 + family          # 최신 세대 먼저 → 같은 세대면 flash > flash-lite
+    if "preview" in n or "-exp" in n:
+        score -= 25                          # 미리보기보다 안정판을 먼저
+    if "latest" in n:
+        score += 2
+    return score
+
+
+def gemini_models(refresh=False):
+    """키로 실제 쓸 수 있는 모델 목록 — flash 계열 우선, 실패하면 준비된 후보 목록."""
+    now = time.time()
+    cached = _GEMINI_MODEL_CACHE.get("list") or []
+    if cached and not refresh and now - _GEMINI_MODEL_CACHE.get("at", 0) < 3600:
+        return [m for m in cached if m not in _GEMINI_DEAD]
+    if GEMINI_API_KEY:
+        url = f"{GEMINI_LIST_ENDPOINT}?pageSize=1000&key={urllib.parse.quote(GEMINI_API_KEY, safe='')}"
+        try:
+            with urllib.request.urlopen(url, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            scored = []
+            for row in (data.get("models") or []):
+                nm = str(row.get("name") or "").replace("models/", "")
+                sc = _gemini_model_score(nm, row.get("supportedGenerationMethods"))
+                if sc > 0:
+                    scored.append((sc, nm))
+            scored.sort(key=lambda x: (-x[0], x[1]))
+            got = [nm for _, nm in scored][:5]
+            if got:
+                _GEMINI_MODEL_CACHE.update({"list": got, "at": now})
+                return [m for m in got if m not in _GEMINI_DEAD]
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError):
+            pass
+    # API 목록을 못 받으면 준비된 후보(최신 flash-lite → 옛 모델) 순서로
+    return [m for m in GEMINI_MODELS if m not in _GEMINI_DEAD]
+
+
 def _gemini_error_text(raw):
     """Gemini 오류 본문에서 진단용 한 줄만 — 키처럼 보이는 값은 지웁니다."""
     s = re.sub(r"AIza[0-9A-Za-z_\-]{10,}", "***", str(raw or ""))
@@ -934,8 +1002,9 @@ def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, js
     if not GEMINI_API_KEY:
         return None
     want_tokens = int(max_tokens or GEMINI_MAX_OUTPUT_TOKENS)
-    for model in (models or GEMINI_MODELS):
-        for budget, tokens in ((0, want_tokens), (None, max(want_tokens, 2048))):
+    order = list(models or gemini_models())
+    for model in order:
+        for budget, tokens in ((0, want_tokens), (None, max(want_tokens, 4096))):
             body, status = _gemini_request(model, parts, system_text, temperature, tokens, json_mode, budget)
             info = {"model": model, "budget": budget, "http": status}
             if body is not None:
@@ -945,10 +1014,17 @@ def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, js
                 info["block"] = (body.get("promptFeedback") or {}).get("blockReason")
                 info["keys"] = sorted(body.keys())[:6]
             AI_LAST_TRACE.append(info)
-            del AI_LAST_TRACE[:-6]
+            del AI_LAST_TRACE[:-8]
             if body is None:
-                if status in (400, 401, 403):
-                    return None          # 키·권한 문제 — 다른 모델도 같습니다
+                # 404(이 키에서 닫힌 모델) → 그 모델은 이번 프로세스에서 건너뜁니다.
+                if status == 404:
+                    _GEMINI_DEAD.add(model)
+                    continue
+                # 키 자체가 틀린 경우만 즉시 중단 — 나머지 400은 이 설정/모델 문제라 다음 후보로.
+                if status in (401, 403):
+                    return None
+                if status == 400 and "api key" in str(AI_LAST_ERROR.get("msg") or "").lower():
+                    return None
                 continue
             text = _gemini_text_of(body)
             if text:
@@ -3688,12 +3764,15 @@ def ai_diag():
     `?probe=1`이면 아주 짧은 시험 호출 1회를 더해 응답 구조(후보 수·finishReason·차단 사유)를
     함께 돌려줍니다. 키 값 자체는 어떤 경우에도 나가지 않습니다.
     """
+    usable = gemini_models() if gemini_available() else []
     out = {"ok": True, "version": APP_VERSION, "key": gemini_available(), "model": GEMINI_MODEL,
-           "models": GEMINI_MODELS, "last": AI_LAST_ERROR, "trace": AI_LAST_TRACE}
+           "models": GEMINI_MODELS, "available": usable, "dead": sorted(_GEMINI_DEAD),
+           "last": AI_LAST_ERROR, "trace": AI_LAST_TRACE}
     if request.args.get("probe") == "1" and gemini_available():
-        body, status = _gemini_request(GEMINI_MODEL, [{"text": "핑"}],
+        probe_model = (usable or [GEMINI_MODEL])[0]
+        body, status = _gemini_request(probe_model, [{"text": "핑"}],
                                        "아주 짧게 '준비 완료'라고만 답해.", 0.0, 64, False, 0)
-        probe = {"http": status}
+        probe = {"model": probe_model, "http": status}
         if body is not None:
             cands = body.get("candidates") or []
             probe.update({
