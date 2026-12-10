@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.40"
+APP_VERSION = "4.5.41"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -99,6 +99,10 @@ AI_HELP_SYSTEM = (
     "[말투] 반말·존댓말 섞지 말고 정중한 해요체. 2~3문장(화면에서 2~3줄)으로 짧게, 300자 이내. 목록이 필요하면 '·'로 2~3줄."
     " 질문에 나온 장소·물건 이름은 그대로 살려 쓴다. 확정되지 않은 내용은 추측하지 말고 '앱 내 채팅·문자 문의로 접수해 주세요'라고 안내한다."
     " 인사말·되묻는 질문으로 시작하지 말고 바로 답한다."
+    "[일상 대화] \"밥 먹었나\"·\"안녕\"·\"뭐 해\"처럼 심부름과 상관없는 가벼운 말에는 상담원 멘트(\"서비스 외 문의는…\")를 쓰지 않는다."
+    " 사람처럼 친근하고 재치 있게 1~2줄로 받아 주고, 마지막 한 줄에서 보낼 물건·가실 길로 자연스럽게 이어 준다."
+    " 예: \"저는 심부름 먹고 힘내요 ㅎㅎ 보낼 물건이나 가실 길 있으시면 바로 말씀해 주세요!\""
+    " '서비스 외 문의'·'접수해 주세요' 안내는 픽런이 실제로 다루지 않는 요청(법률·의료·투자·정치 등)에만 쓴다."
     " '어떻게 보내요' 같은 이용 질문은 ① 픽 올리기에 출발·도착·물건을 넣는다 ② 심부름비 최소 3,000원·안심이용료 500원(픽러너 수수료 11%)"
     " ③ 물건에 맞는 운반(케이크·꽃은 차량 수평 운반, 그 밖에는 도어픽) 순서로 2~3줄 안에 담는다.\n\n"
     "[이용약관·운영정책 발췌]\n{terms}"
@@ -1048,6 +1052,48 @@ def ai_help_answer(question):
     return text.strip()[:700] if text else None
 
 
+# ── v4.5.41 AI 일상 대화 — 상담원 멘트 대신 사람처럼 1~2줄 ──────────────
+#  "밥 먹었나" 같은 가벼운 말에 딱딱한 안내문을 보내면 앱이 로봇처럼 느껴집니다.
+#  심부름과 무관한 짧은 인사·안부는 Gemini를 부르지 않고도 친근하게 받아 주고,
+#  실행 버튼([픽 올리기])도 띄우지 않습니다.
+AI_CHIT_CHAT_RE = re.compile(
+    r"(밥|식사|점심|저녁|아침|야식|배고파|커피|안녕|하이|반가|잘 ?지내|뭐 ?해|뭐하|심심|사랑|예뻐|멋있"
+    r"|고마워|고맙|수고|힘내|놀자|날씨|기분|졸려|생일|칭찬|잘했|대단|최고|누구야|누구세요|몇 ?살|로봇|사람이야|이름이)")
+AI_SERVICE_RE = re.compile(
+    r"(픽|심부름|배달|보내|전달|가져다|수거|올리|맡기|수수료|요금|정산|환불|취소|안전|신고|계좌|출금|가입|로그인"
+    r"|앱|픽런|가는 ?길|경로|동선|출발|도착|물건|무게|크기|차량|도보|자전거|픽존|매칭|픽러너|결제|영수증|약관"
+    r"|문의|고객센터|이용|주문|반품|교환)")
+
+
+def ai_is_chit_chat(question):
+    """심부름과 무관한 짧은 인사·안부인지 — 서비스 낱말이 하나라도 있으면 아닙니다."""
+    s = re.sub(r"\s+", " ", str(question or "")).strip()
+    if not s or len(s) > 40:
+        return False
+    if AI_SERVICE_RE.search(s):
+        return False
+    return bool(AI_CHIT_CHAT_RE.search(s))
+
+
+def ai_chit_chat_reply(question):
+    """친근하게 1~2줄 받아 주고, 마지막 줄에서 픽런 이용으로 자연스럽게 잇습니다."""
+    s = str(question or "")
+    if re.search(r"(밥|식사|점심|저녁|아침|야식|배고파|커피)", s):
+        return ("저는 심부름 먹고 힘내요 ㅎㅎ\n"
+                "보낼 물건이나 가실 길 있으시면 바로 말씀해 주세요!")
+    if re.search(r"(누구야|누구세요|몇 ?살|로봇|사람이야|이름이)", s):
+        return ("저는 픽런에서 심부름 도와드리는 AI예요 ㅎㅎ\n"
+                "보낼 게 있으면 [픽 올리기], 갈 길이 있으면 [픽 잡기]에서 바로 시작해요.")
+    if re.search(r"(안녕|하이|반가|잘 ?지내)", s):
+        return ("안녕하세요! 오늘도 반가워요 ㅎㅎ\n"
+                "보내실 물건이나 가실 길 있으면 말만 해 주세요 — 픽러너가 바로 잡아 드려요.")
+    if re.search(r"(고마워|고맙|수고|칭찬|잘했|대단|최고)", s):
+        return ("칭찬 감사해요 ㅎㅎ 힘이 나네요!\n"
+                "오늘 보내실 물건이나 가실 길 있으면 바로 말씀해 주세요.")
+    return ("ㅎㅎ 그렇군요!\n"
+            "보낼 물건이나 가실 길 있으시면 말만 해 주세요 — 픽러너가 바로 잡아 드려요.")
+
+
 # ── v4.5.40 AI 답변 아래 바로 실행 버튼 ───────────────────────────────
 #  답변은 글에서 끝나지 않고, 그 자리에서 [케이크 픽 올리기 ›] · [내 가는 길 픽 보기 ›]로 이어집니다.
 AI_SEND_RE = re.compile(r"(보내|전달|심부름|맡기|올리|배달|가져다|수거|띄워)")
@@ -1056,7 +1102,12 @@ AI_ITEM_WORDS = ("케이크", "꽃다발", "꽃", "서류", "이불", "택배", 
 
 
 def ai_help_actions(question):
-    """질문 하나에서 바로 누를 실행 버튼 2개를 고릅니다(최대 2개)."""
+    """질문 하나에서 바로 누를 실행 버튼 2개를 고릅니다(최대 2개).
+
+    v4.5.41 — 인사·안부 같은 일상 대화에는 실행 버튼을 띄우지 않습니다.
+    """
+    if ai_is_chit_chat(question):
+        return []
     s = re.sub(r"\s+", " ", str(question or ""))
     item = next((w for w in AI_ITEM_WORDS if w in s), "")
     wants_send = bool(AI_SEND_RE.search(s)) or bool(item)
@@ -1185,7 +1236,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v45";
+const CACHE_NAME = "pickrun-shell-v46";
 const SHELL = [
   "/",
   "/terms",
@@ -3678,6 +3729,11 @@ def ai_help():
                           answer=("크기·무게·거리·예상 시간 외의 질문은 안내해 드릴 수 없어요. "
                                   "물건의 가격·가치·품질·추천 여부는 픽런이 판단하지 않아요."),
                           actions=actions, quota=ai_quota_info(conn, uid))
+        # v4.5.41 가벼운 인사·안부 — 상담원 멘트 대신 사람처럼 1~2줄, 실행 버튼 없음
+        if ai_is_chit_chat(question):
+            return jsonify(ok=True, engine="chat", fallback=False, chit_chat=True,
+                          answer=ai_chit_chat_reply(question), actions=[],
+                          quota=ai_quota_info(conn, uid))
         local = ai_help_local_answer(question)
         quota = ai_quota_info(conn, uid)
         if not gemini_available():
@@ -4287,9 +4343,9 @@ def get_boundary():
     conn = get_db()
     try:
         row = conn.execute("SELECT * FROM boundaries WHERE user_id = ?", (uid,)).fetchone()
-        d = dict(row) if row else {"radius_m": 1000, "commute_from": "", "commute_to": ""}
+        d = dict(row) if row else {"radius_m": 500, "commute_from": "", "commute_to": ""}
         return jsonify(ok=True, boundary=d, min_m=BOUNDARY_MIN_M, max_m=BOUNDARY_MAX_M,
-                       presets=[500, 1000, 2000])
+                       presets=[300, 500, 1000, 2000])
     finally:
         conn.close()
 
