@@ -14845,7 +14845,11 @@
     }
     // v4.5.35 카카오맵도 화면이 보일 때 크기를 다시 잽니다(안 하면 회색 반쪽 지도).
     if (name === "map" && prKMap) {
-      setTimeout(function () { try { prKMap.relayout(); } catch (e) {} }, 80);
+      setTimeout(function () {
+        try { prKMap.relayout(); } catch (e) {}
+        if (typeof prHomeGuard === "function") prHomeGuard();
+      }, 80);
+      setTimeout(function () { if (typeof prHomeGuard === "function") prHomeGuard(); }, 700);
     }
     // v4.5.26 픽존 지도에 들어오면 실제 GPS 위치를 요청합니다(이미 허용했으면 바로 파란 점).
     if (name === "map" && typeof requestGps === "function") requestGps({ silent: PR_GPS && PR_GPS.state === "ok" });
@@ -26124,15 +26128,39 @@
           }
         } else {
           // v4.5.37 지도를 열면 0초에 내 위치 우리 동네(약 500m)로 — 전국/일본으로 풀리지 않습니다.
-          const h = prMapHomeGeo();
-          try { prKMap.setLevel(4); prKMap.setCenter(kLatLng(h.lat, h.lng)); } catch (e) {}
+          // 화면에 보이지 않는(크기 0) 상태에서 중심을 잡으면 카카오맵이 전국 뷰로 풀리므로, 크기가 있을 때만 적용합니다.
+          const el = kMapEl();
+          if (el && el.clientWidth > 10 && el.clientHeight > 10) {
+            const h = prMapHomeGeo();
+            try { prKMap.setLevel(4); prKMap.setCenter(kLatLng(h.lat, h.lng)); } catch (e) {}
+          }
         }
       }
-      setTimeout(function () { try { map.relayout(); } catch (e) {} }, 80);
+      setTimeout(function () {
+        try { map.relayout(); } catch (e) {}
+        prHomeGuard();
+      }, 80);
       return true;
     } catch (e) {
       return false;
     }
+  }
+
+  // v4.5.37 후쿠오카/전국 줌아웃 방지 — 사용자가 움직이지 않았는데 내 동네에서 5km 넘게 벌어지면 500m로 되돌립니다.
+  function prHomeGuard() {
+    if (!prKMap || prUserMoved) return;
+    try {
+      const el = kMapEl();
+      if (!el || el.clientWidth < 10 || el.clientHeight < 10) return;
+      const h = prMapHomeGeo();
+      const c = prKMap.getCenter();
+      const far = gpsDistanceM(c.getLat(), c.getLng(), h.lat, h.lng);
+      const lvl = Number(prKMap.getLevel()) || 4;
+      if (far > 5000 || lvl > 7) {
+        prKMap.setLevel(4);
+        prKMap.setCenter(kLatLng(h.lat, h.lng));
+      }
+    } catch (e) {}
   }
 
   // 지도 엔진 선택 — 카카오 → OSM → 앱 내장 벡터 지도
