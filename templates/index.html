@@ -14853,6 +14853,11 @@
     }
     // v4.5.26 픽존 지도에 들어오면 실제 GPS 위치를 요청합니다(이미 허용했으면 바로 파란 점).
     if (name === "map" && typeof requestGps === "function") requestGps({ silent: PR_GPS && PR_GPS.state === "ok" });
+    // v4.5.37 지도를 늦게 열어 SDK가 막 도착한 경우, 곧바로 카카오맵으로 다시 그립니다.
+    if (name === "map" && window.PR_KAKAO_KEY && !prKMap && typeof kakaoOn === "function" && kakaoOn()) {
+      window.PR_KAKAO_FAILED = false;
+      try { renderMap(); } catch (e) {}
+    }
   }
 
   function openSub(name) {
@@ -25861,7 +25866,9 @@
   function mapEngine() {
     if (!window.PR_KAKAO_KEY) return "leaflet";
     if (kakaoOn()) return "kakao";
-    return window.PR_KAKAO_FAILED ? "leaflet" : "kakao-wait";
+    // SDK 스크립트가 아직 살아 있으면(v4.5.36 재시도) 실패로 굳히지 않고 기다립니다.
+    if (window.PR_KAKAO_FAILED && !kakaoSdkScriptOn()) return "leaflet";
+    return "kakao-wait";
   }
   // 키가 있는데 SDK가 늦거나 막히면 4초 뒤 OSM 지도로 내려갑니다.
   function kakaoWatchdog() {
@@ -26112,13 +26119,7 @@
 
       // 화면 맞춤 — 반경 원이 한눈에 들어오게, 사용자가 움직였으면 그대로 둡니다.
       if (!prUserMoved) {
-        if (prKCircle) {
-          const c = boundaryCenterGeo();
-          const r = Number(boundaryRadius) || 1000;
-          const dLat = r / 111320;
-          const dLng = r / (111320 * Math.cos(c[0] * Math.PI / 180));
-          kFitPoints([[c[0] - dLat, c[1] - dLng], [c[0] + dLat, c[1] + dLng]], 16);
-        } else if (myRoute.from && myRoute.to && open.length) {
+        if (myRoute.from && myRoute.to && open.length) {
           // 내가 가는 길을 넣었을 때만 핀 전체를 한 화면에 — 그 전에는 내 동네(500m) 고정
           const near = prNearPts(open.map(function (c) { const g = geoForPlace(c.from_loc); return [g.lat, g.lng]; }), 3000);
           if (near.length >= 2) kFitPoints(near, 40);
