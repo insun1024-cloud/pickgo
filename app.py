@@ -14,6 +14,7 @@ import datetime
 import html as html_lib
 import json
 import math
+import mimetypes
 import os
 import re
 import sqlite3
@@ -24,6 +25,9 @@ import urllib.request
 import uuid
 import zlib
 from flask import Flask, Response, jsonify, make_response, render_template, request
+
+# v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
+mimetypes.add_type("font/woff2", ".woff2")
 
 app = Flask(__name__)
 
@@ -43,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.38"
+APP_VERSION = "4.5.39"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -995,7 +999,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v43";
+const CACHE_NAME = "pickrun-shell-v44";
 const SHELL = [
   "/",
   "/terms",
@@ -2441,6 +2445,9 @@ def _lock_response(resp):
     resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    # v4.5.39 폰트는 주소에 버전(?v=4539)이 붙으므로 1년 캐시 — 두 번째 화면부터 0ms로 뜹니다.
+    if request.path.startswith("/static/fonts/") and resp.status_code == 200:
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return resp
 
 

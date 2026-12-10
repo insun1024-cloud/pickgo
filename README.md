@@ -1,3 +1,31 @@
+# 픽런(PickRun) v4.5.39 — 아이폰 실사용 긴급 보강 (폰트 · 금액 줄바꿈 · 슬림 버튼 · 터치 소리 · 내 위치) (2026-12-10)
+
+아이폰 카톡 인앱 브라우저에서 직접 쓰며 찍은 실화면과 `work/v4539_spec_notes.md`의 지적만 정확히 고쳤습니다. 잘 동작하던 기능은 손대지 않았습니다.
+
+## 1) Pretendard 100% 로컬 서빙 (가장 중요)
+- `cdn.jsdelivr.net`의 Pretendard CSS를 **걷어냈습니다**. 카톡 인앱·사파리에서 CDN이 늦거나 막히면 기본 시스템 폰트로 떨어져 화면이 싼티 나던 문제를 없앴습니다.
+- `pickgo/static/fonts/`에서 직접 내려줍니다 — `PretendardVariable.woff2`(가장 많이 쓰는 한글 2,352자 + 영문·기호, **548KB**, 첫 화면용) + `PretendardExtra.woff2`(그 밖의 한글 11,172자, **필요할 때만** 브라우저가 요청) + `Paperlogy-6SemiBold/7Bold.woff2`(로컬).
+- `@font-face`는 가변 폰트(`font-weight: 45 920`)로 400·500·600·700을 한 파일에서 정확히 씁니다. `letter-spacing: -0.02em`(피클과 동일), `-webkit-font-smoothing: antialiased`, `font-synthesis-weight: none`. 남아 있던 `font-weight: 800` 6곳은 700으로 정리했습니다.
+- `<link rel="preload" as="font" …PretendardVariable.woff2>`로 첫 프레임부터 받고, `/terms`도 같은 폰트를 씁니다.
+
+## 2) 상세 화면 `내 수령 5,340원` 두 줄 찢어짐 수정
+- `.net-only`를 flex → **grid**(`"k v" / "s s"`)로 바꾸고 라벨·금액에 `white-space: nowrap; word-break: keep-all`, 금액은 `clamp(19px, 5.2vw, 22px)` + `font-variant-numeric: tabular-nums`를 적용해 **어떤 금액·어떤 폭(360/390px)에서도 한 줄**입니다. 설명(`심부름비 9,000원 − 수수료 11%`)은 390px 이하에서 금액 아래 줄로 내려갑니다(430px 이상은 오른쪽 정렬).
+- 시트 상단 `9,000원 내 수령 8,010원`도 `nowrap`으로 묶고 금액 글씨를 10.5→11.5px로 올려 읽히게 했습니다.
+
+## 3) 홈 CTA · 목록 제목
+- 거대한 54px 노란 바 `🔍 가는 길 픽 보기 14개` → **44px · 모서리 12px · 15px SemiBold(600) · 차분한 회색(#F2F4F6 + 1px #E8EBEE) 슬림 버튼 `🔍 내 가는 길 픽 보기`**. `14개` 숫자 배지는 완전히 제거했습니다(아래 목록 숫자와 충돌 해소). 위 `[경로 입력 ›]`(딥차콜)와 색으로 위계를 나눠 시선이 겹치지 않습니다.
+- 목록 제목 = **`올라온 픽 14개 · 이 중 최대 3개까지 담기`**(13px 회색 한도 문구), 부제는 `1건만 담아도 바로 출발!` 한 줄. 경로가 있으면 `마전동 → 구래동 픽 N개 · 이 중 최대 3개까지 담기`.
+- `.btn` 50→48px, `.lux-go` 50→48px로 대표 앱 CTA 비율(44~48px)에 맞췄습니다.
+
+## 4) 아이폰 터치 오디오 언락 · `내 위치` 수동 재요청
+- `prUnlockAudio()` — 첫 `pointerdown/touchstart/mousedown/keydown/click`에서 `AudioContext`를 만들고 `resume()` + 무음 버퍼 1프레임 재생. `pickrunAudio`·`arrivalAudioCtx` 둘 다 깨워 두고, 깨어나면 리스너를 스스로 걷어냅니다. (아이폰 웹은 진동 API가 없어 진동은 앱 래핑에서만.)
+- `prGoMyLocation()`·`gpsUseAsFrom()`은 **누를 때마다 `getCurrentPosition`을 새로 요청**하고, 실패하면 `gpsManualGuide()`가 사유별로 안내합니다 — 카톡 인앱이면 "카카오톡 안에서는 위치가 잡히지 않아요 · 오른쪽 위 ⋯에서 'Safari로 열기' 후 [내 위치]를 다시 눌러 주세요", 권한 거부면 "설정 > 개인정보 보호 > 위치 서비스에서 Safari를 켜고…". 긴 안내는 토스트가 4.2초 머뭅니다.
+
+## 검증
+- `python3 smoke_test.py` **785 PASS / 0 FAIL** (v4.5.39 항목 12개 신규 추가).
+- Playwright 390px·360px: CTA 44px/12px/#F2F4F6/15px·600, `10,000원`·`8,010원` 모두 **1줄**, 폰트 5종 로컬 로드(`document.fonts` 전부 loaded, jsdelivr 요청 0), 첫 터치 후 `pickrunAudio.state === "running"`, 위치 거부·카톡 UA에서 안내 토스트 확인, JS 런타임 오류 0.
+- `/healthz` = `4.5.39`, 서비스워커 **`pickrun-shell-v44`**, 정적자원 **`?v=4539`** 통일.
+
 # 픽런(PickRun) v4.5.35 — 시그니처·UI 개편 (실제 카카오맵 · 1줄 경로 · 활동 내역 · 살아 움직이는 AI) (2026-12-10)
 
 v4.5.34의 실연동(실시간 GPS · Gemini 2.5 Flash · 포트원 V2 · PWA)과 핵심 기능은 하나도 빼지 않고, 스쿨님이 v4.5.34를 직접 눌러 보며 정리한 **UI·직관성 개편**과 이후 추가 지시 4건을 그대로 반영했습니다. 기준은 그대로 **"80대 어르신도 1초에 고민 없이 누르는 화면"** 이고, 색은 픽런 시그니처 **`#FFC800` + 순백 `#FFFFFF` + 딥블랙 `#111827`** 만 씁니다(타사 레이아웃·색감 카피 없음).
