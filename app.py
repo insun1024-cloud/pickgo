@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.39"
+APP_VERSION = "4.5.40"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -64,6 +64,12 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "ge
 GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 GEMINI_TIMEOUT_SEC = 12          # 무료 서버·모바일에서 기다리게 하지 않는 상한
 GEMINI_MAX_OUTPUT_TOKENS = 480
+# v4.5.40 Gemini 2.5 Flash는 생각(thinking) 토큰이 출력 한도를 먼저 먹으면 빈 답이 옵니다.
+#   → thinkingBudget 0으로 끄고, 그래도 비면 한도를 키운 같은 모델 → 다른 모델 순서로 다시 시도합니다.
+GEMINI_MODELS = ([GEMINI_MODEL] + [m for m in ("gemini-2.5-flash-lite", "gemini-2.0-flash")
+                 if m != GEMINI_MODEL])
+GEMINI_HELP_TOKENS = 900
+AI_LAST_ERROR = {"model": "", "status": 0, "msg": "", "at": 0}
 AI_DAILY_LIMIT = 30              # 과금 방어 — 사용자(쿠키 uid)당 1일 AI 호출 30회
 AI_HELP_QUESTION_MAX = 300
 AI_HELP_SYSTEM = (
@@ -80,8 +86,8 @@ AI_HELP_SYSTEM = (
     " 대면 전달은 CCTV가 있는 안심 픽존에서만. 위험물·현금·귀금속·불법물품은 접수 불가."
     "[금지] 앱 밖 직거래 유도, 번호·계좌 공유는 금지(1회 경고·2회 7일 정지·3회 영구 정지)."
     " 픽런은 운송만 중개하며 물건값·상품 가치·품질·추천은 판단하지 않고 물품 대금에 관여하지 않는다.\n"
-    "[말투] 반말·존댓말 섞지 말고 정중한 해요체. 3~5문장, 350자 이내. 목록이 필요하면 '·'로 2~3줄."
-    " 확정되지 않은 내용은 추측하지 말고 '앱 내 채팅·문자 문의로 접수해 주세요'라고 안내한다."
+    "[말투] 반말·존댓말 섞지 말고 정중한 해요체. 2~3문장(화면에서 2~3줄)으로 짧게, 300자 이내. 목록이 필요하면 '·'로 2~3줄."
+    " 질문에 나온 장소·물건 이름은 그대로 살려 쓴다. 확정되지 않은 내용은 추측하지 말고 '앱 내 채팅·문자 문의로 접수해 주세요'라고 안내한다."
     " 인사말·되묻는 질문으로 시작하지 말고 바로 답한다.\n\n"
     "[이용약관·운영정책 발췌]\n{terms}"
 )
@@ -859,21 +865,25 @@ def gemini_available():
     return bool(GEMINI_API_KEY)
 
 
-def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, json_mode=False):
-    """Gemini 2.5 Flash REST 호출 — 표준 라이브러리만 사용합니다.
+def _gemini_error_text(raw):
+    """Gemini 오류 본문에서 진단용 한 줄만 — 키처럼 보이는 값은 지웁니다."""
+    s = re.sub(r"AIza[0-9A-Za-z_\-]{10,}", "***", str(raw or ""))
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:180]
 
-    실패(키 미설정 · 네트워크 · 쿼터 · 안전 차단)는 예외 대신 None을 돌려주고,
-    호출부는 기존 규칙 기반 답변으로 안전하게 fallback합니다.
-    """
-    if not GEMINI_API_KEY:
-        return None
-    gen = {"temperature": float(temperature), "maxOutputTokens": int(max_tokens or GEMINI_MAX_OUTPUT_TOKENS)}
+
+def _gemini_request(model, parts, system_text, temperature, max_tokens, json_mode, thinking_budget):
+    """모델 1회 호출 — (본문 dict 또는 None, HTTP 상태)를 돌려줍니다."""
+    gen = {"temperature": float(temperature),
+           "maxOutputTokens": int(max_tokens or GEMINI_MAX_OUTPUT_TOKENS)}
     if json_mode:
         gen["responseMimeType"] = "application/json"
+    if thinking_budget is not None:
+        gen["thinkingConfig"] = {"thinkingBudget": int(thinking_budget)}
     payload = {"contents": [{"role": "user", "parts": parts}], "generationConfig": gen}
     if system_text:
         payload["systemInstruction"] = {"parts": [{"text": system_text}]}
-    url = GEMINI_ENDPOINT.format(model=urllib.parse.quote(GEMINI_MODEL, safe=""))
+    url = GEMINI_ENDPOINT.format(model=urllib.parse.quote(model, safe=""))
     req = urllib.request.Request(
         url,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -882,9 +892,24 @@ def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, js
     )
     try:
         with urllib.request.urlopen(req, timeout=GEMINI_TIMEOUT_SEC) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, ValueError):
-        return None
+            return json.loads(resp.read().decode("utf-8")), 200
+    except urllib.error.HTTPError as exc:
+        raw = ""
+        try:
+            raw = exc.read().decode("utf-8", "replace")
+        except Exception:
+            pass
+        AI_LAST_ERROR.update({"model": model, "status": int(exc.code or 0),
+                              "msg": _gemini_error_text(raw), "at": int(time.time())})
+        return None, int(exc.code or 0)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        AI_LAST_ERROR.update({"model": model, "status": 0,
+                              "msg": _gemini_error_text(exc), "at": int(time.time())})
+        return None, 0
+
+
+def _gemini_text_of(body):
+    """응답 본문에서 첫 후보의 텍스트만 꺼냅니다(빈 답·안전 차단은 None)."""
     try:
         cands = body.get("candidates") or []
         if not cands:
@@ -892,10 +917,34 @@ def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, js
         if str(cands[0].get("finishReason") or "").upper() in ("SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT"):
             return None
         chunks = [p.get("text", "") for p in ((cands[0].get("content") or {}).get("parts") or [])]
-        text = "".join(chunks).strip()
-        return text or None
+        return ("".join(chunks).strip() or None)
     except (AttributeError, TypeError, ValueError):
         return None
+
+
+def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, json_mode=False, models=None):
+    """Gemini 2.5 Flash REST 호출 — 표준 라이브러리만 사용합니다.
+
+    v4.5.40: (1) thinkingBudget 0 → (2) 같은 모델에 출력 한도 확대 → (3) 다른 모델 순으로
+    다시 시도합니다. 키 오류(400·401·403)는 즉시 멈춥니다.
+    실패(키 미설정 · 네트워크 · 쿼터 · 안전 차단)는 예외 대신 None을 돌려주고,
+    호출부는 픽런 규칙 기반의 자연스러운 안내로 이어 갑니다.
+    """
+    if not GEMINI_API_KEY:
+        return None
+    want_tokens = int(max_tokens or GEMINI_MAX_OUTPUT_TOKENS)
+    for model in (models or GEMINI_MODELS):
+        for budget, tokens in ((0, want_tokens), (None, max(want_tokens, 2048))):
+            body, status = _gemini_request(model, parts, system_text, temperature, tokens, json_mode, budget)
+            if body is None:
+                if status in (400, 401, 403):
+                    return None          # 키·권한 문제 — 다른 모델도 같습니다
+                continue
+            text = _gemini_text_of(body)
+            if text:
+                AI_LAST_ERROR.update({"model": model, "status": 200, "msg": "", "at": int(time.time())})
+                return text
+    return None
 
 
 def ai_help_answer(question):
@@ -903,10 +952,58 @@ def ai_help_answer(question):
     system = AI_HELP_SYSTEM.format(terms=_terms_excerpt() or "(약관 파일 없음 — 아래 확정 규칙만 사용)")
     parts = [
         {"text": f"질문: {question}"},
-        {"text": "위 확정 사실만으로 한국어로 짧고 정확하게 답해 주세요. 없는 내용은 추측하지 마세요."},
+        {"text": ("위 확정 사실만으로 한국어로 바로 답해 주세요. 인사·되묻기 없이 2~3줄(문장 3개 이내), "
+                  "질문에 나온 장소·물건 이름은 그대로 살려 주세요. 없는 내용은 추측하지 마세요.")},
     ]
-    text = gemini_generate(parts, system_text=system, temperature=0.3, max_tokens=420)
+    text = gemini_generate(parts, system_text=system, temperature=0.3, max_tokens=GEMINI_HELP_TOKENS)
     return text.strip()[:700] if text else None
+
+
+# ── v4.5.40 AI 답변 아래 바로 실행 버튼 ───────────────────────────────
+#  답변은 글에서 끝나지 않고, 그 자리에서 [케이크 픽 올리기 ›] · [내 가는 길 픽 보기 ›]로 이어집니다.
+AI_SEND_RE = re.compile(r"(보내|전달|심부름|맡기|올리|배달|가져다|수거|띄워)")
+AI_ROUTE_RE = re.compile(r"(가는 ?길|내 ?길|동선|경로|출근|퇴근|지나가는|거쳐)")
+AI_ITEM_WORDS = ("케이크", "꽃다발", "꽃", "서류", "이불", "택배", "노트북", "짐", "빵")
+
+
+def ai_help_actions(question):
+    """질문 하나에서 바로 누를 실행 버튼 2개를 고릅니다(최대 2개)."""
+    s = re.sub(r"\s+", " ", str(question or ""))
+    item = next((w for w in AI_ITEM_WORDS if w in s), "")
+    wants_send = bool(AI_SEND_RE.search(s)) or bool(item)
+    wants_route = bool(AI_ROUTE_RE.search(s))
+    new_pick = {"kind": "new_pick", "item": item,
+                "label": (f"{item} 픽 올리기" if item else "픽 올리기")}
+    my_route = {"kind": "my_route", "item": "", "label": "내 가는 길 픽 보기"}
+    if wants_route and not wants_send:
+        return [my_route, new_pick]
+    if wants_send:
+        return [new_pick, my_route]
+    return [new_pick, my_route]
+
+
+def ai_help_local_answer(question):
+    """Gemini가 없거나 잠시 막힐 때 — 옛 키워드 재질문 대신 픽런 규칙으로 바로 안내합니다."""
+    s = re.sub(r"\s+", " ", str(question or "")).strip()
+    item = next((w for w in AI_ITEM_WORDS if w in s), "")
+    m = re.search(r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\s*(?:에서|부터)\s*"
+                  r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\s*(?:까지|으로|로)", s)
+    start, end = (m.group(1), m.group(2)) if m else ("", "")
+    if start and end:
+        first = f"{start} → {end} 구간은 [픽 올리기]에서 출발·도착만 넣으면 픽러너가 바로 잡아요."
+    elif "수수료" in s or "얼마" in s or "요금" in s:
+        first = "심부름비는 맡기는 분이 정하고 최소 3,000원부터예요(요청자 안심이용료 500원)."
+    elif "환불" in s or "취소" in s:
+        first = "픽러너 수락 전·출발 전 실수 취소는 전액 환불이고, 출발 뒤에는 제한돼요."
+    elif "정산" in s or "입금" in s:
+        first = "[픽 받았어요]를 누르면 바로 정산되고, 2시간 무응답이면 자동 확정돼요."
+    else:
+        first = "픽런은 동네 배송·심부름을 [픽 올리기]에서 1분 만에 연결해요."
+    second = ("케이크·꽃은 흔들리지 않게 ‘차량 수평 운반’으로 잡고, 도착 3분 전에 알림이 한 번 울려요."
+              if item in ("케이크", "꽃", "꽃다발") else
+              "픽러너 수수료는 심부름비의 11%(픽러너가 89% 수령)이고, 결제금은 완료 전까지 보관돼요.")
+    third = "물품 대금은 픽런이 받지 않아요 — 물건값은 보내는 분과 받는 분이 직접 정산해요."
+    return "\n".join([first, second, third])
 
 
 def _photo_inline_data(row):
@@ -999,7 +1096,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v44";
+const CACHE_NAME = "pickrun-shell-v45";
 const SHELL = [
   "/",
   "/terms",
@@ -3473,10 +3570,10 @@ def ai_check(cid):
 
 @app.post("/api/ai/help")
 def ai_help():
-    """v4.5.34 24시간 AI 고객센터(도우미) — 약관·수수료·정산·분쟁·안전을 Gemini가 안내.
+    """v4.5.40 24시간 AI 고객센터(도우미) — 약관·수수료·정산·분쟁·안전을 Gemini 2.5 Flash가 안내.
 
-    키 미설정·API 오류·한도 초과면 engine="rules"와 함께 fallback=True를 돌려주고,
-    앱은 이미 갖고 있는 약관 기반 규칙 답변(botAnswer)으로 이어서 안내합니다.
+    · 답변과 함께 바로 실행할 버튼(actions)을 돌려줍니다 — [케이크 픽 올리기 ›] · [내 가는 길 픽 보기 ›]
+    · 키 미설정·API 오류·한도 초과에도 옛 키워드 재질문 없이 픽런 규칙으로 자연스럽게 답합니다.
     """
     uid = current_uid()
     data = request.get_json(silent=True) or {}
@@ -3485,28 +3582,100 @@ def ai_help():
         return jsonify(ok=False, error="궁금한 점을 한 줄로 적어 주세요."), 400
     conn = get_db()
     try:
+        actions = ai_help_actions(question)
         # v4.5.35 책임 경계 — 물건의 가격·가치·품질·추천은 AI가 답하지 않습니다.
         if AI_ITEM_PRICE_PATTERN.search(question):
             return jsonify(ok=True, engine="guard", fallback=False, blocked=True,
                           answer=("크기·무게·거리·예상 시간 외의 질문은 안내해 드릴 수 없어요. "
                                   "물건의 가격·가치·품질·추천 여부는 픽런이 판단하지 않아요."),
-                          quota=ai_quota_info(conn, uid))
+                          actions=actions, quota=ai_quota_info(conn, uid))
+        local = ai_help_local_answer(question)
+        quota = ai_quota_info(conn, uid)
         if not gemini_available():
-            return jsonify(ok=True, engine="rules", fallback=True, reason="no_key",
-                          answer="", quota=ai_quota_info(conn, uid))
+            return jsonify(ok=True, engine="local", fallback=True, reason="no_key",
+                          answer=local, actions=actions, quota=quota)
         allowed, used, limit = ai_quota_take(conn, uid)
         if not allowed:
-            return jsonify(ok=True, engine="rules", fallback=True, reason="quota",
-                          answer="", quota={"used": used, "limit": limit, "left": 0},
-                          message=f"오늘 AI 상담 {limit}회를 다 썼어요 · 앱 내 채팅·문자 문의로 남겨 주세요")
+            return jsonify(ok=True, engine="local", fallback=True, reason="quota",
+                          answer=f"오늘 AI 상담 {limit}회를 다 썼어요. 아래 안내로 먼저 도와드릴게요.\n{local}",
+                          actions=actions,
+                          quota={"used": used, "limit": limit, "left": 0})
         answer = ai_help_answer(question)
         if not answer:
-            return jsonify(ok=True, engine="rules", fallback=True, reason="api_error",
-                          answer="", quota={"used": used, "limit": limit, "left": max(0, limit - used)})
-        return jsonify(ok=True, engine="gemini", fallback=False, answer=answer,
+            return jsonify(ok=True, engine="local", fallback=True, reason="api_error",
+                          answer=local, actions=actions,
+                          quota={"used": used, "limit": limit, "left": max(0, limit - used)})
+        return jsonify(ok=True, engine="gemini", fallback=False, answer=answer, actions=actions,
                       quota={"used": used, "limit": limit, "left": max(0, limit - used)})
     finally:
         conn.close()
+
+
+# ── v4.5.40 [말로 묻기] 폴백 — SpeechRecognition이 없는 아이폰 카톡 인앱에서도 침묵하지 않습니다.
+#  브라우저가 MediaRecorder로 녹음한 소리를 서버가 Gemini로 받아 적고, 그대로 답합니다.
+VOICE_HELP_SYSTEM = (
+    "너는 픽런(PickRun)의 AI 도우미다. 첨부한 한국어 음성을 그대로 받아 적고, 픽런 규칙으로 2~3줄 답한다.\n"
+    "[요금] 최소 3,000원(5kg 초과 8,000원·대형/2인 20,000원), 요청자 안심이용료 500원, 픽러너 수수료 11%.\n"
+    "[정산] [픽 받았어요] 즉시 정산, 2시간 무응답 자동 확정, 분쟁 시 보관.\n"
+    "[안전] 기본 도어픽(문 앞 사진 2컷), 위급 시 안심센터 → 112.\n"
+    "[금지] 물건값·가치·품질 판단 금지, 물품 대금 미관여, 앱 밖 직거래·번호 공유 금지.\n"
+    "반드시 JSON 하나만 출력한다: {\"text\": \"들은 말 그대로\", \"answer\": \"정중한 해요체 2~3줄 답변\"}"
+)
+AI_VOICE_MAX_B64 = 5_500_000     # 약 4MB WAV(16kHz mono)까지 — 10초 남짓 음성
+
+
+@app.post("/api/ai/voice")
+def ai_voice():
+    """v4.5.40 녹음 음성(base64 WAV) → Gemini 받아쓰기 + 픽런 규칙 답변 + 실행 버튼."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    audio = re.sub(r"^data:audio/[a-z0-9.+-]+;base64,", "", str(data.get("audio") or "").strip())
+    mime = "audio/wav"
+    if not audio:
+        return jsonify(ok=False, error="녹음된 소리가 비어 있어요."), 400
+    if len(audio) > AI_VOICE_MAX_B64:
+        return jsonify(ok=False, error="녹음이 너무 길어요 · 10초 안으로 다시 말해 주세요."), 413
+    conn = get_db()
+    try:
+        if not gemini_available():
+            return jsonify(ok=False, engine="local", reason="no_key",
+                          error="지금은 음성 인식이 잠깐 안 돼요 · 아래 입력칸에 글로 적어 주세요.")
+        allowed, used, limit = ai_quota_take(conn, uid)
+        if not allowed:
+            return jsonify(ok=False, engine="local", reason="quota",
+                          error=f"오늘 AI 상담 {limit}회를 다 썼어요 · 글로 적어 주시면 규칙으로 안내해 드려요.")
+        parts = [{"text": "이 음성을 한국어로 받아 적고 픽런 규칙으로 답해 주세요."}, {"inlineData": {"mimeType": mime, "data": audio}}]
+        raw = gemini_generate(parts, system_text=VOICE_HELP_SYSTEM, temperature=0.2,
+                              max_tokens=GEMINI_HELP_TOKENS, json_mode=True)
+        heard, answer = "", ""
+        if raw:
+            try:
+                obj = json.loads(raw)
+            except ValueError:
+                m = re.search(r"\{.*\}", raw, re.S)
+                try:
+                    obj = json.loads(m.group(0)) if m else {}
+                except ValueError:
+                    obj = {}
+            if isinstance(obj, dict):
+                heard = str(obj.get("text") or "").strip()[:200]
+                answer = str(obj.get("answer") or "").strip()[:700]
+        if not answer:
+            return jsonify(ok=False, engine="local", reason="api_error",
+                          error="말은 들었는데 답을 정리하지 못했어요 · 한 번만 다시 말해 주세요.",
+                          quota={"used": used, "limit": limit, "left": max(0, limit - used)})
+        return jsonify(ok=True, engine="gemini", text=heard, answer=answer,
+                      actions=ai_help_actions(heard or answer),
+                      quota={"used": used, "limit": limit, "left": max(0, limit - used)})
+    finally:
+        conn.close()
+
+
+@app.get("/api/ai/diag")
+def ai_diag():
+    """v4.5.40 AI 연결 진단 — 키 값은 절대 내보내지 않고 상태·모델·최근 오류만 보여 줍니다."""
+    return jsonify(ok=True, version=APP_VERSION, key=gemini_available(), model=GEMINI_MODEL,
+                   models=GEMINI_MODELS, last=AI_LAST_ERROR)
 
 
 @app.get("/api/calls/<cid>/chat")
