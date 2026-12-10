@@ -11736,6 +11736,10 @@
     transition: bottom 0.2s var(--pr-ease), opacity 0.16s ease;
   }
   .vp-fab-wrap.is-off { opacity: 0; pointer-events: none; }
+  /* 넓은 화면에서도 앱 틀(440px) 안 오른쪽 아래에 — 브라우저 끝으로 달아나지 않게 */
+  @media (min-width: 540px) {
+    .vp-fab-wrap { right: calc((100vw - 440px) / 2 + 14px); }
+  }
   body:has(.course-float.show) .vp-fab-wrap { bottom: calc(78px + env(safe-area-inset-bottom) + 106px); }
   body.addr-full-on .vp-fab-wrap, body.chat-on .vp-fab-wrap { opacity: 0; pointer-events: none; }
   .vp-fab {
