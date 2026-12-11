@@ -12351,9 +12351,9 @@
         <!-- v4.5.42 (5) 실시간 반경 칩 — 누르는 순간 0.1초 만에 목록이 바뀝니다 -->
         <div class="kr-filters kr-radius" id="kr-radius" role="group" aria-label="내 주변 반경">
           <span class="kr-radius-k">내 주변</span>
-          <button type="button" class="kr-chip kr-rchip on" data-radius="200" onclick="setHomeRadius(200, this)">200m</button>
+          <button type="button" class="kr-chip kr-rchip" data-radius="200" onclick="setHomeRadius(200, this)">200m</button>
           <button type="button" class="kr-chip kr-rchip" data-radius="300" onclick="setHomeRadius(300, this)">300m</button>
-          <button type="button" class="kr-chip kr-rchip" data-radius="500" onclick="setHomeRadius(500, this)">500m</button>
+          <button type="button" class="kr-chip kr-rchip on" data-radius="500" onclick="setHomeRadius(500, this)">500m</button>
           <button type="button" class="kr-chip kr-rchip" data-radius="1000" onclick="setHomeRadius(1000, this)">1km</button>
         </div>
         <!-- v4.5.42 (4) 필터 아래 1줄 실시간 배지 -->
@@ -19613,7 +19613,7 @@
   }
 
   // v4.5.42 (5) 홈 실시간 반경 — 200m·300m·500m·1km 를 누르는 순간 0.1초 필터
-  var homeRadius = 200;
+  var homeRadius = 500;
   // v4.5.42 다른 스크립트(말로 픽·반경 칩)와 상태를 잇는 다리
   try { window.homeRadius = homeRadius; } catch (e) {}
   window.__prHomeRadius = function () { return homeRadius; };
