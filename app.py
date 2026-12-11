@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.48"
+APP_VERSION = "4.5.49"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -350,7 +350,7 @@ def pay_collect_hits(*texts):
     return [k for k in PAY_COLLECT_KEYWORDS if k in blob or k.replace(" ", "") in compact]
 
 
-# ── v4.5.45 안심배터리 (신뢰지수 · 엄격 점수제 · 4단계 색상) ────────────────
+# ── v4.5.45 안심지수 (신뢰지수 · 엄격 점수제 · 4단계 색상) ────────────────
 # 신규 가입자는 35.0%에서 시작 — 한 건에 0.2~0.5씩만 올라 변별력이 생깁니다.
 #   0~2회 정상 #10B981 · 3~4회 주의 #F97316 · 5회 경고 #EC4899 · 5회 초과 위험 #EF4444 · 80% 이상 우수 픽러너
 BATTERY_BASE = 35.0
@@ -362,7 +362,7 @@ WARNING_PENALTY = 1.0      # 경고 1회당 감점
 
 
 def battery_state(warnings, praise=0, points=None):
-    """안심배터리 — 35.0에서 시작해 경고와 받은 후기 점수(points)로 움직입니다.
+    """안심지수 — 35.0에서 시작해 경고와 받은 후기 점수(points)로 움직입니다.
 
     points를 주지 않으면 예전처럼 받은 고마움 건수(praise)를 0.3점씩으로 환산합니다
     (호출부 호환). 한 건에 0.2~0.5씩만 올라 수십 건을 해야 80%대에 닿습니다.
@@ -407,7 +407,7 @@ def battery_state(warnings, praise=0, points=None):
 
 
 def review_points(stars):
-    """v4.5.45(10) 후기 1건이 상대 안심배터리에 남기는 점수 — 짠 상승·분명한 감점."""
+    """v4.5.45(10) 후기 1건이 상대 안심지수에 남기는 점수 — 짠 상승·분명한 감점."""
     try:
         s = int(stars or 5)
     except (TypeError, ValueError):
@@ -1263,7 +1263,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v53";
+const CACHE_NAME = "pickrun-shell-v54";
 const SHELL = [
   "/",
   "/terms",
@@ -1837,7 +1837,7 @@ def _review_points_for(conn, user_id):
 
 
 def _battery_for(conn, user_id):
-    """v4.5.45 한 사람의 안심배터리 — 경고(warning_count)와 받은 후기 점수를 함께 봅니다."""
+    """v4.5.45 한 사람의 안심지수 — 경고(warning_count)와 받은 후기 점수를 함께 봅니다."""
     row = conn.execute(
         "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
         (user_id,),
@@ -1847,7 +1847,7 @@ def _battery_for(conn, user_id):
 
 
 def _trust_stats(conn, user_id):
-    """안심배터리 + 재매칭 희망률 · 응답률 — 내 정보 신뢰 카드 3줄용."""
+    """안심지수 + 재매칭 희망률 · 응답률 — 내 정보 신뢰 카드 3줄용."""
     trust = _battery_for(conn, user_id)
     _pts, n, ok = _review_points_for(conn, user_id)
     trust["rematch_total"] = n
@@ -2186,7 +2186,7 @@ def get_db():
         )
         """
     )
-    # v4.5.24 고마움(후기) — 완료 픽에 별점·칭찬 태그 저장, 상대 안심배터리에 반영
+    # v4.5.24 고마움(후기) — 완료 픽에 별점·칭찬 태그 저장, 상대 안심지수에 반영
     # 한 사람이 같은 픽에 두 번 남기지 못하게 (call_id, author_id) 유일 키를 씁니다.
     conn.execute(
         """
@@ -2321,11 +2321,11 @@ def get_db():
         if col not in inq_cols:
             _safe_add_column(conn, "inquiries", col, ddl)
 
-    # 기존 DB의 users 테이블에도 경고 누적 컬럼을 더합니다.(v4.5.8 배터리 점수제)
+    # 기존 DB의 users 테이블에도 경고 누적 컬럼을 더합니다.(v4.5.8 안심지수 점수제)
     user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
     if "warning_count" not in user_cols:
         _safe_add_column(conn, "users", "warning_count", "INTEGER DEFAULT 0")
-    # v4.5.24 받은 고마움(후기) 수 — 안심배터리를 조용히 되돌립니다.
+    # v4.5.24 받은 고마움(후기) 수 — 안심지수를 조용히 되돌립니다.
     if "praise_count" not in user_cols:
         _safe_add_column(conn, "users", "praise_count", "INTEGER DEFAULT 0")
 
@@ -3021,7 +3021,7 @@ def mypickgo():
             "net": sum(b["net"] for b in ledger_rows),
         }
 
-        # v4.5.8 신뢰 배터리: 기본 40% + 경고 누적(warning_count) 기반 4단계 색상
+        # v4.5.8 안심지수: 기본 35.0점 + 경고 누적(warning_count) 기반 4단계 색상
         # v4.5.24 받은 고마움(praise_count)은 잔량을 조금씩 되돌립니다.
         prow = conn.execute(
             "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
@@ -4539,7 +4539,7 @@ def post_runner_location(cid):
 
     - 좌표 범위를 서버에서 다시 검증합니다(위도 ±90 · 경도 ±180, 0/0 거부).
     - 같은 픽러너의 5초·25m 이내 중복 전송은 저장하지 않고 그대로 성공으로 돌려줍니다
-      (배터리·통신 절약, 화면은 끊김 없이 계속 실시간).
+      (전력·통신 절약, 화면은 끊김 없이 계속 실시간).
     """
     uid = current_uid()
     data = request.get_json(silent=True) or {}
@@ -5837,8 +5837,8 @@ FAQ_ITEMS = (
         "a": "도어픽은 문 앞에 두고 사진 1컷으로 완료하는 조용한 비대면 전달입니다. 050 안심통화는 채팅으로 연락이 어려울 때만 연결되는 안심번호 통화이며, 등록 시 [채팅만(전화 완전 거부)]을 고르면 통화 버튼이 비활성화되고 부재 시 지정한 대체 장소로 전환됩니다.",
     },
     {
-        "q": "신뢰 배터리는 어떻게 회복되나요?",
-        "a": "기본 40%에서 시작하며, 지각·단순 취소가 쌓이면 잔량이 단계적으로 줄어듭니다. 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용되고, 최근 30일 무사고·성실 완료 시 배터리가 다시 충전됩니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
+        "q": "안심지수는 어떻게 오르고 회복되나요?",
+        "a": "안심지수는 기록이 없는 가입 직후 35.0점에서 시작해, 고마움 후기 1건마다 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2점씩 오릅니다. 아쉬웠어요는 −0.5~−2.0점, 경고 1회는 −1.0점이고 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용됩니다. 최근 30일 무사고·성실 완료 시 점수가 회복되고, 80.0점 이상이면 우수 픽러너로 표시됩니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
     },
     {
         "q": "비·눈에 젖거나 파손되면 어떻게 하나요?",
@@ -6151,7 +6151,7 @@ def _save_notif_reads(conn, uid, reads):
 
 
 def build_notifications(conn, uid, reads=None):
-    """내 기준 알림 목록 — 채팅 새 메시지·매칭·도착·정산·신뢰 배터리·픽런페이."""
+    """내 기준 알림 목록 — 채팅 새 메시지·매칭·도착·정산·안심지수·픽런페이."""
     reads = reads if reads is not None else _notif_reads(conn, uid)
     items = []
     # 1) 채팅 — 내가 보내지 않은 마지막 메시지
@@ -6220,15 +6220,15 @@ def build_notifications(conn, uid, reads=None):
                 "body": f"{fav_nicks[0] or '단골 픽러너'}님 외 {max(0, len(fav_nicks) - 1)}명에게 먼저 알렸어요 · {item}",
                 "at": int(r["created_at"] or 0) + 1, "tab": "calls", "call_id": cid,
             })
-    # 3) 신뢰 배터리
+    # 3) 안심지수
     prow = conn.execute("SELECT warning_count FROM users WHERE user_id = ?", (uid,)).fetchone()
     warn = int((prow[0] if prow else 0) or 0)
     if warn > 0:
         bat = battery_state(warn)
         items.append({
             "id": f"battery:{warn}", "type": "battery", "icon": NOTIF_ICONS["battery"],
-            "title": "신뢰 배터리 알림",
-            "body": f"경고 {warn}회 · 배터리 {bat['battery']}% ({bat['label']})",
+            "title": "안심지수 알림",
+            "body": f"경고 {warn}회 · 안심지수 {bat['battery']}점 ({bat['label']})",
             "at": int(time.time()) - 60, "tab": "mypickgo", "call_id": "",
         })
     seen = set()
@@ -6729,10 +6729,10 @@ def parse_scan_text(text):
 
 @app.post("/api/reviews")
 def post_review():
-    """v4.5.24 고마움(후기) — 완료한 픽의 상대에게 별점·칭찬을 남기고 안심배터리에 반영합니다.
+    """v4.5.24 고마움(후기) — 완료한 픽의 상대에게 별점·칭찬을 남기고 안심지수에 반영합니다.
 
     - 이 픽의 당사자(맡기는 분·픽러너)만 남길 수 있고, 전달을 마친(done) 픽만 대상입니다.
-    - 남긴 사람의 픽당 1건(다시 남기면 수정). 받은 사람의 안심배터리는
+    - 남긴 사람의 픽당 1건(다시 남기면 수정). 받은 사람의 안심지수는
       최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0 만큼만 움직입니다.
     """
     uid = current_uid()
@@ -6782,7 +6782,7 @@ def post_review():
                 "UPDATE users SET praise_count = COALESCE(praise_count, 0) + 1 WHERE user_id = ?",
                 (target,),
             )
-            # v4.5.45(10) 아쉬웠어요(별 1~2) → 상대 안심배터리 자동 감점(-0.5~-2.0)을 경고로 남깁니다.
+            # v4.5.45(10) 아쉬웠어요(별 1~2) → 상대 안심지수 자동 감점(-0.5~-2.0)을 경고로 남깁니다.
             if int(stars) <= 2:
                 conn.execute(
                     "UPDATE users SET warning_count = COALESCE(warning_count, 0) + 1 WHERE user_id = ?",
@@ -6806,7 +6806,7 @@ def post_review():
             target_nick=(nick_row["nickname"] if nick_row and nick_row["nickname"] else "이웃"),
             battery={"before": before["battery"], "after": after["battery"], "label": after["label"]},
             blocked=bool(data.get("block")),
-            message=("고마움을 남겼어요 · 상대 안심배터리가 조금 올랐어요" if int(stars) >= 3
+            message=("고마움을 남겼어요 · 상대 안심지수가 조금 올랐어요" if int(stars) >= 3
                      else "아쉬움을 남겼어요 · 누가 남겼는지는 상대에게 보이지 않아요"),
         )
     finally:
