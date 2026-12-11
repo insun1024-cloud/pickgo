@@ -1737,6 +1737,19 @@ def client_checks():
           and scan.get("item") == "케이크" and scan.get("vehicle") is True and scan.get("price") == 5000)
     scan2 = (c.post("/api/scanpick", json={"text": "김포 사무실에서 검단 병원까지 서류 봉투 4,000원"}).get_json() or {}).get("fields", {})
     check("v4.5.16 카톡 캡처·글 불러오기 텍스트 직접 파싱", scan2.get("item") == "서류" and scan2.get("price") == 4000)
+    # v4.5.48 (4) 캡처 붙여넣기 — 이미지 경로 · 글자 경로가 같은 엔드포인트에서 갈립니다
+    bad_img = c.post("/api/scanpick", json={"image": "data:image/png;base64,bm90LWFuLWltYWdl"})
+    check("v4.5.48 (4) 캡처 이미지 인식 실패 = 200 + ok:false 안내 (콘솔 오류·500 없음)",
+          bad_img.status_code == 200 and (bad_img.get_json() or {}).get("ok") is False
+          and "못 읽었어요" in str((bad_img.get_json() or {}).get("error", "")),
+          str(bad_img.status_code))
+    _src48 = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
+    check("v4.5.48 (4) 캡처 이미지 → Gemini 비전 함수 + 프롬프트 배선",
+          "def scan_image_fields" in _src48 and "SCAN_IMAGE_PROMPT" in _src48
+          and '{"from_loc"' in _src48 and "inlineData" in _src48)
+    check("v4.5.48 (4) 붙여넣기 → 캡처로 채우기 (paste 리스너 · 이미지/글자)",
+          'addEventListener("paste", prPasteScan)' in body and "function prPasteScan" in body
+          and "function prScanFromPastedImage" in body and "imageData ? { image: imageData }" in body)
     faq = (c.get("/api/faq").get_json() or {})
     check("v4.5.16 FAQ 6문항 API(대납·수수료·취소·050·배터리·젖음)",
           len(faq.get("items", [])) == 6 and "물건값을 대신 결제" in faq["items"][0]["q"])

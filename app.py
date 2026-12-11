@@ -6840,12 +6840,100 @@ def list_reviews():
         conn.close()
 
 
+SCAN_IMAGE_SYSTEM = (
+    "너는 한국 동네 심부름 앱의 입력 도우미입니다. 캡처 이미지에서 심부름 요청 정보만 뽑습니다. "
+    "값이 확실하지 않으면 비워 두고, 지어내지 않습니다."
+)
+
+SCAN_IMAGE_PROMPT = (
+    "이미지는 카카오톡 같은 메신저 대화, 중고거래 채팅, 또는 배달·심부름 요청 캡처입니다.\n"
+    "화면 글자에서 심부름에 필요한 값만 뽑아 아래 JSON 형식으로만 답하세요.\n"
+    '{"from_loc": "물건을 받을 곳(동·건물·역 이름)", "to_loc": "갖다줄 곳", '
+    '"item": "물건 이름 12자 이내", "price": 5000, "vehicle": false, "doorpick": false}\n'
+    "- from_loc·to_loc은 화면에 나온 지명 그대로 짧게(20자 이내), 없으면 빈 문자열.\n"
+    "- item은 예: 케이크, 서류 봉투, 반찬, 의자 (설명 문장 금지).\n"
+    "- price는 원 단위 숫자만(쉼표 없이). 화면에 금액이 없으면 0.\n"
+    "- vehicle은 케이크·꽃처럼 수평 운반이 필요한 물건일 때만 true.\n"
+    "- doorpick은 문 앞에 놓아 달라는 요청이 있을 때만 true."
+)
+
+
+def scan_image_fields(data_uri):
+    """v4.5.48 캡처 이미지 → Gemini 비전으로 출발·도착·물건·금액을 뽑습니다.
+
+    실패(키 없음·용량 초과·모델 오류·형식 불일치)하면 None을 돌려주고,
+    호출부는 "사진 속 글자를 못 읽었어요" 안내로 이어 갑니다.
+    """
+    if not data_uri or not gemini_available():
+        return None
+    m = re.match(r"^data:image/(png|jpe?g|webp);base64,(.+)$", data_uri, re.S)
+    if not m:
+        return None
+    if len(m.group(2)) > 4 * 1024 * 1024:      # 8MB 요청 상한 안에서 안전하게
+        return None
+    mime = "image/png" if m.group(1) == "png" else ("image/webp" if m.group(1) == "webp" else "image/jpeg")
+    parts = [{"text": SCAN_IMAGE_PROMPT},
+             {"inlineData": {"mimeType": mime, "data": m.group(2)}}]
+    text = gemini_generate(parts, system_text=SCAN_IMAGE_SYSTEM, temperature=0.1,
+                           max_tokens=320, json_mode=True)
+    if not text:
+        return None
+    try:
+        d = json.loads(text)
+    except ValueError:
+        mm = re.search(r"\{.*\}", text, re.S)
+        if not mm:
+            return None
+        try:
+            d = json.loads(mm.group(0))
+        except ValueError:
+            return None
+    if not isinstance(d, dict):
+        return None
+
+    def clean(v, n=24):
+        return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
+
+    try:
+        price = int(re.sub(r"[^0-9]", "", str(d.get("price") or "")) or 0)
+    except ValueError:
+        price = 0
+    price = max(0, min(500000, price))
+    out = {"from_loc": clean(d.get("from_loc")), "to_loc": clean(d.get("to_loc")),
+           "item": clean(d.get("item"), 20), "vehicle": bool(d.get("vehicle")),
+           "doorpick": bool(d.get("doorpick")), "price": price, "matched": []}
+    if out["from_loc"] and out["to_loc"]:
+        out["matched"].append("출발·도착")
+    if out["item"]:
+        out["matched"].append("물건")
+    if price:
+        out["matched"].append("금액")
+    if not (out["from_loc"] and out["to_loc"]):
+        return None
+    # 차량 수평·도어픽은 규칙 엔진과 같은 기준으로 한 번 더 보정합니다.
+    if not out["vehicle"] and out["item"] in ("케이크", "꽃", "꽃다발"):
+        out["vehicle"] = True
+    return out
+
+
 @app.post("/api/scanpick")
 def scan_pick():
-    """채팅·거래 캡처 — 붙여넣은 대화·거래 글(또는 샘플)에서 0.5초 만에 픽 초안을 만듭니다."""
+    """채팅·거래 캡처 — 붙여넣은 대화·거래 글 또는 캡처 이미지에서 픽 초안을 만듭니다.
+
+    v4.5.48: 이미지(data URI)를 붙여넣으면 Gemini 비전이 출발·도착·물건·금액을 읽습니다.
+    """
     data = request.get_json(silent=True) or {}
     text = str(data.get("text") or "")
     sample = str(data.get("sample") or "")
+    image = str(data.get("image") or "").strip()
+    # 글자가 있으면 글이 우선(빠르고 무료) — 그림은 글이 없을 때만 읽습니다.
+    if not text.strip() and image:
+        fields = scan_image_fields(image)
+        if fields:
+            return jsonify(ok=True, source="image", fields=fields, sample=False,
+                           ms=900, engine="캡처 이미지 인식 (Gemini 비전)")
+        # 콘솔 오류를 남기지 않도록 200 + ok:false (앱은 안내 문구만 띄웁니다)
+        return jsonify(ok=False, error="사진 속 글자를 못 읽었어요 · 대화 내용을 붙여넣거나 예시를 골라 주세요.")
     if sample and not text:
         text = SAMPLE_SCAN_TEXTS.get(sample, "")
     if not text.strip():
@@ -6855,7 +6943,7 @@ def scan_pick():
     parsed = parse_scan_text(text)
     return jsonify(ok=True, source="sample" if sample and not data.get("text") else "text",
                    fields=parsed, sample=bool(sample)
-                   and not bool(data.get("text")), ms=500, engine="채팅·거래 캡처 v1 (정식판 이미지 인식 API 연동)")
+                   and not bool(data.get("text")), ms=500, engine="채팅·거래 캡처 (글자 인식)")
 
 
 SAMPLE_SCAN_TEXTS = {
