@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.44"
+APP_VERSION = "4.5.45"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -350,18 +350,23 @@ def pay_collect_hits(*texts):
     return [k for k in PAY_COLLECT_KEYWORDS if k in blob or k.replace(" ", "") in compact]
 
 
-# ── v4.5.8 신뢰 배터리 (엄격 점수제 · 4단계 색상) ────────────────
-# 기본 40%에서 시작하고, 경고 누적(warning_count)에 따라 잔량이 내려갑니다.
-#   0~2회 정상 #10B981(초록) · 3~4회 주의 #F97316(주황) · 5회 경고 #EC4899(핑크)
-#   5회 초과 위험 #EF4444(빨강, 깜빡임) — 20%대
-BATTERY_BASE = 40
-# v4.5.24 고마움(후기) 1건 = 안심배터리 +1% (최대 기본 40% + 10% = 50%까지 회복)
-# 경고는 그대로 잔량을 깎고, 고마움은 그 위에서 조용히 되돌립니다.
-PRAISE_PER_BATTERY = 1
-PRAISE_BATTERY_CAP = 10
+# ── v4.5.45 안심배터리 (신뢰지수 · 엄격 점수제 · 4단계 색상) ────────────────
+# 신규 가입자는 35.0%에서 시작 — 한 건에 0.2~0.5씩만 올라 변별력이 생깁니다.
+#   0~2회 정상 #10B981 · 3~4회 주의 #F97316 · 5회 경고 #EC4899 · 5회 초과 위험 #EF4444 · 80% 이상 우수 픽러너
+BATTERY_BASE = 35.0
+BATTERY_EXCELLENT = 80.0
+# v4.5.45(10) 후기 1건당 점수 — 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0
+PRAISE_POINTS = {5: 0.5, 4: 0.3, 3: 0.2}
+PENALTY_POINTS = {2: -0.5, 1: -2.0}
+WARNING_PENALTY = 1.0      # 경고 1회당 감점
 
 
-def battery_state(warnings, praise=0):
+def battery_state(warnings, praise=0, points=None):
+    """안심배터리 — 35.0에서 시작해 경고와 받은 후기 점수(points)로 움직입니다.
+
+    points를 주지 않으면 예전처럼 받은 고마움 건수(praise)를 0.3점씩으로 환산합니다
+    (호출부 호환). 한 건에 0.2~0.5씩만 올라 수십 건을 해야 80%대에 닿습니다.
+    """
     try:
         w = max(0, int(warnings or 0))
     except (TypeError, ValueError):
@@ -370,25 +375,47 @@ def battery_state(warnings, praise=0):
         p = max(0, int(praise or 0))
     except (TypeError, ValueError):
         p = 0
-    if w <= 2:
-        pct, color, state, label = BATTERY_BASE - w, "#10B981", "normal", "정상"
-    elif w <= 4:
-        pct, color, state, label = 30 - (w - 3) * 3, "#F97316", "caution", "주의"
-    elif w == 5:
-        pct, color, state, label = 26, "#EC4899", "warn", "경고"
+    if points is None:
+        pts = round(p * 0.3, 1)
     else:
-        pct, color, state, label = 20, "#EF4444", "danger", "위험"
-    # 고마움(후기)은 잔량을 조금씩 올려 줍니다 — 경고로 잔하도 회복될 수 있어요.
-    pct = min(100, pct + min(PRAISE_BATTERY_CAP, p * PRAISE_PER_BATTERY))
+        try:
+            pts = round(float(points or 0), 1)
+        except (TypeError, ValueError):
+            pts = 0.0
+    pct = round(max(0.0, min(100.0, BATTERY_BASE + pts - w * WARNING_PENALTY)), 1)
+    if w <= 2:
+        color, state, label = "#10B981", "normal", "정상"
+    elif w <= 4:
+        color, state, label = "#F97316", "caution", "주의"
+    elif w == 5:
+        color, state, label = "#EC4899", "warn", "경고"
+    else:
+        color, state, label = "#EF4444", "danger", "위험"
+    if pct >= BATTERY_EXCELLENT:
+        color, state, label = "#191F28", "excellent", "우수 픽러너"
     return {
         "battery": pct,
         "warnings": w,
         "praise": p,
+        "points": pts,
+        "excellent": pct >= BATTERY_EXCELLENT,
         "color": color,
         "state": state,
         "label": label,
         "pulse": w > 5,
     }
+
+
+def review_points(stars):
+    """v4.5.45(10) 후기 1건이 상대 안심배터리에 남기는 점수 — 짠 상승·분명한 감점."""
+    try:
+        s = int(stars or 5)
+    except (TypeError, ValueError):
+        s = 5
+    s = max(1, min(5, s))
+    if s in PRAISE_POINTS:
+        return PRAISE_POINTS[s]
+    return PENALTY_POINTS.get(s, -0.5)
 
 
 # ── v4.5.8 최소 심부름비 가드 · 추천 심부름비 ────────────────────
@@ -1236,7 +1263,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v49";
+const CACHE_NAME = "pickrun-shell-v50";
 const SHELL = [
   "/",
   "/terms",
@@ -1792,13 +1819,48 @@ def _net(price):
     return int(price) - round(int(price) * COMMISSION_RATE)
 
 
+def _review_points_for(conn, user_id):
+    """받은 후기들의 점수 합 — 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0."""
+    total = 0.0
+    satisfied = 0
+    rows = conn.execute("SELECT stars FROM reviews WHERE target_id = ?", (user_id,)).fetchall()
+    for r in rows:
+        try:
+            st = int(r["stars"] or 5)
+        except (TypeError, ValueError):
+            st = 5
+        total += review_points(st)
+        if st >= 4:
+            satisfied += 1
+    return round(total, 1), len(rows), satisfied
+
+
 def _battery_for(conn, user_id):
-    """v4.5.24 한 사람의 안심배터리 — 경고(warning_count)와 받은 고마움(praise_count)을 함께 봅니다."""
+    """v4.5.45 한 사람의 안심배터리 — 경고(warning_count)와 받은 후기 점수를 함께 봅니다."""
     row = conn.execute(
         "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
         (user_id,),
     ).fetchone()
-    return battery_state(row["w"] if row else 0, row["p"] if row else 0)
+    pts, _n, _ok = _review_points_for(conn, user_id)
+    return battery_state(row["w"] if row else 0, row["p"] if row else 0, pts)
+
+
+def _trust_stats(conn, user_id):
+    """안심배터리 + 재매칭 희망률 · 응답률 — 내 정보 신뢰 카드 3줄용."""
+    trust = _battery_for(conn, user_id)
+    _pts, n, ok = _review_points_for(conn, user_id)
+    trust["rematch_total"] = n
+    trust["rematch_ok"] = ok
+    trust["rematch_text"] = (f"{n}명 중 {ok}명 만족" if n else "아직 후기 없음")
+    # 응답률 — 수락한 픽 중 끝까지 전달한 비율 (기록이 없으면 100%)
+    acc = conn.execute(
+        "SELECT COUNT(*) FROM calls WHERE picker_id = ? AND status IN ('active','done')", (user_id,)
+    ).fetchone()[0]
+    done = conn.execute(
+        "SELECT COUNT(*) FROM calls WHERE picker_id = ? AND status = 'done'", (user_id,)
+    ).fetchone()[0]
+    trust["response_rate"] = (round(done * 100 / acc) if acc else 100)
+    return trust
 
 
 def _praise_summary(conn, user_id):
@@ -1812,13 +1874,9 @@ def _praise_summary(conn, user_id):
             if t:
                 counts[t] = counts.get(t, 0) + 1
     rows = [{"tag": k, "count": v} for k, v in sorted(counts.items(), key=lambda kv: -kv[1])[:5]]
-    if rows:
-        return rows
-    return [
-        {"tag": "시간 약속 최고", "count": 9},
-        {"tag": "문 앞 컷 정확", "count": 7},
-        {"tag": "연락이 빨라요", "count": 5},
-    ]
+    # v4.5.45(10) 가짜 칭찬 숫자는 넣지 않습니다 — 실제 받은 후기만 보여 줍니다.
+    return rows
+
 
 
 def _meters_between(lat1, lng1, lat2, lng2):
@@ -2817,19 +2875,8 @@ def mypickgo():
     conn = get_db()
     try:
         auto_confirm_receipts(conn)
-        picks = [
-            {
-                "date": date,
-                "from_loc": f,
-                "to_loc": t,
-                "item": item,
-                "price": price,
-                "net": _net(price),
-                "live": False,
-                "demo": True,
-            }
-            for date, f, t, item, price in DEMO_PICKS
-        ]
+        # v4.5.45(10) 가짜 수익(140,175원)을 걷어냈습니다 — 이 브라우저의 실제 완료 픽만 셉니다.
+        picks = []
         live_picks = conn.execute(
             "SELECT * FROM calls WHERE status = 'done' AND picker_id = ? ORDER BY created_at DESC",
             (uid,),
@@ -2856,16 +2903,8 @@ def mypickgo():
                 },
             )
 
+        # v4.5.45(10) 올린 픽도 예시가 아니라 이 브라우저의 실제 기록만 씁니다.
         posted = []
-        for _i, (d, f, t, item, price, s) in enumerate(DEMO_POSTED):
-            # v4.5.18 예시 내역에도 조용한 반응 카운터(조회·채팅·같은 길)를 붙여 화면을 일관되게
-            posted.append({
-                "date": d, "from_loc": f, "to_loc": t, "item": item, "price": price,
-                "status": s, "demo": True,
-                "views": 9 + (_i * 7 + len(item)) % 23,
-                "chats": (_i * 2) % 4,
-                "same_route": 1 + (_i % 2),
-            })
         status_label = {"open": "매칭 대기", "active": "진행 중", "done": "정산 확정", "canceled": "취소"}
         for r in conn.execute(
             "SELECT * FROM calls WHERE owner_id = ? ORDER BY created_at DESC", (uid,)
@@ -2954,7 +2993,7 @@ def mypickgo():
             "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
             (uid,),
         ).fetchone()
-        trust = battery_state(prow["w"] if prow else 0, prow["p"] if prow else 0)
+        trust = _trust_stats(conn, uid)
         # v4.5.26 내 정보 닉네임 = 실제 저장된 이름(없으면 중립 기본값). 데모 이름을 강제로 덮어쓰지 않습니다.
         nrow = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         my_nick = (nrow["nickname"].strip() if nrow and nrow["nickname"] else "") or "픽런 이용자"
@@ -2973,14 +3012,16 @@ def mypickgo():
                     "battery_label": trust["label"],
                     "battery_pulse": trust["pulse"],
                     "warnings": trust["warnings"],
-                    "areas": ["김포", "검단", "서해구"],
-                    "verified": True,
+                    "areas": [],
+                    "verified": bool(conn.execute(
+                        "SELECT COUNT(*) FROM calls WHERE owner_id = ? OR picker_id = ?", (uid, uid)
+                    ).fetchone()[0]),
                 },
                 battery=trust,
                 earnings={
                     "month": total["net"],
-                    "balance": total["net"] - DEMO_WITHDRAWN,
-                    "withdrawn": DEMO_WITHDRAWN,
+                    "balance": max(0, total["net"]),
+                    "withdrawn": 0,
                     "calls": total["calls"],
                 },
                 commute={
@@ -3816,6 +3857,85 @@ def ai_voice():
         return jsonify(ok=True, engine="gemini", text=heard, answer=answer,
                       actions=ai_help_actions(heard or answer),
                       quota={"used": used, "limit": limit, "left": max(0, limit - used)})
+    finally:
+        conn.close()
+
+
+VOICE_PICK_SYSTEM = (
+    "너는 픽런(PickRun) 동네 심부름 앱의 음성 접수 엔진이다. 첨부한 한국어 음성을 받아 적고, "
+    "그 문장에서 심부름 정보를 뽑아 JSON 하나로만 답한다. "
+    "모르는 값은 빈 문자열로 두고 절대 지어내지 않는다. 금액은 심부름비(3,000~500,000원)이며 물건값이 아니다."
+)
+
+
+@app.post("/api/ai/voice/pick")
+def ai_voice_pick():
+    """v4.5.45(23) 받아쓰기 + 출발·도착·물건·금액 추출을 서버 1회 호출로 — 체감 대기 절반.
+
+    녹음(base64)을 그대로 보내면 Gemini가 한 번에 '들은 말 + 정리된 값'을 돌려줍니다.
+    키가 없거나 실패하면 규칙 파서로 조용히 내려가 앱은 그대로 동작합니다.
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    audio = re.sub(r"^data:audio/[a-z0-9.+-]+;base64,", "", str(data.get("audio") or "").strip())
+    text_in = str(data.get("text") or "").strip()[:300]
+    if not audio and not text_in:
+        return jsonify(ok=False, error="음성이나 글이 비어 있어요."), 400
+    if audio and len(audio) > AI_VOICE_MAX_B64:
+        return jsonify(ok=False, error="녹음이 너무 길어요 · 10초 안으로 다시 말해 주세요."), 413
+    heard = text_in
+    parsed = None
+    engine = "rule"
+    conn = get_db()
+    try:
+        if audio and gemini_available():
+            allowed, used, limit = ai_quota_take(conn, uid)
+            if allowed:
+                prompt = (
+                    "이 음성을 한국어로 정확히 받아 적고(text), 픽런 심부름 요청으로 정리해 JSON만 답해라.\n"
+                    "키: text(들은 말 그대로), from_loc(물건을 받아 갈 곳), to_loc(갖다 줄 곳), "
+                    "to_detail(동·호수), item(물건 이름), receiver(받는 분 호칭), "
+                    "when(\"지금 바로\" 또는 \"오늘 HH:MM까지\" 또는 \"오늘 안에\"), "
+                    "level_carry(케이크·꽃처럼 눕히면 안 되면 true), weight_kg(숫자 또는 0), "
+                    "people(2인 운반이면 2, 아니면 1), note(픽러너에게 전할 한 줄), "
+                    "price(추천 심부름비 원). 모르는 값은 빈 문자열. JSON 객체 하나만."
+                )
+                raw = gemini_generate(
+                    [{"text": prompt}, {"inlineData": {"mimeType": "audio/wav", "data": audio}}],
+                    system_text=VOICE_PICK_SYSTEM, temperature=0.1,
+                    max_tokens=GEMINI_HELP_TOKENS, json_mode=True,
+                )
+                if raw:
+                    try:
+                        obj = json.loads(raw)
+                    except ValueError:
+                        m = re.search(r"\{.*\}", raw, re.S)
+                        try:
+                            obj = json.loads(m.group(0)) if m else {}
+                        except ValueError:
+                            obj = {}
+                    if isinstance(obj, dict):
+                        heard = str(obj.get("text") or heard or "").strip()[:300]
+                        parsed = {k: obj.get(k) for k in (
+                            "from_loc", "to_loc", "to_detail", "item", "receiver", "when",
+                            "level_carry", "weight_kg", "people", "note", "price") if k in obj}
+                        engine = "gemini"
+        if parsed is None:
+            parsed = parse_voice_pick(heard)
+        else:
+            rule = parse_voice_pick(heard)
+            for k in ("from_loc", "to_loc", "item"):
+                if not parsed.get(k) and rule.get(k):
+                    parsed[k] = rule[k]
+            if not parsed.get("level_carry") and rule.get("level_carry"):
+                parsed["level_carry"] = 1
+        parsed.setdefault("engine", engine)
+        parsed["transcript"] = heard
+        return jsonify(
+            ok=True, engine=engine, text=heard, parsed=parsed,
+            fill=bool(parsed.get("from_loc") and parsed.get("to_loc")),
+            message="한 번에 듣고 정리했어요 · 화면에서 확인하고 고칠 수 있어요",
+        )
     finally:
         conn.close()
 
@@ -5115,6 +5235,13 @@ def parse_voice_pick(text):
         out["weight_kg"] = float(mkg.group(1))
     if "두 명" in raw or "2명" in raw or "이인" in raw:
         out["people"] = 2
+    # v4.5.45(5) 도착지 한 곳만 말한 경우("일산", "수원", "일산으로") —
+    # 출발지는 현위치 그대로 두고 도착지에 바로 꽂습니다.
+    if not out["to_loc"] and not out["from_loc"]:
+        cand = re.sub(r"(으로|로|까지|에|요|주세요|가줘|가)$", "", raw).strip()
+        cand = re.sub(r"^.*(?:에서|부터)\s*", "", cand).strip()
+        if 1 < len(cand) <= 12 and " " not in cand:
+            out["to_loc"] = cand
     return out
 
 
@@ -6571,8 +6698,8 @@ def post_review():
     """v4.5.24 고마움(후기) — 완료한 픽의 상대에게 별점·칭찬을 남기고 안심배터리에 반영합니다.
 
     - 이 픽의 당사자(맡기는 분·픽러너)만 남길 수 있고, 전달을 마친(done) 픽만 대상입니다.
-    - 남긴 사람의 픽당 1건(다시 남기면 수정), 받은 사람의 praise_count 를 1 올려
-      안심배터리(기본 40%)를 조용히 되돌립니다.
+    - 남긴 사람의 픽당 1건(다시 남기면 수정). 받은 사람의 안심배터리는
+      최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0 만큼만 움직입니다.
     """
     uid = current_uid()
     data = request.get_json(silent=True) or {}
@@ -6621,6 +6748,18 @@ def post_review():
                 "UPDATE users SET praise_count = COALESCE(praise_count, 0) + 1 WHERE user_id = ?",
                 (target,),
             )
+            # v4.5.45(10) 아쉬웠어요(별 1~2) → 상대 안심배터리 자동 감점(-0.5~-2.0)을 경고로 남깁니다.
+            if int(stars) <= 2:
+                conn.execute(
+                    "UPDATE users SET warning_count = COALESCE(warning_count, 0) + 1 WHERE user_id = ?",
+                    (target,),
+                )
+        # v4.5.45(10) '이 분과는 다시 안 만나기' — 내 쪽에서 매칭을 차단합니다(상대에게 알리지 않음).
+        if data.get("block") and target:
+            conn.execute(
+                "INSERT OR REPLACE INTO blocks (owner_id, target_id, target_nick, created_at) VALUES (?, ?, ?, ?)",
+                (uid, target, str(data.get("target_nick") or "이웃")[:20], int(time.time())),
+            )
         conn.commit()
         after = _battery_for(conn, target)
         nick_row = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (target,)).fetchone()
@@ -6632,7 +6771,9 @@ def post_review():
             tags=tags,
             target_nick=(nick_row["nickname"] if nick_row and nick_row["nickname"] else "이웃"),
             battery={"before": before["battery"], "after": after["battery"], "label": after["label"]},
-            message="고마움을 남겼어요 · 상대 안심배터리가 올라갔어요",
+            blocked=bool(data.get("block")),
+            message=("고마움을 남겼어요 · 상대 안심배터리가 조금 올랐어요" if int(stars) >= 3
+                     else "아쉬움을 남겼어요 · 누가 남겼는지는 상대에게 보이지 않아요"),
         )
     finally:
         conn.close()
