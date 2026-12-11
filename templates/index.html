@@ -32586,7 +32586,10 @@
   // 탭 전환·화면 회전·백그라운드 복귀에도 한 번 더
   document.addEventListener("click", function (ev) {
     var t = ev.target;
-    if (t && t.closest && t.closest(".tab-btn, .tabbar, .golla-strip, .newpick-btn")) prFixMapsSoon();
+    if (t && t.closest && t.closest(".tab-btn, .tabbar, .golla-strip, .newpick-btn")) {
+      prFixMapsSoon();
+      setTimeout(prTrkSync, 40);
+    }
   }, true);
   window.addEventListener("resize", prFixMapsSoon);
   window.addEventListener("orientationchange", prFixMapsSoon);
@@ -32600,16 +32603,24 @@
      3번 [사진] 버튼을 절대 가리지 않게 합니다. 진행 카드가 없으면 다시 보입니다. */
   function prTrkSync() {
     try {
+      var sec = document.getElementById("tab-calls");
+      var callsOn = !!sec && !sec.classList.contains("hidden");
       var live = document.querySelector("#active-mission-area .mission-card.live");
-      document.body.classList.toggle("trk-on", !!live);
+      // 배달 진행 화면(픽 잡기 탭의 진행 카드)에서만 FAB를 숨깁니다 — 다른 탭에서는 그대로.
+      document.body.classList.toggle("trk-on", !!(live && callsOn));
     } catch (e) {}
   }
   window.prTrkSync = prTrkSync;
   try {
     var area2 = document.getElementById("active-mission-area");
     if (area2 && window.MutationObserver) new MutationObserver(prTrkSync).observe(area2, { childList: true, subtree: true });
+    var sec2 = document.getElementById("tab-calls");
+    if (sec2 && window.MutationObserver) {
+      new MutationObserver(prTrkSync).observe(sec2, { attributes: true, attributeFilter: ["class"] });
+    }
   } catch (e) {}
   setTimeout(prTrkSync, 500);
+  setTimeout(prTrkSync, 1600);
 })();
 
 /* (7) 비로그인 둘러보기 = 예시 라벨 · 예시 수치 안내 */
