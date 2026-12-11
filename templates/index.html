@@ -27627,8 +27627,9 @@
     if (window.__prSetRouteOnly) window.__prSetRouteOnly(); else { try { renderCalls(); } catch (e) {} }
     buzz(14);
     // v4.5.45(4) 0건일 때 "픽을 모았어요"라고 말하지 않습니다.
+    // v4.5.45(17) 개수는 화면에 실제로 뜬 픽과 같아야 합니다(코스에 담긴 픽·무게 필터까지 반영).
     let n = 0;
-    try { n = allCalls.filter(c => c.status === "open").filter(routeMatch).length; } catch (e) { n = 0; }
+    try { const shown = Number(window.__shownCount); n = Number.isFinite(shown) && shown >= 0 ? shown : allCalls.filter(c => c.status === "open").filter(routeMatch).length; } catch (e) { n = 0; }
     const fromTxt = (!myRoute.from || myRoute.from === "현재 위치") ? "현 위치" : shortPlace(myRoute.from);
     const head = `${fromTxt} → ${shortPlace(to)}`;
     if (n > 0) showToast(`${head}으로 맞췄어요 · 가는 길 픽 ${n}건`, "depart");
@@ -30290,12 +30291,15 @@
     var go = document.getElementById("kr-go");
     if (go) {
       go.classList.remove("hidden");
+      // v4.5.45(17) 버튼 숫자도 목록에 실제로 뜬 개수와 같게 — 코스에 담긴 픽까지 반영
       var nGo = 0;
       try { nGo = allCalls.filter(function (c) { return c.status === "open"; }).filter(routeMatch).length; } catch (e) { nGo = 0; }
+      try { var shownGo = Number(window.__shownCount); if (currentFilter === "route" && Number.isFinite(shownGo) && shownGo >= 0) nGo = shownGo; } catch (e) {}
+      var goLabel = nGo > 0 ? ("이 길 픽 " + nGo + "건 보기") : "이 길 픽 보기";
       go.innerHTML = set
-        ? '<svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>이 길 픽 ' + nGo + '건 보기 <span aria-hidden="true">↓</span>'
+        ? '<svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>' + goLabel + ' <span aria-hidden="true">↓</span>'
         : '<svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>도착지 고르고 픽 보기 <span aria-hidden="true">›</span>';
-      go.setAttribute("aria-label", set ? "이 길 위 픽 " + nGo + "건 보기" : "도착지를 고르고 가는 길 픽 보기");
+      go.setAttribute("aria-label", set ? "이 길 위 " + goLabel : "도착지를 고르고 가는 길 픽 보기");
     }
     var chips = document.querySelectorAll("#kr-filters .kr-mchip");
     for (var i = 0; i < chips.length; i++) {
@@ -30528,8 +30532,9 @@
         try { main.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { main.scrollTop = target; }
       }
     }
+    // v4.5.45(17) 개수는 화면에 실제로 뜬 픽과 같아야 합니다(코스에 담긴 픽·무게 필터까지 반영).
     let n = 0;
-    try { n = allCalls.filter(c => c.status === "open").filter(routeMatch).length; } catch (e) { n = 0; }
+    try { const shown = Number(window.__shownCount); n = Number.isFinite(shown) && shown >= 0 ? shown : allCalls.filter(c => c.status === "open").filter(routeMatch).length; } catch (e) { n = 0; }
     const fromTxt2 = (!myRoute.from || myRoute.from === "현재 위치") ? "현 위치" : shortPlace(myRoute.from);
     const head = `${fromTxt2} → ${shortPlace(myRoute.to)}`;
     if (n > 0) showToast(`${head} · 가는 길에 있는 픽 ${n}건만 모았어요`, "depart");
