@@ -11,13 +11,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=4542">
+<link rel="manifest" href="/manifest.json?v=4543">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4542" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4542">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4542">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4542">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4543" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4543">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4543">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4543">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
 <link rel="preload" as="image" href="/static/logo.svg" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
@@ -39,15 +39,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,000원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4542">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4542">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4543">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4543">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4542">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4543">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -61,21 +61,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4542") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4543") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4542") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4543") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=4542") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=4543") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -11839,7 +11839,7 @@
   .hseg-btn:active { transform: scale(0.97); }
   .hs-e { font-size: 15px; line-height: 1; }
 
-  /* (4) 2줄 경로 바 — ○ 현위치 / ● 어디로 갈까요? 🎙️ + ⇅ */
+  /* (4) 2줄 경로 바 — ○ 현위치 / ● 어디로 갈까요? + 마이크 + ⇅ */
   .kr-head { padding: 7px 16px 4px; }
   .kr-bar {
     display: flex; align-items: center; gap: 8px; width: 100%; height: auto;
@@ -11976,7 +11976,7 @@
   .ws-go.ghost:active { background: #E8EBEE; }
   .ws-foot { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 16px 14px; background: #FFFFFF; color: #8B95A1; font-size: 11px; }
 
-  /* (9) 출발할까요? — 1·2·3번 코스 줄 + ↑↓× + ✨ AI 순서 최적화 */
+  /* (9) 출발할까요? — 1·2·3번 코스 줄 + ↑↓× + AI 순서 최적화 */
   .dp-course { margin: 2px 0 10px; padding: 9px 10px 6px; border-radius: 14px; background: #F7F8FA; }
   .dpc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
   .dpc-head b { font-size: 12px; font-weight: 600; color: #191F28; letter-spacing: -0.02em; }
@@ -12119,6 +12119,110 @@
   }
   .auth-verify-btn:active { transform: scale(0.985); background: #1F2937; }
 
+  /* ══════════════════════════════════════════════════════════════
+     v4.5.43 11대 정밀 보완
+     ══════════════════════════════════════════════════════════════ */
+  /* (3) 단색 선형 아이콘(stroke-width 2) — 유니코드 이모지 자리를 전부 대신합니다 */
+  .ln-ic { width: 16px; height: 16px; flex: 0 0 auto; display: inline-block; vertical-align: -3px; fill: none; stroke: currentColor; overflow: visible; }
+  .ln-ic.sm { width: 14px; height: 14px; vertical-align: -2px; }
+  .hs-e.ln-ic { width: 15px; height: 15px; vertical-align: -2px; }
+  .kr-mic .ln-ic { width: 16px; height: 16px; vertical-align: 0; color: #191F28; }
+  .kr-go .ln-ic { width: 15px; height: 15px; vertical-align: -2px; }
+  .auth-area .ln-ic { width: 14px; height: 14px; vertical-align: -2px; color: #B08900; }
+  .auth-area.on .ln-ic { color: #8F6200; }
+  .ws-go .ln-ic { width: 17px; height: 17px; vertical-align: -3px; }
+
+  /* (4) 자주 가는 길 — 저장한 구간 + 이 길 저장 */
+  .fr-chip .ln-ic { width: 12px; height: 12px; vertical-align: -2px; }
+  .fr-chip.saved { border-color: #FFE08A; background: #FFFDF4; color: #8F6200; }
+  .fr-chip.add { border-style: dashed; border-color: #D9DEE3; color: #6B7684; }
+  .fr-chip.add.saved-done { border-style: solid; border-color: #FFE08A; background: #FFFDF4; color: #8F6200; }
+
+  /* (6) 바텀시트 — 손끝을 따라 1:1로 내려가다 70px 넘으면 쓱 닫힘 */
+  .modal-sheet.sheet-drag { transition: none !important; will-change: transform; }
+  .modal-sheet.sheet-snap { transition: transform 0.3s cubic-bezier(0.22, 1.2, 0.36, 1) !important; }
+  .modal-sheet.sheet-out { transition: transform 0.2s cubic-bezier(0.45, 0, 0.9, 0.4) !important; transform: translate3d(0, 108%, 0) !important; }
+  .sheet-x.auto-x { width: 30px; height: 30px; right: 8px; top: 8px; }
+
+  /* (7) 상단 토스트 — 다이나믹 아일랜드처럼 스프링으로 내려오고 쓱 올라감 */
+  .toast { width: max-content !important; max-width: min(430px, calc(100% - 22px)) !important; }
+  .toast.in { animation: prToastDown 0.54s cubic-bezier(0.22, 1.2, 0.36, 1) both !important; }
+  .toast.out { animation: prToastUp 0.34s cubic-bezier(0.55, 0, 0.85, 0.3) both !important; }
+  @keyframes prToastDown {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(0.96); }
+    62% { opacity: 1; transform: translateX(-50%) translateY(3px) scale(1.01); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+  @keyframes prToastUp {
+    0% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-26px) scale(0.97); }
+  }
+  .toast-msg { white-space: normal !important; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
+
+  /* (8) 픽존 지도에서는 [말로 픽]을 작은 동그라미로 — 반경 칩 2km를 가리지 않습니다 */
+  .vp-fab-wrap.is-map { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .vp-fab-wrap.is-map .vp-fab { width: 50px !important; height: 50px !important; flex: 0 0 50px !important; padding: 0 !important; border-radius: 50% !important; gap: 0 !important; }
+  .vp-fab-wrap.is-map .vp-fab .vp-txt { display: none !important; }
+  .vp-fab-wrap.is-map .vp-fab.is-open { width: 50px !important; border-radius: 50% !important; }
+
+  /* (9) 픽존 지도 3단계 — 지도·반경·첫 카드가 한 화면에 같이 보이도록 높이를 다듬었습니다 */
+  #tab-map .page-head { padding: 6px 16px 2px !important; }
+  #tab-map .page-head h1 { font-size: 20px !important; }
+  #tab-map .page-head p { margin-top: 2px !important; font-size: 11.5px !important; }
+  #tab-map .page-head .duo { width: 24px !important; height: 24px !important; }
+  #tab-map .area-hint { flex-direction: row !important; align-items: center !important; gap: 8px !important; padding: 6px 10px !important; margin: 4px 16px 6px !important; }
+  #tab-map .area-hint .ah-k { font-size: 10.5px !important; }
+  #tab-map .area-hint .ah-chips { width: auto !important; flex: 1 1 auto; padding: 0 !important; }
+  #tab-map .ah-chip { height: 26px !important; padding: 0 8px !important; font-size: 11px !important; }
+  #tab-map .boundary-panel { margin: 8px 16px 0 !important; padding: 9px 11px 10px !important; }
+  #tab-map #bp-steps { margin: 0 0 6px !important; font-size: 10px !important; }
+  #tab-map .bp-head b { font-size: 12.5px !important; }
+  #tab-map .bp-presets { margin-top: 6px !important; }
+  #tab-map .bp-val { margin-top: 0 !important; font-size: 11.5px !important; }
+  #tab-map .map-tap-note { margin-top: 5px !important; padding: 4px 8px !important; font-size: 10.5px !important; line-height: 1.3 !important; }
+  #tab-map .map-tap-note { display: none !important; }
+  #tab-map .section-head { padding-top: 6px !important; padding-bottom: 6px !important; }
+  #tab-map .section-head h2 { font-size: 15px !important; }
+  #tab-map .section-note { font-size: 11px !important; line-height: 1.35 !important; }
+  #tab-map .map-see-picks { height: 44px; margin-top: 8px; }
+  .map-canvas { height: 268px; }
+  @media (max-width: 380px) { .map-canvas { height: 248px; } }
+  .bp-steps { display: flex; align-items: center; gap: 5px; margin: 0 0 8px; font-size: 10.5px; font-weight: 600; color: #B0B8C1; letter-spacing: -0.02em; }
+  .bp-steps b { color: #191F28; font-weight: 700; }
+  .bp-steps em { font-style: normal; color: #D5DAE0; }
+  .map-see-picks {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 46px; margin: 10px 0 2px;
+    border: 0; border-radius: 13px; background: #FFC800; color: #191F28; font-family: inherit;
+    font-size: 14px; font-weight: 700; letter-spacing: -0.03em; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(255, 200, 0, 0.28);
+  }
+  .map-see-picks:active { transform: scale(0.985); background: #F0BC00; }
+  .map-see-picks b { font-variant-numeric: tabular-nums; }
+
+  /* (10) 실시간 상태 바 — #111827 딥그레이 1개 + 노랑 라이브 점 */
+  #live-strip.live-strip {
+    background: #111827 !important; border: 0 !important; border-radius: 12px !important;
+    margin: 6px 12px 0 !important; padding: 8px 12px !important; color: #FFFFFF !important;
+    gap: 7px !important; box-shadow: 0 8px 20px rgba(17, 24, 39, 0.22) !important;
+  }
+  #live-strip .ls-dot {
+    width: 7px !important; height: 7px !important; border-radius: 50% !important;
+    background: #FFC800 !important; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.22) !important;
+    animation: lsPulse 1.6s ease-in-out infinite !important;
+  }
+  @keyframes lsPulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.18); } 50% { box-shadow: 0 0 0 5px rgba(255, 200, 0, 0.08); } }
+  #live-strip .live-tag {
+    height: 15px !important; padding: 0 5px !important; border-radius: 4px !important;
+    background: #FFC800 !important; color: #111827 !important; font-size: 8.5px !important; font-weight: 700 !important;
+  }
+  #live-strip #live-strip-text { color: #FFFFFF !important; font-size: 11.5px !important; font-weight: 600 !important; letter-spacing: -0.02em; }
+  #live-strip .live-flow i { color: #FFC800 !important; }
+  #live-strip .ls-go { color: #FFC800 !important; font-weight: 700 !important; }
+
+  /* (11) 스크롤 60fps — 당길 때만 GPU transform으로 손가락과 한 몸 */
+  .app-main.ptr-pulling > section { transform: translate3d(0, var(--ptr-pull, 0px), 0) !important; will-change: transform; backface-visibility: hidden; }
+  .app-main { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+
 </style>
 
 </head>
@@ -12220,6 +12324,17 @@
 <symbol id="du-flag" viewBox="0 0 24 24"><g fill="none" stroke="var(--i1,currentColor)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 21V3.6"/><path d="M5.4 4.4h13.2v9H5.4"/><path d="M9 4.4v9"/><path d="M5.4 9h13.2"/></g></symbol>
 <symbol id="du-mail" viewBox="0 0 24 24"><g fill="none" stroke="var(--i1,currentColor)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.9" y="5.4" width="18.2" height="13.2" rx="1.8"/><path d="M3.4 6.4 12 12.6l8.6-6.2"/></g></symbol>
 <symbol id="du-gps" viewBox="0 0 24 24"><g fill="none" stroke="var(--i1,currentColor)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.6"/><path d="M12 2.2v3.2"/><path d="M12 18.6v3.2"/><path d="M2.2 12h3.2"/><path d="M18.6 12h3.2"/></g><g fill="var(--i2,currentColor)"><circle cx="12" cy="12" r="2.2"/></g></symbol>
+<!-- v4.5.43 (3) 이모지를 대신하는 단색 선형 아이콘 — stroke-width 2로 전 화면 통일 -->
+<symbol id="ln-run" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.4" cy="4.6" r="2.1"/><path d="M13.6 8.4 10.8 12l2.9 2.9.9 6.1"/><path d="M10.8 12 7 14.6l-1.9 5.4"/><path d="M13.7 8.4l3.4 2.3 2.5-.7"/></g></symbol>
+<symbol id="ln-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.9 4 7.1v9.8L12 21l8-4.1V7.1Z"/><path d="M4.3 7.3 12 11.4l7.7-4.1"/><path d="M12 11.4V20.8"/></g></symbol>
+<symbol id="ln-road" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 20.4 9 3.6"/><path d="M15 20.4 17.4 3.6"/><path d="M11.4 7.4h1.2"/><path d="M11 12h2"/><path d="M10.6 16.6h2.8"/></g></symbol>
+<symbol id="ln-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.2 11.4a6.8 6.8 0 0 0 13.6 0"/><path d="M12 18.2v3"/></g></symbol>
+<symbol id="ln-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.6 12 3.4l8.4 7.2v9.4a1.4 1.4 0 0 1-1.4 1.4H5a1.4 1.4 0 0 1-1.4-1.4Z"/><path d="M9.6 21.4v-5.6h4.8v5.6"/></g></symbol>
+<symbol id="ln-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2c4.4-4.6 6.8-7.8 6.8-10.9A6.8 6.8 0 0 0 5.2 10.3c0 3.1 2.4 6.3 6.8 10.9Z"/><circle cx="12" cy="10.2" r="2.4"/></g></symbol>
+<symbol id="ln-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 14.6 8.6l5.9.8-4.3 4.2 1.1 5.9L12 16.7l-5.3 2.8 1.1-5.9-4.3-4.2 5.9-.8Z"/></g></symbol>
+<symbol id="ln-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></g></symbol>
+<symbol id="ln-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6v14.2"/><path d="M6 13.2 12 19.2l6-6"/></g></symbol>
+<symbol id="ln-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.4v13.4"/><path d="M4 14.8 7 17.8l3-3"/><path d="M17 19.6V6.2"/><path d="M14 9.2 17 6.2l3 3"/></g></symbol>
 </svg>
 
 <div class="device">
@@ -12258,9 +12373,8 @@
     <div class="live-strip hidden" id="live-strip" role="status" aria-live="polite" onclick="scrollToMission()">
       <span class="ls-dot" aria-hidden="true"></span>
       <span class="live-tag" aria-hidden="true">실시간</span>
-      <span id="live-strip-text">픽러너 이동 중 · 4분 뒤 도착</span>
-      <span class="live-flow" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
-      <span class="ls-go" aria-hidden="true">›</span>
+      <span id="live-strip-text">물건 가지러 가는 중 · 약 18분</span>
+      <span class="ls-go" aria-hidden="true">보기 ›</span>
     </div>
   </header>
 
@@ -12290,11 +12404,11 @@
         <!-- v4.5.42 (1) 첫 화면 최상단 50:50 전환 바 — 잡는 사람·보내는 사람이 0.5초에 갈라집니다 -->
         <div class="hseg" id="hseg" role="tablist" aria-label="가는 길에 벌기 또는 물건 보내기">
           <span class="hseg-thumb" aria-hidden="true"></span>
-          <button type="button" class="hseg-btn on" data-hseg="earn" role="tab" aria-selected="true" onclick="setHomeMode('earn')"><span class="hs-e" aria-hidden="true">🏃</span>가는 길에 벌기</button>
-          <button type="button" class="hseg-btn" data-hseg="send" role="tab" aria-selected="false" onclick="setHomeMode('send')"><span class="hs-e" aria-hidden="true">📦</span>물건 보내기</button>
+          <button type="button" class="hseg-btn on" data-hseg="earn" role="tab" aria-selected="true" onclick="setHomeMode('earn')"><svg class="hs-e ln-ic" aria-hidden="true"><use href="#ln-run"/></svg>가는 길에 벌기</button>
+          <button type="button" class="hseg-btn" data-hseg="send" role="tab" aria-selected="false" onclick="setHomeMode('send')"><svg class="hs-e ln-ic" aria-hidden="true"><use href="#ln-box"/></svg>물건 보내기</button>
         </div>
         <div class="kr-head" id="kr-head">
-          <!-- v4.5.42 (2) 카카오 T식 2줄 경로 — ○ 현위치 / ● 어디로 갈까요? 🎙️ + ⇅ -->
+          <!-- v4.5.42 (2) 카카오 T식 2줄 경로 — ○ 현위치 / ● 어디로 갈까요? + 마이크 + ⇅ -->
           <div class="kr-bar" id="kr-bar">
             <span class="kr-dots" aria-hidden="true"><i class="krd from"></i><i class="krd-line"></i><i class="krd to"></i></span>
             <div class="kr-cols">
@@ -12303,16 +12417,15 @@
               </button>
               <button type="button" class="kr-line" onclick="krBarTap('to')" aria-label="도착지 검색">
                 <span class="kr-k">도착</span><span class="kr-path"><span class="kr-to is-empty" id="kr-to">어디로 갈까요?</span></span>
-                <span class="kr-mic" aria-hidden="true" title="말로 가는 길 찾기" onclick="event.stopPropagation();startVoiceRoute()">🎙️</span>
+                <span class="kr-mic" aria-hidden="true" title="말로 가는 길 찾기" onclick="event.stopPropagation();startVoiceRoute()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-mic"/></svg></span>
               </button>
             </div>
             <button type="button" class="kr-flip" id="kr-flip" onclick="flipCommute()" aria-label="출발·도착 방향 뒤집기">⇅</button>
           </div>
-          <button type="button" class="kr-go hidden" id="kr-go" onclick="goMyRoutePicks()"><span aria-hidden="true">🛣️</span>가는 길 픽 보기<span aria-hidden="true">›</span></button>
-          <!-- v4.5.42 (13) 단골 길 원터치 -->
-          <div class="fav-route-row" id="fav-route-row" role="group" aria-label="단골 길 원터치">
-            <button type="button" class="fr-chip" onclick="useHomeWorkRoute()"><span aria-hidden="true">🏠</span>집 → 회사</button>
-
+          <button type="button" class="kr-go hidden" id="kr-go" onclick="goMyRoutePicks()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>가는 길 픽 보기<span aria-hidden="true">›</span></button>
+          <!-- v4.5.43 (4) 자주 가는 길 — 집→회사 + 저장한 구간 + 이 길 저장 (JS가 그립니다) -->
+          <div class="fav-route-row" id="fav-route-row" role="group" aria-label="자주 가는 길 원터치">
+            <button type="button" class="fr-chip" onclick="useHomeWorkRoute()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-home"/></svg>집 → 회사</button>
           </div>
           <div class="kr-edit hidden" id="kr-edit" role="group" aria-label="출발지·도착지 바꾸기">
             <div class="kr-edit-main">
@@ -12654,6 +12767,8 @@
 
       <!-- v4.5.14 픽러너 내가 가는 길 + 반경(바운더리) 픽 알림 -->
       <div class="boundary-panel" id="boundary-panel">
+        <!-- v4.5.43 (9) 3단계 흐름을 한 줄로 — 지점 → 반경 → 목록 -->
+        <div class="bp-steps" id="bp-steps" aria-hidden="true"><b>1 지도 탭해 지점 찍기</b><em>›</em><b>2 반경 고르기</b><em>›</em><b>3 픽 보기</b></div>
         <div class="bp-head">
           <b>내가 가는 길 + 반경 알림</b>
           <span id="bp-label">500m</span>
@@ -12677,6 +12792,10 @@
         </div>
         <div class="bp-val" id="bp-val">200m ─ 5km · 지금 500m</div>
         <div class="map-tap-note" id="map-tap-note"><svg class="duo" aria-hidden="true"><use href="#du-pin"/></svg>지도를 탭하면 그곳 중심으로 반경이 옮겨져요</div>
+        <!-- v4.5.43 (9) 3단계 지점·반경을 바꾸면 숫자가 실시간으로 바뀌고, 누르면 아래 목록으로 쓱 내려갑니다 -->
+        <button type="button" class="map-see-picks" id="map-see-picks" onclick="mapSeePicks()" aria-label="이 구역 픽 보기 · 아래 목록으로 이동">
+          이 구역 픽 <b id="map-see-n">0</b>건 보기 <svg class="ln-ic" aria-hidden="true"><use href="#ln-down"/></svg>
+        </button>
       </div>
 
       <div class="section-head">
@@ -14040,12 +14159,12 @@
           <span id="auth-invite-text"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-gift"/></svg>이웃님이 보낸 초대장 · 첫 픽을 완료하면 둘 다 혜택</span>
         </div>
         <div class="auth-area-grid" id="auth-area-grid" role="radiogroup" aria-label="내 동네 선택">
-          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'검단동')">📍 검단동</button>
-          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'마전동')">📍 마전동</button>
-          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'금곡동')">📍 금곡동</button>
-          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'왕길동')">📍 왕길동</button>
-          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'구래동')">📍 구래동</button>
-          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'풍무동')">📍 풍무동</button>
+          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'검단동')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-pin"/></svg>검단동</button>
+          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'마전동')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-pin"/></svg>마전동</button>
+          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'금곡동')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-pin"/></svg>금곡동</button>
+          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'왕길동')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-pin"/></svg>왕길동</button>
+          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'구래동')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-pin"/></svg>구래동</button>
+          <button type="button" class="auth-area" role="radio" aria-checked="false" onclick="authPickArea(this,'풍무동')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-pin"/></svg>풍무동</button>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-gps"/></svg>지금 있는 동네를 고르면 그 동네 픽부터 보여 드려요. 닉네임은 이 기기에 저장되고, 상대에게는 닉네임과 인증 배지만 보여요.</div>
         <button type="button" class="btn btn-primary" id="auth-next-btn" onclick="authStep2()">다음 · 30초 만에 시작</button>
@@ -14807,8 +14926,8 @@
       <p class="ws-sub">박스 포장 없이 오늘 보내고, 가는 길에 바로 벌어요.</p>
     </div>
     <div class="ws-actions">
-      <button type="button" class="ws-go" onclick="welcomeStartRoute()"><span aria-hidden="true">🛣️</span>내 가는 길 픽 보기</button>
-      <button type="button" class="ws-go ghost" onclick="welcomeVoicePick()"><span aria-hidden="true">🎙️</span>말로 5초 픽 올리기</button>
+      <button type="button" class="ws-go" onclick="welcomeStartRoute()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>내 가는 길 픽 보기</button>
+      <button type="button" class="ws-go ghost" onclick="welcomeVoicePick()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-mic"/></svg>말로 5초 픽 올리기</button>
     </div>
     <div class="ws-foot">
       <button type="button" class="welcome-mute" onclick="welcomeTodayOnly()">오늘 그만 보기</button>
@@ -14854,8 +14973,8 @@
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4542" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4542" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/icons/kakaotalk-official.svg?v=4543" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4543" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -14969,13 +15088,13 @@
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <img src="/static/brand/kakaotalk.svg?v=4542" alt="" width="46" height="46" decoding="async">
+          <img src="/static/icons/kakaotalk-official.svg?v=4543" alt="" width="46" height="46" decoding="async">
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <img src="/static/brand/instagram-dm.svg?v=4542" alt="" width="46" height="46" decoding="async">
+          <img src="/static/icons/instagram-official.svg?v=4543" alt="" width="46" height="46" decoding="async">
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <img src="/static/brand/sms.svg?v=4542" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/sms.svg?v=4543" alt="" width="46" height="46" decoding="async">
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -17748,10 +17867,7 @@
 
     area.innerHTML = `
       <div class="mission-card live">
-        <div class="mission-top">
-          <span class="mission-eyebrow"><span class="pulse-dot"></span>코스 진행 중 · ${doneCount}/${list.length} 완료</span>
-          <span class="badge navy">${esc(transitLabel(mode))}</span>
-        </div>
+        <!-- v4.5.43 (10) 중복된 [코스 진행 중 · N/M 완료] 상태 띠는 걷어냈습니다 — 상태는 상단 딥그레이 라이브 바 하나만. -->
         <!-- v4.5.25 (11) 코스도 첫 화면 맨 위에 리얼 지도 + 지금 가는 곳 -->
         <div class="live-map-wrap">
           <div class="tm-map" id="trk-map"></div>
@@ -17962,10 +18078,7 @@
 
     area.innerHTML = `
       <div class="mission-card live">
-        <div class="mission-top">
-          <span class="mission-eyebrow"><span class="pulse-dot"></span>${ownerView ? "픽러너가 움직이고 있어요" : "실시간 픽업 현황"}</span>
-          <span class="badge navy">${esc(callParts(m).name)}</span>
-        </div>
+        <!-- v4.5.43 (10) 흐린 중복 띠 제거 — 상태는 상단 딥그레이 라이브 바 하나로 통일 -->
         <!-- v4.5.25 (11) 첫 화면 최상단 = 리얼 지도 + 깜빡이는 진행 점 + 물건 가지러 이동 중 -->
         <div class="live-map-wrap">
           <div class="tm-map" id="trk-map"></div>
@@ -20483,7 +20596,7 @@
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4542" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4543" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -21362,6 +21475,11 @@
     const shown = mapAreaFilter
       ? open.filter(c => areaNameOf(c.from_loc) === mapAreaFilter || areaNameOf(c.to_loc) === mapAreaFilter)
       : open;
+    // v4.5.43 (9) 3단계 [이 구역 픽 N건 보기] 숫자를 지도·반경과 실시간 동기화
+    const seeN = document.getElementById("map-see-n");
+    if (seeN) seeN.textContent = String(shown.length);
+    const seeBtn = document.getElementById("map-see-picks");
+    if (seeBtn) seeBtn.classList.toggle("empty", shown.length === 0);
     if (listEl) {
       if (shown.length) {
         listEl.innerHTML = shown.map(c => {
@@ -22084,7 +22202,7 @@
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=4542" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=4543" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -22589,6 +22707,8 @@
     el.classList.add("hidden");
     if (id === "chat-modal") document.body.classList.remove("chat-on");
     if (id === "bank-link-modal") { bankPick = null; bankCode = ""; }
+    // v4.5.43 (1) 말로 픽 시트를 닫으면 마이크·녹음을 바로 끝냅니다(초록/빨간 표시가 남지 않게).
+    if (id === "pick-voice-modal") { try { vpCancel(); } catch (e) {} }
     if (wasOpen && el.classList.contains("modal-backdrop")) {
       el.classList.remove("closing");
       void el.offsetWidth;
@@ -22597,6 +22717,72 @@
       el._closeTimer = setTimeout(() => el.classList.remove("closing"), 240);
     }
   }
+  // v4.5.43 (6) 모든 바텀시트 — 손끝을 따라 1:1로 내려가다 70px 넘으면 스르륵 닫힘
+  // 내부 스크롤이 맨 위(scrollTop <= 0)일 때만, 가로 스와이프나 위로 미는 동작은 건드리지 않습니다.
+  (function bindSheetSwipe() {
+    const SKIP = { "chat-modal": 1, "addr-full": 1 };
+    const DISMISS = 70;
+    let sheet = null, bd = null, startY = 0, startX = 0, dy = 0, active = false, decided = false;
+    const reset = (el) => {
+      if (!el) return;
+      el.classList.remove("sheet-drag", "sheet-snap", "sheet-out");
+      el.style.transform = "";
+    };
+    function onStart(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      const box = e.target && e.target.closest ? e.target.closest(".modal-backdrop") : null;
+      if (!box || box.classList.contains("hidden") || SKIP[box.id]) return;
+      const sh = box.querySelector(".modal-sheet");
+      if (!sh) return;
+      if (sh.scrollTop > 0) return;
+      if (sh.scrollHeight - sh.clientHeight > 4 && e.target.closest && e.target.closest("input, textarea, .chat-log")) return;
+      sheet = sh; bd = box;
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      dy = 0; active = true; decided = false;
+      sh.classList.remove("sheet-snap", "sheet-out");
+    }
+    function onMove(e) {
+      if (!active || !sheet || !e.touches.length) return;
+      const y = e.touches[0].clientY, x = e.touches[0].clientX;
+      const d = y - startY, dx = Math.abs(x - startX);
+      if (!decided) {
+        if (Math.abs(d) < 6 && dx < 6) return;
+        decided = true;
+        if (dx > Math.abs(d) || d <= 0 || sheet.scrollTop > 0) { active = false; sheet = null; return; }
+        sheet.classList.add("sheet-drag");
+      }
+      dy = Math.max(0, d);
+      sheet.style.transform = "translate3d(0," + Math.round(dy) + "px,0)";
+    }
+    function onEnd() {
+      if (!active) return;
+      active = false;
+      const sh = sheet, box = bd, moved = dy;
+      sheet = null; dy = 0;
+      if (!sh) return;
+      sh.classList.remove("sheet-drag");
+      if (moved >= DISMISS) {
+        sh.classList.add("sheet-out");
+        try { buzz(10); } catch (e) {}
+        setTimeout(function () {
+          if (box && box.id) closeModal(box.id);
+          setTimeout(function () { reset(sh); }, 260);
+        }, 130);
+      } else if (moved > 0) {
+        sh.classList.add("sheet-snap");
+        sh.style.transform = "";
+        setTimeout(function () { sh.classList.remove("sheet-snap"); reset(sh); }, 330);
+      } else {
+        reset(sh);
+      }
+    }
+    document.addEventListener("touchstart", onStart, { passive: true });
+    document.addEventListener("touchmove", onMove, { passive: true });
+    document.addEventListener("touchend", onEnd, { passive: true });
+    document.addEventListener("touchcancel", onEnd, { passive: true });
+  })();
+
   function reportEmergency() {
     closeSosModal();
     showToast("현재 위치와 진행 기록이 안전센터로 접수됐어요!", "alert");
@@ -22639,7 +22825,7 @@
     else el.textContent = o.format ? o.format(target) : target.toLocaleString();
   }
 
-  // 상단 1줄 실시간 진행 바
+  // 상단 1줄 실시간 진행 바 — 딥그레이 1개 + 노랑 라이브 점 (v4.5.43 중복 제거)
   function renderLiveStrip() {
     const el = document.getElementById("live-strip");
     if (!el) return;
@@ -22648,9 +22834,10 @@
     const e = etaInfo(mine);
     const isOwner = mine.owner_id === myUid;
     const step = Number(mine.step) || 0;
+    const mins = Math.max(1, Number(e.mins) || Number(e.remain) || 18);
     let txt;
-    if (step === 0) txt = isOwner ? "픽러너가 물건 가지러 오고 있어요" : "물건 가지러 가는 중";
-    else if (step === 1) txt = (isOwner ? "픽러너 이동 중 · " : "내 이동 중 · ") + Math.max(1, e.remain) + "분 뒤 도착";
+    if (step === 0) txt = (isOwner ? "픽러너가 물건 가지러 가는 중" : "물건 가지러 가는 중") + ` · 약 ${mins}분`;
+    else if (step === 1) txt = (isOwner ? "픽러너 이동 중" : "내 이동 중") + ` · 약 ${mins}분`;
     else if (step === 2) txt = (isOwner ? "픽러너 도착지 근처" : "도착지 근처") + " · 곧 도착";
     else txt = "전달 완료 · 수령 확인 대기";
     const t = document.getElementById("live-strip-text");
@@ -22661,6 +22848,18 @@
     const el = document.querySelector("#active-mission-area .mission-card");
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     else showToast("지금 진행 중인 픽이 없어요");
+  }
+
+  // v4.5.43 (9) 3단계 [이 구역 픽 N건 보기 ↓] — 지도 아래 목록으로 부드럽게 내려갑니다.
+  function mapSeePicks() {
+    const head = document.querySelector("#tab-map .section-head");
+    const list = document.getElementById("map-call-list");
+    const target = head || list;
+    buzz(10);
+    if (!target) return;
+    try { target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    catch (e) { const main = document.getElementById("app-main"); if (main && list) main.scrollTo({ top: list.offsetTop - 70, behavior: "smooth" }); }
+    if (typeof playPickDing === "function") { try { playPickDing(); } catch (e) {} }
   }
 
   // 요청자 ↔ 픽러너 1초 전환 — v4.5.20부터 상단 스위치 DOM이 없습니다.
@@ -22846,15 +23045,17 @@
     if (!main || !ptr || main.dataset.ptr === "1") return;
     main.dataset.ptr = "1";
     // v4.5.38 [1]  당겨서 새로고침 — 손끝을 넉넉히 따라오는 108px + 놓으면 0.6s iOS 스프링 여운.
+    // v4.5.43 (11) 화면 중간 스크롤 끊김 0 — scrollTop === 0에서 아래로 당길 때만, 스타일은 rAF로 1프레임 1회만.
     const TRIGGER = 72;           // 72px 부근에서 [톡!] — 손끝을 따라 깊게 당겨집니다.
-    const MAX_PULL = 108;         // 최대 당김 108px (90~110px 구간) — 너무 짧아 뚝 끊기던 느낌 제거
-    const RELEASE_MS = 600;       // 놓으면 0.6s 스프링 복귀 (CSS 곡선과 같은 값)
+    const MAX_PULL = 108;         // 최대 당김 108px (90~110px 구간)
     const label = ptr.querySelector("b");
     const setLabel = (t) => { if (label) label.textContent = t; };
     let startY = 0;
+    let startX = 0;
     let pulling = false;
     let rawDist = 0;
     let armed = false;
+    let rafId = 0;
     const setDots = (scale, rot) => {
       ptr.style.setProperty("--ptr-scale", String(scale));
       ptr.style.setProperty("--ptr-rot", Math.round(rot) + "deg");
@@ -22863,28 +23064,13 @@
       main.style.setProperty("--ptr-pull", Math.round(px) + "px");
       main.classList.toggle("ptr-pulling", px > 2);
     };
-    main.addEventListener("touchstart", (e) => {
-      // v4.5.37 지도 위에서 시작한 터치는 당겨서 새로고침 대상이 아닙니다(지도 드래그 우선).
-      if (e.target && e.target.closest && e.target.closest("#map-canvas")) return;
-      if (main.scrollTop > 0 || !e.touches.length) return;
-      startY = e.touches[0].clientY;
-      pulling = true;
-      rawDist = 0;
-      armed = false;
-      ptr.style.transition = "none";
-      ptr.classList.remove("refreshing", "done");
-      setDots(0.62, 0);
-      setPull(0);
-    }, { passive: true });
-    main.addEventListener("touchmove", (e) => {
-      if (!pulling || !e.touches.length) return;
-      rawDist = Math.max(0, e.touches[0].clientY - startY);
-      // 고무줄 탄성: 처음엔 손끝을 따라오고, 깊게 당길수록 천천히 늘어나 최대 130px까지.
-      // v4.5.38 손가락을 거의 그대로 따라오게(저항은 아주 완만) — 최대 108px까지 여유 있게.
+    const paint = () => {
+      rafId = 0;
+      if (!pulling) return;
+      // 고무줄 탄성: 처음엔 손끝을 따라오고, 깊게 당길수록 천천히 늘어나 최대 108px.
       const eased = rawDist <= 0 ? 0 : Math.round((1 - Math.exp(-rawDist / 118)) * 190);
       if (rawDist > 4) ptr.classList.add("on");
-      // v4.5.18 인디케이터는 상단에 고정 — 움직임은 두 색 점(크기·회전)이 담당합니다.
-      // v4.5.31 (9) 두 색 점 + 노란 원형 리프레시 링 — 당긴 비율만큼 커지고 같이 돌아갑니다.
+      // 인디케이터는 상단 고정 — 움직임은 두 색 점(크기·회전)이 담당합니다.
       setDots((0.62 + Math.min(1, eased / 108) * 0.5).toFixed(2), rawDist * 1.8);
       setPull(Math.min(MAX_PULL, eased));
       const nowArmed = rawDist >= TRIGGER;
@@ -22894,10 +23080,53 @@
         setLabel(armed ? "놓으면 새 픽을 불러와요" : "조금 더 당겨 주세요");
         if (armed) { buzz(12); }
       }
+    };
+    const schedule = () => { if (rafId) return; rafId = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(paint); };
+    const cancel = () => {
+      if (rafId) { (window.cancelAnimationFrame || clearTimeout)(rafId); rafId = 0; }
+    };
+    main.addEventListener("touchstart", (e) => {
+      // 지도 위에서 시작한 터치는 당겨서 새로고침 대상이 아닙니다(지도 드래그 우선).
+      if (e.target && e.target.closest && e.target.closest("#map-canvas")) return;
+      if (!e.touches.length) return;
+      // v4.5.43 (11) 맨 위(scrollTop === 0)에서만 — 중간 스크롤과 절대 겹치지 않습니다.
+      if (main.scrollTop > 0) return;
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      pulling = true;
+      rawDist = 0;
+      armed = false;
+      ptr.style.transition = "none";
+      ptr.classList.remove("refreshing", "done", "on", "armed");
+      setDots(0.62, 0);
+      setPull(0);
+    }, { passive: true });
+    main.addEventListener("touchmove", (e) => {
+      if (!pulling || !e.touches.length) return;
+      // 도중에 조금이라도 스크롤되면 즉시 손을 뗍니다 — 당김 잔상이 스크롤을 방해하지 않게.
+      if (main.scrollTop > 0) {
+        pulling = false;
+        rawDist = 0;
+        cancel();
+        ptr.classList.remove("on", "armed");
+        setPull(0);
+        return;
+      }
+      const dy = e.touches[0].clientY - startY;
+      const dx = Math.abs(e.touches[0].clientX - startX);
+      if (dy <= 0) {
+        // 위로 미는 동작은 새로고침이 아니므로 아무것도 건드리지 않습니다.
+        if (rawDist > 0) { rawDist = 0; cancel(); ptr.classList.remove("on", "armed"); setPull(0); }
+        return;
+      }
+      if (dx > dy) { pulling = false; rawDist = 0; cancel(); setPull(0); return; }
+      rawDist = dy;
+      schedule();
     }, { passive: true });
     main.addEventListener("touchend", () => {
       if (!pulling) return;
       pulling = false;
+      cancel();
       ptr.classList.remove("on", "armed");
       ptr.style.transition = "";
       ptr.style.transform = "";
@@ -22928,6 +23157,14 @@
         setTimeout(() => setLabel("놓으면 새 픽을 불러와요"), 900);
       }
       rawDist = 0;
+    }, { passive: true });
+    main.addEventListener("touchcancel", () => {
+      if (!pulling) return;
+      pulling = false;
+      cancel();
+      rawDist = 0;
+      ptr.classList.remove("on", "armed");
+      setPull(0);
     }, { passive: true });
   }
 
@@ -23708,9 +23945,9 @@
     if (!notifSoundAllowed()) return false;
     try { prUnlockAudio(); } catch (e) {}
     // v4.5.21 톤 3종 — pick: 핵심 동작(담기·출발·완료) 2음 · tap: 담기/빼기 초경량 1음 · ding: 톡 알림 1음
-    // 모두 따뜻한 사인파 · 어택 5ms · 잔향 감쇠 · 가벼운 10ms 진동
+    // v4.5.43 (2) 시그니처 — 빠르게 달려가는 바람 "쓱!" + 경쾌하고 선명한 두 음 "띠딩♪"
     const plans = {
-      pick: { notes: [[659.25, 0, 0.095], [987.77, 0.115, 0.08]], vib: 10 },
+      pick: { sweep: 0.15, notes: [[880.0, 0.1, 0.075, "triangle"], [1174.66, 0.2, 0.07, "triangle"]], vib: 12 },
       // v4.5.32 (5) 중요한 알림 전용 — 익숙하고 짧은 2음(낮은 음 → 한 옥타브 위)
       alert: { notes: [[783.99, 0, 0.085], [1046.5, 0.12, 0.07]], vib: 12 },
       tap: { notes: [[880.0, 0, 0.05]], vib: 10 },
@@ -23724,18 +23961,42 @@
       if (!pickrunAudio) pickrunAudio = new Ctx();
       if (pickrunAudio.state === "suspended" && pickrunAudio.resume) pickrunAudio.resume();
       const t0 = pickrunAudio.currentTime + 0.01;
-      plan.notes.forEach(([freq, delay, vol]) => {
+      // "쓱!" — 짧은 바람 소리(밴드패스 노이즈가 900Hz→3.2kHz로 빠르게 올라감)
+      if (plan.sweep) {
+        const dur = plan.sweep;
+        const len = Math.max(1, Math.floor(pickrunAudio.sampleRate * dur));
+        const buf = pickrunAudio.createBuffer(1, len, pickrunAudio.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const p = i / len;
+          ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - p, 1.7);
+        }
+        const src = pickrunAudio.createBufferSource();
+        src.buffer = buf;
+        const bp = pickrunAudio.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 1.2;
+        bp.frequency.setValueAtTime(900, t0);
+        bp.frequency.exponentialRampToValueAtTime(3200, t0 + dur);
+        const ng = pickrunAudio.createGain();
+        ng.gain.setValueAtTime(0.0001, t0);
+        ng.gain.linearRampToValueAtTime(0.055, t0 + 0.03);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(bp); bp.connect(ng); ng.connect(pickrunAudio.destination);
+        src.start(t0); src.stop(t0 + dur + 0.02);
+      }
+      plan.notes.forEach(([freq, delay, vol, wave]) => {
         const osc = pickrunAudio.createOscillator();
         const gain = pickrunAudio.createGain();
-        osc.type = "sine";
+        osc.type = wave || "sine";
         osc.frequency.setValueAtTime(freq, t0 + delay);
         gain.gain.setValueAtTime(0.0001, t0 + delay);
         gain.gain.linearRampToValueAtTime(vol, t0 + delay + 0.005);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + 0.005 + 0.13);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + 0.005 + 0.15);
         osc.connect(gain);
         gain.connect(pickrunAudio.destination);
         osc.start(t0 + delay);
-        osc.stop(t0 + delay + 0.16);
+        osc.stop(t0 + delay + 0.2);
       });
       if (plan.vib && navigator.vibrate) navigator.vibrate(plan.vib);
       return true;
@@ -24181,7 +24442,9 @@
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.42 업데이트 · Pretendard 통일 · 반반 바 · 2줄 경로 · 말로 픽 알약 · 30초 가입", d: "2026.12.11", n: true,
+    { t: "v4.5.43 업데이트 · 말로 5초 픽 진짜 음성 · 공식 로고 · 시트 스와이프 · 60fps", d: "2026.12.11", n: true,
+      b: "카톡 인앱 브라우저에서도 [말로 5초 픽]이 실제로 듣고 적습니다. 모달이 열리면 띳♪ 시작음이 울리고 마이크 음량에 맞춰 파형이 움직이며, 1.5초 말이 없거나 [말 다 했어요]를 누르면 녹음을 16kHz로 받아 적어 출발·도착·물건·받는 분 칸에 자동으로 채웁니다. 시그니처 소리는 빠른 바람 [쓱!] + 선명한 두 음 [띳딩♪]으로 다듬었고, 화면의 유니코드 이모지(달리기·상자·마이크·도로·집·핀)는 모두 선형 SVG 아이콘(stroke 2)으로 바꿨습니다. 집→회사 옆에는 저장한 [★ 마전역 → 풍무동] 길 칩과 [+ 이 길 저장]이 붙어 1탭으로 불러오고, 친구 초대의 카카오톡·인스타그램은 공식 브랜드 로고로 교체했습니다. 초대·출발·상세·말로 픽·로그인 등 모든 바텀시트는 손가락을 따라 내려가다 쓱 닫히고, 상단 알림은 다이나믹 아일랜드처럼 스프링으로 내려왔다 올라가며 문구가 …로 잘리지 않습니다. 픽존 지도는 반경 칩을 가리지 않는 작은 마이크 원이 되고, [이 구역 픽 N건 보기 ↓] 한 번으로 지도 아래 목록으로 내려갑니다. 진행 중 상태는 상단 딥그레이 라이브 바 하나(● 실시간 · 물건 가지러 가는 중 · 약 18분 [보기 ›])로 통일했고, 당겨서 새로고침은 맨 위에서만 작동해 화면 중간 스크롤이 60fps로 매끄럽습니다." },
+    { t: "v4.5.42 업데이트 · Pretendard 통일 · 반반 바 · 2줄 경로 · 말로 픽 알약 · 30초 가입", d: "2026.12.11", n: false,
       b: "전 화면을 Pretendard로 통일하고, 첫 화면 맨 위에 [가는 길에 벌기 | 물건 보내기] 반반 바를 두었습니다. 경로 바는 ○ 현위치 / ● 어디로 갈까요? 두 줄에 마이크와 ⇅를 붙였고, 200m·300m·500m·1km 반경 칩은 누르는 순간 목록이 바뀝니다. 픽 카드는 물건 이름 · 약 2kg · 1명 · 방금 올라옴을 한 줄로 보여 주고 [+ 담기]를 오른쪽 끝에 맞췄으며, 3건이 차면 [3건 꽉 참]으로 톤을 낮춥니다. 픽존 지도는 진입 즉시 내 위치와 500m 원이 정중앙에 오고, 지도를 탭하면 그 지점 중심으로 반경과 목록이 함께 옮겨집니다(200m~5km 100m 단위 슬라이더). 말로 픽 버튼은 맨 위에서 긴 알약, 스크롤하면 동그란 원으로 접히고 메뉴는 2칸으로 줄였습니다. 출발할까요? 시트에는 1·2·3번 코스 줄과 ↑↓×, AI 순서 최적화를 넣었고, 채팅은 [지금 가는 중 | 픽 완료]로 나눠 [내 전달 | 내 부탁] 배지를 붙였습니다. 내 정보 지금 가는 중은 4단계 진행 바와 도착 구간(19:55 ~ 20:10)으로 보여 주고, 가입은 동네 1초 선택 → 본인인증 30초 두 단계로 줄였습니다." },
     { t: "v4.5.40 업데이트 · AI 실연동·티맵식 주소 검색", d: "2026.12.11", n: false,
       b: "픽런 AI 도우미가 Gemini 2.5 Flash로 실제 대화합니다. 우측 하단 [✦ AI] 버튼 하나로 열리고, \"마전역에서 구래동까지 케이크 보내고 싶은데 어떻게 해요?\"처럼 물으면 픽런 규칙(케이크는 차량 수평 운반·최소 3,000원·수수료 11%·물품 대금 미관여)으로 2~3줄 답한 뒤 [케이크 픽 올리기 ›] 같은 실행 버튼으로 바로 이어집니다. [말로 묻기]는 음성인식이 막힌 아이폰 카톡 인앱에서도 녹음 → 서버 Gemini로 받아 적어 무반응 없이 답합니다. 출발·도착 검색은 티맵·카카오T처럼 뒤로(←) + 검색창 하나(×) + [현재 위치·집·회사] 칩, 아래에는 ★ 자주 가는 곳·최근 검색이 뜨고 결과는 장소명(굵게) + 도로명(연회색) 2줄과 1px 구분선으로 정리했습니다." },
@@ -24239,7 +24502,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.42")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.43")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -25513,8 +25776,35 @@
     return out;
   }
 
-  /* ── v4.5.37 말로 5초 픽 — 실시간 파형 · Gemini 정리 · 음성 확인 ── */
+  /* ── v4.5.37 말로 5초 픽 — 실시간 파형 · Gemini 정리 · 음성 확인
+     v4.5.43 (1) 카톡 인앱 브라우저처럼 SpeechRecognition이 막힌 곳에서도
+     마이크 녹음(MediaRecorder) → 16kHz WAV → /api/ai/voice 으로 100% 받아 적습니다.
+     열리자마자 띳♪ 시작음 + 실제 마이크 음량 파형 + 1.5초 무음 자동 마감 → 폼 자동 입력. ── */
   let vpRec = null, vpStream = null, vpCtx = null, vpRaf = 0, vpParsed = null, vpUndoId = null, vpUndoTimer = null;
+  let vpRecorder = null, vpRecChunks = [], vpSpeechHeard = false, vpLastLoud = 0, vpSilenceTimer = 0, vpBusy = false, vpSrDead = false, vpCancelled = false;
+
+  // 시작음 띳♪ — 알림 설정과 무관하게 "듣기 시작"을 귀로 알려 줍니다.
+  function vpChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!pickrunAudio) pickrunAudio = new Ctx();
+      if (pickrunAudio.state === "suspended" && pickrunAudio.resume) pickrunAudio.resume();
+      const t0 = pickrunAudio.currentTime + 0.01;
+      [[987.77, 0], [1318.51, 0.1]].forEach(function (n) {
+        const osc = pickrunAudio.createOscillator();
+        const g = pickrunAudio.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(n[0], t0 + n[1]);
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.linearRampToValueAtTime(0.09, t0 + n[1] + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.2);
+        osc.connect(g); g.connect(pickrunAudio.destination);
+        osc.start(t0 + n[1]); osc.stop(t0 + n[1] + 0.24);
+      });
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  }
 
   function vpBuildWave() {
     const w = document.getElementById("vp-wave");
@@ -25567,6 +25857,8 @@
         let sum = 0;
         for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
         const rms = Math.sqrt(sum / buf.length);
+        // v4.5.43 (1) 말소리가 들어오면 마지막으로 들린 시각을 갱신 → 1.5초 무음이면 자동 마감
+        if (rms > 0.012) { vpLastLoud = Date.now(); if (rms > 0.03) vpSpeechHeard = true; }
         paint(Math.min(1, rms * 7.5));
         vpRaf = requestAnimationFrame(tick);
       };
@@ -25604,6 +25896,8 @@
     const btns0 = document.getElementById("vp-btns");
     if (btns0) btns0.classList.add("hidden");
     vpParsed = null;
+    vpBusy = false;
+    vpCancelled = false;
     vpSetListening(true);
     setText("vp-sub", "한 마디면 출발·도착·물건·받는 분·금액까지 AI가 정리해요");
     vpSetResult("편하게 말해 보세요 · “마전동에서 마산동 103동 앞으로 케이크 보내줘”");
@@ -25612,13 +25906,114 @@
     // v4.5.38 [5]  듣는 동안에는 언제든 [말 다 했어요 · 바로 적기]로 직접 끝낼 수 있어요
     const doneBtn = document.getElementById("vp-done");
     if (doneBtn) { doneBtn.classList.remove("hidden"); doneBtn.textContent = "말 다 했어요 · 바로 적기"; }
+    // v4.5.43 (1) 열리자마자 띳♪ — 듣기 시작을 귀로 먼저 알려 줍니다.
+    try { vpChime(); } catch (e) {}
     vpListenStart();
   }
 
-  function vpListenStart() {
-    vpWaveStart();
+  /* v4.5.43 (1) 마이크 녹음(MediaRecorder) → /api/ai/voice 받아쓰기 폴백.
+     카톡 인앱 브라우저처럼 SpeechRecognition이 없는 곳에서도 실제로 듣고 적습니다. */
+  function vpRecStart() {
+    if (vpRecorder || !vpStream || typeof MediaRecorder === "undefined") return false;
+    try {
+      let mime = "";
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime = "audio/webm;codecs=opus";
+      else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4")) mime = "audio/mp4";
+      vpRecorder = mime ? new MediaRecorder(vpStream, { mimeType: mime }) : new MediaRecorder(vpStream);
+    } catch (e) { vpRecorder = null; return false; }
+    vpRecChunks = [];
+    vpRecorder.ondataavailable = (e) => { if (e.data && e.data.size) vpRecChunks.push(e.data); };
+    try { vpRecorder.start(); } catch (e) { vpRecorder = null; return false; }
+    return true;
+  }
+
+  function vpRecStop() {
+    const rec = vpRecorder;
+    vpRecorder = null;
+    if (!rec) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        try { resolve(new Blob(vpRecChunks, { type: rec.mimeType || "audio/webm" })); } catch (e) { resolve(null); }
+      };
+      rec.onstop = finish;
+      try { if (rec.state !== "inactive") rec.stop(); else finish(); } catch (e) { finish(); }
+      setTimeout(finish, 800);
+    });
+  }
+
+  // 1.5초 무음이면 스스로 마감 — 손을 대지 않아도 말이 끝나면 바로 적습니다.
+  function vpWatchSilence() {
+    if (vpSilenceTimer) clearInterval(vpSilenceTimer);
+    const t0 = Date.now();
+    vpSilenceTimer = setInterval(function () {
+      if (vpBusy) return;
+      const now = Date.now();
+      if (!vpSpeechHeard) {
+        if (now - t0 > 12000) vpAutoFinish();
+        return;
+      }
+      if (now - vpLastLoud > 1500) vpAutoFinish();
+    }, 180);
+  }
+
+  function vpHeardText() {
+    const inp = document.getElementById("pick-voice-input");
+    const t = String((inp && inp.value) || "").trim();
+    if (t.indexOf("듣고 있어요") >= 0 || t.indexOf("편하게 말해") >= 0) return "";
+    return t;
+  }
+
+  function vpAutoFinish() {
+    if (vpBusy) return;
+    vpFinishListening(vpHeardText());
+  }
+
+  async function vpStopAll() {
+    if (vpSilenceTimer) { clearInterval(vpSilenceTimer); vpSilenceTimer = 0; }
+    if (vpRec) {
+      try { vpRec.onend = null; vpRec.onresult = null; vpRec.onerror = null; vpRec.stop(); } catch (e) {}
+      vpRec = null;
+    }
+    const blob = await vpRecStop();
+    vpWaveStop();
+    vpSetListening(false);
+    return blob;
+  }
+
+  // 시트를 닫거나 다른 화면으로 갈 때 — 마이크·녹음·무음 감지를 한 번에 정리합니다.
+  function vpCancel() {
+    vpCancelled = true;
+    if (vpSilenceTimer) { clearInterval(vpSilenceTimer); vpSilenceTimer = 0; }
+    if (vpRec) {
+      try { vpRec.onend = null; vpRec.onresult = null; vpRec.onerror = null; vpRec.stop(); } catch (e) {}
+      vpRec = null;
+    }
+    try { vpRecStop(); } catch (e) {}
+    vpWaveStop();
+    vpSetListening(false);
+    vpBusy = false;
+    const doneBtn = document.getElementById("vp-done");
+    if (doneBtn) doneBtn.classList.add("hidden");
+  }
+
+  async function vpListenStart() {
+    vpSpeechHeard = false;
+    vpLastLoud = Date.now();
+    vpSrDead = false;
+    vpBusy = false;
+    const inp0 = document.getElementById("pick-voice-input");
+    if (inp0) inp0.value = "";
+    // 1) 마이크 + 실시간 파형 (실제 음량) 2) 동시에 녹음 — 둘 다 되면 어떤 인앱 브라우저든 적습니다.
+    try { await vpWaveStart(); } catch (e) {}
+    const recording = vpRecStart();
+    vpWatchSilence();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
+      vpSrDead = true;
+      if (recording) { vpSetResult("듣고 있어요 · 말이 끝나면 1.5초 뒤 스스로 적어요"); return; }
       vpSetResult("이 브라우저는 음성인식을 지원하지 않아요 · 아래에 한 마디를 적어 주세요.");
       return;
     }
@@ -25641,42 +26036,106 @@
         vpSetResult(txt || "듣고 있어요…");
         if (final) { try { rec.stop(); } catch (err) {} vpFinishListening(txt); }
       };
-      rec.onerror = () => { vpSetResult("음성인식을 못 했어요 · 아래에 한 마디를 적어 주세요."); vpSetListening(false); vpWaveStop(); };
+      rec.onerror = (ev) => {
+        // 카톡 인앱처럼 음성인식 서비스가 막힌 경우 — 이미 돌고 있는 녹음으로 그대로 이어 갑니다.
+        const code = String((ev && ev.error) || "");
+        vpSrDead = true;
+        if (recording) { vpSetResult("듣고 있어요 · 말이 끝나면 1.5초 뒤 스스로 적어요"); return; }
+        if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
+          vpSetResult("마이크 권한이 꺼져 있어요 · 아래에 한 마디를 적어 주세요.");
+        } else {
+          vpSetResult("음성인식을 못 했어요 · 아래에 한 마디를 적어 주세요.");
+        }
+        vpSetListening(false);
+        vpWaveStop();
+      };
       rec.onend = () => {
-        const inp = document.getElementById("pick-voice-input");
-        const t = String((inp && inp.value) || "").trim();
-        if (t && !vpParsed) vpFinishListening(t);
+        if (vpBusy || vpParsed) return;
+        const t = vpHeardText();
+        if (t) vpFinishListening(t);
+        else if (recording) vpSetResult("듣고 있어요 · 말이 끝나면 스스로 적어요");
       };
       rec.start();
+      vpSetResult("듣고 있어요 · 말이 끝나면 1.5초 뒤 스스로 적어요");
     } catch (e) {
-      vpSetResult("음성을 시작하지 못했어요 · 아래에 한 마디를 적어 주세요.");
+      if (!recording) vpSetResult("음성을 시작하지 못했어요 · 아래에 한 마디를 적어 주세요.");
     }
   }
 
   // v4.5.38 [5]  말을 다 마친 뒤 직접 누르는 완료 버튼 — 들은 말을 바로 정리·입력합니다.
   function vpManualDone() {
-    const inp = document.getElementById("pick-voice-input");
-    const t = String((inp && inp.value) || "").trim() || String((document.getElementById("pick-voice-result") || {}).textContent || "").trim();
-    const clean = (t.indexOf("듣고 있어요") >= 0 || t.indexOf("편하게 말해") >= 0) ? "" : t;
+    const clean = vpHeardText();
     if (!clean) {
       buzz(12);
       showToast("한 마디만 더 해 주세요 · 아직 들은 말이 없어요", "alert");
       return;
     }
     buzz(16);
-    if (vpRec) { try { vpRec.onend = null; vpRec.stop(); } catch (e) {} vpRec = null; }
     vpFinishListening(clean);
   }
 
   async function vpFinishListening(text) {
-    vpSetListening(false);
-    vpWaveStop();
+    if (vpBusy) return;
+    vpBusy = true;
+    vpCancelled = false;
+    const typed = String(text || "").trim();
     const doneBtn = document.getElementById("vp-done");
     if (doneBtn) doneBtn.classList.add("hidden");
+    let blob = null;
+    try { blob = await vpStopAll(); } catch (e) {}
+    // 시트를 닫아 취소된 경우 — 받아쓰기·자동 입력으로 이어 가지 않습니다.
+    if (vpCancelled) { vpCancelled = false; vpBusy = false; return; }
+    vpSetListening(false);
+    vpWaveStop();
     try { playPickDing(); } catch (e) {}
     buzz(12);
-    vpSetResult(text || "한 마디를 적어 주세요 · AI가 정리하고 있어요");
-    await applyPickVoiceInput(text);
+    if (typed) {
+      vpSetResult(typed);
+      const inp = document.getElementById("pick-voice-input");
+      if (inp) inp.value = typed;
+      vpBusy = false;
+      await applyPickVoiceInput(typed);
+      return;
+    }
+    // 음성인식이 없던 브라우저 — 녹음을 Gemini에 보내 받아 적습니다.
+    if (blob && blob.size > 1200) {
+      setText("vp-sub", "AI가 받아 적고 있어요…");
+      const heard = await vpTranscribe(blob);
+      if (heard) {
+        const inp = document.getElementById("pick-voice-input");
+        if (inp) inp.value = heard;
+        vpSetResult(heard);
+        vpBusy = false;
+        await applyPickVoiceInput(heard);
+        return;
+      }
+      vpBusy = false;
+      vpSetResult("한 마디를 다시 말해 주세요 · 아래에 적어도 바로 정리해 드려요");
+      vpSetListening(false);
+      return;
+    }
+    vpBusy = false;
+    vpSetResult("녹음이 너무 짧았어요 · [다시 말하기]로 한 번 더 말해 주세요");
+    showToast("녹음이 너무 짧았어요 · 다시 말해 주세요", "alert");
+  }
+
+  // 16kHz WAV → /api/ai/voice가 받아 적은 글씨(text)를 돌려줍니다.
+  async function vpTranscribe(blob) {
+    try {
+      const b64 = await blobToWavBase64(blob);
+      if (!b64) return "";
+      const res = await fetch("api/ai/voice", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ audio: b64 })
+      });
+      const d = await res.json();
+      if (d && d.ok && d.text) return String(d.text).trim();
+      if (d && d.error) showToast(d.error, "alert");
+      return "";
+    } catch (e) {
+      showToast("연결이 잠깐 끊겼어요 · 다시 말해 주세요", "alert");
+      return "";
+    }
   }
 
   function vpCardHtml(p) {
@@ -25745,13 +26204,9 @@
   }
 
   // 부탁하기 — AI가 정리한 내용을 폼에 채우고 최종 결제 확인 시트로 1탭 연결
-  async function confirmVoicePick() {
-    if (!vpParsed) { showToast("먼저 한 마디 말해 주세요", "alert"); return; }
-    const p = vpParsed;
-    if (!p.from_loc || !p.to_loc) {
-      showToast("출발지와 도착지를 못 알아들었어요 · [다시 말하기]로 한 번 더 말해 주세요", "alert");
-      return;
-    }
+  // v4.5.43 (1) 받아쓴 말을 [픽 올리기] 폼에 먼저 채워 둡니다 — 사용자는 확인만 하면 됩니다.
+  function vpFillRequestForm(p) {
+    if (!p) return false;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
     set("req-from", p.from_loc);
     set("req-to", p.to_loc);
@@ -25763,7 +26218,7 @@
     }
     if (p.receiver && p.receiver !== "본인") set("req-recv", p.receiver);
     if (p.note) set("req-note", p.note);
-    if (p.level_carry) toggleLevelCarry(true, { silent: true });
+    if (p.level_carry) { try { toggleLevelCarry(true, { silent: true }); } catch (e) {} }
     if (Number(p.weight_kg) > 0) {
       selectedWeightKg = Number(p.weight_kg) || 1;
       weightMode = "direct";
@@ -25793,6 +26248,17 @@
     if (typeof updatePriceGuide === "function") updatePriceGuide();
     if (typeof updateFeeGuide === "function") updateFeeGuide();
     window.__pickVoiceUsed = true;
+    return true;
+  }
+
+  async function confirmVoicePick() {
+    if (!vpParsed) { showToast("먼저 한 마디 말해 주세요", "alert"); return; }
+    const p = vpParsed;
+    if (!p.from_loc || !p.to_loc) {
+      showToast("출발지와 도착지를 못 알아들었어요 · [다시 말하기]로 한 번 더 말해 주세요", "alert");
+      return;
+    }
+    vpFillRequestForm(p);
     closeModal("pick-voice-modal");
     switchTab("request");
     // v4.5.42 (10) 출발·도착·물건 칸이 눈앞에서 자동으로 채워지며 하이라이트
@@ -25871,6 +26337,8 @@
     }
     setText("vp-sub", "AI가 정리했어요 · 맞는지 한 번만 봐 주세요");
     vpRenderCard(parsed);
+    // v4.5.43 (1) 말한 내용이 [픽 올리기]의 출발·도착·물건·받는 분 칸에 바로 자동 입력됩니다.
+    try { vpFillRequestForm(parsed); } catch (e) {}
   }
 
   /* ── 지난번 그대로 1초 다시 올리기 — 목록에서 골라 확인하고 채우기 ── */
@@ -26796,7 +27264,7 @@
     const go = function () {
       const f = gpsFix();
       if (!f) return;
-      // v4.5.42 (8) [🎯 내 위치] — 지도에서 찍은 중심을 풀고 내 위치로 복귀
+      // v4.5.42 (8) [내 위치] — 지도에서 찍은 중심을 풀고 내 위치로 복귀
       mapCenterOverride = null;
       const locBtn = document.getElementById("map-locate");
       if (locBtn) locBtn.classList.add("on");
@@ -28274,6 +28742,8 @@
       chips[i].classList.toggle("is-on", on);
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
+    // v4.5.43 (4) 자주 가는 길 칩도 지금 경로와 함께 갱신
+    try { paintFavRoutes(); } catch (e) {}
   }
 
   function krEditOpen() {
@@ -28327,6 +28797,8 @@
     if (!wrap) return;
     var on = !!VP_FAB_PAGES[page];
     wrap.classList.toggle("is-off", !on);
+    // v4.5.43 (8) 픽존 지도에서는 긴 알약 대신 작은 동그라미 — 반경 칩(2km까지)을 가리지 않습니다.
+    wrap.classList.toggle("is-map", page === "map");
     wrap.setAttribute("aria-hidden", on ? "false" : "true");
     if (!on) vpFabClose();
   }
@@ -28480,6 +28952,105 @@
     showToast(`${shortPlace(myRoute.from)} → ${shortPlace(myRoute.to)} 가는 길 픽만 모았어요`, "depart");
   }
 
+  /* ── v4.5.43 (4) 자주 가는 길(즐겨찾기) — 저장한 구간을 1탭으로 불러오기 ── */
+  var favRoutes = [];
+  try { favRoutes = JSON.parse(localStorage.getItem("pickrun_saved_routes") || "[]") || []; } catch (e) { favRoutes = []; }
+  if (!Array.isArray(favRoutes)) favRoutes = [];
+
+  function persistFavRoutes() {
+    try { localStorage.setItem("pickrun_saved_routes", JSON.stringify(favRoutes.slice(0, 5))); } catch (e) {}
+  }
+  function favRouteLabel(r) {
+    var a = (typeof shortPlace === "function") ? shortPlace(r.from) : String(r.from || "");
+    var b = (typeof shortPlace === "function") ? shortPlace(r.to) : String(r.to || "");
+    return a + " → " + b;
+  }
+  function escAttr(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // 집→회사 하나 + 저장한 길들 + [이 길 저장]을 한 줄 칩으로
+  function paintFavRoutes() {
+    var row = document.getElementById("fav-route-row");
+    if (!row) return;
+    var html = '<button type="button" class="fr-chip" onclick="useHomeWorkRoute()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-home"/></svg>집 → 회사</button>';
+    favRoutes.forEach(function (r, i) {
+      if (!r || (!r.from && !r.to)) return;
+      var on = myRoute && myRoute.from === r.from && myRoute.to === r.to;
+      var label = favRouteLabel(r);
+      html += '<button type="button" class="fr-chip saved' + (on ? " on" : "") + '" data-i="' + i + '" ' +
+        'onclick="useSavedRoute(' + i + ')" aria-label="' + escAttr(label + " 가는 길 불러오기 · 길게 누르면 지우기") + '">' +
+        '<svg class="ln-ic" aria-hidden="true"><use href="#ln-star"/></svg>' + escAttr(label) + '</button>';
+    });
+    var set = !!(myRoute && String(myRoute.from || "").trim() && String(myRoute.to || "").trim());
+    var already = set && favRoutes.some(function (r) { return r && r.from === myRoute.from && r.to === myRoute.to; });
+    if (set && !already) {
+      html += '<button type="button" class="fr-chip add" onclick="saveCurrentFavRoute()">' +
+        '<svg class="ln-ic" aria-hidden="true"><use href="#ln-plus"/></svg>이 길 저장</button>';
+    }
+    row.innerHTML = html;
+  }
+
+  function useSavedRoute(i) {
+    var r = favRoutes[i];
+    if (!r || !r.to) return;
+    myRoute.from = r.from || "현재 위치";
+    myRoute.to = r.to;
+    try { persistRoute(); } catch (e) {}
+    renderRouteBar();
+    if (window.__prSetRouteOnly) window.__prSetRouteOnly(); else try { renderCalls(); } catch (e) {}
+    try { krSyncHead(); } catch (e) {}
+    buzz(14);
+    showToast(favRouteLabel(r) + " · 가는 길 픽을 모았어요", "depart");
+    paintFavRoutes();
+  }
+
+  function saveCurrentFavRoute() {
+    var from = String((myRoute && myRoute.from) || "").trim();
+    var to = String((myRoute && myRoute.to) || "").trim();
+    if (!from || !to) { showToast("도착지를 먼저 정해 주세요", "alert"); return; }
+    if (favRoutes.some(function (r) { return r && r.from === from && r.to === to; })) {
+      showToast("이미 저장된 길이에요", "fast");
+      return;
+    }
+    favRoutes.unshift({ from: from, to: to, at: Date.now() });
+    if (favRoutes.length > 5) favRoutes.length = 5;
+    persistFavRoutes();
+    paintFavRoutes();
+    buzz(14);
+    showToast("이 길 저장했어요 · 다음부터 1탭으로", "honey");
+  }
+
+  function removeSavedRoute(i) {
+    var r = favRoutes[i];
+    if (!r) return;
+    favRoutes.splice(i, 1);
+    persistFavRoutes();
+    paintFavRoutes();
+    buzz(12);
+    showToast(favRouteLabel(r) + " 지웠어요", "alert");
+  }
+
+  // 저장한 칩을 손가락으로 길게(0.6초) 누르면 지우기 — 실수로 지우지 않게 정확히 길게만.
+  function bindFavRouteLongPress() {
+    var row = document.getElementById("fav-route-row");
+    if (!row || row.dataset.lp === "1") return;
+    row.dataset.lp = "1";
+    var timer = 0;
+    var clear = function () { if (timer) { clearTimeout(timer); timer = 0; } };
+    row.addEventListener("touchstart", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".fr-chip.saved") : null;
+      if (!b) return;
+      var i = Number(b.dataset.i);
+      if (isNaN(i)) return;
+      clear();
+      timer = setTimeout(function () { timer = 0; removeSavedRoute(i); }, 620);
+    }, { passive: true });
+    row.addEventListener("touchmove", clear, { passive: true });
+    row.addEventListener("touchend", clear, { passive: true });
+    row.addEventListener("touchcancel", clear, { passive: true });
+  }
+
   /* (13) 집 → 회사 · 최근 가는 길 원터치 */
   function useHomeWorkRoute() {
     const h = (typeof savedPlaceOf === "function") ? savedPlaceOf("home") : null;
@@ -28567,7 +29138,7 @@
     if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
     const head = `<div class="dpc-head"><b>코스 순서 ${list.length}건</b>` +
-      (list.length > 1 ? `<button type="button" class="dpc-ai" onclick="optimizeDepartOrder()">✨ AI 순서 최적화</button>` : "") + `</div>`;
+      (list.length > 1 ? `<button type="button" class="dpc-ai" onclick="optimizeDepartOrder()"><svg class="ln-ic sm" aria-hidden="true"><use href="#ln-star"/></svg>AI 순서 최적화</button>` : "") + `</div>`;
     box.innerHTML = head + list.map(function (c, i) {
       const p = callParts(c);
       return `<div class="dpc-row">
@@ -28626,7 +29197,8 @@
       if (lb) lb.classList.remove("on");
       const cl = document.getElementById("map-center-label");
       if (cl) cl.textContent = "지도에서 찍은 지점";
-      showToast("이 지점 중심으로 반경을 옮겼어요 · [내 위치]로 돌아갈 수 있어요", "fast", 2200);
+      // v4.5.43 (7) 한 줄에 딱 들어오는 짧은 문구 — 끝이 …로 잘리지 않습니다.
+      showToast(`이 지점 기준 ${boundaryLabel(mapRadiusState().radius)}로 맞췄어요`, "fast", 1800);
     }
     if (typeof scheduleMapRadiusRender === "function") scheduleMapRadiusRender();
   }
@@ -28771,10 +29343,12 @@
     if (btn) { btn.textContent = "30초 만에 인증하기"; btn.disabled = false; }
   }
 
-  /* (11) [말로 픽] 스크롤 연동 — 맨 위 긴 알약 → 아래로 스크롤하면 동그란 원 */
+  /* (11) [말로 픽] 스크롤 연동 — 맨 위 긴 알약 → 아래로 스크롤하면 동그란 원
+     v4.5.43 (8) 픽존 지도에서는 항상 작은 원(반경 칩을 가리지 않게) */
   function vpScrollSync() {
     const wrap = document.getElementById("vp-fab-wrap");
     if (!wrap) return;
+    if (wrap.classList.contains("is-map")) { wrap.classList.remove("at-top"); return; }
     const main = document.getElementById("app-main");
     const top = main ? main.scrollTop : window.scrollY;
     wrap.classList.toggle("at-top", top < 48);
@@ -28801,6 +29375,11 @@
   window.goMyRoutePicks = goMyRoutePicks;
   window.useHomeWorkRoute = useHomeWorkRoute;
   window.useRecentRoute = useRecentRoute;
+  // v4.5.43 (4) 자주 가는 길 칩
+  window.useSavedRoute = useSavedRoute;
+  window.saveCurrentFavRoute = saveCurrentFavRoute;
+  window.removeSavedRoute = removeSavedRoute;
+  window.paintFavRoutes = paintFavRoutes;
   window.startVoiceRoute = startVoiceRoute;
   window.renderDepartCourse = renderDepartCourse;
   window.syncDepartCourseUi = syncDepartCourseUi;
@@ -28824,8 +29403,31 @@
   window.krRouteSet = krRouteSet;
 
   // 첫 화면 — 1줄 바를 실제 내 위치·도착지로 채우고, 말로 픽은 [픽 잡기]에서 보이게.
+  /* v4.5.43 (6) 모든 바텀시트 오른쪽 위에 [×] — 스와이프를 모르는 분도 한 번에 닫게 */
+  function addSheetCloseButtons() {
+    const boxes = document.querySelectorAll(".modal-backdrop .modal-sheet");
+    for (let i = 0; i < boxes.length; i++) {
+      const sh = boxes[i];
+      if (sh.querySelector(":scope > .sheet-x")) continue;
+      const bd = sh.closest(".modal-backdrop");
+      if (!bd || !bd.id || bd.id === "chat-modal") continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sheet-x auto-x";
+      btn.setAttribute("aria-label", "닫기");
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      (function (id) { btn.addEventListener("click", function () { closeModal(id); }); })(bd.id);
+      sh.insertBefore(btn, sh.firstChild);
+    }
+  }
+
   function boot() {
     try { krSyncHead(); } catch (e) {}
+    // v4.5.43 (6) 모든 시트에 × 닫기
+    try { addSheetCloseButtons(); } catch (e) {}
+    // v4.5.43 (4) 자주 가는 길 칩 + 길게 눌러 지우기
+    try { paintFavRoutes(); } catch (e) {}
+    try { bindFavRouteLongPress(); } catch (e) {}
     try { vpFabSync("calls"); } catch (e) {}
     // v4.5.42 새 초기화 — 반반 바·반경 칩·미니 파형·지도 탭·스크롤 알약
     try { syncHomeMode("earn"); } catch (e) {}
@@ -28834,12 +29436,17 @@
     try { initMapTapFallback(); } catch (e) {}
     try { vpScrollSync(); } catch (e) {}
     var mainEl = document.getElementById("app-main");
+    var scrollRaf = 0;
     if (mainEl) mainEl.addEventListener("scroll", function () {
-      vpScrollSync();
-      var callsTab = document.getElementById("tab-calls");
-      if (callsTab) callsTab.classList.toggle("scrolled", mainEl.scrollTop > 56);
-      var go = document.getElementById("kr-go");
-      if (go) go.classList.toggle("hidden", !krRouteSet());
+      if (scrollRaf) return;
+      scrollRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+        scrollRaf = 0;
+        vpScrollSync();
+        var callsTab = document.getElementById("tab-calls");
+        if (callsTab) callsTab.classList.toggle("scrolled", mainEl.scrollTop > 56);
+        var go = document.getElementById("kr-go");
+        if (go) go.classList.toggle("hidden", !krRouteSet());
+      });
     }, { passive: true });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && krEditOpen()) krEditToggle(false);
