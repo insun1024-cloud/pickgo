@@ -13761,8 +13761,12 @@
    (5) 실시간 지도 156px · 4단계 진행 · 채팅 거래 요약 바 */
 
 /* ── (3) [말로 하기] FAB — 과한 노랑 번짐 그림자만 걷어내고 또렷하게 ─────── */
-.vp-fab { box-shadow: 0 2px 8px rgba(25, 31, 40, 0.16) !important; }
-.vp-fab-wrap .vp-fab.is-open { box-shadow: 0 2px 10px rgba(25, 31, 40, 0.2) !important; }
+.vp-fab,
+.vp-fab-wrap .vp-fab,
+.vp-fab-wrap.at-top .vp-fab { box-shadow: 0 2px 8px rgba(25, 31, 40, 0.16) !important; }
+.vp-fab.is-open,
+.vp-fab-wrap .vp-fab.is-open,
+.vp-fab-wrap.at-top .vp-fab.is-open { box-shadow: 0 2px 10px rgba(25, 31, 40, 0.2) !important; }
 
 /* ── (1) 하단 겹침 — 토스트는 탭바·CTA 바·[말로 하기] FAB 위로 ───────────── */
 :root { --pr48-lift: 168px; }
