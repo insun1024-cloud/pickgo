@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.41"
+APP_VERSION = "4.5.42"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1236,7 +1236,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v46";
+const CACHE_NAME = "pickrun-shell-v47";
 const SHELL = [
   "/",
   "/terms",
@@ -1738,6 +1738,7 @@ DEMO_TALK = [
         "time": "오후 8:12",
         "unread": 2,
         "status": "active",
+        "role": "deliver",
         "price": 9000,
     },
     {
@@ -1749,6 +1750,7 @@ DEMO_TALK = [
         "time": "오후 6:40",
         "unread": 0,
         "status": "done",
+        "role": "ask",
         "price": 5500,
     },
     {
@@ -1760,6 +1762,7 @@ DEMO_TALK = [
         "time": "어제",
         "unread": 1,
         "status": "done",
+        "role": "deliver",
         "price": 15000,
     },
 ]
@@ -2923,6 +2926,7 @@ def mypickgo():
                     "time": "진행 중" if r["status"] == "active" else "정산 완료",
                     "unread": 0,
                     "status": r["status"],
+                    "role": "deliver" if is_picker else "ask",
                     "price": r["price"],
                 },
             )
