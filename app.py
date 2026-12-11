@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import zlib
-from flask import Flask, Response, jsonify, make_response, render_template, request
+from flask import Flask, Response, jsonify, make_response, redirect, render_template, request
 
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.46"
+APP_VERSION = "4.5.47"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1263,10 +1263,11 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v51";
+const CACHE_NAME = "pickrun-shell-v52";
 const SHELL = [
   "/",
   "/terms",
+  "/privacy",
   "/manifest.json",
   "/static/manifest.json",
   "/static/icons/icon-192.png",
@@ -2828,6 +2829,39 @@ def service_worker():
     resp.headers["Service-Worker-Allowed"] = "/"
     resp.headers["Cache-Control"] = "no-cache"
     return resp
+
+
+@app.get("/privacy")
+def privacy():
+    """v4.5.47 (3) 개인정보처리방침 — 이용약관(/terms)과 분리된 독립 페이지.
+
+    푸터·가입·정책 시트에서 /privacy 로 바로 연결됩니다. 본문은 약관 문서의
+    '제2장 개인정보처리방침'을 그대로 쓰고, 수집 항목·목적·보관 기간·제3자 제공·
+    처리 위탁·파기·이용자 권리·문의를 한 페이지에서 확인할 수 있습니다.
+    """
+    try:
+        with open(TERMS_PATH, encoding="utf-8") as f:
+            md = f.read()
+    except OSError:
+        md = ""
+    start, end = "# 제2장 개인정보처리방침", "# 제3장 운영정책"
+    chunk = ""
+    if start in md:
+        chunk = md.split(start, 1)[1]
+        if end in chunk:
+            chunk = chunk.split(end, 1)[0]
+    lead = ("<div class=\"prv-lead\"><strong>이 문서는 서비스 이용약관"
+            "(<a href=\"/terms\">/terms</a>)과 별도로 관리되는 개인정보처리방침입니다.</strong> "
+            "수집 항목·처리 목적·보관 기간·제3자 제공·처리 위탁·파기·이용자 권리를 한 페이지에서 확인할 수 있어요.</div>")
+    body_html = lead + (md_to_html(chunk) if chunk else "<p>문서를 불러오지 못했습니다.</p>")
+    return render_template("terms.html", body_html=body_html, app_version=APP_VERSION,
+                           business=BUSINESS_INFO, doc_title="개인정보처리방침", doc_kind="privacy")
+
+
+@app.get("/policy/privacy")
+def policy_privacy_redirect():
+    """예전 /policy/privacy 링크는 독립 페이지 /privacy 로 안내합니다."""
+    return redirect("/privacy", code=301)
 
 
 @app.get("/terms")
