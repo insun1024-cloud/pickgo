@@ -20181,7 +20181,7 @@
             <span class="mc44-tag"><i aria-hidden="true"></i>매칭 대기</span>
             <span class="mc44-eta">도착 예정 <b>${esc(e.windowText || e.arriveText)}</b></span>
           </div>
-          <div class="st48" aria-hidden="true">${pr48Steps(0)}</div>
+          <div class="st48" aria-hidden="true">${pr48Steps(-1)}</div>
           <div class="mc44-item">${esc(callParts(c).name)}</div>
           <div class="mc44-line"><b>${esc(shortPlace(c.from_loc))}</b> 근처 픽러너를 찾고 있어요 · ${esc(transitLabel(e.mode))} 약 ${Number(e.mins) || 0}분</div>
         </div>
@@ -21964,7 +21964,10 @@
   /* ── v4.5.48 (5) 4단계 진행 — 수락 → 픽업 이동 → 전달 중 → 완료 ───────── */
   function pr48Steps(step, done) {
     const labels = ["수락", "픽업 이동", "전달 중", "완료"];
-    let cur = Math.max(0, Math.min(3, Number(step) || 0));
+    // step 0 = 물건 가지러 이동 중 → 이미 수락됨. 그래서 현재 칸은 step+1입니다.
+    const s0 = Math.max(0, Math.min(3, Number(step) || 0));
+    const raw = Number(step);
+    let cur = raw < 0 ? -1 : (s0 === 0 ? 1 : s0 === 1 ? 2 : s0 === 2 ? 2 : 3);
     if (done) cur = 3;
     return labels.map(function (t, i) {
       const cls = i < cur ? "done" : (i === cur ? "now" : "");
