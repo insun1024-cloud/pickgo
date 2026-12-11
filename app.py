@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.45"
+APP_VERSION = "4.5.46"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1263,7 +1263,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v50";
+const CACHE_NAME = "pickrun-shell-v51";
 const SHELL = [
   "/",
   "/terms",
@@ -5116,7 +5116,7 @@ def route_public_get():
 
 @app.post("/api/route/public")
 def route_public_set():
-    """v4.5.18 픽러너 📣 내가 가는 길 공개 (오늘만) — 동네 단위 역제안 코스."""
+    """v4.5.18 픽러너 내가 가는 길 공개 (오늘만) — 동네 단위 역제안 코스."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     on = bool(data.get("on"))
@@ -5400,8 +5400,8 @@ def toggle_autopay():
 
 # ══════════════════════════════════════════════════════════════════════
 # v4.5.22 스탬프 보상 · 친구추천 보상 — 회사 비용 0원 구조
-#   스탬프 5회  → ⚡ 2시간 집중 우선 매칭권 + 👑 황금 픽러너 배지
-#   친구추천 첫 픽 완료 → 양쪽 동시 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권]
+#   스탬프 5회  → 2시간 집중 우선 매칭권 + 황금 픽러너 배지
+#   친구추천 첫 픽 완료 → 양쪽 동시 [안심이용료 500원 무료 + 2시간 우선 매칭권]
 #   (기존 `안심이용료 500원 면제 쿠폰` 적자 문구는 스탬프에서 완전히 뺐습니다)
 # ══════════════════════════════════════════════════════════════════════
 PRIORITY_PASS_SEC = 2 * 60 * 60
@@ -5431,7 +5431,7 @@ def _stamp_state(conn, uid):
         "raw": raw,
         "earned": earned,
         "used": int(used or 0),
-        "reward": "⚡ 2시간 집중 우선 매칭권 + 👑 황금 픽러너 배지",
+        "reward": "2시간 집중 우선 매칭권 + 황금 픽러너 배지",
         "eligible": earned > int(used or 0),
     }
 
@@ -5453,7 +5453,7 @@ def _priority_status(conn, uid):
         "held": int(held or 0),
         "stamp": st,
         "eligible": bool(active) or int(held or 0) > 0 or st["eligible"],
-        "badge": "👑 황금 픽러너" if (active or int(held or 0) > 0) else "",
+        "badge": "황금 픽러너" if (active or int(held or 0) > 0) else "",
     }
 
 
@@ -5516,7 +5516,7 @@ def invite_new():
                      (code, uid, int(time.time())))
         conn.commit()
         return jsonify(ok=True, code=code, link=f"/?invite={code}",
-                       rule="친구가 첫 픽을 실제 완료하면 둘 다 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권]",
+                       rule="친구가 첫 픽을 실제 완료하면 둘 다 [안심이용료 500원 무료 + 2시간 우선 매칭권]",
                        reward={"safe_fee": 500, "priority_min": 120, "both_sides": True})
     finally:
         conn.close()
@@ -5553,7 +5553,7 @@ def invite_claim():
         return jsonify(ok=True, code=code, joined=True,
                        owner_nick=(owner["nickname"] if owner else "이웃"),
                        reward={"safe_fee": 500, "priority_min": 120, "both_sides": True},
-                       message="초대장을 받았어요 · 첫 픽을 완료하면 둘 다 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권]")
+                       message="초대장을 받았어요 · 첫 픽을 완료하면 둘 다 [안심이용료 500원 무료 + 2시간 우선 매칭권]")
     finally:
         conn.close()
 
@@ -5584,7 +5584,7 @@ def invite_complete():
         conn.commit()
         return jsonify(ok=True, first_pick_done=True, waiver={"owner": True, "invited": True},
                        reward={"safe_fee": 500, "priority_min": 120, "both_sides": True},
-                       message="첫 픽 완료 확인 · 둘 다 [안심이용료 500원 무료 + ⚡ 2시간 우선 매칭권] 지급")
+                       message="첫 픽 완료 확인 · 둘 다 [안심이용료 500원 무료 + 2시간 우선 매칭권] 지급")
     finally:
         conn.close()
 
@@ -5629,8 +5629,8 @@ def benefit_priority_start():
             source = "stamp"
         conn.commit()
         return jsonify(ok=True, started=True, source=source, expires_at=now + PRIORITY_PASS_SEC,
-                       remain_sec=PRIORITY_PASS_SEC, badge="👑 황금 픽러너",
-                       message="⚡ 2시간 집중 우선 매칭권을 켰어요 · 남은 시간 01:59:59")
+                       remain_sec=PRIORITY_PASS_SEC, badge="황금 픽러너",
+                       message="2시간 집중 우선 매칭권을 켰어요 · 남은 시간 01:59:59")
     finally:
         conn.close()
 
@@ -5651,7 +5651,7 @@ def invite_status():
 
 @app.get("/api/invite/peek")
 def invite_peek():
-    """초대 링크(?invite=CODE) 자동 인식 — 로그인 화면에 `🎁 OO님이 보낸 초대장` 배지를 띄웁니다."""
+    """초대 링크(?invite=CODE) 자동 인식 — 로그인 화면에 `OO님이 보낸 초대장` 배지를 띄웁니다."""
     code = str(request.args.get("code") or "").strip().upper()
     if not code:
         return jsonify(ok=False, error="초대 코드가 없어요."), 400
@@ -6468,7 +6468,7 @@ def video_check_state(cid):
 
 @app.post("/api/calls/<cid>/video-check")
 def video_check_send(cid):
-    """[📹 5초 영상 확인] — 전화·얼굴 노출 없이 후면 5초 무음 확인을 톡으로 전송."""
+    """[5초 영상 확인] — 전화·얼굴 노출 없이 후면 5초 무음 확인을 톡으로 전송."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     conn = get_db()
