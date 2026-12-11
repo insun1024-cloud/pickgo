@@ -4,26 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#122347">
-<meta name="description" content="픽런(PickRun) 이용약관, 개인정보처리방침, 운영정책">
-<link rel="icon" type="image/png" href="/static/favicon.png">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-<title>픽런(PickRun) 이용약관 · 개인정보처리방침</title>
+<meta name="description" content="{% if doc_title %}픽런(PickRun) {{ doc_title }}{% else %}픽런(PickRun) 이용약관, 개인정보처리방침, 운영정책{% endif %}">
+<link rel="icon" type="image/png" href="/static/favicon.png?v=4547">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4547">
+<title>{% if doc_title %}픽런(PickRun) {{ doc_title }}{% else %}픽런(PickRun) 이용약관 · 개인정보처리방침{% endif %}</title>
 <!-- v4.5.39 본문 폰트 = Pretendard 로컬 서빙(외부 CDN 지연·차단과 무관) -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4539" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4547" crossorigin>
 <style>
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4539") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4547") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=4539") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=4547") format("woff2");
   }
   :root {
     --bg: #F5F6FA; --surface: #FFFFFF; --border: #DCE2EE;
@@ -73,17 +73,32 @@
   main strong { font-weight: 800; }
   main code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
   .foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 18px; }
+  .prv-lead {
+    margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px;
+    background: var(--soft); font-size: 12.5px; line-height: 1.55; color: var(--muted);
+  }
+  .prv-lead strong { color: var(--text); }
+  @media (max-width: 480px) {
+    .top { flex-wrap: wrap; row-gap: 6px; }
+    .top > div { min-width: 0; }
+    .top .t { font-size: 15.5px; white-space: nowrap; }
+    .top .s { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top a { font-size: 11.5px; padding: 6px 9px; }
+    .top a:first-of-type { margin-left: 0; }
+    main h2 { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <img src="/static/logo.png" alt="픽런 로고">
+    <img src="/static/logo.png?v=4547" alt="픽런 로고">
     <div>
-      <div class="t">픽런 PickRun</div>
-      <div class="s">약관 · 개인정보 · 운영정책 v{{ app_version }}</div>
+      <div class="t">{% if doc_title %}{{ doc_title }}{% else %}픽런 PickRun{% endif %}</div>
+      <div class="s">{% if doc_title %}픽런(PickRun) · {% endif %}약관 · 개인정보 · 운영정책 v{{ app_version }}</div>
     </div>
     <a href="/">앱으로 돌아가기</a>
+    {% if doc_title %}<a href="/terms" style="margin-left:8px;">이용약관</a>{% endif %}
   </div>
   <main>
 {{ body_html|safe }}
