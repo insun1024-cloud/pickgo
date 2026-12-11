@@ -26208,7 +26208,13 @@
   async function runScanPick() {
     const ta = document.getElementById("scan-text");
     const text = String((ta && ta.value) || "").trim();
-    if (!text && !scanSample) { showToast("대화 내용을 붙여넣거나 예시 캡처를 골라 주세요.", "alert"); return; }
+    // v4.5.48 캡처 이미지를 고르거나 붙여넣었으면 글자 대신 그림을 읽습니다(Gemini 비전).
+    let imageData = "";
+    const pv48 = document.getElementById("scan-photo-preview");
+    if (!text && pv48 && !pv48.hidden && /^data:image\//.test(pv48.getAttribute("src") || "")) {
+      imageData = pv48.getAttribute("src") || "";
+    }
+    if (!text && !imageData && !scanSample) { showToast("대화 내용을 붙여넣거나 예시 캡처를 골라 주세요.", "alert"); return; }
     const pg = document.getElementById("scan-progress");
     if (pg) pg.classList.remove("hidden");
     const t0 = Date.now();
@@ -26216,7 +26222,7 @@
     try {
       const res = await fetch("api/scanpick", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, sample: scanSample })
+        body: JSON.stringify(imageData ? { image: imageData } : { text, sample: scanSample })
       });
       const data = await res.json();
       if (!data.ok) { showToast(data.error || "글을 읽지 못했어요.", "alert"); return; }
@@ -26244,6 +26250,83 @@
     showToast("채팅·거래 캡처에서 채웠어요 · 출발·도착·물건·금액을 확인하고 [픽 요청하기]만 누르면 돼요", "depart");
     speakPickrun("채팅·거래 캡처로 픽을 채웠어요.");
   }
+  /* v4.5.48 (4) 클립보드 붙여넣기 → 바로 캡처로 채우기
+     · 이미지(캡처)를 붙여넣으면 Gemini 비전이 출발·도착·물건·금액을 읽습니다.
+     · 대화 글자를 붙여넣으면 글자 인식으로 0.5초 만에 채웁니다.
+     · 입력칸에 커서가 있을 때는 방해하지 않습니다. */
+  function prPasteScan(ev) {
+    try {
+      const dt = ev && ev.clipboardData;
+      if (!dt) return;
+      const t = ev.target;
+      if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName || "")) return;
+      const items = Array.from(dt.items || []);
+      const imgItem = items.find(function (i) { return i && String(i.type || "").indexOf("image") === 0; });
+      if (imgItem) {
+        const f = imgItem.getAsFile && imgItem.getAsFile();
+        if (!f) return;
+        ev.preventDefault();
+        prScanFromPastedImage(f);
+        return;
+      }
+      const text = String(dt.getData("text/plain") || "").trim();
+      if (text.length >= 6) {
+        ev.preventDefault();
+        scanSample = "";
+        openScanPick();
+        const ta = document.getElementById("scan-text");
+        if (ta) ta.value = text;
+        showToast("붙여넣은 글을 읽어서 채울게요", "depart");
+        setTimeout(function () { try { runScanPick(); } catch (e) {} }, 180);
+      }
+    } catch (e) {}
+  }
+
+  async function prScanFromPastedImage(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function () {
+      const dataUrl = String(reader.result || "");
+      if (!/^data:image\//.test(dataUrl)) { showToast("이미지로 읽지 못했어요 · 다시 캡처해 주세요.", "alert"); return; }
+      scanSample = "";
+      openScanPick();
+      const pv = document.getElementById("scan-photo-preview");
+      if (pv) { pv.src = dataUrl; pv.hidden = false; pv.classList.remove("hidden"); }
+      const ta = document.getElementById("scan-text");
+      if (ta) ta.value = "";
+      const pg = document.getElementById("scan-progress");
+      if (pg) pg.classList.remove("hidden");
+      showToast("캡처를 붙여넣었어요 · 사진 속 글자를 읽는 중", "depart");
+      let fields = null;
+      try {
+        const res = await fetch("api/scanpick", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: dataUrl })
+        });
+        const data = await res.json();
+        if (data && data.ok) fields = data.fields;
+        else if (data && data.error) showToast(data.error, "alert");
+      } catch (e) {}
+      if (pg) pg.classList.add("hidden");
+      if (!fields) return;
+      applyScanFields(fields);
+      const prev = document.getElementById("scan-preview");
+      if (prev) {
+        prev.innerHTML = [
+          ["출발", fields.from_loc || "-"], ["도착", fields.to_loc || "-"],
+          ["물건", fields.item || "-"],
+          ["추천", (Number(fields.price || 0) ? Number(fields.price).toLocaleString() + "원" : "확인 필요")]
+        ].map(function (r) { return '<div class="sp-row"><span>' + r[0] + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("");
+        prev.classList.remove("hidden");
+      }
+      closeModal("scan-modal");
+      switchTab("request");
+      setTimeout(function () { try { flashPickFields(); } catch (e) {} }, 120);
+      showToast("캡처 이미지에서 채웠어요 · 틀린 곳만 눌러 고치세요", "depart");
+    };
+    reader.readAsDataURL(file);
+  }
+
   function applyScanFields(f) {
     if (!f) return;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
@@ -32903,6 +32986,8 @@
   } catch (e) {}
   setTimeout(prTrkSync, 500);
   setTimeout(prTrkSync, 1600);
+  // v4.5.48 (4) 캡처 붙여넣기 — 앱 어디서든 Ctrl/⌘+V 로 캡처를 바로 채웁니다.
+  document.addEventListener("paste", prPasteScan);
 })();
 
 /* (7) 비로그인 둘러보기 = 예시 라벨 · 예시 수치 안내 */
