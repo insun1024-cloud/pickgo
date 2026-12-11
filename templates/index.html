@@ -22009,6 +22009,11 @@
       if (main) main.textContent = from + " → " + to + " · " + item + (priceN ? " · " + priceN.toLocaleString() + "원" : "");
       const el = document.getElementById("req-fill-note");
       if (el) el.classList.remove("hidden");
+      // 이미 금액이 정해졌으면(캡처·음성) 더 낮은 '추천 금액'을 다시 권하지 않습니다.
+      if (priceN >= 3000) {
+        const pgEl = document.getElementById("price-guide");
+        if (pgEl) pgEl.classList.add("hidden");
+      }
     } catch (e) {}
   }
 
