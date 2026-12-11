@@ -12470,7 +12470,11 @@
     0%, 100% { transform: translateY(0); opacity: 0.35; }
     40% { transform: translateY(-5px); opacity: 1; }
   }
-  #vpill.is-thinking .vp-stop, #vpill.is-thinking .vp-up { opacity: 0.4; pointer-events: none; }
+  #vpill.is-thinking .vp-stop { opacity: 0.45; pointer-events: none; }
+  #vpill.is-thinking .vp-up {
+    background: #333B46 !important; color: #8B95A1 !important;
+    opacity: 1 !important; pointer-events: none;
+  }
   #vpill-cap.is-thinking { color: #FFE58A; }
 
   /* (19) 담기 바 — 1줄 슬림(높이 56px). 안내 줄은 걷어냈습니다 */
@@ -12569,6 +12573,40 @@
   .dl-time-btn span { font-size: 11.5px; font-weight: 500; color: #8B95A1; }
   .dl-time-btn.mini { width: auto; flex: 1 1 auto; height: 38px; padding: 0 10px; border-radius: 10px; }
   .dl-time-btn.mini b { font-size: 13px; }
+  /* (25) 알림 설정 = 순백 카드 + 무채색 아이콘 (노란 카드 4장 걷어냄) */
+  #notif-settings-modal .flash-box {
+    border: 1px solid #E9EBEE !important; background: #FFFFFF !important;
+    border-radius: 14px !important; padding: 13px 14px !important; box-shadow: none !important;
+  }
+  #notif-settings-modal .flash-box.on { border-color: #E3E7EB !important; background: #FFFFFF !important; }
+  #notif-settings-modal .flash-box .fb-ico {
+    width: 34px !important; height: 34px !important; border-radius: 11px !important;
+    background: #F2F4F6 !important;
+  }
+  #notif-settings-modal .flash-box.on .fb-ico { background: #F2F4F6 !important; }
+  #notif-settings-modal .flash-box .fb-ico .duo,
+  #notif-settings-modal .flash-box.on .fb-ico .duo { --i1: #4E5968 !important; --i2: #4E5968 !important; }
+  #notif-settings-modal .flash-box .fb-title,
+  #notif-settings-modal .flash-box.on .fb-title { color: #191F28 !important; font-size: 14px !important; font-weight: 600 !important; }
+  #notif-settings-modal .flash-box .fb-sub { color: #8B95A1 !important; font-weight: 500 !important; }
+  #notif-settings-modal .flash-switch { width: 42px !important; height: 24px !important; background: #DDE1E6 !important; }
+  #notif-settings-modal .flash-box.on .flash-switch { background: #191F28 !important; }
+  #notif-settings-modal .flash-switch::after { width: 18px !important; height: 18px !important; top: 3px !important; left: 3px !important; }
+  #notif-settings-modal .flash-box.on .flash-switch::after { transform: translateX(18px) !important; }
+  #notif-settings-modal .dnd-times {
+    border: 0 !important; background: transparent !important; padding: 0 !important;
+    margin: 8px 0 2px !important; gap: 6px !important;
+  }
+  #notif-settings-modal .dnd-times .dl-time-btn,
+  #notif-settings-modal .dnd-times .dl-time-btn.mini {
+    margin-left: 0 !important; background: #FFFFFF !important; color: #191F28 !important;
+    border: 1px solid #E3E7EB !important; height: 38px !important; padding: 0 10px !important;
+  }
+  #notif-settings-modal .dnd-times .dl-time-btn b { color: #191F28 !important; font-size: 13px !important; }
+  #notif-settings-modal .dnd-times span { color: #8B95A1 !important; font-size: 12px !important; }
+  #notif-settings-modal .kw-row input { background: #FFFFFF !important; border: 1px solid #E3E7EB !important; }
+  #notif-settings-modal .kw-add { background: #191F28 !important; color: #FFFFFF !important; }
+  #notif-settings-modal .preset-btn.on, #notif-settings-modal .preset-btn.active { background: #191F28 !important; color: #FFFFFF !important; border-color: #191F28 !important; }
   .tp-quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
   .tp-quick button {
     height: 42px; border-radius: 12px; border: 1px solid #E3E7EB; background: #FFFFFF;
@@ -23022,7 +23060,7 @@
     const bt = myData.battery || {};
     setText("mt-rematch", bt.rematch_text || "아직 후기 없음");
     setText("mt-response", `${Number(bt.response_rate == null ? 100 : bt.response_rate)}%`);
-    setText("my-status", (myUser && myUser.nickname) ? "지금 픽 가능 · 바로 매칭" : "둘러보는 중 · 로그인하면 픽을 잡아요");
+    setText("my-status", (myUser && myUser.nickname) ? "지금 픽 가능 · 바로 매칭" : "둘러보는 중 · 로그인하면 픽 가능");
     const joined = (function () {
       try {
         let v = localStorage.getItem("pickrun_joined_at");
@@ -30494,7 +30532,7 @@
     try { n = allCalls.filter(c => c.status === "open").filter(routeMatch).length; } catch (e) { n = 0; }
     const fromTxt2 = (!myRoute.from || myRoute.from === "현재 위치") ? "현 위치" : shortPlace(myRoute.from);
     const head = `${fromTxt2} → ${shortPlace(myRoute.to)}`;
-    if (n > 0) showToast(`${head} · 이 길 위 픽 ${n}건만 모았어요`, "depart");
+    if (n > 0) showToast(`${head} · 가는 길에 있는 픽 ${n}건만 모았어요`, "depart");
     else showToast(`${head} · 지금은 이 길 위에 픽이 없어요`, "fast", 2600);
     if (typeof krSyncHead === "function") { try { krSyncHead(); } catch (e) {} }
   }
