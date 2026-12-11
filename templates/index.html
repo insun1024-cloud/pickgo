@@ -11,15 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=4547">
+<link rel="manifest" href="/manifest.json?v=4548">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4547" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4547">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4547">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4547">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4548" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4548">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4548">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4548">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=4547" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=4548" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -39,15 +39,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,000원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4547">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4547">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4548">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4548">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4547">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4548">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -61,21 +61,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4547") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4548") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4547") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4548") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=4547") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=4548") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -1002,7 +1002,7 @@
   .cr-item.current .cr-state { color: #8F6200; }
   .cr-item.done .cr-state { color: #4E5968; }
 
-  /* ── 안심배터리 요약 (한 줄) ────────────────────────────── */
+  /* ── 안심지수 요약 (한 줄) ────────────────────────────── */
   .stat-strip {
     display: flex;
     align-items: center;
@@ -4580,7 +4580,7 @@
   .near-banner .nb-time { margin-left: auto; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 10.5px; white-space: nowrap; }
   @keyframes nearIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-  /* ── v4.5.8 신뢰 배터리 4단계 색상 ────────────────────── */
+  /* ── v4.5.8 안심지수 4단계 색상 ────────────────────── */
   .bat-state { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 600; }
   .bat-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .bat-state.normal { background: #F5F6F8; color: #4E5968; }
@@ -7125,7 +7125,7 @@
   .call-card.near3.on-route { box-shadow: 0 0 0 1px #FFE08A inset; }
   .near3-note { display: flex; align-items: center; gap: 5px; margin: 0 0 6px; font-size: 10.5px; font-weight: 600; color: #8F6200; }
 
-  /* 10) 안심배터리 · 보통 3분 연결 아코디언 */
+  /* 10) 안심지수 · 보통 3분 연결 아코디언 */
   .stat-strip { display: block; height: auto; padding: 0; overflow: hidden; }
   .stat-strip .ss-head { display: flex; align-items: center; gap: 7px; width: 100%; height: 34px; padding: 0 11px; border: 0; background: transparent; color: #5C6773; font-size: 12.5px; font-weight: 600; text-align: left; }
   .stat-strip .ss-head .ss-chev { margin-left: auto; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -7552,7 +7552,7 @@
   .qpr-btn { height: 28px; padding: 0 10px; border-radius: 9px; border: 1px solid #E8EBEE; background: #FFFFFF; color: #191F28; font-size: 11.5px; font-weight: 600; }
   .qpr-btn:active { background: #FFF8DB; border-color: #FFC800; transform: scale(0.97); }
 
-  /* 16) 내 정보 닉네임이 안심배터리 알약과 겹치지 않게 */
+  /* 16) 내 정보 닉네임이 안심지수 알약과 겹치지 않게 */
   .my-hero.clean .my-top { min-width: 0; gap: 10px; }
   .my-hero.clean .my-id { flex: 1 1 auto; min-width: 0; }
   .my-hero.clean .my-name { min-width: 0; gap: 6px; }
@@ -13752,6 +13752,202 @@
     line-height: 1.3;
   }
   #chat-modal .chat-guard .duo { width: 13px; height: 13px; flex: 0 0 13px; --i1: #C99400; --i2: #8B6A00; }
+
+/* ══ v4.5.48 · 1차 대기업 UX·디자인 정밀 개선 (Gemini 65점 · ChatGPT 67점 공통 지적) ══
+   (1) 토스트·탭바·FAB 겹침 정리 + 하단 여백
+   (2) 안심지수(단위 '점') — CSS는 값 표기만 보정
+   (3) 그림자 0 · 모서리 위계 · 명도 대비 · 글씨 위계
+   (4) 캡처로 채우기 차별화 · 음성/캡처 확인 배너
+   (5) 실시간 지도 156px · 4단계 진행 · 채팅 거래 요약 바 */
+
+/* ── (3) [말로 하기] FAB — 과한 노랑 번짐 그림자만 걷어내고 또렷하게 ─────── */
+.vp-fab { box-shadow: 0 2px 8px rgba(25, 31, 40, 0.16) !important; }
+.vp-fab-wrap .vp-fab.is-open { box-shadow: 0 2px 10px rgba(25, 31, 40, 0.2) !important; }
+
+/* ── (1) 하단 겹침 — 토스트는 탭바·CTA 바·[말로 하기] FAB 위로 ───────────── */
+:root { --pr48-lift: 168px; }
+#toast, .toast, #toast.toast,
+#toast.near-bar, .toast.near-bar, #toast.toast.near-bar {
+  bottom: calc(var(--pr48-lift) + env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  z-index: 130 !important;
+}
+/* 스크롤 영역 마지막 카드가 탭바·FAB에 절대 가리지 않게 */
+.app-main,
+#app-main {
+  padding-bottom: calc(var(--pr48-lift) + env(safe-area-inset-bottom)) !important;
+}
+/* 탭바 — 반투명 유리 대신 순백 + 1px 선 (콘텐츠가 비쳐 '기어들어가는' 현상 제거) */
+.tabbar, #kr-nav {
+  background: #FFFFFF !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid #E5E8EB !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 3px rgba(25, 31, 40, 0.05) !important;
+}
+
+/* ── (3) 그림자 제거 · 표면 대비 (#FFFFFF / #F7F8FA) ─────────────────────── */
+#call-list .call-card.v2:not(.flash),
+#tab-calls #call-list .call-card.v2:not(.flash),
+.call-card, .kr-card, .trk-card, .mission-card, .mission-card.live, .my-pay-card, .my46-card,
+.cp-card, .proof-card, .talk-row, .mcall, .sk-card, .live-map-wrap, .pick-card, .trk-card.live {
+  box-shadow: none !important;
+}
+#call-list .call-card.v2,
+#tab-calls #call-list .call-card.v2 {
+  border: 1px solid #E5E8EB !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  padding: 14px !important;
+}
+#call-list .call-card.v2.mine { background: #FFFDF4 !important; }
+#call-list .call-card.v2.on-route { border-color: #FFE08A !important; }
+
+/* ── (3) 카드 글씨 위계 — 제목 16/600 · 금액 18/700 · 보조 13/400 ──────────── */
+#call-list .call-card.v2 .cc-title,
+#tab-calls #call-list .call-card.v2 .cc-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #191F28 !important;
+  line-height: 1.3 !important;
+}
+#call-list .call-card.v2 .cc-l2,
+#call-list .call-card.v2 .cc-l2 b {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #4E5968 !important;
+}
+#call-list .call-card.v2 .cc-price,
+#call-list .call-card.v2 .cc-price .num {
+  font-weight: 700 !important;
+  color: #191F28 !important;
+}
+#call-list .call-card.v2 .cc-price .num,
+#tab-calls #call-list .call-card.v2 .cc-price .num {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+#call-list .call-card.v2 .cc-price .won {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #4E5968 !important;
+}
+#call-list .call-card.v2 .cc-l3 .cc-meta2 {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #5C6470 !important;
+  letter-spacing: -0.01em;
+}
+
+/* ── (3) 50~80대 야외 가독성 — 연한 회색을 두 단계 진하게 ──────────────────── */
+.cc-meta2, .cc-stats, .mc44-line, .mc44-eta em, .mc44-settle span, .mc44-settle em,
+.lm-v, .proof-line, #chat-modal .proof-line, .chat-guard, #chat-modal .chat-guard, .my46-bat .mb46-k, .my46-grid > button > span,
+.talk-row .tr-sub, .talk-row .tr-time, .lt-demo, .my-demo-note, .amount-hint,
+.mc44-tag, .sheet-sub, .page-head p, .mt-row, .mt-badge span, .pf-sub, .proof-sub,
+.proof-note, .req-fill-note .rfn-sub {
+  color: #5C6470 !important;
+}
+.cc-stats .dot, .talk-row .tr-time { color: #8A929C !important; }
+
+/* ── (3) 모서리 규격 — 카드 16 · 입력/내부 12 · 주요 버튼 14 · 칩·배지 999 ── */
+#call-list .call-card.v2, .pick-card, .kr-card, .trk-card, .mission-card,
+.my-pay-card, .my46-card, .proof-card, .cp-card, #tab-request .rt-hero {
+  border-radius: 16px !important;
+}
+#tab-request .rt-field, #tab-request input[type="text"], #tab-request textarea,
+.cc-thumb, .addr-detail, .addr-detail-wrap, .sheet-body .card, .req-fill-note,
+.list-note, .my-demo-note {
+  border-radius: 12px !important;
+}
+.btn, .btn-primary, .btn-outline, .mp-cta, .newpick-btn, .pg-apply, .cc-add2,
+.sheet-go, .cc-go, .ma-up, .ma-cancel, .tq-chat, .tq-help, .vc-yes, .vc-no {
+  border-radius: 14px !important;
+}
+.rt-chip, .chip, .badge, .cc-eta, .cc-tag, .bat-state, .lt-demo, .mc44-tag {
+  border-radius: 999px !important;
+}
+
+/* ── (4) 캡처로 채우기 — 일반 보조 칩과 확실히 다른 '핵심 무기' ──────────────── */
+/* 가로 스크롤(nowrap)을 풀어 캡처 버튼이 잘리지 않고 한 줄을 다 쓰게 */
+#tab-request .rt-chips {
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+}
+#tab-request .rt-chips .rt-chip.cap,
+#scanpick-btn {
+  position: relative;
+  flex: 1 1 100% !important;
+  justify-content: center;
+  gap: 7px;
+  height: 42px !important;
+  padding: 0 14px !important;
+  background: #FFF8DC !important;
+  border: 1.5px solid #FFC800 !important;
+  color: #191F28 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+#scanpick-btn .ln-ic { color: #8F6200 !important; }
+#scanpick-btn .ai-auto {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 7px;
+  border-radius: 999px;
+  background: #FFC800; color: #191F28 !important;
+  font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0;
+  white-space: nowrap; pointer-events: none;
+}
+#scanpick-btn:active { background: #FFF1B8 !important; }
+
+/* ── (4) 말로·캡처로 채운 1줄 확인 배너 ─────────────────────────────────── */
+.req-fill-note {
+  display: flex; align-items: flex-start; gap: 7px;
+  margin: 10px 16px 0; padding: 10px 12px;
+  background: #FFF8DC; border: 1px solid #FFD43B;
+  font-size: 12.5px; font-weight: 600; color: #191F28;
+  letter-spacing: -0.01em; line-height: 1.38; word-break: keep-all;
+}
+.req-fill-note .duo { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 1px; --i1: #8F6200; --i2: #8F6200; }
+.req-fill-note b { font-weight: 700; }
+.req-fill-note.hidden { display: none !important; }
+
+/* ── (5) 실시간 배달 중 — 지도 156px · 4단계 · 남은 시간 강조 ───────────────── */
+.mission-card.live .live-map-wrap { height: 158px !important; margin-bottom: 12px !important; }
+.mc44-steps i { display: none !important; }
+.st48 {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  margin: 10px 0 8px;
+}
+.st48 > span {
+  display: flex; align-items: center; justify-content: center;
+  height: 28px; border-radius: 999px; background: #F2F4F6;
+  color: #5C6470; font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden;
+}
+.st48 > span.done { background: #FFF4CC; color: #8F6200; }
+.st48 > span.now { background: #191F28; color: #FFFFFF; font-weight: 700; }
+.mc44-eta { font-size: 13px !important; font-weight: 700 !important; color: #191F28 !important; }
+.mc44-eta b { font-size: 14px !important; font-weight: 700 !important; }
+.mc44-eta em { font-weight: 600 !important; }
+.mission-card.live .lm-top .lm-v { font-size: 11.5px !important; font-weight: 600 !important; color: #4E5968 !important; }
+.mission-card.live .lm-top .lm-v b { color: #191F28 !important; font-weight: 700 !important; }
+
+/* ── (5) 채팅방 — 2단 헤더 아래 거래 상태 1줄 요약 바 ────────────────────── */
+#chat-modal .chat-h2 { gap: 8px !important; }
+#chat-modal .chat-sum {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+  font-size: 11.5px; font-weight: 600; color: #4E5968; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#chat-modal .chat-sum b { font-weight: 700; color: #191F28; }
+#chat-modal .chat-sum .cs-state { color: #8F6200 !important; }
+#chat-modal .chat-sum .cs-dot { width: 3px; height: 3px; border-radius: 50%; background: #C3CAD1; flex: 0 0 3px; }
+#chat-modal .chat-sum .cs-proof { color: #5C6470; font-weight: 600; }
+#chat-modal .proof-line .pl-route { font-weight: 600; color: #191F28; }
+
 </style>
 
 </head>
@@ -13761,7 +13957,7 @@
   <button type="button" id="splash-tap" onclick="skipSplash()" aria-label="오프닝 건너뛰기"></button>
   <span class="splash-mark" aria-hidden="true">
     <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.png) -->
-    <img src="/static/logo.svg?v=4547" alt="" width="96" height="96" decoding="sync" draggable="false">
+    <img src="/static/logo.svg?v=4548" alt="" width="96" height="96" decoding="sync" draggable="false">
   </span>
   <span class="splash-word">픽런<em>PickRun</em></span>
 </div>
@@ -13874,7 +14070,7 @@
       <div class="brand">
         <button type="button" class="brand-btn" id="brand-btn" onclick="openVoiceHelper()" aria-label="픽런 로고 · AI 도우미 열기">
           <span class="brand-spark" aria-hidden="true"><svg class="duo ic" style="width:12px;height:12px;color:#FFC800;" aria-hidden="true"><use href="#du-spark"/></svg></span>
-          <span class="logo-badge"><img src="/static/logo.svg?v=4547" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=4548" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-ai" aria-hidden="true">AI</span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
@@ -14028,7 +14224,7 @@
           </div>
         </section>
 
-        <!-- v4.5.29 홈 상단 신뢰 배터리 한 줄 제거 — 첫 화면의 시선은 [내가 이동하는 길] 하나에만 집중하고,
+        <!-- v4.5.29 홈 상단 안심지수 한 줄 제거 — 첫 화면의 시선은 [내가 이동하는 길] 하나에만 집중하고,
              배터리 상세는 이미 [내 정보] 맨 위(#my-bat-pct)에 있어 중복을 걷어냈습니다. -->
 
         <div class="mission-wrap"><div id="active-mission-area"></div></div>
@@ -14375,6 +14571,12 @@
         <p>가는 길 픽러너에게 · 1분이면 올려요</p>
       </div>
 
+      <!-- v4.5.48 (4) 말로·캡처로 채운 1줄 확인 — 고령층도 틀린 곳만 눌러 고칩니다 -->
+      <div class="req-fill-note hidden" id="req-fill-note" role="status" aria-live="polite">
+        <svg class="duo" aria-hidden="true"><use href="#du-check"/></svg>
+        <span><b id="req-fill-main">출발 → 도착 · 물건 · 금액</b> 으로 채웠어요 · <span class="rfn-sub">틀린 곳만 눌러 고치세요</span></span>
+      </div>
+
       <!-- v4.5.45(20) 말로 5초 만에 픽 올리기 — 제목 바로 아래 시그니처 히어로(딥 블랙 + 노란 마이크) -->
       <button type="button" class="voice-hero" id="route-voice-btn" onclick="startPickVoice()" aria-label="말로 5초 만에 픽 올리기">
         <span class="vh-ic" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-mic"/></svg></span>
@@ -14432,7 +14634,7 @@
           <button type="button" class="rt-chip" onclick="openRepeatPicker()"><svg class="duo" aria-hidden="true"><use href="#du-clock"/></svg>최근 요청</button>
           <button type="button" class="rt-chip" onclick="quickPickPlace('home')">+ 집</button>
           <button type="button" class="rt-chip" onclick="quickPickPlace('work')">+ 회사</button>
-          <button type="button" class="rt-chip cap" id="scanpick-btn" onclick="openScanPick()" aria-label="채팅·거래 캡처 올리기 · 캡처 사진 한 장이면 출발·도착·물건·금액 자동"><svg class="ln-ic" aria-hidden="true"><use href="#du-camera"/></svg>캡처로 채우기</button>
+          <button type="button" class="rt-chip cap" id="scanpick-btn" onclick="openScanPick()" aria-label="채팅·거래 캡처 올리기 · 캡처 사진 한 장이면 출발·도착·물건·금액 자동"><svg class="ln-ic" aria-hidden="true"><use href="#du-camera"/></svg>캡처로 채우기<i class="ai-auto">AI 자동</i></button>
         </div>
 
         <div id="price-guide" class="price-guide hidden" aria-live="polite">
@@ -14625,7 +14827,7 @@
           <label>결제 수단</label>
           <!-- v4.5.16 픽런페이 — 충전 강제 X · 1회 연결 후 1초 결제 · 7종 리스트 -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="P pay 결제 수단 선택">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4547" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4548" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">P pay 1초 결제</span>
@@ -14981,7 +15183,7 @@
             <div class="sig-card"><svg class="duo" aria-hidden="true"><use href="#du-fast"/></svg><b>빠른 매칭</b><span>가는 길에 바로, 앱 안에서 매칭</span></div>
             <div class="sig-card"><svg class="duo" aria-hidden="true"><use href="#du-doorpick"/></svg><b>문 앞 도어픽</b><span>비대면 전달이 기본값</span></div>
             <div class="sig-card"><svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg><b>사진 2장 증빙</b><span>물건 사진·문 앞 사진으로 정산</span></div>
-            <div class="sig-card"><svg class="duo" aria-hidden="true"><use href="#du-battery"/></svg><b>안심 배터리</b><span>도착 확인 뒤 정산</span></div>
+            <div class="sig-card"><svg class="duo" aria-hidden="true"><use href="#du-battery"/></svg><b>안심지수</b><span>도착 확인 뒤 정산</span></div>
           </div>
         </div>
 
@@ -15215,11 +15417,11 @@
         </div>
       </div>
 
-      <!-- v4.5.46 (18) 안심배터리 — 박스 대신 얇은 구분선 위 1줄 -->
+      <!-- v4.5.46 (18) 안심지수 — 박스 대신 얇은 구분선 위 1줄 -->
       <div class="my46-bat">
         <div class="mb46-top">
-          <span class="mb46-k">안심배터리</span>
-          <b class="mb46-v"><span id="my46-bat">35.0</span>%</b>
+          <span class="mb46-k">안심지수</span>
+          <b class="mb46-v"><span id="my46-bat">35.0</span>점</b>
           <button type="button" class="mb46-more" onclick="openSub('trust')">자세히</button>
         </div>
         <div class="mb46-bar"><i id="my46-bar" style="width:35%"></i></div>
@@ -15227,7 +15429,7 @@
 
       <!-- v4.5.46 (18) 2열 그리드 — 컴포즈 더보기처럼 박스 걷어낸 얇은 구분선 메뉴 -->
       <div class="my46-grid" role="group" aria-label="내 정보 메뉴">
-        <button type="button" onclick="openSub('trust')"><span class="mg46-ico" aria-hidden="true"><svg class="ln-ic"><use href="#du-battery"/></svg></span><b>안심배터리</b><span id="my46-g-bat">35.0%</span></button>
+        <button type="button" onclick="openSub('trust')"><span class="mg46-ico" aria-hidden="true"><svg class="ln-ic"><use href="#du-battery"/></svg></span><b>안심지수</b><span id="my46-g-bat">35.0점</span></button>
         <button type="button" onclick="openSub('ledger')"><span class="mg46-ico" aria-hidden="true"><svg class="ln-ic"><use href="#du-wallet"/></svg></span><b>가는 길 정산</b><span id="my46-g-earn">이번 달 0원</span></button>
         <button type="button" onclick="myMenuOpen('past')"><span class="mg46-ico" aria-hidden="true"><svg class="ln-ic"><use href="#du-ledger"/></svg></span><b>내 픽 내역</b><span id="my46-g-past">0건</span></button>        <button type="button" onclick="openPlacesModal()"><span class="mg46-ico" aria-hidden="true"><svg class="ln-ic"><use href="#ln-home"/></svg></span><b>자주 가는 경로</b><span>집·회사 저장</span></button>
         <button type="button" onclick="openPaySheet()"><span class="mg46-ico" aria-hidden="true"><svg class="ln-ic"><use href="#du-wallet"/></svg></span><b>P pay 결제</b><span>1초 결제</span></button>
@@ -15260,19 +15462,19 @@
         </div>
       </div>
 
-      <!-- v4.5.45(10) 신뢰 카드 — 안심배터리 35.0% + 재매칭 희망률 · 응답률 -->
+      <!-- v4.5.45(10) 신뢰 카드 — 안심지수 35.0% + 재매칭 희망률 · 응답률 -->
       <div class="my-trust" id="my-trust-card">
         <div class="mt-top">
-          <span class="mt-k">안심배터리</span>
-          <span class="mt-v"><span id="my-bat-pct">35.0</span><em>%</em></span>
+          <span class="mt-k">안심지수</span>
+          <span class="mt-v"><span id="my-bat-pct">35.0</span><em>점</em></span>
         </div>
         <div class="mt-bar"><i id="my-bat-bar" style="width:35%"></i></div>
         <div class="mt-rows">
           <div class="mt-row">재매칭 희망률 <b id="mt-rematch">아직 후기 없음</b></div>
           <div class="mt-row">응답률 <b id="mt-response">100%</b></div>
         </div>
-        <div class="mt-badge"><svg class="duo" aria-hidden="true"><use href="#du-crown"/></svg><span>80% 이상이면 <b>우수 픽러너</b> · 우선 매칭·즉시 정산 우대</span></div>
-        <button type="button" class="ta-more" onclick="openSub('trust')">안심배터리 자세히 보기</button>
+        <div class="mt-badge"><svg class="duo" aria-hidden="true"><use href="#du-crown"/></svg><span>80점 이상이면 <b>우수 픽러너</b> · 우선 매칭·즉시 정산 우대</span></div>
+        <button type="button" class="ta-more" onclick="openSub('trust')">안심지수 자세히 보기</button>
       </div>
 
       <!-- v4.5.45(10) 수익·정산 — 순백 카드 위 고정된 검정 숫자(실제 0원) -->
@@ -15537,7 +15739,7 @@
         </button>
         <button type="button" class="my-row" onclick="openTerms()">
           <span class="ri"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg></span>
-          <span class="rb"><b>이용약관 및 개인정보처리방침</b><span>위치기반 서비스 · 리뷰·신뢰 배터리 정책 포함</span></span>
+          <span class="rb"><b>이용약관 및 개인정보처리방침</b><span>위치기반 서비스 · 리뷰·안심지수 정책 포함</span></span>
           <span class="chev"><svg class="duo ic" aria-hidden="true"><use href="#du-chevron"/></svg></span>
         </button>
       </div>
@@ -15786,12 +15988,12 @@
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=4547" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=4548" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <div class="auth-stack">
         <button type="button" class="auth-3s kakao" onclick="authProvider('kakao', this)">
-          <img src="/static/brand/kakaotalk.svg?v=4547" alt="" aria-hidden="true">카카오로 3초 시작
+          <img src="/static/brand/kakaotalk.svg?v=4548" alt="" aria-hidden="true">카카오로 3초 시작
         </button>
         <button type="button" class="auth-3s phone" onclick="authProvider('phone', this)">
           <svg class="duo" aria-hidden="true"><use href="#du-phone"/></svg>휴대폰 번호 인증
@@ -15884,7 +16086,7 @@
 <!-- v4.5.30 (12) 채팅방 — 반쪽 시트 대신 화면 100% 고정. 키보드가 올라와도 헤더·입력바가 튕기지 않습니다. -->
 <div id="chat-modal" class="modal-backdrop hidden chat-full" onclick="if(event.target===this) closeModal('chat-modal')">
   <div class="modal-sheet chat-room">
-    <!-- v4.5.46 (6) 2단 고정 헤더 — 1단 상대·안심배터리·050·⋮ / 2단 거래 요약·5초 영상 -->
+    <!-- v4.5.46 (6) 2단 고정 헤더 — 1단 상대·안심지수·050·⋮ / 2단 거래 요약·5초 영상 -->
     <div class="chat-h1">
       <button type="button" class="ch-back" onclick="closeChatRoom()" aria-label="뒤로">
         <svg class="ln-ic" aria-hidden="true"><use href="#ln-down"/></svg>
@@ -15894,7 +16096,7 @@
       </span>
       <div class="ch-peer">
         <b id="chat-peer">픽런 이웃</b>
-        <span class="ch-bat"><svg class="ln-ic" aria-hidden="true"><use href="#du-battery"/></svg>안심배터리 <b id="chat-bat">35.0%</b></span>
+        <span class="ch-bat"><svg class="ln-ic" aria-hidden="true"><use href="#du-battery"/></svg>안심지수 <b id="chat-bat">35.0점</b></span>
       </div>
       <button type="button" class="ch-ico" id="chat-050-btn" onclick="showSafeCallNotice()" aria-label="050 안심통화" title="050 안심통화">
         <svg class="ln-ic" aria-hidden="true"><use href="#du-phone"/></svg>
@@ -15903,12 +16105,19 @@
         <svg class="ln-ic" aria-hidden="true" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></g></svg>
       </button>
     </div>
+    <!-- v4.5.48 (5) 거래 상태 1줄 요약 — 픽업 대기 · 금액 · 사진 2장 인증 0/2 -->
     <div class="chat-h2">
-      <span class="ch-deal" id="chat-deal">거래 정보 없음</span>
+      <span class="chat-sum" id="chat-sum">
+        <b class="cs-state" id="chat-state">픽업 대기</b>
+        <i class="cs-dot" aria-hidden="true"></i>
+        <b id="chat-sum-price">금액 확인 중</b>
+        <i class="cs-dot" aria-hidden="true"></i>
+        <span class="cs-proof" id="chat-proof">사진 2장 인증 0/2</span>
+      </span>
       <button type="button" class="ch-vid" onclick="sendVideoCheck()"><svg class="ln-ic" aria-hidden="true"><use href="#du-camera"/></svg>5초 영상</button>
     </div>
     <div class="chat-scroll" id="chat-scroll">
-      <div class="proof-line"><svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg><span>사진 2장 인증 · 촬영 시각 자동 기록</span></div>
+      <div class="proof-line"><svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg><span class="pl-route" id="chat-deal">거래 정보 없음</span><span>· 사진 2장이면 정산 확정</span></div>
       <div class="chat-guard" id="chat-guard"><svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg><span>앱 밖 직거래·계좌 이체는 보호할 수 없어요 · 연락처·계좌번호는 남기지 마세요</span></div>
       <div id="chat-log" class="chat-log"></div>
       <div id="chat-vc"></div>
@@ -15942,7 +16151,7 @@
     <div class="sheet-body">
       <div class="rvs-list" id="review-pick-list"></div>
       <button type="button" class="btn btn-outline" onclick="closeModal('review-pick-modal')">나중에</button>
-      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>고마움을 남기면 상대 안심배터리가 올라가요 · 실명·연락처는 서로 보이지 않아요.</div>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>고마움을 남기면 상대 안심지수가 올라가요 · 실명·연락처는 서로 보이지 않아요.</div>
     </div>
   </div>
 </div>
@@ -15956,8 +16165,8 @@
     <div class="sheet-body">
       <!-- v4.5.24 누구 · 무슨 물건인지 후기 창에서도 한 눈에 -->
       <div class="rv-who" id="rv-who"></div>
-      <!-- v4.5.24 후기 1줄 안내 — 상대 안심배터리가 올라가요 -->
-      <div class="rv-note"><svg class="duo" aria-hidden="true"><use href="#du-battery"/></svg><span>1초면 끝나요 · 남긴 후기는 상대 안심배터리에만 조용히 반영돼요</span></div>
+      <!-- v4.5.24 후기 1줄 안내 — 상대 안심지수가 올라가요 -->
+      <div class="rv-note"><svg class="duo" aria-hidden="true"><use href="#du-battery"/></svg><span>1초면 끝나요 · 남긴 후기는 상대 안심지수에만 조용히 반영돼요</span></div>
       <!-- v4.5.45(10) 양방향 1초 원터치 후기 -->
       <div class="rv-quick" id="rv-quick" role="group" aria-label="1초 후기">
         <button type="button" class="rv-q" data-q="5" onclick="quickReview(5)"><b>최고예요</b><span>+0.5</span></button>
@@ -15973,7 +16182,7 @@
       <div class="review-tags" id="rv-tags"></div>
       <button type="button" class="btn btn-primary" id="review-save-btn" onclick="saveReview()">고마움 남기기</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('review-modal')">나중에</button>
-      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>남긴 후기는 상대의 신뢰 배터리에 반영되고, 개인정보·연락처는 표시되지 않아요.</div>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>남긴 후기는 상대의 안심지수에 반영되고, 개인정보·연락처는 표시되지 않아요.</div>
     </div>
   </div>
 </div>
@@ -16028,13 +16237,13 @@
       <div class="terms-core-item"><b>6. 정산</b><span>맡기는 분이 [픽 받았어요]를 누르면 즉시 정산되고, 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정됩니다. 2시간 안에 이의를 제기하면 정산이 자동으로 보류됩니다.</span></div>
       <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽러너 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽러너에게 보상한 뒤 차액 환불됩니다.</span></div>
       <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
-      <div class="terms-core-item"><b>9. 제재 — 신뢰 배터리 30일 회복형</b><span>지각·단순 취소가 쌓이면 신뢰 배터리가 줄고, 경고 5회 이상 3일 · 재발 시 7일 일시 제한됩니다. 최근 30일 무사고면 다시 충전됩니다. 사기·불법물품·무단 개봉·성희롱만 단계 없이 즉시 영구 정지 및 동일 명의 재가입 차단입니다.</span></div>
+      <div class="terms-core-item"><b>9. 제재 — 안심지수 30일 회복형</b><span>지각·단순 취소가 쌓이면 안심지수가 줄고, 경고 5회 이상 3일 · 재발 시 7일 일시 제한됩니다. 최근 30일 무사고면 다시 충전됩니다. 사기·불법물품·무단 개봉·성희롱만 단계 없이 즉시 영구 정지 및 동일 명의 재가입 차단입니다.</span></div>
       <div class="terms-core-item"><b>10. 안전·개인정보</b><span>가입 시 카카오 인증 + 휴대폰 본인인증(PASS) + 계좌 1원 인증의 3종으로 확인하며, 회사는 신분증 이미지를 직접 보관하지 않습니다. 상대에게는 닉네임과 인증 배지만 보입니다. 픽 수락부터 완료까지 이동 경로가 내부 기록되며, 대면 시에는 CCTV가 있는 '안심 픽존'을 지정하고 위급 시 '안심센터'에서 확인 후 112로 연결할 수 있습니다.</span></div>
       <div class="terms-core-item"><b>11. 위치기반 서비스</b><span>GPS·통신망 오차로 안내가 실제와 달라질 수 있으며, 회사의 고의·중과실이 없는 한 책임지지 않습니다. 개인위치정보는 동의·법령상 수사기관 요청·긴급한 생명·신체 보호 등 예외를 빼고 제3자에게 제공하지 않고, 위치정보 관리책임자를 두며 분쟁은 위치정보 분쟁조정위원회에 조정을 신청할 수 있습니다.</span></div>
-      <div class="terms-core-item"><b>12. 리뷰·신뢰 배터리</b><span>실제 완료된 픽업·부탁 1건당 1리뷰만 작성할 수 있습니다. 허위·어뷰징·욕설·협박·개인정보 노출 리뷰는 자동 차단·삭제되고, 권리침해 신고가 접수되면 최대 30일간 임시 게시중단될 수 있습니다.</span></div>
+      <div class="terms-core-item"><b>12. 리뷰·안심지수</b><span>실제 완료된 픽업·부탁 1건당 1리뷰만 작성할 수 있습니다. 허위·어뷰징·욕설·협박·개인정보 노출 리뷰는 자동 차단·삭제되고, 권리침해 신고가 접수되면 최대 30일간 임시 게시중단될 수 있습니다.</span></div>
       <div class="terms-core-item"><b>13. AI 안내는 참고용</b><span>AI의 예상 무게·크기 판정과 묶음 경유 예상 도착 시간(ETA)은 참고 정보이며, 오차로 생긴 불이익에 대해 회사는 책임지지 않습니다.</span></div>
       <div class="terms-core-item"><b>14. 문의는 앱 안에서</b><span>앱 내 채팅으로 접수합니다(전화 고객센터는 운영하지 않아요). 채팅·문자 기록이 분쟁 처리에 더 정확해요.</span></div>
-      <div class="terms-core-item"><b>15. 분쟁은 기록으로 자동 정리</b><span>분쟁이 접수되면 2컷 사진·촬영 시각·채팅 로그·이동 경로를 한 묶음으로 모아 24시간 안에 1차 자동 판정하고, 사람 확인이 필요하면 3영업일 안에 결과를 알려드립니다. 픽러너의 고의·중과실로 인한 파손·분실은 픽러너 본인이 실제 손해액 기준 1건당 30만 원(권장 상한)까지 배상하며, 회사는 정산 보류·증거 패키지·중재만 지원합니다. 허위 신고는 신뢰 배터리 차감·이용 제한 대상입니다.</span></div>
+      <div class="terms-core-item"><b>15. 분쟁은 기록으로 자동 정리</b><span>분쟁이 접수되면 2컷 사진·촬영 시각·채팅 로그·이동 경로를 한 묶음으로 모아 24시간 안에 1차 자동 판정하고, 사람 확인이 필요하면 3영업일 안에 결과를 알려드립니다. 픽러너의 고의·중과실로 인한 파손·분실은 픽러너 본인이 실제 손해액 기준 1건당 30만 원(권장 상한)까지 배상하며, 회사는 정산 보류·증거 패키지·중재만 지원합니다. 허위 신고는 안심지수 차감·이용 제한 대상입니다.</span></div>
       
       <div class="terms-core-item"><b>16. 밀봉·포장 물품은 열지 않습니다</b><span>회사와 픽러너는 밀봉·포장된 물품의 내부를 확인할 의무와 권한이 없고 외관만 확인합니다. 픽러너가 전달 중 임의로 개봉·훼손하면 이용 제한·영구 정지와 손해배상 책임이 따릅니다.</span></div>
       <div class="terms-core-item"><b>17. 받는 분 실명·연락처는 받지 않습니다</b><span>픽 등록 화면에서 받는 분 이름·연락처를 따로 입력받지 않습니다. 상대와의 연락은 닉네임과 앱 내 채팅으로 하고, 부재·긴급 상황에서만 050 안심번호를 씁니다. 개인 연락처는 서로에게 공개되지 않습니다.</span></div>
@@ -16042,7 +16251,7 @@
       <div class="terms-core-item"><b>19. 무게·대형은 직접 확인하고 금액을 맞춰요</b><span>무게는 직접 입력(kg)으로 받고, 5kg 초과는 최소 8,000원, 대형(TV·가전)·2인 운반은 최소 20,000원부터 시작합니다. 대형·2인 운반의 파손·분실은 회사 배상 제외·본인 책임에 동의한 경우에만 접수하며, 거리·무게에 따른 최소 금액 미만은 등록되지 않습니다.</span></div>
       <div class="terms-core-item"><b>20. 500m 이내·오늘 안에·필요 인원·한 번에 채우기</b><span>출발·도착이 500m 이내면 1초픽으로 상단 우선 노출되고(최소 3,000원 가드 유지), 오늘 안에·시간 지정으로 매칭하며 긴급 할증이 없습니다. 필요 인원은 1명(기본)·2명·3명·기타에서 고르고 2명 20,000원·3명 30,000원부터입니다. 한 번에 채우기 9종(준비물·케이크·꽃·세탁물·반찬·빵·포장 음식·나눔·병원 짐·중고 직거래·경비실)은 입력만 채워 주며, 물건값 대납·수금은 어느 경우에도 요청할 수 없습니다.</span></div>
       <div class="terms-core-item"><b>21. 틈새픽·차량 수평 운반·19시 도어픽·AI 크기·무게 확인</b><span>틈새픽 4종(케이크·꽃·반찬·떡·빵·정육·학교 준비물·중고 직거래)을 추가했습니다. 케이크·꽃은 차량 수평 운반 속성이 붙어 차량 픽러너만 수락하며, 중고 직거래는 물건값 대납 없는 순수 운반만 가능합니다. 오후 7시 이후에는 비대면 도어픽을 기본으로 권장하며 언제든 바꿀 수 있습니다. AI 크기·무게 확인은 크기·무게·인원·이동수단과 이동 거리·예상 시간만 안내하고, 물건 가격·비용·품질·추천 여부는 답하지 않습니다.</span></div>
-      <div class="terms-core-item"><b>22. 신뢰 배터리 40% 기준 · 진행 중 픽은 비공개</b><span>신뢰 배터리는 기본 40%에서 시작해 경고가 쌓이면 단계별로 표시됩니다(0~2회 정상 · 3~4회 주의 · 5회 초과 감액). 다른 픽러너가 잡아 진행 중인 픽의 이동수단·도착 예정 시간·주소는 본인과 그 맡기는 분에게만 보이고, 공개 목록에는 아직 잡히지 않은 픽만 뜨는 픽입니다.</span></div>
+      <div class="terms-core-item"><b>22. 안심지수 기준 · 진행 중 픽은 비공개</b><span>안심지수는 기본 35점에서 시작해 경고가 쌓이면 단계별로 표시됩니다(0~2회 정상 · 3~4회 주의 · 5회 초과 감액). 다른 픽러너가 잡아 진행 중인 픽의 이동수단·도착 예정 시간·주소는 본인과 그 맡기는 분에게만 보이고, 공개 목록에는 아직 잡히지 않은 픽만 뜨는 픽입니다.</span></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
       <a href="/terms" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;">이용약관 전문 보기</a>
@@ -16262,10 +16471,10 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>신뢰 등급 확인이 필요해요</div>
-    <div class="sheet-sub" id="trust-guard-sub">30,000원 이상 고액 픽은 신뢰 배터리 80% 이상 · 인증 계정만 잡을 수 있어요.</div>
+    <div class="sheet-sub" id="trust-guard-sub">30,000원 이상 고액 픽은 안심지수 80점 이상 · 인증 계정만 잡을 수 있어요.</div>
     <div class="sheet-body">
-      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-box"/></svg>신뢰 배터리는 완료한 픽, 사진 2컷 준수, 리뷰로 채워져요. 80%를 넘기면 고액 픽이 열립니다.</div>
-      <button type="button" class="btn btn-primary" onclick="closeModal('trust-guard-modal'); switchTab('mypickgo'); openSub('trust')">신뢰 배터리 채우기</button>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-box"/></svg>안심지수는 완료한 픽, 사진 2컷 준수, 리뷰로 채워져요. 80점을 넘기면 고액 픽이 열립니다.</div>
+      <button type="button" class="btn btn-primary" onclick="closeModal('trust-guard-modal'); switchTab('mypickgo'); openSub('trust')">안심지수 채우기</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('trust-guard-modal')">닫기</button>
     </div>
   </div>
@@ -16336,7 +16545,7 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4547" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4548" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -16704,8 +16913,8 @@
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4547" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4547" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4548" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4548" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -16817,13 +17026,13 @@
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <img src="/static/brand/kakaotalk.svg?v=4547" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/kakaotalk.svg?v=4548" alt="" width="46" height="46" decoding="async">
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <img src="/static/icons/instagram-official.svg?v=4547" alt="" width="46" height="46" decoding="async">
+          <img src="/static/icons/instagram-official.svg?v=4548" alt="" width="46" height="46" decoding="async">
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <img src="/static/brand/sms.svg?v=4547" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/sms.svg?v=4548" alt="" width="46" height="46" decoding="async">
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -16944,7 +17153,7 @@
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=4547" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=4548" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -19682,7 +19891,7 @@
     return `<button type="button" class="trk-go finish" disabled>✓ 정산 완료</button>`;
   }
 
-  // v4.5.28 밀어서 전달 완료 — 80% 이상 밀면 진동과 함께 완료, 덜 밀면 탄성 복귀.
+  // v4.5.28 밀어서 전달 완료 — 80점 이상 밀면 진동과 함께 완료, 덜 밀면 탄성 복귀.
   // 키보드(→/Enter)·ARIA 지원을 함께 두어 자동 검사와 접근성에서도 같은 동작을 합니다.
   function trkSlideHtml(c) {
     return `<div class="trk-slide" id="trk-slide" data-call="${c.id}" role="group" aria-label="밀어서 전달 완료">
@@ -19841,7 +20050,7 @@
             <span class="mc44-tag"><i aria-hidden="true"></i>지금 가는 중</span>
             <span class="mc44-eta">${pos}번 도착 <b>${esc(arriveText)}</b> <em>· 전체 약 ${totalMin}분</em></span>
           </div>
-          <div class="mc44-steps" aria-hidden="true"><i class="on"></i><i class="${curStep >= 1 ? "on" : ""}"></i><i class="${curStep >= 2 ? "on" : ""}"></i></div>
+          <div class="st48" aria-hidden="true">${pr48Steps(curStep)}</div>
           <div class="mc44-item">${esc(callParts(cur).name)}</div>
           <div class="mc44-line">${esc(w.kick)} · <b>${esc(shortPlace(curStep === 0 ? cur.from_loc : cur.to_loc))}</b> · ${pos}번째 / ${list.length}건</div>
           <div class="mc44-settle" id="settle-hero">
@@ -19972,7 +20181,7 @@
             <span class="mc44-tag"><i aria-hidden="true"></i>매칭 대기</span>
             <span class="mc44-eta">도착 예정 <b>${esc(e.windowText || e.arriveText)}</b></span>
           </div>
-          <div class="mc44-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="st48" aria-hidden="true">${pr48Steps(0)}</div>
           <div class="mc44-item">${esc(callParts(c).name)}</div>
           <div class="mc44-line"><b>${esc(shortPlace(c.from_loc))}</b> 근처 픽러너를 찾고 있어요 · ${esc(transitLabel(e.mode))} 약 ${Number(e.mins) || 0}분</div>
         </div>
@@ -20050,7 +20259,7 @@
             <span class="mc44-tag"><i aria-hidden="true"></i>지금 가는 중</span>
             <span class="mc44-eta">도착 예정 <b>${esc(etaM.windowText || etaM.arriveText)}</b> <em>· 약 ${Number(etaM.mins) || 0}분</em></span>
           </div>
-          <div class="mc44-steps" aria-hidden="true"><i class="on"></i><i class="${step >= 1 ? "on" : ""}"></i><i class="${step >= 2 ? "on" : ""}"></i></div>
+          <div class="st48" aria-hidden="true">${pr48Steps(step)}</div>
           <div class="mc44-item">${esc(callParts(m).name)}</div>
           <div class="mc44-line">${esc(w.kick)} · <b>${esc(shortPlace(step === 0 ? m.from_loc : m.to_loc))}</b> · ${esc(transitLabel(etaM.mode))} 기준</div>
           <div class="mc44-settle" id="settle-hero">
@@ -20141,12 +20350,12 @@
     return { ok: battery >= 80 && verified, battery: battery, verified: verified };
   }
 
-  // 30,000원 이상 고액 픽은 신뢰 배터리 80% 이상 + 인증 계정만 잡을 수 있어요.
+  // 30,000원 이상 고액 픽은 안심지수 80점 이상 + 인증 계정만 잡을 수 있어요.
   function guardHighValue(c) {
     if (!c || Number(c.price) < 30000) return false;
     const t = highValueTrustState();
     if (t.ok) return false;
-    setText("trust-guard-sub", `이 픽은 ${Number(c.price).toLocaleString()}원 고액 픽이에요. 신뢰 배터리 80% 이상 · 인증 계정만 잡을 수 있어요. 지금 배터리 ${t.battery}%${t.verified ? "" : " · 미인증"}.`);
+    setText("trust-guard-sub", `이 픽은 ${Number(c.price).toLocaleString()}원 고액 픽이에요. 안심지수 80점 이상 · 인증 계정만 잡을 수 있어요. 지금 안심지수 ${t.battery}점${t.verified ? "" : " · 미인증"}.`);
     document.getElementById("trust-guard-modal").classList.remove("hidden");
     return true;
   }
@@ -20373,7 +20582,20 @@
       || "픽런 이웃";
     if (peerEl) peerEl.textContent = peer;
     const batN = Number((room && room.battery) || (call0 && call0.partner_battery) || 35);
-    if (batEl) batEl.textContent = (Number.isFinite(batN) ? batN : 35).toFixed(1) + "%";
+    if (batEl) batEl.textContent = (Number.isFinite(batN) ? batN : 35).toFixed(1) + "점";
+    // v4.5.48 (5) 거래 상태 · 금액 · 사진 인증 N/2
+    const stEl48 = document.getElementById("chat-state");
+    const spEl48 = document.getElementById("chat-sum-price");
+    if (spEl48) spEl48.textContent = Number((room && room.price) || (call0 && call0.price) || 0)
+      ? Number((room && room.price) || (call0 && call0.price) || 0).toLocaleString() + "원" : "금액 확인 중";
+    if (stEl48) {
+      const st0 = call0 ? String(call0.status || "") : "";
+      const sp0 = Number(call0 && call0.step) || 0;
+      stEl48.textContent = st0 === "done" ? "전달 완료"
+        : st0 === "open" ? "픽러너 찾는 중"
+          : sp0 >= 2 ? "전달 중"
+            : sp0 >= 1 ? "픽업 이동 중" : "픽업 대기";
+    }
     const cFrom = (room && room.from_loc) || (call0 && call0.from_loc) || "";
     const cTo = (room && room.to_loc) || (call0 && call0.to_loc) || "";
     const cPrice = Number((room && room.price) || (call0 && call0.price) || 0);
@@ -20398,6 +20620,7 @@
       const res = await fetch(`api/calls/${cid}/chat`);
       const data = await res.json();
       renderChatMessages(data.messages || []);
+      pr48ChatProof(data.messages || [], allCalls.find(function (x) { return x.id === cid; }));
     } catch (e) {
       renderChatMessages([]);
     }
@@ -20768,7 +20991,7 @@
       return;
     }
     if (Number(c.price) >= 30000 && !highValueTrustState().ok) {
-      showToast("30,000원 이상 고액 픽은 신뢰 배터리 80% 이상 · 인증 계정만 담을 수 있어요.", "alert");
+      showToast("30,000원 이상 고액 픽은 안심지수 80점 이상 · 인증 계정만 담을 수 있어요.", "alert");
       return;
     }
     courseBasket.push(id);
@@ -21020,7 +21243,7 @@
     }
     const high = list.find(c => Number(c.price) >= 30000);
     if (high && !highValueTrustState().ok) {
-      showToast("30,000원 이상 고액 픽은 신뢰 배터리 80% 이상 · 인증 계정만 코스에 담을 수 있어요.", "alert");
+      showToast("30,000원 이상 고액 픽은 안심지수 80점 이상 · 인증 계정만 코스에 담을 수 있어요.", "alert");
       return;
     }
     const ids = list.map(c => c.id);
@@ -21738,6 +21961,54 @@
     buzz(8);
     if (window.__prSetHomeRadius) window.__prSetHomeRadius(homeRadius); else renderCalls();
   }
+  /* ── v4.5.48 (5) 4단계 진행 — 수락 → 픽업 이동 → 전달 중 → 완료 ───────── */
+  function pr48Steps(step, done) {
+    const labels = ["수락", "픽업 이동", "전달 중", "완료"];
+    let cur = Math.max(0, Math.min(3, Number(step) || 0));
+    if (done) cur = 3;
+    return labels.map(function (t, i) {
+      const cls = i < cur ? "done" : (i === cur ? "now" : "");
+      return '<span' + (cls ? ' class="' + cls + '"' : "") + ">" + t + "</span>";
+    }).join("");
+  }
+
+  /* ── v4.5.48 (4) 말로·캡처로 채운 뒤 1줄 확인 배너 ──────────────────── */
+  /* ── v4.5.48 (5) 사진 2장 인증 N/2 — 이 방에서 오간 사진 + 문 앞 사진 ── */
+  function pr48ChatProof(msgs, call) {
+    const el = document.getElementById("chat-proof");
+    if (!el) return;
+    const pics = (msgs || []).filter(function (m) { return m && m.photo; }).length;
+    const n = Math.min(2, pics + (call && call.photo_done ? 1 : 0));
+    el.textContent = "사진 2장 인증 " + n + "/2";
+  }
+
+  function pr48BindFillNote() {
+    if (window.__pr48FillBound) return;
+    window.__pr48FillBound = true;
+    ["req-from", "req-to", "req-item"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", function () {
+        const n = document.getElementById("req-fill-note");
+        if (n) n.classList.add("hidden");
+      });
+    });
+  }
+  function pr48ShowFillNote(kind) {
+    try {
+      pr48BindFillNote();
+      const val = function (id) { const el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; };
+      const short = function (v) { try { return shortPlace(v); } catch (e) { return v; } };
+      const from = short(val("req-from")) || "출발";
+      const to = short(val("req-to")) || "도착";
+      const item = val("req-item") || "물건";
+      const priceN = Number(selectedPrice) || Number(String(val("req-price")).replace(/[^0-9]/g, "")) || 0;
+      const main = document.getElementById("req-fill-main");
+      if (main) main.textContent = from + " → " + to + " · " + item + (priceN ? " · " + priceN.toLocaleString() + "원" : "");
+      const el = document.getElementById("req-fill-note");
+      if (el) el.classList.remove("hidden");
+    } catch (e) {}
+  }
+
   function renderCalls() {
     const listEl = document.getElementById("call-list");
     const countEl = document.getElementById("call-count");
@@ -21865,8 +22136,12 @@
         : "";
       const extraTxt = onMyWay && etaChip(c) && etaChip(c) !== "우회 없음" ? etaChip(c) : "";
       const kgTxt = callKgLabel(c);
-      const metaTxt = [distTxt, callFreshLabel(c), kgTxt,
+      let metaTxt = [distTxt, callFreshLabel(c), kgTxt,
         whenTxt && whenTxt !== "지금 바로" ? whenTxt : ""].filter(Boolean).join(" · ");
+      // v4.5.48 (3) 13px로 키운 만큼 길면 '내 위치에서 '를 덜어 …로 잘리지 않게
+      if (metaTxt.length > 22 && distTxt.indexOf("내 위치에서 ") === 0) {
+        metaTxt = metaTxt.replace("내 위치에서 ", "");
+      }
       // v4.5.46 (8)(9) 특이사항은 카드당 딱 1개 — 긴급(코랄) 또는 내 길 +N분(앰버)
       const accentTag = flash
         ? '<span class="cc-tag urgent">긴급</span>'
@@ -22622,7 +22897,7 @@
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4547" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4548" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -23887,7 +24162,7 @@
     if (typeof renderActiveMission === "function") renderActiveMission();
     playPickDing();
     buzz(10);
-    // 2) 서버에 저장 → 상대 안심배터리 반영
+    // 2) 서버에 저장 → 상대 안심지수 반영
     let res = null;
     try {
       const badTags = [].slice.call(document.querySelectorAll("#rv-bad-tags button.on")).map(b => b.textContent.trim());
@@ -23905,7 +24180,7 @@
     const left = pendingReviewItems().length;
     const bat = (res && res.battery) || null;
     const nick = (res && res.target_nick) || target.partner || "상대";
-    const batMsg = bat && bat.after !== bat.before ? ` · ${nick}님 안심배터리 ${bat.before}% → ${bat.after}%` : "";
+    const batMsg = bat && bat.after !== bat.before ? ` · ${nick}님 안심지수 ${bat.before}점 → ${bat.after}점` : "";
     showToast(res
       ? `고마움을 남겼어요 · 별점 ${reviewStars}점${batMsg}${left ? ` (남은 ${left}건)` : ""}`
       : `고마움을 남겼어요 · 별점 ${reviewStars}점${tags.length ? " · " + tags.join(", ") : ""}${left ? ` (남은 ${left}건)` : ""}`,
@@ -23925,7 +24200,7 @@
   }
 
 
-  // v4.5.18 내 정보 설정 톱니바퀴 · 안심배터리 펼침
+  // v4.5.18 내 정보 설정 톱니바퀴 · 안심지수 펼침
   function openBizInfo() {
     const m = document.getElementById("biz-modal");
     if (m) m.classList.remove("hidden");
@@ -24081,7 +24356,7 @@
     if (demoNote) demoNote.classList.toggle("hidden", !myData.demo);
     setText("my-areas", labels.length ? `내 동네 · ${labels.join("·")}` : "내 동네 설정 전");
     setText("area-row-sub", `${labels.join("·")} · 동네 인증 완료`);
-    // v4.5.45(10) 안심배터리는 35.0처럼 소수점 한 자리로 — 게이지도 같은 값
+    // v4.5.45(10) 안심지수는 35.0처럼 소수점 한 자리로 — 게이지도 같은 값
     const batPct = Number(myData.profile.battery);
     setText("my-bat-pct", (isFinite(batPct) ? batPct : 35).toFixed(1));
     const bar = document.getElementById("my-bat-bar");
@@ -24095,7 +24370,7 @@
     setText("my46-nick", nick || "픽런 이용자");
     setText("my46-status", (myUser && myUser.nickname) ? "지금 픽 가능 · 바로 매칭" : "둘러보는 중 · 로그인하면 픽 가능");
     setText("my46-bat", (isFinite(batPct) ? batPct : 35).toFixed(1));
-    setText("my46-g-bat", (isFinite(batPct) ? batPct : 35).toFixed(1) + "%");
+    setText("my46-g-bat", (isFinite(batPct) ? batPct : 35).toFixed(1) + "점");
     const bar46 = document.getElementById("my46-bar");
     if (bar46) bar46.style.width = `${isFinite(batPct) ? batPct : 35}%`;
     setText("my46-g-earn", "이번 달 " + Number(e.month || 0).toLocaleString() + "원");
@@ -24130,7 +24405,7 @@
       areaEl.className = labels.length ? "ok" : "";
     }
     setText("mp-bank-fact", (bankEl && bankEl.textContent) || "미인증");
-    // v4.5.8 신뢰 배터리 4단계 색상 (초록 · 주황 · 핑크 · 빨강 깜박임)
+    // v4.5.8 안심지수 4단계 색상 (초록 · 주황 · 핑크 · 빨강 깜박임)
     const bat = myData.battery || {
       battery: myData.profile.battery,
       color: "#FFC800",
@@ -24240,7 +24515,7 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.5.35 활동 내역 — [지난 내역 | 지금 가는 중] × [전체 | 내가 전달 | 내가 부탁]
      · 전달함/부탁함 라벨, 문 앞 인증샷 썸네일, 완료 날짜·시각
-     · 별점은 쓰지 않습니다 — 픽런은 평가 대신 안심배터리로 신뢰를 봐요.
+     · 별점은 쓰지 않습니다 — 픽런은 평가 대신 안심지수로 신뢰를 봐요.
      ══════════════════════════════════════════════════════════════════ */
   let actTab = "past";
   let actFilter = "all";
@@ -24318,7 +24593,7 @@
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=4547" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=4548" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -25988,6 +26263,8 @@
       updateFeeGuide();
     }
     updatePriceGuide();
+    // v4.5.48 (4) 캡처로 채운 내용도 같은 1줄로 확인
+    try { pr48ShowFillNote("scan"); } catch (e) {}
   }
 
   /* ── 5초 영상 확인 (채팅) ──────────────────────────── */
@@ -26742,7 +27019,7 @@
     { t: "앱 업데이트 안내 · 채팅방·실시간 지도·개인정보처리방침 정리", d: "2026.12.12", n: true,
       b: "상단 [초대]를 내 정보로 옮기고 로그인 버튼을 또렷한 알약으로 바꿨습니다. [+ 픽 올리기]는 골드 원, [말로 하기]는 밝은 골드 버튼이 되었고, 선택한 탭 뒤로 알약이 스프링으로 미끄러집니다. 픽 카드는 왼쪽 크림 썸네일 + 진한 제목 + 흐린 보조 + 굵은 금액 + 크림 골드 [담기]로 정리했습니다. 픽 올리기는 1 어디서→어디로 · 2 무슨 물건 · 3 언제까지·얼마에 순서로 세우고 선택 항목은 1줄 아코디언으로 접었으며, 하단에 [픽 요청하기 · N원] 바가 항상 떠 있습니다. 픽존 지도는 위 절반 지도 + 아래 절반 흰 시트(가까운 픽 | 내 길 위 픽)로, 채팅방은 2단 헤더 + 쿨그레이 캔버스 + 골드 말풍선으로 다시 그렸습니다.", k: ["UI", "지도", "채팅"] },
     { t: "v4.5.45 업데이트 · 28가지 마감 · 1초에 읽히는 화면 · 말로 픽 한 번에", d: "2026.12.11", n: false,
-      b: "짚어 주신 28가지를 전부 반영했습니다. 오프닝은 삼각파를 걷어낸 맑은 사인파 띵에 스윽이 또렷하게 들리고, 우측 [말로 픽]은 노란 원 대신 딥 블랙 알약 + 흰 마이크로 바꿨습니다. 말이 끝나면 1.0초 만에 듣기를 마치고 받아쓰기와 정리를 서버 한 번에 처리해 대기를 절반으로 줄였으며, 알약 안에는 음성 확인 중 → 주소 찾는 중 단계가 움직이는 점과 함께 0.4초마다 바뀝니다. 경로 바 마이크는 도착지 전용이라 [일산]처럼 한 곳만 말해도 현위치 → 일산으로 바로 꽂히고, [내 길 위만 보기]는 꺼짐 [내 주변 전체] ↔ 켜짐 [내 길 위만]으로 글자가 함께 바뀝니다. 로그인은 카카오 3초 · 휴대폰 인증 · 구글 + 둘러보기로 정리해 김포 6개 동네 선택 창을 없애고 로그인 뒤 상단 칩은 사라집니다. 픽 올리기 시간은 안드로이드 파란 시계 대신 지금 바로 · 30분 안 · 1시간 안 · 2시간 안 + 오전·오후·시·분 픽런 선택기를 씁니다. 픽 올리기 맨 위에는 딥 블랙 + 노란 마이크 [말로 5초 만에 픽 올리기] 히어로가 서고, 출발·도착 칸마다 마이크를 붙여 [마전역]이라고 말하면 주소 후보가 바로 뜹니다. 상세 주소 칸은 주소를 고른 뒤에만 펼쳐지고, 단계는 1 어디서 → 어디로 · 2 언제까지 · 3 무슨 물건 · 4 받는 분 · 5 얼마에로 정리했습니다. 사진은 없어도 올릴 수 있고(결제 완료 매장 픽업·포장 완료 소형 물건·채팅으로 사진 전달 칩 + 선결제 완료·현장 대납 불가 안내 + 사진 없이 올리기 1초 확인), 무게 기본값은 1kg 이하입니다. 내 정보는 프로필 카드(가입일·본인인증·정산계좌·동네 인증) + 안심배터리 35.0%(재매칭 희망률·응답률·80% 이상 우수 픽러너) + 실제 0원 수익 카드 + 4줄 메뉴로 다시 세웠고, 후기는 최고예요·좋아요·아쉬웠어요 1초 원터치로 남기며 아쉬움은 누가 남겼는지 감춘 채 조금씩 감점하고 [다시 안 만나기]로 매칭을 차단합니다. 채팅 목록은 알약·화살표·푸터를 걷어낸 3줄 리스트로, 알림함은 톱니 설정 안에 키워드 알림·방해금지 시간·알림음·픽·채팅 알림을 담았습니다. 픽 잡기 카드는 [내 위치에서 360m · 5분 전 · 1kg 이하] 한 줄로 묶고, 담기 바는 [1] 8,900원 받기 · 도보 10분 [출발하기] 슬림 1줄로 줄였습니다. 마지막으로 하단 탭바는 반투명 유리 알약 + 0.12초 탁탁 전환으로 다듬었습니다." },
+      b: "짚어 주신 28가지를 전부 반영했습니다. 오프닝은 삼각파를 걷어낸 맑은 사인파 띵에 스윽이 또렷하게 들리고, 우측 [말로 픽]은 노란 원 대신 딥 블랙 알약 + 흰 마이크로 바꿨습니다. 말이 끝나면 1.0초 만에 듣기를 마치고 받아쓰기와 정리를 서버 한 번에 처리해 대기를 절반으로 줄였으며, 알약 안에는 음성 확인 중 → 주소 찾는 중 단계가 움직이는 점과 함께 0.4초마다 바뀝니다. 경로 바 마이크는 도착지 전용이라 [일산]처럼 한 곳만 말해도 현위치 → 일산으로 바로 꽂히고, [내 길 위만 보기]는 꺼짐 [내 주변 전체] ↔ 켜짐 [내 길 위만]으로 글자가 함께 바뀝니다. 로그인은 카카오 3초 · 휴대폰 인증 · 구글 + 둘러보기로 정리해 김포 6개 동네 선택 창을 없애고 로그인 뒤 상단 칩은 사라집니다. 픽 올리기 시간은 안드로이드 파란 시계 대신 지금 바로 · 30분 안 · 1시간 안 · 2시간 안 + 오전·오후·시·분 픽런 선택기를 씁니다. 픽 올리기 맨 위에는 딥 블랙 + 노란 마이크 [말로 5초 만에 픽 올리기] 히어로가 서고, 출발·도착 칸마다 마이크를 붙여 [마전역]이라고 말하면 주소 후보가 바로 뜹니다. 상세 주소 칸은 주소를 고른 뒤에만 펼쳐지고, 단계는 1 어디서 → 어디로 · 2 언제까지 · 3 무슨 물건 · 4 받는 분 · 5 얼마에로 정리했습니다. 사진은 없어도 올릴 수 있고(결제 완료 매장 픽업·포장 완료 소형 물건·채팅으로 사진 전달 칩 + 선결제 완료·현장 대납 불가 안내 + 사진 없이 올리기 1초 확인), 무게 기본값은 1kg 이하입니다. 내 정보는 프로필 카드(가입일·본인인증·정산계좌·동네 인증) + 안심지수 35.0%(재매칭 희망률·응답률·80점 이상 우수 픽러너) + 실제 0원 수익 카드 + 4줄 메뉴로 다시 세웠고, 후기는 최고예요·좋아요·아쉬웠어요 1초 원터치로 남기며 아쉬움은 누가 남겼는지 감춘 채 조금씩 감점하고 [다시 안 만나기]로 매칭을 차단합니다. 채팅 목록은 알약·화살표·푸터를 걷어낸 3줄 리스트로, 알림함은 톱니 설정 안에 키워드 알림·방해금지 시간·알림음·픽·채팅 알림을 담았습니다. 픽 잡기 카드는 [내 위치에서 360m · 5분 전 · 1kg 이하] 한 줄로 묶고, 담기 바는 [1] 8,900원 받기 · 도보 10분 [출발하기] 슬림 1줄로 줄였습니다. 마지막으로 하단 탭바는 반투명 유리 알약 + 0.12초 탁탁 전환으로 다듬었습니다." },
     { t: "v4.5.44 업데이트 · 군더더기 제로 · 1줄 필터 · 컴팩트 음성 알약 · 순정 스크롤", d: "2026.12.11", n: false,
       b: "있는 걸 더 넣지 않고 덜어냈습니다. 첫 화면의 [가는 길에 벌기 | 물건 보내기] 반반 바와 중복 실시간 띠를 걷어내 경로 바와 픽 목록이 바로 보이고, 도보·자전거·차량과 200m·300m·500m·1km 9개 칩 2줄은 [도보 ∨] [500m ∨] 드롭다운 + [내 길 위만 보기] 토글 1줄로 정리했습니다. 목록 오른쪽 위 [가까운순 ⇅]을 누르면 작고 둥근 흰 팝오버가 떠서 내 길 가까운순·금액 높은순·최신순·가벼운순으로 실제 순서가 바뀝니다. 시그니처 노랑은 상단 로고와 [말로 픽] 두 곳만 남기고 [가는 길 픽 보기]는 딥 그레이, 방패·마이크·[+ 담기]는 무채색으로 정리했으며, 출발·도착이 정해지면 경로 바가 흰 바탕 + 또렷한 1px 테두리로 바뀌어 [경로 확정됨]이 한눈에보입니다. 말로 가는 길·말로 픽·경로 마이크·AI에게 묻기는 모두 무거운 모달 대신 [×] |||||| [■] [↑] 피클식 가로 알약 하나로 통일해 실제 마이크 음량으로 막대가 오르내리고, 1.5초 무음이면 스스로 적습니다. 심부름비 칸은 타이핑 중에 최소 금액 토스트가 뜨지 않고 포커스를 벗어날 때만 안내하며, 오프닝은 맑은 띵로 등장해 부드러운 스윽으로 퇴장합니다. 지금 가는 중 카드는 3단계 바 + 도착 시각 + 1줄 문장으로 정돈했고, 스크롤은 OS 순정 관성으로 돌려 안드로이드 카톡 브라우저의 바바바박 튕김을 없앴습니다." },
     { t: "v4.5.43 업데이트 · 말로 5초 픽 진짜 음성 · 공식 로고 · 시트 스와이프 · 60fps", d: "2026.12.11", n: false,
@@ -26770,9 +27047,9 @@
     { t: "v4.5.30 업데이트 · 대기업 11대 마감 + 채팅방 풀스크린(키보드 튕김 0)", d: "2026.12.10", n: false,
       b: "[물건 가지러 이동 중] 앞의 죽은 점을 은은하게 퍼졌다 줄어드는 노란 펄스 점과 작은 LIVE 뱃지로 바꾸고, 지도 위 내 위치 핀에는 실시간 파동 링 · 경로 점선에는 목적지로 흐르는 애니메이션을 넣었습니다(픽러너·요청자·안심 링크 모두). [출발]·[도착]을 누르면 반쪽 시트 대신 화면 100%를 쓰는 카카오T식 풀스크린 주소 검색이 스르륵 열려, 목록이 늘어나도 아래 칸을 밀어내며 튕기는 일이 없습니다(전국 주소는 수도권·현재 지역 우선, 최대 5건). 출금은 대기업 표준대로 계좌가 연결돼 있지 않으면 [정산 계좌 연결]이 먼저 열립니다 — 은행 타일(카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협 등) → 계좌번호 → [1원 보내기] → 입금자명 픽런XXXX 4자리 확인 → 연결되면 바로 출금 확인으로 이어지고, 이미 연결된 계좌는 [은행명 · •••• 1234]와 [계좌 변경] 1탭으로 끝납니다. 하단 5탭·아코디언·토스트·시트·풀스크린 검색이 cubic-bezier(0.22, 1, 0.36, 1) 감속으로 물 흐르듯 전환되고, 모든 버튼에 0.16초 눌림 탄성(scale 0.975)이 붙었습니다. 1·2·3건 코스는 중간 완료에 [N번째 전달 완료 · 남은 픽 N건], 마지막에는 묵직한 진동과 띠딩~ 소리와 함께 [N건 코스 모두 완수했어요!] 시그니처 카드에 완료한 각 픽의 노란 ✓와 최종 정산 합계를 보여 줍니다. 코스 버튼은 검정 [픽 출발!] 대신 노란 단일 주인공 [N건 확정하고 지금 출발하기 · 5,340원]이 되고, 그 버튼이 화면에 보일 땐 아래 플로팅 바가 숨어 버튼이 두 개 겹치지 않습니다. 경로 입력 칸은 흰 바탕·선명한 테두리·[입력·변경 ›]로 [여기에 쓰는 칸]임을 1초에 알리고, 모달 안쪽도 ● ─ 노란 점 표식과 [출발할 역·동네·주소] 플레이스홀더로 통일했습니다. 뒤집기는 흰색+얇은 테두리로 가볍게, 도보·자전거·차량 선택은 연노랑(#FFF8DB)+노란 테두리로 바꾸고 핵심 실행 버튼은 픽런 노랑(#FFC800)+먹색 글씨(#181A1F)로 통일했습니다. AI 도우미는 브라우저 기계음 자동 재생을 끄고 차임음+말풍선으로 정제했으며, CLOVA Voice·OpenAI TTS 키만 연결하면 바로 자연스러운 음성이 나오도록 POST /api/tts를 준비했습니다. 픽존 지도에는 내 위치(또는 출발지) 중심의 은은한 노란 반경 동그라미(L.circle)가 살아나 300m~5km 슬라이더·빠른 버튼을 따라 실시간으로 커지고 줄어듭니다. 황금 픽러너 우선 매칭권이 켜져 있는 동안만 픽 잡기 상단과 내 정보에 [황금 픽러너 적용 중 · 01:58:42] 초 단위 배지가 고정 표시되고, 끄면 완전히 숨어 평소 화면은 그대로 깔끔합니다. 채팅방은 반쪽 시트를 걷어내고 화면 100%(100dvh) 고정으로 바꿔, 입력칸을 눌러 키보드가 올라와도 헤더·메시지 목록·하단 입력 바(+·입력칸·마이크·전송)가 튕기거나 잘리지 않습니다." },
     { t: "v4.5.29 업데이트 · 첫 화면 슈퍼 울트라(큰 경로 입력·2층 구역·2열 픽 카드)", d: "2026.12.09", n: false,
-      b: "첫 화면에서 시선을 흩트리던 [안심배터리 40% · 보통 3분 연결] 줄을 걷어냈습니다(내 정보 맨 위에 그대로 있습니다). [내가 이동하는 길]의 경로 입력은 손가락으로 바로 누를 수 있는 큼직한 2단 입력 박스로 키우고, 왼쪽에 검은 점 출발 · 노란 점 도착을 세로로 이어 붙였습니다. 경로가 없으면 [어디서 출발해 어디로 가시나요?] 안내와 큰 검은 [경로 입력 ›] 단추가 먼저 보이고, 넣으면 출발지·도착지가 17px 굵은 글씨로 뜨며 도보·자전거·차량 3버튼이 아래에 그대로 남습니다. 위 구역은 연회색(#F4F6F8) 판, 아래 [실시간 뜬 픽]은 순백으로 갈라 10px 구분 띠를 넣었고, 중간에 끼어 있던 친구추천 배너는 픽 목록 맨 아래로 내렸습니다(좁은 화면에서 글자가 붙어 보이던 줄간격도 고쳤습니다). 경로를 넣으면 섹션 제목이 [내 길 위 맞춤 픽 N건 · 최대 +XX,000원]으로 바뀌고 [마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요] 안내가 한 줄 따라붙습니다. 필터 칩은 [전체·내 길 위·500m 이내·오늘 안에] 4개로 정리해 360px 화면에서도 잘리지 않고, 픽 카드는 왼쪽(사진·제목·구래동에서 받아 → 마전동 갖다주기·내 길에서 +N분·조회/같은 길)과 오른쪽(금액·[＋ 내 길에 담기]) 2열로 정렬해 단추가 가운데 붕 뜨지 않습니다." },
+      b: "첫 화면에서 시선을 흩트리던 [안심지수 40% · 보통 3분 연결] 줄을 걷어냈습니다(내 정보 맨 위에 그대로 있습니다). [내가 이동하는 길]의 경로 입력은 손가락으로 바로 누를 수 있는 큼직한 2단 입력 박스로 키우고, 왼쪽에 검은 점 출발 · 노란 점 도착을 세로로 이어 붙였습니다. 경로가 없으면 [어디서 출발해 어디로 가시나요?] 안내와 큰 검은 [경로 입력 ›] 단추가 먼저 보이고, 넣으면 출발지·도착지가 17px 굵은 글씨로 뜨며 도보·자전거·차량 3버튼이 아래에 그대로 남습니다. 위 구역은 연회색(#F4F6F8) 판, 아래 [실시간 뜬 픽]은 순백으로 갈라 10px 구분 띠를 넣었고, 중간에 끼어 있던 친구추천 배너는 픽 목록 맨 아래로 내렸습니다(좁은 화면에서 글자가 붙어 보이던 줄간격도 고쳤습니다). 경로를 넣으면 섹션 제목이 [내 길 위 맞춤 픽 N건 · 최대 +XX,000원]으로 바뀌고 [마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요] 안내가 한 줄 따라붙습니다. 필터 칩은 [전체·내 길 위·500m 이내·오늘 안에] 4개로 정리해 360px 화면에서도 잘리지 않고, 픽 카드는 왼쪽(사진·제목·구래동에서 받아 → 마전동 갖다주기·내 길에서 +N분·조회/같은 길)과 오른쪽(금액·[＋ 내 길에 담기]) 2열로 정렬해 단추가 가운데 붕 뜨지 않습니다." },
     { t: "v4.5.28 업데이트 · 출시 전 UI/UX 최종 마감(버튼 위계·이어잡기·다시 올리기)", d: "2026.12.09", n: false,
-      b: "진행 중 카드에서 검정 큰 버튼 두 개가 겹쳐 보이던 문제를 고쳤습니다. [채팅 · 닉네임]은 [도움·문제 신고]와 같은 순백 + 1px 회색 선 버튼으로 내리고, 메인 행동은 픽런 시그니처 노랑([#FFC800]) 단독 큰 버튼 [물건 받았어요 ›]·[도착했어요 ›] 하나만 남겼습니다. 마지막 대면 전달은 대표 배달·호출 앱처럼 [밀어서 전달 완료 →] 슬라이드 바로 바꿔 80% 이상 밀면 진동과 함께 완료되고, 덜 밀면 탄성으로 돌아옵니다(키보드 화살표·스크린리더 지원). 픽을 완료하면 빈 화면으로 끝내지 않고 그 자리에서 [이어서 잡을 같은 길 픽 1건]을 경로·정산 금액과 함께 한 건만 제안해 [바로 담기]로 이어서 달릴 수 있습니다. 픽 올리기 맨 위에는 직전에 보낸 픽을 1탭에 그대로 채우는 [최근 보낸 픽 다시 올리기] 칩을 두고(없으면 숨김), 급한 건은 [지금 바로 급해요 (+1,000원)] 1탭 토글로 바로 얹습니다. 결제·단계 진행·슬라이드 완료 버튼은 처리 중 연타를 잠그고, 금액·거리·도착 시각 숫자는 tabular 수치로 줄맞춤했으며, 주요 탭·버튼 터치 영역을 44px 이상으로 키우고 키보드가 올라오면 시트 아래 여백이 함께 확보됩니다." },
+      b: "진행 중 카드에서 검정 큰 버튼 두 개가 겹쳐 보이던 문제를 고쳤습니다. [채팅 · 닉네임]은 [도움·문제 신고]와 같은 순백 + 1px 회색 선 버튼으로 내리고, 메인 행동은 픽런 시그니처 노랑([#FFC800]) 단독 큰 버튼 [물건 받았어요 ›]·[도착했어요 ›] 하나만 남겼습니다. 마지막 대면 전달은 대표 배달·호출 앱처럼 [밀어서 전달 완료 →] 슬라이드 바로 바꿔 80점 이상 밀면 진동과 함께 완료되고, 덜 밀면 탄성으로 돌아옵니다(키보드 화살표·스크린리더 지원). 픽을 완료하면 빈 화면으로 끝내지 않고 그 자리에서 [이어서 잡을 같은 길 픽 1건]을 경로·정산 금액과 함께 한 건만 제안해 [바로 담기]로 이어서 달릴 수 있습니다. 픽 올리기 맨 위에는 직전에 보낸 픽을 1탭에 그대로 채우는 [최근 보낸 픽 다시 올리기] 칩을 두고(없으면 숨김), 급한 건은 [지금 바로 급해요 (+1,000원)] 1탭 토글로 바로 얹습니다. 결제·단계 진행·슬라이드 완료 버튼은 처리 중 연타를 잠그고, 금액·거리·도착 시각 숫자는 tabular 수치로 줄맞춤했으며, 주요 탭·버튼 터치 영역을 44px 이상으로 키우고 키보드가 올라오면 시트 아래 여백이 함께 확보됩니다." },
     { t: "v4.5.27 업데이트 · 실시간 내 위치 공유·안심 링크 자동 만료·1초 구분 띠", d: "2026.12.09", n: false,
       b: "픽러너가 출발한 뒤에는 휴대폰 위치가 5초·25m 간격으로 서버에 공유되어, 맡기는 분의 진행 카드와 받는 분 안심 링크 지도에 픽러너의 실제 위치가 실시간으로 찍힙니다. 위치는 그 픽에 배정된 픽러너만, 진행 중일 때만 올릴 수 있고 픽이 끝나면 공유도 함께 멈춥니다. 안심 링크는 이제 자동으로 만료됩니다 — 픽 완료 후 1시간, 취소 즉시, 늦어도 만든 날 24시간이 지나면 위치·사진 공개가 닫히고 만료 안내 페이지만 보입니다(LBS 고지·스토어 심사 기준). 첫 화면 [내가 이동하는 길]은 [경로 입력 ›] 버튼과 [어디서 어디로 가시나요?] 안내로 처음 온 사람도 여기가 내 이동 경로를 넣는 곳임을 바로 알 수 있게 했고, 위 [내가 이동하는 길]과 아래 [실시간 뜬 픽] 사이에 10px 연회색 구분 띠를 넣어 두 영역이 한눈에 갈립니다. AI 크기·무게 확인은 질문 칩·직접 입력 모두 그 픽의 물품명·무게·차량 수평 운반·거리를 반영한 자연스러운 문장으로 답합니다." },
     { t: "v4.5.26 업데이트 · 실제 GPS·지도 고정·만화톤 제거 실전 버전", d: "2026.12.09", n: false,
@@ -26780,7 +27057,7 @@
     { t: "v4.5.25 업데이트 · 업계 1등 리얼 지도·은행급 숫자·전버튼 검증", d: "2026.12.09", n: false,
       b: "픽 올리기 첫 화면을 대표 호출 앱처럼 [출발 → 도착] 큼직한 위아래 2단 주소 박스로 바꿨습니다. 김포·검단 예시 목록 대신 카카오 우편번호(키 없이 무료)와 전국 주소 검색이 붙어 도로명·지번·건물명 어디서든 후보가 뜨고, 고르면 상세 주소(동·호수) 칸이 이어집니다. 픽존 지도는 직접 그린 약도를 버리고 Leaflet 리얼 지도로 교체해 실제 도로·아파트·지하철이 보이고 손가락으로 60fps 확대·축소·드래그됩니다. 물건 올리는 사람과 픽러너 모두에게 보이는 금액은 테무식 숫자 굴리기를 걷어내고 순백 카드 위 단단한 검정 고정 숫자로, 완료 화면도 검정 판·게임 팝업 대신 순백 시트 + 노랑 체크 + [8,900원 정산 예정]으로 바꿨습니다. 픽 출발!을 누르면 내가 가는 길 설정이 접히고 맨 위에 리얼 지도 + 깜빡이는 진행 점 + [물건 가지러 이동 중 · 출발지 (약 N분)]이 바로 뜹니다. 내 코스는 탭 바 위 딥블랙 플로팅 바로, 알림은 슬림 딥블랙 알약으로, 화면 배경의 연노랑·파스텔은 걷어내 90% 무채색 도화지로 정리했습니다. 말풍선만 뜨던 껍데기 버튼과 중복 추천 목록을 정리하고, 푸터 표기를 개인사업자 [픽런 654-05-03925]로 바로잡았습니다. 전 버튼 10회 연속 클릭 스트레스 검증까지 마쳤습니다." },
     { t: "v4.5.24 업데이트 · 진행 다이어트·정산 강조·럭셔리 완료·고마움 개선", d: "2026.12.09", n: false,
-      b: "진행 중 카드 아래에 중복으로 붙어 있던 채팅 패널·빠른 멘트·진행 단계·지연 고지·또 하나의 검정 버튼을 걷어내고, 한 화면에 [내 도착 예정 + 큰 정산 금액 + 큰 노란 사진 버튼 + 1·2·3 목록 + 작은 채팅 버튼]만 남겼어요. 정산 예정금은 딥블랙 판 위 시그니처 노랑 큰 숫자(+24,920원)로 키워 0.4초 카운트업으로 올라갑니다. 상단에는 [1번 도착 예정 18:34]와 [전체 3건 약 11분]을 나눠 적어 어느 기준 시간인지 바로 보이고, [출발할까요?] 확인 시트에는 점선 경로 오른쪽이 잘리지 않게 고친 뒤 [중간 경유 1. 구래동 → 2. 불로동/원당동 → 3. 사우동/풍무동] 1줄을 더했어요. 무료 매칭 취소는 물건을 집기 전(step 0)에만 보이고, 사진을 찍고 출발하면 숨겨지며 서버도 같은 기준으로 막습니다. 완료 순간의 알록달록 색종이 폭죽은 걷어내고 시그니처 노랑·딥 블랙 원형 체크 드로잉 + 은은한 골드 링 1회 + 정산 금액 카운트업 + 묵직한 진동 + 맑은 띠딩~ 완료음으로 마무리해요. [고마움 남기기]는 누구·무슨 물건(닉네임 · 물품명 · 경로)인지 골라서 남길 수 있고, 남기면 상대 안심배터리가 올라갑니다." },
+      b: "진행 중 카드 아래에 중복으로 붙어 있던 채팅 패널·빠른 멘트·진행 단계·지연 고지·또 하나의 검정 버튼을 걷어내고, 한 화면에 [내 도착 예정 + 큰 정산 금액 + 큰 노란 사진 버튼 + 1·2·3 목록 + 작은 채팅 버튼]만 남겼어요. 정산 예정금은 딥블랙 판 위 시그니처 노랑 큰 숫자(+24,920원)로 키워 0.4초 카운트업으로 올라갑니다. 상단에는 [1번 도착 예정 18:34]와 [전체 3건 약 11분]을 나눠 적어 어느 기준 시간인지 바로 보이고, [출발할까요?] 확인 시트에는 점선 경로 오른쪽이 잘리지 않게 고친 뒤 [중간 경유 1. 구래동 → 2. 불로동/원당동 → 3. 사우동/풍무동] 1줄을 더했어요. 무료 매칭 취소는 물건을 집기 전(step 0)에만 보이고, 사진을 찍고 출발하면 숨겨지며 서버도 같은 기준으로 막습니다. 완료 순간의 알록달록 색종이 폭죽은 걷어내고 시그니처 노랑·딥 블랙 원형 체크 드로잉 + 은은한 골드 링 1회 + 정산 금액 카운트업 + 묵직한 진동 + 맑은 띠딩~ 완료음으로 마무리해요. [고마움 남기기]는 누구·무슨 물건(닉네임 · 물품명 · 경로)인지 골라서 남길 수 있고, 남기면 상대 안심지수가 올라갑니다." },
     { t: "v4.5.23 업데이트 · 다건 카메라·실시간 도착 링크·보안 잠금", d: "2026.12.09", n: false,
       b: "진행 중 카드에서 [물건 사진 찍고 출발]을 누르면 경고만 뜼던 문제를 고쳐, 누르는 순간 카메라·사진첩이 바로 열리고 한 장을 고르면 업로드와 단계 전환이 한 번에 끝납니다. 1·2·3 다건 코스는 맨 위 버튼에 [1번 · 물품명]을 밝혀 보여 주고, 각 줄에도 [사진]·[✓ 완료] 버튼을 두어 지금 들른 곳에서 바로 찍을 수 있어요. 매칭 직후 요청자 화면에는 [물건 가지러 오고 있어요]와 도착 예정 시각이 즉시 뜨고, 사진을 찍으면 [물건 받아 출발했어요]로 바뀝니다. 요청자 카드 맨 위에는 [받는 분께 실시간 도착 링크 보내기]를 두어 1초에 복사하고 카톡·문자에 바로 붙여넣을 수 있어요. 연락 방식은 [조용히 문 앞(연락 없이 사진만)]을 추가했고, 서버·API 단계 검증과 보안 헤더·쿠키 잠금, 사진 확장자·용량 검사를 강화했습니다. 상단 ’전국 오픈’ 배지는 겉어냈습니다." },
     { t: "v4.5.22 업데이트 · 대기업 시그니처 25대 (선명도·직관·손맛)", d: "2026.12.09", n: false,
@@ -26793,7 +27070,7 @@
       b: "픽 출발 전 1초 확인 시트, 대기업식 0.22초 시트 모션,  내가 가는 길 공개(오늘만),  단골 3분 우선 알림,  내 길 +3분 칩, 보통 3분 연결 아코디언을 담았어요." },
     { t: "v4.5.17 업데이트 · 비·눈 오는 날 선택 팁", d: "2026.12.09", n: false,
       b: "비·눈 젖음 방지 체크나 우천·눈 날씨 모드에서 +500원·+1,000원 팁을 1탭으로 얹을 수 있어요. 강제 할증이 아니고, 안 얹어도 기본 심부름비 그대로 등록됩니다." },
-    { t: "신뢰 배터리 30일 회복형 제재 안내", d: "2026.12.08", n: true,
+    { t: "안심지수 30일 회복형 제재 안내", d: "2026.12.08", n: true,
       b: "지각·단순 취소는 배터리 잔량으로 안내하고 30일 무사고면 회복돼요. 사기·불법물품·무단 개봉·성희롱만 즉시 영구 정지입니다." },
     { t: "P pay 정산 정책", d: "2026.12.07", n: false,
       b: "주 1회 정산은 무료, 1초 즉시 출금은 실비 500원, 번 수익을 P pay로 전환하면 +2% 보너스를 드려요." },
@@ -26805,7 +27082,7 @@
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.47")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.48")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -26990,7 +27267,7 @@
     if (getMyActiveCall()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
     const high = list.find(c => Number(c.price) >= 30000);
     if (high && !highValueTrustState().ok) {
-      showToast("30,000원 이상 고액 픽은 신뢰 배터리 80% 이상 · 인증 계정만 코스에 담을 수 있어요.", "alert");
+      showToast("30,000원 이상 고액 픽은 안심지수 80점 이상 · 인증 계정만 코스에 담을 수 있어요.", "alert");
       return;
     }
     const t = courseTotals(list);
@@ -27309,7 +27586,7 @@
     if (c) renderFavFirst({ count: Number(c.fav_first_count) || 1, until: Number(c.fav_first_until), nicks: [] });
   }
 
-  /* ── 10) 안심배터리 · 보통 3분 연결 아코디언 ──────────────────── */
+  /* ── 10) 안심지수 · 보통 3분 연결 아코디언 ──────────────────── */
   function toggleTrustAcc() {
     const box = document.getElementById("trust-acc");
     const btn = document.getElementById("trust-acc-btn");
@@ -27634,7 +27911,7 @@
   // v4.5.8 추가 안내 — 약관 기반 챗봇(botAnswer)보다 먼저 보는 새 기능 규칙
   const VOICE_EXTRA_RULES = [
     { keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"], answer: "내가 가는 길만 보기는 픽 잡기 화면 아래 [지금 뜬 픽] 필터 줄의 [내가 가는 길]을 누르면 켜져요.\n내가 가는 길 위에 있는 픽만 남기고, 우회 시간이 짧은(+N분) 순서로 보여드려요. 추천 카드에는 내가 가는 길 추천 배지가 붙어요." },
-    { keys: ["배터리", "신뢰", "경고"], answer: "신뢰 배터리는 기본 40%에서 시작해요.\n경고가 0~2회면 정상, 3~4회면 주의, 5회를 넘으면 감액 단계로 표시돼요.\n진행 중인 픽의 이동수단·도착 시간은 본인과 그 맡기는 분에게만 보여요." },
+    { keys: ["배터리", "신뢰", "경고"], answer: "안심지수는 기본 35점에서 시작해요.\n경고가 0~2회면 정상, 3~4회면 주의, 5회를 넘으면 감액 단계로 표시돼요.\n진행 중인 픽의 이동수단·도착 시간은 본인과 그 맡기는 분에게만 보여요." },
     { keys: ["무게", "kg", "대형", "2인", "두 손"], answer: "무게는 필수로 받고, 5kg를 넘으면 실제 kg을 직접 입력해요.\n5kg 초과는 최소 8,000원, 대형 TV·가전이나 2인 운반은 최소 20,000원부터예요.\n도착지가 멀어도 최소 금액이 올라가고, 추천 심부름비를 한 줄로 보여드려요." },
     { keys: ["주소", "검색", "상세"], answer: "출발·도착 칸에 역·아파트·가게 이름을 치면 김포·검단·서해구 후보가 바로 떠요.\n후보를 클릭하면 주소가 확정되고, 그 아래 상세 주소(동·호수)를 더할 수 있어요.\n자주 가는 곳에는 내가 저장한 장소와 최근 사용 주소가 바로 뜨요." },
     { keys: ["물건값", "착불", "대신 결제", "입금"], answer: "픽런은 물건값·선입금 거래에 전혀 관여하지 않아요. 운송 심부름만 중개해요.\n착불·대신 결제·현금 받아 오기·입금 대기 같은 표현이 들어가면 등록 자체가 차단돼요." },
@@ -28838,6 +29115,8 @@
     if (typeof updatePriceGuide === "function") updatePriceGuide();
     if (typeof updateFeeGuide === "function") updateFeeGuide();
     window.__pickVoiceUsed = true;
+    // v4.5.48 (4) 폼 위에 "출발 → 도착 · 물건 · 금액으로 채웠어요" 1줄
+    try { pr48ShowFillNote("voice"); } catch (e) {}
     return true;
   }
 
