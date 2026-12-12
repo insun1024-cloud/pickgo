@@ -16361,6 +16361,21 @@ body.has-tray #ref-banner{display:none !important}
 .af53-chip{flex:1 1 0 !important;min-width:0 !important;justify-content:center !important;padding:0 6px !important;font-size:13px !important;gap:4px !important;white-space:nowrap}
 .af53-chip .ln-ic,.af53-chip .duo{width:15px !important;height:15px !important;flex:0 0 15px !important}
 
+/* ⑦-2 낮은 화면(카톡 인앱 660~720) — 기능은 그대로, 여백·보조문구만 접어
+   도착 입력칸이 하단 CTA 위로 올라오게 합니다 */
+@media (max-height: 720px){
+  #tab-request .v55-sec-addr, #tab-request .v55-band-addr{display:none !important}
+  #tab-request .page-head{padding-top:6px !important;padding-bottom:2px !important}
+  #tab-request .page-head h1{font-size:22px !important}
+  #tab-request .page-head p{display:none !important}
+  #tab-request .cap53{margin-top:8px !important;padding:8px 12px !important;min-height:0 !important}
+  #tab-request .cap53 .c53-ic{width:28px !important;height:28px !important}
+  #tab-request .line53{min-height:50px !important;margin-top:6px !important;padding:4px 4px 4px 12px !important}
+  #tab-request .line53-hint{display:none !important}
+  #tab-request .req-step{margin-top:8px !important;margin-bottom:4px !important}
+  #tab-request .rt-hero .rt-stop{padding:6px 0 2px !important}
+}
+
 /* ⑧ 내 픽 — 빈 화면 들여쓰기 16 · 가방 카드 */
 .mp-empty{padding:36px 0 !important}
 .mp-bag-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -38779,7 +38794,16 @@ try {
     if (!sec || sec.getAttribute("data-v54")) return;
     sec.setAttribute("data-v54", "1");
     var hero = $("route-hero");
-    if (hero) hero.insertAdjacentHTML("beforebegin", secHtml("어디서 → 어디로", "출발 · 도착"));
+    if (hero) {
+      hero.insertAdjacentHTML("beforebegin", secHtml("어디서 → 어디로", "출발 · 도착"));
+      /* v4.5.55 같은 제목이 바로 아래 1단계 머리와 겹칩니다 — 낮은 화면에서는 이 한 쌍만 접습니다 */
+      try {
+        var ps = hero.previousElementSibling;
+        if (ps && ps.classList.contains("v54-sec")) ps.classList.add("v55-sec-addr");
+        var pb = ps && ps.previousElementSibling;
+        if (pb && pb.classList.contains("v54-sec-band")) pb.classList.add("v55-band-addr");
+      } catch (e) {}
+    }
     var item = sec.querySelector(".req-basic-card");
     if (item) item.insertAdjacentHTML("beforebegin", secHtml("무엇을 보내나요", "물건 · 무게 · 인원"));
     var when = sec.querySelector(".req-when-card");
