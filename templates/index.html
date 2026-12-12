@@ -14867,6 +14867,15 @@ body::after {
 #tab-calls #call-list > .call-card { border-radius: 16px !important; }
 #tab-map.map46 .map-calls .mcall { margin-bottom: 8px !important; }
 
+/* ── 예시 화면 정직 표시 — 목록 머리 [예시 화면] 칩(높이 변화 0) ── */
+.lt-demo {
+  display: inline-flex !important; align-items: center;
+  height: 18px; padding: 0 6px; margin-left: 4px; margin-right: auto; border-radius: 5px;
+  background: #F2F4F6; color: #4E5968; font-size: 10.5px; font-weight: 600;
+  font-style: normal; letter-spacing: -0.01em;
+}
+.lt-demo.hidden { display: none !important; }
+
 /* ── (P1-4)(P1-10) 홈 첫 카드 ≤252css — 빈 영역·중복 안내 걷어내기 ── */
 .zone-mine.is-empty { display: none !important; }
 .pr-demo-banner { display: none !important; }
@@ -35406,7 +35415,7 @@ try {
       var d = (typeof myData !== "undefined" && myData) ? myData : null;
       var demo = !!(d && d.demo);
       var chip = document.getElementById("lt-demo");
-      if (chip) chip.classList.toggle("hidden", !demo);
+      if (chip) { chip.textContent = "예시 화면"; chip.classList.toggle("hidden", !demo); }
       // v4.5.52 전폭 회색 띠(28css) 대신 목록 머리 1줄로 — 같은 사실을 더 작게 알립니다.
       var sub = document.getElementById("live-feed-sub");
       if (sub) sub.textContent = demo ? "예시 화면입니다 · 실제 픽이 아니에요" : "1건만 담아도 바로 출발!";
