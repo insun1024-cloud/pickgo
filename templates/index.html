@@ -33306,7 +33306,7 @@ try {
       const a = geoForPlace(from);
       const b = geoForPlace(to);
       window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#FFFFFF", weight: 7, opacity: 0.9 }).addTo(map);
-      window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#FFC800", weight: 4, opacity: 1, dashArray: o.dash ? "7 6" : null, className: o.dash ? "pr-flow" : "" }).addTo(map);
+      window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#1F7A72", weight: 4, opacity: 1, dashArray: o.dash ? "7 6" : null, className: o.dash ? "pr-flow" : "" }).addTo(map);
       window.L.marker([a.lat, a.lng], { icon: prDivIcon('<div class="pr-me"></div>'), interactive: false }).addTo(map);
       window.L.marker([b.lat, b.lng], {
         icon: prDivIcon('<div class="pr-safe" style="border-color:#191F28"><svg class="duo" aria-hidden="true"><use href="#du-arrive"/></svg></div>'),
@@ -33765,7 +33765,7 @@ try {
       white.setMap(map);
       const dark = new window.kakao.maps.Polyline({
         path: [kLatLng(a.lat, a.lng), kLatLng(b.lat, b.lng)],
-        strokeWeight: 4, strokeColor: "#FFC800", strokeOpacity: 1,
+        strokeWeight: 4, strokeColor: "#1F7A72", strokeOpacity: 1,
         strokeStyle: o.dash ? "dashed" : "solid"
       });
       dark.setMap(map);
