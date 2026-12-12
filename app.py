@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.51"
+APP_VERSION = "4.5.52"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -337,6 +337,26 @@ LEVEL_CARRY_MESSAGE = (
     "차량 수평 운반 픽은 차량 픽러너만 수락할 수 있어요 — 눕히거나 기울이면 물건이 파손돼요."
 )
 LEVEL_CARRY_KEYWORDS = ("케이크", "꽃다발", "꽃바구니", "꽃 박스", "꽃박스", "수평 운반", "수평운반")
+# v4.5.52 도보·자전거 수락 기준 — 한 손에 들 수 있는 5kg 이하만 중개합니다.
+#   큰 짐(대형·2인·5kg 초과)은 중개 대상이 아니므로 등록 단계에서 같은 문구로 안내합니다.
+WALK_LIMIT_KG = 5
+WALK_ONLY_MESSAGE = (
+    "도보·자전거로 한 손에 들 수 있는 5kg 이하만 맡길 수 있어요"
+    "(큰 짐은 용달·택배를 이용해 주세요)"
+)
+
+
+def walk_ready_call(row):
+    """도보·자전거 목록에 실을 수 있는 픽인지 — 5kg 이하·1인·수평 운반 아님."""
+    try:
+        if int(row["level_carry"] or 0) or int(row["large_item"] or 0):
+            return False
+        if int(row["people_needed"] or 1) >= 2:
+            return False
+        kg = float(row["weight_kg"] or 0)
+    except (KeyError, IndexError, TypeError, ValueError):
+        return True
+    return not (kg and kg > WALK_LIMIT_KG)
 
 
 def is_level_carry(living_type, *texts):
@@ -1269,7 +1289,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v56";
+const CACHE_NAME = "pickrun-shell-v57";
 const SHELL = [
   "/",
   "/terms",
@@ -1348,7 +1368,7 @@ self.addEventListener("fetch", (event) => {
 #   ③ 열쇠·차키·서류·충전기 긴급 전달    ④ 세탁소 이불·우체국 등기·무거운 장보기
 # 기본 루트(김포 구래역 → 인천 마전역) 위에 4건, 김포·검단 동네에 8건이 뜨도록 구성했습니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4551"
+SEED_VERSION = "4552"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -1411,16 +1431,16 @@ SEED_CALLS = [
         "owner_nick": "운양아빠",
         "from_loc": "장기동 육아용품점 앞",
         "to_loc": "운양동 한강신도시 모담마을",
-        "item": "유아 의자 조립 부품 박스 · 매장에서 찾아 전달",
+        "item": "유아 의자 조립 부품 소포장 · 매장에서 찾아 전달",
         "category": "parcel",
-        "pack": "두 손",
-        "weight": "두 손(5kg↑)",
+        "pack": "에코백",
+        "weight": "에코백(3kg↓)",
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
         "price": 15000,
         "client_fee": 500,
-        "eta": "대중교통 26분 · 내 경로 +14분",
+        "eta": "도보 21분 · 내 경로 +12분",
         "nearby": 0,
-        "walk": 0,
+        "walk": 1,
         "prepaid_ok": 1,
         "status": "open",
         "step": 0,
@@ -1484,10 +1504,10 @@ SEED_CALLS = [
         "owner_nick": "구래살림꾼",
         "from_loc": "김포 구래동 세탁소 앞",
         "to_loc": "인천 마전동 마전 행복주택 105동",
-        "item": "세탁소 겨울 이불(퀸) 찾아오기",
+        "item": "세탁소 수선 맡긴 옷 찾아 문고리에 걸어 주기",
         "category": "box",
-        "pack": "박스(두 손)",
-        "weight": "두 손(5kg↑)",
+        "pack": "손잡이 봉투 있음",
+        "weight": "에코백(3kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 9000,
         "client_fee": 500,
@@ -1588,13 +1608,12 @@ SEED_CALLS = [
         "owner_nick": "당하주부",
         "from_loc": "김포 사우동 동네 마트 앞",
         "to_loc": "인천 당하동 당하역 자이 108동",
-        "item": "생수·세제 대형 장보기",
+        "item": "생수 2병·세제 소포장 장보기",
         "category": "box",
-        "pack": "박스(두 손)",
-        "weight": "두 손(5kg↑)",
-        "people_needed": 2,
+        "pack": "손잡이 봉투 있음",
+        "weight": "에코백(3kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 25000,
+        "price": 7000,
         "client_fee": 500,
         "eta": "자전거 38분 · 내 경로 +24분",
         "nearby": 0,
@@ -1613,12 +1632,12 @@ SEED_CALLS = [
         "owner_nick": "운양두아이맘",
         "from_loc": "김포 운양동 동네 마트 앞",
         "to_loc": "인천 불로동 불로마을 3단지",
-        "item": "기저귀·생필품 박스",
+        "item": "기저귀·생필품 소포장",
         "category": "box",
-        "pack": "박스(두 손)",
-        "weight": "두 손(5kg↑)",
+        "pack": "에코백",
+        "weight": "에코백(3kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 18000,
+        "price": 7000,
         "client_fee": 500,
         "eta": "자전거 32분 · 내 경로 +19분",
         "nearby": 0,
@@ -1654,36 +1673,8 @@ SEED_CALLS = [
         "picker_nick": None,
         "created_at": _SEED_NOW - 72 * 60,
     },
-    # v4.5.11 틈새픽 · 차량 수평 운반 예시 (케이크·꽃)
-    {
-        "id": "call_seed_13",
-        "photo": "item_cake.jpg",
-        "owner_id": "seed_u13",
-        "owner_nick": "구래생일맘",
-        "from_loc": "김포 구래동 동네 케이크집(배달앱 미입점) 앞",
-        "to_loc": "구래동 대방노블랜드 208동 문 앞",
-        "item": "생일 케이크 2호 박스 · 차량 수평 운반",
-        "category": "bakery",
-        "pack": "박스(두 손)",
-        "weight": "에코백(3kg↓)",
-        "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 9000,
-        "client_fee": 500,
-        "eta": "차량 8분 · 내 경로 +5분",
-        "nearby": 1,
-        "walk": 0,
-        "prepaid_ok": 1,
-        "regular": 1,
-        "shop": "구래 동네 케이크집",
-        "near_m": 780,
-        "living_type": "케이크·꽃(차량)",
-        "level_carry": 1,
-        "status": "open",
-        "step": 0,
-        "picker_id": None,
-        "picker_nick": None,
-        "created_at": _SEED_NOW - 1 * 60,
-    },
+    # v4.5.52 도보·자전거 전용 목록 — 차량 수평 운반(케이크·꽃) 예시는 걷어냈습니다.
+    #   큰 짐·2인·5kg 초과 픽은 중개하지 않으므로 목록에 올리지 않습니다(WALK_ONLY_MESSAGE).
     # v4.5.11 틈새픽 예시 (반찬·떡·빵·정육)
     {
         "id": "call_seed_14",
