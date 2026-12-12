@@ -36779,7 +36779,12 @@ try {
     }, 120);
 
     /* 마커 — 지도 렌더가 늦게 끝나도 시그니처가 유지되게 1.6초 동안 다시 칠합니다 */
-    [80, 260, 480, 900, 1500].forEach(function (t) { setTimeout(function () { paintSigMarker(card); }, t); });
+    [80, 260, 480, 900, 1500].forEach(function (t) {
+      setTimeout(function () {
+        paintSigMarker(card);
+        fixMiniZoom(card.querySelector("#trk-map"), c);
+      }, t);
+    });
   }
 
 
@@ -36872,6 +36877,25 @@ try {
         icon: window.L.divIcon({ className: "pr-cone-wrap", html: html, iconSize: [0, 0] }),
         interactive: false, zIndexOffset: 940
       }).addTo(el._prMap);
+    } catch (e) {}
+  }
+
+  /* 미니 지도가 나라 전체로 벌어지지 않게 — 8레벨보다 멀면 출발~도착 중간을 5레벨로 */
+  function fixMiniZoom(el, c) {
+    if (!el || !c) return;
+    try {
+      var a = geoOf(c.from_loc), b = geoOf(c.to_loc);
+      if (!a || !b) return;
+      var m = el._prKMap;
+      if (m && m.getLevel && m.getLevel() > 8 && b) {
+        try {
+          m.setCenter(kLatLng((a.lat + b.lat) / 2, (a.lng + b.lng) / 2));
+          m.setLevel(5);
+        } catch (e) {}
+      }
+      if (el._prMap && el._prMap.setView && el._prMap.getZoom && el._prMap.getZoom() < 10) {
+        try { el._prMap.setView([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], 15, { animate: false }); } catch (e) {}
+      }
     } catch (e) {}
   }
 
