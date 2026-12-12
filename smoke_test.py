@@ -4329,6 +4329,9 @@ def client_checks():
                                        "use_wallet": True, "pay_method": "픽머니 (픽런 수익금)"})
     check("v4.5.53 픽머니 잔액 부족하면 결제 차단", short.status_code == 400
           and (short.get_json() or {}).get("blocked") == "wallet_short", str(short.status_code))
+    check("v4.5.53 원터치 간편결제 4칩 — 카카오·네이버·토스·픽머니",
+          "v53-payquick" in body and "카카오페이" in body and "네이버페이" in body
+          and "토스페이" in body and "v53QuickPay" in body)
     check("v4.5.53 화면: 결제수단에 픽머니 + [픽에 쓰기]",
           "픽머니" in body and "v53PickWallet" in body and "v53UseWalletForPick" in body
           and "타인 계좌 송금은 지원하지 않아요" in body)

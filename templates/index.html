@@ -15517,6 +15517,19 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 .auth-3s.nick { background: #191F28 !important; color: #FFFFFF !important; }
 .auth-3s.nick .asoon { color: #FFFFFF !important; }
 .v53-maplinks .nv { color: #191F28 !important; }
+
+/* v4.5.53 원터치 간편결제 — 카카오·네이버·토스·픽머니 4칩 */
+.v53-payquick { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 0 10px 10px !important; }
+.v53-pq { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px; border-radius: 12px;
+  border: 1px solid #E5E8EB; background: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer; }
+.v53-pq .pq-mark { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; background: #F2F4F6; color: #191F28;
+  font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.v53-pq .pq-t { min-width: 0; display: flex; flex-direction: column; }
+.v53-pq .pq-t b { font-size: 13.5px; font-weight: 700; color: #191F28; letter-spacing: -0.01em; line-height: 1.2; }
+.v53-pq .pq-t em { font-style: normal; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: #6B7684; }
+.v53-pq.on { border-color: #1F7A72 !important; background: #E3F1EF !important; }
+.v53-pq.on .pq-mark { background: #14534E; color: #FFFFFF; }
+.v53-pq.on .pq-t b, .v53-pq.on .pq-t em { color: #14534E; }
 </style>
 
 </head>
@@ -37106,6 +37119,13 @@ try {
       var old = list.querySelector('.pp-row.wallet');
       if (old) old.remove();
       list.insertAdjacentHTML("afterbegin", walletRowHtml(w.balance || 0));
+      var card = document.querySelector("#pay-modal .pay-card");
+      if (card && !card.querySelector(".v53-payquick")) {
+        var line = card.querySelector(".pay-line");
+        if (line && line.parentNode) line.insertAdjacentHTML("afterend", payQuickHtml());
+        else card.insertAdjacentHTML("afterbegin", payQuickHtml());
+      }
+      paintQuickPay();
     });
   });
   if (typeof window.selectPayMethod === "function") {
@@ -37115,6 +37135,41 @@ try {
       return origSelectPay.apply(this, arguments);
     };
   }
+  /* 한눈에 고르는 원터치 간편결제 — 카카오페이·네이버페이·토스페이·픽머니 (PG 연동 시 그대로 연결) */
+  var QUICK_PAY53 = [
+    { key: "kakaopay", name: "카카오페이", mark: "K" },
+    { key: "naverpay", name: "네이버페이", mark: "N" },
+    { key: "tosspay", name: "토스페이", mark: "T" },
+    { key: "wallet", name: "픽머니", mark: "P" }
+  ];
+  function payQuickHtml() {
+    var bal = (walletCache53 && walletCache53.balance) || 0;
+    return '<div class="v53-payquick" role="group" aria-label="원터치 간편결제">' +
+      QUICK_PAY53.map(function (m) {
+        var on = (m.key === "wallet") ? !!window.__v53UseWallet : (typeof payPending !== "undefined" && payPending === m.name);
+        var sub = m.key === "wallet" ? (bal > 0 ? fmt(bal) + "원" : "잔액 없음") : "1초 결제";
+        return '<button type="button" class="v53-pq' + (on ? " on" : "") + '" data-pq="' + m.key + '" onclick="v53QuickPay(\'' + m.key + '\')" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span class="pq-mark" aria-hidden="true">' + m.mark + "</span>" +
+          '<span class="pq-t"><b>' + m.name + "</b><em>" + sub + "</em></span></button>";
+      }).join("") + "</div>";
+  }
+  window.v53QuickPay = function (key) {
+    if (key === "wallet") { window.v53PickWallet(); paintQuickPay(); return; }
+    try {
+      window.__v53UseWallet = false;
+      if (typeof selectPayMethod === "function") selectPayMethod(key);
+      paintQuickPay();
+    } catch (e) { logErr("quickpay", e && e.message); }
+  };
+  function paintQuickPay() {
+    $$(".v53-payquick .v53-pq").forEach(function (b) {
+      var k = b.getAttribute("data-pq");
+      var on = k === "wallet" ? !!window.__v53UseWallet : (typeof payPending !== "undefined" && payPending === (QUICK_PAY53.filter(function (x) { return x.key === k; })[0] || {}).name);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   /* api/calls POST에 use_wallet을 실어 보냅니다(서버가 잔액을 다시 확인). */
   var origFetch53 = window.fetch;
   window.fetch = function (url, opts) {
