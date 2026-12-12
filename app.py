@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.50"
+APP_VERSION = "4.5.51"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -425,10 +425,10 @@ def review_points(stars):
 # ── v4.5.8 최소 심부름비 가드 · 추천 심부름비 ────────────────────
 # 무게(직접 입력 kg)·대형/2인 운반·이동 거리에 따라 최소 금액이 올라갑니다.
 def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
-    """v4.5.14 최소 심부름비 — 가벼운 일반 픽은 3,000원 단일 기준.
+    """가벼운 일반 픽은 3,000원 단일 기준.
 
-    거리가 멀다는 이유로 최소 금액을 강제로 올리지 않습니다. 추천가만 3,000~5,000원
-    범위에서 안내하고, 5kg 초과(8,000원)·대형/2인 운반(20,000원) 가드만 유지합니다.
+    거리가 멀다는 이유로 최소 금액을 강제로 올리지 않습니다. 추천가만 거리별로
+    올려 안내하고(v4.5.51), 5kg 초과(8,000원)·대형/2인 운반(20,000원) 가드만 유지합니다.
     """
     try:
         kg = float(weight_kg or 0)
@@ -803,14 +803,16 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
     except (TypeError, ValueError):
         people = 1
     people = max(1, min(10, people))
-    # v4.5.14 가벼운 일반 픽 추천가 3,000~5,000원 — 최소 기준을 넘지 않는 선에서만 안내
-    base = 3000
+    # v4.5.51 거리별 추천가 — 가까운 동네는 그대로, 멀수록 최저시급 손해가 나지 않게 올립니다.
+    # 최소 금액(min_fee_for)은 거리로 강제 인상하지 않고, 추천가만 거리에 따라 올라갑니다.
     if band <= 2:
         base = 3000
-    elif band <= 7:
+    elif band <= 5:
         base = 4000
+    elif band <= 8:
+        base = 6000
     else:
-        base = 5000
+        base = 8000
     if kg > 5:
         base += 3000
     elif kg > 3:
@@ -1267,7 +1269,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v55";
+const CACHE_NAME = "pickrun-shell-v56";
 const SHELL = [
   "/",
   "/terms",
@@ -1346,7 +1348,7 @@ self.addEventListener("fetch", (event) => {
 #   ③ 열쇠·차키·서류·충전기 긴급 전달    ④ 세탁소 이불·우체국 등기·무거운 장보기
 # 기본 루트(김포 구래역 → 인천 마전역) 위에 4건, 김포·검단 동네에 8건이 뜨도록 구성했습니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4511"
+SEED_VERSION = "4551"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -1354,9 +1356,9 @@ SEED_CALLS = [
         "photo": "item_appliance.jpg",
         "owner_id": "seed_u1",
         "owner_nick": "풍무맘",
-        "from_loc": "김포 풍무동 중고 직거래 장소",
+        "from_loc": "김포 풍무동 동네 문구점 앞",
         "to_loc": "사우동 아이파크 정문",
-        "item": "중고 직거래 소형 가전 박스 · 선입금 완료",
+        "item": "아이 학원 준비물 문구점 픽업",
         "category": "box",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
@@ -1407,9 +1409,9 @@ SEED_CALLS = [
         "photo": "item_chair.jpg",
         "owner_id": "seed_u3",
         "owner_nick": "운양아빠",
-        "from_loc": "장기동 중고 직거래 아파트 정문",
+        "from_loc": "장기동 육아용품점 앞",
         "to_loc": "운양동 한강신도시 모담마을",
-        "item": "중고 직거래 유아 의자 부품 박스 · 상태 사진 확인",
+        "item": "유아 의자 조립 부품 박스 · 매장에서 찾아 전달",
         "category": "parcel",
         "pack": "두 손",
         "weight": "두 손(5kg↑)",
@@ -1722,7 +1724,7 @@ RECENT_DONE = [
      "item": "생크림 케이크 포장", "price": 5500, "minutes_ago": 3},
     {"from_loc": "풍무동 세탁소", "to_loc": "사우동 아이파크 102동",
      "item": "겨울 이불 찾아오기", "price": 9000, "minutes_ago": 9},
-    {"from_loc": "마전동 중고 직거래 장소", "to_loc": "당하동 푸르지오 문 앞",
+    {"from_loc": "마전동 이웃 아파트 앞", "to_loc": "당하동 푸르지오 문 앞",
      "item": "유아 장난감 박스", "price": 8000, "minutes_ago": 14},
 ]
 
@@ -1732,21 +1734,21 @@ RECENT_DONE = [
 DEMO_PICKS = [
     ("12.06", "풍무동 세탁소", "사우동 아이파크 102동", "겨울 이불 픽업", 9000),
     ("12.06", "구래동 동네 빵집", "마산동 반도유보라 경비실", "생크림 케이크 포장", 5500),
-    ("12.06", "풍무동 중고 직거래 장소", "풍무동 부영 1차", "에어프라이어 박스", 9000),
+    ("12.06", "풍무동 생활용품점 앞", "풍무동 부영 1차", "에어프라이어 박스", 9000),
     ("12.06", "구래역 2번 출구", "장기동 라베니체", "우산 전달", 5000),
     ("12.05", "마전동 우체국", "구래동 힐스테이트", "등기 서류 접수", 7000),
     ("12.05", "풍무역 2번 출구", "풍무동 한화 포레나", "화분 소형 2개", 7000),
-    ("12.05", "구래동 동네 직거래 장소", "마산동 e편한세상", "유아 장난감 박스", 8000),
+    ("12.05", "구래동 이웃 아파트 앞", "마산동 e편한세상", "유아 장난감 박스", 8000),
     ("12.04", "사우동 동네 마트", "걸포동 오션빌", "세제 리필 3통", 7000),
     ("12.04", "사우동 문구점", "운양동 진아레일시티", "초등 준비물 봉투", 7000),
     ("12.04", "사우동 베이커리", "풍무동 자이", "단골 빵집 빵 박스", 7000),
-    ("12.03", "장기동 중고 직거래 장소", "운양동 초록마을", "유아 의자 부품", 15000),
+    ("12.03", "장기동 생활용품점 앞", "운양동 초록마을", "유아 의자 부품", 15000),
     ("12.03", "풍무동 세탁소", "사우동 삼성아파트", "겨울 이불 봉투", 9000),
     ("12.03", "사우동 사무실", "구래동 힐스테이트", "노트북 충전기 급전", 8000),
     ("12.02", "구래역 2번 출구", "구래동 대방노블랜드", "문구점 학용품", 5000),
     ("12.02", "마산동 동네 빵집", "장기동 호반베르디움", "빵 2봉투", 7000),
     ("12.02", "운양동 반찬가게", "마산동 중흥S클래스", "반찬 3팩", 6000),
-    ("12.01", "풍무동 중고 직거래 장소", "사우동 주공아파트", "소형 가전 박스", 9000),
+    ("12.01", "풍무동 생활용품점 앞", "사우동 주공아파트", "소형 가전 박스", 9000),
     ("12.01", "사우동 사무실", "운양동 한강신도시 2차", "차키 급전", 10000),
     ("12.01", "운양동 꽃집", "장기동 자연앤", "꽃다발", 10000),
     ("12.01", "마전동 우체국", "풍무동 대원칸타빌", "등기 접수", 7000),
@@ -1754,7 +1756,7 @@ DEMO_PICKS = [
 
 # 내가 올린 픽 = 내가 부탁한 심부름 기록. (날짜, 픽업, 도착, 물건, 심부름비, 상태)
 DEMO_POSTED = [
-    ("12.06", "풍무동 중고 직거래 장소", "사우동 아이파크 102동", "유아 장난감 · 손잡이 봉투", 5000, "매칭 대기"),
+    ("12.06", "풍무동 생활용품점 앞", "사우동 아이파크 102동", "유아 장난감 · 손잡이 봉투", 5000, "매칭 대기"),
     ("12.03", "사우동 동네 마트 앞", "장기동 라베니체", "생수·세제 장보기 · 가방 필요", 9000, "완료"),
     ("12.01", "구래동 동네 빵집 앞", "운양동 모담마을", "생크림 케이크 포장 · 한 손", 5500, "완료"),
 ]
@@ -5429,64 +5431,219 @@ def route_public_set():
 
 VOICE_FROM_RE = re.compile(r"(.+?)(?:에서|부터)\s*(.+?)(?:로|으로|까지)")
 
+# v4.5.51 말로 픽 규칙 파서용 어휘 — 구어체에서 물건 이름을 먼저 잡아 출발·도착과 분리합니다.
+VOICE_ITEM_WORDS = (
+    "서류 봉투", "서류봉투", "꽃다발", "꽃바구니", "생크림 케이크", "케이크", "도시락", "차키", "자동차키",
+    "우유", "두유", "기저귀", "생수", "세제", "휴지", "과일", "채소", "정육", "고기", "떡", "김치",
+    "반찬", "빵", "약", "처방약", "옷", "세탁물", "이불", "노트북", "충전기", "책", "소포", "택배",
+    "상자", "박스", "봉투", "커피", "음식", "피자", "치킨", "샐러드", "아이스크림", "꽃", "신발",
+    "가방", "문구", "준비물", "장보기", "핸드폰", "휴대폰", "usb", "열쇠", "우산", "화분", "선물",
+)
+VOICE_ITEM_WORDS = tuple(sorted(set(VOICE_ITEM_WORDS), key=len, reverse=True))
 
-VOICE_ITEM_WORDS = ("케이크", "꽃다발", "꽃바구니", "꽃", "서류", "택배", "반찬", "빵", "약",
-                    "옷", "세탁물", "노트북", "책", "이불", "소포", "상자", "박스", "커피", "음식")
+VOICE_PLACE_TAIL = ("동", "읍", "면", "리", "역", "구", "시", "군", "아파트", "마을", "정문", "후문",
+                    "입구", "출구", "경비실", "관리실", "센터", "병원", "학교", "마트", "빵집", "꽃집",
+                    "우체국", "세탁소", "문구점", "편의점", "약국", "카페", "식당", "은행", "공원",
+                    "학원", "시청", "주민센터", "터미널", "주차장", "사거리", "삼거리", "건물", "상가",
+                    "사무실", "회사", "집", "앞", "뒤", "옆")
+VOICE_PLACE_NAMES = ("이마트", "홈플러스", "코스트코", "롯데마트", "하나로마트", "스타필드", "이케아",
+                     "다이소", "올리브영", "GS25", "CU", "세븐일레븐")
+VOICE_KOR_DIGITS = {"영": 0, "공": 0, "일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9}
+VOICE_KOR_SMALL = {"십": 10, "백": 100, "천": 1000}
+
+
+def _voice_kr_amount(token):
+    """`5천`, `6000`, `삼천오백`, `1만5천`, `만`을 정수 원으로 바꿉니다."""
+    t = re.sub(r"[,\s]", "", str(token or ""))
+    if not t:
+        return 0
+    if t.isdigit():
+        return int(t)
+    total = section = num = 0
+    for ch in t:
+        if ch.isdigit():
+            num = num * 10 + int(ch)
+        elif ch in VOICE_KOR_DIGITS:
+            num = VOICE_KOR_DIGITS[ch]
+        elif ch in VOICE_KOR_SMALL:
+            section += (num or 1) * VOICE_KOR_SMALL[ch]
+            num = 0
+        elif ch == "만":
+            section += num
+            total += (section or 1) * 10000
+            section = 0
+            num = 0
+        elif ch == "억":
+            section += num
+            total += (section or 1) * 100000000
+            section = 0
+            num = 0
+    return total + section + num
+
+
+def _voice_extract_price(raw):
+    """문장에서 심부름비를 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다."""
+    text = str(raw or "")
+    # `1만 5천원` · `2만원` · `1만5천` — 숫자+만+천 조합을 먼저 읽습니다.
+    m = re.search(r"(\d+(?:\.\d+)?)\s*만(?:\s*(\d+(?:\.\d+)?)\s*천?)?\s*원?", text)
+    if m:
+        try:
+            amount = int(float(m.group(1)) * 10000 + (float(m.group(2) or 0) * 1000))
+        except (TypeError, ValueError):
+            amount = 0
+        if amount > 0:
+            amount = max(0, min(500000, amount))
+            return amount, (text[:m.start()] + " " + text[m.end():])
+    pats = (
+        r"((?:\d[\d,]*(?:\.\d+)?|[영공일이삼사오육칠팔구십백천만억])+)\s*원",
+        r"(\d+(?:\.\d+)?)\s*천\s*원",
+    )
+    for pat in pats:
+        m = re.search(pat, text)
+        if not m:
+            continue
+        amount = _voice_kr_amount(m.group(1))
+        if amount <= 0:
+            continue
+        amount = max(0, min(500000, int(amount)))
+        return amount, (text[:m.start()] + " " + text[m.end():])
+    return 0, text
+
+
+def _voice_clean_place(value, limit=40):
+    s = re.sub(r"\s+", " ", str(value or "")).strip(" ,.·!?")
+    s = re.sub(r"(에서|부터|까지|으로|로)$", "", s).strip()
+    s = re.sub(r"^(오늘|내일|지금|좀|그|저|제발|혹시)\s+", "", s).strip()
+    return s[:limit]
+
+
+def _voice_is_place_token(tok):
+    t = re.sub(r"[,.!?]", "", str(tok or ""))
+    if not t:
+        return False
+    if t in ("집", "회사", "학교", "사무실"):
+        return True
+    if any(t.endswith(x) for x in VOICE_PLACE_TAIL):
+        return True
+    if any(x in t for x in VOICE_PLACE_NAMES):
+        return True
+    return False
+
+
+def _voice_leading_place(rest):
+    """`장기동 한강신도시 우유`처럼 연결어 없이 도착지+물건이 붙은 말을 나눕니다."""
+    toks = re.split(r"\s+", str(rest or "").strip())
+    out = []
+    i = 0
+    while i < len(toks) and len(out) < 4:
+        t = toks[i]
+        if _voice_is_place_token(t):
+            out.append(t)
+            i += 1
+            # `마전역 1번 출구`처럼 번호+출구는 한 덩어리로 붙입니다.
+            if i + 1 < len(toks) and re.match(r"^\d+번$", toks[i]) and toks[i + 1].endswith(("출구", "입구")):
+                out.append(toks[i])
+                out.append(toks[i + 1])
+                i += 2
+            continue
+        break
+    return " ".join(out), " ".join(toks[i:])
+
+
+def _voice_find_item(text):
+    best = None
+    for w in VOICE_ITEM_WORDS:
+        pos = text.find(w)
+        if pos < 0:
+            continue
+        if best is None or pos < best[0] or (pos == best[0] and len(w) > len(best[1])):
+            best = (pos, w)
+    return best
+
+
+def _voice_clean_item(text):
+    s = re.sub(r"\s+", " ", str(text or "")).strip(" ,.·!?")
+    s = re.sub(r"\d+(?:\.\d+)?\s*(?:kg|킬로|g|개|팩|봉|장|병|통|박스|상자)", " ", s, flags=re.I)
+    s = re.sub(r"(보내줘|보내|전달해줘|전달|갖다줘|갖다|가져다줘|가져다|배달해줘|배달|픽업해줘|픽업|수거해줘|수거|찾아줘|찾아|맡겨줘|맡겨|부탁해|부탁|해줘|해 줘|줘)$", "", s).strip()
+    s = re.sub(r"^(좀|빨리|급히|오늘|내일|지금)\s+", "", s).strip()
+    s = re.sub(r"\s+", " ", s).strip(" ,.·")
+    return s[:60]
 
 
 def parse_voice_pick(text):
-    """v4.5.37 `말로 5초 픽` 규칙 파서 — Gemini가 없거나 실패할 때의 안전한 2차 경로.
+    """v4.5.51 `말로 5초 픽` 규칙 파서 — Gemini가 없거나 실패할 때의 안전한 2차 경로.
 
-    완벽한 이해가 아니라 초안이며, 화면에서 사용자가 고칠 수 있습니다.
+    `마전동에서 풍무동 케이크 5천원`, `집에서 회사로 서류 봉투 4천원`,
+    `구래동 이마트에서 장기동 한강신도시 우유 6000원`, `운양역에서 풍무역 차키 만원`,
+    `김포시청 앞에서 구래역까지 도시락 삼천오백원` 같은 구어체에서
+    출발·도착·물건·금액(정수 원)을 뽑아냅니다. 화면에서 사용자가 고칠 수 있습니다.
     """
     raw = re.sub(r"\s+", " ", str(text or "")).strip()
     out = {"from_loc": "", "to_loc": "", "to_detail": "", "item": "", "receiver": "", "when": "",
-           "mode": "", "level_carry": 0, "weight_kg": 0.0, "people": 1, "note": "",
+           "mode": "", "level_carry": 0, "weight_kg": 0.0, "people": 1, "note": "", "price": 0,
            "transcript": raw, "engine": "rule"}
     if not raw:
         return out
-    # 1) "A에서 B로/까지" — 가장 흔한 말투
-    m = re.search(r"([가-힣A-Za-z0-9]{2,20})\s*(?:에서|부터)\s*([가-힣A-Za-z0-9 ]{1,30}?)\s*(?:로|으로|까지)", raw)
-    if m:
-        out["from_loc"] = m.group(1).strip()[-40:]
-        out["to_loc"] = m.group(2).strip()[:40]
+
+    price, body = _voice_extract_price(raw)
+    out["price"] = price
+    body = re.sub(r"\s+", " ", body).strip()
+
+    # 1) `A에서/부터` — 가장 흔한 말투. 출발지를 먼저 떼어 냅니다.
+    fm = re.search(r"^(.*?)\s*(?:에서|부터)\s*(.*)$", body)
+    if fm:
+        out["from_loc"] = _voice_clean_place(fm.group(1))
+        rest = fm.group(2).strip()
+    elif "여기서" in body:
+        out["from_loc"] = "현재 위치"
+        rest = body.split("여기서", 1)[1].strip()
     else:
-        # 2) "여기서 B로" — 여기 = 앞에서 말한 동네
-        here = raw.find("여기서")
-        m2 = re.search(r"([가-힣A-Za-z0-9 ]{2,30}?)\s*(?:로|으로|까지)", raw)
-        if here >= 0:
-            before = raw[:here]
-            places = re.findall(r"([가-힣]{2,6}(?:동|읍|면|역|아파트))", before)
-            out["from_loc"] = places[-1] if places else "현재 위치"
-            tail = raw[here + len("여기서"):]
-            m3 = re.search(r"([가-힣A-Za-z0-9 ]{2,30}?)\s*(?:로|으로|까지)", tail)
-            out["to_loc"] = (m3.group(1).strip() if m3 else tail.strip())[-40:]
+        rest = body
+
+    # 2) `B로/으로/까지` — 도착지와 나머지를 나눕니다.
+    tm = re.search(r"^(.*?)\s*(?:까지|으로|로)(?=\s|$)\s*(.*)$", rest)
+    if tm and _voice_clean_place(tm.group(1)):
+        out["to_loc"] = _voice_clean_place(tm.group(1))
+        tail = tm.group(2).strip()
+    else:
+        tail = rest
+
+    # 3) 물건 — 알려진 물건 단어를 먼저 찾고, 없으면 남은 말에서 동작어를 걷어 냅니다.
+    found = _voice_find_item(tail)
+    if found:
+        pos, word = found
+        if not out["to_loc"]:
+            # 물건 앞말이 실제 장소일 때만 도착지로 — `유아 의자 박스`의 `유아 의자`는 물건입니다.
+            lead, _left = _voice_leading_place(tail[:pos])
+            if lead and len(lead) >= len(tail[:pos].strip()) - 1:
+                out["to_loc"] = _voice_clean_place(lead)
+                out["item"] = _voice_clean_item(word)
+            else:
+                out["item"] = _voice_clean_item(tail)
         else:
-            # 3) "B로 보내줘"만 있으면 도착지만
-            if m2:
-                out["to_loc"] = m2.group(1).strip()[-40:]
-            places = re.findall(r"([가-힣]{2,6}(?:동|읍|면|역|아파트))", raw)
-            if places and not out["from_loc"]:
-                out["from_loc"] = places[0]
-    # 상세(동·호수)
-    md = re.search(r"(\d{1,4}\s*동(?:\s*\d{1,4}\s*호)?)", raw)
+            out["item"] = _voice_clean_item(word)
+    else:
+        if not out["to_loc"]:
+            lead, left = _voice_leading_place(tail)
+            out["to_loc"] = _voice_clean_place(lead)
+            tail = left
+        # `집에서 회사로`처럼 도착지만 있는 문장
+        if not out["to_loc"] and out["from_loc"]:
+            cand = _voice_clean_place(tail)
+            if 1 < len(cand) <= 30 and not _voice_find_item(cand):
+                out["to_loc"] = cand
+                tail = ""
+        out["item"] = _voice_clean_item(tail)
+
+    # 출발지만 말한 경우(예: `마전동에서 케이크`) — 도착지는 비워 둡니다.
+    if out["from_loc"] and not out["to_loc"]:
+        out["to_loc"] = ""
+
+    # 상세(동·호수)는 도착지 쪽에서만 찾습니다.
+    md = re.search(r"(\d{1,4}\s*동(?:\s*\d{1,4}\s*호)?)", out["to_loc"] + " " + (tm.group(2) if tm else ""))
     if md:
         out["to_detail"] = md.group(1).strip()[:40]
-    # 물건 — 알려진 물건 단어를 먼저 찾고, 없으면 문장에서 동작어를 걷어 냅니다.
-    for w in VOICE_ITEM_WORDS:
-        if w in raw:
-            out["item"] = w
-            break
-    if not out["item"]:
-        rest = raw
-        for seg in [out["from_loc"], out["to_loc"]]:
-            if seg:
-                rest = rest.replace(seg, " ")
-        rest = re.sub(r"(나|저|지금|좀|빨리|여기서|거기서|살거든|있잖아|문 앞|현관|집)", " ", rest)
-        rest = re.sub(r"(보내|전달|갖다|배달|픽업|픽|부탁|해줘|해 줘|줘)\s*$", "", rest).strip()
-        rest = re.sub(r"[?？!.]+", " ", rest)
-        rest = re.sub(r"\s{2,}", " ", rest).strip()
-        out["item"] = rest[:60]
+
     if is_level_carry("", raw) or "케이크" in raw:
         out["level_carry"] = 1
         out["mode"] = "케이크·꽃(차량 수평 운반)"
@@ -5513,8 +5670,7 @@ def parse_voice_pick(text):
         out["weight_kg"] = float(mkg.group(1))
     if "두 명" in raw or "2명" in raw or "이인" in raw:
         out["people"] = 2
-    # v4.5.45(5) 도착지 한 곳만 말한 경우("일산", "수원", "일산으로") —
-    # 출발지는 현위치 그대로 두고 도착지에 바로 꽂습니다.
+    # v4.5.45(5) 도착지 한 곳만 말한 경우(`일산`, `일산으로`) — 출발지는 현위치 그대로.
     if not out["to_loc"] and not out["from_loc"]:
         cand = re.sub(r"(으로|로|까지|에|요|주세요|가줘|가)$", "", raw).strip()
         cand = re.sub(r"^.*(?:에서|부터)\s*", "", cand).strip()
@@ -7192,7 +7348,7 @@ def scan_pick():
 
 SAMPLE_SCAN_TEXTS = {
     "kakao": "구래역 2번 출구에서 마전역 1번 출구로 케이크 좀 보내주실 수 있어요? 5,000원 드릴게요. 문 앞에 놓아주세요!",
-    "danggeun": "풍무동 중고 의자 직거래 · 오늘 사우동 아이파크 102동 경비실까지 갖다주실 분 8,000원",
+    "danggeun": "풍무동 생활용품점에서 산 유아 의자 · 오늘 사우동 아이파크 102동 경비실까지 갖다주실 분 8,000원",
     "office": "김포 사무실에서 검단 병원까지 서류 봉투 전달 부탁드려요. 4,000원",
 }
 
