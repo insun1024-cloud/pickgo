@@ -22016,6 +22016,25 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     }
   }
 
+  // v4.5.51 차량 수평 운반(케이크·꽃) — 카드에서 한 번에 차량으로 바꾸고 담습니다.
+  // 4종(도보·자전거·킥보드·대중교통)에는 차량을 노출하지 않고, 이 특수 픽에서만 차량 모드로 전환합니다.
+  function addCarOnlyCall(ev, id) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (courseLocked()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
+    const c = allCalls.find(x => x.id === id);
+    if (!c) return;
+    if (courseBasket.includes(id)) { removeFromCourse(id); return; }
+    if (courseBasket.length >= COURSE_MAX) { courseFullTip(ev); return; }
+    if (Number(c.price) >= 30000 && !highValueTrustState().ok) {
+      showToast("30,000원 이상 고액 픽은 안심지수 80점 이상 · 인증 계정만 담을 수 있어요.", "alert");
+      return;
+    }
+    setTransit("car");
+    addToCourse(id);
+    showToast("케이크·꽃 수평 운반이라 차량으로 바꿔 담았어요 · 출발도 차량으로만", "depart");
+  }
+
   // v4.5.31 (12) 담은 카드만 살짝 튀어 오르는 피드백
   function popJustAddedCard(id) {
     try {
@@ -22026,11 +22045,20 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     } catch (e) {}
   }
 
+  // v4.5.51 차량은 케이크·꽃 수평 운반 전용 — 그 픽이 코스에서 모두 빠지면 도보로 돌아옵니다.
+  function carOnlyInBasket() {
+    return courseCalls().some(c => Number(c.level_carry) || Number(c.large) || Number(c.people_needed) >= 2);
+  }
+  function syncCarModeWithBasket() {
+    if (transitMode === "car" && !carOnlyInBasket()) setTransit("walk");
+  }
+
   function removeFromCourse(id) {
     courseBasket = courseBasket.filter(x => x !== id);
     renderCoursePanel();
     renderCalls();
     buzz(12);
+    syncCarModeWithBasket();
     if (typeof syncDepartCourseUi === "function") syncDepartCourseUi();
   }
 
@@ -22041,6 +22069,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     renderCoursePanel();
     renderCalls();
     buzz(12);
+    syncCarModeWithBasket();
     showToast("코스를 비웠어요. 다시 담아도 순서는 자유롭게 정할 수 있어요.");
   }
 
@@ -23223,7 +23252,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
       const addBtn = mine
         ? `<span class="cc-own">내가 올린 픽</span>`
         : (carBlocked
-          ? `<button type="button" class="cc-add2 car-only" onclick="courseCarOnlyTip(event)" aria-disabled="true" aria-label="차량 전용 픽 · 차량으로 바꾸면 담을 수 있어요">차량 전용</button>`
+          ? `<button type="button" class="cc-add2 car-only car-add" onclick="addCarOnlyCall(event,'${c.id}')" aria-label="차량 수평 운반 픽 · 차량으로 바꾸고 담기">차량 담기</button>`
           : `<button type="button" class="cc-add2${addCls}" onclick="${basketFull && !inCourse ? "courseFullTip(event)" : `toggleCourseFromCard(event,'${c.id}')`}" aria-pressed="${inCourse ? "true" : "false"}" aria-label="${inCourse ? esc(p.name) + " 코스에서 빼기" : esc(p.name) + (basketFull && !inCourse ? " 담기 · 지금은 3건이 꽉 찼어요" : " 코스에 담기")}">${addTxt}</button>`);
       const onMyWay = routeIsSet() && routeMatch(c);
       const etaTxt = onMyWay ? `내 길에서 ${etaChip(c)}` : etaChip(c);
@@ -24946,7 +24975,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
             </button>
             <span class="mc-side">
               <span class="mc-price"><b>${c.price.toLocaleString()}원</b><span>실수령 ${Math.round(c.price * 0.89).toLocaleString()}</span></span>
-              <button type="button" class="mc-add${inC ? " added" : (courseLocked() ? " locked" : "")}" onclick="toggleCourseFromCard(event,'${c.id}');renderMap();" aria-pressed="${inC ? "true" : "false"}" aria-label="${inC ? esc(c.item) + " 코스에서 빼기" : esc(c.item) + " 코스에 담기"}">${inC ? "✓ 담김" : (courseLocked() ? "출발 중" : "+ 담기")}</button>
+              <button type="button" class="mc-add${inC ? " added" : (courseLocked() ? " locked" : "")}" onclick="${(!inC && (Number(c.level_carry) || Number(c.large) || Number(c.people_needed) >= 2) && transitMode !== "car") ? `addCarOnlyCall(event,'${c.id}');renderMap();` : `toggleCourseFromCard(event,'${c.id}');renderMap();`}" aria-pressed="${inC ? "true" : "false"}" aria-label="${inC ? esc(c.item) + " 코스에서 빼기" : esc(c.item) + " 코스에 담기"}">${inC ? "✓ 담김" : (courseLocked() ? "출발 중" : (((Number(c.level_carry) || Number(c.large) || Number(c.people_needed) >= 2) && transitMode !== "car") ? "차량 담기" : "+ 담기"))}</button>
             </span>
           </div>`;
         }).join("");
@@ -32603,7 +32632,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     if (ev && ev.stopPropagation) ev.stopPropagation();
     if (ev && ev.preventDefault) ev.preventDefault();
     buzz(14);
-    showToast("차량 전용 픽이에요 · 이동수단을 [차량]으로 바꾸면 담을 수 있어요", "alert");
+    showToast("차량 전용 픽이에요 · 카드의 [차량으로 담기]를 눌러 주세요", "alert");
   }
 
   function scrollCoursePanel() {
