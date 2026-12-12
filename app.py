@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.49"
+APP_VERSION = "4.5.50"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -132,6 +132,8 @@ RUNNER_LOC_MIN_SEC = 5           # 같은 픽러너 위치 최소 전송 간격(
 RUNNER_LOC_MIN_M = 25            # 최소 이동 거리(m) — 이보다 덜 움직이면 다시 보내지 않음
 RUNNER_LOC_FRESH_SEC = 120       # 요청자·안심 링크에서 '실시간'으로 보여 줄 최대 나이
 SAFE_LINK_TTL_SEC = 24 * 3600    # 안심 링크 기본 수명 24시간
+TRACK_LINK_TTL_SEC = 3 * 3600    # v4.5.50 위치 공유 링크 최대 3시간
+TRACK_LINK_DONE_GRACE_SEC = 30 * 60  # 완료 후 30분이면 자동 만료
 SAFE_LINK_DONE_GRACE_SEC = 3600  # 픽 완료 후 1시간 유예 뒤 자동 만료
 RUNNER_LOC_MAX_LAT = 90.0
 RUNNER_LOC_MAX_LNG = 180.0
@@ -217,6 +219,8 @@ PICKER_SHARE_PCT = 89
 SAFE_FEE = 500
 MIN_FEE = 3000
 HIGH_VALUE_LIMIT = 300000
+# v4.5.50 대기 만료 — 15분 안에 수락이 없으면 자동 취소(조회 시점에 판정, 스케줄러 없음)
+OPEN_EXPIRE_SEC = 15 * 60
 HIGH_VALUE_KEYWORDS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표")
 
 # ── v4.5.14 사업자등록증 실제 정보 (2026-12-08 스쿨님 전달) ──────────────
@@ -1263,7 +1267,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v54";
+const CACHE_NAME = "pickrun-shell-v55";
 const SHELL = [
   "/",
   "/terms",
@@ -1760,9 +1764,9 @@ DEMO_TALK = [
     {
         "call_id": "demo_talk_1",
         "partner": "풍무맘",
-        "from_loc": "풍무동 중고 직거래 장소",
+        "from_loc": "풍무동 세탁소",
         "to_loc": "사우동 아이파크 정문",
-        "last": "문 앞에 잘 놓았습니다! 사진 확인해 주세요.",
+        "last": "이불 찾아서 문 앞에 잘 놓았습니다! 사진 확인해 주세요.",
         "time": "오후 8:12",
         "unread": 2,
         "status": "active",
@@ -1781,23 +1785,11 @@ DEMO_TALK = [
         "role": "ask",
         "price": 5500,
     },
-    {
-        "call_id": "demo_talk_3",
-        "partner": "운양아빠",
-        "from_loc": "장기동 중고 직거래 아파트 정문",
-        "to_loc": "운양동 모담마을",
-        "last": "출발 사진 등록했습니다. 곧 출발할게요!",
-        "time": "어제",
-        "unread": 1,
-        "status": "done",
-        "role": "deliver",
-        "price": 15000,
-    },
 ]
 
 DEMO_CHATS = {
     "demo_talk_1": [
-        ("seed_u1", "풍무맘", "안녕하세요! 중고 직거래 장소 앞에 도착했어요."),
+        ("seed_u1", "풍무맘", "안녕하세요! 경비실 앞에 도착했어요."),
         ("me", "김포 번개 픽러너", "네, 손잡이 있는 봉투로 부탁드려요."),
         ("seed_u1", "풍무맘", "문 앞에 잘 놓았습니다! 사진 확인해 주세요."),
     ],
@@ -1805,9 +1797,6 @@ DEMO_CHATS = {
         ("seed_u2", "마산이웃", "경비실에 맡겨 주시면 됩니다."),
         ("me", "김포 번개 픽러너", "네, 도착 사진 올렸습니다!"),
         ("seed_u2", "마산이웃", "감사합니다! 정산까지 확인했어요."),
-    ],
-    "demo_talk_3": [
-        ("me", "김포 번개 픽러너", "출발 사진 등록했습니다. 곧 출발할게요!"),
     ],
 }
 
@@ -2424,6 +2413,12 @@ def get_db():
                     "INSERT INTO chats (call_id, sender_id, sender_nick, message, masked, created_at) VALUES (?, ?, ?, ?, 0, ?)",
                     (cid, sender_id, sender_nick, message, base_ts + i * 60),
                 )
+    # v4.5.50 공용 데모 대화방 오염 차단 — 방문자가 남긴 테스트 메시지는 지웁니다.
+    # (데모 방은 누구에게나 같은 예시만 보여야 하고, 남의 메시지가 보이면 개인정보 침해입니다.)
+    # 시드 버전과 무관하게 앱이 뜰 때마다 한 번, 남의 메시지만 지웁니다(예시 'me'·'seed_*'는 유지).
+    conn.execute(
+        "DELETE FROM chats WHERE call_id LIKE 'demo_talk_%' AND sender_id NOT LIKE 'seed_%' AND sender_id <> 'me'"
+    )
     conn.commit()
     return conn
 
@@ -2530,6 +2525,18 @@ def serialize_calls(conn, uid=None):
         d.pop("contact", None)
         # 진행 중인 남의 픽은 위 쿼리에서 이미 빠지지만, 한 번 더 상태로 확인합니다.
         if d.get("status") != "open" and uid and d.get("owner_id") != uid and d.get("picker_id") != uid:
+            continue
+        # v4.5.50 15분 미수락 → expired (조회 시점 처리, 스케줄러 없음)
+        # · 예시 시드(call_seed_*)는 화면용 예시라 만료시키지 않습니다.
+        # · 만료된 픽은 올린 본인에게만 '아직 담지 않았어요' 카드로 보이고, 다른 사람 목록에서는 빠집니다.
+        d["expired"] = 0
+        if d.get("status") == "open" and not str(d.get("id") or "").startswith("call_seed_"):
+            try:
+                if int(time.time()) - int(d.get("created_at") or 0) >= OPEN_EXPIRE_SEC:
+                    d["expired"] = 1
+            except Exception:
+                pass
+        if d["expired"] and not (uid and d.get("owner_id") == uid):
             continue
         # v4.5.14 부가 정보(팁·픽 집기 1컷·재배정·안심링크) — 공동현관 비번·번호판은 담지 않습니다.
         ex = extras.get(d["id"]) or {}
@@ -4018,7 +4025,11 @@ def get_chat(cid):
             "SELECT id, sender_id, sender_nick, message, photo, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
             (cid,),
         ).fetchall()
-        return jsonify(ok=True, messages=[dict(r) for r in rows])
+        msgs = [dict(r) for r in rows]
+        if is_demo_room(cid):
+            # v4.5.50 데모 대화방은 예시(seed) 메시지만 — 방문자가 보낸 메시지는 다른 사람에게 보이지 않습니다.
+            msgs = [m for m in msgs if str(m.get("sender_id") or "") in ("me",) or str(m.get("sender_id") or "").startswith("seed_")]
+        return jsonify(ok=True, messages=msgs)
     finally:
         conn.close()
 
@@ -4044,6 +4055,19 @@ def post_chat(cid):
                 return jsonify(ok=False, error="이 픽의 당사자만 대화할 수 있어요."), 403
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "김포 번개 픽러너"
+        made = {"id": int(time.time() * 1000), "sender_id": uid, "sender_nick": nick,
+                "message": clean, "photo": photo, "masked": 1 if was_masked else 0,
+                "created_at": int(time.time())}
+        if is_demo_room(cid):
+            # v4.5.50 공용 데모 방은 저장하지 않습니다 — 내 화면에만 남고 다른 방문자에게는 보이지 않아요.
+            rows = conn.execute(
+                "SELECT id, sender_id, sender_nick, message, photo, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
+                (cid,),
+            ).fetchall()
+            msgs = [dict(r) for r in rows if str(r["sender_id"] or "") in ("me",) or str(r["sender_id"] or "").startswith("seed_")]
+            msgs.append(made)
+            return jsonify(ok=True, local=True, masked=was_masked,
+                           message=("사진을 보냈어요" if photo else ""), messages=msgs)
         conn.execute(
             "INSERT INTO chats (call_id, sender_id, sender_nick, message, photo, masked, created_at) "
             "VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -4099,6 +4123,11 @@ def _ensure_extra(conn, cid):
 
 def _call_or_404(conn, cid):
     return conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+
+
+def is_demo_room(cid):
+    """v4.5.50 화면용 예시 대화방(demo_talk_*) — 모두에게 같은 예시만 보여야 합니다."""
+    return str(cid or "").startswith("demo_talk_")
 
 
 def chat_messages(conn, cid):
@@ -4976,6 +5005,221 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
 <div class="foot">픽런(PickRun) · 대표 신인선 · 사업자등록번호 654-05-03925<br>인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)<br>통신판매중개자 · 운송 심부름만 중개 · 물건값 거래 미관여</div>
 </div>{map_script}</body></html>"""
     return Response(html, mimetype="text/html; charset=utf-8")
+
+
+# ══ v4.5.50 받는 분께 위치 공유 — 읽기전용 /track/<token> ══════════════════
+# 클로드 보안 기준: 픽 1건 · 러너 핀/단계/ETA/동 단위 위치만. 상세 동·호수·전화번호·
+# 실명·물건 이름·금액·문 앞 사진은 싣지 않습니다. noindex + no-store + strict-origin,
+# 완료 30분 뒤 또는 최대 3시간이면 자동 만료.
+@app.post("/api/calls/<cid>/track-link")
+def make_track_link(cid):
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["owner_id"] != uid and row["picker_id"] != uid:
+            return jsonify(ok=False, error="이 픽의 당사자만 위치 공유 링크를 만들 수 있어요."), 403
+        if row["status"] == "canceled":
+            return jsonify(ok=False, error="취소된 픽에는 위치 공유 링크를 만들 수 없어요."), 400
+        now = int(time.time())
+        token = "t" + uuid.uuid4().hex[:22]
+        expires_at = now + TRACK_LINK_TTL_SEC
+        if row["status"] == "done" and int(row["done_at"] or 0):
+            expires_at = min(expires_at, int(row["done_at"]) + TRACK_LINK_DONE_GRACE_SEC)
+        conn.execute(
+            "INSERT OR REPLACE INTO safe_links (token, call_id, created_at, expires_at, revoked_at) "
+            "VALUES (?, ?, ?, ?, 0)",
+            (token, cid, now, expires_at),
+        )
+        conn.commit()
+        return jsonify(ok=True, token=token, url=f"/track/{token}",
+                       expires_at=expires_at,
+                       expires_in_min=max(0, int((expires_at - now) / 60)),
+                       message="위치 공유 링크를 만들었어요 · 동 단위 위치와 도착 예정만 보여요")
+    finally:
+        conn.close()
+
+
+def _track_payload(conn, token):
+    """트래킹 링크용 최소 정보 — 개인정보·물건·금액·사진 없음."""
+    link = conn.execute("SELECT * FROM safe_links WHERE token = ?", (token,)).fetchone()
+    if not link:
+        return None
+    now = int(time.time())
+    try:
+        exp = int(link["expires_at"] or 0)
+        revoked = int(link["revoked_at"] or 0)
+    except (KeyError, IndexError, TypeError):
+        exp, revoked = 0, 0
+    if revoked or (exp and exp < now):
+        return {"expired": True}
+    row = _call_or_404(conn, link["call_id"])
+    if not row:
+        return None
+    d = dict(row)
+    step = max(0, min(3, int(d.get("step") or 0)))
+    if d.get("status") == "done":
+        step = 3
+    labels = ("픽러너 배정 중", "물건 가지러 이동 중", "도착지로 이동 중", "도착 완료")
+    eta_min = int(d.get("eta_min") or 0)
+    if not eta_min and d.get("status") == "active":
+        eta_min = 8 if step <= 1 else 3
+    town = " ".join(str(d.get("to_loc") or "").split()[:1]) or "도착지"
+    runner = _runner_payload(row)
+    return {
+        "expired": False,
+        "token": token,
+        "status": d.get("status"),
+        "step": step,
+        "step_label": labels[step],
+        "eta_min": eta_min,
+        "eta_text": (f"약 {eta_min}분 뒤 도착" if (d.get("status") == "active" and eta_min) else
+                     ("도착 완료" if d.get("status") == "done" else "픽러너 확인 중")),
+        "progress_pct": int(round((step + 1) / 4 * 100)),
+        "town": town,
+        "runner": runner,
+        "soon": bool(d.get("status") == "active" and step >= 2 and 0 < eta_min <= 3),
+        "expires_at": exp,
+        "no_personal_info": True,
+    }
+
+
+@app.get("/api/track/<token>")
+def track_link_api(token):
+    conn = get_db()
+    try:
+        p = _track_payload(conn, token)
+        if not p:
+            return jsonify(ok=False, error="링크를 찾을 수 없어요."), 404
+        if p.get("expired"):
+            return jsonify(ok=False, expired=True,
+                           error="위치 공유가 끝났어요 · 픽이 끝나면 30분 뒤 자동으로 멈춰요"), 410
+        return jsonify(ok=True, track=p)
+    finally:
+        conn.close()
+
+
+def _josa_ro(word):
+    """'김포로 / 마산동으로' — 받침에 맞춰 로·으로를 고릅니다."""
+    w = str(word or "").strip()
+    if not w:
+        return "로"
+    last = w[-1]
+    if "가" <= last <= "힣":
+        jong = (ord(last) - 0xAC00) % 28
+        return "로" if jong in (0, 8) else "으로"
+    return "로"
+
+
+def _track_page_html(p):
+    e = html_lib.escape
+    runner = p.get("runner") or {}
+    has_loc = bool(runner.get("lat") and runner.get("lng"))
+    if p.get("step") >= 3:
+        head = "도착 완료"
+        sub = "문 앞에 조용히 전달됐어요"
+    elif p.get("soon"):
+        head = "곧 도착해요"
+        sub = "%s 근처예요" % p.get("town")
+    else:
+        head = p.get("eta_text") or "픽러너 확인 중"
+        sub = "%s%s 가는 중이에요" % (p.get("town") or "", _josa_ro(p.get("town")))
+    steps = "".join(
+        "<span class='st%s'><i></i>%s</span>" % (
+            " done" if i < p.get("step", 0) else (" on" if i == p.get("step", 0) else ""), n)
+        for i, n in enumerate(("배정", "픽업 이동", "배달 이동", "도착"))
+    )
+    if has_loc:
+        map_block = "<div class='map' id='tk-map' data-lat='%s' data-lng='%s'></div>" % (runner["lat"], runner["lng"])
+        map_script = ("<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'>"
+                      "<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>"
+                      "<script>(function(){var el=document.getElementById('tk-map');if(!el||!window.L)return;"
+                      "var lat=parseFloat(el.dataset.lat),lng=parseFloat(el.dataset.lng);"
+                      "var m=L.map(el,{zoomControl:false,attributionControl:true,dragging:false,scrollWheelZoom:false,"
+                      "doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});"
+                      "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,"
+                      "attribution:'&copy; OpenStreetMap contributors',crossOrigin:true}).addTo(m);"
+                      "L.circle([lat,lng],{radius:120,color:'#FFC800',weight:2,opacity:.9,fillColor:'#FFC800',fillOpacity:.12}).addTo(m);"
+                      "L.marker([lat,lng],{icon:L.divIcon({className:'tk-runner',html:'<i></i>',iconSize:[0,0]})}).addTo(m);"
+                      "m.setView([lat,lng],15);setTimeout(function(){m.invalidateSize();},120);})();</script>")
+    else:
+        map_block = "<div class='map ph'><span>픽러너가 출발하면 지도에 위치가 표시돼요</span></div>"
+        map_script = ""
+    html = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin">
+<meta http-equiv="refresh" content="20">
+<title>픽런 · 가는 길</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F4F6;color:#191F28;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45}
+.wrap{max-width:430px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 32px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.brand i{width:26px;height:26px;border-radius:9px;background:#FFC800;display:inline-block}
+.card{margin-top:14px;background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:16px}
+.eta{font-size:26px;font-weight:800;letter-spacing:-0.03em}
+.sub{margin-top:3px;font-size:13px;font-weight:600;color:#70737C}
+.steps{display:flex;gap:4px;margin-top:14px}
+.steps .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:#8B95A1}
+.steps .st i{display:block;width:100%;height:4px;border-radius:99px;background:#E8EBEE}
+.steps .st.done i{background:#191F28}.steps .st.on i{background:#FFC800}.steps .st.on{color:#191F28}.steps .st.done{color:#191F28}
+.map{margin-top:14px;height:230px;border-radius:14px;overflow:hidden;background:#EFF2F5;border:1px solid #E5E8EB}
+.map.ph{display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;color:#8B95A1;font-weight:700;font-size:12.5px}
+.tk-runner{position:relative;width:20px;height:20px;border-radius:99px;background:#FFC800 !important;border:3px solid #191F28 !important;box-shadow:0 2px 8px rgba(17,24,39,.3)}
+.tk-runner i{position:absolute;inset:-10px;border-radius:99px;background:rgba(255,200,0,.22);animation:tkPulse 1.6s ease-out infinite}
+@keyframes tkPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #EEF0F3;font-size:13px}
+.row:last-child{border-bottom:0}.row b{font-weight:700}
+.privacy{margin-top:12px;font-size:12px;color:#70737C;line-height:1.55}
+.foot{margin-top:16px;text-align:center;font-size:11px;color:#8B95A1;line-height:1.6}
+.note{margin-top:10px;font-size:11.5px;color:#8B95A1;font-weight:600}
+</style></head><body><div class="wrap">
+<div class="brand"><i></i>픽런</div>
+<div class="card">
+  <div class="eta">@@HEAD@@</div>
+  <div class="sub">@@SUB@@</div>
+  <div class="steps">@@STEPS@@</div>
+  @@MAP@@
+  <div style="margin-top:12px">
+    <div class="row"><span>도착 지역</span><b>@@TOWN@@</b></div>
+    <div class="row"><span>도착 예정</span><b>@@ETA@@</b></div>
+    <div class="row"><span>현재 진행</span><b>@@STEP@@</b></div>
+  </div>
+  <div class="note">20초마다 자동으로 새로고침돼요</div>
+</div>
+<div class="privacy">이 화면은 <b>동네 단위 위치·진행 단계·도착 예정</b>만 보여 줍니다. 상세 주소(동·호수), 전화번호, 이름, 물건 이름, 금액, 사진은 표시하지 않아요.</div>
+<div class="foot">픽런(PickRun) · 통신판매중개자 · 운송 심부름만 중개<br>픽이 끝나면 30분 뒤, 길어도 3시간이면 이 링크는 자동으로 멈춰요.</div>
+</div>@@SCRIPT@@</body></html>"""
+    html = (html
+            .replace("@@HEAD@@", e(head))
+            .replace("@@SUB@@", e(sub))
+            .replace("@@STEPS@@", steps)
+            .replace("@@MAP@@", map_block)
+            .replace("@@TOWN@@", e(p.get("town") or ""))
+            .replace("@@ETA@@", e(p.get("eta_text") or ""))
+            .replace("@@STEP@@", e(p.get("step_label") or ""))
+            .replace("@@SCRIPT@@", map_script))
+    return html
+
+
+@app.get("/track/<token>")
+def track_link_page(token):
+    conn = get_db()
+    try:
+        p = _track_payload(conn, token)
+    finally:
+        conn.close()
+    if not p or p.get("expired"):
+        return Response(_safe_link_expired_html(missing=not p), status=(404 if not p else 410),
+                        mimetype="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-store", "Referrer-Policy": "strict-origin",
+                                 "X-Robots-Tag": "noindex, nofollow"})
+    return Response(_track_page_html(p), mimetype="text/html; charset=utf-8",
+                    headers={"Cache-Control": "no-store", "Pragma": "no-cache",
+                             "Referrer-Policy": "strict-origin",
+                             "X-Robots-Tag": "noindex, nofollow"})
 
 
 @app.get("/api/repeat/last")
