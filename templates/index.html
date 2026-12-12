@@ -38471,11 +38471,10 @@ try {
     try {
       var trayEl = document.getElementById("course-float");
       if (trayEl && trayEl.classList.contains("show")) {
-        var tr = trayEl.getBoundingClientRect();
-        if (tr.height > 0) {
-          undoEl.style.height = tr.height + "px";
-          undoEl.style.bottom = Math.max(0, Math.round(window.innerHeight - tr.bottom)) + "px";
-        }
+        /* offsetHeight는 등장 애니메이션(translateY)의 영향을 받지 않습니다.
+           bottom은 CSS(트레이와 같은 99px)를 그대로 써서 위아래가 어긋나지 않게 합니다. */
+        undoEl.style.bottom = "";
+        if (trayEl.offsetHeight > 0) undoEl.style.height = trayEl.offsetHeight + "px";
       }
     } catch (e) {}
     if (undoBar) {
