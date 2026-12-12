@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.52"
+APP_VERSION = "4.5.53"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1289,7 +1289,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v57";
+const CACHE_NAME = "pickrun-shell-v58";
 const SHELL = [
   "/",
   "/terms",
@@ -1357,6 +1357,45 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       });
+    })
+  );
+});
+
+/* v4.5.53 웹 푸시 — 문제·도착 3분 전·전달 완료 3종만 알립니다.
+   소리는 울리지 않고(오프닝 무음 원칙), 누르면 [내 픽] 화면으로 바로 엽니다. */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
+  const title = data.title || "픽런";
+  const body = data.body || "";
+  const tag = data.tag || "pickrun";
+  const url = data.url || "/?tab=my_picks";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: body,
+      tag: tag,
+      renotify: false,
+      silent: true,
+      badge: "/static/icons/icon-192.png",
+      icon: "/static/icons/icon-192.png",
+      data: { url: url }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/?tab=my_picks";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.indexOf(self.location.origin) === 0) {
+          client.focus();
+          if (client.navigate) { try { client.navigate(url); } catch (e) {} }
+          return;
+        }
+      }
+      return self.clients.openWindow(url);
     })
   );
 });
@@ -2209,6 +2248,79 @@ def get_db():
         )
         """
     )
+    # ── v4.5.53 거래 코어 ──────────────────────────────────────────────
+    # 상태 이벤트 로그: 배정·출발·도착·전달·취소를 서버 시각으로 남깁니다.
+    # 채팅 탭을 없앤 만큼 '무슨 일이 있었는지'를 이용 확인증 하나로 설명합니다.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS call_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            call_id TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            actor TEXT DEFAULT '',
+            note TEXT DEFAULT '',
+            at INTEGER NOT NULL
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_events_call ON call_events(call_id, id)")
+    # 예외·문제 신고(정형 버튼) — 자유 채팅 대신 사유·시각·사진만 남깁니다.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS call_issues (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            call_id TEXT NOT NULL,
+            user_id TEXT DEFAULT '',
+            kind TEXT NOT NULL,
+            note TEXT DEFAULT '',
+            photo TEXT DEFAULT '',
+            resolved TEXT DEFAULT '',
+            created_at INTEGER NOT NULL
+        )
+        """
+    )
+    # v4.5.53 픽머니 지갑 — 픽러너로 번 수익을 출금하거나, 내 픽 결제에 그대로 씁니다.
+    #   (타인 계좌로 보내는 이체는 전자금융업 등록 대상이라 넣지 않습니다 — 내 지갑 안에서만.)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS wallet_ledger (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            call_id TEXT DEFAULT '',
+            note TEXT DEFAULT '',
+            at INTEGER NOT NULL
+        )
+        """
+    )
+    # 웹 푸시 구독 — 알림 3종(예외·도착 3분 전·완료)의 수신 경로.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS push_subs (
+            endpoint TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            p256dh TEXT DEFAULT '',
+            auth TEXT DEFAULT '',
+            ua TEXT DEFAULT '',
+            created_at INTEGER NOT NULL,
+            fail_count INTEGER DEFAULT 0
+        )
+        """
+    )
+    # 실기기 오류 로그 — 주소 검색·캡처·트래킹 실패를 서버에 모읍니다.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS client_errors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT DEFAULT '',
+            kind TEXT NOT NULL,
+            detail TEXT DEFAULT '',
+            ua TEXT DEFAULT '',
+            at INTEGER NOT NULL
+        )
+        """
+    )
     # 이미 만들어진 DB(이전 버전)에도 새 컬럼을 조용히 더해 줍니다.
     inv_cols = {row[1] for row in conn.execute("PRAGMA table_info(invites)").fetchall()}
     for col, ddl in (("invitee_nick", "TEXT DEFAULT ''"), ("reward_given", "INTEGER DEFAULT 0"),
@@ -2238,6 +2350,10 @@ def get_db():
         ("contact", "TEXT DEFAULT ''"),
         ("course_id", "TEXT DEFAULT ''"),
         ("course_pos", "INTEGER DEFAULT 0"),
+        # v4.5.53 요청사항 스냅샷(배정 시점 값 고정) · 5초 취소 유예
+        ("req_snapshot", "TEXT DEFAULT ''"),
+        ("quickcancel_until", "INTEGER DEFAULT 0"),
+        ("cancel_reason", "TEXT DEFAULT ''"),
         ("course_mode", "TEXT DEFAULT ''"),
         ("weight_kg", "REAL DEFAULT 0"),
         ("large_item", "INTEGER DEFAULT 0"),
@@ -2310,6 +2426,11 @@ def get_db():
     # v4.5.24 받은 고마움(후기) 수 — 안심지수를 조용히 되돌립니다.
     if "praise_count" not in user_cols:
         _safe_add_column(conn, "users", "praise_count", "INTEGER DEFAULT 0")
+    # v4.5.53 만 19세 이상 가입·러너 활동 — 생년월일과 성인 확인 결과를 남깁니다.
+    if "birthdate" not in user_cols:
+        _safe_add_column(conn, "users", "birthdate", "TEXT DEFAULT ''")
+    if "adult_ok" not in user_cols:
+        _safe_add_column(conn, "users", "adult_ok", "INTEGER DEFAULT 0")
 
     # 예전 버전에서 만들어진 DB에도 시드 콜 사진을 한 번만 채워 넣습니다.
     for sid, photo in (("call_seed_1", "item_appliance.jpg"),
@@ -2885,6 +3006,30 @@ def load():
         conn.close()
 
 
+@app.get("/api/my-picks")
+def my_picks():
+    """v4.5.53 내 픽 — 진행 중·지난 픽(완료·취소)을 한 번에. 채팅 탭을 대신하는 자리입니다."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM calls WHERE owner_id = ? OR picker_id = ? "
+            "ORDER BY COALESCE(done_at, created_at) DESC LIMIT 30", (uid, uid)
+        ).fetchall()
+        out = []
+        for row in rows:
+            d = dict(row)
+            d.pop("req_snapshot", None)
+            out.append(d)
+        act = conn.execute(
+            "SELECT COUNT(*) AS n FROM calls WHERE (owner_id = ? OR picker_id = ?) AND status IN ('open','active')",
+            (uid, uid),
+        ).fetchone()["n"]
+        return jsonify(ok=True, picks=out, active=act, uid=uid)
+    finally:
+        conn.close()
+
+
 @app.get("/api/me")
 def me():
     uid = current_uid()
@@ -3097,19 +3242,29 @@ def auth():
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     nick = (data.get("nickname") or "").strip()[:16] or "동네이웃"
+    # v4.5.53 만 19세 이상만 가입 — 생년월일 8자리를 받아 서버에서 다시 셉니다.
+    birth_raw = str(data.get("birthdate") or "").strip()
+    birth = parse_birthdate(birth_raw)
+    if not birth:
+        return jsonify(ok=False, blocked="birthdate",
+                       error="생년월일 8자리를 정확히 입력해 주세요. (예: 19900101)"), 400
+    age = age_on(birth)
+    if age < ADULT_AGE:
+        return jsonify(ok=False, blocked="minor", age=age, adult_age=ADULT_AGE, error=MINOR_MSG), 403
     conn = get_db()
     try:
         conn.execute(
             """
-            INSERT INTO users (user_id, nickname, verified, auth_method)
-            VALUES (?, ?, 0, 'demo')
-            ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname
+            INSERT INTO users (user_id, nickname, verified, auth_method, birthdate, adult_ok)
+            VALUES (?, ?, 0, 'demo', ?, 1)
+            ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname,
+                birthdate = excluded.birthdate, adult_ok = 1
             """,
-            (uid, nick),
+            (uid, nick, birth.strftime("%Y%m%d")),
         )
         conn.commit()
         row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
-        return jsonify(ok=True, user=dict(row))
+        return jsonify(ok=True, user=dict(row), age=age)
     finally:
         conn.close()
 
@@ -3189,8 +3344,11 @@ def create_call():
         contact_mode = CONTACT_050_ON_FALLBACK
     waterproof = 1 if data.get("waterproof") else 0
     pay_method = str(data.get("pay_method") or "").strip()
-    if pay_method not in PAY_METHOD_NAMES:
+    use_wallet = bool(data.get("use_wallet"))
+    if pay_method not in PAY_METHOD_NAMES and pay_method != WALLET_PAY_NAME:
         pay_method = PAY_METHOD_NAMES[0]
+    if use_wallet:
+        pay_method = WALLET_PAY_NAME
 
     if not from_loc or not to_loc or not item:
         return jsonify(ok=False, error="출발지, 도착지, 물건 내용을 모두 입력해주세요."), 400
@@ -3293,6 +3451,24 @@ def create_call():
             "VALUES (?, 0, 1, ?, ?)",
             (cid, 1 if data.get("voice_input") else 0, int(time.time())),
         )
+        # v4.5.53 픽머니 결제 — 잔액을 서버에서 다시 확인하고, 모자라면 등록하지 않습니다.
+        if use_wallet:
+            pay_total = price + (SAFE_FEE + (FLASH_EXTRA if flash else 0)) + (1000 if speed == "urgent" else 0)
+            wbal = wallet_balance(conn, uid)["balance"]
+            if wbal < pay_total:
+                conn.rollback()
+                conn.execute("DELETE FROM calls WHERE id = ?", (cid,))
+                conn.commit()
+                return jsonify(ok=False, blocked="wallet_short", balance=wbal, need=pay_total,
+                               error=f"픽머니가 {pay_total - wbal:,}원 부족해요 · 출금하거나 다른 결제수단을 골라 주세요"), 400
+            conn.execute(
+                "INSERT INTO wallet_ledger (user_id, kind, amount, call_id, note, at) VALUES (?, 'spend', ?, ?, ?, ?)",
+                (uid, pay_total, cid, "내 픽 결제", int(time.time())),
+            )
+        # v4.5.53 요청사항 스냅샷 + 상태 타임라인 시작 — 취소·분쟁 때 '그때 무엇을 부탁했는지' 남깁니다.
+        snap = _req_snapshot_of(data)
+        conn.execute("UPDATE calls SET req_snapshot = ? WHERE id = ?", (snap, cid))
+        _log_event(conn, cid, "created", uid, item)
         gate_code = re.sub(r"\D", "", str(data.get("gate_code") or ""))[:8]
         handoff_spot = str(data.get("handoff_spot") or "").strip()[:20]
         if handoff_spot not in ("문고리 걸기", "문 앞 놓기", "경비실·택배함", "직접 받기"):
@@ -3347,6 +3523,9 @@ def accept_call(cid):
     try:
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "인증 픽러너"
+        adult_ok, adult_resp = _adult_guard(conn, uid)
+        if not adult_ok:
+            return adult_resp
         row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
         if not row:
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
@@ -3371,6 +3550,7 @@ def accept_call(cid):
             "WHERE id = ?",
             (uid, nick, transit, transit, eta_min, int(time.time()), cid),
         )
+        _log_event(conn, cid, "accepted", nick, {"walk": "도보", "bike": "자전거", "car": "차량"}.get(transit, transit))
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn, uid))
     finally:
@@ -3401,6 +3581,9 @@ def start_course():
 
     conn = get_db()
     try:
+        adult_ok, adult_resp = _adult_guard(conn, uid)
+        if not adult_ok:
+            return adult_resp
         # 출발 후 중간 추가 금지: 이미 진행 중인 픽·코스가 있으면 새 코스를 시작할 수 없습니다.
         if _active_call_for(conn, uid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
@@ -3436,6 +3619,8 @@ def start_course():
                 "started_at = ? WHERE id = ?",
                 (uid, nick, course_id, pos, mode, mode, eta_min, started, cid),
             )
+            _log_event(conn, cid, "course_started", nick,
+                       f"{pos}번째 · " + {"walk": "도보", "bike": "자전거", "car": "차량"}.get(mode, mode))
         conn.commit()
         return jsonify(
             ok=True,
@@ -3464,10 +3649,12 @@ def step_call(cid):
                 if not is_owner:
                     return jsonify(ok=False, error="맡기는 분만 취소할 수 있어요."), 403
                 conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
+                _refund_wallet(conn, cid)
                 # v4.5.27 취소 즉시 안심 링크 무효화 — 받는 분 화면에 위치·사진이 남지 않게.
                 _expire_safe_links(conn, cid, "canceled")
                 # v4.5.32 취소 즉시 픽러너 위치 좌표 파기 (LBS 신고 기준)
                 _purge_runner_location(conn, cid)
+                _log_event(conn, cid, "canceled", "owner", "매칭 전 취소 · 전액 환불")
                 conn.commit()
                 return jsonify(ok=True, refunded=True, calls=serialize_calls(conn, uid))
             if not (is_owner or is_picker):
@@ -3495,6 +3682,7 @@ def step_call(cid):
                 "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?",
                 (cid,),
             )
+            _log_event(conn, cid, "canceled", "picker" if is_picker else "owner", "매칭 해제 · 무료")
             # v4.5.32 매칭이 풀리면 픽러너 위치도 즉시 파기
             _purge_runner_location(conn, cid)
         else:
@@ -3519,6 +3707,8 @@ def step_call(cid):
                         400,
                     )
             new_status = "done" if next_step == 3 else "active"
+            _log_event(conn, cid, "picked" if next_step == 1 else ("arrived" if next_step == 2 else ("done" if next_step == 3 else "step")), uid,
+                       f"{int(row['step'] or 0)} → {next_step}")
             if new_status == "done":
                 conn.execute(
                     "UPDATE calls SET step = ?, status = ?, done_at = ? WHERE id = ?",
@@ -4104,7 +4294,7 @@ QUICK_CHAT_PRESETS = {
 }
 REASSIGN_WAIT_SEC = 15 * 60
 TIP_STEP = 500
-BOUNDARY_MIN_M, BOUNDARY_MAX_M = 300, 5000
+BOUNDARY_MIN_M, BOUNDARY_MAX_M = 200, 5000
 
 
 def _ensure_extra(conn, cid):
@@ -4116,6 +4306,138 @@ def _ensure_extra(conn, cid):
 
 def _call_or_404(conn, cid):
     return conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+
+
+# ══════════════════════════════════════════════════════════════════════
+# v4.5.53 만 19세 이상 — 생년월일 검증 (약관·개인정보처리방침 원문은 그대로)
+#   · 가입(/api/auth)과 픽러너 활동(수락·코스 시작)에서 같은 기준으로 막습니다.
+# ══════════════════════════════════════════════════════════════════════
+ADULT_AGE = 19
+MINOR_MSG = ("만 19세 이상만 픽런에 가입하고 픽러너로 활동할 수 있어요. "
+             "생년월일을 확인해 주세요. (만 19세 미만은 가입·러너 활동이 제한됩니다)")
+
+
+def parse_birthdate(raw):
+    """'19900101' / '1990-01-01' / '1990.01.01' 모두 → date. 없거나 틀리면 None."""
+    digits = re.sub(r"\D", "", str(raw or ""))
+    if len(digits) != 8:
+        return None
+    try:
+        d = datetime.date(int(digits[:4]), int(digits[4:6]), int(digits[6:8]))
+    except ValueError:
+        return None
+    if d > datetime.date.today() or d.year < 1900:
+        return None
+    return d
+
+
+def age_on(birth, today=None):
+    """만 나이 — 생일이 지나지 않았으면 1을 뺍니다."""
+    today = today or datetime.date.today()
+    return today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
+
+
+def is_adult_birth(raw):
+    b = parse_birthdate(raw)
+    return bool(b) and age_on(b) >= ADULT_AGE
+
+
+def _adult_guard(conn, uid):
+    """픽러너 활동 가드.
+
+    - 생년월일이 만 19세 이상이면 통과(adult_ok=1로 기억)
+    - 만 19세 미만으로 확인된 계정은 즉시 차단
+    - 생년월일이 아직 없는 예전 계정은 막지 않고, 확인을 안내합니다
+      (가입은 /api/auth에서 생년월일 없이는 통과하지 않습니다)
+    """
+    row = conn.execute("SELECT birthdate, adult_ok FROM users WHERE user_id = ?", (uid,)).fetchone()
+    if row and int(row["adult_ok"] or 0) == 1:
+        return True, None
+    if row and row["birthdate"]:
+        if is_adult_birth(row["birthdate"]):
+            conn.execute("UPDATE users SET adult_ok = 1 WHERE user_id = ?", (uid,))
+            return True, None
+        return False, (jsonify(ok=False, blocked="minor", error=MINOR_MSG), 403)
+    return True, None
+
+
+# ══════════════════════════════════════════════════════════════════════
+# v4.5.53 거래 코어 — 상태 타임라인 · 5초 취소 · 정산 계산 · 예외 신고
+# ══════════════════════════════════════════════════════════════════════
+CANCEL_WINDOW_SEC = 5          # 픽 올리기 직후 팝업 없이 [취소하기]가 보이는 시간
+ISSUE_KINDS = ("주소를 찾을 수 없어요", "혼자 옮기기 어려워요", "받는 분이 없어요",
+               "물건이 다르거나 파손됐어요", "요청과 다른 전달", "지연·사고")
+EVENT_LABELS = {"created": "픽 올림", "accepted": "픽러너 배정", "course_started": "코스 출발",
+                "step": "단계 진행", "picked": "물건 픽업", "arrived": "도착지 도착",
+                "done": "전달 완료", "receipt": "수령 확인", "canceled": "취소",
+                "issue": "문제 신고", "push": "알림 발송"}
+
+
+def _log_event(conn, cid, kind, actor="", note=""):
+    """서버 시각으로 남기는 상태 이벤트 — 채팅 기록을 대신하는 분쟁 근거."""
+    try:
+        conn.execute(
+            "INSERT INTO call_events (call_id, kind, actor, note, at) VALUES (?, ?, ?, ?, ?)",
+            (cid, str(kind or "")[:24], str(actor or "")[:40], str(note or "")[:200], int(time.time())),
+        )
+    except sqlite3.Error:
+        pass
+
+
+def settlement_breakdown(price):
+    """11% 수수료 · 최소 3,000원 정책 그대로의 정산 계산."""
+    p = max(0, int(price or 0))
+    fee = int(round(p * COMMISSION_RATE))
+    return {"price": p, "commission": fee, "net": p - fee,
+            "rate": COMMISSION_RATE, "min_fee": MIN_FEE}
+
+
+def _req_snapshot_of(data, row_like=None):
+    """배정 시점에 고정되는 요청사항 스냅샷 — 나중에 바꿔도 그때 값이 남습니다."""
+    src = data if isinstance(data, dict) else {}
+    node = {
+        "from_loc": str(src.get("from_loc") or "")[:80],
+        "to_loc": str(src.get("to_loc") or "")[:80],
+        "item": str(src.get("item") or "")[:80],
+        "weight": str(src.get("weight") or "")[:40],
+        "people_needed": int(src.get("people_needed") or 1),
+        "mode": str(src.get("mode") or "")[:60],
+        "handoff": str(src.get("handoff") or src.get("handoff_spot") or "")[:40],
+        "absence": str(src.get("absence") or "")[:40],
+        "cautions": [str(x)[:20] for x in (src.get("cautions") or [])][:4]
+        if isinstance(src.get("cautions"), list) else [],
+        "note": str(src.get("note") or "")[:120],
+        "at": int(time.time()),
+    }
+    return json.dumps(node, ensure_ascii=False)
+
+
+def _events_payload(conn, cid):
+    rows = conn.execute(
+        "SELECT kind, actor, note, at FROM call_events WHERE call_id = ? ORDER BY id ASC", (cid,)
+    ).fetchall()
+    return [{"kind": r["kind"], "label": EVENT_LABELS.get(r["kind"], r["kind"]),
+             "actor": r["actor"], "note": r["note"], "at": r["at"]} for r in rows]
+
+
+@app.post("/api/log/client-error")
+def log_client_error():
+    """실기기 오류 로그 — 주소 검색·캡처·트래킹 실패를 서버에 남깁니다(개인정보 없이)."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    kind = str(data.get("kind") or "unknown").strip()[:40]
+    detail = str(data.get("detail") or "").strip()[:400]
+    ua = str(request.headers.get("User-Agent") or "")[:240]
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO client_errors (user_id, kind, detail, ua, at) VALUES (?, ?, ?, ?, ?)",
+            (uid, kind, detail, ua, int(time.time())),
+        )
+        conn.commit()
+        return jsonify(ok=True)
+    finally:
+        conn.close()
 
 
 def is_demo_room(cid):
@@ -4523,7 +4845,7 @@ def get_boundary():
     conn = get_db()
     try:
         row = conn.execute("SELECT * FROM boundaries WHERE user_id = ?", (uid,)).fetchone()
-        d = dict(row) if row else {"radius_m": 500, "commute_from": "", "commute_to": ""}
+        d = dict(row) if row else {"radius_m": 200, "commute_from": "", "commute_to": ""}
         return jsonify(ok=True, boundary=d, min_m=BOUNDARY_MIN_M, max_m=BOUNDARY_MAX_M,
                        presets=[300, 500, 1000, 2000])
     finally:
@@ -6177,6 +6499,468 @@ def shop_qr_page():
     return Response(html, mimetype="text/html; charset=utf-8")
 
 
+# ══════════════════════════════════════════════════════════════
+# v4.5.53 거래 코어 — 5초 취소 · 이용 확인증 · 예외 신고
+# ══════════════════════════════════════════════════════════════
+WALLET_PAY_NAME = "픽머니 (픽런 수익금)"
+
+
+def _refund_wallet(conn, cid):
+    """취소된 픽에 쓴 픽머니를 되돌립니다(같은 call_id의 spend 1회)."""
+    try:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(amount),0) AS s, COUNT(*) AS n FROM wallet_ledger WHERE call_id = ? AND kind = 'spend'",
+            (cid,),
+        ).fetchone()
+        if row and int(row["n"] or 0) > 0:
+            refunded = conn.execute(
+                "SELECT COALESCE(SUM(amount),0) AS s FROM wallet_ledger WHERE call_id = ? AND kind = 'refund'", (cid,)
+            ).fetchone()["s"]
+            amount = int(row["s"] or 0) - int(refunded or 0)
+            if amount > 0:
+                uid = conn.execute("SELECT user_id FROM wallet_ledger WHERE call_id = ? AND kind = 'spend' LIMIT 1",
+                                   (cid,)).fetchone()["user_id"]
+                conn.execute(
+                    "INSERT INTO wallet_ledger (user_id, kind, amount, call_id, note, at) VALUES (?, 'refund', ?, ?, ?, ?)",
+                    (uid, amount, cid, "픽 취소 환불", int(time.time())),
+                )
+    except sqlite3.Error:
+        pass
+
+
+def wallet_earned(conn, uid):
+    """픽러너로 완료한 픽의 실수령 합(11% 제외)."""
+    rows = conn.execute(
+        "SELECT price FROM calls WHERE picker_id = ? AND status = 'done'", (uid,)
+    ).fetchall()
+    return sum(_net(r["price"]) for r in rows)
+
+
+def wallet_balance(conn, uid):
+    earned = wallet_earned(conn, uid)
+    used = conn.execute(
+        "SELECT COALESCE(SUM(amount),0) AS s FROM wallet_ledger WHERE user_id = ? AND kind IN ('spend','withdraw')",
+        (uid,),
+    ).fetchone()["s"]
+    refunded = conn.execute(
+        "SELECT COALESCE(SUM(amount),0) AS s FROM wallet_ledger WHERE user_id = ? AND kind = 'refund'", (uid,)
+    ).fetchone()["s"]
+    used = int(used or 0) - int(refunded or 0)
+    spent = conn.execute(
+        "SELECT COALESCE(SUM(amount),0) AS s FROM wallet_ledger WHERE user_id = ? AND kind = 'spend'", (uid,)
+    ).fetchone()["s"]
+    withdrawn = conn.execute(
+        "SELECT COALESCE(SUM(amount),0) AS s FROM wallet_ledger WHERE user_id = ? AND kind = 'withdraw'", (uid,)
+    ).fetchone()["s"]
+    return {"earned": earned, "spent": int(spent or 0), "withdrawn": int(withdrawn or 0),
+            "balance": max(0, earned - int(used or 0))}
+
+
+@app.get("/api/wallet")
+def wallet_info():
+    """픽머니 — 출금(내 계좌)과 내 픽 결제(차감) 둘 다. 타인 송금은 없습니다."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        w = wallet_balance(conn, uid)
+        return jsonify(ok=True, wallet=w, pay_name=WALLET_PAY_NAME,
+                       uses=["내 계좌로 출금", "내가 올리는 픽 결제에 사용"],
+                       transfer_to_others=False,
+                       note="픽머니는 내 지갑 안에서만 써요 · 타인 계좌 송금은 지원하지 않아요")
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/quick-cancel")
+def quick_cancel(cid):
+    """픽 올리기 직후 [취소하기] — 팝업 없이 5초 안에 누르면 전액 취소됩니다.
+
+    서버는 클라이언트의 오버레이 시간에 의존하지 않고, 취소 시각과 유예 시각을 남깁니다.
+    매칭 전(open)이면 누구든(올린 분) 바로 취소되고, 매칭 뒤 물건을 집기 전(step 0)이면
+    픽러너가 다시 잡을 수 있도록 매칭만 풀어 줍니다.
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    reason = str(data.get("reason") or "방금 올린 픽 취소").strip()[:80]
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if uid not in (row["owner_id"], row["picker_id"]):
+            return jsonify(ok=False, error="이 픽을 취소할 권한이 없어요."), 403
+        if row["status"] == "canceled":
+            return jsonify(ok=True, already=True, refunded=True)
+        until = int(time.time()) + CANCEL_WINDOW_SEC
+        if row["status"] == "open":
+            conn.execute(
+                "UPDATE calls SET status = 'canceled', cancel_reason = ?, quickcancel_until = ? WHERE id = ?",
+                (reason, until, cid),
+            )
+            _refund_wallet(conn, cid)
+            _expire_safe_links(conn, cid, "canceled")
+            _purge_runner_location(conn, cid)
+            _log_event(conn, cid, "canceled", "owner", reason)
+            conn.commit()
+            return jsonify(ok=True, refunded=True, window=CANCEL_WINDOW_SEC, undo_until=until,
+                           settlement=settlement_breakdown(row["price"]),
+                           calls=serialize_calls(conn, uid))
+        # 매칭 뒤 — 물건을 집기 전(step 0)에만 매칭 해제
+        if int(row["step"] or 0) >= 1:
+            return jsonify(ok=False, error="물건을 집은 뒤에는 바로 취소할 수 없어요. [문제 해결]로 알려 주세요."), 400
+        if row["course_id"]:
+            done_legs = conn.execute(
+                "SELECT COUNT(*) AS n FROM calls WHERE course_id = ? AND status = 'done'",
+                (row["course_id"],),
+            ).fetchone()["n"]
+            if done_legs:
+                return jsonify(ok=False, error="코스가 시작된 뒤에는 바로 취소할 수 없어요."), 400
+        conn.execute(
+            "UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL, "
+            "course_id = '', course_pos = 0, course_mode = '', cancel_reason = ? WHERE id = ?",
+            (reason, cid),
+        )
+        _purge_runner_location(conn, cid)
+        _log_event(conn, cid, "canceled", "owner", reason + " · 매칭 해제")
+        conn.commit()
+        return jsonify(ok=True, refunded=True, released=True, window=CANCEL_WINDOW_SEC, undo_until=until,
+                       calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/quick-cancel/undo")
+def quick_cancel_undo(cid):
+    """5초 유예 안에서 [되돌리기] — 방금 취소한 픽을 다시 살립니다."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["owner_id"] != uid:
+            return jsonify(ok=False, error="올린 분만 되돌릴 수 있어요."), 403
+        if row["status"] != "canceled":
+            return jsonify(ok=False, error="이미 진행 중인 픽이에요."), 409
+        until = int(row["quickcancel_until"] or 0)
+        if not until or int(time.time()) > until:
+            return jsonify(ok=False, error="되돌릴 수 있는 5초가 지났어요."), 410
+        conn.execute(
+            "UPDATE calls SET status = 'open', cancel_reason = '', quickcancel_until = 0 WHERE id = ?", (cid,)
+        )
+        _log_event(conn, cid, "created", uid, "취소 되돌림")
+        conn.commit()
+        return jsonify(ok=True, calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.get("/api/calls/<cid>/receipt")
+def call_receipt(cid):
+    """이용 확인증 — 요청사항 스냅샷 · 상태 타임라인 · 정산(11%/최소 3,000원) · 예외 신고."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if uid not in (row["owner_id"], row["picker_id"]):
+            return jsonify(ok=False, error="이 픽의 당사자만 확인증을 볼 수 있어요."), 403
+        d = dict(row)
+        try:
+            snap = json.loads(d.get("req_snapshot") or "{}")
+        except (TypeError, ValueError):
+            snap = {}
+        issues = [dict(r) for r in conn.execute(
+            "SELECT id, kind, note, photo, resolved, created_at FROM call_issues WHERE call_id = ? ORDER BY id ASC",
+            (cid,),
+        ).fetchall()]
+        ex = conn.execute("SELECT * FROM call_extras WHERE call_id = ?", (cid,)).fetchone()
+        return jsonify(
+            ok=True,
+            receipt={
+                "call_id": cid,
+                "receipt_no": "PR" + cid.replace("call_", "")[-10:],
+                "item": d.get("item"),
+                "from_loc": d.get("from_loc"),
+                "to_loc": d.get("to_loc"),
+                "owner_nick": d.get("owner_nick"),
+                "picker_nick": d.get("picker_nick"),
+                "status": d.get("status"),
+                "step": d.get("step"),
+                "created_at": d.get("created_at"),
+                "started_at": d.get("started_at"),
+                "done_at": d.get("done_at"),
+                "receipt_at": d.get("receipt_at"),
+                "pickup_photo": (dict(ex).get("pickup_photo") if ex else "") or "",
+                "door_photo": d.get("photo_done") or "",
+                "snapshot": snap,
+                "events": _events_payload(conn, cid),
+                "issues": issues,
+                "settlement": settlement_breakdown(max(int(d.get("price") or 0), MIN_FEE)),
+                "cancel_reason": d.get("cancel_reason") or "",
+                "business": BUSINESS_INFO,
+            },
+        )
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/issue")
+def call_issue(cid):
+    """문제 해결 — 자유 채팅 대신 정형 사유 6종 + 1줄 + 사진으로 남깁니다."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    kind = str(data.get("kind") or "").strip()
+    if kind not in ISSUE_KINDS:
+        return jsonify(ok=False, error="사유를 골라 주세요.", kinds=list(ISSUE_KINDS)), 400
+    note = str(data.get("note") or "").strip()[:200]
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if uid not in (row["owner_id"], row["picker_id"]):
+            return jsonify(ok=False, error="이 픽의 당사자만 신고할 수 있어요."), 403
+        photo = save_photo_data(data.get("photo"), cid + "_issue") if data.get("photo") else ""
+        conn.execute(
+            "INSERT INTO call_issues (call_id, user_id, kind, note, photo, resolved, created_at) "
+            "VALUES (?, ?, ?, ?, ?, '', ?)",
+            (cid, uid, kind, note, photo or "", int(time.time())),
+        )
+        _log_event(conn, cid, "issue", uid, kind)
+        conn.commit()
+        guide = {
+            "주소를 찾을 수 없어요": "픽러너에게 힌트가 전달됐어요. 5분 안에 답이 없으면 자동으로 취소·전액 환불돼요.",
+            "혼자 옮기기 어려워요": "사진과 함께 접수됐어요. 무게가 다르면 전액 환불 후 다시 올릴 수 있어요.",
+            "받는 분이 없어요": "픽 올릴 때 고른 [안 계시면]대로 처리하고 사진을 남겨요.",
+            "물건이 다르거나 파손됐어요": "사진이 접수됐어요. 5분 안에 답이 없으면 인수하지 않는 것이 기본이에요.",
+            "요청과 다른 전달": "바꾸기 전에 꼭 확인을 받아요. 승인 전에는 임의로 장소를 바꾸지 않아요.",
+            "지연·사고": "도착 예정이 갱신되고, 사고는 전액 환불·119 안내로 이어져요.",
+        }.get(kind, "접수됐어요.")
+        return jsonify(ok=True, kind=kind, guide=guide, phone="050 안심통화",
+                       kinds=list(ISSUE_KINDS))
+    finally:
+        conn.close()
+
+
+# ══════════════════════════════════════════════════════════════
+# v4.5.53 웹 푸시 — 구독 저장 · (키가 있으면) 실제 발송 · 서비스워커 연동
+#   알림 3종: 문제(예외) · 도착 3분 전 · 전달 완료
+# ══════════════════════════════════════════════════════════════
+VAPID_PUBLIC_KEY = (os.environ.get("VAPID_PUBLIC_KEY") or "").strip()
+VAPID_PRIVATE_KEY = (os.environ.get("VAPID_PRIVATE_KEY") or "").strip()
+VAPID_SUBJECT = (os.environ.get("VAPID_SUBJECT") or "mailto:help@pickrun.kr").strip()
+
+
+def _b64u(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _b64u_dec(text):
+    s = str(text or "").strip()
+    s += "=" * (-len(s) % 4)
+    return base64.urlsafe_b64decode(s.encode("ascii"))
+
+
+def webpush_enabled():
+    return bool(VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY)
+
+
+def _vapid_private():
+    """VAPID 개인키(32바이트 raw 또는 PEM)를 cryptography 키로 엽니다."""
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives import serialization
+    raw = VAPID_PRIVATE_KEY
+    if "BEGIN" in raw:
+        return serialization.load_pem_private_key(raw.encode("utf-8"), password=None)
+    d = int.from_bytes(_b64u_dec(raw), "big")
+    return ec.derive_private_key(d, ec.SECP256R1())
+
+
+def _vapid_jwt(endpoint):
+    """ES256 JWT — aud는 푸시 서비스 origin이어야 합니다."""
+    import hashlib
+    from urllib.parse import urlsplit
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+    parts = urlsplit(endpoint)
+    aud = f"{parts.scheme}://{parts.netloc}"
+    header = _b64u(json.dumps({"typ": "JWT", "alg": "ES256"}, separators=(",", ":")).encode())
+    claims = _b64u(json.dumps({"aud": aud, "exp": int(time.time()) + 12 * 3600, "sub": VAPID_SUBJECT},
+                              separators=(",", ":")).encode())
+    signing = f"{header}.{claims}".encode("ascii")
+    der = _vapid_private().sign(signing, ec.ECDSA(hashes.SHA256()))
+    r, s = decode_dss_signature(der)
+    return f"{header}.{claims}." + _b64u(r.to_bytes(32, "big") + s.to_bytes(32, "big"))
+
+
+def _webpush_encrypt(plaintext, p256dh, auth):
+    """RFC8291(aes128gcm) — 외부 라이브러리 없이 cryptography만으로 암호화합니다."""
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    ua_pub = _b64u_dec(p256dh)
+    auth_secret = _b64u_dec(auth)
+    eph = ec.generate_private_key(ec.SECP256R1())
+    eph_pub = eph.public_key().public_bytes(
+        encoding=serialization.Encoding.X962,
+        format=serialization.PublicFormat.UncompressedPoint,
+    )
+    ua_key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), ua_pub)
+    ecdh = eph.exchange(ec.ECDH(), ua_key)
+    auth_info = b"WebPush: info\x00" + ua_pub + eph_pub
+    ikm = HKDF(algorithm=hashes.SHA256(), length=32, salt=auth_secret, info=auth_info).derive(ecdh)
+    salt = os.urandom(16)
+    cek = HKDF(algorithm=hashes.SHA256(), length=16, salt=salt,
+               info=b"Content-Encoding: aes128gcm\x00").derive(ikm)
+    nonce = HKDF(algorithm=hashes.SHA256(), length=12, salt=salt,
+                 info=b"Content-Encoding: nonce\x00").derive(ikm)
+    body = AESGCM(cek).encrypt(nonce, bytes(plaintext) + b"\x02", None)
+    rs = (4096).to_bytes(4, "big")
+    return salt + rs + bytes([len(eph_pub)]) + eph_pub + body
+
+
+def _webpush_send(conn, sub, payload):
+    """한 구독으로 한 통 — 실패한 구독은 fail_count를 올리고 3회 이상이면 지웁니다."""
+    if not webpush_enabled():
+        return False, "vapid_missing"
+    endpoint = sub["endpoint"]
+    try:
+        body = _webpush_encrypt(json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                                sub["p256dh"], sub["auth"])
+        req = urllib.request.Request(endpoint, data=body, method="POST", headers={
+            "Content-Type": "application/octet-stream",
+            "Content-Encoding": "aes128gcm",
+            "TTL": "600",
+            "Urgency": "normal",
+            "Authorization": f"vapid t={_vapid_jwt(endpoint)}, k={VAPID_PUBLIC_KEY}",
+        })
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            ok = 200 <= resp.status < 300
+        if ok:
+            conn.execute("UPDATE push_subs SET fail_count = 0 WHERE endpoint = ?", (endpoint,))
+            return True, "sent"
+        conn.execute("UPDATE push_subs SET fail_count = fail_count + 1 WHERE endpoint = ?", (endpoint,))
+        return False, f"http_{resp.status}"
+    except Exception as e:  # noqa: BLE001 — 푸시 실패가 픽 등록을 막지 않습니다.
+        try:
+            conn.execute("UPDATE push_subs SET fail_count = fail_count + 1 WHERE endpoint = ?", (endpoint,))
+        except sqlite3.Error:
+            pass
+        return False, str(e)[:80]
+
+
+def push_to_user(conn, user_id, payload):
+    """한 사용자의 모든 구독으로 알림을 보냅니다. 보낸 수를 돌려줍니다."""
+    rows = conn.execute(
+        "SELECT endpoint, p256dh, auth FROM push_subs WHERE user_id = ? AND fail_count < 3", (user_id,)
+    ).fetchall()
+    sent = 0
+    for r in rows:
+        ok, _why = _webpush_send(conn, r, payload)
+        if ok:
+            sent += 1
+    conn.execute("DELETE FROM push_subs WHERE fail_count >= 3")
+    return sent
+
+
+@app.get("/api/push/config")
+def push_config():
+    return jsonify(ok=True, enabled=webpush_enabled(),
+                   public_key=VAPID_PUBLIC_KEY if webpush_enabled() else "",
+                   kinds=["문제·예외", "도착 3분 전", "전달 완료"])
+
+
+@app.post("/api/push/subscribe")
+def push_subscribe():
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    sub = data.get("subscription") if isinstance(data.get("subscription"), dict) else data
+    endpoint = str((sub or {}).get("endpoint") or "").strip()[:400]
+    keys = (sub or {}).get("keys") if isinstance((sub or {}).get("keys"), dict) else {}
+    if not endpoint:
+        return jsonify(ok=False, error="구독 정보가 없어요."), 400
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT OR REPLACE INTO push_subs (endpoint, user_id, p256dh, auth, ua, created_at, fail_count) "
+            "VALUES (?, ?, ?, ?, ?, ?, 0)",
+            (endpoint, uid, str(keys.get("p256dh") or "")[:200], str(keys.get("auth") or "")[:80],
+             str(request.headers.get("User-Agent") or "")[:240], int(time.time())),
+        )
+        conn.commit()
+        return jsonify(ok=True, enabled=webpush_enabled(),
+                       message="알림을 켰어요. 문제·도착 3분 전·완료만 알려 드려요.")
+    finally:
+        conn.close()
+
+
+@app.post("/api/push/unsubscribe")
+def push_unsubscribe():
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    endpoint = str(data.get("endpoint") or "").strip()[:400]
+    conn = get_db()
+    try:
+        if endpoint:
+            conn.execute("DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?", (endpoint, uid))
+        else:
+            conn.execute("DELETE FROM push_subs WHERE user_id = ?", (uid,))
+        conn.commit()
+        return jsonify(ok=True)
+    finally:
+        conn.close()
+
+
+@app.post("/api/push/test")
+def push_test():
+    uid = current_uid()
+    conn = get_db()
+    try:
+        if not webpush_enabled():
+            return jsonify(ok=False, enabled=False,
+                           error="서버에 VAPID 키가 없어 알림을 보낼 수 없어요. 구독은 저장돼 있어요."), 503
+        sent = push_to_user(conn, uid, {"title": "픽런 알림", "body": "알림이 잘 도착해요.",
+                                        "url": "/?tab=my_picks", "tag": "pickrun-test"})
+        conn.commit()
+        return jsonify(ok=True, sent=sent)
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/notify")
+def call_notify(cid):
+    """진행 중 픽의 상대에게 알림 3종 중 하나를 보냅니다(문제·도착 3분 전·완료)."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    kind = str(data.get("kind") or "problem").strip()
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if uid not in (row["owner_id"], row["picker_id"]):
+            return jsonify(ok=False, error="이 픽의 당사자만 알릴 수 있어요."), 403
+        target = row["picker_id"] if uid == row["owner_id"] else row["owner_id"]
+        titles = {"problem": "픽에 문제가 생겼어요", "arrive3": "곧 도착해요", "done": "전달 완료"}
+        bodies = {
+            "problem": "[문제 해결]을 열어 사유를 골라 주세요. 050 안심통화도 바로 연결돼요.",
+            "arrive3": "약 3분 뒤 도착해요. 문 앞에 놓아 드려요.",
+            "done": "전달이 끝났어요. 이용 확인증에서 사진과 시각을 확인하세요.",
+        }
+        payload = {"title": titles.get(kind, "픽런 알림"), "body": bodies.get(kind, ""),
+                   "url": f"/?tab=my_picks&call={cid}", "tag": f"pickrun-{cid}-{kind}"}
+        sent = push_to_user(conn, target or "", payload)
+        _log_event(conn, cid, "push", uid, f"{kind} · {sent}명")
+        conn.commit()
+        return jsonify(ok=True, sent=sent, enabled=webpush_enabled(), kind=kind)
+    finally:
+        conn.close()
+
+
 @app.get("/api/calls/<cid>/evidence")
 def call_evidence(cid):
     """v4.5.14 내 정보 이용 확인증 — 출발·도착 컷 + 금액만 깔끔하게."""
@@ -6205,7 +6989,6 @@ def call_evidence(cid):
 @app.get("/api/business")
 def business_info_api():
     return jsonify(ok=True, business=BUSINESS_INFO)
-
 
 # ══════════════════════════════════════════════════════════════
 # v4.5.16 자주 묻는 질문(FAQ) · 1:1 문의하기
@@ -6966,10 +7749,31 @@ def my_payout():
     except (TypeError, ValueError):
         amount = 0
     fee = PAYOUT_INSTANT_FEE if instant else PAYOUT_WEEKLY_FREE
-    return jsonify(ok=True, instant=instant, amount=amount, fee=fee,
-                   arrived=amount - fee if amount >= fee else 0,
-                   label="1초 즉시 출금" if instant else "주 1회 무료 정산",
-                   method=data.get("method") or "계좌이체")
+    conn = get_db()
+    try:
+        bal = wallet_balance(conn, uid)["balance"]
+        amount = amount or bal
+        if bal <= 0 and amount > 0:
+            # 아직 쌓인 픽머니가 없는 계정 — 화면 금액 계산만 미리 보여 줍니다(실제 출금 없음).
+            return jsonify(ok=True, instant=instant, amount=amount, fee=fee, dry_run=True,
+                           arrived=amount - fee if amount >= fee else 0, balance=0,
+                           label="1초 즉시 출금" if instant else "주 1회 무료 정산",
+                           method=data.get("method") or "계좌이체")
+        amount = max(0, min(amount, bal))
+        if amount <= 0:
+            return jsonify(ok=False, error="출금할 픽머니가 없어요 · 픽을 마치면 바로 쌓여요"), 400
+        conn.execute(
+            "INSERT INTO wallet_ledger (user_id, kind, amount, call_id, note, at) VALUES (?, 'withdraw', ?, '', ?, ?)",
+            (uid, amount, "1초 즉시 출금" if instant else "주 1회 무료 정산", int(time.time())),
+        )
+        conn.commit()
+        return jsonify(ok=True, instant=instant, amount=amount, fee=fee,
+                       arrived=amount - fee if amount >= fee else 0,
+                       balance=wallet_balance(conn, uid)["balance"],
+                       label="1초 즉시 출금" if instant else "주 1회 무료 정산",
+                       method=data.get("method") or "계좌이체")
+    finally:
+        conn.close()
 
 
 # ── v4.5.30 ⑨ 고급 AI 음성(TTS) 연동 준비 ───────────────────────────────
