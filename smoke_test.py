@@ -605,8 +605,8 @@ def client_checks():
           all(x.get("category") and "pack" in x and "weight" in x for x in calls_seed),
           str([(x.get("category"), x.get("pack")) for x in calls_seed]))
     photos = {x.get("id"): x.get("photo") for x in calls_seed}
-    check("시드 픽 3건 실물 사진 매핑",
-          photos.get("call_seed_1") == "item_appliance.jpg"
+    check("시드 픽 실물 사진 매핑 — 케이크·의자 2건(문구 픽업은 아이콘)",
+          photos.get("call_seed_1") is None
           and photos.get("call_seed_2") == "item_cake.jpg"
           and photos.get("call_seed_3") == "item_chair.jpg", str(photos))
     check("시드 픽: 경로 우회 시간(+N분) 표기 유지",
@@ -3726,8 +3726,8 @@ def client_checks():
           'openVoicePill("route")' in body and 'openVoicePill("pick")' in body
           and 'openVoicePill("ai")' in body
           and "function vpPillApplyPick(" in body and "function vpPillApplyRoute(" in body)
-    check("v4.5.45 (7) 오프닝 — 맑은 띵♪ 등장 + 부드러운 스윽 퇴장 (자동재생 막히면 조용히)",
-          "function splashChime(" in body and "function splashWhoosh(" in body
+    check("v4.5.51 오프닝 — '띵' 없이 '쓱' 1회 (자동재생 막히면 조용히)",
+          "function splashChime(" in body and "function splashSwish(" in body
           and "if (!ctx || ctx.state !== \"running\") return false;" in body)
     inv_block = body.split('id="invite-modal"', 1)[-1].split('id="pick-voice-modal"', 1)[0]
     check("v4.5.45 (8) 초대 화면 — '둘 다/2가지 전부' 반복 1회 · 제목 간격",

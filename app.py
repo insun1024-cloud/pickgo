@@ -1353,7 +1353,7 @@ _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
         "id": "call_seed_1",
-        "photo": "item_appliance.jpg",
+        "photo": None,
         "owner_id": "seed_u1",
         "owner_nick": "풍무맘",
         "from_loc": "김포 풍무동 동네 문구점 앞",

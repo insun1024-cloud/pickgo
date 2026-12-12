@@ -14528,7 +14528,14 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
   .kr-one button:active { background: #F2F4F6; }
   .kro-from { flex: 0 1 auto; max-width: 42%; }
   .kro-from span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #4E5968; }
-  .kro-ar { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: #ADB5BD; padding: 0 1px; }
+  .kro-swap {
+    flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+    background: #F2F4F6; color: #4E5968; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; position: relative;
+  }
+  .kro-swap .ln-ic { width: 14px; height: 14px; }
+  .kro-swap::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+  .kro-swap:active { background: #E5E8EB; }
   .kro-to { flex: 1 1 auto; justify-content: flex-start; }
   .kro-to span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kro-to span.is-empty { color: #8B95A1; font-weight: 600; }
@@ -15006,7 +15013,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
             <button type="button" class="kro-from" onclick="krBarTap('from')" aria-label="출발지 바꾸기">
               <i class="krd from" aria-hidden="true"></i><span id="kr-one-from">현위치</span>
             </button>
-            <span class="kro-ar" aria-hidden="true">→</span>
+            <button type="button" class="kro-swap" onclick="flipCommute()" aria-label="출발지와 도착지 뒤집기"><svg class="ln-ic" aria-hidden="true"><use href="#ln-swap"/></svg></button>
             <button type="button" class="kro-to" onclick="krBarTap('to')" aria-label="도착지 검색">
               <i class="krd to" aria-hidden="true"></i><span id="kr-one-to" class="is-empty">어디로 가세요?</span>
               <span class="kro-go" aria-hidden="true">›</span>
@@ -26860,37 +26867,6 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     // v4.5.51 '띵' 완전 제거 — 오프닝은 splashSwish() 한 번만 재생합니다.
     return false;
   }
-  function splashWhoosh() {
-    try {
-      const ctx = prSplashCtx();
-      if (!ctx || ctx.state !== "running") return false;
-      const t0 = ctx.currentTime + 0.005;
-      const dur = 0.34;
-      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        const p = i / len;
-        ch[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * p) * 0.9;
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.Q.value = 0.7;
-      bp.frequency.setValueAtTime(2600, t0);
-      bp.frequency.exponentialRampToValueAtTime(420, t0 + dur);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      // v4.5.45(1) 폰 스피커에서도 확실히 들리게 — 0.055 → 0.20
-      g.gain.linearRampToValueAtTime(0.20, t0 + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
-      src.start(t0); src.stop(t0 + dur + 0.02);
-      return true;
-    } catch (e) { return false; }
-  }
-
   function closeSplash(instant) {
     const el = document.getElementById("splash");
     if (!el) return;
