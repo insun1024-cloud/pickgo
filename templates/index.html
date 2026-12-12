@@ -16231,6 +16231,14 @@ body.v54-nomic .kr-voice{display:none !important}
 #tab-request .rt-stop{padding:8px 0 4px !important}
 #tab-request .rt-k{margin-bottom:4px !important}
 
+/* ── 25. 탭 알약 대비 한 단계 · 진행 화면에서는 트레이 숨김 ──────────── */
+.tabbar .tab-pill,#tab-pill.tab-pill,#tab-pill.tab-pill.on{
+  background:linear-gradient(180deg,rgba(25,31,40,.075),rgba(25,31,40,.05)) !important;
+  border:1px solid rgba(25,31,40,.085) !important;
+  box-shadow:0 2px 10px rgba(25,31,40,.08),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+body.trk-on .course-float,body.trk-on .v54-undo{display:none !important}
+
 </style>
 
 </head>
@@ -34561,7 +34569,8 @@ try {
     const bar = document.getElementById("course-float");
     if (!bar) return;
     const list = (typeof courseCalls === "function") ? courseCalls() : [];
-    const onCallsTab = document.getElementById("tab-calls") && !document.getElementById("tab-calls").classList.contains("hidden");
+    // v4.5.54 담은 픽 트레이는 픽 잡기·픽존 지도·내 픽·내 정보 어디서나 보입니다(픽 올리기는 하단 결제 바가 그 자리).
+    const onCallsTab = !document.getElementById("tab-request") || document.getElementById("tab-request").classList.contains("hidden");
     const prevCount = Number(bar.dataset.count || 0);
     const heroVoice = document.getElementById("pr-voice-btn");
     if (!list.length || !onCallsTab) {
