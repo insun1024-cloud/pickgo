@@ -6398,7 +6398,7 @@
   .living-chip { box-shadow: none !important; }
   .tabbar { box-shadow: 0 -4px 16px rgba(24, 26, 31, 0.04) !important; }
   .tab-btn.center .fab .fab-arw { display: block; }
-  .toast { top: calc(58px + env(safe-area-inset-top)) !important; bottom: auto !important; }
+  .toast { top: calc(58px + env(safe-area-inset-top)); bottom: auto; }
   .app-header { padding-bottom: 9px; }
   .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -6980,8 +6980,8 @@
     animation: fadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   .modal-sheet {
-    animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
-    transition-duration: 0.22s !important;
+    animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition-duration: 0.28s !important;
   }
   /* 닫을 때: hidden은 즉시 붙지만(상태 일관성) 화면은 0.22초 동안 내려간 뒤 사라집니다. */
   .modal-backdrop.hidden.closing {
@@ -6990,7 +6990,7 @@
     animation: fadeOut 0.18s ease forwards !important;
   }
   .modal-backdrop.hidden.closing .modal-sheet {
-    animation: sheetDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    animation: sheetDown 0.2s cubic-bezier(0.4, 0, 1, 1) forwards !important;
   }
   @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
   @keyframes sheetDown {
@@ -7631,7 +7631,6 @@
   .app-main { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
   .tabbar { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   .modal-sheet { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-  .toast { bottom: calc(96px + env(safe-area-inset-bottom)) !important; top: auto !important; }
 
   /* ── 진행 중 띠 — 헤더 아래에 겹치지 않고 자리를 차지합니다 ─────── */
   .live-strip {
@@ -11698,7 +11697,6 @@
     border-top: 1px solid #EDEFF2 !important;
     box-shadow: none !important;
   }
-  #tab-pill { display: none !important; }
   .tab-btn {
     height: 52px; padding: 6px 0 4px !important; gap: 4px !important;
     border-radius: 10px; color: #99A2AD !important; font-size: 10.5px !important; font-weight: 600 !important;
@@ -12896,13 +12894,13 @@
   /* (1)(17) 하단 탭바 — 선택 탭이 스프링으로 미끄러지는 알약 + 골드 원 */
   .tabbar .tab-pill {
     position: absolute !important;
-    top: 7px; height: 42px;
+    top: 7px; height: 44px;
     border-radius: 14px !important;
     background: #F2F4F6 !important;
     box-shadow: none !important;
     opacity: 0; z-index: 0; pointer-events: none;
-    transition: left 0.24s cubic-bezier(0.34, 1.35, 0.64, 1),
-                width 0.24s cubic-bezier(0.34, 1.35, 0.64, 1),
+    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                 opacity 0.12s ease !important;
   }
   .tabbar .tab-pill.on { opacity: 1; }
@@ -12923,7 +12921,7 @@
 
 
   #tab-pill.tab-pill { display: block !important; }
-  #tab-pill.tab-pill.on { display: block !important; background: #EDEFF2 !important; }
+  #tab-pill.tab-pill.on { display: block !important; background: #F2F4F6 !important; }
 
   /* (2) 말로 하기 — 밝은 골드 + 진한 마이크 */
   .vp-fab-wrap .vp-fab,
@@ -14131,7 +14129,7 @@
   padding: 6px 6px calc(7px + env(safe-area-inset-bottom)) !important;
   overflow: visible !important;
 }
-.tabbar .tab-pill, #tab-pill.tab-pill, #tab-pill.tab-pill.on { display: none !important; opacity: 0 !important; }
+.tabbar .tab-pill { display: block !important; }
 .tabbar { grid-template-columns: repeat(5, 1fr) !important; }
 .tab-btn {
   height: 56px !important; padding: 4px 0 3px !important; gap: 3px !important;
@@ -15564,6 +15562,12 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 #tab-request.req-filled .cap53 .c53-b b { font-size: 14px; }
 #tab-request.req-filled .cap53 .c53-b span { display: none; }
 #tab-request.req-filled .line53-hint { display: none; }
+
+/* ⑥ 모션·탭 알약·가는 중 토스트 */
+@media (prefers-reduced-motion: reduce) {
+  .modal-sheet, .modal-backdrop.hidden.closing .modal-sheet { animation-duration: 0.01s !important; }
+}
+body.trk-on #toast.toast { top: var(--pr-trk-toast-top, 104px) !important; bottom: auto !important; }
 </style>
 
 </head>
@@ -19513,8 +19517,10 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
     if (!nav || !pill) return;
     const btn = nav.querySelector(".tab-btn.active");
     if (!btn || !btn.offsetWidth) { pill.classList.remove("on"); return; }
-    pill.style.left = (btn.offsetLeft + 5) + "px";
-    pill.style.width = (btn.offsetWidth - 10) + "px";
+    // v4.5.56 ⑥ 가운데 [+] 탭은 노란 원이 표시자 — 알약을 겹치지 않습니다.
+    if (btn.classList.contains("center")) { pill.classList.remove("on"); return; }
+    pill.style.left = (btn.offsetLeft + 4) + "px";
+    pill.style.width = (btn.offsetWidth - 8) + "px";
     pill.classList.add("on");
   }
   if (typeof window !== "undefined" && window.addEventListener) {
@@ -30357,6 +30363,7 @@ try {
   document.addEventListener("DOMContentLoaded", () => {
     // v4.5.56 ⑤ 첫 진입도 showPage로 — 푸터 숨김·탭 알약·하단 여백이 첫 화면부터 맞습니다.
     try { showPage("calls"); } catch (e) {}
+    requestAnimationFrame(() => { try { updateTabPill(); } catch (e) {} });
     initSplash();
     loadNotifSettings();
     loadPrefs();
@@ -32801,7 +32808,7 @@ try {
     // v4.5.39 직접 누른 경우 — 사파리/설정 안내를 확실하게 한 번 더
     if (opts && opts.manual) { gpsManualGuide(err); return; }
     if (code === 1) {
-      gpsTell("위치 권한이 꺼져 있어 기본 위치(김포 구래)로 보여 드려요 · 브라우저 설정에서 위치를 켜면 실제 내 위치가 나와요", "alert");
+      gpsTell("위치 권한이 꺼져 있어 기본 위치로 보여 드려요", "alert");
     } else if (code === 3) {
       gpsTell("위치를 찾는 데 시간이 걸려요 · 기본 위치(김포 구래)로 이어서 보여 드려요");
     } else {
@@ -36021,6 +36028,9 @@ try {
       var live = document.querySelector("#active-mission-area .mission-card.live");
       // 배달 진행 화면(픽 잡기 탭의 진행 카드)에서만 FAB를 숨깁니다 — 다른 탭에서는 그대로.
       document.body.classList.toggle("trk-on", !!(live && callsOn));
+      // v4.5.56 ⑥ 가는 중에는 토스트가 헤더 바로 아래 1줄 — 요청사항 카드·단계 버튼을 가리지 않습니다.
+      var hd = document.querySelector(".app-header");
+      if (hd && hd.offsetHeight) document.documentElement.style.setProperty("--pr-trk-toast-top", (hd.offsetHeight + 8) + "px");
     } catch (e) {}
   }
   window.prTrkSync = prTrkSync;
