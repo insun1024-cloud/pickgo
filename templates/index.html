@@ -33771,6 +33771,31 @@ try {
     return ov;
   }
 
+  // v4.5.57 M1 — 카카오맵에서도 200m 원 전체가 '보이는 지도 영역'(시트 위) 안에 꼭 차게 맞춥니다.
+  function kFitCircle57() {
+    if (!prKMap || !window.kakao || !window.kakao.maps || !window.kakao.maps.LatLngBounds) return false;
+    try {
+      const el = kMapEl();
+      if (!el || !el.clientWidth || !el.clientHeight) return false;
+      const c = boundaryCenterGeo();
+      const r = Number(boundaryRadius) || 200;
+      const dLat = r / 111320;
+      const dLng = r / (111320 * Math.cos((c[0] * Math.PI) / 180) || 1);
+      const b = new window.kakao.maps.LatLngBounds();
+      b.extend(kLatLng(c[0] - dLat, c[1] - dLng));
+      b.extend(kLatLng(c[0] + dLat, c[1] + dLng));
+      const hb = el.getBoundingClientRect();
+      const sheet = document.getElementById("m46-sheet");
+      const sb = sheet ? sheet.getBoundingClientRect() : null;
+      const coverB = sb ? Math.max(0, hb.bottom - sb.top) : 0;
+      const padTop = 14, padBottom = coverB + 14, padLR = 22;
+      prFitting = true;
+      prKMap.setBounds(b, padTop, padLR, padBottom, padLR);
+      setTimeout(function () { prFitting = false; }, 420);
+      return true;
+    } catch (e) { prFitting = false; return false; }
+  }
+
   function paintKakaoBoundary() {
     if (!prKMap) return null;
     if (prKCircle) { try { prKCircle.setMap(null); } catch (e) {} prKCircle = null; }
@@ -33778,12 +33803,12 @@ try {
     prKCircle = new window.kakao.maps.Circle({
       center: kLatLng(c[0], c[1]),
       radius: Number(boundaryRadius) || 1000,
-      strokeWeight: 1.4,
-      strokeColor: "#E0A800",
-      strokeOpacity: 0.9,
-      strokeStyle: "dashed",
-      fillColor: "#FFC800",
-      fillOpacity: 0.10
+      strokeWeight: 2,
+      strokeColor: "#14534E",
+      strokeOpacity: 0.95,
+      strokeStyle: "solid",
+      fillColor: "#14534E",
+      fillOpacity: 0.07
     });
     prKCircle.setMap(prKMap);
     prBoundaryCircle = prKCircle;   // 슬라이더 0.18초 감속 애니메이션이 그대로 동작합니다.
@@ -33948,8 +33973,8 @@ try {
       setTimeout(tightenK, 320);
 
       // 화면 맞춤 — 반경 원이 한눈에 들어오게, 사용자가 움직였으면 그대로 둡니다.
-      if (!prUserMoved) {
-        if (myRoute.from && myRoute.to && open.length) {
+      if (!prUserMoved || window.__prMapFit57) {
+        if (!kFitCircle57() && myRoute.from && myRoute.to && open.length) {
           // 내가 가는 길을 넣었을 때만 핀 전체를 한 화면에 — 그 전에는 내 동네(500m) 고정
           const near = prNearPts(open.map(function (c) { const g = geoForPlace(c.from_loc); return [g.lat, g.lng]; }), 3000);
           if (near.length >= 2) kFitPoints(near, 40);
@@ -33966,6 +33991,7 @@ try {
             try { prKMap.setLevel(prHomeLevel()); prKMap.setCenter(kLatLng(h.lat, h.lng)); } catch (e) {}
           }
         }
+        window.__prMapFit57 = false;
       }
       setTimeout(function () {
         try { map.relayout(); } catch (e) {}
