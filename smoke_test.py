@@ -672,7 +672,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.53", (c.get("/healthz").get_json() or {}).get("version") == "4.5.53",
+    check("앱 버전 4.5.56", (c.get("/healthz").get_json() or {}).get("version") == "4.5.56",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1410,8 +1410,8 @@ def client_checks():
           "margin-top: 5px" in css_block(".rc-track") and "gap: 6px" in css_block(".rc-track")
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
-    check("v4.5.53 캐시 키 갱신(버전·서비스워커·og 이미지)",
-          pickrun.APP_VERSION == "4.5.53" and "pickrun-shell-v58" in pickrun.SW_JS
+    check("v4.5.56 캐시 키 갱신(버전·서비스워커·og 이미지)",
+          pickrun.APP_VERSION == "4.5.56" and "pickrun-shell-v60" in pickrun.SW_JS
           and "/static/icons/icon-512.png?v=4553" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
@@ -1478,7 +1478,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v58" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v60" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -1864,9 +1864,10 @@ def client_checks():
           and "function pickRecentPick" in body and "api/repeat/recent" in body
           and "이 출발지 → 도착지·물품으로 올릴까요?" in body
           and 'id="repeat-confirm"' in body and "function focusRepeatFields" in body)
-    check("v4.5.18 ⑥ 시트 = 배경 0.18초 페이드 + 시트 0.22초 슬라이드 업/다운",
+    check("v4.5.18 ⑥ 시트 = 배경 0.18초 페이드 + 시트 0.28초 슬라이드 업(v4.5.56 감속)/0.2초 다운",
           "animation: fadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
-          and "animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
+          and "animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
+          and "animation: sheetDown 0.2s cubic-bezier(0.4, 0, 1, 1) forwards !important" in body
           and "@keyframes sheetDown" in body and "modal-backdrop.hidden.closing" in body
           and "function closeModal" in body and "closing" in body)
     check("v4.5.18 ⑦ 📣 내가 가는 길 공개(오늘만) — 동네 단위·상세 주소 비공개",
@@ -2080,19 +2081,20 @@ def client_checks():
           and body.count("내 가는 길") <= 9   # v4.5.40 AI 답변 실행 버튼 1곳 추가
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and "내가 가는 길 경로 입력하기" in body)
-    check("v4.5.53 공지사항 최신 = v4.5.53 · 푸터·서비스워커 버전 일치",
-          "앱 업데이트 안내" in body and "pickrun-shell-v58" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.53" and 't: "v4.5.53 업데이트' in body)
+    check("v4.5.56 공지사항 최신 = v4.5.56 · 푸터·서비스워커 버전 일치",
+          "앱 업데이트 안내" in body and "pickrun-shell-v60" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.56" and 't: "v4.5.56 업데이트' in body)
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
           and 'id="delete-modal"' in body and "function deleteAccount" in body
           and 'id="pref-marketing"' in body and 'id="pref-location"' in body
           and "checkDeleteReady" in body)
-    check("v4.5.16 차단한 사용자 목록 · 해제 · 픽에서 차단",
+    check("v4.5.16 차단한 사용자 목록 · 해제 · 픽에서 신고·차단(2탭 확인)",
           'id="blocks-modal"' in body and "function openBlocksSheet" in body
           and "function unblockUser" in body and "function blockUser" in body
-          and "이 요청자 차단" in body)
+          and 'id="block-confirm-modal"' in body and "function askBlockUser" in body
+          and "요청자 신고·차단" in body and "이 요청자 차단" not in body)
     check("v4.5.16 약관·정책 분리 보기(이용약관 · 개인정보 · 위치약관)",
           'id="policy-modal"' in body and "function openPolicySheet" in body
           and "/policy/" in body and "서비스 이용약관" in body and "개인정보처리방침" in body
@@ -2105,12 +2107,12 @@ def client_checks():
           "받는 분께 실시간 도착 링크 보내기" in body and "function quickSafeLink" in body
           and "function openSafeLink" in body and 'class="trk-safelink"' in body
           and "안심 링크 복사됐어요 · 카톡·문자에 바로 붙여넣기 하세요!" in body)
-    check("v4.5.18 스르륵 모션(배경 0.18s · 시트 0.22s · blur 중첩 제거)",
+    check("v4.5.18 스르륵 모션(배경 0.18s · 시트 0.28s 감속(v4.5.56) · blur 중첩 제거)",
           "animation: fadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
-          and "animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
+          and "animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important" in body
           and "backdrop-filter: none !important" in body
           and "transition-duration: 0.1s !important" in body
-          and "animation: sheetDown 0.22s" in body)
+          and "animation: sheetDown 0.2s" in body)
 
     pol = (c.get("/api/policy").get_json() or {})
     check("v4.5.16 /api/policy 3종 문서", len(pol.get("docs", [])) == 3)
@@ -2690,8 +2692,8 @@ def client_checks():
     check("v4.5.25 ⑮ 개인사업자 '픽런 654-05-03925' + 모든 모달 Escape",
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
-    check("v4.5.53 버전 통일 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.53" and "pickgo-shell" not in body
+    check("v4.5.56 버전 통일 · 전 버튼 검증 배선",
+          pickrun.APP_VERSION == "4.5.56" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -2961,10 +2963,10 @@ def client_checks():
           "function busyStart" in body and "function busyEnd" in body
           and "function busyBtn" in body and "busyStart(\"confirm-request\")" in body
           and "busyStart(\"advance:\" + id)" in body and ".is-busy" in body)
-    check("v4.5.53 버전 통일 = APP_VERSION · ?v=4553 · shell-v57",
+    check("v4.5.56 버전 통일 = APP_VERSION · ?v=4553 · shell-v60",
           f"PickRun v{pickrun.APP_VERSION} · 김포·검단구·서해구 서비스" in body and "?v=4553" in body
           and "?v=4534" not in body and "앱 업데이트 안내" in body
-          and "pickrun-shell-v58" in pickrun.SW_JS)
+          and "pickrun-shell-v60" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('class="zone-live"', 1)[0]
@@ -3200,10 +3202,10 @@ def client_checks():
           and '"켜짐 · 맑은 띠딩~ 소리와 10ms 톡"' not in body
           and 'id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>' in body
           and '"픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"' not in body)
-    check("v4.5.53 버전 = APP_VERSION · shell-v57 · ?v=4553 · 최신 공지 1건(n:true)",
-          pickrun.APP_VERSION == "4.5.53" and "pickrun-shell-v58" in pickrun.SW_JS
+    check("v4.5.56 버전 = APP_VERSION · shell-v60 · ?v=4553 · 최신 공지 1건(n:true)",
+          pickrun.APP_VERSION == "4.5.56" and "pickrun-shell-v60" in pickrun.SW_JS
           and "?v=4553" in body and "?v=4534" not in body
-          and 'window.APP_VERSION || "4.5.53"' in body
+          and 'window.APP_VERSION || "4.5.56"' in body
           and '{ t: "v4.5.34 업데이트 · 실시간 GPS · Gemini AI · 포트원 V2 · PWA 아이콘", d: "2026.12.10", n: false,' in body
           and '{ t: "v4.5.37 업데이트' in body)
 
@@ -3482,9 +3484,10 @@ def client_checks():
           'class="addr-back"' in body and 'id="addr-full-input"' in body
           and '#du-arrow-left' in body)
     check("v4.5.40 ② 오른쪽 [×] 지우기 버튼", 'id="addr-full-clear"' in body and "function addrFullClear()" in body)
-    check("v4.5.40 ② [현재 위치 · 집 · 회사] 원터치 칩",
-          'id="addr-quick-chips"' in body and 'addrQuick(\'now\')' in body
-          and 'addrQuick(\'home\')' in body and 'addrQuick(\'work\')' in body)
+    check("v4.5.56 ④ [집 · 회사 · 저장 · 현위치 · 지도] 원터치 칩 1줄",
+          'id="addr-quick-chips"' in body and "af53Pick('home')" in body
+          and "af53Pick('work')" in body and 'id="aq-now"' in body
+          and "af53FromMap()" in body and 'addrQuick(\'now\')' not in body)
     check("v4.5.40 ② 자주 가는 곳(★) · 최근 검색 목록",
           "자주 가는 곳</div>" in body and "최근 검색</div>" in body
           and "function paintAddrHome()" in body)
@@ -3518,8 +3521,9 @@ def client_checks():
     check("v4.5.41 ① 스크롤해도 1줄 바·칩은 위에 붙어 있음(sticky)",
           ".kr-top {" in body and "position: sticky; top: 0" in body)
     check("v4.5.41 ① 주소 검색 = 집 · 회사 · 저장 + 자주 가는 곳·최근 기록",
-          "addrShowFav()" in body and "function addrShowFav" in body
-          and "addrQuick('home')" in body and "addrQuick('work')" in body
+          "af53Pick('home')" in body and "af53Pick = function" in body
+          and "addrQuick('home')" not in body and "addrQuick('work')" not in body
+          and "function addrShowFav" in body
           and "자주 가는 곳" in body and "최근 검색" in body)
     check("v4.5.51 [말로 하기] 떠다니는 알약 제거 — 홈 hero 차콜 버튼 + 지도 검색창 마이크",
           "VP_FAB_PAGES = {}" in body and "function vpFabSync" in body
@@ -3629,7 +3633,8 @@ def client_checks():
     check("v4.5.45 (24) 채팅 = 섹션 헤더·알약·화살표 없이 한 리스트 + 푸터는 내 정보로",
           'class="tl-row"' in body and "actRooms.map(rowHtml)" in body
           and "tt-role" not in body and 'class="talk-tags"' not in body
-          and 'foot.style.display = (activeTab === "mypickgo")' in body)
+          and 'foot.hidden = (activeTab !== "mypickgo")' in body
+          and '<footer class="app-footer" hidden>' in body)
     check("v4.5.42 (12) 내 정보 = 4단계 진행 바(매칭 중~문 앞 도착) + 도착 구간",
           '"매칭 중", "물건 받으러 가는 중", "전달하러 가는 중", "문 앞 도착"' in body
           and "도착 예정`;" in body and ".act-help { width: auto" in body
@@ -3638,8 +3643,8 @@ def client_checks():
           "transform: scale(0.97)" in body and 'pickrunSound("pick")' in body
           and "function useHomeWorkRoute" in body
           and "카카오로 3초 시작" in body and "function authProvider" in body)
-    check("v4.5.53 버전 = APP_VERSION · shell-v57 · ?v=4553 · 공지 최신 v4.5.53",
-          pickrun.APP_VERSION == "4.5.53" and "pickrun-shell-v58" in pickrun.SW_JS
+    check("v4.5.56 버전 = APP_VERSION · shell-v60 · ?v=4553 · 공지 최신 v4.5.56",
+          pickrun.APP_VERSION == "4.5.56" and "pickrun-shell-v60" in pickrun.SW_JS
           and "?v=4553" in body and "앱 업데이트 안내" in body)
 
     # ══ v4.5.45 11대 보완 — 음성 실연동 · 공식로고 · 스와이프 · 60fps ══════════
@@ -3841,16 +3846,18 @@ def client_checks():
           'class="addr-detail hidden" id="req-from-detail-wrap"' in body
           and 'class="addr-detail hidden" id="req-to-detail-wrap"' in body
           and "function prSyncAddrDetail(" in body)
-    check("v4.5.45 (22) 1 어디서 → 어디로 + 출발·도착 마이크",
+    check("v4.5.56 ① 1 어디서 → 어디로 + 마이크는 1줄 입력칸 1개만(출발·도착 마이크 0)",
           '<span class="rs-no">1</span><span class="rs-title">어디서 → 어디로</span>' in body
           and "1·2" not in body.split('id="tab-request"')[1].split('class="rt-hero"')[0]
-          and 'onclick="event.stopPropagation();startReqVoice(\'from\')"' in body
-          and 'onclick="event.stopPropagation();startReqVoice(\'to\')"' in body)
+          and body.count('class="rt-mic"') == 0
+          and 'class="l53-mic"' in body and "function pr56HasSR" in body
+          and ".no-sr .l53-mic { display: none !important; }" in body
+          and "한 줄로 적으면 출발·도착·물건·금액을 AI가 나눠 담아요</div>" in body)
     check("v4.5.45 (23) 받아쓰기+정리 1회 호출 + 1.0초 무음",
           '@app.post("/api/ai/voice/pick")' in app_src and "function vpVoicePickOnce(" in body
           and 'fetch("api/ai/voice/pick"' in body and "now - vpLastLoud > 1000" in body)
     check("v4.5.45 (24) 채팅 목록 3줄 + 푸터는 내 정보에서만",
-          'foot.style.display = (activeTab === "mypickgo")' in body
+          'foot.hidden = (activeTab !== "mypickgo")' in body
           and 'class="tl-sub"' in body)
     check("v4.5.45 (25) 알림함 설정 = 키워드·방해금지·알림음·픽/채팅",
           "function openNotifSettingsModal(" in body and "function addKeyword(" in body
@@ -3895,9 +3902,9 @@ def client_checks():
           os.path.getsize(icon46) > 3000
           and os.path.getsize(os.path.join(HERE, "static", "icons", "apple-touch-icon-180.png")) > 1000
           and os.path.getsize(os.path.join(HERE, "static", "favicon.png")) > 300)
-    check("v4.5.47 (1)(17) 탭 알약 = left/width 스프링 0.24s cubic-bezier(0.34, 1.35, 0.64, 1)",
+    check("v4.5.56 ⑥ 탭 알약 = left/width 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 표시 복원",
           ".tabbar .tab-pill {" in body
-          and "transition: left 0.24s cubic-bezier(0.34, 1.35, 0.64, 1)" in body
+          and "transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1)" in body
           and "#tab-pill.tab-pill.on { display: block !important;" in body)
     check("v4.5.47 (1)(17) [+ 픽 올리기] = 골드 원 + 진한 + (시커먼 원 0)",
           ".tab-btn.center .fab {" in body and "width: 44px !important; height: 44px !important;" in body
@@ -4043,7 +4050,7 @@ def client_checks():
           and 'content="width=device-width, initial-scale=1.0, viewport-fit=cover' in body)
     check("v4.5.47 (7) 내부 개발 문구 화면에서 제거 (설정 안쪽만)",
           "대기업 기준 21대" not in body and "골드 시그니처" not in body
-          and "앱 버전 <b>v4.5.53</b> (최신)" in body)
+          and "앱 버전 <b>v4.5.56</b> (최신)" in body)
     check("v4.5.47 (7) 예시 라벨 + 3,000원 ↔ 총 3,500원 1줄 안내",
           'id="lt-demo"' in body and "예시 화면이에요" in body
           and "심부름비 3,000원 + 안심이용료 500원 = <b>총 3,500원부터</b>" in body)
@@ -4058,8 +4065,8 @@ def client_checks():
     check("v4.5.47 (8) 차량번호판 = 배달 중 한정 노출 · 완료 즉시 서버 삭제 (localStorage 표기 0)",
           "번호판은 배정된 픽러너에게 배달 중에만 보이고, 전달 완료 즉시 서버에서 자동 삭제" in body
           and "localStorage)에만 저장" not in body)
-    check("v4.5.53 (0) 버전 = APP_VERSION 4.5.53 · SW pickrun-shell-v58 · ?v=4553",
-          pickrun.APP_VERSION == "4.5.53" and "pickrun-shell-v58" in pickrun.SW_JS
+    check("v4.5.56 (0) 버전 = APP_VERSION 4.5.56 · SW pickrun-shell-v60 · ?v=4553",
+          pickrun.APP_VERSION == "4.5.56" and "pickrun-shell-v60" in pickrun.SW_JS
           and "?v=4553" in body and "?v=4548" not in body)
 
     check("v4.5.47 실서버 healthz·SW 버전 일치", True)
@@ -4126,9 +4133,9 @@ def client_checks():
     # ══════════════════════════════════════════════════════════════════════
     # v4.5.51 · 8대 시그니처 통합 — 소리·PTR·말로 파서·3색·탁 모션·1초·지도·4종
     # ══════════════════════════════════════════════════════════════════════
-    check("v4.5.53 버전 = APP_VERSION 4.5.53 · SW v57 · ?v=4553",
-          pickrun.APP_VERSION == "4.5.53" and "pickrun-shell-v58" in pickrun.SW_JS
-          and "?v=4553" in body and 'window.APP_VERSION || "4.5.53"' in body)
+    check("v4.5.56 버전 = APP_VERSION 4.5.56 · SW v60 · ?v=4553",
+          pickrun.APP_VERSION == "4.5.56" and "pickrun-shell-v60" in pickrun.SW_JS
+          and "?v=4553" in body and 'window.APP_VERSION || "4.5.56"' in body)
     check("v4.5.51 ① 스플래시 = '띵' 없이 150ms 필터링 노이즈 '쓱' 1회 · gain 0.025",
           "function splashSwish()" in body and "const dur = 0.15;" in body
           and "linearRampToValueAtTime(0.025" in body
@@ -4171,7 +4178,7 @@ def client_checks():
           and "navigator.vibrate([10, 40, 10])" in body and "buzz(10);" in body)
     check("v4.5.51 ⑥ 첫 카드 37~44% · 16px 여백 통일 · 중복 가격 줄 삭제",
           "id=\"pr-price-line\"" not in body
-          and "#tab-calls #call-list { margin: 0 !important; padding: 6px 16px 96px !important; }" in body
+          and "#tab-calls #call-list { margin: 0 !important; padding: 6px 16px 8px !important; }" in body
           and ".course-float { left: 16px !important; right: 16px !important; }" in body
           and "min-height: 52px !important" in body)
     check("v4.5.51 ⑦ 픽존 지도 GPS 자동 중심 + 핀·목록 같은 좌표 기준",
@@ -4363,10 +4370,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.53", health.get("version") == "4.5.53", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.56", health.get("version") == "4.5.56", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v58", "pickrun-shell-v58" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v60", "pickrun-shell-v60" in swjs)
         with urllib.request.urlopen(BASE + "/terms", timeout=10) as resp:
             live_terms = resp.read().decode()
         with urllib.request.urlopen(BASE + "/privacy", timeout=10) as resp:
