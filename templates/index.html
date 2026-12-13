@@ -2237,6 +2237,17 @@
     gap: 10px;
     text-align: center;
   }
+  /* v4.5.56 ⑤ 약관·사업자 푸터는 [내 정보]에서만 — 첫 로딩(픽 잡기)에는 1줄 링크로 */
+  .app-footer[hidden] { display: none !important; }
+  .home-biz-link {
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    width: auto; min-height: 44px; height: 44px; margin: 12px auto 8px; padding: 0 14px;
+    border: 0; border-radius: 10px; background: none; font-family: inherit;
+    font-size: 12px; font-weight: 500; color: #6B7684; letter-spacing: -0.01em; cursor: pointer;
+  }
+  .home-biz-link:active { background: #F4F5F7; }
+  .home-biz-link .hb-go { color: #8B95A1; font-size: 13px; line-height: 1; }
+  body.calls-on #app-main { padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
   .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
   .footer-link {
     display: inline-flex;
@@ -13373,9 +13384,10 @@
   #tab-request .field { margin-bottom: 8px !important; }
 
 
-  /* (2)(4) 말로 하기 버튼이 마지막 카드·초대 배너의 [+ 담기]를 가리지 않게 여백 */
-  #tab-calls .zone-live { padding-bottom: 96px !important; }
-  #tab-calls .ref-banner { margin-bottom: 104px !important; }
+  /* (2)(4) 말로 하기 버튼이 마지막 카드·초대 배너의 [+ 담기]를 가리지 않게 여백
+     v4.5.56 ⑤ 목록 끝 = [사업자 정보] 링크 — 링크 뒤 공백을 24px 이하로 줄입니다(푸터가 사라진 자리). */
+  #tab-calls .zone-live { padding-bottom: 0 !important; }
+  #tab-calls .ref-banner { margin-bottom: 0 !important; }
 
 
   /* (13) 검정 덩어리 줄이기 — 말로 5초 히어로도 크림 골드 톤으로 */
@@ -14468,7 +14480,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
   /* ── (1) 좌우 여백 16px 통일 — 이중 패딩(30/15/12 혼용) 제거 ───────────── */
   .header-row { padding-left: 16px !important; padding-right: 16px !important; }
   .vp-fab-wrap.is-off { display: none !important; }
-  #tab-calls #call-list { margin: 0 !important; padding: 6px 16px 96px !important; }
+  #tab-calls #call-list { margin: 0 !important; padding: 6px 16px 8px !important; }
   body.has-tray #call-list { padding-bottom: 84px !important; }
   .pr-hero { padding-left: 16px !important; padding-right: 16px !important; }
   .course-float { left: 16px !important; right: 16px !important; }
@@ -15893,6 +15905,11 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
             <span class="rb-s" id="ref-banner-sub">나도·친구도 <b>500원 무료</b> · 첫 픽을 완료하면 바로 지급</span>
           </span>
           <span class="rb-cta">초대하기 <span aria-hidden="true">›</span></span>
+        </button>
+
+        <!-- v4.5.56 ⑤ 첫 화면 법적 표기 — 푸터 전체 대신 [사업자 정보] 1줄 링크(누르면 기존 사업자정보 시트) -->
+        <button type="button" class="home-biz-link" onclick="openBizInfo()" aria-label="사업자 정보 보기">
+          사업자 정보 <span class="hb-go" aria-hidden="true">›</span>
         </button>
 
       </div>
@@ -17583,7 +17600,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
       <div id="inq-list" style="padding:0 18px 10px;"></div>
     </section>
 
-    <footer class="app-footer">
+    <footer class="app-footer" hidden>
       <div class="footer-links">
         <button type="button" class="footer-link" onclick="openTerms()"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>이용약관 및 운영수칙 보기</button>
         <a class="footer-link" href="/privacy" target="_blank" rel="noopener"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>개인정보처리방침</a>
@@ -19443,8 +19460,10 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
     const main = document.getElementById("app-main");
     if (main) main.scrollTop = 0;
     // v4.5.45(24) 약관·사업자 푸터는 [내 정보]에서만 — 채팅 화면을 시원하게 비웁니다.
+    // v4.5.56 ⑤ 서버 렌더부터 hidden — 첫 로딩(픽 잡기)에 푸터가 보였다 사라지는 깜빡임 제거
     const foot = document.querySelector(".app-footer");
-    if (foot) foot.style.display = (activeTab === "mypickgo") ? "" : "none";
+    if (foot) foot.hidden = (activeTab !== "mypickgo");
+    document.body.classList.toggle("calls-on", page === "calls");
     updateTabPill();
     // v4.5.46 (12)(14) 올리기 화면에서만 하단 고정 올리기 바가 보입니다
     document.body.classList.toggle("req-on", page === "request");
@@ -30281,6 +30300,8 @@ try {
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    // v4.5.56 ⑤ 첫 진입도 showPage로 — 푸터 숨김·탭 알약·하단 여백이 첫 화면부터 맞습니다.
+    try { showPage("calls"); } catch (e) {}
     initSplash();
     loadNotifSettings();
     loadPrefs();
