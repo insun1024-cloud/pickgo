@@ -10236,7 +10236,7 @@
   }
   .addr-full.open { transform: translateY(0); visibility: visible; transition: transform 0.32s var(--pr-ease); }
   .addr-full-top {
-    flex: 0 0 auto; padding: calc(15px + env(safe-area-inset-top)) 14px 12px;
+    flex: 0 0 auto; padding: calc(15px + env(safe-area-inset-top)) 16px 12px;
     border-bottom: 1px solid #F2F4F6; background: #FFFFFF;
   }
   .addr-full-head { display: flex; align-items: center; gap: 6px; }
@@ -10253,7 +10253,7 @@
     background: #F4F5F7; border: 1px solid transparent;
     transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
-  .addr-search:focus-within { background: #FFFFFF; border-color: #FFC800; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.14); }
+  .addr-search:focus-within { background: #FFFFFF; border-color: #1F7A72; box-shadow: 0 0 0 3px rgba(31, 122, 114, 0.12); }
   .addr-search .af-s-ico { width: 18px; height: 18px; flex: 0 0 18px; --i1: #8A94A3; --i2: #8A94A3; }
   .addr-search input {
     flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent;
@@ -10267,15 +10267,16 @@
   .addr-clear[hidden] { display: none !important; }
   .addr-clear .duo { width: 12px; height: 12px; --i1: #FFFFFF; --i2: #FFFFFF; }
   .addr-clear:active { transform: scale(0.92); }
-  .addr-quick { display: flex; gap: 8px; margin-top: 10px; }
+  .addr-quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 10px 0 0; }
   .aq-chip {
-    flex: 1 1 0; min-width: 0; height: 42px; padding: 0 8px; border-radius: 11px;
+    min-width: 0; height: 44px; padding: 0 2px; border-radius: 12px;
     border: 1px solid #E8EBEE; background: #FFFFFF; color: #191F28;
-    font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: -0.02em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
     transition: transform 0.14s var(--pr-spring), background 0.16s ease;
+    white-space: nowrap;
   }
-  .aq-chip .duo { width: 16px; height: 16px; flex: 0 0 16px; --i1: #191F28; --i2: #FFC800; }
+  .aq-chip .duo { width: 15px; height: 15px; flex: 0 0 15px; --i1: #191F28; --i2: #FFC800; }
   .aq-chip:active { transform: scale(0.975); background: #F7F8FA; }
   .addr-full-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 16px 40px; }
   .addr-full-list { display: flex; flex-direction: column; }
@@ -15358,7 +15359,7 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
 .af53-recent-row span { flex: 1 1 auto; min-width: 0; font-size: 14.5px; font-weight: 600; color: var(--v53-charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .af53-recent-row button { width: 44px; height: 44px; border: 0; background: none; color: var(--v53-gray2); font-size: 16px; }
 #addr-full input, .addr-full input, .af-input { box-shadow: none !important; }
-#addr-full input:focus, .addr-full input:focus, .af-input:focus { outline: none !important; border-color: var(--v53-teal2) !important; box-shadow: 0 0 0 2px var(--v53-teal2) !important; }
+#addr-full input:focus, .addr-full input:focus, .af-input:focus { outline: none !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
 .addr-full .search-ico, .addr-full .af-ico { color: var(--v53-charcoal) !important; --i1: var(--v53-charcoal) !important; --i2: var(--v53-charcoal) !important; }
 .addr-full .af-kakao, .af-kakao { min-height: 48px; font-size: 16px; font-weight: 600; color: var(--v53-charcoal) !important; }
 .addr-full .af-sub, .af-sub { font-size: 14px; font-weight: 600; color: #70737C !important; }
@@ -18136,10 +18137,11 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
       </div>
     </div>
     <div class="addr-quick" id="addr-quick-chips" role="group" aria-label="원터치 주소">
-      <button type="button" class="aq-chip" id="aq-now" onclick="addrQuick('now')"><svg class="duo" aria-hidden="true"><use href="#du-pin"/></svg>현재 위치</button>
-      <button type="button" class="aq-chip" onclick="addrQuick('home')"><svg class="duo" aria-hidden="true"><use href="#du-home"/></svg>집</button>
-      <button type="button" class="aq-chip" onclick="addrQuick('work')"><svg class="duo" aria-hidden="true"><use href="#du-building"/></svg>회사</button>
-      <button type="button" class="aq-chip" onclick="addrShowFav()"><svg class="duo" aria-hidden="true"><use href="#du-star"/></svg>저장</button>
+      <button type="button" class="aq-chip" onclick="af53Pick('home')"><svg class="duo" aria-hidden="true"><use href="#du-home"/></svg>집</button>
+      <button type="button" class="aq-chip" onclick="af53Pick('work')"><svg class="duo" aria-hidden="true"><use href="#du-building"/></svg>회사</button>
+      <button type="button" class="aq-chip" onclick="openFavPlaces()"><svg class="duo" aria-hidden="true"><use href="#du-star"/></svg>저장</button>
+      <button type="button" class="aq-chip" id="aq-now" onclick="af53Current()"><svg class="duo" aria-hidden="true"><use href="#du-gps"/></svg>현위치</button>
+      <button type="button" class="aq-chip" onclick="af53FromMap()"><svg class="duo" aria-hidden="true"><use href="#du-route"/></svg>지도</button>
     </div>
   </div>
   <div class="addr-full-body" id="addr-full-body">
@@ -24670,7 +24672,8 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
     el.setAttribute("aria-hidden", "false");
     document.body.classList.add("addr-full-on");
     const nowChip = document.getElementById("aq-now");
-    if (nowChip) nowChip.classList.toggle("hidden", key !== "rfrom");
+    // v4.5.56 ④ [집·회사·저장·현위치·지도] 5칸 1줄 — 출발·도착 모두 현위치를 숨기지 않습니다(집·회사 저장 화면만 제외)
+    if (nowChip) nowChip.classList.toggle("hidden", key === "pf");
     if (typeof buzz === "function") buzz(8);
     setTimeout(() => { try { inp && inp.focus(); } catch (e) {} }, 260);
   }
@@ -37433,9 +37436,7 @@ try {
   wrap("renderReceiptCard", function () { setTimeout(v53TrackPaint, 0); });
   wrap("renderWaitingCard", function () { setTimeout(v53TrackPaint, 0); });
   wrap("paintAddrHome", function () {
-    var box = $("addr-full-list");
-    if (!box) return;
-    if (!box.querySelector("#af53-chips")) box.insertAdjacentHTML("afterbegin", addrChipsHtml());
+    // v4.5.56 ④ 집·회사·저장·현위치·지도는 헤더 1줄(.addr-quick)로 통일 — 본문 칩 줄은 넣지 않습니다(2중복 제거).
   });
   wrap("applyScanFields", function () {});
   wrap("renderMyPickgo", function () {
