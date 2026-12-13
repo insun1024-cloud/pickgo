@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.56"
+APP_VERSION = "4.5.57"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -244,6 +244,10 @@ ARRIVAL_WAIT_SEC = 5 * 60
 # 진행 중인 픽·코스가 있으면 새 픽을 잡거나 코스에 담을 수 없습니다. (정시 도착 보호)
 COURSE_LOCK_MESSAGE = "진행 중인 코스를 마친 뒤 새로 담을 수 있어요 — 정시 도착 보호"
 COURSE_MAX = 3
+
+# v4.5.57 C1 — 픽러너가 고른 이동수단 코드(앱 원본)와 한국어 라벨. 서버는 원본을 저장만 합니다.
+TRANSIT_CODES = ("walk", "bike", "kick", "transit", "car")
+TRANSIT_LABELS = {"walk": "도보", "bike": "자전거", "kick": "킥보드", "transit": "대중교통", "car": "차량"}
 
 # ── v4.5.8 물건값 수금·대납 원천 차단 ──────────────────────────
 # 픽런은 운송 심부름만 중개합니다. 물건값을 받아 오거나 대신 결제하는 요청은
@@ -642,8 +646,15 @@ def ai_eta_answer(row):
         return "출발·도착 주소를 넣으면 거리와 예상 시간을 계산해 드려요"
     dist_txt = f"약 {near/1000:.1f}km" if near >= 1000 else f"약 {near}m"
     mode_txt = str(row["transit"] or "")
-    speed = 400 if "차" in mode_txt else (250 if "자전거" in mode_txt else 70)
-    label = "차량" if speed == 400 else ("자전거" if speed == 250 else "도보")
+    # v4.5.57 C1 — DB에는 코드(walk·bike·kick·transit·car)가 저장되므로 코드와 옛 한글 표기를 함께 읽습니다.
+    if mode_txt == "car" or "차" in mode_txt:
+        speed, label = 400, "차량"
+    elif mode_txt == "transit" or "대중교통" in mode_txt:
+        speed, label = 260, "대중교통"
+    elif mode_txt in ("bike", "kick") or "자전거" in mode_txt or "킥" in mode_txt:
+        speed, label = 250 if mode_txt != "kick" else 220, ("자전거" if mode_txt != "kick" else "킥보드")
+    else:
+        speed, label = 70, "도보"
     if int(row["level_carry"] or 0):
         speed, label = 400, "차량"
     mins = max(1, int(round(near / speed)))
@@ -1289,7 +1300,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v60";
+const CACHE_NAME = "pickrun-shell-v61";
 const SHELL = [
   "/",
   "/terms",
@@ -3514,7 +3525,8 @@ def accept_call(cid):
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     raw_transit = (data.get("transit") or "").strip()
-    transit = raw_transit if raw_transit in ("walk", "bike", "car") else ""
+    # v4.5.57 C1 — 앱이 고른 수단 원본을 그대로 저장합니다(대중교통을 도보로 덮지 않음).
+    transit = raw_transit if raw_transit in TRANSIT_CODES else ""
     try:
         eta_min = max(1, int(data.get("eta_min") or 0))
     except (TypeError, ValueError):
@@ -3536,7 +3548,7 @@ def accept_call(cid):
             return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
         # v4.5.11 차량 수평 운반 픽은 차량 픽러너만 수락할 수 있습니다.
         if int(row["level_carry"] or 0):
-            if transit in ("walk", "bike"):
+            if transit in ("walk", "bike", "kick"):
                 return jsonify(ok=False, blocked="level_carry", error=LEVEL_CARRY_MESSAGE), 400
             transit = "car"
         elif not transit:
@@ -3550,7 +3562,7 @@ def accept_call(cid):
             "WHERE id = ?",
             (uid, nick, transit, transit, eta_min, int(time.time()), cid),
         )
-        _log_event(conn, cid, "accepted", nick, {"walk": "도보", "bike": "자전거", "car": "차량"}.get(transit, transit))
+        _log_event(conn, cid, "accepted", nick, TRANSIT_LABELS.get(transit, transit))
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn, uid))
     finally:
@@ -3563,7 +3575,8 @@ def start_course():
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     mode = (data.get("mode") or "walk").strip()
-    if mode not in ("walk", "bike", "car"):
+    # v4.5.57 C1 — 코스 출발도 앱이 고른 수단 원본을 유지합니다(킥보드·대중교통 포함).
+    if mode not in TRANSIT_CODES:
         mode = "walk"
     raw_ids = data.get("ids")
     eta_map = data.get("eta") if isinstance(data.get("eta"), dict) else {}
@@ -3620,7 +3633,7 @@ def start_course():
                 (uid, nick, course_id, pos, mode, mode, eta_min, started, cid),
             )
             _log_event(conn, cid, "course_started", nick,
-                       f"{pos}번째 · " + {"walk": "도보", "bike": "자전거", "car": "차량"}.get(mode, mode))
+                       f"{pos}번째 · " + TRANSIT_LABELS.get(mode, mode))
         conn.commit()
         return jsonify(
             ok=True,
