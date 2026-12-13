@@ -15694,6 +15694,14 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 }
 #tab-request .req-acc-toggle .ra-t { white-space: nowrap; }
 
+/* R1 — 고정 CTA 바로 위에 흰 페이드 — 스크롤 내용이 반쯤 잘려 보이지 않게 */
+body.req-on::after {
+  content: ""; position: fixed; left: 0; right: 0;
+  bottom: calc(100px + env(safe-area-inset-bottom)); height: 24px;
+  background: linear-gradient(to top, #FFFFFF 55%, rgba(255, 255, 255, 0));
+  z-index: 61; pointer-events: none;
+}
+
 /* T1 · T4 — 가는 중: 지도 위 칩은 [전체경로·내 위치] 2개만, 네이버 길찾기는 탭바 위 풀폭 48px 1차 CTA */
 .nav-cta57 { display: none; }
 .nav-cta57.hidden { display: none !important; }
