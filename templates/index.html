@@ -15553,6 +15553,16 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
   letter-spacing: -0.01em; text-align: center; cursor: pointer; }
 .sheet-report-link:active { color: #191F28; }
 .modal-sheet .blk-yes { background: #FFFFFF !important; color: #B42318 !important; border: 1px solid #E5E8EB !important; }
+
+/* ① 픽 올리기 — 상단 1겹: 마이크 1개(미지원 숨김) · 힌트 1줄 · 채운 뒤 요약 1개 */
+.no-sr .l53-mic { display: none !important; }
+#tab-request .line53-hint { line-height: 1.4; }
+#tab-request.req-filled .cap53 { min-height: 48px; padding: 6px 12px; border-radius: 14px; }
+#tab-request.req-filled .cap53 .c53-ic { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 8px; }
+#tab-request.req-filled .cap53 .c53-ic .duo { width: 15px; height: 15px; }
+#tab-request.req-filled .cap53 .c53-b b { font-size: 14px; }
+#tab-request.req-filled .cap53 .c53-b span { display: none; }
+#tab-request.req-filled .line53-hint { display: none; }
 </style>
 
 </head>
@@ -16255,7 +16265,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
         </button>
         <button type="submit" class="l53-go">채우기</button>
       </form>
-      <div class="line53-hint">한 줄로 적으면 출발·도착·물건·금액을 AI가 나눠 담아요 · 키보드의 마이크를 눌러 말해도 돼요</div>
+      <div class="line53-hint">한 줄로 적으면 출발·도착·물건·금액을 AI가 나눠 담아요</div>
       <!-- 캡처가 읽은 값 — ①~④ 틸 박스 + 신뢰도 3단 (JS가 채움) -->
       <div class="capres hidden" id="capres53" role="status" aria-live="polite"></div>
 
@@ -16267,8 +16277,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
           <div class="rt-field">
             <svg class="duo rt-ico" aria-hidden="true"><use href="#du-depart"/></svg>
             <input id="req-from" type="text" placeholder="주소·건물명으로 검색" autocomplete="off" inputmode="none" onpointerdown="event.preventDefault();setAddrTarget('from');openAddrFull('from')" onfocus="setAddrTarget('from')" oninput="onAddrInput('from', this.value)">
-            <button type="button" class="rt-mic" onclick="event.stopPropagation();startReqVoice('from')" aria-label="말로 출발지 찾기"><svg class="duo" aria-hidden="true"><use href="#du-mic"/></svg></button>
-            <button type="button" class="rt-find" onclick="openAddrSearch('from')" aria-label="전국 주소 검색 열기"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg></button>
+            <button type="button" class="rt-find" onclick="openAddrSearch('from')" aria-label="주소 검색 열기"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg></button>
           </div>
           <div class="addr-sugg hidden" id="req-from-sugg" role="listbox" aria-label="출발지 주소 후보"></div>
           <!-- v4.5.46 (10) 상세 주소는 [동·호수 추가]를 누를 때만 — 출발·도착을 바짝 붙입니다 -->
@@ -16291,8 +16300,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
           <div class="rt-field">
             <svg class="duo rt-ico" aria-hidden="true"><use href="#du-arrive"/></svg>
             <input id="req-to" type="text" placeholder="주소·건물명으로 검색" autocomplete="off" inputmode="none" onpointerdown="event.preventDefault();setAddrTarget('to');openAddrFull('to')" onfocus="setAddrTarget('to')" oninput="onAddrInput('to', this.value)">
-            <button type="button" class="rt-mic" onclick="event.stopPropagation();startReqVoice('to')" aria-label="말로 도착지 찾기"><svg class="duo" aria-hidden="true"><use href="#du-mic"/></svg></button>
-            <button type="button" class="rt-find" onclick="openAddrSearch('to')" aria-label="전국 주소 검색 열기"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg></button>
+            <button type="button" class="rt-find" onclick="openAddrSearch('to')" aria-label="주소 검색 열기"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg></button>
           </div>
           <div class="addr-sugg hidden" id="req-to-sugg" role="listbox" aria-label="도착지 주소 후보"></div>
           <button type="button" class="addr-add" id="req-to-detail-chip" onclick="toggleAddrDetail46('to')" aria-expanded="false" aria-controls="req-to-detail-wrap"><svg class="ln-ic" aria-hidden="true"><use href="#ln-plus"/></svg>동·호수 추가</button>
@@ -23895,6 +23903,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
   function hideReqSum() {
     const el = document.getElementById("req-fill-note");
     if (el) el.classList.add("hidden");
+    try { pr56ReqFilled(false); } catch (e) {}
   }
   window.hideReqSum = hideReqSum;
 
@@ -23942,6 +23951,8 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
       setText("rs-price", priceN ? priceN.toLocaleString() + "원" : "추천 금액");
       const el = document.getElementById("req-fill-note");
       if (el) el.classList.remove("hidden");
+      // v4.5.56 ① 채운 뒤에는 확인 카드 1개만 — 캡처 카드는 48px 1줄로 접습니다.
+      try { pr56ReqFilled(true); } catch (e) {}
       // 이미 금액이 정해졌으면(캡처·음성) 더 낮은 '추천 금액'을 다시 권하지 않습니다.
       if (priceN >= 3000) {
         const pgEl = document.getElementById("price-guide");
@@ -36641,7 +36652,7 @@ try {
           '<span class="cr-s ' + r[3] + '">' + (r[3] === "ok" ? "✓ 읽음" : r[3] === "check" ? "확인" : "직접") + "</span></div>";
       }).join("") +
       '<div class="capres-note">물건값은 <b>참고(앱 결제 아님)</b>예요 · 틀린 칸을 눌러 고치세요</div>';
-    cap.classList.remove("hidden");
+    cap.classList.toggle("hidden", pr56HasFillNote());
     if (text) toast("한 줄에서 채웠어요 · 틀린 칸만 눌러 고치세요", "depart");
   }
   window.hideCapres = function () { var el = $("capres53"); if (el) el.classList.add("hidden"); };
@@ -36670,7 +36681,7 @@ try {
                 (x[3] ? (x[0] === "④" ? "확인" : "✓ 읽음") : "직접") + "</span></div>";
             }).join("") +
             '<div class="capres-note">읽은 위치를 표시했어요 · 물건값은 <b>참고(앱 결제 아님)</b></div>';
-          cap.classList.remove("hidden");
+          cap.classList.toggle("hidden", pr56HasFillNote());
         }
       } catch (e) { logErr("capres", e && e.message); }
       return r;
@@ -36680,6 +36691,25 @@ try {
 
   /* ═══════════ 4-2. 음성 — SpeechRecognition 1차 경로 제거 (보조는 키보드 마이크) ═══════════ */
   window.__v53NoSR = true;
+  /* v4.5.56 ① 마이크는 1개 뿐 — 지원 기기에서만 보입니다(미지원·카톡 인앱은 숨김). 높이로 판정하지 않습니다. */
+  function pr56HasSR() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var inapp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(navigator.userAgent || "");
+    return !!SR && !inapp;
+  }
+  if (!pr56HasSR()) { try { document.body.classList.add("no-sr"); } catch (e) {} }
+  /* 채운 뒤 확인 카드(#req-fill-note)가 떠 있으면 4행 상세(#capres53)는 겹쳐 띄우지 않습니다 — 요약은 1개만. */
+  function pr56HasFillNote() {
+    var n = document.getElementById("req-fill-note");
+    return !!(n && !n.classList.contains("hidden"));
+  }
+  function pr56ReqFilled(on) {
+    var t = document.getElementById("tab-request");
+    if (t) t.classList.toggle("req-filled", !!on);
+    if (on) { var c = document.getElementById("capres53"); if (c) c.classList.add("hidden"); }
+  }
+  window.pr56ReqFilled = pr56ReqFilled;
+  window.pr56HasFillNote = pr56HasFillNote;
   function srFallbackNote(why) {
     var msg = {
       "inapp": "카카오톡 대신 Chrome·Safari로 열면 마이크를 쓸 수 있어요 · 지금은 한 줄로 적어 주세요",
