@@ -13139,13 +13139,15 @@
   .req-bar { display: none; }
   body.req-on .req-bar {
     display: flex; align-items: center; gap: 8px;
-    position: fixed; left: 10px; right: 10px;
-    bottom: calc(78px + env(safe-area-inset-bottom));
+    position: fixed; left: 16px; right: 16px;
+    bottom: calc(100px + env(safe-area-inset-bottom));
     z-index: 62; height: 60px; padding: 0 8px 0 14px;
     border-radius: 18px; border: 1px solid #EDEFF2; background: #FFFFFF;
     box-shadow: 0 14px 30px rgba(17, 24, 32, 0.16);
   }
-  body.req-on #tab-request { padding-bottom: 92px !important; }
+  /* v4.5.56 ② 가운데 + 원과 CTA 카드 사이 16px 이상 · 본문 여백도 CTA 높이만큼 */
+  body.req-on #tab-request { padding-bottom: calc(172px + env(safe-area-inset-bottom)) !important; }
+  body.req-on #app-main { padding-bottom: 0 !important; }
   body.kb-on .req-bar,
   body.kb-on .tabbar,
   body.kb-on .vp-fab-wrap { display: none !important; }
