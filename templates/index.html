@@ -15542,6 +15542,15 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 .v53-pq.on { border-color: #1F7A72 !important; background: #E3F1EF !important; }
 .v53-pq.on .pq-mark { background: #14534E; color: #FFFFFF; }
 .v53-pq.on .pq-t b, .v53-pq.on .pq-t em { color: #14534E; }
+
+/* ══ v4.5.56 ══════════════════════════════════════════════════ */
+/* ③ 상세 시트 — 주 CTA 자리에서 빨간 차단 버튼 제거, 시트 끝 회색 링크 + 확인창(2탭) */
+.sheet-report-divider { height: 1px; margin: 18px 0 0; background: #F1F3F5; }
+.sheet-report-link { display: block; width: auto; min-height: 44px; margin: 0 auto; padding: 0 12px;
+  border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: #6B7684;
+  letter-spacing: -0.01em; text-align: center; cursor: pointer; }
+.sheet-report-link:active { color: #191F28; }
+.modal-sheet .blk-yes { background: #FFFFFF !important; color: #B42318 !important; border: 1px solid #E5E8EB !important; }
 </style>
 
 </head>
@@ -18568,6 +18577,19 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div id="call-sheet-body"></div>
+  </div>
+</div>
+
+<!-- v4.5.56 ③ 요청자 차단 확인 — 상세 시트 위에 뜨도록 시트 바로 뒤에 둡니다(같은 z-index, DOM 순서로 위). -->
+<div id="block-confirm-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('block-confirm-modal')">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>이 요청자를 차단할까요?</div>
+    <div class="sheet-sub"><b id="block-confirm-nick">요청자</b>님의 새 픽·톡이 보이지 않아요. 언제든 [내 정보 › 차단한 사용자]에서 해제할 수 있어요.</div>
+    <div class="sheet-body" style="padding-top:2px;">
+      <button type="button" class="btn btn-primary" onclick="closeModal('block-confirm-modal')">취소</button>
+      <button type="button" class="btn btn-outline blk-yes" onclick="confirmBlockUser()">차단</button>
+    </div>
   </div>
 </div>
 
@@ -24353,8 +24375,9 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
               : `<button type="button" class="btn btn-primary btn-receipt" onclick="confirmReceipt('${c.id}')">픽 받았어요 ✓</button>`)
             : `<div class="sheet-own-note">내가 올린 픽이에요</div>`)
         : ``}
-      ${!mine ? `<button type="button" class="btn btn-outline" style="color:#B42318;border-color:#FFD6D2;" onclick="blockUser('${esc(c.owner_id)}', '${esc(c.owner_nick || '요청자')}')">이 요청자 차단</button>` : ""}
       <button type="button" class="btn btn-outline" onclick="closeModal('call-sheet')">닫기</button>
+      ${!mine ? `<div class="sheet-report-divider" aria-hidden="true"></div>
+      <button type="button" class="sheet-report-link" onclick="askBlockUser('${esc(c.owner_id)}', '${esc(c.owner_nick || '요청자')}')">요청자 신고·차단</button>` : ""}
     `;
     document.getElementById("call-sheet").classList.remove("hidden");
   }
@@ -29564,6 +29587,22 @@ try {
     document.getElementById("blocks-modal").classList.remove("hidden");
     loadBlocks();
   }
+  /* v4.5.56 ③ 차단은 확인 1단계(2탭) 뒤에만 — 오터치로 바로 차단되면 되돌리기 어렵습니다. */
+  let pendingBlock = null;
+  function askBlockUser(targetId, nick) {
+    if (!targetId) { showToast("차단할 상대를 찾지 못했어요.", "alert"); return; }
+    pendingBlock = { id: targetId, nick: nick || "요청자" };
+    setText("block-confirm-nick", nick || "요청자");
+    document.getElementById("block-confirm-modal").classList.remove("hidden");
+  }
+  window.askBlockUser = askBlockUser;
+  function confirmBlockUser() {
+    const p = pendingBlock;
+    pendingBlock = null;
+    closeModal("block-confirm-modal");
+    if (p) blockUser(p.id, p.nick);
+  }
+  window.confirmBlockUser = confirmBlockUser;
   async function blockUser(targetId, nick) {
     if (!targetId) { showToast("차단할 상대를 찾지 못했어요.", "alert"); return; }
     try {
@@ -37405,7 +37444,7 @@ try {
             '<span class="pb-bead' + (n >= i + 1 ? " on" : "") + '"></span>';
         }).join("") + "</span><span>픽 가방 " + n + "/3</span></div>";
       var hero = body.querySelector(".sheet-hero");
-      if (hero && hero.parentNode) hero.insertAdjacentHTML("afterend", html + '<div class="pay-strip sheet-pay"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>배송만 대행 · 물품 대금·미입금 분쟁 무관(사전 정산 원칙)</div>');
+      if (hero && hero.parentNode) hero.insertAdjacentHTML("afterend", html);
       else body.insertAdjacentHTML("afterbegin", html);
     } catch (e) { logErr("sheet_cta", e && e.message); }
   });
