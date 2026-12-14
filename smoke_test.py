@@ -3368,7 +3368,7 @@ def client_checks():
           "25% 고정 · 최대 30% · 전액 미지급 없음" in body and 'id="delay-modal"' in body)
     check("v4.5.60 P0-3 지도 200m 핀 밀집 해소 — 대표 3 + N건 묶음",
           "function prPinSet" in body and "PP_PIN" not in body
-          and "가까운 3개만 가격" in body and "openMapCluster" in body and 'id="cluster-modal"' in body)
+          and "가까운 2~3개만 가격" in body and "openMapCluster" in body and 'id="cluster-modal"' in body)
     check("v4.5.60 P2 e쿠폰 뼈대는 플래그 OFF(화면 비노출) · 검수 게이트 상태값",
           'id="ecoupon-modal" class="modal-backdrop hidden"' in body
           and 'data-flag="off"' in body

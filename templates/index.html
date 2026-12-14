@@ -26810,7 +26810,7 @@ try {
       // v4.5.59 예시 픽만 있으면 지도에서도 숨기지 않고 한마디 붙입니다.
       const demoOnly59 = open.length > 0 && open.every(c => Number(c.demo) || String(c.id || "").indexOf("call_seed_") === 0);
       radiusNote.innerHTML = open.length
-        ? `<b id="map-center-label">${cLabel}</b> 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안 픽 <b>${open.length}건</b>${demoOnly59 ? " · <b>예시 픽</b>" : ""} · 핀을 누르면 카드가 강조돼요 · 가까운 3개만 가격, 겹친 픽은 N건`
+        ? `<b id="map-center-label">${cLabel}</b> 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안 픽 <b>${open.length}건</b>${demoOnly59 ? " · <b>예시 픽</b>" : ""} · 핀을 누르면 카드가 강조돼요 · 가까운 2~3개만 가격, 겹친 픽은 N건`
         : `<b id="map-center-label">${cLabel}</b> 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안에 지금 뜬 픽이 없어요`;
     }
     renderAreaHint(open);
