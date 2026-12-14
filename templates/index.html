@@ -11,15 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=4559">
+<link rel="manifest" href="/manifest.json?v=4560">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4559" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4559">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4559">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4559">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4560" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4560">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4560">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4560">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=4559" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=4560" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -39,15 +39,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4559">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4559">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4560">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4560">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4559">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4560">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -61,21 +61,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4559") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4560") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4559") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4560") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=4559") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=4560") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -9287,6 +9287,58 @@
   .pr-pin.sel .pp-body { background: #191F28; border-color: #191F28; }
   .pr-pin.sel .pp-body b { color: #FFFFFF; }
   .pr-pin.owner .pp-body { border-color: #2C6EF2; }
+  /* v4.5.60 P0-3 — 200m 원 안 밀집 핀은 'N건' 한 덩어리로 묶어 가격 말풍선이 겹치지 않게 합니다. */
+  .pr-pin.pp-cluster .pp-body {
+    background: #191F28; border-color: #191F28; color: #FFFFFF;
+    gap: 5px; padding: 3px 8px 3px 6px;
+  }
+  .pr-pin.pp-cluster .pp-body b { color: #FFFFFF; font-size: 11px; }
+  .pr-pin.pp-cluster .pp-dot { width: 6px; height: 6px; background: #FFC800 !important; }
+  .pr-pin.pp-cluster .pp-body::after {
+    content: ""; width: 0; height: 0; margin-left: 1px;
+    border-left: 3px solid transparent; border-right: 3px solid transparent;
+    border-top: 4px solid #FFC800;
+  }
+  #cluster-list .mcall { width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  #cluster-list .mcall .mc-body { flex: 1; min-width: 0; }
+  #cluster-list .mcall .mc-l1 b { display: block; font-size: 14px; font-weight: 600; color: #181A1F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cluster-list .mcall .mc-l2 { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #70737C; }
+  #cluster-list .mcall .m53-price { flex: 0 0 auto; text-align: right; }
+  #cluster-list .mcall .m59-amt { display: block; font-size: 15px; font-weight: 700; color: #181A1F; }
+  #cluster-list .mcall .m59-amt i { font-style: normal; font-size: 11px; font-weight: 600; margin-left: 1px; }
+  #cluster-list .mcall .m59-net { display: block; margin-top: 1px; font-size: 10.5px; font-style: normal; font-weight: 500; color: #70737C; }
+  /* v4.5.60 P0-4 — 지연 보상 차감: 수락 전 고지 · 진행 중 배너 · 규칙 시트 */
+  .delay-note60 {
+    display: flex; align-items: flex-start; gap: 7px; margin: 4px 0 8px;
+    padding: 9px 11px; border-radius: 12px; background: #F7F8FA; border: 1px solid #E7EAEE;
+    font-size: 11.5px; font-weight: 500; line-height: 1.5; color: #4E5968; text-align: left;
+  }
+  .delay-note60 .ic { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; }
+  .delay-note60 b { font-weight: 700; color: #191F28; }
+  .delay-note60 button {
+    display: inline; padding: 0; margin: 0; border: 0; background: none;
+    font: inherit; font-weight: 700; color: #8F6200; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .delay-banner60 {
+    display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0;
+    padding: 11px 12px; border-radius: 14px; text-align: left;
+    font-size: 12px; font-weight: 500; line-height: 1.5;
+  }
+  .delay-banner60 .ic { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 1px; }
+  .delay-banner60 b { font-weight: 700; }
+  .delay-banner60.d30 { background: #FFF8E1; border: 1px solid #F5E3A8; color: #6B5200; }
+  .delay-banner60.d45 { background: #FFF1E6; border: 1px solid #F6D6BC; color: #7A4413; }
+  .delay-banner60.d60 { background: #FDECEC; border: 1px solid #F5C9C9; color: #8A1F1F; }
+  .delay-banner60 button {
+    display: inline; padding: 0; margin: 0; border: 0; background: none;
+    font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .delay-rule-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #F1F3F5; font-size: 12.5px; }
+  .delay-rule-row:last-child { border-bottom: 0; }
+  .delay-rule-row span { color: #6B7684; font-weight: 500; }
+  .delay-rule-row b { color: #191F28; font-weight: 700; text-align: right; }
+  .delay-rule-lead { margin: 2px 0 10px; font-size: 12.5px; line-height: 1.6; color: #4E5968; }
+  .ft59-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #8F6200; text-decoration: underline; text-underline-offset: 2px; }
   .pr-me {
     width: 15px; height: 15px; border-radius: 50%;
     background: #191F28; border: 3px solid #FFFFFF;
@@ -15674,8 +15726,11 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 .app-footer .biz-fold > summary::-webkit-details-marker { display: none; }
 .app-footer .biz-fold[open] > summary span { transform: rotate(90deg); }
 .app-footer .biz-fold > summary span { display: inline-block; transition: transform 0.16s ease; }
+/* v4.5.60 P0-2 — KICC 6종은 접힘 없이 항상 보이는 2~3줄 블록입니다. */
+.app-footer .biz-fold-head { font-size: 11px; font-weight: 600; color: #6B7684; padding: 4px 0 2px; }
 .app-footer .biz-legal-body { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; line-height: 1.45; color: #8B95A1; text-align: center; padding: 2px 0 4px; }
 .app-footer .biz-legal-body b { font-weight: 600; color: #6B7684; }
+.app-footer .footer-hint { font-size: 10px; color: #B0B8C1; }
 .app-footer .footer-ver { font-size: 10px !important; color: #B0B8C1 !important; }
 #tab-mypickgo { padding-bottom: 28px; }
 #tab-mypickgo .my46-invite { margin-bottom: 8px; }
@@ -15878,7 +15933,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
   <button type="button" id="splash-tap" onclick="skipSplash()" aria-label="오프닝 건너뛰기"></button>
   <span class="splash-mark" aria-hidden="true">
     <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.png) -->
-    <img src="/static/logo.svg?v=4559" alt="" width="96" height="96" decoding="sync" draggable="false">
+    <img src="/static/logo.svg?v=4560" alt="" width="96" height="96" decoding="sync" draggable="false">
   </span>
   <!-- v4.5.50 스플래시 '내 길 한 줄' — 선 240ms + 구슬 3개 60ms(--i) · 총 400ms · 화면은 이미 눌림 -->
   <span class="splash-track" id="splash-track" aria-hidden="true"></span>
@@ -16001,7 +16056,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
       <div class="brand">
         <button type="button" class="brand-btn" id="brand-btn" onclick="openVoiceHelper()" aria-label="픽런 로고 · AI 도우미 열기">
           <span class="brand-spark" aria-hidden="true"><svg class="duo ic" style="width:12px;height:12px;color:#FFC800;" aria-hidden="true"><use href="#du-spark"/></svg></span>
-          <span class="logo-badge"><img src="/static/logo.svg?v=4559" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=4560" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-ai" aria-hidden="true">AI</span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
@@ -16847,7 +16902,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
           <label>결제 수단</label>
           <!-- v4.5.16 픽런페이 — 충전 강제 X · 결제 수단 7종 (v4.5.59 PG 연동 전) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="P pay 결제 수단 선택">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4559" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4560" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">결제 수단 선택</span>
@@ -17215,7 +17270,8 @@ body.req-on #app-main { overscroll-behavior: contain; }
             <div class="ft59-r"><span>2~3km</span><b>5,500원</b><b>4,450원</b></div>
             <div class="ft59-r"><span>3km 이상</span><b>6,500원부터</b><b>5,340원부터</b></div>
           </div>
-          <div class="ft59-note">3km 이상은 500m마다 +500원 · 예상 20분 초과 픽은 대기할증 +500원 · 비·심야·급한 픽 할증은 픽러너에게 100% · 중개수수료 11%(실수령 89%)</div>
+          <div class="ft59-note">3km 이상은 500m마다 +500원 · 비·심야·급한 픽 할증은 픽러너에게 100% · 중개수수료 11%(실수령 89%)</div>
+          <div class="ft59-note">약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 지연 보상이 정산에서 차감돼요(25%·최대 30%) · 차감분은 맡기신 분께 전액 환급 · <button type="button" class="ft59-link" onclick="openDelayRule()">지연 보상 안내</button></div>
         </div>
 
         <div class="card block-card">
@@ -17341,7 +17397,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
                 <span class="faq-arrow"><svg class="duo ic" aria-hidden="true"><use href="#du-chevron"/></svg></span>
               </button>
               <div class="faq-a">
-                채팅으로 먼저 도착 예정 시간(ETA)을 확인해 보세요. 정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감돼요.
+                채팅으로 먼저 도착 예정 시간(ETA)을 확인해 보세요. 약속한 완료 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감되고(25%·최대 30%), 확인된 예외는 이의제기로 조정돼요.
                 <ul>
                   <li>픽러너가 사정으로 못 가면 <b>자동 재매칭</b>되고, 매칭이 안 되면 전액 환불돼요.</li>
                   <li>연락이 계속 끊기거나 위협을 느끼면 상단 <b>안심센터</b>를 누르세요. 위급 여부를 한 번 확인한 뒤 112로 연결되고, 진행 경로와 기록이 함께 보호 저장됩니다.</li>
@@ -17804,6 +17860,8 @@ body.req-on #app-main { overscroll-behavior: contain; }
         <button type="button" class="ma-logout" id="my46-logout2" onclick="logoutAccount()">로그아웃</button>
       </div>
 
+      <!-- v4.5.60 P2 뼈대 — 플래그가 켜진 날에만 나타나는 e쿠폰 안심 전달 입구(지금은 hidden) -->
+      <button type="button" id="ecoupon-entry" class="fold-link hidden" onclick="document.getElementById('ecoupon-modal').classList.remove('hidden')" style="margin:0 16px 10px;width:calc(100% - 32px);"><span><svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg>기프티콘 안심 전달</span><span class="fl-go" aria-hidden="true">›</span></button>
       <div class="my-foot">
         <b>픽런 사업자 정보</b>
         <p>픽런은 통신판매중개자이며 이동·전달 거래의 당사자가 아닙니다.<br>
@@ -17811,7 +17869,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
         사업장 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)<br>
         업태 정보통신업 / 종목 포털 및 기타 인터넷 정보 매개 서비스업<br>
         통신판매업 신고 진행 중 · 개인정보 보호책임자 신인선<br>
-        고객센터 insun1024@gmail.com (앱 내 채팅/문자 우선)</p>
+        대표 전화 010-2715-3499 · 이메일 insun1024@gmail.com (앱 내 채팅/문자 우선)</p>
       </div>
       </div><!-- /4) 활동·설정 구역 -->
     </section>
@@ -17856,20 +17914,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
         <div class="sub" id="ledger-sub">완료한 픽이 쌓이면 여기에 정산 내역이 남아요</div>
       </div>
       <div class="rows" id="ledger-days"></div>
-      <div class="calc-card">
-        <div class="ct"><svg class="duo ic" aria-hidden="true"><use href="#du-bolt"/></svg>월 300건 수익 시뮬</div>
-        <div class="cs">하루 10건씩 30일, 평균 심부름비를 골라 보세요. 수수료 11% 제외 실수령 기준입니다.</div>
-        <div class="preset-row" id="calc-presets" style="margin-top:10px;">
-          <button type="button" class="preset-btn active" onclick="calc300(5000, this)">5,000원</button>
-          <button type="button" class="preset-btn" onclick="calc300(7000, this)">7,000원</button>
-          <button type="button" class="preset-btn" onclick="calc300(10000, this)">10,000원</button>
-        </div>
-        <div class="calc-result">
-          <span>300건 기준 예상 실수령</span>
-          <b id="calc300-out">1,275,000원</b>
-          <i>참고용 시뮬레이션 · 실제 수익과 다를 수 있어요</i>
-        </div>
-      </div>
+      <div class="list-note">완료한 픽의 실제 정산만 쌓여요 · 예상 수익을 계산해 보여드리지 않아요.</div>
     </section>
 
     <!-- ── SUB · 맞춤 알림 알림 ─────────────────────────────── -->
@@ -17962,15 +18007,17 @@ body.req-on #app-main { overscroll-behavior: contain; }
         <button type="button" class="footer-link" onclick="openSosModal()">면책 안내</button>
       </div>
       <div class="footer-note">픽런은 이동·전달만 중개하는 통신판매중개자이며, 물건의 상태·하자·환불에 개입하지 않습니다. 물건값은 앱에서 결제되지 않습니다.</div>
-      <details class="biz-fold" id="biz-legal">
-        <summary>사업자 정보 <span aria-hidden="true">›</span></summary>
+      <!-- v4.5.60 P0-2 — KICC 심사용 사업자 정보 6종은 접힘 없이 항상 펼쳐 둡니다. -->
+      <div class="biz-fold open" id="biz-legal">
+        <div class="biz-fold-head">사업자 정보</div>
         <div class="biz-legal-body">
-          <span><b>상호</b> 픽런 · <b>대표</b> 신인선 · <b>사업자등록번호</b> 654-05-03925</span>
-          <span><b>주소</b> 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)</span>
-          <span><b>고객센터</b> insun1024@gmail.com</span>
-          <span><b>홈 화면</b> 홈 화면에 추가하면 앱처럼 열려요</span>
+          <span><b>상호</b> 픽런 · <b>대표자</b> 신인선</span>
+          <span><b>사업자등록번호</b> 654-05-03925 · <b>통신판매업</b> 신고 진행 중</span>
+          <span><b>사업장 주소</b> 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)</span>
+          <span><b>대표 전화</b> 010-2715-3499 · <b>이메일</b> insun1024@gmail.com</span>
         </div>
-      </details>
+      </div>
+      <div class="footer-hint">홈 화면에 추가하면 앱처럼 열려요</div>
       <div class="footer-ver">PickRun v{{ app_version }} · 김포·검단구·서해구 서비스</div>
     </footer>
   </main>
@@ -18051,7 +18098,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=4559" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=4560" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -18305,7 +18352,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
       <div class="terms-core-item"><b>5. 요금</b><span>가벼운 일반 픽 최소 심부름비 3,000원부터(맡기는 분이 정한), 맡기는 분 안심이용료 500원, 픽러너 중개수수료 11%. 번개픽은 +1,000원(픽러너 +800원 추가 지급 · 픽런 200원)입니다. 비·눈 오는 날의 +500원·+1,000원 팁은 강제 할증이 아닌 맡기는 분 자율 선택이며, 같은 11% 기준으로 정산됩니다. 결제는 P pay·카카오페이·네이버페이·토스페이·카드·계좌·휴대폰으로 하고, <b>PG 심사·연동 후에는 결제금이 완료 확인 전까지 PG사의 결제대금예치(에스크로)로 보관됩니다. 연동 전(현재)에는 카드 승인 없는 금액 확인 단계입니다.</b></span></div>
       <div class="terms-core-item"><b>6. 정산</b><span>맡기는 분이 [픽 받았어요]를 누르면 즉시 정산되고, 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정됩니다. 2시간 안에 이의를 제기하면 정산이 자동으로 보류됩니다.</span></div>
       <div class="terms-core-item"><b>7. 취소·보상</b><span>매칭 직후·픽업 출발 전까지는 무료로 취소할 수 있고, 출발 후에는 취소가 제한됩니다. 매칭 후 15분 안에 출발 사진이 없으면 자동 취소·전액 환불됩니다. 픽러너 사정으로 취소하면 자동 재매칭되며 미매칭 시 전액 환불, 판매자 노쇼·헛걸음 시 기본료 2,000원을 픽러너에게 보상한 뒤 차액 환불됩니다.</span></div>
-      <div class="terms-core-item"><b>8. 지각</b><span>정당한 사유 없이 20분 이상 지각하면 경고가 누적되고, 정산 수수료 우대가 제외되거나 차감됩니다.</span></div>
+      <div class="terms-core-item"><b>8. 지연 보상</b><span>수락 때 확정한 완료 예정 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감됩니다(25% 고정·최대 30%·전액 미지급 없음). 차감분은 맡기신 분께 전액 환급되고 안심이용료 500원은 픽런이 부담해 면제합니다. 요청자·매장 사정, 기상 특보, 앱 장애는 제외하며 이의제기와 사람 검토를 요청할 수 있습니다.</span></div>
       <div class="terms-core-item"><b>9. 제재 — 안심지수 30일 회복형</b><span>지각·단순 취소가 쌓이면 안심지수가 줄고, 경고 5회 이상 3일 · 재발 시 7일 일시 제한됩니다. 최근 30일 무사고면 다시 충전됩니다. 사기·불법물품·무단 개봉·성희롱만 단계 없이 즉시 영구 정지 및 동일 명의 재가입 차단입니다.</span></div>
       <div class="terms-core-item"><b>10. 안전·개인정보</b><span>가입 시 카카오 인증 + 휴대폰 본인인증(PASS) + 계좌 1원 인증의 3종으로 확인하며, 회사는 신분증 이미지를 직접 보관하지 않습니다. 상대에게는 닉네임과 인증 배지만 보입니다. 픽 수락부터 완료까지 이동 경로가 내부 기록되며, 대면 시에는 CCTV가 있는 '안심 픽존'을 지정하고 위급 시 '안심센터'에서 확인 후 112로 연결할 수 있습니다.</span></div>
       <div class="terms-core-item"><b>11. 위치기반 서비스</b><span>GPS·통신망 오차로 안내가 실제와 달라질 수 있으며, 회사의 고의·중과실이 없는 한 책임지지 않습니다. 개인위치정보는 동의·법령상 수사기관 요청·긴급한 생명·신체 보호 등 예외를 빼고 제3자에게 제공하지 않고, 위치정보 관리책임자를 두며 분쟁은 위치정보 분쟁조정위원회에 조정을 신청할 수 있습니다.</span></div>
@@ -18617,7 +18664,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4559" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4560" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -19000,8 +19047,8 @@ body.req-on #app-main { overscroll-behavior: contain; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4559" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4559" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4560" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4560" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -19113,13 +19160,13 @@ body.req-on #app-main { overscroll-behavior: contain; }
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <img src="/static/brand/kakaotalk.svg?v=4559" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/kakaotalk.svg?v=4560" alt="" width="46" height="46" decoding="async">
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <img src="/static/icons/instagram-official.svg?v=4559" alt="" width="46" height="46" decoding="async">
+          <img src="/static/icons/instagram-official.svg?v=4560" alt="" width="46" height="46" decoding="async">
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <img src="/static/brand/sms.svg?v=4559" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/sms.svg?v=4560" alt="" width="46" height="46" decoding="async">
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -19243,7 +19290,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=4559" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=4560" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -22255,6 +22302,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
             <em>${list.length}건 · ${ownerView ? "안심이용료 포함" : "수수료 11% 제외"}</em>
           </div>
         </div>
+        ${delayBannerHtml60(cur, ownerView)}
         ${ownerView
           ? `<button type="button" class="trk-safelink" onclick="quickSafeLink('${cur.id}')">
                <span class="tsl-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-link2"/></svg></span>
@@ -22477,6 +22525,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
             <em>1건 · ${ownerView ? "안심이용료 포함" : "수수료 11% 제외"}</em>
           </div>
         </div>
+        ${delayBannerHtml60(m, ownerView)}
         ${bigButton}
         <!-- v4.5.24 2) 중복 버튼·빠른 멘트·진행 단계는 없앨고 — 작은 [채팅] 하나만 -->
         <div class="trk-quick">
@@ -24368,15 +24417,47 @@ body.req-on #app-main { overscroll-behavior: contain; }
     const commission = Math.round(fee * 0.11);
     return { fee: fee, safe: 500, client: fee + 500, runner: fee - commission, platform: commission + 500 };
   }
-  // 예상 20분 초과 픽은 자동 +500원 대기할증 (할증 전액 픽러너)
-  function waitSurcharge59(mins) { return Number(mins) > 20 ? 500 : 0; }
+  // v4.5.60 P0-4 — 20분 초과 대기할증은 폐기. 이제 '수락 때 확정한 완료 예정 시각 + 60분' 기준입니다.
+  function plannedDoneAt60(c) {
+    const p = Number((c && c.planned_done_at) || 0);
+    if (p) return p;
+    const st = Number((c && c.started_at) || 0), eta = Number((c && c.eta_min) || 0);
+    return (st && eta) ? st + eta * 60 : 0;
+  }
+  function lateMin60(c) {
+    const p = plannedDoneAt60(c);
+    if (!p) return -1;
+    return Math.floor((Math.floor(Date.now() / 1000) - p) / 60);
+  }
   function surchargeLine59(c) {
     const bits = [];
     if (Number(c.flash)) bits.push("번개픽 +1,000원 · 픽러너 +800원");
-    const w = waitSurcharge59(walkMin59(c));
-    if (w) bits.push(`예상 20분 초과 대기할증 +${w.toLocaleString()}원`);
     return bits.join(" · ");
   }
+  // 진행 카드 배너 — 30/45/60분 지연 안내. 픽러너에겐 차감 전에 알리고, 맡기신 분에겐 보상을 알립니다.
+  function delayBannerHtml60(c, ownerView) {
+    if (!c || c.status !== "active") return "";
+    const late = lateMin60(c);
+    if (late < 30) return "";
+    if (ownerView) {
+      if (late < 60) return "";
+      return `<div class="delay-banner60 d60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>픽이 60분을 넘겼어요.</b> 기다리시면 차감분이 결제수단으로 <b>전액 환급</b>되고 안심이용료 500원이 면제돼요. 60분을 넘긴 픽은 수수료 없이 취소할 수 있어요. <button type="button" onclick="openDelayRule()">보상 안내</button></span></div>`;
+    }
+    if (late >= 60) {
+      return `<div class="delay-banner60 d60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>60분을 넘겼어요.</b> 지연 보상이 정산에서 차감돼요. 비·매장 혼잡 같은 예외가 있으면 이의제기를 남겨 주세요. <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
+    }
+    if (late >= 45) {
+      return `<div class="delay-banner60 d45"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>${late}분 지났어요.</b> 15분 뒤면 지연 보상이 차감돼요. 매장 상황을 채팅으로 남겨 주세요. <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
+    }
+    return `<div class="delay-banner60 d30"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>약속 시각에서 ${late}분 지났어요.</b> 60분을 넘기면 지연 보상이 정산에서 차감돼요(25%·최대 30%). <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
+  }
+  function openDelayRule() {
+    try {
+      const m = document.getElementById("delay-modal");
+      if (m) m.classList.remove("hidden");
+    } catch (e) {}
+  }
+  try { window.openDelayRule = openDelayRule; window.delayBannerHtml60 = delayBannerHtml60; } catch (e) {}
   function setPickMode59(mode) {
     window.__pickMode59 = (mode === "demo") ? "demo" : "real";
     const realBtn = document.getElementById("pm-real");
@@ -24599,7 +24680,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
       }
       // v4.5.59 픽 카드 6줄 — 픽업처 → 거리·예상 소요시간 → 요청자 부담 → 픽러너 실수령 → 할증 → 버튼
       const f59 = fare59(c.price);
-      const wait59 = waitSurcharge59(walkMin59(c));
+      const wait59 = 0;   // v4.5.60 20분 초과 대기할증 폐기 — 지연 보상 차감으로 대체
       const clientTotal59 = f59.client + wait59 + (flash ? 1000 : 0);
       const runnerNet59 = f59.runner + wait59 + (flash ? 800 : 0);
       const fromLab59 = placeLabel59(c.from_loc);
@@ -24754,7 +24835,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
     const net = c.price - fee;
     // v4.5.59 카드와 같은 금액·거리 기준 (요청자 부담 / 픽러너 실수령 / 할증)
     const f59s = fare59(c.price);
-    const wait59s = waitSurcharge59(walkMin59(c));
+    const wait59s = 0;   // v4.5.60 20분 초과 대기할증 폐기
     const flash59s = Number(c.flash) ? 800 : 0;
     const client59s = f59s.client + wait59s + (Number(c.flash) ? 1000 : 0);
     const net59s = f59s.runner + wait59s + flash59s;
@@ -25835,7 +25916,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4559" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4560" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -26731,7 +26812,7 @@ try {
       // v4.5.59 예시 픽만 있으면 지도에서도 숨기지 않고 한마디 붙입니다.
       const demoOnly59 = open.length > 0 && open.every(c => Number(c.demo) || String(c.id || "").indexOf("call_seed_") === 0);
       radiusNote.innerHTML = open.length
-        ? `<b id="map-center-label">${cLabel}</b> 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안 픽 <b>${open.length}건</b>${demoOnly59 ? " · <b>예시 픽</b>" : ""} · 핀을 누르면 카드가 강조돼요`
+        ? `<b id="map-center-label">${cLabel}</b> 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안 픽 <b>${open.length}건</b>${demoOnly59 ? " · <b>예시 픽</b>" : ""} · 핀을 누르면 카드가 강조돼요 · 가까운 3개만 가격, 겹친 픽은 N건`
         : `<b id="map-center-label">${cLabel}</b> 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안에 지금 뜬 픽이 없어요`;
     }
     renderAreaHint(open);
@@ -27585,7 +27666,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=4559" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=4560" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -27773,16 +27854,9 @@ try {
         <span class="d">${esc(r.date)}</span>
         <span class="cnt">${r.calls}건</span>
         <span class="bar"><i style="width:${Math.round((Number(r.net) / max) * 100)}%"></i></span>
-        <span class="amt"><b>${Number(r.net).toLocaleString()}원</b><span>수수료 ${Number(r.fee).toLocaleString()}</span></span>
+        <span class="amt"><b>${Number(r.net).toLocaleString()}원</b><span>수수료 ${Number(r.fee).toLocaleString()}</span>${Number(r.delay) ? `<span>지연 보상 차감 ${Number(r.delay).toLocaleString()}</span>` : ""}</span>
       </div>`
     ).join("");
-  }
-
-  function calc300(price, el) {
-    markPreset("#calc-presets", el);
-    const net = 300 * Math.round(price * 0.85);
-    const out = document.getElementById("calc300-out");
-    if (out) out.textContent = net.toLocaleString() + "원";
   }
 
   // v4.5.18 돈이 움직이는 버튼은 2단계 — 금액·방식·실수령액을 보여 주고 마지막에 묵직한 이중 진동
@@ -27906,7 +27980,7 @@ try {
     },
     {
       keys: ["지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수"],
-      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 정당한 사유 없이 20분 이상 지각 → 경고 누적 + 정산 수수료 우대 제외·차감\n· 픽러너가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안심센터'를 누르고 '네, 위급 상황입니다'를 선택하세요. 112로 연결되며 경로와 기록이 보호 저장됩니다."
+      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 약속 시각보다 60분 넘게 늦으면 → 지연 보상이 정산에서 차감(25%·최대 30%)되고 차감분은 맡기신 분께 전액 환급\n· 60분을 넘긴 픽은 → 수수료 없이 취소하고 전액 환불\n· 픽러너가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안심센터'를 누르고 '네, 위급 상황입니다'를 선택하세요. 112로 연결되며 경로와 기록이 보호 저장됩니다."
     },
     {
       keys: ["파손", "하자", "고장", "깨", "불량", "마음에 안", "환불 안", "물건"],
@@ -30099,7 +30173,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.59 업데이트 · 기본요금 3,400원+거리 할증 · 예시/실제 픽 분리 · 스크롤 버그 수정", d: "2026.12.14", n: true,
+    { t: "v4.5.60 업데이트 · 지도 겹침 해소 · 지연 보상 차감 · 사업자 정보 상시 표시", d: "2026.12.14", n: true,
+      b: "1) 가계부 — '월 300건 수익 시뮬' 계산기를 완전히 지웠습니다. 완료한 픽의 실제 정산만 쌓이고, 예상 수익은 보여드리지 않아요. 2) 지도 — 200m 원 안에 가격 말풍선이 8개 겹치던 문제를 고쳐, 가까운 대표 3개만 가격을 보여 주고 나머지는 'N건' 한 덩어리로 묶었습니다. N건을 누르면 그 근처 픽만 목록으로 골라 볼 수 있어요. 3) 지연 보상 — 예상 20분 초과 대기할증(+500원)은 없앴습니다. 대신 수락 때 약속한 완료 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감되고(25%·최대 30%·전액 미지급 없음), 차감분은 맡기신 분께 전액 환급되며 안심이용료 500원은 픽런이 부담해 면제합니다. 60분을 넘긴 픽은 수수료 없이 취소할 수 있어요. 4) 사업자 정보 — 상호·대표자·사업자등록번호·사업장 주소·대표 전화 010-2715-3499·이메일·통신판매업 신고 상태 6종을 내 정보 하단에 접힘 없이 항상 표시합니다. 5) e쿠폰 안심 전달은 사진 검수 게이트와 상태값만 서버에 준비해 두고 화면에는 내보내지 않았습니다(플래그 OFF). 이용약관·개인정보처리방침 원문과 로고는 한 줄도 바꾸지 않았습니다.", k: ["지도", "지연 보상", "사업자 정보"] },
+    { t: "v4.5.59 업데이트 · 기본요금 3,400원+거리 할증 · 예시/실제 픽 분리 · 스크롤 버그 수정", d: "2026.12.14", n: false,
       b: "검수에서 나온 P0 9건을 한 번에 반영했습니다. 1) 요금 — 기본 3,400원 + 안심이용료 500원 = 0~500m 요청자 3,900원, 픽러너 실수령 3,026원. 500m~1km 4,000원 · 1~2km 4,500원 · 2~3km 5,500원 · 3km 이상은 6,500원부터 500m마다 500원, 비·심야·급한 픽 할증과 예상 20분 초과 대기할증(+500원)은 픽러너에게 100% 더해집니다. 2) 용어 — 본문 동사는 맡기기(요청자)와 맡을게요(픽러너)로 통일하고, 하단 탭 이름(픽 잡기·픽존 지도·픽 올리기·내 픽·내 정보)은 그대로 두었습니다. 3) 픽 맡기기 — 주소칸을 짚어 스크롤할 때 주소 검색창·키보드가 열리던 문제를 손가락 이동 8px 기준으로 고쳤고, 하단 고정 바를 불투명 흰 바로 바꿔 그 뒤로 카드 글씨가 비치지 않습니다. 4) 지도·목록 — 예시 픽을 전부 실제 구래동 500m 안 좌표로 다시 앉혀 거리와 동네 이름이 어긋나지 않습니다. 5) 예시/실제 분리 — [실제 픽]과 [예시로 보기] 탭을 나누고, 예시 카드는 회색 바탕에 '예시 화면 — 실제 픽이 아니에요' 라벨과 누를 수 없는 [예시예요] 버튼을 씁니다. 실제 픽이 없을 때는 '현재 구래동 활동 픽러너 0명 · 매칭 테스트 중'을 그대로 보여 줍니다. 6) 픽 카드 6줄 — 픽업처 → 거리·예상 소요시간 → 요청자 부담 → 픽러너 실수령 → 할증 → 버튼 순서로 다시 세웠습니다. 7) 베타 고지 — 첫 화면 최상단에 '지금은 베타 · 결제 연동 전 · 그래도 픽은 실제로 뛰어요' 1줄 배너를 두고, [자세히]에 결제·본인확인·050·제한·예시 데이터 5항목을 담았습니다. 8) 정리 — 수익 계산기(하루 100건 월 3,907,500원)는 공개 화면에서 걷어내고 요금표로 바꿨으며, 결제가 아직 안 되는데도 1초 만에 결제된다고 적던 과장 문구는 사라졌습니다. 9) 비로그인 — 내 픽은 로그인 안내 + [로그인], 내 정보는 로그인 카드 1개·버튼 1개만 두고 안심지수 35.0과 0원·0건 숫자는 숨겼습니다. 이용약관·개인정보처리방침 원문은 한 줄도 바꾸지 않았습니다(요금 문구는 다음 약관 개정 때 맞춥니다).", k: ["요금", "예시 분리", "베타"] },
     { t: "v4.5.58 업데이트 · 로고를 순수 기하 벡터로 다시 그림 · 확대해도 칼같이 매끈", d: "2026.12.13", n: false,
       b: "화면 기능은 그대로 두고 로고(P + →)만 다시 그렸습니다. 기존 로고는 손그림을 비트맵으로 자동 추적한 파일이라 테두리와 P 안쪽 흰 구멍이 수백 개의 미세한 점으로 이어져 있었고, 100배로 키우면 선이 우글우글해 보였습니다. 이번에는 그 점들을 전부 걷어내고 직선은 직선(L)으로, 둥근 모서리와 곡선은 최소 제어점 베지어(C)와 실제 원호·타원 하나로만 다시 세웠습니다. 기존 실루엣·기울기·비율·색(#032456 테두리 · #FEBC0B 노랑)은 그대로입니다. 같은 벡터로 앱 아이콘·애플 터치 아이콘·og:image PNG도 다시 뽑아 흐릿한 가장자리를 없앴습니다. 새 기능은 넣지 않았고, 이용약관·개인정보처리방침은 한 줄도 바꾸지 않았습니다.", k: ["로고", "아이콘", "디자인"] },
@@ -30181,7 +30257,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.59")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.60")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -33712,6 +33788,107 @@ try {
   }
   window.prFitCircle57 = prFitCircle57;
 
+  /* ══ v4.5.60 P0-3 — 200m 원 안 핀 밀집 해소 ═══════════════════════════════
+     카카오맵·OSM·목록이 같은 좌표 배열(prPinSet)을 함께 씁니다.
+       · 반경 200m 안에서는 가까운 대표 핀 3개만 가격을 보여 줍니다.
+       · 나머지는 45m 안끼리 'N건' 한 덩어리로 묶어, 말풍선이 겹쳐 읽히지 않던 문제를 없앱니다.
+       · 'N건'을 누르면 그 근처 픽만 목록으로 보여 주고, 고르면 상세가 열립니다. */
+  var PR_PIN_MAX_IN_CIRCLE = 3;
+  var PR_PIN_MERGE_M = 45;
+  function prPinCenter() {
+    try { return mapRadiusState().center; } catch (e) { return null; }
+  }
+  function prPinSet(open) {
+    const center = prPinCenter();
+    const items = (open || []).map(c => {
+      let g = null;
+      try { g = (typeof callGeo59 === "function") ? callGeo59(c) : geoForPlace(c.from_loc); } catch (e) { g = null; }
+      if (!g) g = geoForPlace(c.from_loc);
+      const d = center ? nearMetersOf(c, center) : 0;
+      return { c: c, lat: Number(g.lat), lng: Number(g.lng), d: d };
+    });
+    const inC = [], outC = [];
+    items.forEach(it => { (it.d <= 200 ? inC : outC).push(it); });
+    inC.sort((a, b) => a.d - b.d);
+    // 200m 안은 '가까운 대표 3개'만 가격을 보여 주고, 나머지는 'N건' 한 덩어리로 묶습니다.
+    const keep = inC.slice(0, PR_PIN_MAX_IN_CIRCLE);
+    const restIn = inC.slice(PR_PIN_MAX_IN_CIRCLE);
+    // 내 위치 점(중심)과 겹치면 가격이 가려지므로, 중심 100m 안 대표 핀은 같은 방향으로 살짝 밀어 둡니다.
+    const cGeo = (typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null;
+    keep.forEach(it => {
+      if (!cGeo) return;
+      const d = gpsDistanceM(cGeo[0], cGeo[1], it.lat, it.lng);
+      if (d > 0 && d < 100) {
+        const k = 100 / d;
+        it.lat = cGeo[0] + (it.lat - cGeo[0]) * k;
+        it.lng = cGeo[1] + (it.lng - cGeo[1]) * k;
+      }
+    });
+    const out = keep.map(it => ({ kind: "pin", c: it.c, lat: it.lat, lng: it.lng }));
+    if (restIn.length === 1) {
+      out.push({ kind: "pin", c: restIn[0].c, lat: restIn[0].lat, lng: restIn[0].lng });
+    } else if (restIn.length > 1) {
+      let clat = 0, clng = 0;
+      restIn.forEach(it => { clat += it.lat; clng += it.lng; });
+      clat /= restIn.length; clng /= restIn.length;
+      // 대표 핀과 붙지 않게 조금 밀어 둡니다(붙으면 말풍선이 다시 겹쳐요).
+      let guard = 0;
+      while (keep.some(k => gpsDistanceM(k.lat, k.lng, clat, clng) < 70) && guard < 5) {
+        guard++;
+        const ang = guard * 2.2;
+        const rad = 0.0007 * guard;
+        clat += rad * Math.cos(ang);
+        clng += (rad * Math.sin(ang)) / Math.cos(clat * Math.PI / 180);
+      }
+      out.push({ kind: "cluster", calls: restIn.map(x => x.c), lat: clat, lng: clng, n: restIn.length });
+    }
+    // 200m 밖은 45m 안끼리만 묶습니다(도보권이 넓어도 라벨이 겹치지 않게).
+    const groups = [];
+    outC.forEach(it => {
+      const g = groups.find(gr => gpsDistanceM(gr.lat, gr.lng, it.lat, it.lng) < PR_PIN_MERGE_M);
+      if (g) {
+        g.items.push(it);
+        const k = g.items.length;
+        g.lat = ((g.lat * (k - 1)) + it.lat) / k;
+        g.lng = ((g.lng * (k - 1)) + it.lng) / k;
+      } else {
+        groups.push({ items: [it], lat: it.lat, lng: it.lng });
+      }
+    });
+    groups.forEach(g => {
+      if (g.items.length === 1) out.push({ kind: "pin", c: g.items[0].c, lat: g.lat, lng: g.lng });
+      else out.push({ kind: "cluster", calls: g.items.map(x => x.c), lat: g.lat, lng: g.lng, n: g.items.length });
+    });
+    return out;
+  }
+  try { window.prPinSet = prPinSet; } catch (e) {}
+
+  function openMapCluster(ids) {
+    const list = (ids || []).map(id => allCalls.find(c => c.id === id)).filter(Boolean);
+    if (!list.length) return;
+    const box = document.getElementById("cluster-list");
+    setText("cluster-n", list.length);
+    if (box) {
+      box.innerHTML = list.map(c => {
+        let dist = 0;
+        try { dist = (typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c)); } catch (e) { dist = Number(c.near_m) || 0; }
+        const distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : dist + "m") : "";
+        const meta = [distTxt, dist > 0 ? "도보 " + Math.max(2, Math.round(dist / 70)) + "분" : ""].filter(Boolean).join(" · ");
+        const f = fare59(c.price);
+        return `<button type="button" class="mcall" onclick="closeModal('cluster-modal');openFromMap('${c.id}')">
+            <span class="mc-body">
+              <span class="mc-l1"><b>${esc(c.item)}</b></span>
+              <span class="mc-l2">${esc(meta)}</span>
+            </span>
+            <b class="m53-price"><span class="m59-amt">${f.client.toLocaleString()}<i>원</i></span><em class="m59-net">실수령 ${f.runner.toLocaleString()}</em></b>
+          </button>`;
+      }).join("");
+    }
+    const cm = document.getElementById("cluster-modal");
+    if (cm) cm.classList.remove("hidden");
+  }
+  try { window.openMapCluster = openMapCluster; } catch (e) {}
+
   function renderLeafletMap(open) {
     const map = initPrMap();
     if (!map || !prMapLayers) return false;
@@ -33760,20 +33937,31 @@ try {
       });
     }
 
-    // 지금 뜬 픽 — 가격 핀 (같은 자리에 겹치는 핀은 최소 간격을 두고 살짝 흘어 놓습니다)
+    // 지금 뜬 픽 — v4.5.60 P0-3 핀 밀집 해소(대표 3 + 'N건' 묶음) 뒤에 그립니다.
     const placedGeo = [];
-    open.forEach(c => {
-      const g = (typeof callGeo59 === "function") ? callGeo59(c) : geoForPlace(c.from_loc);
-      // v4.5.31 한 자리에 몰린 핀도 가격까지 읽히도록 120m 간격으로 부드럽게 밀어냅니다.
-      let guard = 0;
-      while (placedGeo.some(p => gpsDistanceM(p.lat, p.lng, g.lat, g.lng) < 120) && guard < 9) {
-        guard++;
-        const ang = guard * 2.39996 + (String(c.id || "").length % 7);
-        const rad = 0.0011 * guard;
-        g.lat += rad * Math.cos(ang);
-        g.lng += (rad * Math.sin(ang)) / Math.cos(g.lat * Math.PI / 180);
+    prPinSet(open).forEach(entry => {
+      const g = { lat: entry.lat, lng: entry.lng };
+      if (entry.kind === "pin") {
+        // 대표 핀끼리도 60m 안이면 살짝 흘려 말풍선이 붙지 않게 합니다.
+        let guard = 0;
+        while (placedGeo.some(p => gpsDistanceM(p.lat, p.lng, g.lat, g.lng) < 60) && guard < 6) {
+          guard++;
+          const ang = guard * 2.39996 + (String(entry.c.id || "").length % 7);
+          const rad = 0.0006 * guard;
+          g.lat += rad * Math.cos(ang);
+          g.lng += (rad * Math.sin(ang)) / Math.cos(g.lat * Math.PI / 180);
+        }
       }
       placedGeo.push({ lat: g.lat, lng: g.lng });
+      if (entry.kind === "cluster") {
+        const cIcon = prDivIcon(`<span class="pp-body"><span class="pp-dot"></span><b>${entry.n}건</b></span>`, "pr-pin pp-cluster");
+        const cmk = L_.marker([g.lat, g.lng], { icon: cIcon, keyboard: false, riseOnHover: true });
+        cmk.on("click", () => openMapCluster(entry.calls.map(x => x.id)));
+        cmk.addTo(prMapLayers.pins);
+        return;
+      }
+      const c = entry.c;
+      if (!c) return;
       const sel = c.id === selectedMapCall;
       const cls = "pr-pin" + (sel ? " sel" : "") + (c.owner_id === myUid ? " owner" : "");
       const icon = prDivIcon(`<span class="pp-body"><span class="pp-dot"></span><b>${(Number(c.price || 0) + 500).toLocaleString()}원</b></span>`, cls);
@@ -33803,11 +33991,17 @@ try {
     const tighten = function () {
       try {
         const placed = [];
+        // v4.5.60 내 위치 점(파란 점)을 라벨 자리로 미리 잡아, 가격 말풍선이 그 위에 얹히지 않게 합니다.
+        try {
+          const fx = gpsFix();
+          const dg = fx ? [fx.lat, fx.lng] : ((typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null);
+          if (dg) { const dp = map.latLngToContainerPoint([dg[0], dg[1]]); placed.push({ x: dp.x, y: dp.y }); }
+        } catch (e) {}
         const pins = Array.prototype.slice.call(document.querySelectorAll("#leaflet-map .pr-pin"));
         pins.sort((a, b) => Number(b.dataset.price || 0) - Number(a.dataset.price || 0));
         // v4.5.52 가격 없는 점 핀 금지 — 겹치면 라벨을 위로 한두 칸 올려 모두 읽히게 합니다.
         pins.forEach(p => {
-          if (!p.querySelector(".pp-body")) return;
+          if (!p.querySelector(".pp-body") || p.classList.contains("pp-cluster")) return;
           const lat = Number(p.dataset.lat), lng = Number(p.dataset.lng);
           const g = (isFinite(lat) && isFinite(lng) && lat) ? { lat, lng } : geoForPlace(p.dataset.place || "");
           const pt = map.latLngToContainerPoint([g.lat, g.lng]);
@@ -34219,20 +34413,37 @@ try {
         });
       }
 
-      // 지금 뜬 픽 — 가격 핀 (같은 자리 핀은 120m씩 흘어 놓기)
+      // 지금 뜬 픽 — v4.5.60 P0-3 핀 밀집 해소(대표 3 + 'N건' 묶음) 뒤에 그립니다.
       const placedGeo = [];
       const pinEls = [];
-      open.forEach(function (c) {
-        const g = (typeof callGeo59 === "function") ? callGeo59(c) : geoForPlace(c.from_loc);
-        let guard = 0;
-        while (placedGeo.some(function (p) { return gpsDistanceM(p.lat, p.lng, g.lat, g.lng) < 120; }) && guard < 9) {
-          guard++;
-          const ang = guard * 2.39996 + (String(c.id || "").length % 7);
-          const rad = 0.0011 * guard;
-          g.lat += rad * Math.cos(ang);
-          g.lng += (rad * Math.sin(ang)) / Math.cos(g.lat * Math.PI / 180);
+      prPinSet(open).forEach(function (entry) {
+        const g = { lat: entry.lat, lng: entry.lng };
+        if (entry.kind === "pin") {
+          let guard = 0;
+          while (placedGeo.some(function (p) { return gpsDistanceM(p.lat, p.lng, g.lat, g.lng) < 60; }) && guard < 6) {
+            guard++;
+            const ang = guard * 2.39996 + (String(entry.c.id || "").length % 7);
+            const rad = 0.0006 * guard;
+            g.lat += rad * Math.cos(ang);
+            g.lng += (rad * Math.sin(ang)) / Math.cos(g.lat * Math.PI / 180);
+          }
         }
         placedGeo.push({ lat: g.lat, lng: g.lng });
+        if (entry.kind === "cluster") {
+          const ids = entry.calls.map(function (x) { return x.id; });
+          const cOv = kOverlay(
+            kLatLng(g.lat, g.lng),
+            '<span class="pr-pin pp-cluster"><span class="pp-body"><span class="pp-dot"></span><b>' + entry.n + '건</b></span></span>',
+            "pr-pin-ov",
+            function () { openMapCluster(ids); },
+            7
+          );
+          cOv.setMap(map);
+          prKOverlays.pins.push(cOv);
+          return;
+        }
+        const c = entry.c;
+        if (!c) return;
         const sel = c.id === selectedMapCall;
         const cls = "pr-pin" + (sel ? " sel" : "") + (c.owner_id === myUid ? " owner" : "");
         const ov = kOverlay(
@@ -34262,7 +34473,13 @@ try {
         try {
           const proj = map.getProjection();
           const placed = [];
+          try {
+            const fx = gpsFix();
+            const dg = fx ? [fx.lat, fx.lng] : ((typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null);
+            if (dg) { const dp = proj.containerPointFromCoords(kLatLng(dg[0], dg[1])); placed.push({ x: dp.x, y: dp.y }); }
+          } catch (e) {}
           pinEls.slice().sort(function (a, b) { return b.price - a.price; }).forEach(function (p) {
+            if (!p.el || !p.el.querySelector || !p.el.querySelector(".pp-body")) return;
             const pt = proj.containerPointFromCoords(kLatLng(p.lat, p.lng));
             const CAND = [[0, 0], [0, -24], [-46, -24], [46, -24], [0, -48], [-46, 0], [46, 0], [0, 24]];
             let off = null;
@@ -34975,9 +35192,68 @@ try {
         <div class="biz-row"><span>사업장</span><b>인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)</b></div>
         <div class="biz-row"><span>업태 / 종목</span><b>정보통신업 / 포털 및 기타 인터넷 정보 매개 서비스업</b></div>
         <div class="biz-row"><span>통신판매업</span><b>신고 진행 중</b></div>
+        <div class="biz-row"><span>대표 전화</span><b>010-2715-3499</b></div>
+        <div class="biz-row"><span>이메일</span><b>insun1024@gmail.com</b></div>
       </div>
       <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>픽런은 통신판매중개자이며, 이동·전달 거래의 당사자가 아닙니다.</div>
       <button type="button" class="btn btn-outline" onclick="closeModal('biz-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+<!-- v4.5.60 P0-4 지연 보상 차감 — 수락 전 고지·진행 배너에서 여는 규칙 시트 (약관 원문은 /terms) -->
+<div id="delay-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('delay-modal')">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>지연 보상 차감</div>
+    <div class="sheet-body">
+      <div class="delay-rule-lead">약속한 완료 시각보다 60분 넘게 늦으면 픽러너 정산에서 지연 보상을 빼서 맡기신 분께 돌려드려요. 예상 20분 초과 대기할증은 없앴습니다.</div>
+      <div class="delay-rule-row"><span>판정 기준</span><b>수락 때 확정한 완료 예정 시각 + 60분</b></div>
+      <div class="delay-rule-row"><span>차감률</span><b>25% 고정 · 최대 30% · 전액 미지급 없음</b></div>
+      <div class="delay-rule-row"><span>90분 이상</span><b>25% + 운영자 검토</b></div>
+      <div class="delay-rule-row"><span>차감액</span><b>맡기신 분께 전액 환급</b></div>
+      <div class="delay-rule-row"><span>안심이용료 500원</span><b>면제 (픽런 부담)</b></div>
+      <div class="delay-rule-row"><span>제외 사유</span><b>요청자·매장 사정, 기상 특보, 앱 장애</b></div>
+      <div class="delay-rule-row"><span>이의제기</span><b>증빙 1장 · 영업일 1일 안 결과</b></div>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>픽러너 이의제기 결과와 관계없이 맡기신 분 보상은 그대로 유지돼요.</div>
+      <button type="button" class="btn btn-outline" onclick="closeModal('delay-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+<!-- v4.5.60 P2 뼈대 — e쿠폰 안심 전달('AI 1차 확인 완료' 검수 게이트).
+     플래그 OFF: 화면 어디에도 이 시트로 가는 버튼·링크가 없습니다. 서버 ECOUPON_ENABLED가
+     켜지고 PG 에스크로·러너 본인인증·보상 보험이 붙는 날에만 이 뼈대 위에 화면을 얹습니다. -->
+<div id="ecoupon-modal" class="modal-backdrop hidden" data-flag="{{ 'on' if ecoupon_on else 'off' }}" aria-hidden="true">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-photo"/></svg>기프티콘 안심 전달</div>
+    <div class="sheet-body">
+      <div class="delay-rule-row"><span>1. 촬영 가이드</span><b>수직 · 반사 없이 · 네 모서리</b></div>
+      <div class="delay-rule-row"><span>2. AI 1차 확인</span><b>통과 · 보류 · 차단</b></div>
+      <div class="delay-rule-row"><span>3. 매장에서만 열림</span><b>도착 + 승인 후 90초</b></div>
+      <div class="delay-rule-row"><span>4. 받은 뒤 정산</span><b>수령 확인 후</b></div>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>사진 확인됨 · 사용 가능 보증 아님 · 쿠폰 번호는 가려진 채 저장돼요.</div>
+    </div>
+  </div>
+</div>
+<script>
+  /* v4.5.60 P2 — e쿠폰 플래그가 'on'일 때만 입구를 살립니다. 기본(OFF)은 화면에 아무것도 없습니다. */
+  document.addEventListener("DOMContentLoaded", function () {
+    try {
+      var m = document.getElementById("ecoupon-modal");
+      var b = document.getElementById("ecoupon-entry");
+      if (m && b && m.getAttribute("data-flag") === "on") b.classList.remove("hidden");
+    } catch (e) {}
+  });
+</script>
+<!-- v4.5.60 P0-3 가까운 픽 묶음 — 'N건' 핀을 누르면 이 시트에서 골라요 -->
+<div id="cluster-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('cluster-modal')">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-pin"/></svg>이 근처 픽 <b id="cluster-n" style="margin-left:4px;">0</b>건</div>
+    <div class="sheet-body">
+      <div class="mini-note" style="margin-bottom:10px;"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>200m 안에 겹친 픽을 한 덩어리로 묶었어요. 고르면 상세가 열려요.</div>
+      <div id="cluster-list"></div>
+      <button type="button" class="btn btn-outline" onclick="closeModal('cluster-modal')">닫기</button>
     </div>
   </div>
 </div>
@@ -37448,6 +37724,25 @@ try {
       }
     } catch (e) { logErr("eta", e && e.message); }
 
+    /* v4.5.60 P0-4 — 지연 보상 배너는 카드 맨 위(도착 예정 바로 아래)에 한 번만.
+       renderActiveMission이 카드를 다시 그려도 여기서 자리를 잡아, 60분이 넘으면 바로 눈에 들어옵니다. */
+    try {
+      var bHtml = (typeof delayBannerHtml60 === "function") ? delayBannerHtml60(c, ownerView) : "";
+      var bEl = card.querySelector(".delay-banner60");
+      if (!bHtml) {
+        if (bEl) bEl.remove();
+      } else if (bEl) {
+        var mCls = (bHtml.match(/class="([^"]+)"/) || [])[1];
+        if (mCls && bEl.className !== mCls) bEl.outerHTML = bHtml;
+        var etaEl = card.querySelector(".v53-eta");
+        if (etaEl && bEl.parentNode && bEl.previousElementSibling !== etaEl) etaEl.insertAdjacentElement("afterend", bEl);
+      } else {
+        var etaEl2 = card.querySelector(".v53-eta");
+        if (etaEl2) etaEl2.insertAdjacentHTML("afterend", bHtml);
+        else card.insertAdjacentHTML("afterbegin", bHtml);
+      }
+    } catch (e) { logErr("delay_banner", e && e.message); }
+
     /* 상단 '실시간' 골드 배지 → 딥틸 닷 한 줄 (지도 가림 0) */
     $$(".lm-top, .lm-runner, #lm-chip", card).forEach(function (el) { el.style.display = "none"; });
 
@@ -38202,6 +38497,7 @@ try {
       // v4.5.57 D1 — 담기는 연한 딥틸 보조 버튼, 출발은 더 크고 묵직한 단일 메인 버튼. [+ 같이 담기] 중복 삭제.
       var html = '<button type="button" class="sheet-bag-cta' + (inBag ? " added" : "") + '" onclick="sheetBagAdd(\'' + esc2(id) + '\')">' +
         (inBag ? "✓ 가는 길에 담김" : "+ 가는 길에 더 담기") + '<span class="sbc-n">' + n + "/3</span></button>" +
+        '<div class="delay-note60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span>약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 지연 보상이 정산에서 차감돼요(25%·최대 30%). 차감분은 맡기신 분께 <b>전액 환급</b>되고, 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" onclick="openDelayRule()">자세히</button></span></div>' +
         '<button type="button" class="sheet-go-cta" onclick="acceptFromSheet(\'' + esc2(id) + '\')">이 픽 맡을게요 · ' + net.toLocaleString() + '원<span class="sgc-tail">실수령</span></button>' +
         '<div class="sheet-bag-note">담아 두고 가는 길에 한 번에 출발해요 · 담기만으로는 결제되지 않아요</div>' +
         '<div class="sh-tracks"><span class="pbag-track">' + [0, 1, 2].map(function (i) {

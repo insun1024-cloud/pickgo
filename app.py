@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.59"
+APP_VERSION = "4.5.60"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -225,8 +225,36 @@ DISTANCE_FEE_TABLE = ((500, 3400), (1000, 3500), (2000, 4000), (3000, 5000))
 DISTANCE_FEE_LONG = 6000
 DISTANCE_FEE_LONG_STEP_M = 500
 DISTANCE_FEE_LONG_STEP = 500
-WAIT_SURCHARGE_MIN = 20      # 예상 20분 초과 픽은 자동 +500원 대기할증 (100% 픽러너)
-WAIT_SURCHARGE = 500
+# v4.5.60 P0-4 — '20분 초과 대기할증 +500원'은 폐기했습니다(요청자 부담만 늘고 귀책과 무관).
+# 대신 수락 때 확정한 완료 예정 시각보다 60분 넘게 늦으면 '지연 보상 차감'을 정산에서 뺍니다.
+#   60분 초과 25% 고정 · 90분 이상 25%(운영자 검토) · 상한 30% · 전액 미지급 없음
+#   차감분 전액은 요청자 결제수단으로 환급하고, 안심이용료 500원 면제는 플랫폼이 부담합니다.
+DELAY_GRACE_MIN = 60
+DELAY_PENALTY_PCT = 0.25
+DELAY_PENALTY_REVIEW_MIN = 90
+DELAY_PENALTY_CAP_PCT = 0.30
+DELAY_RULE_TEXT = (
+    "약속한 완료 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감돼요. "
+    "차감은 25%(최대 30%)이고 정산 전액을 차감하지 않아요. "
+    "차감된 금액은 모두 맡기신 분께 돌려드리고, 안심이용료 500원은 픽런이 부담해 면제해요. "
+    "비·매장 혼잡·요청자 연락 두절 같은 확인된 예외는 이의제기로 조정할 수 있어요."
+)
+# v4.5.60 P2 뼈대 — e쿠폰 안심 전달은 PG 에스크로·러너 본인인증·보상 보험 전까지 켜지 않습니다.
+#   플래그 OFF면 화면·API 어디에도 노출되지 않고, 켜는 날 이 값만 환경변수로 바꿉니다.
+ECOUPON_FLAG = (os.environ.get("ECOUPON_ENABLED") or "").strip().lower() in ("1", "true", "yes", "on")
+ECOUPON_STATES = (
+    "COUPON_DRAFT", "CHECK_PASSED", "CHECK_HOLD", "CHECK_BLOCKED", "CHECK_REVIEW",
+    "COUPON_REGISTERED", "PICK_REQUESTED", "PICK_MATCHED", "RUNNER_ARRIVED",
+    "BARCODE_GRANT", "BARCODE_OPEN", "PICK_DELIVERED", "EXCHANGED",
+)
+ECOUPON_BADGE_PASS = "AI 1차 확인 완료"
+ECOUPON_BADGE_NOTE = "사진 확인됨 · 사용 가능 보증 아님"
+ECOUPON_MAX_FACE_VALUE = 30000   # 상품형 단일 브랜드 교환권 · 액면 상당 3만 원 이하
+ECOUPON_BARCODE_OPEN_SEC = 90    # 매장 100m 도착 + 요청자 승인 후 90초만 원본 노출
+ECOUPON_CHECK_ITEMS = (
+    "바코드·QR 가독성", "스크래치 영역", "개봉·재포장",
+    "금지품목", "영수증", "유효기간",
+)
 MIN_FEE = BASE_FEE
 HIGH_VALUE_LIMIT = 300000
 # v4.5.50 대기 만료 — 15분 안에 수락이 없으면 자동 취소(조회 시점에 판정, 스케줄러 없음)
@@ -244,6 +272,7 @@ BUSINESS_INFO = {
     "address": "인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)",
     "industry": "정보통신업",
     "category": "포털 및 기타 인터넷 정보 매개 서비스업",
+    "phone": "010-2715-3499",
     "email": "insun1024@gmail.com",
     "ecommerce_no": "신고 진행 중",
 }
@@ -514,6 +543,45 @@ def fare_breakdown(price):
         "runner": fee - commission,
         "commission": commission,
         "platform": commission + SAFE_FEE,
+    }
+
+
+def delay_compensation(price, minutes_late=0):
+    """v4.5.60 P0-4 — 지연 보상 차감 한 건의 계산(서버·화면·스모크가 같은 값을 씁니다).
+
+    · 기준: 수락할 때 확정한 완료 예정 시각 + 60분
+    · 60분 초과 25% 고정 · 90분 이상 25%(운영자 검토) · 상한 30% · 전액 미지급 없음
+    · 차감은 픽러너 정산액(수수료 11% 제외 실수령)에서 빼고, 그 전액을 요청자에게 돌려줍니다.
+      안심이용료 500원 면제는 플랫폼이 부담합니다(차감액에서 가져오지 않음).
+    """
+    try:
+        late = int(minutes_late or 0)
+    except (TypeError, ValueError):
+        late = 0
+    b = fare_breakdown(price)
+    net = b["runner"]
+    if late < DELAY_GRACE_MIN:
+        return {
+            "applies": False, "late_min": max(0, late), "pct": 0, "amount": 0,
+            "runner_before": net, "runner_after": net, "refund": 0,
+            "safe_fee_waived": 0, "review": False, "grace_min": DELAY_GRACE_MIN,
+            "cap_pct": int(DELAY_PENALTY_CAP_PCT * 100),
+        }
+    amount = math.ceil(net * DELAY_PENALTY_PCT)
+    cap = math.ceil(net * DELAY_PENALTY_CAP_PCT)
+    amount = min(amount, cap, net)
+    return {
+        "applies": True,
+        "late_min": late,
+        "pct": int(DELAY_PENALTY_PCT * 100),
+        "amount": amount,
+        "runner_before": net,
+        "runner_after": max(0, net - amount),
+        "refund": amount,
+        "safe_fee_waived": SAFE_FEE,
+        "review": late >= DELAY_PENALTY_REVIEW_MIN,
+        "grace_min": DELAY_GRACE_MIN,
+        "cap_pct": int(DELAY_PENALTY_CAP_PCT * 100),
     }
 
 
@@ -1379,7 +1447,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v63";
+const CACHE_NAME = "pickrun-shell-v64";
 const SHELL = [
   "/",
   "/terms",
@@ -2134,6 +2202,10 @@ def get_db():
             runner_lat REAL DEFAULT 0,
             runner_lng REAL DEFAULT 0,
             runner_loc_updated_at INTEGER DEFAULT 0,
+            planned_done_at INTEGER DEFAULT 0,
+            delay_min INTEGER DEFAULT 0,
+            delay_amount INTEGER DEFAULT 0,
+            delay_state TEXT DEFAULT '',
             created_at INTEGER NOT NULL
         )
         """
@@ -2485,6 +2557,11 @@ def get_db():
         ("runner_lat", "REAL DEFAULT 0"),
         ("runner_lng", "REAL DEFAULT 0"),
         ("runner_loc_updated_at", "INTEGER DEFAULT 0"),
+        # v4.5.60 P0-4 지연 보상 차감 — 수락 때 확정한 완료 예정 시각과 차감 내역
+        ("planned_done_at", "INTEGER DEFAULT 0"),
+        ("delay_min", "INTEGER DEFAULT 0"),
+        ("delay_amount", "INTEGER DEFAULT 0"),
+        ("delay_state", "TEXT DEFAULT ''"),
     ):
         if col not in existing:
             _safe_add_column(conn, "calls", col, ddl)
@@ -2787,6 +2864,19 @@ def serialize_calls(conn, uid=None):
             d["net"] = d["net"] + FLASH_PICKER_BONUS
         d["commission"] = round(int(d.get("price") or 0) * COMMISSION_RATE)
         d["picker_share_pct"] = PICKER_SHARE_PCT
+        # v4.5.60 P0-4 — 지연 보상 차감: 남은 내역(delay_min·delay_amount·delay_state)과 규칙 계산값.
+        d["planned_done_at"] = int(d.get("planned_done_at") or 0)
+        d["delay_min"] = int(d.get("delay_min") or 0)
+        d["delay_amount"] = int(d.get("delay_amount") or 0)
+        d["delay_state"] = d.get("delay_state") or ""
+        d["delay"] = delay_compensation(d.get("price") or 0, d["delay_min"] if d["delay_state"] else 0)
+        d["delay_rule"] = {
+            "grace_min": DELAY_GRACE_MIN,
+            "pct": int(DELAY_PENALTY_PCT * 100),
+            "cap_pct": int(DELAY_PENALTY_CAP_PCT * 100),
+            "review_min": DELAY_PENALTY_REVIEW_MIN,
+            "safe_fee": SAFE_FEE,
+        }
         # v4.5.18 조용한 반응 카운터 — 조회수 · 채팅수 · 같은 길 픽러너 수
         d["views"] = int(view_counts.get(d["id"], 0)) + _seed_views(d["id"])
         d["chats"] = int(chat_counts.get(d["id"], 0))
@@ -2961,7 +3051,8 @@ def index():
     invite_code = str(request.args.get("invite") or "").strip().upper()[:16]
     resp = make_response(render_template("index.html", app_version=APP_VERSION, business=BUSINESS_INFO,
                                          invite_code=invite_code, kakao_map_key=KAKAO_MAP_KEY,
-                                         kakao_map_sdk=KAKAO_MAP_SDK))
+                                         kakao_map_sdk=KAKAO_MAP_SDK, ecoupon_on=ECOUPON_FLAG,
+                                         delay_rule_text=DELAY_RULE_TEXT))
     if not request.cookies.get("pickgo_uid"):
         resp.set_cookie(
             "pickgo_uid",
@@ -3012,7 +3103,7 @@ def map_config():
 MANIFEST_JSON = {
     "name": "픽런 (PickRun) · 동네 가는 길 심부름",
     "short_name": "픽런",
-    "description": "가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름. 기본 3,000원부터, 사진 2컷으로 안심 정산.",
+    "description": "가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름. 기본 3,400원부터, 사진 2컷으로 안심 정산.",
     "lang": "ko",
     "dir": "ltr",
     "id": "/",
@@ -3057,6 +3148,70 @@ def api_integrations():
     """정식 출시 연동 상태. 키가 없으면 demo=True로 알려 주고, 화면은 데모임을 가장하지 않습니다."""
     items = integration_status()
     return jsonify(ok=True, demo_mode=not any(v["configured"] for v in items.values()), items=items)
+
+
+@app.get("/api/delay-rule")
+def api_delay_rule():
+    """v4.5.60 P0-4 — 지연 보상 차감 규칙(화면·약관·스모크가 같은 숫자를 봅니다).
+
+    20분 초과 대기할증은 폐기했고, 약속한 완료 시각 + 60분 기준의 단일 규칙만 남겼습니다.
+    """
+    sample = delay_compensation(BASE_FEE, DELAY_GRACE_MIN + 12)
+    return jsonify(
+        ok=True,
+        rule={
+            "name": "지연 보상 차감",
+            "grace_min": DELAY_GRACE_MIN,
+            "pct": int(DELAY_PENALTY_PCT * 100),
+            "cap_pct": int(DELAY_PENALTY_CAP_PCT * 100),
+            "review_min": DELAY_PENALTY_REVIEW_MIN,
+            "full_withhold": False,
+            "refund_to": "요청자 결제수단 전액",
+            "safe_fee_waived": SAFE_FEE,
+            "waiver_by": "플랫폼",
+            "wait_surcharge_min": 0,
+            "text": DELAY_RULE_TEXT,
+        },
+        sample={"price": BASE_FEE, "late_min": DELAY_GRACE_MIN + 12, **sample},
+    )
+
+
+@app.get("/api/ecoupon/status")
+def api_ecoupon_status():
+    """v4.5.60 P2 — e쿠폰 안심 전달 뼈대의 플래그·상태값만 노출합니다.
+
+    플래그가 OFF면 화면·모달·안내 어디에도 이 기능이 나오지 않습니다. 지금은 '언제 켜도
+    사고가 나지 않는 구조'만 서버에 준비해 두고, PG 에스크로·러너 본인인증·보상 보험 뒤에 켭니다.
+    """
+    return jsonify(
+        ok=True,
+        enabled=bool(ECOUPON_FLAG),
+        gate="AI 1차 확인",
+        badge=ECOUPON_BADGE_PASS,
+        badge_note=ECOUPON_BADGE_NOTE,
+        states=list(ECOUPON_STATES),
+        check_items=list(ECOUPON_CHECK_ITEMS),
+        max_face_value=ECOUPON_MAX_FACE_VALUE,
+        barcode_open_sec=ECOUPON_BARCODE_OPEN_SEC,
+        conditions={
+            "pg_escrow": bool(ECOUPON_FLAG),
+            "runner_identity": bool(ECOUPON_FLAG),
+            "compensation_insurance": bool(ECOUPON_FLAG),
+        },
+    )
+
+
+@app.post("/api/ecoupon/precheck")
+def api_ecoupon_precheck():
+    """v4.5.60 P2 뼈대 — 사전 사진 확인 게이트(플래그 OFF면 403으로 닫혀 있습니다)."""
+    if not ECOUPON_FLAG:
+        return jsonify(ok=False, enabled=False,
+                       error="지금은 e쿠폰 안심 전달을 열지 않았어요. 결제·본인인증 연동 뒤에 열립니다."), 403
+    data = request.get_json(silent=True) or {}
+    face_value = int(data.get("face_value") or 0)
+    if face_value > ECOUPON_MAX_FACE_VALUE:
+        return jsonify(ok=False, state="CHECK_BLOCKED", reason="접수 불가 품목"), 400
+    return jsonify(ok=True, state="CHECK_REVIEW", badge=ECOUPON_BADGE_PASS, badge_note=ECOUPON_BADGE_NOTE)
 
 
 @app.get("/sw.js")
@@ -3177,6 +3332,7 @@ def mypickgo():
             (uid,),
         ).fetchall()
         for r in live_picks:
+            delay_amt = int(r["delay_amount"] or 0) if (r["delay_state"] or "") in ("applied", "review") else 0
             picks.insert(
                 0,
                 {
@@ -3185,7 +3341,9 @@ def mypickgo():
                     "to_loc": r["to_loc"],
                     "item": r["item"],
                     "price": r["price"],
-                    "net": _net(r["price"]),
+                    "net": max(0, _net(r["price"]) - delay_amt),
+                    "delay_amount": delay_amt,
+                    "delay_min": int(r["delay_min"] or 0) if delay_amt else 0,
                     "live": True,
                     "demo": False,
                     # v4.5.35 활동 내역 — 완료 시각·문 앞 인증샷 썸네일
@@ -3274,6 +3432,7 @@ def mypickgo():
             b["gross"] += p["price"]
             b["fee"] += p["price"] - p["net"]
             b["net"] += p["net"]
+            b["delay"] = b.get("delay", 0) + int(p.get("delay_amount") or 0)
         ledger_rows = list(buckets.values())
         total = {
             "calls": sum(b["calls"] for b in ledger_rows),
@@ -3661,11 +3820,15 @@ def accept_call(cid):
         # 출발 후 중간 추가 금지: 진행 중인 픽·코스가 있으면 새로 잡을 수 없습니다.
         if _active_call_for(conn, uid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
+        accepted_at = int(time.time())
+        # v4.5.60 P0-4 — 수락할 때 완료 예정 시각을 확정합니다(러너가 고른 권장 시간 기준).
+        planned_done_at = accepted_at + eta_min * 60 if eta_min else 0
         conn.execute(
             "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
-            "course_id = '', course_pos = 0, course_mode = ?, transit = ?, eta_min = ?, started_at = ? "
+            "course_id = '', course_pos = 0, course_mode = ?, transit = ?, eta_min = ?, started_at = ?, "
+            "planned_done_at = ?, delay_min = 0, delay_amount = 0, delay_state = '' "
             "WHERE id = ?",
-            (uid, nick, transit, transit, eta_min, int(time.time()), cid),
+            (uid, nick, transit, transit, eta_min, accepted_at, planned_done_at, cid),
         )
         _log_event(conn, cid, "accepted", nick, TRANSIT_LABELS.get(transit, transit))
         conn.commit()
@@ -3734,8 +3897,10 @@ def start_course():
             conn.execute(
                 "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
                 "course_id = ?, course_pos = ?, course_mode = ?, transit = ?, eta_min = ?, "
-                "started_at = ? WHERE id = ?",
-                (uid, nick, course_id, pos, mode, mode, eta_min, started, cid),
+                "started_at = ?, planned_done_at = ?, delay_min = 0, delay_amount = 0, delay_state = '' "
+                "WHERE id = ?",
+                (uid, nick, course_id, pos, mode, mode, eta_min, started,
+                 (started + eta_min * 60) if eta_min else 0, cid),
             )
             _log_event(conn, cid, "course_started", nick,
                        f"{pos}번째 · " + TRANSIT_LABELS.get(mode, mode))
@@ -3777,6 +3942,16 @@ def step_call(cid):
                 return jsonify(ok=True, refunded=True, calls=serialize_calls(conn, uid))
             if not (is_owner or is_picker):
                 return jsonify(ok=False, error="이 픽을 취소할 권한이 없어요."), 403
+            # v4.5.60 P0-4 — 약속 시각 +60분을 넘긴 픽은 맡기신 분이 언제든 수수료 없이 취소할 수 있어요.
+            planned = int(row["planned_done_at"] or 0)
+            if is_owner and planned and int(time.time()) >= planned + DELAY_GRACE_MIN * 60:
+                conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
+                _refund_wallet(conn, cid)
+                _expire_safe_links(conn, cid, "canceled")
+                _purge_runner_location(conn, cid)
+                _log_event(conn, cid, "canceled", "owner", "60분 초과 지연 취소 · 수수료 0 · 전액 환불")
+                conn.commit()
+                return jsonify(ok=True, refunded=True, delayed_cancel=True, calls=serialize_calls(conn, uid))
             # 매칭 직후라도 픽업 출발(step 1) 전이면 실수 취소를 받아 줍니다.
             if row["step"] >= 1:
                 return jsonify(ok=False, error="픽업 출발 이후에는 취소할 수 없어요. 채팅으로 조정해 주세요."), 400
@@ -3828,9 +4003,26 @@ def step_call(cid):
             _log_event(conn, cid, "picked" if next_step == 1 else ("arrived" if next_step == 2 else ("done" if next_step == 3 else "step")), uid,
                        f"{int(row['step'] or 0)} → {next_step}")
             if new_status == "done":
+                # v4.5.60 P0-4 — 완료 순간에 '지연 보상 차감'을 서버가 계산해 남깁니다.
+                done_now = int(time.time())
+                planned = int(row["planned_done_at"] or 0)
+                late_min = max(0, int((done_now - planned) // 60)) if planned else 0
+                comp = delay_compensation(row["price"], late_min)
+                delay_state = ""
+                if comp["applies"]:
+                    delay_state = "review" if comp["review"] else "applied"
+                    conn.execute(
+                        "INSERT INTO wallet_ledger (user_id, kind, amount, call_id, note, at) "
+                        "VALUES (?, 'delay_refund', ?, ?, ?, ?)",
+                        (row["owner_id"], comp["refund"], cid, "지연 보상 차감 전액 환급", done_now),
+                    )
+                    _log_event(conn, cid, "delay_comp", "system",
+                               f"약속보다 {late_min}분 지연 · {comp['pct']}% {comp['amount']}원 차감 → 요청자 환급")
                 conn.execute(
-                    "UPDATE calls SET step = ?, status = ?, done_at = ? WHERE id = ?",
-                    (next_step, new_status, int(time.time()), cid),
+                    "UPDATE calls SET step = ?, status = ?, done_at = ?, delay_min = ?, "
+                    "delay_amount = ?, delay_state = ? WHERE id = ?",
+                    (next_step, new_status, done_now, late_min if comp["applies"] else 0,
+                     comp["amount"] if comp["applies"] else 0, delay_state, cid),
                 )
                 # v4.5.14 도어픽 완료 즉시 공동현관 비번·방문차량 번호판 서버 자동 삭제
                 conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
@@ -6647,11 +6839,17 @@ def _refund_wallet(conn, cid):
 
 
 def wallet_earned(conn, uid):
-    """픽러너로 완료한 픽의 실수령 합(11% 제외)."""
+    """픽러너로 완료한 픽의 실수령 합(11% 제외 · v4.5.60 지연 보상 차감 반영)."""
     rows = conn.execute(
-        "SELECT price FROM calls WHERE picker_id = ? AND status = 'done'", (uid,)
+        "SELECT price, delay_amount, delay_state FROM calls WHERE picker_id = ? AND status = 'done'", (uid,)
     ).fetchall()
-    return sum(_net(r["price"]) for r in rows)
+    total = 0
+    for r in rows:
+        net = _net(r["price"])
+        if (r["delay_state"] or "") in ("applied", "review"):
+            net -= int(r["delay_amount"] or 0)
+        total += max(0, net)
+    return total
 
 
 def wallet_balance(conn, uid):
