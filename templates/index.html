@@ -32307,10 +32307,17 @@ try {
   }
   try { window.line53Rec61 = line53Rec61; } catch (e) {}
 
+  let vpStopped61 = false;
   function startPickVoice() {
-    // v4.5.61 (h) 듣는 중에 같은 마이크를 다시 누르면 그 자리에서 듣기를 마칩니다([↑]로 확정).
+    // v4.5.61 (h) 듣는 중에 마이크를 다시 누르면 듣기만 멈추고([↑]로 확정),
+    // 이미 멈춘 상태에서 또 누르면 그대로 닫습니다(말한 내용은 버림).
     const wrap = document.getElementById("vpill-wrap");
-    if (vpPillMode === "pick" && wrap && !wrap.classList.contains("hidden")) { try { voicePillStop(); } catch (e) {} return; }
+    if (vpPillMode === "pick" && wrap && !wrap.classList.contains("hidden")) {
+      if (vpStopped61) { try { vpStopped61 = false; closeVoicePill(true); } catch (e) {} }
+      else { try { voicePillStop(); } catch (e) {} }
+      return;
+    }
+    vpStopped61 = false;
     // v4.5.44 (6) 무거운 전체 모달 대신 피클식 가로 알약 게이지 하나가 바로 펼쳐집니다.
     openVoicePill("pick");
   }
@@ -32662,6 +32669,7 @@ try {
     vpPillBuild();
     wrap.classList.remove("hidden");
     // v4.5.61 (h) 픽 올리기 마이크는 입력창 옆에서 바로 듣습니다 — 떠다니는 알약 대신 한 줄 입력줄이 녹음 상태로 바뀝니다.
+    vpStopped61 = false;
     if (vpPillMode === "pick") { try { line53Rec61(true); } catch (e) {} }
     const w = document.getElementById("vpill-wave");
     if (w) w.classList.remove("idle");
@@ -32701,6 +32709,7 @@ try {
   async function voicePillStop() {
     if (vpBusy) return;
     buzz(10);
+    vpStopped61 = true;
     const typed = vpHeardText();
     const blob = await vpStopAll();
     if (vpPillMode === "") return;
