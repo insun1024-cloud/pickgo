@@ -4468,7 +4468,8 @@ def client_checks():
     check("v4.5.62 (신규) 화면에 출발 5초 취소바 (출발했어요 · 5초 안에 [출발 취소])",
           "showRunnerUndoBar" in body and "qc62Undo" in body and "/start-undo" in body
           and "출발했어요 · 실수로 눌렀다면 5초 안에" in body
-          and "출발 취소</button>" in body)
+          and "출발 취소</button>" in body
+          and "@media (min-width: 520px)" in body and ".qc62 { left: 50%; right: auto; width: 416px" in body)
     check("v4.5.62 (신규) 출발 성공을 부른 쪽이 알아야 취소바를 띄웁니다(acceptCall·startCourse return true)",
           "return true;   // v4.5.62" in body
           and "showRunnerUndoBar([p.id], \"pick\")" in body

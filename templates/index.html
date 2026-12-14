@@ -15367,6 +15367,10 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
 .qc62 .qc-fill { background: #EFF3FF; }
 .qc62 .qc-x { background: #1B4FD8; }
 .qc62 .qc-x:active { background: #1740AE; }
+/* 데스크톱 웹에서도 앱 기둥(440px) 안에 앉도록 — 창 전체를 가로지르지 않습니다 */
+@media (min-width: 520px) {
+  .qc62 { left: 50%; right: auto; width: 416px; transform: translateX(-50%); }
+}
 
 /* ── 지도 2모드 · 기본 200m · 시트 밀도 (346/44/60/헤어라인) ───────── */
 #tab-map.map46 .m46-map { flex: 0 0 auto !important; height: calc(100dvh - 547px) !important; min-height: 236px; }
