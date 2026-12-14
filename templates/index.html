@@ -8789,23 +8789,25 @@
   .empty-sign .es-badge .duo { width: 30px; height: 30px; }
   .empty-sign .es-t { font-size: 14px; font-weight: 600; color: #191F28; letter-spacing: -0.01em; }
   .empty-sign .es-s { font-size: 12px; font-weight: 600; color: #5C6773; line-height: 1.55; }
+  /* v4.5.61 (c) 빈 화면 CTA = 딥틸 글자 + 민트 바탕(노랑은 세 곳에만) */
   .empty-sign .es-act {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 40px;
+    height: 44px;
     margin-top: 8px;
     padding: 0 18px;
-    border: none;
+    border: 1px solid #DCEBE8;
     border-radius: 12px;
-    background: #FFC800;
-    color: #191F28;
+    background: #E3F1EF;
+    color: #14534E;
     font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 600;
-    box-shadow: 0 6px 16px rgba(255, 200, 0, 0.32);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: none;
     cursor: pointer;
   }
+  .empty-sign .es-act .duo { --i1: #14534E; --i2: #14534E; }
   .empty-sign .es-act:active { transform: scale(0.97); }
 
   /* ── 25) 로딩 스켈레톤 ────────────────────────────────────────── */
