@@ -34435,6 +34435,7 @@ try {
       // 지금 뜬 픽 — v4.5.60 P0-3 핀 밀집 해소(대표 3 + 'N건' 묶음) 뒤에 그립니다.
       const placedGeo = [];
       const pinEls = [];
+      const clusterPts = [];
       prPinSet(open).forEach(function (entry) {
         const g = { lat: entry.lat, lng: entry.lng };
         if (entry.kind === "pin") {
@@ -34459,6 +34460,7 @@ try {
           );
           cOv.setMap(map);
           prKOverlays.pins.push(cOv);
+          clusterPts.push({ lat: g.lat, lng: g.lng, n: entry.n });
           return;
         }
         const c = entry.c;
@@ -34492,14 +34494,11 @@ try {
         try {
           const proj = map.getProjection();
           const placed = [];
-          // v4.5.60 묶음('N건') 라벨 자리도 미리 점유 — 가격 말풍선이 겹치지 않게
-          Array.prototype.slice.call((document.getElementById("kakao-map") || document).querySelectorAll(".pp-cluster")).forEach(function (cl) {
+          // v4.5.60 묶음('N건') 라벨 자리도 미리 점유 — 좌표로 계산해 타이밍에 흔들리지 않게
+          clusterPts.forEach(function (cp) {
             try {
-              const ov = cl.closest(".pr-ov");
-              if (!ov) return;
-              const r = ov.getBoundingClientRect();
-              const host = (document.getElementById("kakao-map") || document).getBoundingClientRect();
-              placed.push({ x: r.left - host.left, y: r.top - host.top - 26 });
+              const pt = proj.containerPointFromCoords(kLatLng(cp.lat, cp.lng));
+              placed.push({ x: pt.x, y: pt.y - 26 });
             } catch (e) {}
           });
           try {
