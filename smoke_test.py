@@ -1427,7 +1427,7 @@ def client_checks():
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
     check("v4.5.59 캐시 키 갱신(버전·서비스워커·og 이미지)",
-          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v64" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v65" in pickrun.SW_JS
           and "/static/icons/icon-512.png?v=4560" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
@@ -1494,7 +1494,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v64" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v65" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -2099,7 +2099,7 @@ def client_checks():
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and "내가 가는 길 경로 입력하기" in body)
     check("v4.5.59 공지사항 최신 = v4.5.59 · 푸터·서비스워커 버전 일치",
-          "앱 업데이트 안내" in body and "pickrun-shell-v64" in pickrun.SW_JS
+          "앱 업데이트 안내" in body and "pickrun-shell-v65" in pickrun.SW_JS
           and pickrun.APP_VERSION == "4.5.60" and 't: "v4.5.60 업데이트' in body)
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
@@ -2984,7 +2984,7 @@ def client_checks():
     check("v4.5.59 버전 통일 = APP_VERSION · ?v=4560 · shell-v63",
           f"PickRun v{pickrun.APP_VERSION} · 김포·검단구·서해구 서비스" in body and "?v=4560" in body
           and "?v=4534" not in body and "앱 업데이트 안내" in body
-          and "pickrun-shell-v64" in pickrun.SW_JS)
+          and "pickrun-shell-v65" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('class="zone-live"', 1)[0]
@@ -3221,7 +3221,7 @@ def client_checks():
           and 'id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>' in body
           and '"픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"' not in body)
     check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4560 · 최신 공지 1건(n:true)",
-          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v64" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v65" in pickrun.SW_JS
           and "?v=4560" in body and "?v=4534" not in body
           and 'window.APP_VERSION || "4.5.60"' in body
           and '{ t: "v4.5.34 업데이트 · 실시간 GPS · Gemini AI · 포트원 V2 · PWA 아이콘", d: "2026.12.10", n: false,' in body
@@ -3706,7 +3706,7 @@ def client_checks():
           and "function useHomeWorkRoute" in body
           and "카카오·휴대폰·구글 로그인은 정식 오픈 예정" in body and "function authProvider" in body)
     check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4560 · 공지 최신 v4.5.59",
-          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v64" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v65" in pickrun.SW_JS
           and "?v=4560" in body and "앱 업데이트 안내" in body)
 
     # ══ v4.5.45 11대 보완 — 음성 실연동 · 공식로고 · 스와이프 · 60fps ══════════
@@ -4131,8 +4131,8 @@ def client_checks():
     check("v4.5.47 (8) 차량번호판 = 배달 중 한정 노출 · 완료 즉시 서버 삭제 (localStorage 표기 0)",
           "번호판은 배정된 픽러너에게 배달 중에만 보이고, 전달 완료 즉시 서버에서 자동 삭제" in body
           and "localStorage)에만 저장" not in body)
-    check("v4.5.59 (0) 버전 = APP_VERSION 4.5.59 · SW pickrun-shell-v64 · ?v=4560",
-          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v64" in pickrun.SW_JS
+    check("v4.5.59 (0) 버전 = APP_VERSION 4.5.59 · SW pickrun-shell-v65 · ?v=4560",
+          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v65" in pickrun.SW_JS
           and "?v=4560" in body and "?v=4548" not in body)
 
     check("v4.5.47 실서버 healthz·SW 버전 일치", True)
@@ -4200,7 +4200,7 @@ def client_checks():
     # v4.5.51 · 8대 시그니처 통합 — 소리·PTR·말로 파서·3색·탁 모션·1초·지도·4종
     # ══════════════════════════════════════════════════════════════════════
     check("v4.5.59 버전 = APP_VERSION 4.5.59 · SW v63 · ?v=4560",
-          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v64" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.60" and "pickrun-shell-v65" in pickrun.SW_JS
           and "?v=4560" in body and 'window.APP_VERSION || "4.5.60"' in body)
     check("v4.5.57 ① 스플래시 = 무음(노이즈·띵 0) · CSS 쓱 키프레임만",
           "function splashSwish()" not in body and "1568.0" not in body
@@ -4439,7 +4439,7 @@ def server_checks():
         check("실서버 /healthz 버전 = 4.5.60", health.get("version") == "4.5.60", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v64", "pickrun-shell-v64" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v65", "pickrun-shell-v65" in swjs)
         with urllib.request.urlopen(BASE + "/terms", timeout=10) as resp:
             live_terms = resp.read().decode()
         with urllib.request.urlopen(BASE + "/privacy", timeout=10) as resp:

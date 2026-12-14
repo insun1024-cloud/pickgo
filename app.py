@@ -1447,7 +1447,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v64";
+const CACHE_NAME = "pickrun-shell-v65";
 const SHELL = [
   "/",
   "/terms",

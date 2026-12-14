@@ -34499,7 +34499,7 @@ try {
               if (!ov) return;
               const r = ov.getBoundingClientRect();
               const host = (document.getElementById("kakao-map") || document).getBoundingClientRect();
-              placed.push({ x: r.left - host.left, y: r.top - host.top });
+              placed.push({ x: r.left - host.left, y: r.top - host.top - 26 });
             } catch (e) {}
           });
           try {
