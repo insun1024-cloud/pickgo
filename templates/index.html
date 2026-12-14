@@ -15799,10 +15799,12 @@ body.req-on #tab-request .req-step, body.req-on #tab-request .field, body.req-on
 .pickmode59.hidden { display: none !important; }
 
 /* 3) 예시 카드 — 회색 바탕 · 회색 버튼(누를 수 없음) · 라벨 */
-.call-card.v2.demo59 { background: #F7F8F9; border-color: #E5E8EB; }
+#call-list .call-card.v2.demo59 { background: #F4F5F7 !important; border-color: #E5E8EB !important; box-shadow: none !important; }
+#call-list .call-card.v2.demo59 .cc-add2[disabled] { background: #E5E8EB !important; border-color: #E5E8EB !important; color: #8B95A1 !important; }
 .call-card.v2.demo59 .cc-title { color: #4E5968; }
 .call-card.v2.demo59 .cc-add2[disabled] { background: #E5E8EB; border-color: #E5E8EB; color: #8B95A1; }
 .demo-tag59 { display: inline-flex; align-self: flex-start; align-items: center; height: 18px; padding: 0 6px; margin-bottom: 4px; border-radius: 6px; background: #E5E8EB; color: #4E5968; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+#tab-calls .pr-demo-banner:not(.hidden) { display: flex !important; align-items: center; gap: 6px; margin: 2px 16px 8px; padding: 9px 11px; border-radius: 10px; background: #F2F4F6; color: #4E5968; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; }
 .demo-lead59 { margin: 0 16px 8px; padding: 9px 12px; border-radius: 12px; background: #F2F4F6; color: #4E5968; font-size: 12px; font-weight: 600; line-height: 1.55; }
 
 /* 4) 픽 카드 6줄 — 픽업처 → 거리·소요시간 → 요청자 부담 → 러너 실수령 → 할증 → 버튼 */
@@ -24516,7 +24518,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
           icon: "search",
           title: "지금은 실제로 올라온 픽이 없어요",
           sub: `현재 구래동 활동 픽러너 <b>0명</b> · 매칭 테스트 중이에요.<br>맡길 일이 있으면 직접 맡기면, 가는 길인 픽러너에게 알려 드려요.`,
-          actions: [{ label: "예시로 보기", on: "setPickMode59('demo')" }, { label: "한 줄로 맡기기", on: "line53Focus()", ghost: true }]
+          actions: [{ label: "한 줄로 맡기기", on: "line53Focus()" }, { label: "예시로 보기", on: "setPickMode59('demo')", ghost: true }]
         });
         return;
       }
@@ -24570,7 +24572,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
       const addBtn = mine
         ? `<span class="cc-own">내가 맡긴 픽</span>`
         : (isDemo59(c)
-          ? `<button type="button" class="cc-add2" disabled aria-disabled="true" aria-label="예시 픽은 담을 수 없어요">예시예요</button>`
+          ? `<button type="button" class="cc-add2" disabled aria-disabled="true" aria-label="예시 픽은 담을 수 없어요" style="background:#E5E8EB !important;border-color:#E5E8EB !important;color:#8B95A1 !important">예시예요</button>`
           : `<button type="button" class="cc-add2${addCls}" onclick="${basketFull && !inCourse ? "courseFullTip(event)" : `toggleCourseFromCard(event,'${c.id}')`}" aria-pressed="${inCourse ? "true" : "false"}" aria-label="${inCourse ? esc(p.name) + " 코스에서 빼기" : esc(p.name) + (basketFull && !inCourse ? " 담기 · 지금은 3건이 꽉 찼어요" : " 코스에 담기")}">${addTxt}</button>`);
       const onMyWay = routeIsSet() && routeMatch(c);
       const etaTxt = onMyWay ? `내 길에서 ${etaChip(c)}` : etaChip(c);
@@ -24647,7 +24649,8 @@ body.req-on #app-main { overscroll-behavior: contain; }
           <span class="cc-net59">픽러너 실수령</span>
           ${addBtn}
         </div>
-      </article>${giftBand}`;
+      </article>${giftBand}`.replace(isDemo59(c) ? '<article class="call-card v2' : '__never__',
+        isDemo59(c) ? '<article style="background:#EEF0F2 !important;border-color:#E1E5E9 !important;box-shadow:none !important" class="call-card v2' : '__never__');
     }).join("");
     // v4.5.46 (16) 지도 시트 탭 숫자도 같은 목록 기준으로 맞춥니다.
     if (typeof m46SyncCounts === "function") { try { m46SyncCounts(); } catch (e) {} }
