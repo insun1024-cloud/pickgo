@@ -9290,15 +9290,11 @@
   /* v4.5.60 P0-3 — 200m 원 안 밀집 핀은 'N건' 한 덩어리로 묶어 가격 말풍선이 겹치지 않게 합니다. */
   .pr-pin.pp-cluster .pp-body {
     background: #191F28; border-color: #191F28; color: #FFFFFF;
-    gap: 5px; padding: 3px 8px 3px 6px;
+    gap: 3px; padding: 2px 6px 2px 5px;
   }
-  .pr-pin.pp-cluster .pp-body b { color: #FFFFFF; font-size: 11px; }
-  .pr-pin.pp-cluster .pp-dot { width: 6px; height: 6px; background: #FFC800 !important; }
-  .pr-pin.pp-cluster .pp-body::after {
-    content: ""; width: 0; height: 0; margin-left: 1px;
-    border-left: 3px solid transparent; border-right: 3px solid transparent;
-    border-top: 4px solid #FFC800;
-  }
+  .pr-pin.pp-cluster .pp-body b { color: #FFFFFF; font-size: 10px; }
+  .pr-pin.pp-cluster .pp-dot { width: 5px; height: 5px; background: #FFC800 !important; }
+  .pr-pin.pp-cluster .pp-body::after { display: none; }
   #cluster-list .mcall { width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; }
   #cluster-list .mcall .mc-body { flex: 1; min-width: 0; }
   #cluster-list .mcall .mc-l1 b { display: block; font-size: 14px; font-weight: 600; color: #181A1F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -33811,8 +33807,10 @@ try {
     items.forEach(it => { (it.d <= 200 ? inC : outC).push(it); });
     inC.sort((a, b) => a.d - b.d);
     // 200m 안은 '가까운 대표 3개'만 가격을 보여 주고, 나머지는 'N건' 한 덩어리로 묶습니다.
-    const keep = inC.slice(0, PR_PIN_MAX_IN_CIRCLE);
-    const restIn = inC.slice(PR_PIN_MAX_IN_CIRCLE);
+    // 200m 안에 4건 이상이면 대표 핀은 2개만 — 'N건' 말풍선이 겹치지 않게 자리를 비웁니다.
+    const maxKeep = inC.length > 3 ? 2 : PR_PIN_MAX_IN_CIRCLE;
+    const keep = inC.slice(0, maxKeep);
+    const restIn = inC.slice(maxKeep);
     // 내 위치 점(중심)과 겹치면 가격이 가려지므로, 중심 100m 안 대표 핀은 같은 방향으로 살짝 밀어 둡니다.
     const cGeo = (typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null;
     keep.forEach(it => {
@@ -33832,21 +33830,23 @@ try {
       restIn.forEach(it => { clat += it.lat; clng += it.lng; });
       clat /= restIn.length; clng /= restIn.length;
       // 대표 핀·내 위치와 붙으면 말풍선이 다시 겹치므로, 110m 떨어진 12방향 중 빈 자리로 옮깁니다.
-      const nearKept = (la, ln) => keep.some(k => gpsDistanceM(k.lat, k.lng, la, ln) < 95);
-      const nearCenter = (la, ln) => !!(cGeo && gpsDistanceM(cGeo[0], cGeo[1], la, ln) < 95);
-      const inside = (la, ln) => !cGeo || gpsDistanceM(cGeo[0], cGeo[1], la, ln) <= 190;
-      if (nearKept(clat, clng) || nearCenter(clat, clng)) {
-        const mPerLat = 1 / 111320;
-        const mPerLng = 1 / (111320 * Math.cos(clat * Math.PI / 180));
-        for (let a = 0; a < 12; a++) {
-          const ang = a * Math.PI / 6;
-          const la = clat + 110 * Math.cos(ang) * mPerLat;
-          const ln = clng + 110 * Math.sin(ang) * mPerLng;
-          if (!inside(la, ln) || nearKept(la, ln) || nearCenter(la, ln)) continue;
-          clat = la; clng = ln;
-          break;
+      const minDistTo = (la, ln, pts) => pts.reduce((m, p) => Math.min(m, gpsDistanceM(p.lat, p.lng, la, ln)), 9999);
+      const insideCircle = (la, ln) => !cGeo || gpsDistanceM(cGeo[0], cGeo[1], la, ln) <= 185;
+      const centerPt = cGeo ? [{ lat: cGeo[0], lng: cGeo[1] }] : [];
+      let bestSpot = null, bestGap = -1;
+      const mPerLat = 1 / 111320;
+      const mPerLng = 1 / (111320 * Math.cos(clat * Math.PI / 180));
+      [150, 175].forEach(rad => {
+        for (let a = 0; a < 16; a++) {
+          const ang = a * Math.PI / 8;
+          const la = clat + rad * Math.cos(ang) * mPerLat;
+          const ln = clng + rad * Math.sin(ang) * mPerLng;
+          if (!insideCircle(la, ln)) continue;
+          const gap = Math.min(minDistTo(la, ln, keep), minDistTo(la, ln, centerPt));
+          if (gap > bestGap) { bestGap = gap; bestSpot = { lat: la, lng: ln }; }
         }
-      }
+      });
+      if (bestSpot) { clat = bestSpot.lat; clng = bestSpot.lng; }
       out.push({ kind: "cluster", calls: restIn.map(x => x.c), lat: clat, lng: clng, n: restIn.length });
     }
     // 200m 밖은 45m 안끼리만 묶습니다(도보권이 넓어도 라벨이 겹치지 않게).
