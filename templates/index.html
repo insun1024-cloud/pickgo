@@ -16491,7 +16491,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
          법적 고지 5항목은 [자세히] 시트에 두고, 1줄은 읽히는 말로만 적습니다. -->
     <div class="beta-strip" id="beta-strip" role="note">
       <svg class="bs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 21 20H3z"/><path d="M12 9.5v4.4"/><path d="M12 17.1v.1"/></svg>
-      <span class="bs-t">지금은 베타 · 결제 연동 전 · 그래도 픽은 실제로 뛰어요</span>
+      <span class="bs-t" id="beta-strip-t">지금은 베타 · 결제 연동 전 · 그래도 픽은 실제로 뛰어요</span>
       <button type="button" class="bs-more" onclick="openBetaSheet()" aria-label="베타 운영 안내 자세히 보기">자세히</button>
     </div>
     <div class="live-strip hidden" id="live-strip" role="status" aria-live="polite" onclick="scrollToMission()">
@@ -17747,7 +17747,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <div class="intro-quote">“픽하고 바로 달리는, 우리 동네 안심 심부름 파트너 — 픽런(PickRun)”</div>
           <div class="intro-body">
             픽런은 내가 가는 길에 이웃의 가벼운 물건을 대신 받아 문 앞까지 전해 주는 <b>단순 이동·전달 중개 플랫폼</b>이에요.
-            물건 거래의 당사자가 아니어서 <b>물건값은 앱에서 결제하지 않고</b>, 심부름비만 도착 확인 뒤에 정산해요. PG 심사·연동 전에는 카드 승인 없이 금액만 확인하는 단계예요.
+            물건 거래의 당사자가 아니어서 <b>물건값은 앱에서 결제하지 않고</b>, 심부름비만 도착 확인 뒤에 정산해요. <span id="pg-stage-note">PG 심사·연동 전에는 카드 승인 없이 금액만 확인하는 단계예요.</span>
           </div>
           <div class="pay-strip" style="margin-top:10px;"><svg class="duo ic" aria-hidden="true"><use href="#du-box"/></svg>물건을 맡기는 분은 <b>맡기는 분</b>, 가는 길에 픽해 주는 분은 <b>픽러너</b>라고 불러요.</div>
 
@@ -21720,6 +21720,40 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     return prPortoneCfg;
   }
 
+  // v4.5.62 — 포트원 키가 들어간 배포에서만 결제 문구를 실제 상태(테스트 결제창)로 바꿉니다.
+  var prPgOn = false;
+  function pgCardSub() {
+    return prPgOn ? "테스트 결제창 연결됨 · 실제 출금은 발생하지 않아요" : "카드 결제 준비 중 · 지금은 금액만 확인해요";
+  }
+  function prSyncPgTexts() {
+    if (!prPgOn) return;
+    var sub = document.getElementById("pp-method-sub");
+    if (sub && /카드 결제 준비 중/.test(sub.textContent || "")) sub.textContent = "테스트 결제창 연결됨 · 실제 출금은 발생하지 않아요";
+    var escs = document.querySelectorAll(".pp-escrow span");
+    for (var i = 0; i < escs.length; i++) {
+      escs[i].textContent = "테스트 결제창(포트원 · 이지페이 KICC)으로 결제해요 · 테스트라 실제 승인·출금은 없어요";
+    }
+    var beta = document.querySelector(".beta-inline59");
+    if (beta) beta.innerHTML = "<b>지금은 베타</b> · 테스트 결제창으로 결제해요 · 자세히";
+    var stripT = document.getElementById("beta-strip-t");
+    if (stripT) stripT.textContent = "지금은 베타 · 테스트 결제창 · 그래도 픽은 실제로 뛰어요";
+    var stageNote = document.getElementById("pg-stage-note");
+    if (stageNote) stageNote.textContent = "지금은 테스트 결제창으로 결제하고, 테스트라 실제 승인·출금은 없어요.";
+    var myPay = document.getElementById("my46-g-pay");
+    if (myPay && /결제 준비 중/.test(myPay.textContent || "")) myPay.textContent = "카드 결제 · 테스트";
+  }
+  function prBootPgTexts() {
+    prPortoneConfig().then(function (cfg) {
+      prPgOn = !!(cfg && cfg.configured);
+      if (!prPgOn) return;
+      try { prSyncPgTexts(); } catch (e) {}
+      try { if (typeof renderPayCard === "function") renderPayCard(); } catch (e) {}
+      try { if (typeof renderPayMethodLine === "function") renderPayMethodLine(); } catch (e) {}
+    }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", prBootPgTexts);
+  else setTimeout(prBootPgTexts, 0);
+
   function prLoadPortoneSdk() {
     if (window.PortOne && typeof window.PortOne.requestPayment === "function") return Promise.resolve(true);
     return new Promise(function (resolve) {
@@ -21762,8 +21796,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         orderName: "픽런 심부름 " + Number(amount).toLocaleString() + "원",
         totalAmount: Number(amount),
         currency: cfg.currency || "CURRENCY_KRW",
-        payMethod: "CARD",
-        easyPay: { easyPayProvider: "KAKAOPAY" }
+        // v4.5.62 KICC 심사 — 카드 결제창 호출. 포트원 V2는 easyPay를 payMethod:"EASY_PAY"에서만
+        // 허용하므로 카드 결제 요청에서는 easyPay를 보내지 않습니다(보내면 SDK가 창을 열지 않고 예외).
+        payMethod: "CARD"
       });
     } catch (e) {
       showToast("결제를 시작하지 못했어요 · 다시 눌러 주세요", "alert");
@@ -29596,8 +29631,8 @@ try {
     // v4.5.59 PG 미연동 — 과장된 결제 문구 대신 지금 되는 일만 적습니다.
     setText("pp-method-name", selectedPay === "픽런페이" && !linked ? "P pay 결제" : selectedPay.replace("픽런페이", "P pay"));
     setText("pp-method-sub", selectedPay === "픽런페이"
-      ? (linked ? `${linked.masked} · 연결 완료` : "카드 결제 준비 중 · 지금은 금액만 확인해요")
-      : `${PAY_DESC[selectedPay] || "결제"} · 카드 결제 준비 중`);
+      ? (linked ? `${linked.masked} · 연결 완료` : pgCardSub())
+      : (prPgOn ? `${PAY_DESC[selectedPay] || "결제"} · 테스트 결제창 연결됨` : `${PAY_DESC[selectedPay] || "결제"} · 카드 결제 준비 중`));
     setText("pw-linked", linked ? linked.masked : "정산 계좌 연결 전");
     renderPayAmounts();
   }
@@ -29610,7 +29645,7 @@ try {
     const linked = (payInfo && payInfo.linked) || payLinked || null;
     const n = String(name || "");
     if (n === "픽런페이" || n === "P pay") {
-      return linked ? `${linked.masked} · 연결 완료` : "카드 결제 준비 중 · 지금은 금액만 확인해요";
+      return linked ? `${linked.masked} · 연결 완료` : pgCardSub();
     }
     return PAY_DESC[n] || "바로 결제";
   }
