@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.61"
+APP_VERSION = "4.5.62"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1920,6 +1920,48 @@ SEED_CALLS = [
     },
 ]
 
+# v4.5.62 (e) 풍무동 실사용 테스트 픽 5건 — 예시(call_seed_*)가 아닌 실제 접수 픽입니다.
+# Render가 재배포되어 SQLite가 새로 만들어져도 이 5건은 자동으로 다시 들어가,
+# 홈 목록이 [근처에 열린 픽이 아직 없어요] 빈 화면으로 뜨지 않습니다.
+# 한 건이라도 남아 있으면 다시 넣지 않고, 누가 잡아 진행·완료한 상태도 건드리지 않습니다.
+FIXED_TEST_PICKS = [
+    {"id": "call_pungmu_1", "owner_id": "owner", "owner_nick": "동네이웃",
+     "from_loc": "풍무역 1번 출구 빵집", "to_loc": "풍무푸르지오 102동",
+     "item": "단골 빵집 갓 구운 식빵 2개·우유 포장", "category": "mart",
+     "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
+     "price": 3900, "client_fee": 500, "eta": "20분 내",
+     "nearby": 1, "walk": 1, "prepaid_ok": 1,
+     "note": "문 앞에 두고 벨 한번 눌러주세요", "created_at": _SEED_NOW - 3 * 60},
+    {"id": "call_pungmu_2", "owner_id": "owner", "owner_nick": "동네이웃",
+     "from_loc": "풍무동 드림디포 문구점", "to_loc": "풍무자이 1차 105동",
+     "item": "초등 준비물 색연필·스케치북 픽업", "category": "book",
+     "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
+     "price": 3900, "client_fee": 500, "eta": "25분 내",
+     "nearby": 1, "walk": 1, "prepaid_ok": 1,
+     "note": "문 앞에 두고 벨 눌러주세요", "created_at": _SEED_NOW - 7 * 60},
+    {"id": "call_pungmu_3", "owner_id": "owner", "owner_nick": "동네이웃",
+     "from_loc": "풍무동 크린토피아 세탁소", "to_loc": "당곡마을 현대아파트 203동",
+     "item": "세탁소 수선 맡긴 바지 2벌 비대면 픽업", "category": "box",
+     "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
+     "price": 3900, "client_fee": 500, "eta": "30분 내",
+     "nearby": 1, "walk": 1, "prepaid_ok": 1,
+     "note": "문고리에 비닐 걸어주시면 됩니다", "created_at": _SEED_NOW - 11 * 60},
+    {"id": "call_pungmu_4", "owner_id": "owner", "owner_nick": "동네이웃",
+     "from_loc": "스타벅스 김포풍무점", "to_loc": "풍무센트럴푸르지오 208동",
+     "item": "포장 완료된 음료 2잔 캐리어 배달", "category": "coffee",
+     "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
+     "price": 4000, "client_fee": 500, "eta": "20분 내",
+     "nearby": 1, "walk": 1, "prepaid_ok": 1,
+     "note": "캐리어 조심히 들어 문 앞에 놓아주세요", "created_at": _SEED_NOW - 15 * 60},
+    {"id": "call_pungmu_5", "owner_id": "owner", "owner_nick": "동네이웃",
+     "from_loc": "CU 풍무역점", "to_loc": "서해아파트 101동",
+     "item": "생수 2병·물티슈 비대면 장보기", "category": "mart",
+     "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
+     "price": 3500, "client_fee": 500, "eta": "30분 내",
+     "nearby": 1, "walk": 1, "prepaid_ok": 1,
+     "note": "문 앞 벨 누르고 문 앞에 놓아주세요", "created_at": _SEED_NOW - 19 * 60},
+]
+
 # v4.5.59 예시 픽 좌표 — 목록·지도 핀이 같은 배열 하나를 쓰도록 서버가 좌표를 함께 내려 줍니다.
 SEED_GEO = {s["id"]: s["geo"] for s in SEED_CALLS if s.get("geo")}
 # ── 첫 화면 소셜 프루프: 방금 완료된 동네 픽 1줄 (시드 예시) ──
@@ -2701,6 +2743,36 @@ def get_db():
         conn.execute(
             "INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', ?)", (SEED_VERSION,)
         )
+    # v4.5.62 (e) 풍무동 테스트 픽 5건 영구 고정 — 새 DB(Render 재배포)에서 한 건도 없을 때만 넣습니다.
+    fixed_ids = [p["id"] for p in FIXED_TEST_PICKS]
+    fixed_marks = ",".join("?" for _ in fixed_ids)
+    fixed_cnt = conn.execute(
+        f"SELECT COUNT(*) FROM calls WHERE id IN ({fixed_marks})", fixed_ids
+    ).fetchone()[0]
+    if fixed_cnt:
+        # 이미 들어 있는 고정 픽은 아직 아무도 잡지 않았을 때만 올린 시각을 새로 맞춥니다.
+        for p in FIXED_TEST_PICKS:
+            conn.execute(
+                "UPDATE calls SET created_at = ? WHERE id = ? AND status = 'open' "
+                "AND (picker_id IS NULL OR picker_id = '')",
+                (p["created_at"], p["id"]),
+            )
+    if fixed_cnt == 0:
+        for p in FIXED_TEST_PICKS:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO calls (
+                    id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
+                    price, client_fee, eta, nearby, walk, prepaid_ok, note,
+                    contact_mode, pay_method, status, step, picker_id, picker_nick, created_at
+                ) VALUES (
+                    :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, NULL, :pack, :weight, :mode,
+                    :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok, :note,
+                    '부재 시 050 안심통화', '픽런페이', 'open', 0, NULL, NULL, :created_at
+                )
+                """,
+                p,
+            )
     chat_cnt = conn.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
     if chat_cnt == 0:
         base_ts = int(time.time()) - 5400
@@ -2827,7 +2899,8 @@ def serialize_calls(conn, uid=None):
         # · 예시 시드(call_seed_*)는 화면용 예시라 만료시키지 않습니다.
         # · 만료된 픽은 올린 본인에게만 '아직 담지 않았어요' 카드로 보이고, 다른 사람 목록에서는 빠집니다.
         d["expired"] = 0
-        if d.get("status") == "open" and not str(d.get("id") or "").startswith("call_seed_"):
+        # v4.5.62 풍무동 고정 테스트 픽(call_pungmu_*)도 화면용 고정 픽이라 만료시키지 않습니다.
+        if d.get("status") == "open" and not str(d.get("id") or "").startswith(("call_seed_", "call_pungmu_")):
             try:
                 if int(time.time()) - int(d.get("created_at") or 0) >= OPEN_EXPIRE_SEC:
                     d["expired"] = 1
@@ -6967,6 +7040,59 @@ def quick_cancel_undo(cid):
         _log_event(conn, cid, "created", uid, "취소 되돌림")
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+# v4.5.62 (신규) 러너 [네, 지금 출발할게요] 5초 취소 — 화면 카운트다운은 5초,
+# 서버는 통신 지연 3초를 더 봐줍니다. 감점·페널티 없이 매칭만 풀어 원래 열린 픽으로 돌립니다.
+START_UNDO_SEC = 5
+START_UNDO_GRACE_SEC = 8
+_RELEASE_AFTER_START_SQL = """
+    UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL,
+        course_id = '', course_pos = 0, course_mode = '', transit = '', eta_min = 0,
+        started_at = 0, planned_done_at = 0, delay_min = 0, delay_amount = 0,
+        delay_state = '', quickcancel_until = 0, cancel_reason = ''
+    WHERE id = ?
+"""
+
+
+@app.post("/api/calls/<cid>/start-undo")
+def start_undo(cid):
+    """출발 직후 5초 [출발 취소] — 실수로 눌렀을 때 안심지수 감점 0으로 되돌립니다."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["picker_id"] != uid:
+            return jsonify(ok=False, error="출발한 픽러너만 취소할 수 있어요."), 403
+        if row["status"] != "active":
+            return jsonify(ok=False, error="이미 진행이 끝난 픽이에요. [문제 해결]로 알려 주세요."), 409
+        if int(row["step"] or 0) >= 1:
+            return jsonify(ok=False, error="물건을 집은 뒤에는 출발을 취소할 수 없어요. [문제 해결]로 알려 주세요."), 400
+        started = int(row["started_at"] or 0)
+        if not started or (int(time.time()) - started) > START_UNDO_GRACE_SEC:
+            return jsonify(ok=False, error="출발을 취소할 수 있는 5초가 지났어요."), 410
+        # 코스로 출발했다면 5초 안에는 코스 전체를 함께 되돌립니다(한 동작 = 한 번에).
+        if row["course_id"]:
+            legs = conn.execute(
+                "SELECT id, step FROM calls WHERE course_id = ? AND picker_id = ?",
+                (row["course_id"], uid),
+            ).fetchall()
+            if any(int(leg["step"] or 0) >= 1 for leg in legs):
+                return jsonify(ok=False, error="코스에서 물건을 집은 뒤에는 취소할 수 없어요."), 400
+            released = [leg["id"] for leg in legs] or [cid]
+        else:
+            released = [cid]
+        for rid in released:
+            conn.execute(_RELEASE_AFTER_START_SQL, (rid,))
+            _purge_runner_location(conn, rid)
+            _log_event(conn, rid, "start_undone", "picker", "출발 5초 안 취소 · 감점 없음")
+        conn.commit()
+        return jsonify(ok=True, penalty=0, released=released,
+                       window=START_UNDO_SEC, calls=serialize_calls(conn, uid))
     finally:
         conn.close()
 
