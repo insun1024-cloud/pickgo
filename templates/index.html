@@ -9291,6 +9291,8 @@
   .pr-pin.pp-cluster .pp-body {
     background: #191F28; border-color: #191F28; color: #FFFFFF;
     gap: 3px; padding: 2px 6px 2px 5px;
+    /* 가격 말풍선은 핀 위, 묶음은 핀 아래 — 세로로 갈라 겹치지 않게 */
+    transform: translate(-50%, 18%);
   }
   .pr-pin.pp-cluster .pp-body b { color: #FFFFFF; font-size: 10px; }
   .pr-pin.pp-cluster .pp-dot { width: 5px; height: 5px; background: #FFC800 !important; }
@@ -34014,7 +34016,7 @@ try {
           const la = Number(pin.dataset.lat), ln = Number(pin.dataset.lng);
           if (!isFinite(la) || !isFinite(ln) || !la) return;
           const cp = map.latLngToContainerPoint([la, ln]);
-          placed.push({ x: cp.x, y: cp.y - 26 });   // 말풍선이 얹히는 자리(핀 위)
+          placed.push({ x: cp.x, y: cp.y + 24 });   // 묶음 말풍선은 핀 아래
         });
         const pins = Array.prototype.slice.call(document.querySelectorAll("#leaflet-map .pr-pin"));
         pins.sort((a, b) => Number(b.dataset.price || 0) - Number(a.dataset.price || 0));
@@ -34498,7 +34500,7 @@ try {
           clusterPts.forEach(function (cp) {
             try {
               const pt = proj.containerPointFromCoords(kLatLng(cp.lat, cp.lng));
-              placed.push({ x: pt.x, y: pt.y - 26 });
+              placed.push({ x: pt.x, y: pt.y + 24 });
             } catch (e) {}
           });
           try {
