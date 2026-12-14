@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.58"
+APP_VERSION = "4.5.59"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -84,7 +84,7 @@ AI_HELP_QUESTION_MAX = 300
 AI_HELP_SYSTEM = (
     "너는 픽런(PickRun)의 24시간 AI 고객센터 상담원이다. 픽런은 동네 배달·심부름 매칭 앱이고,"
     " 앱 내 채팅·문자로 24시간 접수한다. 아래 확정 사실만 근거로 한국어로 간결하게 답한다.\n"
-    "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,000원(5kg 초과 8,000원, 대형·2인 20,000원)이다."
+    "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,400원(0~500m 기준, 5kg 초과 8,000원, 대형·2인 20,000원)이다. 거리가 늘면 500m~1km 3,500원·1~2km 4,000원·2~3km 5,000원·3km 이상 6,000원부터 500m마다 500원이 더해진다."
     " 맡기는 분 안심이용료 500원, 픽러너 중개수수료는 심부름비의 11%(픽러너 89% 수령)다."
     " 결제금은 완료 전까지 에스크로에 보관되고, 맡기는 분이 [픽 받았어요]를 누르면 즉시 정산된다."
     " 5kg 초과 8,000원, 대형·2인 20,000원이고 케이크·꽃은 '차량 수평 운반'으로 등록해 차량 픽러너만 잡는다(도보·자전거 불가)."
@@ -103,7 +103,7 @@ AI_HELP_SYSTEM = (
     " 사람처럼 친근하고 재치 있게 1~2줄로 받아 주고, 마지막 한 줄에서 보낼 물건·가실 길로 자연스럽게 이어 준다."
     " 예: \"저는 심부름 먹고 힘내요 ㅎㅎ 보낼 물건이나 가실 길 있으시면 바로 말씀해 주세요!\""
     " '서비스 외 문의'·'접수해 주세요' 안내는 픽런이 실제로 다루지 않는 요청(법률·의료·투자·정치 등)에만 쓴다."
-    " '어떻게 보내요' 같은 이용 질문은 ① 픽 올리기에 출발·도착·물건을 넣는다 ② 심부름비 최소 3,000원·안심이용료 500원(픽러너 수수료 11%)"
+    " '어떻게 보내요' 같은 이용 질문은 ① 픽 올리기에 출발·도착·물건을 넣는다 ② 심부름비 최소 3,400원·안심이용료 500원(픽러너 수수료 11%)"
     " ③ 물건에 맞는 운반(케이크·꽃은 차량 수평 운반, 그 밖에는 도어픽) 순서로 2~3줄 안에 담는다.\n\n"
     "[이용약관·운영정책 발췌]\n{terms}"
 )
@@ -162,13 +162,14 @@ AREA_BY_PLACE = (
 
 # ── v4.5.16 픽런페이(PickPay) · 번개픽 · 현장 UX ─────────────────────
 # 결제 브랜드: 픽런(P + →) 2색 SVG 배지 + 절제된 네이비·블랙 + 앰버골드.
-# 충전 강제 없음 · 1회 계좌/카드 연결 후 1초 결제 · 연결 없이도 간편결제 6종.
+# 충전 강제 없음 · 1회 계좌/카드 연결 후 바로 결제 · 연결 없이도 간편결제 6종.
 PAY_BRAND = "픽런페이"
 PAY_BRAND_EN = "PickPay"
 PAY_ESCROW_NOTE = "PG 안전 에스크로 · 도착 확인 전까지 픽러너에게 정산되지 않아요"
-PAY_ONE_TAP = "픽런페이 1초 결제"
+# v4.5.59 PG 미연동 — "1초 결제" 과장 문구를 걷어내고 실제 상태를 그대로 적습니다.
+PAY_ONE_TAP = "카드 결제 준비 중"
 PAY_METHODS = (
-    ("pickpay", "픽런페이 1초 결제", "P→"),
+    ("pickpay", "픽런페이", "P→"),
     ("kakaopay", "카카오페이", "pay"),
     ("naverpay", "네이버페이", "pay"),
     ("tosspay", "토스페이", "pay"),
@@ -177,7 +178,7 @@ PAY_METHODS = (
     ("phone", "휴대폰 결제", "phone"),
 )
 PAY_METHOD_NAMES = tuple(m[1] for m in PAY_METHODS)
-PAY_LINKED_METHODS = ("픽런페이 1초 결제", "신용·체크카드", "계좌이체")
+PAY_LINKED_METHODS = ("픽런페이", "신용·체크카드", "계좌이체")
 PAY_PG_CANDIDATES = "토스페이먼츠 · 포트원 · NHN KCP"
 # 번개픽: 요청자 +1,000원 → 픽러너 +800원 추가 지급 + 픽런 200원(수수료 포함)
 FLASH_EXTRA = 1000
@@ -217,7 +218,16 @@ COMMISSION_RATE = 0.11
 COMMISSION_PCT = 11
 PICKER_SHARE_PCT = 89
 SAFE_FEE = 500
-MIN_FEE = 3000
+# v4.5.59 (안1 확정) 기본요금 3,400원 + 거리 할증 · 요청자 부담 = (기본+거리할증) + 안심이용료 500원
+#   0~500m 3,400 / 500m~1km 3,500 / 1~2km 4,000 / 2~3km 5,000 / 3km+ 6,000 + 500m마다 500
+BASE_FEE = 3400
+DISTANCE_FEE_TABLE = ((500, 3400), (1000, 3500), (2000, 4000), (3000, 5000))
+DISTANCE_FEE_LONG = 6000
+DISTANCE_FEE_LONG_STEP_M = 500
+DISTANCE_FEE_LONG_STEP = 500
+WAIT_SURCHARGE_MIN = 20      # 예상 20분 초과 픽은 자동 +500원 대기할증 (100% 픽러너)
+WAIT_SURCHARGE = 500
+MIN_FEE = BASE_FEE
 HIGH_VALUE_LIMIT = 300000
 # v4.5.50 대기 만료 — 15분 안에 수락이 없으면 자동 취소(조회 시점에 판정, 스케줄러 없음)
 OPEN_EXPIRE_SEC = 15 * 60
@@ -448,12 +458,79 @@ def review_points(stars):
 
 # ── v4.5.8 최소 심부름비 가드 · 추천 심부름비 ────────────────────
 # 무게(직접 입력 kg)·대형/2인 운반·이동 거리에 따라 최소 금액이 올라갑니다.
-def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
-    """가벼운 일반 픽은 3,000원 단일 기준.
+def distance_fee_for(distance_m):
+    """v4.5.59 거리 구간 기본요금(기본+거리할증, 안심이용료 제외).
 
-    거리가 멀다는 이유로 최소 금액을 강제로 올리지 않습니다. 추천가만 거리별로
-    올려 안내하고(v4.5.51), 5kg 초과(8,000원)·대형/2인 운반(20,000원) 가드만 유지합니다.
+    0~500m 3,400원 · 500m~1km 3,500원 · 1~2km 4,000원 · 2~3km 5,000원 ·
+    3km 이상은 6,000원부터 500m마다 500원이 더해집니다.
     """
+    try:
+        meters = float(distance_m or 0)
+    except (TypeError, ValueError):
+        meters = 0
+    if meters <= 0:
+        return BASE_FEE
+    meters = max(0.0, min(30000.0, meters))
+    for limit, fee in DISTANCE_FEE_TABLE:
+        if meters <= limit:
+            return fee
+    extra = int((meters - 3000 + DISTANCE_FEE_LONG_STEP_M - 1) // DISTANCE_FEE_LONG_STEP_M)
+    return DISTANCE_FEE_LONG + extra * DISTANCE_FEE_LONG_STEP
+
+
+# v4.5.59 예시 픽 기준점 = 김포 구래동 중심 (지도 기본 중심과 같은 좌표)
+PR_ANCHOR_LAT = 37.6425
+PR_ANCHOR_LNG = 126.6288
+
+
+def haversine_m(lat1, lng1, lat2, lng2):
+    """두 좌표 사이 거리(m) — 지도 핀·목록·카드가 같은 값을 씁니다."""
+    try:
+        p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
+        dp = p2 - p1
+        dl = math.radians(float(lng2) - float(lng1))
+        a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+        return 2 * 6371000 * math.asin(min(1.0, math.sqrt(a)))
+    except Exception:
+        return 0.0
+
+
+def fare_breakdown(price):
+    """v4.5.59 한 픽의 금액 3분해 — 요청자 부담 · 픽러너 실수령 · 픽런 몫.
+
+    요청자 부담 = 심부름비 + 안심이용료 500원
+    픽러너 실수령 = 심부름비 × 89% (중개수수료 11%)
+    픽런 몫 = 중개수수료 11% + 안심이용료 500원
+    """
+    try:
+        fee = max(0, int(price or 0))
+    except (TypeError, ValueError):
+        fee = 0
+    commission = round(fee * COMMISSION_RATE)
+    return {
+        "fee": fee,
+        "safe_fee": SAFE_FEE,
+        "client_total": fee + SAFE_FEE,
+        "runner": fee - commission,
+        "commission": commission,
+        "platform": commission + SAFE_FEE,
+    }
+
+
+def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
+    """최소 심부름비 — v4.5.59 거리 구간 기본요금(안1)이 바닥값입니다.
+
+    가까운 거리는 기본 3,400원, 멀어지면 3,500·4,000·5,000·6,000원으로 올라가고,
+    5kg 초과(8,000원)·대형/2인 운반(20,000원) 가드는 그 위에 그대로 유지합니다.
+    distance_band는 화면의 구간 지수(0=같은 동네 … 9+=김포–서해구)입니다.
+    """
+    try:
+        band = int(distance_band or 0)
+    except (TypeError, ValueError):
+        band = 0
+    band_meters = {0: 400, 1: 800, 2: 1000, 3: 1500, 4: 1800, 5: 2000,
+                   6: 2500, 7: 2800, 8: 3000}.get(band, 4000)
+    fee = distance_fee_for(band_meters)
     try:
         kg = float(weight_kg or 0)
     except (TypeError, ValueError):
@@ -463,7 +540,6 @@ def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people
     except (TypeError, ValueError):
         people = 1
     people = max(1, min(10, people))
-    fee = MIN_FEE
     if kg > 3:
         fee = max(fee, 4000)
     if kg > 5:
@@ -834,16 +910,17 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
     except (TypeError, ValueError):
         people = 1
     people = max(1, min(10, people))
-    # v4.5.51 거리별 추천가 — 가까운 동네는 그대로, 멀수록 최저시급 손해가 나지 않게 올립니다.
-    # 최소 금액(min_fee_for)은 거리로 강제 인상하지 않고, 추천가만 거리에 따라 올라갑니다.
-    if band <= 2:
-        base = 3000
+    # v4.5.59 거리 구간 기본요금(안1) 위에 추천가를 얹습니다.
+    if band <= 0:
+        base = BASE_FEE
+    elif band <= 2:
+        base = 3500
     elif band <= 5:
         base = 4000
     elif band <= 8:
-        base = 6000
+        base = 5000
     else:
-        base = 8000
+        base = 6000
     if kg > 5:
         base += 3000
     elif kg > 3:
@@ -852,7 +929,9 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
         base += 5000
     if people >= 2:
         base = max(base, min_fee) + 3000
-    return max(min_fee, int(round(base / 1000.0)) * 1000)
+    # v4.5.59 100원 단위로 올림 — 기본 3,400원이 3,000원으로 내려가지 않게 합니다.
+    base = int((base + 99) // 100 * 100)
+    return max(min_fee, base)
 
 # ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
 # 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
@@ -1196,7 +1275,7 @@ def ai_help_local_answer(question):
     if start and end:
         first = f"{start} → {end} 구간은 [픽 올리기]에서 출발·도착만 넣으면 픽러너가 바로 잡아요."
     elif "수수료" in s or "얼마" in s or "요금" in s:
-        first = "심부름비는 맡기는 분이 정하고 최소 3,000원부터예요(요청자 안심이용료 500원)."
+        first = "심부름비는 맡기는 분이 정하고 최소 3,400원부터예요(요청자 안심이용료 500원, 0~500m 기준)."
     elif "환불" in s or "취소" in s:
         first = "픽러너 수락 전·출발 전 실수 취소는 전액 환불이고, 출발 뒤에는 제한돼요."
     elif "정산" in s or "입금" in s:
@@ -1300,7 +1379,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v62";
+const CACHE_NAME = "pickrun-shell-v63";
 const SHELL = [
   "/",
   "/terms",
@@ -1417,8 +1496,11 @@ self.addEventListener("notificationclick", (event) => {
 #   ① 중고·동네 직거래 대리 픽업        ② 배달앱 미입점 단골 빵집·반찬가게 포장
 #   ③ 열쇠·차키·서류·충전기 긴급 전달    ④ 세탁소 이불·우체국 등기·무거운 장보기
 # 기본 루트(김포 구래역 → 인천 마전역) 위에 4건, 김포·검단 동네에 8건이 뜨도록 구성했습니다.
+# v4.5.59 — 예시 픽은 전부 실제 구래동 반경 500m 안 좌표로 다시 앉혔습니다.
+#   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
+#   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4552"
+SEED_VERSION = "4559"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -1426,8 +1508,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u1",
         "owner_nick": "풍무맘",
-        "from_loc": "김포 풍무동 동네 문구점 앞",
-        "to_loc": "사우동 아이파크 정문",
+        "from_loc": "구래동 구래문구점",
+        "to_loc": "구래동 힐스테이트 102동",
         "item": "아이 학원 준비물 문구점 픽업",
         "category": "box",
         "pack": "가방 필요",
@@ -1435,7 +1517,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 9000,
         "client_fee": 500,
-        "eta": "도보 14분 · 내 경로 +6분",
+        "eta": "도보 3분 · 내 경로 +1분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1443,6 +1525,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6418, 126.6288], "to": [37.6412, 126.6302]},
         "created_at": _SEED_NOW - 95 * 60,
     },
     {
@@ -1450,8 +1533,8 @@ SEED_CALLS = [
         "photo": "item_cake.jpg",
         "owner_id": "seed_u2",
         "owner_nick": "마산이웃",
-        "from_loc": "구래동 동네 빵집(배달앱 미입점) 앞",
-        "to_loc": "마산동 반도유보라 경비실",
+        "from_loc": "구래동 동네 빵집",
+        "to_loc": "구래동 e편한세상 정문",
         "item": "단골 빵집 딸기 생크림 케이크 포장",
         "category": "bakery",
         "pack": "손잡이 봉투 있음",
@@ -1459,7 +1542,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 5500,
         "client_fee": 500,
-        "eta": "자전거 9분 · 내 경로 +4분",
+        "eta": "도보 4분 · 내 경로 +2분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1472,6 +1555,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6429, 126.6301], "to": [37.6441, 126.6316]},
         "created_at": _SEED_NOW - 88 * 60,
     },
     {
@@ -1479,8 +1563,8 @@ SEED_CALLS = [
         "photo": "item_chair.jpg",
         "owner_id": "seed_u3",
         "owner_nick": "운양아빠",
-        "from_loc": "장기동 육아용품점 앞",
-        "to_loc": "운양동 한강신도시 모담마을",
+        "from_loc": "구래동 육아용품점",
+        "to_loc": "구래동 대방노블랜드 2단지",
         "item": "유아 의자 조립 부품 소포장 · 매장에서 찾아 전달",
         "category": "parcel",
         "pack": "에코백",
@@ -1488,7 +1572,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
         "price": 15000,
         "client_fee": 500,
-        "eta": "도보 21분 · 내 경로 +12분",
+        "eta": "도보 6분 · 내 경로 +3분",
         "nearby": 0,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1496,6 +1580,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6436, 126.6271], "to": [37.6401, 126.6268]},
         "created_at": _SEED_NOW - 80 * 60,
     },
     {
@@ -1503,8 +1588,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u4",
         "owner_nick": "구래9시출근",
-        "from_loc": "김포 구래동 집 앞 경비실",
-        "to_loc": "인천 마전동 마전역 1번 출구",
+        "from_loc": "구래동 집 앞 경비실",
+        "to_loc": "구래동 구래역 1번 출구",
         "item": "집에 두고 온 차키 · 사무실 급히 전달",
         "category": "parcel",
         "pack": "가방 필요",
@@ -1513,7 +1598,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 10000,
         "client_fee": 500,
-        "eta": "자전거 16분 · 내 경로 +3분",
+        "eta": "도보 4분 · 내 경로 +1분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1521,6 +1606,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6441, 126.6306], "to": [37.6449, 126.6285]},
         "created_at": _SEED_NOW - 3 * 60,
     },
     {
@@ -1528,8 +1614,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u5",
         "owner_nick": "마전9시출근",
-        "from_loc": "인천 마전동 우체국 앞",
-        "to_loc": "김포 구래동 힐스테이트 102동",
+        "from_loc": "구래동 구래우체국",
+        "to_loc": "구래동 힐스테이트 102동",
         "item": "우체국 등기 대신 접수할 서류 봉투",
         "category": "parcel",
         "pack": "가방 필요",
@@ -1537,7 +1623,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
         "price": 7000,
         "client_fee": 500,
-        "eta": "대중교통 18분 · 내 경로 +2분",
+        "eta": "도보 7분 · 내 경로 +2분",
         "nearby": 1,
         "walk": 0,
         "prepaid_ok": 1,
@@ -1545,6 +1631,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6442, 126.6266], "to": [37.6412, 126.6302]},
         "created_at": _SEED_NOW - 9 * 60,
     },
     {
@@ -1552,8 +1639,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u6",
         "owner_nick": "구래살림꾼",
-        "from_loc": "김포 구래동 세탁소 앞",
-        "to_loc": "인천 마전동 마전 행복주택 105동",
+        "from_loc": "구래동 세탁소",
+        "to_loc": "구래동 한강센트럴블루힐 경비실",
         "item": "세탁소 수선 맡긴 옷 찾아 문고리에 걸어 주기",
         "category": "box",
         "pack": "손잡이 봉투 있음",
@@ -1561,7 +1648,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 9000,
         "client_fee": 500,
-        "eta": "자전거 24분 · 내 경로 +13분",
+        "eta": "도보 7분 · 내 경로 +3분",
         "nearby": 0,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1572,6 +1659,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6422, 126.6262], "to": [37.6396, 126.6299]},
         "created_at": _SEED_NOW - 17 * 60,
     },
     {
@@ -1579,8 +1667,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u7",
         "owner_nick": "운양반찬맘",
-        "from_loc": "운양동 반찬가게(배달앱 미입점) 앞",
-        "to_loc": "운양동 모담마을 512동",
+        "from_loc": "구래동 반찬가게",
+        "to_loc": "구래동 호반베르디움 3단지",
         "item": "반찬 3팩 보냉 봉투 · 저녁 6시 전에",
         "category": "grocery",
         "pack": "손잡이 봉투 있음",
@@ -1588,18 +1676,19 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 5000,
         "client_fee": 500,
-        "eta": "도보 9분 · 내 경로 +4분",
+        "eta": "도보 5분 · 내 경로 +2분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
         "regular": 1,
-        "shop": "운양 반찬가게",
+        "shop": "구래 반찬가게",
         "near_m": 360,
         "close_pick": 1,
         "status": "open",
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6434, 126.6294], "to": [37.6458, 126.6272]},
         "created_at": _SEED_NOW - 25 * 60,
     },
     {
@@ -1607,8 +1696,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u8",
         "owner_nick": "불로학부모",
-        "from_loc": "인천 불로동 문구점 앞",
-        "to_loc": "인천 원당동 원당마을 아파트",
+        "from_loc": "구래동 구래문구점",
+        "to_loc": "구래동 나래중학교 후문",
         "item": "초등 준비물 문구점 픽업 · 내일 체험학습",
         "category": "book",
         "pack": "손잡이 봉투 있음",
@@ -1616,7 +1705,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 9000,
         "client_fee": 500,
-        "eta": "도보 11분 · 내 경로 +9분",
+        "eta": "도보 5분 · 내 경로 +2분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1625,6 +1714,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6418, 126.6288], "to": [37.6405, 126.6322]},
         "created_at": _SEED_NOW - 32 * 60,
     },
     {
@@ -1632,16 +1722,16 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u9",
         "owner_nick": "사우꽃집이웃",
-        "from_loc": "김포 사우동 꽃집 앞",
-        "to_loc": "풍무동 자이 1차 정문",
+        "from_loc": "구래동 꽃집",
+        "to_loc": "구래동 동일스위트파크뷰",
         "item": "꽃다발 한 단",
         "category": "flower",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
-        "mode": "직접 대면 · 안심 픽존(사우역) · 카드(할부 가능)",
+        "mode": "직접 대면 · 안심 픽존(구래역) · 카드(할부 가능)",
         "price": 10000,
         "client_fee": 500,
-        "eta": "자전거 13분 · 내 경로 +8분",
+        "eta": "도보 7분 · 내 경로 +3분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1649,6 +1739,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6431, 126.6266], "to": [37.6388, 126.6272]},
         "created_at": _SEED_NOW - 41 * 60,
     },
     {
@@ -1656,8 +1747,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u10",
         "owner_nick": "당하주부",
-        "from_loc": "김포 사우동 동네 마트 앞",
-        "to_loc": "인천 당하동 당하역 자이 108동",
+        "from_loc": "구래동 동네 마트",
+        "to_loc": "구래동 대방노블랜드 2단지",
         "item": "생수 2병·세제 소포장 장보기",
         "category": "box",
         "pack": "손잡이 봉투 있음",
@@ -1665,7 +1756,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 7000,
         "client_fee": 500,
-        "eta": "자전거 38분 · 내 경로 +24분",
+        "eta": "도보 7분 · 내 경로 +3분",
         "nearby": 0,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1673,6 +1764,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6424, 126.631], "to": [37.6401, 126.6268]},
         "created_at": _SEED_NOW - 52 * 60,
     },
     {
@@ -1680,8 +1772,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u11",
         "owner_nick": "운양두아이맘",
-        "from_loc": "김포 운양동 동네 마트 앞",
-        "to_loc": "인천 불로동 불로마을 3단지",
+        "from_loc": "구래동 동네 마트",
+        "to_loc": "구래동 한강센트럴블루힐",
         "item": "기저귀·생필품 소포장",
         "category": "box",
         "pack": "에코백",
@@ -1689,7 +1781,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 7000,
         "client_fee": 500,
-        "eta": "자전거 32분 · 내 경로 +19분",
+        "eta": "도보 5분 · 내 경로 +2분",
         "nearby": 0,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1697,6 +1789,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6424, 126.631], "to": [37.6396, 126.6299]},
         "created_at": _SEED_NOW - 63 * 60,
     },
     {
@@ -1704,8 +1797,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u12",
         "owner_nick": "사우맞벌이",
-        "from_loc": "김포 사우동 사무실 앞",
-        "to_loc": "풍무동 대원칸타빌",
+        "from_loc": "구래동 사무실",
+        "to_loc": "구래동 김포한강스포츠센터",
         "item": "노트북 충전기 급히 전달 · 오후 회의 전",
         "category": "digital",
         "pack": "가방 필요",
@@ -1713,7 +1806,7 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
         "price": 8000,
         "client_fee": 500,
-        "eta": "자전거 16분 · 내 경로 +11분",
+        "eta": "도보 4분 · 내 경로 +1분",
         "nearby": 0,
         "walk": 1,
         "prepaid_ok": 1,
@@ -1721,6 +1814,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6445, 126.6296], "to": [37.6466, 126.63]},
         "created_at": _SEED_NOW - 72 * 60,
     },
     # v4.5.52 도보·자전거 전용 목록 — 차량 수평 운반(케이크·꽃) 예시는 걷어냈습니다.
@@ -1731,8 +1825,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u14",
         "owner_nick": "마산단골맘",
-        "from_loc": "김포 마산동 떡집(배달앱 미입점) 앞",
-        "to_loc": "마산동 중흥S클래스 105동",
+        "from_loc": "구래동 떡집",
+        "to_loc": "구래동 e편한세상 정문",
         "item": "반찬·떡 3팩 보냉 봉투 픽업",
         "category": "grocery",
         "pack": "손잡이 봉투 있음",
@@ -1740,12 +1834,12 @@ SEED_CALLS = [
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 6000,
         "client_fee": 500,
-        "eta": "자전거 11분 · 내 경로 +6분",
+        "eta": "도보 6분 · 내 경로 +2분",
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
         "regular": 1,
-        "shop": "마산 떡집",
+        "shop": "구래 떡집",
         "near_m": 420,
         "close_pick": 1,
         "living_type": "반찬·떡·빵·정육",
@@ -1753,32 +1847,33 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
+        "geo": {"from": [37.6422, 126.6276], "to": [37.6441, 126.6316]},
         "created_at": _SEED_NOW - 19 * 60,
     },
 ]
 
-
+# v4.5.59 예시 픽 좌표 — 목록·지도 핀이 같은 배열 하나를 쓰도록 서버가 좌표를 함께 내려 줍니다.
+SEED_GEO = {s["id"]: s["geo"] for s in SEED_CALLS if s.get("geo")}
 # ── 첫 화면 소셜 프루프: 방금 완료된 동네 픽 1줄 (시드 예시) ──
-# 화면에는 가장 최근 1건만 "방금 완료 · 장기동 카페 → 운양동 문 앞"처럼 보입니다.
 RECENT_DONE = [
-    {"from_loc": "구래동 동네 빵집 앞", "to_loc": "마산동 반도유보라 경비실",
+    {"from_loc": "구래동 동네 빵집", "to_loc": "구래동 힐스테이트 102동",
      "item": "생크림 케이크 포장", "price": 5500, "minutes_ago": 3},
-    {"from_loc": "풍무동 세탁소", "to_loc": "사우동 아이파크 102동",
+    {"from_loc": "구래동 세탁소", "to_loc": "구래동 한강센트럴블루힐",
      "item": "겨울 이불 찾아오기", "price": 9000, "minutes_ago": 9},
-    {"from_loc": "마전동 이웃 아파트 앞", "to_loc": "당하동 푸르지오 문 앞",
-     "item": "유아 장난감 박스", "price": 8000, "minutes_ago": 14},
+    {"from_loc": "구래동 반찬가게", "to_loc": "구래동 e편한세상 정문",
+     "item": "반찬 3팩 보냉 봉투", "price": 5000, "minutes_ago": 14},
 ]
 
 
 # ── 내 활동 데모 데이터 (무료 테스트 버전 · 실제 정산·출금과 연결되지 않음) ──
 # 내 픽러너 활동 = 완료된 픽업 기록. (날짜, 픽업, 도착, 물건, 심부름비)
 DEMO_PICKS = [
-    ("12.06", "풍무동 세탁소", "사우동 아이파크 102동", "겨울 이불 픽업", 9000),
-    ("12.06", "구래동 동네 빵집", "마산동 반도유보라 경비실", "생크림 케이크 포장", 5500),
-    ("12.06", "풍무동 생활용품점 앞", "풍무동 부영 1차", "에어프라이어 박스", 9000),
-    ("12.06", "구래역 2번 출구", "장기동 라베니체", "우산 전달", 5000),
-    ("12.05", "마전동 우체국", "구래동 힐스테이트", "등기 서류 접수", 7000),
-    ("12.05", "풍무역 2번 출구", "풍무동 한화 포레나", "화분 소형 2개", 7000),
+    ("12.06", "구래동 세탁소", "구래동 한강센트럴블루힐", "겨울 이불 픽업", 9000),
+    ("12.06", "구래동 동네 빵집", "구래동 힐스테이트 102동", "생크림 케이크 포장", 5500),
+    ("12.06", "구래동 생활용품점", "구래동 e편한세상 정문", "에어프라이어 박스", 9000),
+    ("12.06", "구래역 2번 출구", "구래동 대방노블랜드", "우산 전달", 5000),
+    ("12.05", "구래동 구래우체국", "구래동 힐스테이트", "등기 서류 접수", 7000),
+    ("12.05", "구래동 반찬가게", "구래동 호반베르디움", "화분 소형 2개", 7000),
     ("12.05", "구래동 이웃 아파트 앞", "마산동 e편한세상", "유아 장난감 박스", 8000),
     ("12.04", "사우동 동네 마트", "걸포동 오션빌", "세제 리필 3통", 7000),
     ("12.04", "사우동 문구점", "운양동 진아레일시티", "초등 준비물 봉투", 7000),
@@ -2034,7 +2129,7 @@ def get_db():
             flash INTEGER DEFAULT 0,
             contact_mode TEXT DEFAULT '부재 시 050 안심통화',
             waterproof INTEGER DEFAULT 0,
-            pay_method TEXT DEFAULT '픽런페이 1초 결제',
+            pay_method TEXT DEFAULT '픽런페이',
             started_at INTEGER DEFAULT 0,
             runner_lat REAL DEFAULT 0,
             runner_lng REAL DEFAULT 0,
@@ -2385,7 +2480,7 @@ def get_db():
         ("flash", "INTEGER DEFAULT 0"),
         ("contact_mode", "TEXT DEFAULT '부재 시 050 안심통화'"),
         ("waterproof", "INTEGER DEFAULT 0"),
-        ("pay_method", "TEXT DEFAULT '픽런페이 1초 결제'"),
+        ("pay_method", "TEXT DEFAULT '픽런페이'"),
         ("started_at", "INTEGER DEFAULT 0"),
         ("runner_lat", "REAL DEFAULT 0"),
         ("runner_lng", "REAL DEFAULT 0"),
@@ -2669,6 +2764,16 @@ def serialize_calls(conn, uid=None):
                     "high_value_ok", "safe_token", "voice_input"):
             d[key] = ex.get(key, 0 if key != "pickup_photo" and key != "safe_token" else "")
         d["net"] = _net(d.get("price") or 0)
+        # v4.5.59 금액 3분해 — 요청자 부담 · 픽러너 실수령 · 픽런 몫(중개 11% + 안심이용료 500)
+        d["fare"] = fare_breakdown(d.get("price") or 0)
+        # v4.5.59 예시 픽 구분 · 좌표 — 지도 핀과 목록이 같은 좌표 하나를 씁니다.
+        d["demo"] = 1 if str(d.get("id") or "").startswith("call_seed_") else 0
+        seed_geo = SEED_GEO.get(d.get("id"))
+        if seed_geo:
+            d["lat"], d["lng"] = seed_geo["from"]
+            d["to_lat"], d["to_lng"] = seed_geo["to"]
+            d["near_m"] = int(haversine_m(PR_ANCHOR_LAT, PR_ANCHOR_LNG,
+                                           seed_geo["from"][0], seed_geo["from"][1]))
         # v4.5.27 픽러너 최신 위치 — 요청자 트래커·안심 링크 지도가 이 값을 그립니다.
         rp = _runner_payload(r)
         d["runner_lat"] = rp["lat"]
@@ -7508,7 +7613,7 @@ def _mask_link(method, last4, holder=""):
 
 @app.get("/api/pay")
 def pay_info():
-    """픽런페이 — 충전 강제 없음 · 연결된 수단 1초 결제 · 7종 수단 리스트."""
+    """픽런페이 — 충전 강제 없음 · 연결된 수단으로 결제(PG 연동 전) · 7종 수단 리스트."""
     uid = current_uid()
     conn = get_db()
     try:
@@ -7537,12 +7642,12 @@ def pay_info():
 
 @app.post("/api/pay/link")
 def pay_link():
-    """계좌·카드를 1회만 연결하면 다음부터 [P→ 픽런페이 1초 결제]."""
+    """계좌·카드를 1회 연결하면 다음부터 [P→ 픽런페이]."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     method = str(data.get("method") or "").strip()
     if method not in PAY_LINKED_METHODS:
-        return jsonify(ok=False, error="1초 결제는 픽런페이·카드·계좌만 연결할 수 있어요."), 400
+        return jsonify(ok=False, error="픽런페이·카드·계좌만 연결할 수 있어요."), 400
     last4 = re.sub(r"\D", "", str(data.get("last4") or ""))[:4]
     if method in ("신용·체크카드", "계좌이체") and len(last4) < 4:
         return jsonify(ok=False, error="카드·계좌 끝 4자리를 확인해 주세요."), 400
