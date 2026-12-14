@@ -33831,14 +33831,21 @@ try {
       let clat = 0, clng = 0;
       restIn.forEach(it => { clat += it.lat; clng += it.lng; });
       clat /= restIn.length; clng /= restIn.length;
-      // 대표 핀과 붙지 않게 조금 밀어 둡니다(붙으면 말풍선이 다시 겹쳐요).
-      let guard = 0;
-      while (keep.some(k => gpsDistanceM(k.lat, k.lng, clat, clng) < 70) && guard < 5) {
-        guard++;
-        const ang = guard * 2.2;
-        const rad = 0.0007 * guard;
-        clat += rad * Math.cos(ang);
-        clng += (rad * Math.sin(ang)) / Math.cos(clat * Math.PI / 180);
+      // 대표 핀·내 위치와 붙으면 말풍선이 다시 겹치므로, 110m 떨어진 12방향 중 빈 자리로 옮깁니다.
+      const nearKept = (la, ln) => keep.some(k => gpsDistanceM(k.lat, k.lng, la, ln) < 95);
+      const nearCenter = (la, ln) => !!(cGeo && gpsDistanceM(cGeo[0], cGeo[1], la, ln) < 95);
+      const inside = (la, ln) => !cGeo || gpsDistanceM(cGeo[0], cGeo[1], la, ln) <= 190;
+      if (nearKept(clat, clng) || nearCenter(clat, clng)) {
+        const mPerLat = 1 / 111320;
+        const mPerLng = 1 / (111320 * Math.cos(clat * Math.PI / 180));
+        for (let a = 0; a < 12; a++) {
+          const ang = a * Math.PI / 6;
+          const la = clat + 110 * Math.cos(ang) * mPerLat;
+          const ln = clng + 110 * Math.sin(ang) * mPerLng;
+          if (!inside(la, ln) || nearKept(la, ln) || nearCenter(la, ln)) continue;
+          clat = la; clng = ln;
+          break;
+        }
       }
       out.push({ kind: "cluster", calls: restIn.map(x => x.c), lat: clat, lng: clng, n: restIn.length });
     }
@@ -33956,6 +33963,10 @@ try {
       if (entry.kind === "cluster") {
         const cIcon = prDivIcon(`<span class="pp-body"><span class="pp-dot"></span><b>${entry.n}건</b></span>`, "pr-pin pp-cluster");
         const cmk = L_.marker([g.lat, g.lng], { icon: cIcon, keyboard: false, riseOnHover: true });
+        cmk.on("add", function () {
+          const el = cmk.getElement && cmk.getElement();
+          if (el) { el.dataset.lat = String(g.lat); el.dataset.lng = String(g.lng); el.dataset.cluster = "1"; }
+        });
         cmk.on("click", () => openMapCluster(entry.calls.map(x => x.id)));
         cmk.addTo(prMapLayers.pins);
         return;
@@ -33997,6 +34008,14 @@ try {
           const dg = fx ? [fx.lat, fx.lng] : ((typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null);
           if (dg) { const dp = map.latLngToContainerPoint([dg[0], dg[1]]); placed.push({ x: dp.x, y: dp.y }); }
         } catch (e) {}
+        // v4.5.60 묶음('N건') 라벨 자리도 미리 점유해, 가격 말풍선이 그 위에 얹히지 않게 합니다.
+        Array.prototype.slice.call(document.querySelectorAll("#leaflet-map .pp-cluster")).forEach(cl => {
+          const pin = cl.closest(".pr-pin") || cl;
+          const la = Number(pin.dataset.lat), ln = Number(pin.dataset.lng);
+          if (!isFinite(la) || !isFinite(ln) || !la) return;
+          const cp = map.latLngToContainerPoint([la, ln]);
+          placed.push({ x: cp.x, y: cp.y - 26 });   // 말풍선이 얹히는 자리(핀 위)
+        });
         const pins = Array.prototype.slice.call(document.querySelectorAll("#leaflet-map .pr-pin"));
         pins.sort((a, b) => Number(b.dataset.price || 0) - Number(a.dataset.price || 0));
         // v4.5.52 가격 없는 점 핀 금지 — 겹치면 라벨을 위로 한두 칸 올려 모두 읽히게 합니다.
@@ -34473,6 +34492,16 @@ try {
         try {
           const proj = map.getProjection();
           const placed = [];
+          // v4.5.60 묶음('N건') 라벨 자리도 미리 점유 — 가격 말풍선이 겹치지 않게
+          Array.prototype.slice.call((document.getElementById("kakao-map") || document).querySelectorAll(".pp-cluster")).forEach(function (cl) {
+            try {
+              const ov = cl.closest(".pr-ov");
+              if (!ov) return;
+              const r = ov.getBoundingClientRect();
+              const host = (document.getElementById("kakao-map") || document).getBoundingClientRect();
+              placed.push({ x: r.left - host.left, y: r.top - host.top });
+            } catch (e) {}
+          });
           try {
             const fx = gpsFix();
             const dg = fx ? [fx.lat, fx.lng] : ((typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null);
