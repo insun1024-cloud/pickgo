@@ -11,15 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=4563">
+<link rel="manifest" href="/manifest.json?v=4564">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4563" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4563">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4563">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4563">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4564" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=4564">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=4564">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=4564">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=4563" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=4564" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -39,15 +39,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4563">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4563">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4564">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4564">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4563">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4564">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -61,21 +61,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4563") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4564") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=4563") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=4564") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=4563") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=4564") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -14250,8 +14250,10 @@
 .trk-quick .tq-chat, .trk-quick .tq-help {
   background: #FFFFFF !important; color: #191F28 !important; border: 1px solid #E5E8EB !important;
 }
-/* 하단 탭바의 + 는 브랜드 요소(항상 노랑) — 진행 화면에선 탭바 자체를 숨김 */
-body.trk-on .tabbar { display: none !important; }
+/* v4.5.64 (1) — 진행(트래킹) 화면에서도 하단 5탭은 그대로 보입니다.
+   v4.5.53에 탭바를 통째로 숨기는 규칙(display: none)을 두었던 탓에
+   맨 아래 79px가 빈 채로 남고 카드가 그 뒤로 잘려 보였습니다. 그 규칙을 되돌립니다.
+   (키보드가 올라온 상태의 숨김은 body.kb-on 쪽 규칙이 그대로 맡습니다.) */
 
 /* ── (4) 픽존 지도 컨트롤 분리(겹침 0) · 시트 그립 동작 ── */
 #tab-map.map46 .map-zoomctl { bottom: 68px !important; right: 12px !important; }
@@ -14313,7 +14315,9 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
 .chat-more-dim { position: fixed; inset: 0; background: rgba(0,0,0,.40); z-index: 3200 !important; }
 
 /* ── (6) 실시간 진행 — 지도 위 띠 제거 · 지도 높이 확보 · 남은 시간 ── */
-.mission-card.live .live-map-wrap, .live-map-wrap { height: 236px !important; margin-bottom: 12px !important; }
+/* v4.5.64 (5) — 모바일 390×844에서 [문 앞에 놓고 사진 남기기] 카드와 하단 5탭이 한 화면에 들어오도록
+   지도는 236px → 190px로 컴팩트하게(요청 190~210 범위). 지도는 남는 높이를 다 쓰지 않고 카드 안에서 고정입니다. */
+.mission-card.live .live-map-wrap, .live-map-wrap { height: 190px !important; margin-bottom: 12px !important; }
 .live-map-wrap .lm-top { display: none !important; }
 .lm-runner { position: absolute; left: 10px; bottom: 10px; z-index: 400 !important; display: flex; align-items: center; gap: 6px;
   padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.96); border: 1px solid #E5E8EB;
@@ -15097,6 +15101,10 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
 .pr-live.on-dark::after { background: var(--v53-tealbg); }
 .pr-live.still > i { animation: none; opacity: 1; }
 .pr-live.still::after { display: none; }
+/* v4.5.64 (4) — 지연 중에는 숨쉬는 틸 닷 대신 멈춘 앰버 닷(곧 도착·약 N분과 섞이지 않게) */
+.pr-live.late > i { background: #C08A1E; animation: none; opacity: 1; }
+.pr-live.late::after { display: none; }
+.v53-eta .ve-r.late b { color: #8F6200; }
 @keyframes prLiveBreath { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
 @keyframes prLiveRing { 0% { transform: scale(.42); opacity: .45; } 70% { transform: scale(1); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pr-live > i { animation: none; } .pr-live::after { display: none; } }
@@ -15276,7 +15284,10 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
 .v53-mode-badge { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 10px; background: #F2F4F6;
   color: var(--v53-charcoal); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
 .v53-runner-card .vrc-b { min-width: 0; flex: 1 1 auto; }
-.v53-runner-card .vrc-b b { display: block; font-size: 16px; font-weight: 700; color: var(--v53-charcoal); }
+/* v4.5.64 (2) — '자동차로 물건 가지러 가는 / 중'처럼 한 글자만 다음 줄로 떨어지던 문제.
+   15px + keep-all(단어 단위로만 끊기) + balance(두 줄이어도 반듯하게)로 정리했습니다. */
+.v53-runner-card .vrc-b b { display: block; font-size: 15px; font-weight: 700; color: var(--v53-charcoal);
+  line-height: 1.3; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
 .v53-runner-card .vrc-b span { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--v53-gray2); }
 .v53-runner-card .vrc-call { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; border: 1px solid var(--v53-line); background: #FFFFFF;
   display: inline-flex; align-items: center; justify-content: center; color: var(--v53-charcoal); }
@@ -15692,7 +15703,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 }
 #tab-calls .kr-one .kro-ic .duo { width: 17px; height: 17px; --i1: #191F28; --i2: #1F7A72; }
 #tab-calls .kr-one .kro-swap {
-  /* v4.5.63 P0 핫픽스 — static이면 ::after(inset:-8px)의 기준이 사라져 화면 전체를 덮는 투명 클릭 막이 됩니다. */
+  /* v4.5.64 P0 핫픽스 — static이면 ::after(inset:-8px)의 기준이 사라져 화면 전체를 덮는 투명 클릭 막이 됩니다. */
   flex: 0 0 32px; width: 32px; height: 32px; position: relative; transform: none;
 }
 #tab-calls .kr-one .kro-go { display: none; }
@@ -15766,18 +15777,29 @@ body.req-on::after {
   z-index: 61; pointer-events: none;
 }
 
-/* T1 · T4 — 가는 중: 지도 위 칩은 [전체경로·내 위치] 2개만, 네이버 길찾기는 탭바 위 풀폭 48px 1차 CTA */
+/* T1 · T4 — 가는 중: 지도 위 칩은 [전체경로·내 위치] 2개만, 네이버 길찾기는 지도 바로 아래 1줄 액션 바 */
 .nav-cta57 { display: none; }
 .nav-cta57.hidden { display: none !important; }
+/* v4.5.64 (5) — 떠 있는(fixed) 바를 걷어냈습니다. 예전에는 bottom: calc(79px + safe-area)로 화면 위에
+   떠 있어서 스크롤 내용(자동차로 물건 가지러 가는 중 카드 · 요청사항 · 문 앞에 놓고 사진 남기기)을
+   정면으로 가렸습니다. 이제 지도 바로 아래 문서 흐름 안에서 카드와 함께 스크롤됩니다. */
 body.trk-on .nav-cta57 {
-  display: block; position: fixed; left: 0; right: 0;
-  bottom: calc(79px + env(safe-area-inset-bottom)); padding: 8px 16px 4px;
-  background: #FFFFFF; border-top: 1px solid #EDEFF2; box-shadow: 0 -6px 18px rgba(17,24,32,.06); z-index: 58;
+  display: block; position: static; left: auto; right: auto; bottom: auto;
+  margin: -4px 0 0; padding: 0;
+  background: transparent; border-top: 0; box-shadow: none; z-index: auto;
 }
+/* v4.5.64 (1) — 탭바가 돌아와 한 화면에 담아야 하므로, 진행 화면의 위아 래 숨통만 살짝 조입니다(문구·버튼은 그대로). */
+body.trk-on .mission-wrap { padding-top: 8px; }
+body.trk-on .v53-eta { padding-bottom: 4px; }
+body.trk-on .v53-reqcard { padding-top: 9px; padding-bottom: 9px; }
+/* 카드가 탭바 가운데 + 버튼 위에서 끝나게 — 지도 아래 간격과 요청사항 카드의 숨통만 조금 조입니다 */
+body.trk-on .mission-card.live .live-map-wrap, body.trk-on .live-map-wrap { margin-bottom: 6px !important; }
+body.trk-on .v53-gate { min-height: 44px; }
+body.trk-on .v53-runner-card { padding-top: 6px; padding-bottom: 6px; }
 .nav-cta57 .nc-main {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; height: 48px; border: 0; border-radius: 14px; background: #14534E; color: #FFFFFF;
-  font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
+  width: 100%; height: 42px; border: 0; border-radius: 13px; background: #14534E; color: #FFFFFF;
+  font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
   box-shadow: 0 6px 16px rgba(20, 83, 78, 0.18);
 }
 .nav-cta57 .nc-main:active { transform: scale(0.99); }
@@ -15785,10 +15807,11 @@ body.trk-on .nav-cta57 {
 .nc-logo { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 5px; object-fit: contain; }
 .nav-cta57 .nc-kk {
   display: block; margin-top: 3px; text-align: center; text-decoration: none;
-  font-size: 11.5px; font-weight: 600; color: #6B7684; letter-spacing: -0.01em;
+  font-size: 11.5px; font-weight: 600; line-height: 1.3; color: #6B7684; letter-spacing: -0.01em;
 }
-body.trk-on #tab-calls { padding-bottom: calc(196px + env(safe-area-inset-bottom)) !important; }
-body.trk-on #toast.toast { top: auto !important; bottom: calc(196px + env(safe-area-inset-bottom)) !important; }
+/* v4.5.64 (1) — 탭바가 다시 보이므로, 탭바 위로 흘러내리지 않게 아래 여백만 남깁니다 */
+body.trk-on #tab-calls { padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important; }
+body.trk-on #toast.toast { top: auto !important; bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
 /* T2 — 내 픽 진행 카드의 같은 길찾기 버튼 */
 .mp-card .mp-nav {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px;
@@ -16381,7 +16404,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <button type="button" id="splash-tap" onclick="skipSplash()" aria-label="오프닝 건너뛰기"></button>
   <span class="splash-mark" aria-hidden="true">
     <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.png) -->
-    <img src="/static/logo.svg?v=4563" alt="" width="96" height="96" decoding="sync" draggable="false">
+    <img src="/static/logo.svg?v=4564" alt="" width="96" height="96" decoding="sync" draggable="false">
   </span>
   <!-- v4.5.50 스플래시 '내 길 한 줄' — 선 240ms + 구슬 3개 60ms(--i) · 총 400ms · 화면은 이미 눌림 -->
   <span class="splash-track" id="splash-track" aria-hidden="true"></span>
@@ -16505,7 +16528,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="brand">
         <button type="button" class="brand-btn" id="brand-btn" onclick="openVoiceHelper()" aria-label="픽런 로고 · AI 도우미 열기">
           <span class="brand-spark" aria-hidden="true"><svg class="duo ic" style="width:12px;height:12px;color:#FFC800;" aria-hidden="true"><use href="#du-spark"/></svg></span>
-          <span class="logo-badge"><img src="/static/logo.svg?v=4563" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=4564" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-ai" aria-hidden="true">AI</span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
@@ -17355,7 +17378,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <label>결제 수단</label>
           <!-- v4.5.16 픽런페이 — 충전 강제 X · 결제 수단 7종 (v4.5.59 PG 연동 전) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="P pay 결제 수단 선택">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4563" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4564" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">결제 수단 선택</span>
@@ -18583,7 +18606,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=4563" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=4564" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -19149,7 +19172,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4563" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=4564" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -19534,8 +19557,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4563" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4563" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=4564" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=4564" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -19647,13 +19670,13 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <img src="/static/brand/kakaotalk.svg?v=4563" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/kakaotalk.svg?v=4564" alt="" width="46" height="46" decoding="async">
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <img src="/static/icons/instagram-official.svg?v=4563" alt="" width="46" height="46" decoding="async">
+          <img src="/static/icons/instagram-official.svg?v=4564" alt="" width="46" height="46" decoding="async">
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <img src="/static/brand/sms.svg?v=4563" alt="" width="46" height="46" decoding="async">
+          <img src="/static/brand/sms.svg?v=4564" alt="" width="46" height="46" decoding="async">
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -19777,7 +19800,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=4563" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=4564" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -22872,7 +22895,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     `;
     // v4.5.27 맡기는 분 화면이면 서버에 올라온 픽러너 위치를 지도에 함께 그립니다.
     renderMiniMap(document.getElementById("trk-map"), cur.from_loc, cur.to_loc,
-      { dash: curStep === 0, runner: ownerView ? prRunnerOpt(cur) : null });
+      { dash: curStep === 0, runner: ownerView ? prRunnerOpt(cur) : null, padTop: 76, padBottom: 36 });
     pulseSettleHero();
   }
 
@@ -23090,7 +23113,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       </div>
     `;
     renderMiniMap(document.getElementById("trk-map"), m.from_loc, m.to_loc,
-      { dash: step === 0, runner: ownerView ? prRunnerOpt(m) : null });
+      { dash: step === 0, runner: ownerView ? prRunnerOpt(m) : null, padTop: 76, padBottom: 36 });
     if (typeof gpsPaintUi === "function") gpsPaintUi();
     pulseSettleHero();
     // v4.5.26 출발 직후 한 번 — 카드 최상단(지도 + 이동 배너)을 화면 맨 위에 정확히 고정
@@ -26568,7 +26591,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4563" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=4564" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -28318,7 +28341,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=4563" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=4564" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -30925,7 +30948,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.63")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.64")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -34835,6 +34858,13 @@ try {
         '</svg></div>';
     };
     if (!leafletOn()) { fallback(); return; }
+    /* v4.5.64 (3) — 카드가 화면에 붙기 전(0×0)에 지도를 만들면 fitBounds가 축적을 못 정해
+       핀이 화면 밖으로 밀려나고 타일도 로드되지 않습니다. 크기가 잡힌 뒤에 그립니다. */
+    if (!el.clientWidth || !el.clientHeight) {
+      el._prPendingRender = function () { try { renderMiniMap(el, from, to, o); } catch (e) {} return true; };
+      fallback();
+      return;
+    }
     // v4.5.34 좌표만 바뀌었으면 지도를 다시 만들지 않고 픽러너 핀을 부드럽게 이동시킵니다.
     if (el._prMap && el._prBase === baseKey) {
       el.dataset.pair = pair;
@@ -34857,7 +34887,10 @@ try {
       el.innerHTML = "";
       const map = window.L.map(el, {
         zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false,
-        doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0.25
+        doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
+        /* v4.5.64 (3) — 0.25 단위 축척은 타일 주소에 z=15.5처럼 소수점이 들어가 OSM이 404(빈 회색 지도)를 돌려줍니다.
+           진행 지도는 고정 화면이라 1단위로만 맞춥니다. */
+        zoomSnap: 1
       });
       prTileLayer().addTo(map);
       const a = geoForPlace(from);
@@ -34896,10 +34929,34 @@ try {
         }
         bounds.extend([runner.lat, runner.lng]);
       }
-      map.fitBounds(bounds, { paddingTopLeft: [26, 22], paddingBottomRight: [26, 54], maxZoom: 16 });
+      /* v4.5.64 (3) — 출발 핀이 [전체경로·내 위치] 칩 뒤에 숨지 않게, 위 여백을 아래로 나눠 내용을 20px 내립니다
+         (위·아래 여백 합은 그대로라 지도 축척은 이전과 같습니다). */
+      const fitOpts = {
+        paddingTopLeft: [26, Number(o.padTop) || 22],
+        paddingBottomRight: [26, Number(o.padBottom) || 54],
+        maxZoom: 16
+      };
+      /* v4.5.64 (3) — 카드가 화면에 붙기 전에 그리면 컨테이너가 0×0이라 fitBounds가 축척을 못 정해
+         핀이 화면 밖으로 밀려납니다(핀·경로선이 사라저 보이던 원인). 크기가 잡힌 뒤에 맞춥니다. */
+      const fitMini = function () {
+        if (!el.isConnected || !el.clientWidth || !el.clientHeight) return false;
+        try { map.invalidateSize(); } catch (e) {}
+        try { map.fitBounds(bounds, fitOpts); } catch (e) { return false; }
+        /* 0×0에서 그려진 경로선·핀이 옛 축척 그대로 남지 않게 한 번 다시 그립니다. */
+        try {
+          map.eachLayer(function (l) { if (l && typeof l.redraw === "function") l.redraw(); });
+          map.panBy([0, 0], { animate: false });
+        } catch (e) {}
+        return true;
+      };
+      el._prPendingFit = fitMini;
+      if (fitMini()) el._prPendingFit = null;
       el._prMap = map;
       el._prBase = baseKey;
-      setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 90);
+      setTimeout(function () {
+        try { map.invalidateSize(); } catch (e) {}
+        try { if (el._prPendingFit && el._prPendingFit()) el._prPendingFit = null; } catch (e) {}
+      }, 90);
     } catch (e) { fallback(); }
   }
 
@@ -37646,6 +37703,15 @@ try {
       if (!el.clientWidth || !el.clientHeight) continue;
       if (el._prMap) { try { el._prMap.invalidateSize(); } catch (e) {} }
       if (el._prKMap) { try { el._prKMap.relayout(); } catch (e) {} }
+      /* v4.5.64 (3) — 0×0일 때 못 그린 지도가 남아 있으면, 크기가 잡힌 지금 한 번 그립니다(핀·경로선 복구). */
+      if (el._prPendingRender) {
+        var pr0 = el._prPendingRender;
+        el._prPendingRender = null;
+        try { pr0(); } catch (e) {}
+        continue;
+      }
+      /* v4.5.64 (3) — 0×0일 때 못 맞춘 시야가 남아 있으면, 크기가 잡힌 지금 한 번 맞춥니다(핀·경로선 복구). */
+      if (el._prPendingFit) { try { if (el._prPendingFit()) el._prPendingFit = null; } catch (e) { el._prPendingFit = null; } }
       if (!el._prRO && window.ResizeObserver) {
         try {
           el._prRO = new ResizeObserver(function (ev) {
@@ -37701,6 +37767,9 @@ try {
       var live = document.querySelector("#active-mission-area .mission-card.live");
       // 배달 진행 화면(픽 잡기 탭의 진행 카드)에서만 FAB를 숨깁니다 — 다른 탭에서는 그대로.
       document.body.classList.toggle("trk-on", !!(live && callsOn));
+      // v4.5.64 (5) — 진행이 끝나면 길찾기 바는 body로 돌아가 숨고, 진행 중이면 지도 아래 제자리에 다시 앉습니다.
+      if (!(live && callsOn)) { try { window.prParkNavBar57 && window.prParkNavBar57(); } catch (e) {} }
+      else { try { window.prRestoreNavBar57 && window.prRestoreNavBar57(); } catch (e) {} }
       // v4.5.56 ⑥ 가는 중에는 토스트가 헤더 바로 아래 1줄 — 요청사항 카드·단계 버튼을 가리지 않습니다.
       var hd = document.querySelector(".app-header");
       if (hd && hd.offsetHeight) document.documentElement.style.setProperty("--pr-trk-toast-top", (hd.offsetHeight + 8) + "px");
@@ -38590,10 +38659,20 @@ try {
         try {
           if (startTs && Date.now() > startTs + num(c.eta_min) * 60000) early = '<span class="ve-late">예정보다 늦어지고 있어요</span>';
         } catch (e3) {}
+        /* v4.5.64 (4) — 도착 예정 시각을 넘긴 픽에 [곧 도착]이 함께 뜨던 모순.
+           지연 중에는 남은 분이 0으로 잡히므로, 지연 분수를 먼저 보고 배지를 정확히 맞춥니다. */
+        var lateN = 0;
+        try {
+          var planned = (typeof plannedDoneAt60 === "function") ? plannedDoneAt60(c) : 0;
+          if (planned && c.status !== "open") lateN = Math.max(0, Math.floor((Math.floor(Date.now() / 1000) - planned) / 60));
+        } catch (e4) {}
+        var lateOn = lateN >= 1;
+        if (c.status === "open") right = "알리는 중";
+        else if (lateOn) right = "지연 " + lateN + "분";
         var eta = '<div class="v53-eta"><div class="ve-l">' +
           '<span class="ve-k">' + (c.status === "open" ? "매칭 대기" : "도착 예정") + "</span>" +
           '<span class="ve-time">' + (c.status === "open" ? "알리는 중" : esc2(arrive)) + "</span>" + early + "</div>" +
-          '<div class="ve-r">' + liveDot(c.status === "open" ? "still" : "") + "<b>" + esc2(right) + "</b></div></div>";
+          '<div class="ve-r' + (lateOn ? " late" : "") + '">' + liveDot(c.status === "open" ? "still" : (lateOn ? "late" : "")) + "<b>" + esc2(right) + "</b></div></div>";
         if (!card.querySelector(".v53-eta")) card.insertAdjacentHTML("afterbegin", eta);
         top.remove();
       }
@@ -38627,8 +38706,9 @@ try {
         var mode = (c.transit || c.course_mode || (typeof transitMode !== "undefined" ? transitMode : "walk"));
         var label = (typeof transitLabel === "function") ? transitLabel(mode) : "도보";
         var step = num(c.step);
-        // v4.5.57 조사 보정 — 대중교통은 '대중교통으로', 도보는 '도보로'
-        var ro = /(통|차|보드)$/.test(label) && !/도보$/.test(label) ? "으로" : "로";
+        // v4.5.57 조사 보정 — 대중교통만 받침이 있어 '으로', 나머지(도보·자전거·킥보드·자동차·오토바이)는 '로'
+        // v4.5.64 (2) — '자동차으로'로 찍히던 것을 바로잡았습니다(자동차 → 자동차로).
+        var ro = /통$/.test(label) ? "으로" : "로";
         var word = step === 0 ? label + ro + " 물건 가지러 가는 중" : (step >= 2 ? "도착지로 가는 중" : label + ro + " 가는 중");
         if (c.status === "open") word = "주변 픽러너에게 알리는 중";
         var pos = num(c.course_pos);
@@ -38671,6 +38751,11 @@ try {
 
     /* 길안내 컨트롤 · 외부 지도 · 방향 부채꼴 */
     try { paintNavCtl(card, c); } catch (e) { logErr("navctl", e && e.message); }
+    /* v4.5.64 (5) — 길찾기 바를 지도 바로 아래 문서 흐름에 앉힙니다(더 이상 화면에 떠 있지 않음) */
+    try { placeNavBar57(card); } catch (e) { logErr("navplace", e && e.message); }
+    /* v4.5.64 (3) — 핀·경로선 복구. Leaflet이 뜨기 전에 카드가 그려지면 예전에는 회색 가짜 지도
+       (tm-fallback)가 그대로 남았습니다. 지도가 비어 있으면 몇 번 더 그려 보고, 크기 변경도 맞춥니다. */
+    try { prRepairTrkMap(card, c); } catch (e) { logErr("mapfix", e && e.message); }
     setTimeout(function () {
       paintSigMarker(card);
       try {
@@ -38839,21 +38924,90 @@ try {
         '<button type="button" class="on" data-view="all" onclick="v53MapView(\'all\')">전체경로</button>' +
         '<button type="button" data-view="follow" onclick="v53MapView(\'follow\')">내 위치</button></div>');
     }
-    // v4.5.57 T1 — 네이버 길찾기는 지도 위 칩이 아니라 탭바 위 풀폭 CTA로 옮겼습니다(카카오는 그 안의 텍스트 링크).
+    // v4.5.57 T1 — 네이버 길찾기는 지도 위 칩이 아니라 지도 바로 아래 1줄 액션 바(카카오는 그 안의 텍스트 링크).
     // 요청자(맡기는 분) 화면에는 길찾기 CTA를 띄우지 않습니다 — 픽러너만 길을 찾습니다.
     try {
-      var navBar = document.getElementById("nav-cta57");
+      var navBar = navBar57();
       if (c.owner_id !== myUid) paintNavCta57(c);
       else if (navBar) navBar.classList.add("hidden");
     } catch (e) {}
   }
 
+  /* v4.5.64 (5) — 길찾기 바는 화면에 떠 있지 않고 지도 바로 아래 문서 흐름에 앉습니다.
+     카드가 다시 그려지면(area.innerHTML) 바 노드가 잠시 문서 밖으로 나가므로,
+     살아 있는 참조를 들고 있다가 새 카드의 지도 바로 뒤에 다시 꽂습니다. */
+  var _navBar57 = null;
+  function navBar57() {
+    var el = document.getElementById("nav-cta57");
+    if (el) { _navBar57 = el; return el; }
+    return (_navBar57 && _navBar57.id === "nav-cta57") ? _navBar57 : null;
+  }
+  function placeNavBar57(card) {
+    var bar = navBar57();
+    if (!bar || !card || bar.classList.contains("hidden")) return;
+    var wrap = card.querySelector(".live-map-wrap");
+    if (!wrap || !wrap.parentNode) return;
+    if (bar.parentNode === card && bar.previousElementSibling === wrap) return;
+    card.insertBefore(bar, wrap.nextSibling);
+  }
+  function parkNavBar57() {
+    var bar = navBar57();
+    if (!bar) return;
+    if (bar.parentNode !== document.body) document.body.appendChild(bar);
+    bar.classList.add("hidden");
+  }
+  try { window.prParkNavBar57 = parkNavBar57; } catch (e) {}
+  /* v4.5.64 (5) — 다른 탭에 갔다 돌아오면, 카드를 다시 그리지 않아도 길찾기 바가 제자리(지도 아래)로 돌아옵니다. */
+  function restoreNavBar57() {
+    var card = document.querySelector("#active-mission-area .mission-card.live");
+    var c = null;
+    try { c = (typeof currentTrackCall === "function") ? currentTrackCall() : null; } catch (e) { c = null; }
+    if (!card || !c) return;
+    var bar = navBar57();
+    if (c.owner_id === myUid) { if (bar) bar.classList.add("hidden"); return; }
+    /* 이미 지도 아래 제자리에 떠 있으면 아무것도 바꾸지 않습니다 —
+       여기서 글자를 다시 쓰면 DOM 변화 → prTrkSync → 여기로 돌아오는 고리를 만들 수 있습니다. */
+    if (bar && bar.parentNode === card && !bar.classList.contains("hidden")) return;
+    try { paintNavCta57(c); } catch (e) {}
+    try { placeNavBar57(card); } catch (e) {}
+  }
+  try { window.prRestoreNavBar57 = restoreNavBar57; } catch (e) {}
+
+  /* v4.5.64 (3) — 진행 지도가 비어 있으면(가짜 지도·타일 안 보임) 몇 번 더 그립니다.
+     · Leaflet이 늦게 뜨거나 카드가 먼저 그려진 경우 → renderMiniMap 재시도
+     · 지도 높이·패딩이 바뀐 경우 → invalidateSize로 핀·경로선을 제자리에 다시 그림 */
+  function prRepairTrkMap(card, c) {
+    if (!card || !c) return;
+    var tries = 0;
+    function tick() {
+      var el = card.querySelector("#trk-map");
+      if (!el || !el.isConnected) return;
+      try {
+        if (!el._prMap) {
+          if (el.querySelector(".tm-fallback") && typeof leafletOn === "function" && leafletOn() && typeof renderMiniMap === "function") {
+            renderMiniMap(el, c.from_loc, c.to_loc, {
+              dash: Number(c.step) === 0,
+              padTop: 76,
+              padBottom: 36,
+              runner: (c.owner_id === myUid && typeof prRunnerOpt === "function") ? prRunnerOpt(c) : null
+            });
+          }
+        } else {
+          try { el._prMap.invalidateSize(); } catch (e) {}
+        }
+      } catch (e) {}
+      if (++tries < 6) setTimeout(tick, 700);
+    }
+    setTimeout(tick, 350);
+  }
+
   function paintNavCta57(c) {
-    var bar = document.getElementById("nav-cta57");
+    var bar = navBar57();
     if (!bar || !c) return;
     var nm = navModeOf(c);
     var t = document.getElementById("nav-cta57-t");
-    if (t) t.textContent = "네이버지도로 " + nm.label + " 길찾기";
+    var tTxt = "네이버지도로 " + nm.label + " 길찾기";
+    if (t && t.textContent !== tTxt) t.textContent = tTxt;
     var main = document.getElementById("nav-cta57-main");
     if (main) main.setAttribute("data-cid", String(c.id || ""));
     var kk = document.getElementById("nav-cta57-kk");
