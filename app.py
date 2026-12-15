@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.67"
+APP_VERSION = "4.5.68"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1447,7 +1447,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v67";
+const CACHE_NAME = "pickrun-shell-v68";
 const SHELL = [
   "/",
   "/terms",
@@ -2406,6 +2406,13 @@ def get_db():
         )
         """
     )
+    # v4.5.68 (10) 쿠폰 실제 사용 — 기한·적용중·사용한 픽을 같은 행에 남깁니다(있으면 그대로).
+    for _col, _ddl in (("expires_at", "INTEGER DEFAULT 0"), ("applied_at", "INTEGER DEFAULT 0"),
+                       ("call_id", "TEXT DEFAULT ''")):
+        try:
+            conn.execute(f"ALTER TABLE coupons ADD COLUMN {_col} {_ddl}")
+        except sqlite3.OperationalError:
+            pass
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS priority_passes (
@@ -3335,6 +3342,51 @@ def service_worker():
     return resp
 
 
+# ── v4.5.68 (10) 쿠폰함 — 실제 사용·할인 차감·적립 피드백 (서버·상태 기반) ─────────
+@app.get("/api/coupons")
+def api_coupons():
+    uid = current_uid()
+    conn = get_db()
+    try:
+        _coupon_ensure_seed(conn, uid)
+        rows = conn.execute(
+            "SELECT * FROM coupons WHERE user_id = ? ORDER BY used_at ASC, created_at DESC", (uid,)
+        ).fetchall()
+        now = int(time.time())
+        items = [_coupon_payload(r, now) for r in rows]
+        applied = next((c for c in items if c["state"] == "applied"), None)
+        return jsonify(ok=True, coupons=items, available=sum(1 for c in items if c["state"] in ("available", "applied")),
+                       applied=applied, min_price=COUPON_MIN_PRICE,
+                       rule={"ttl_days": COUPON_TTL_DAYS, "once": True})
+    finally:
+        conn.close()
+
+
+@app.post("/api/coupons/<int:cid>/apply")
+def api_coupon_apply(cid):
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row, err = _coupon_apply(conn, uid, cid)
+        if not row:
+            return jsonify(ok=False, error=err or "쿠폰을 사용할 수 없어요."), 400
+        return jsonify(ok=True, coupon=_coupon_payload(row), message="안심이용료 500원 쿠폰이 적용됐어요")
+    finally:
+        conn.close()
+
+
+@app.post("/api/coupons/<int:cid>/cancel")
+def api_coupon_cancel(cid):
+    uid = current_uid()
+    conn = get_db()
+    try:
+        _coupon_release(conn, uid, cid)
+        return jsonify(ok=True, message="쿠폰 적용을 취소했어요")
+    finally:
+        conn.close()
+
+
+
 @app.get("/privacy")
 def privacy():
     """v4.5.47 (3) 개인정보처리방침 — 이용약관(/terms)과 분리된 독립 페이지.
@@ -3812,6 +3864,22 @@ def create_call():
         nick = u["nickname"] if u else "동네이웃"
         cid = f"call_{int(time.time() * 1000)}"
         photo = save_photo_data(data.get("photo"), cid)
+        # v4.5.68 (10) 쿠폰 — 서버가 1회·기한·7,000원 이상을 다시 보고서만 500원을 깎습니다.
+        coupon_id = int(data.get("coupon_id") or 0)
+        coupon_saved = 0
+        coupon_blocked = ""
+        fee_client = 500 + (FLASH_EXTRA if flash else 0)
+        if coupon_id:
+            cr = conn.execute("SELECT * FROM coupons WHERE id = ? AND user_id = ?",
+                              (coupon_id, uid)).fetchone()
+            cstate = _coupon_state_of(cr) if cr else ""
+            if not cr or cstate not in ("available", "applied"):
+                coupon_blocked = "이 쿠폰은 지금 쓸 수 없어요(사용됨·만료)."
+            elif price < COUPON_MIN_PRICE:
+                coupon_blocked = f"쿠폰은 심부름비 {COUPON_MIN_PRICE:,}원 이상 결제에만 쓸 수 있어요."
+            else:
+                fee_client = (FLASH_EXTRA if flash else 0)
+                coupon_saved = 500
         conn.execute(
             """
             INSERT INTO calls (
@@ -3825,13 +3893,16 @@ def create_call():
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price,
-             500 + (FLASH_EXTRA if flash else 0), eta,
+             fee_client, eta,
              1 if speed == "urgent" else 0, 1000 if speed == "urgent" else 0,
              weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
              people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
              flash, contact_mode, waterproof, pay_method,
              int(time.time())),
         )
+        if coupon_saved:
+            _coupon_consume(conn, uid, coupon_id, cid)
+            _log_event(conn, cid, "coupon", uid, "안심이용료 500원 쿠폰 사용")
         # v4.5.14 픽 집기 1컷·팁·안심링크용 부가 행 + 현장 정보(비번·출입 힌트 등)
         conn.execute(
             "INSERT OR REPLACE INTO call_extras (call_id, tip_extra, high_value_ok, voice_input, created_at) "
@@ -3891,6 +3962,8 @@ def create_call():
             }
         conn.commit()
         return jsonify(ok=True, id=cid, min_fee=min_fee, fav_first=fav_first,
+                       coupon_applied=coupon_saved, coupon_blocked=coupon_blocked,
+                       coupon_message=("안심이용료 500원 쿠폰을 사용했어요" if coupon_saved else ""),
                        calls=serialize_calls(conn, uid))
     finally:
         conn.close()
@@ -4157,6 +4230,8 @@ def step_call(cid):
                 _purge_runner_location(conn, cid)
                 # v4.5.22 초대받은 친구의 첫 픽 완료 → 양쪽 동시 보상 자동 지급
                 auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
+                # v4.5.68 (10) 오늘 첫 완료 → 다음 픽에 쓸 500원 쿠폰 1장
+                _coupon_grant_daily(conn, row["owner_id"], "픽 완료 감사 · 안심이용료 500원 무료", done_now)
             else:
                 conn.execute(
                     "UPDATE calls SET step = ?, status = ? WHERE id = ?",
@@ -4982,8 +5057,12 @@ def upload_call_photo(cid):
         # v4.5.32 배달 완료 즉시 픽러너 위치 좌표 파기 (방통위 LBS 신고 기준)
         _purge_runner_location(conn, cid)
         auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
+        # v4.5.68 (10) 오늘 첫 완료 → 다음 픽에 쓸 안심이용료 500원 쿠폰 1장(하루 1장 · 30일 기한)
+        coupon_new = _coupon_grant_daily(conn, row["owner_id"], "픽 완료 감사 · 안심이용료 500원 무료", now)
         conn.commit()
         return jsonify(ok=True, kind=kind, photo=photo, step=3, status="done",
+                       coupon_granted=int(coupon_new or 0),
+                       coupon_message=("500원 쿠폰이 적립됐어요" if coupon_new else ""),
                        message="문 앞 사진을 남겼어요 · 조용히 전달 완료",
                        calls=serialize_calls(conn, uid))
     finally:
@@ -6703,10 +6782,123 @@ def _priority_status(conn, uid):
 
 def _grant_coupon(conn, uid, note, now=None):
     now = now or int(time.time())
+    # v4.5.68 (10) 쿠폰은 1회 · 30일 기한을 서버가 값으로 남깁니다(무한 쿠폰 금지).
     conn.execute(
-        "INSERT INTO coupons (user_id, kind, amount, note, created_at) VALUES (?, 'safe_fee_500', 500, ?, ?)",
-        (uid, note, now),
+        "INSERT INTO coupons (user_id, kind, amount, note, created_at, expires_at) "
+        "VALUES (?, 'safe_fee_500', 500, ?, ?, ?)",
+        (uid, note, now, now + COUPON_TTL_DAYS * 86400),
     )
+    return conn.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]
+
+
+# ── v4.5.68 (10) 쿠폰 실제 사용·할인 차감 — 서버가 유일한 판정자 ─────────────
+COUPON_TTL_DAYS = 30          # 발급일로부터 30일
+COUPON_MIN_PRICE = 7000       # 심부름비 7,000원 이상 결제에만 (기존 쿠폰 카드와 같은 조건)
+
+
+def _coupon_state_of(row, now=None):
+    now = now or int(time.time())
+    if int(row["used_at"] or 0):
+        return "used"
+    exp = int(row["expires_at"] or 0)
+    if exp and exp <= now:
+        return "expired"
+    if int(row["applied_at"] or 0):
+        return "applied"
+    return "available"
+
+
+def _coupon_payload(row, now=None):
+    now = now or int(time.time())
+    exp = int(row["expires_at"] or 0)
+    return {
+        "id": int(row["id"]),
+        "kind": row["kind"],
+        "amount": int(row["amount"] or 0),
+        "note": row["note"] or "안심이용료 500원 무료 쿠폰",
+        "state": _coupon_state_of(row, now),
+        "created_at": int(row["created_at"] or 0),
+        "expires_at": exp,
+        "expires_label": time.strftime("%Y.%m.%d", time.localtime(exp)) if exp else "",
+        "used_at": int(row["used_at"] or 0),
+        "call_id": row["call_id"] or "",
+        "min_price": COUPON_MIN_PRICE,
+    }
+
+
+def _coupon_ensure_seed(conn, uid, now=None):
+    """처음 들어온 사람도 쿠폰함이 비어 보이지 않게 — 웰컴 쿠폰 1장을 서버가 발급합니다.
+
+    이미 발급·사용 이력이 있으면 다시 주지 않습니다(무한 발급 금지).
+    """
+    now = now or int(time.time())
+    n = conn.execute("SELECT COUNT(*) AS n FROM coupons WHERE user_id = ?", (uid,)).fetchone()["n"]
+    if n:
+        return
+    _grant_coupon(conn, uid, "첫 방문 웰컴 · 안심이용료 500원 무료", now)
+    conn.commit()
+
+
+def _coupon_apply(conn, uid, coupon_id, now=None):
+    """쿠폰 [사용하기] — 결제창에 '적용 예정'으로 잡아 둡니다(한 장만)."""
+    now = now or int(time.time())
+    row = conn.execute("SELECT * FROM coupons WHERE id = ? AND user_id = ?", (int(coupon_id or 0), uid)).fetchone()
+    if not row:
+        return None, "쿠폰을 찾을 수 없어요."
+    st = _coupon_state_of(row, now)
+    if st == "used":
+        return None, "이미 사용한 쿠폰이에요."
+    if st == "expired":
+        return None, "유효기간이 지난 쿠폰이에요."
+    conn.execute("UPDATE coupons SET applied_at = 0 WHERE user_id = ? AND used_at = 0", (uid,))
+    conn.execute("UPDATE coupons SET applied_at = ? WHERE id = ?", (now, int(coupon_id)))
+    conn.commit()
+    return conn.execute("SELECT * FROM coupons WHERE id = ?", (int(coupon_id),)).fetchone(), ""
+
+
+def _coupon_release(conn, uid, coupon_id=None):
+    now = int(time.time())
+    if coupon_id:
+        conn.execute("UPDATE coupons SET applied_at = 0 WHERE id = ? AND user_id = ?", (int(coupon_id), uid))
+    else:
+        conn.execute("UPDATE coupons SET applied_at = 0 WHERE user_id = ? AND used_at = 0", (uid,))
+    conn.commit()
+
+
+def _coupon_applied_for(conn, uid):
+    row = conn.execute(
+        "SELECT * FROM coupons WHERE user_id = ? AND used_at = 0 AND applied_at > 0 ORDER BY applied_at DESC LIMIT 1",
+        (uid,),
+    ).fetchone()
+    if not row:
+        return None
+    if _coupon_state_of(row) != "applied":
+        return None
+    return row
+
+
+def _coupon_consume(conn, uid, coupon_id, call_id, now=None):
+    """결제(픽 등록) 순간 1회용 쿠폰을 태웁니다 — 같은 쿠폰이 두 번 할인되지 않습니다."""
+    now = now or int(time.time())
+    row = conn.execute("SELECT * FROM coupons WHERE id = ? AND user_id = ?", (int(coupon_id), uid)).fetchone()
+    if not row:
+        return 0
+    if _coupon_state_of(row, now) not in ("available", "applied"):
+        return 0
+    conn.execute("UPDATE coupons SET used_at = ?, applied_at = 0, call_id = ? WHERE id = ?",
+                 (now, call_id, int(coupon_id)))
+    return int(row["amount"] or 0)
+
+
+def _coupon_grant_daily(conn, uid, note, now=None):
+    """완료 피드백 — '오늘 첫 완료'에만 500원 쿠폰 1장(30일 기한). 하루 1장 한도."""
+    now = now or int(time.time())
+    day0 = now - (now % 86400)
+    n = conn.execute("SELECT COUNT(*) AS n FROM coupons WHERE user_id = ? AND created_at >= ?",
+                     (uid, day0)).fetchone()["n"]
+    if n:
+        return 0
+    return _grant_coupon(conn, uid, note, now)
 
 
 def _grant_priority_hold(conn, uid, source, now=None):
