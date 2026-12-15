@@ -35487,7 +35487,7 @@ try {
       /* v4.5.64 (3) — 카카오 setBounds 패딩은 내용을 위에서 아래로 내려 주지 않아(실측: 출발 핀 y=37px)
          출발 핀이 지도 위 [전체경로·내 위치] 칩(위 46px) 뒤로 가렸습니다. 칩 아래(56px)에 오도록 한 번 밀어 줍니다. */
       try {
-        var keepBelow = 56;
+        var keepBelow = 64;
         var ptA = map.getProjection().containerPointFromCoords(kLatLng(a.lat, a.lng));
         if (ptA && ptA.y < keepBelow) map.panBy(0, Math.round(ptA.y - keepBelow));
       } catch (e) {}
