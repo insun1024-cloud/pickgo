@@ -2413,6 +2413,9 @@ def get_db():
             conn.execute(f"ALTER TABLE coupons ADD COLUMN {_col} {_ddl}")
         except sqlite3.OperationalError:
             pass
+    # v4.5.68 (10) 기존에 발급된 쿠폰(초대 보상)도 "1회·30일 기한"을 갖도록 한 번 맞춤니다.
+    conn.execute("UPDATE coupons SET expires_at = created_at + ? WHERE (expires_at IS NULL OR expires_at = 0) AND created_at > 0",
+                 (COUPON_TTL_DAYS * 86400,))
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS priority_passes (
