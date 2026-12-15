@@ -40894,6 +40894,7 @@ try {
     var s = String(text || "").trim();
     if (!s) return false;
     if (/^(현재 위치|내 위치|현 위치|집|회사)$/.test(s)) return false;
+    if (/(내 위치|현 위치)$/.test(s)) return false;   // '마전동 내 위치' 같은 실시간 위치 라벨
     if (APT66.test(s) && !SHOP66.test(s)) return true;
     if (SHOP66.test(s)) return false;
     // '풍무동'·'김포시 마전동'처럼 동네까지만 고른 주소는 동·호수를 묻지 않습니다.
