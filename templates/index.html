@@ -17129,8 +17129,13 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 }
 .lux-rate button.on { background: var(--pr-brand-bg) !important; color: var(--pr-brand) !important; border-color: var(--pr-brand) !important; }
 .lux-rate-done { margin-top: 10px; font-size: 12px; font-weight: 700; color: #6B7684; }
-#lux-done .lux-go { background: var(--pr-cta) !important; color: var(--pr-cta-ink) !important; }
-#lux-done .lux-go .duo { --i1: var(--pr-cta-ink) !important; --i2: var(--pr-cta-ink) !important; }
+/* 클로드 5라운드 지적 ② — 완료 화면의 노랑은 골드 링 하나만. [확인 · 새 픽 보러가기]는 검정(.btn-primary 톤)으로 내립니다. */
+#lux-done .lux-go {
+  background: #191F28 !important; color: #FFFFFF !important;
+  border-color: #191F28 !important; box-shadow: none !important;
+}
+#lux-done .lux-go .duo { --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
+#lux-done .lux-go:active { background: #333D4B !important; transform: scale(0.985); }
 
 /* ── 14) 목록 시간 숫자 = 1단 파랑 (돈은 검정 유지 · A9) ──────────────── */
 #tab-map.map46 #map-call-list .mcall .mc44-eta b,

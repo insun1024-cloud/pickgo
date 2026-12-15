@@ -4777,7 +4777,9 @@ def client_checks():
     check("v4.5.67 (8) 금액 단일 원천 — SAFE_FEE 상수 · 하드코딩 '이용료 500원' 0",
           "const SAFE_FEE = 500;" in body and "function requestPayParts()" in body
           and "중개 ${won(comm)} + 이용료 500원" not in body)
-    check("v4.5.67 (9) [필수] 딥블랙 알약 · 필수 누락 `!` 경고 박스(연빨강 + 삼각 아이콘)",
+    check("v4.5.67 (9) 완료 화면 노랑은 골드 링 하나만 — [확인 · 새 픽 보러가기]는 검정",
+          "background: #191F28 !important; color: #FFFFFF !important;\n  border-color: #191F28 !important; box-shadow: none !important;" in body)
+    check("v4.5.67 (10) [필수] 딥블랙 알약 · 필수 누락 `!` 경고 박스(연빨강 + 삼각 아이콘)",
           'class="v567-need">필수</span>' in body and 'warn.id = "v567-req-warn"' in body
           and "background: #FFF1F0; border: 1px solid #FFD9D4; color: var(--pr-danger);" in body)
 
