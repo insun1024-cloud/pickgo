@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.64"
+APP_VERSION = "4.5.65"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -540,7 +540,7 @@ def fare_breakdown(price):
         "fee": fee,
         "safe_fee": SAFE_FEE,
         "client_total": fee + SAFE_FEE,
-        "runner": fee - commission,
+        "runner": round10(fee - commission),
         "commission": commission,
         "platform": commission + SAFE_FEE,
     }
@@ -1447,7 +1447,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v66";
+const CACHE_NAME = "pickrun-shell-v67";
 const SHELL = [
   "/",
   "/terms",
@@ -2052,9 +2052,21 @@ DEMO_CHATS = {
 DEMO_WITHDRAWN = 69600
 
 
+def round10(value):
+    """v4.5.65 10원 단위 정리 — 화면·정산이 같은 값(1원 단위는 쓰지 않습니다).
+
+    3,900 × 89% = 3,471 → 3,470 / 3,500 × 89% = 3,115 → 3,120 (반올림).
+    """
+    try:
+        v = int(round(float(value) or 0))
+    except (TypeError, ValueError):
+        v = 0
+    return int(round(v / 10.0) * 10)
+
+
 def _net(price):
-    """픽러너 실수령액 (중개수수료 11% 제외 · 실수령 89%)."""
-    return int(price) - round(int(price) * COMMISSION_RATE)
+    """픽러너 실수령액 (중개수수료 11% 제외 · 실수령 89%) — v4.5.65부터 10원 단위."""
+    return round10(int(price) - int(price) * COMMISSION_RATE)
 
 
 def _review_points_for(conn, user_id):
@@ -2305,6 +2317,7 @@ def get_db():
             voice_input INTEGER DEFAULT 0,
             video_check_at INTEGER DEFAULT 0,
             video_check_ok TEXT DEFAULT '',
+            raise_count INTEGER DEFAULT 0,
             created_at INTEGER DEFAULT 0
         )
         """
@@ -2634,6 +2647,7 @@ def get_db():
     for col, ddl in (
         ("video_check_at", "INTEGER DEFAULT 0"),
         ("video_check_ok", "TEXT DEFAULT ''"),
+        ("raise_count", "INTEGER DEFAULT 0"),
     ):
         if col not in extra_cols:
             _safe_add_column(conn, "call_extras", col, ddl)
@@ -2884,6 +2898,24 @@ def serialize_calls(conn, uid=None):
     chat_counts = {r["call_id"]: r["n"] for r in conn.execute(
         "SELECT call_id, COUNT(*) AS n FROM chats GROUP BY call_id").fetchall()}
     public_routes = _public_route_rows(conn)
+    # v4.5.65 다건 1건 집중 — 서버가 '지금 할 1건'을 정합니다(코스 순번이 가장 앞선 진행 건).
+    course_current = None
+    course_best = None
+    solo_active = None
+    for r in rows:
+        if r["status"] != "active":
+            continue
+        if solo_active is None:
+            solo_active = r["id"]
+        if r["course_id"]:
+            try:
+                pos = int(r["course_pos"] or 0)
+            except (TypeError, ValueError):
+                pos = 0
+            if course_best is None or pos < course_best:
+                course_best = pos
+                course_current = r["id"]
+    current_id = course_current or solo_active
     fav_count = 0
     if uid:
         fav_count = int(conn.execute(
@@ -2911,8 +2943,15 @@ def serialize_calls(conn, uid=None):
         # v4.5.14 부가 정보(팁·픽 집기 1컷·재배정·안심링크) — 공동현관 비번·번호판은 담지 않습니다.
         ex = extras.get(d["id"]) or {}
         for key in ("tip_extra", "pickup_photo", "pickup_photo_at", "reassign_count", "reassigned_at",
-                    "high_value_ok", "safe_token", "voice_input"):
-            d[key] = ex.get(key, 0 if key != "pickup_photo" and key != "safe_token" else "")
+                    "high_value_ok", "safe_token", "voice_input", "raise_count"):
+            d[key] = ex.get(key, 0 if key not in ("pickup_photo", "safe_token") else "")
+        # v4.5.65 다건 1건 집중 · 5분 미매칭 판단에 쓰는 서버 사실
+        d["course_current"] = 1 if d.get("id") == current_id else 0
+        try:
+            d["waited_sec"] = max(0, int(time.time()) - int(d.get("created_at") or 0))
+        except (TypeError, ValueError):
+            d["waited_sec"] = 0
+        d["match_nudge_sec"] = MATCH_NUDGE_SEC
         d["net"] = _net(d.get("price") or 0)
         # v4.5.59 금액 3분해 — 요청자 부담 · 픽러너 실수령 · 픽런 몫(중개 11% + 안심이용료 500)
         d["fare"] = fare_breakdown(d.get("price") or 0)
@@ -3948,15 +3987,25 @@ def start_course():
         missing = [cid for cid in ids if cid not in by_id]
         if missing:
             return jsonify(ok=False, error="코스에 담은 픽을 찾을 수 없어요. 목록을 새로 고쳐 주세요."), 404
+        # v4.5.65 장바구니 선점 충돌 정리 — 고르는 사이 다른 분이 먼저 잡은 건만 빼고,
+        # 남은 건으로 그대로 출발합니다(새 규칙을 만들지 않고 서버 사실에 얹습니다).
+        skipped = []
+        kept = []
         for cid in ids:
             row = by_id[cid]
             if row["owner_id"] == uid:
                 return jsonify(ok=False, error="본인이 올린 픽은 코스에 담을 수 없어요. 픽러너에게 맡겨 주세요."), 403
             if row["status"] != "open":
-                return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이 있어 코스를 시작할 수 없어요."), 409
+                skipped.append({"id": cid, "item": row["item"] or "픽"})
+                continue
             # v4.5.11 차량 수평 운반 픽이 코스에 있으면 차량 코스로만 출발할 수 있습니다.
             if int(row["level_carry"] or 0) and mode in ("walk", "bike"):
                 return jsonify(ok=False, blocked="level_carry", error=LEVEL_CARRY_MESSAGE), 400
+            kept.append(cid)
+        if not kept:
+            return jsonify(ok=False, all_taken=True, skipped=skipped,
+                           error="모두 다른 분이 먼저 잡았어요. 다른 픽을 골라 주세요."), 409
+        ids = kept
 
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "인증 픽러너"
@@ -3980,7 +4029,10 @@ def start_course():
         conn.commit()
         return jsonify(
             ok=True,
-            course={"id": course_id, "mode": mode, "count": len(ids), "ids": ids},
+            course={"id": course_id, "mode": mode, "count": len(ids), "ids": ids,
+                    "current_id": ids[0] if ids else "",
+                    "skipped": skipped},
+            skipped=skipped,
             calls=serialize_calls(conn, uid),
         )
     finally:
@@ -4677,6 +4729,10 @@ QUICK_CHAT_PRESETS = {
 }
 REASSIGN_WAIT_SEC = 15 * 60
 TIP_STEP = 500
+# v4.5.65 5분 미매칭 친절 안내 — 값은 서버 설정 하나로 둡니다(실거래가 쌓이면 조정).
+MATCH_NUDGE_SEC = int(os.environ.get("MATCH_NUDGE_SEC") or 300)
+MATCH_RAISE_STEPS = (500, 1000, 2000)   # 칩 3개 · 기본 선택 없음 · +3,000 이상 없음
+MATCH_RAISE_MAX = 2                      # 같은 화면 반복 금지(증액 최대 2회)
 BOUNDARY_MIN_M, BOUNDARY_MAX_M = 200, 5000
 
 
@@ -5068,6 +5124,64 @@ def boost_reoffer(cid):
                        calls=serialize_calls(conn, uid))
     finally:
         conn.close()
+
+
+@app.post("/api/calls/<cid>/raise")
+def raise_match_amount(cid):
+    """v4.5.65 5분 미매칭 친절 안내 — 칩 3개(+500/+1,000/+2,000)로 금액을 올려 다시 찾기.
+
+    · 맡기는 분만, 아직 매칭 전(open)일 때만, 서버 설정값(MATCH_NUDGE_SEC, 기본 5분)이 지난 뒤에만
+    · 칩 값만 허용합니다(직접 입력·−/+ 없음). 한 픽에 최대 MATCH_RAISE_MAX회.
+    · 취소하면 증액분은 전액 환불되고, 매칭 전에는 청구되지 않습니다(화면·약관 문구와 같은 규칙).
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    try:
+        delta = int(data.get("delta") or 0)
+    except (TypeError, ValueError):
+        delta = 0
+    if delta not in MATCH_RAISE_STEPS:
+        return jsonify(ok=False, error="올릴 수 있는 금액은 +500원·+1,000원·+2,000원 세 가지예요."), 400
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["owner_id"] != uid:
+            return jsonify(ok=False, error="맡기는 분만 금액을 올릴 수 있어요."), 403
+        if row["status"] != "open":
+            return jsonify(ok=False, error="이미 픽러너가 잡았어요. 금액은 그대로예요."), 409
+        now = int(time.time())
+        waited = now - int(row["created_at"] or now)
+        if waited < MATCH_NUDGE_SEC:
+            return jsonify(ok=False, remaining=MATCH_NUDGE_SEC - waited,
+                           error=f"{MATCH_NUDGE_SEC // 60}분이 지나야 금액을 올릴 수 있어요."), 409
+        ex = conn.execute("SELECT raise_count FROM call_extras WHERE call_id = ?", (cid,)).fetchone()
+        used = int(ex["raise_count"] or 0) if ex else 0
+        if used >= MATCH_RAISE_MAX:
+            return jsonify(ok=False, raise_count=used,
+                           error="금액은 두 번까지 올릴 수 있어요. 더 기다리거나 취소해 주세요."), 409
+        new_price = int(row["price"] or 0) + delta
+        if new_price > 500000:
+            return jsonify(ok=False, error="심부름비는 최대 500,000원까지예요."), 400
+        _ensure_extra(conn, cid)
+        conn.execute("UPDATE calls SET price = ?, urgent = 1 WHERE id = ?", (new_price, cid))
+        conn.execute("UPDATE call_extras SET raise_count = raise_count + 1 WHERE call_id = ?", (cid,))
+        _log_event(conn, cid, "amount_raised", "맡기는 분", f"+{delta:,}원 · {new_price:,}원으로 다시 찾기")
+        conn.commit()
+        return jsonify(ok=True, price=new_price, delta=delta, net=_net(new_price),
+                       raise_count=used + 1, max_raise=MATCH_RAISE_MAX,
+                       message=f"{new_price:,}원으로 다시 찾아볼게요",
+                       calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.get("/api/match-config")
+def match_config():
+    """v4.5.65 레이더 대기 · 5분 미매칭 안내의 서버 설정값."""
+    return jsonify(ok=True, nudge_sec=MATCH_NUDGE_SEC, chips=list(MATCH_RAISE_STEPS),
+                   max_raise=MATCH_RAISE_MAX)
 
 
 @app.post("/api/tts")

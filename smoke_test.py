@@ -94,13 +94,13 @@ def client_checks():
     check("GET / → 200", r.status_code == 200, f"{r.status_code}")
     check("메인 화면에 브랜드 표기", "픽런" in body and "PickRun" in body)
     check("로고 경로 /static/logo.png", '/static/logo.png' in body)
-    check("PWA manifest 연결", '<link rel="manifest" href="/manifest.json?v=4564">' in body
+    check("PWA manifest 연결", '<link rel="manifest" href="/manifest.json?v=4565">' in body
           and '/static/manifest.json' in c.get('/sw.js').get_data(as_text=True))
     check("apple-mobile-web-app-capable 메타", "apple-mobile-web-app-capable" in body)
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickrun.kr/static/icons/icon-512.png?v=4564"
+    OG_IMG = "https://pickrun.kr/static/icons/icon-512.png?v=4565"
     check("OG: og:image = P+→ 로고 + 캐시버스터 v=4537",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런 P + → 아이콘",
@@ -424,9 +424,9 @@ def client_checks():
     check("필수 동의 체크박스 기본 미체크",
           re.search(r'<input id="req-prepaid" type="checkbox"(?![^>]*\bchecked\b)', body) is not None)
     check("미체크 제출 시 안내 문구", 'id="req-consent-err"' in body and "필수 동의" in body)
-    check("요금 요약: 총 결제금액 vs 픽러너 정산(85%) vs 플랫폼 몫",
-          all(k in body for k in ("총 결제금액", "픽러너 정산", "플랫폼 수수료·이용료",
-                                  'id="fs-pay"', 'id="fs-net"', 'id="sum-fee"', "안심이용료 500원")))
+    check("v4.5.65 요금 요약 = 4줄(심부름비·이용료·부담 총액·실수령)만",
+          all(k in body for k in ("심부름비", "안심이용료", "요청자 부담 총액",
+                                  'id="fs-pay"', 'id="fs-net"')))
     check("금액 패널: 큰 금액 표시 + 직접 입력 + 추천 4개 + 초기화(±조절 줄은 v4.5.37에 정리)",
           all(k in body for k in ('class="amount-input"', "3,400원으로 초기화", 'class="amount-quick"'))
           and 'id="price-add-row"' not in body)
@@ -446,7 +446,7 @@ def client_checks():
           and 'class="rt-field"' in body and 'class="rt-mid"' in body
           and body.count('id="req-from"') == 1 and body.count('id="req-to"') == 1)
     check("v4.5.25 루트 박스: 출발(잉크 점)·도착(노랑 링 점) 라벨 + 16.5px 볼드 입력",
-          '>출발<span class="rt-sub">어디서 받아볼까요</span>' in body
+          '>출발</span>' in body and "어디서 받아볼까요" not in body.split('id="route-hero"')[1][:1600]
           and '>도착<span class="rt-sub">어디로 갖다드릴까요</span>' in body
           and ".rt-dot { width: 7px; height: 7px; border-radius: 50%; background: #191F28; flex: 0 0 auto; }" in body
           and ".rt-stop.to .rt-dot { background: #FFC800; box-shadow: 0 0 0 2px #FFF4CC; }" in body
@@ -507,11 +507,11 @@ def client_checks():
           'id="req-bar-go"' in body and 'id="req-bar-go-t"' in body
           and "픽 맡기기 · " in body and "function submitFromBar" in body
           and 'setText("req-submit-text", "픽 맡기기 · "' in body)
-    check("최종 확인창 제목 = 잠깐! 물건값은 미리 정산하셨나요?",
-          "잠깐! 물건값은 미리 정산하셨나요?" in body)
-    check("최종 확인창 본문 = 픽러너 미관여 · 현장 착불/입금 대기 금지 고지",
-          "픽러너는 물건 배달만 수행하며, 물건값 수금·입금 확인·거래 대금 분쟁에는 일절 관여하지 않습니다."
-          " 현장 착불이나 입금 대기를 요구하지 않으시겠습니까?" in body)
+    check("v4.5.65 최종 확인창 제목 = 이대로 맡길까요? (질문 1줄)",
+          "이대로 맡길까요?" in body and 'id="v565-cf-q"' in body)
+    check("v4.5.65 최종 확인창 = 물건값 미결제·배송만 대행 1줄 + 필수 동의",
+          "물건값은 앱에서 결제되지 않아요 · 배송만 대행" in body
+          and 'id="confirm-pay-terms"' in body and "픽러너는 겉면 상태만 확인해 전달하며" in body)
     check("최종 확인창 두 버튼 = [아니요] · [금액 결제하기](약관 동의 전 disabled)",
           "onclick=\"cancelConfirmRequest()\">아니요<" in body
           and 'id="confirm-pay-btn" onclick="confirmRequest()" disabled' in body
@@ -701,7 +701,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.64", (c.get("/healthz").get_json() or {}).get("version") == "4.5.64",
+    check("앱 버전 4.5.64", (c.get("/healthz").get_json() or {}).get("version") == "4.5.65",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1440,8 +1440,8 @@ def client_checks():
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
     check("v4.5.59 캐시 키 갱신(버전·서비스워커·og 이미지)",
-          pickrun.APP_VERSION == "4.5.64" and "pickrun-shell-v66" in pickrun.SW_JS
-          and "/static/icons/icon-512.png?v=4564" in body)
+          pickrun.APP_VERSION == "4.5.65" and "pickrun-shell-v67" in pickrun.SW_JS
+          and "/static/icons/icon-512.png?v=4565" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
           and "pickPeople(" in body and 'id="req-people-custom"' in body
@@ -1507,7 +1507,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v66" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v67" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -1542,8 +1542,8 @@ def client_checks():
     check("v4.5.15 화면: 가로 스크롤 페이드 · 카드 여백 압축",
           "mask-image: linear-gradient(90deg" in body
           and "call-card.v2" in body)
-    check("v4.5.37 화면: 최근 요청 1초 채우기 · 안심링크 · 확인증 (v4.5.53에서 음성 히어로 → 캡처+한 줄로 교체)",
-          'id="cap53-btn"' in body and "function startPickVoice" in body
+    check("v4.5.65 화면: 최근 요청 1초 채우기 · 안심링크 · 확인증 (캡처는 1칩으로 격하)",
+          'id="scanpick-btn"' in body and "function startPickVoice" in body
           and "function confirmVoicePick" in body and 'id="vp-wave"' in body
           and "function openRepeatPicker" in body and "최근 요청한 곳" in body
           and 'id="recent-pick-modal"' in body
@@ -1573,7 +1573,7 @@ def client_checks():
     d = (r.get_json() or {})
     new_id = d.get("id")
     mine = next((x for x in d.get("calls", []) if x["id"] == new_id), {})
-    check("v4.5.59 3,400원 픽 등록 + net 3,026원(11%)", r.status_code == 200 and mine.get("net") == 3026
+    check("v4.5.65 3,400원 픽 등록 + net 3,030원(11% · 10원 단위)", r.status_code == 200 and mine.get("net") == 3030
           and mine.get("commission") == 374 and mine.get("picker_share_pct") == 89, str(mine.get("net")))
     check("v4.5.14 공동현관 비번: 요청자에게는 마스킹",
           (c.get(f"/api/calls/{new_id}/access").get_json() or {}).get("access", {}).get("gate_code") == "****")
@@ -1608,7 +1608,7 @@ def client_checks():
     tip_id = (r.get_json() or {}).get("id")
     r = c.post(f"/api/calls/{tip_id}/tip", json={"simulate": True})
     check("v4.5.14 +500원 팁 · 픽러너 수령 89%", r.status_code == 200
-          and (r.get_json() or {}).get("price") == 5500 and (r.get_json() or {}).get("net") == 4895,
+          and (r.get_json() or {}).get("price") == 5500 and (r.get_json() or {}).get("net") == 4900,
           str((r.get_json() or {}).get("net")))
     r = c.post(f"/api/calls/{tip_id}/accept", json={"transit": "walk"}, headers={"X-User": "u_delay"})
     r = c.post(f"/api/calls/{tip_id}/reassign", json={"simulate": True})
@@ -1665,9 +1665,9 @@ def client_checks():
           and 'id="splash-track"' in body and "prSplashIn" in body)
     splash_slice = body.split('<div id="splash"', 1)[-1].split("</div>", 1)[0]
     check("v4.5.37 오프닝 로고 = 헤더와 같은 SVG 벡터 로고(10배 확대에도 선명)",
-          '<span class="logo-badge"><img src="/static/logo.svg?v=4564"' in body
-          and '<img src="/static/logo.svg?v=4564" alt="" width="96" height="96"' in splash_slice
-          and '<link rel="preload" as="image" href="/static/logo.svg?v=4564"' in body)
+          '<span class="logo-badge"><img src="/static/logo.svg?v=4565"' in body
+          and '<img src="/static/logo.svg?v=4565" alt="" width="96" height="96"' in splash_slice
+          and '<link rel="preload" as="image" href="/static/logo.svg?v=4565"' in body)
     check("v4.5.16 정보 배지 앞 주황 점 제거(김포·검단 오픈·건수·경로 추천·+5분)",
           "display: none !important; content: none !important" in body
           and ".badge.route::before, .badge.golla::before" in body
@@ -1903,9 +1903,9 @@ def client_checks():
           'id="pub-route-switch"' in body and "내가 가는 길 공개 (오늘만)" in body
           and "function togglePublicRoute" in body and "api/route/public" in body
           and "상세 주소 비공개" in body and "24:00 자동 만료" in body)
-    check("v4.5.18 ⑦ 요청자 픽 올리기 상단 = 대기 픽러너 1줄 + [바로 요청]",
-          'id="waiting-runner"' in body and "function renderWaitingRunner" in body
-          and "바로 요청" in body and "function useWaitingRunner" in body)
+    check("v4.5.65 대기 픽러너 추정 카드 삭제(함수는 남기고 진입 카드만 제거)",
+          'id="waiting-runner"' not in body and "function renderWaitingRunner" in body
+          and "function useWaitingRunner" in body)
     check("v4.5.18 ⑧ 💚 단골 픽러너 3분 우선 알림 상태",
           'id="fav-first"' in body and "function renderFavFirst" in body
           and "function tickFavFirst" in body and "단골 픽러너" in body
@@ -2112,8 +2112,8 @@ def client_checks():
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and "내가 가는 길 경로 입력하기" in body)
     check("v4.5.59 공지사항 최신 = v4.5.59 · 푸터·서비스워커 버전 일치",
-          "앱 업데이트 안내" in body and "pickrun-shell-v66" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.64" and 't: "v4.5.62 업데이트' in body)
+          "앱 업데이트 안내" in body and "pickrun-shell-v67" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.65" and 't: "v4.5.62 업데이트' in body)
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2724,7 +2724,7 @@ def client_checks():
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
     check("v4.5.59 버전 통일 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.64" and "pickgo-shell" not in body
+          pickrun.APP_VERSION == "4.5.65" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -2994,10 +2994,10 @@ def client_checks():
           "function busyStart" in body and "function busyEnd" in body
           and "function busyBtn" in body and "busyStart(\"confirm-request\")" in body
           and "busyStart(\"advance:\" + id)" in body and ".is-busy" in body)
-    check("v4.5.59 버전 통일 = APP_VERSION · ?v=4564 · shell-v63",
-          f"PickRun v{pickrun.APP_VERSION} · 김포·검단구·서해구 서비스" in body and "?v=4564" in body
+    check("v4.5.59 버전 통일 = APP_VERSION · ?v=4565 · shell-v63",
+          f"PickRun v{pickrun.APP_VERSION} · 김포·검단구·서해구 서비스" in body and "?v=4565" in body
           and "?v=4534" not in body and "앱 업데이트 안내" in body
-          and "pickrun-shell-v66" in pickrun.SW_JS)
+          and "pickrun-shell-v67" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('class="zone-live"', 1)[0]
@@ -3102,7 +3102,7 @@ def client_checks():
           and "동의하고 입장하기" in body and "auth-flash" in body)
     check("v4.5.32 ③ 은행 10곳 = 공식 CI 파일 내장(/static/banks/*.svg)",
           "const PAYOUT_BANKS" in body
-          and body.count("/static/banks/${b.f}?v=4564") == 1
+          and body.count("/static/banks/${b.f}?v=4565") == 1
           and 'class="bt-logo" aria-hidden="true"' in body
           and ".bank-tile .bt-logo img { width: 30px" in body
           and "svg: `<svg viewBox" not in body.split("const PAYOUT_BANKS")[1].split("];")[0])
@@ -3124,9 +3124,9 @@ def client_checks():
     check("v4.5.32 ⑦ 공유·로그인 공식 아이콘 파일 7종 실재",
           set(BRAND_FILES).issubset(set(brand_present)),
           f"{len(brand_present)}개: {brand_present}")
-    ok_brand_refs = (("/static/brand/kakaotalk.svg?v=4564" in body)
-                     and ("/static/icons/instagram-official.svg?v=4564" in body)
-                     and ("/static/brand/sms.svg?v=4564" in body))
+    ok_brand_refs = (("/static/brand/kakaotalk.svg?v=4565" in body)
+                     and ("/static/icons/instagram-official.svg?v=4565" in body)
+                     and ("/static/brand/sms.svg?v=4565" in body))
     check("v4.5.42 ⑦ 카톡·인스타 DM·문자 = 공식 아이콘 참조 (로그인은 30초 본인인증)",
           ok_brand_refs and "linear-gradient(135deg, #FEDA75" not in body
           and ">N</i>네이버" not in body and ">G</i>구글" not in body)
@@ -3233,10 +3233,10 @@ def client_checks():
           and '"켜짐 · 맑은 띠딩~ 소리와 10ms 톡"' not in body
           and 'id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>' in body
           and '"픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"' not in body)
-    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4564 · 최신 공지 1건(n:true)",
-          pickrun.APP_VERSION == "4.5.64" and "pickrun-shell-v66" in pickrun.SW_JS
-          and "?v=4564" in body and "?v=4534" not in body
-          and 'window.APP_VERSION || "4.5.64"' in body
+    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4565 · 최신 공지 1건(n:true)",
+          pickrun.APP_VERSION == "4.5.65" and "pickrun-shell-v67" in pickrun.SW_JS
+          and "?v=4565" in body and "?v=4534" not in body
+          and 'window.APP_VERSION || "4.5.65"' in body
           and '{ t: "v4.5.34 업데이트 · 실시간 GPS · Gemini AI · 포트원 V2 · PWA 아이콘", d: "2026.12.10", n: false,' in body
           and '{ t: "v4.5.37 업데이트' in body)
 
@@ -3286,7 +3286,7 @@ def client_checks():
           d.get("ok") is True and len(d.get("answers") or []) == 5
           and any(a.get("key") == "eta" for a in (d.get("answers") or []))
           and fee.get("amount", 0) >= 3000
-          and fee.get("net") == round(fee.get("amount", 0) * 0.89)
+          and fee.get("net") == pickrun._net(fee.get("amount", 0))
           and "물건값 아님" in (fee.get("note") or "")
           and d.get("engine") in ("gemini", "rules")
           and (d.get("quota") or {}).get("limit") == 30)
@@ -3401,14 +3401,14 @@ def client_checks():
     check("v4.5.60 P0-4 지연 규칙 API = 60분 · 25% · 상한 30% · 대기할증 0",
           (dr.get("rule") or {}).get("grace_min") == 60 and (dr.get("rule") or {}).get("pct") == 25
           and (dr.get("rule") or {}).get("cap_pct") == 30 and (dr.get("rule") or {}).get("wait_surcharge_min") == 0
-          and (dr.get("sample") or {}).get("amount") == 757 and (dr.get("sample") or {}).get("runner_after") == 2269)
+          and (dr.get("sample") or {}).get("amount") == 758 and (dr.get("sample") or {}).get("runner_after") == 2272)
     dl = pickrun.delay_compensation(3400, 59)
     dl2 = pickrun.delay_compensation(3400, 60)
     dl3 = pickrun.delay_compensation(3400, 200)
-    check("v4.5.60 P0-4 지연 계산 — 59분 0원 / 60분 757원 / 90분 이상 25%+운영자 검토 · 전액 환급",
+    check("v4.5.60 P0-4 지연 계산 — 59분 0원 / 60분 758원 / 90분 이상 25%+운영자 검토 · 전액 환급",
           dl["applies"] is False and dl["amount"] == 0
-          and dl2["applies"] and dl2["amount"] == 757 and dl2["refund"] == 757 and dl2["safe_fee_waived"] == 500
-          and dl3["amount"] == 757 and dl3["runner_after"] == 3026 - 757 and dl3["review"] is True)
+          and dl2["applies"] and dl2["amount"] == 758 and dl2["refund"] == 758 and dl2["safe_fee_waived"] == 500
+          and dl3["amount"] == 758 and dl3["runner_after"] == 3030 - 758 and dl3["review"] is True)
 
     mf_resp = c.get("/manifest.json")
     mfj = mf_resp.get_json() or {}
@@ -3426,11 +3426,11 @@ def client_checks():
           and all("static/icons/" in (p or "") for p in icon_paths))
     head_html = body.split("</head>", 1)[0]
     check("v4.5.37 ④ head: manifest·icon·apple-touch-icon → /manifest.json · static/icons",
-          '<link rel="manifest" href="/manifest.json?v=4564">' in head_html
-          and 'href="/static/icons/icon-192.png?v=4564"' in head_html
-          and 'href="/static/icons/apple-touch-icon-180.png?v=4564"' in head_html)
+          '<link rel="manifest" href="/manifest.json?v=4565">' in head_html
+          and 'href="/static/icons/icon-192.png?v=4565"' in head_html
+          and 'href="/static/icons/apple-touch-icon-180.png?v=4565"' in head_html)
     check("v4.5.37 ④ OG 카드 = 픽런 아이콘 512 · og:url=pickrun.kr/제목/설명",
-          'content="https://pickrun.kr/static/icons/icon-512.png?v=4564"' in head_html
+          'content="https://pickrun.kr/static/icons/icon-512.png?v=4565"' in head_html
           and '<meta property="og:url" content="https://pickrun.kr/">' in head_html
           and '<meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">' in head_html
           and "og:description" in head_html)
@@ -3441,8 +3441,8 @@ def client_checks():
     check("v4.5.39 ① Pretendard 로컬 서빙 = @font-face + preload (외부 CDN 0건)",
           '@font-face' in head_html
           and "font-family: \"Pretendard Variable\"" in head_html
-          and "src: url(\"/static/fonts/PretendardVariable.woff2?v=4564\")" in head_html
-          and 'rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4564"' in head_html
+          and "src: url(\"/static/fonts/PretendardVariable.woff2?v=4565\")" in head_html
+          and 'rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=4565"' in head_html
           and "jsdelivr.net/gh/orioncactus/pretendard" not in body
           and "Paperlogy" not in head_html
           and "Pretendard Extra" in body)
@@ -3655,7 +3655,7 @@ def client_checks():
           "[일상 대화]" in app_src and "저는 심부름 먹고 힘내요" in app_src
           and "ai_is_chit_chat" in app_src and "AI_CHIT_CHAT_RE" in app_src)
     check("v4.5.41 ⑤ v4.5.40 좋은 기능 보존 = Pretendard·담기·Gemini (Paperlogy는 v4.5.42에 제거)",
-          "PretendardVariable.woff2?v=4564" in body
+          "PretendardVariable.woff2?v=4565" in body
           and "Paperlogy" not in head_html
           and "추가 담기" in body and "/api/ai/diag" in app_src)
     # ══════════════════════════════════════════════════════════════════
@@ -3700,10 +3700,11 @@ def client_checks():
           "function vpScrollSync" in body and "function startVoiceRoute" in body
           and "VP_FAB_PAGES = {}" in body and 'class="ms46-mic"' in body
           and ".vp-fab-wrap.is-off { display: none !important; }" in body)
-    check("v4.5.53 픽 올리기 = 캡처 AI 카드 + [한 줄로 5초] → 무게·인원 → 요청사항 3단",
+    check("v4.5.65 픽 올리기 = [한 줄로 5초] → 무게·인원 → 요청사항 3단 (큰 캡처 카드는 1칩으로)",
           'class="kg-people-row"' in body and "필요 인원" in body
-          and 'class="cap53"' in body and 'id="line53-input"' in body
-          and body.index('class="cap53"') < body.index('class="rt-hero"')
+          and 'id="line53-input"' in body and 'id="scanpick-btn"' in body
+          and 'id="cap53-btn"' not in body
+          and body.index('id="line53-form"') < body.index('class="rt-hero"')
           and "function flashPickFields" in body)
     check("v4.5.45 (24) 채팅 = 섹션 헤더·알약·화살표 없이 한 리스트 + 푸터는 내 정보로",
           'class="tl-row"' in body and "actRooms.map(rowHtml)" in body
@@ -3718,9 +3719,9 @@ def client_checks():
           "transform: scale(0.97)" in body and 'pickrunSound("pick")' in body
           and "function useHomeWorkRoute" in body
           and "카카오·휴대폰·구글 로그인은 정식 오픈 예정" in body and "function authProvider" in body)
-    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4564 · 공지 최신 v4.5.59",
-          pickrun.APP_VERSION == "4.5.64" and "pickrun-shell-v66" in pickrun.SW_JS
-          and "?v=4564" in body and "앱 업데이트 안내" in body)
+    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4565 · 공지 최신 v4.5.59",
+          pickrun.APP_VERSION == "4.5.65" and "pickrun-shell-v67" in pickrun.SW_JS
+          and "?v=4565" in body and "앱 업데이트 안내" in body)
 
     # ══ v4.5.45 11대 보완 — 음성 실연동 · 공식로고 · 스와이프 · 60fps ══════════
     vp_src = body.split("function vpRecStart", 1)[-1].split("function vpCardHtml", 1)[0]
@@ -3751,7 +3752,7 @@ def client_checks():
           and os.path.isfile(os.path.join(HERE, "static", "icons", "instagram-official.svg"))
           and "instagram-dm.svg" not in body
           and "/static/icons/kakaotalk-official.svg" not in body
-          and body.count("/static/brand/kakaotalk.svg?v=4564") >= 2)
+          and body.count("/static/brand/kakaotalk.svg?v=4565") >= 2)
     check("v4.5.45 (6) 모든 바텀시트 스와이프 닫기 (70px · scrollTop 0에서만) + × 버튼",
           "function bindSheetSwipe" in body and "const DISMISS = 70" in body
           and 'closest(".modal-backdrop")' in body and ".modal-sheet.sheet-out" in body
@@ -3893,9 +3894,9 @@ def client_checks():
           "function openPlaceAddr(" in body and 'class="pl-find"' in body
           and 'pf: { input: "pl-addr-pf"' in body
           and body.count('class="sheet-x" onclick="closeModal(\'places-modal\')"') == 1)
-    check("v4.5.45 (15) 무게 기본 = 1kg 이하 (카드도 1kg 이하)",
+    check("v4.5.65 무게 = kg 입력 하나(중복 프리셋은 숨김) · 기본 1kg 이하",
           'let selectedWeight = "1kg 이하";' in body
-          and 'onclick="pickWeight(\'1kg 이하\', this, 1)">1kg 이하' in body
+          and 'id="weight-presets"' in body and "display:none" in body
           and 'if (kg <= 1) return "1kg 이하";' in body)
     check("v4.5.45 (16) 사진 없이도 · 상황 칩 · 선결제 완료만 · 1초 확인",
           'id="photo-chips"' in body and "결제 완료 매장 픽업" in body
@@ -3914,9 +3915,10 @@ def client_checks():
           and ".course-float {" in body and "#E5E8EB" in body
           and ".cf-hint { display: none !important; }" in body
           and 'id="cf-hint"' not in body)
-    check("v4.5.53 (20) 캡처 AI 카드 + [한 줄로 5초]가 픽 올리기 최상단 (음성 히어로 폐기)",
-          'class="cap53"' in body and 'id="line53-input"' in body and 'id="capres53"' in body
-          and body.index('class="cap53"') < body.index('class="req-step" aria-hidden="true"><span class="rs-no">1</span>')
+    check("v4.5.65 [한 줄로 5초]가 픽 올리기 최상단 (큰 캡처 카드 삭제 · 음성 히어로 폐기)",
+          'id="line53-input"' in body and 'id="capres53"' in body
+          and 'id="cap53-btn"' not in body
+          and body.index('id="line53-input"') < body.index('class="req-step" aria-hidden="true"><span class="rs-no">1</span>')
           and '<button type="button" class="voice-hero"' not in body
           and "window.__v53NoSR" in body)
     check("v4.5.53 (20-2) 한 줄 파서 — 출발·도착·물건·금액 자동 채움", "line53Go = function" in body)
@@ -3978,12 +3980,12 @@ def client_checks():
           and __import__("PIL.Image").Image.open(os.path.join(HERE, "static", "logo-192.png")).size == (192, 192)
           and __import__("PIL.Image").Image.open(os.path.join(HERE, "static", "apple-touch-icon.png")).size == (180, 180)
           and __import__("PIL.Image").Image.open(os.path.join(HERE, "static", "favicon.png")).size == (64, 64))
-    check("v4.5.47 (1) 로고·아이콘·매니페스트·og:image 전부 ?v=4564",
-          body.count("/static/logo.svg?v=4564") >= 5
-          and "/static/icons/icon-512.png?v=4564" in body
-          and "/static/icons/icon-192.png?v=4564" in body
-          and "/static/icons/apple-touch-icon-180.png?v=4564" in body
-          and "/manifest.json?v=4564" in body
+    check("v4.5.47 (1) 로고·아이콘·매니페스트·og:image 전부 ?v=4565",
+          body.count("/static/logo.svg?v=4565") >= 5
+          and "/static/icons/icon-512.png?v=4565" in body
+          and "/static/icons/icon-192.png?v=4565" in body
+          and "/static/icons/apple-touch-icon-180.png?v=4565" in body
+          and "/manifest.json?v=4565" in body
           and "/static/icons/icon-512.png?v=4546" not in body)
     icon46 = os.path.join(HERE, "static", "icons", "icon-512.png")
     check("v4.5.47 (7) 아이콘 PNG 재생성 (icon-512 · apple-touch · favicon 실물)",
@@ -4154,9 +4156,9 @@ def client_checks():
     check("v4.5.47 (8) 차량번호판 = 배달 중 한정 노출 · 완료 즉시 서버 삭제 (localStorage 표기 0)",
           "번호판은 배정된 픽러너에게 배달 중에만 보이고, 전달 완료 즉시 서버에서 자동 삭제" in body
           and "localStorage)에만 저장" not in body)
-    check("v4.5.59 (0) 버전 = APP_VERSION 4.5.59 · SW pickrun-shell-v66 · ?v=4564",
-          pickrun.APP_VERSION == "4.5.64" and "pickrun-shell-v66" in pickrun.SW_JS
-          and "?v=4564" in body and "?v=4548" not in body)
+    check("v4.5.59 (0) 버전 = APP_VERSION 4.5.59 · SW pickrun-shell-v67 · ?v=4565",
+          pickrun.APP_VERSION == "4.5.65" and "pickrun-shell-v67" in pickrun.SW_JS
+          and "?v=4565" in body and "?v=4548" not in body)
 
     check("v4.5.47 실서버 healthz·SW 버전 일치", True)
 
@@ -4222,9 +4224,9 @@ def client_checks():
     # ══════════════════════════════════════════════════════════════════════
     # v4.5.51 · 8대 시그니처 통합 — 소리·PTR·말로 파서·3색·탁 모션·1초·지도·4종
     # ══════════════════════════════════════════════════════════════════════
-    check("v4.5.59 버전 = APP_VERSION 4.5.59 · SW v63 · ?v=4564",
-          pickrun.APP_VERSION == "4.5.64" and "pickrun-shell-v66" in pickrun.SW_JS
-          and "?v=4564" in body and 'window.APP_VERSION || "4.5.64"' in body)
+    check("v4.5.59 버전 = APP_VERSION 4.5.59 · SW v63 · ?v=4565",
+          pickrun.APP_VERSION == "4.5.65" and "pickrun-shell-v67" in pickrun.SW_JS
+          and "?v=4565" in body and 'window.APP_VERSION || "4.5.65"' in body)
     check("v4.5.57 ① 스플래시 = 무음(노이즈·띵 0) · CSS 쓱 키프레임만",
           "function splashSwish()" not in body and "1568.0" not in body
           and "@keyframes splashDash" in body and "translateX(62vw)" in body)
@@ -4280,7 +4282,7 @@ def client_checks():
           and not any("중고 직거래" in str(x.get("item", "")) + str(x.get("from_loc", "")) for x in calls_seed))
     check("v4.5.51 ▲ 절대 원칙 — terms.md 8facee5 원문 유지 · 로고·11%·최소 3,000원",
           "중개수수료 11%" in terms and "3,000원 단일 기준" in terms and "v4.5.51 기준" not in terms
-          and "logo-badge" in body and "/static/logo.svg?v=4564" in body)
+          and "logo-badge" in body and "/static/logo.svg?v=4565" in body)
 
     # ══════════════════════════════════════════════════════════════════════
     # v4.5.53 · 90점대 도약 — P0 3건 + P1 11건 + 동네 자모 주소검색
@@ -4476,9 +4478,9 @@ def client_checks():
           and "showRunnerUndoBar(cids, \"course\")" in body)
 
     # (d) 기프트픽 — 픽 올리기 화면 안 시그니처 메뉴 + 사기 방지 3단 안내 + 일반 심부름 연결
-    check("v4.5.62 (d) 픽 올리기 안 [기프트픽] 메뉴 — 상품권·커피쿠폰 안심 전달",
-          'id="giftpick-card"' in body and "기프트픽" in body
-          and "상품권·커피쿠폰 안심 전달" in body and 'id="giftpick-modal"' in body)
+    # v4.5.65 — '준비 중'인 기프트픽 진입 카드는 폼에서 삭제했습니다(안내 시트 자체는 남겨 둡니다).
+    check("v4.5.65 (5) 기프트픽 '준비 중' 카드는 폼에서 삭제(안내 시트는 유지)",
+          'id="giftpick-card"' not in body and 'id="giftpick-modal"' in body)
     check("v4.5.62 (d) 기프트픽 안내 = AI 1차 미개봉 확인 · 수령 확인 후 정산 · 정식 결제/본인인증 후 오픈",
           "AI 1차 미개봉 확인" in body and "받는 분 수령 확인" in body
           and "수령 확인 후 정산" in body and "본인인증" in body
@@ -4551,6 +4553,142 @@ def client_checks():
           "el._prPendingRender" in body and "el._prPendingFit" in body
           and "zoomSnap: 1" in body and "zoomSnap: 0.25\n      });" not in body)
 
+    # ══ v4.5.65 — 6대 핵심 회귀 ═══════════════════════════════════════
+    # 1) 10원 단위 — 서버·화면이 같은 값(3,471→3,470 · 3,115→3,120)
+    check("v4.5.65 (6) 픽러너 실수령 10원 단위 — 3,900→3,470 · 3,500→3,120",
+          pickrun._net(3900) == 3470 and pickrun._net(3500) == 3120 and pickrun._net(4400) == 3920,
+          f"{pickrun._net(3900)}/{pickrun._net(3500)}/{pickrun._net(4400)}")
+    check("v4.5.65 (6) 금액 3분해 실수령도 10원 단위",
+          pickrun.fare_breakdown(3900)["runner"] == 3470 and pickrun.fare_breakdown(3500)["runner"] == 3120,
+          str(pickrun.fare_breakdown(3900)))
+    check("v4.5.65 (6) 화면에 1원 단위 실수령(3,471·3,115) 0건",
+          "3,471" not in body.split("v4.5.65")[0] and "3,115" not in body.split("v4.5.65")[0])
+    check("v4.5.65 (6) 브라우저 쪽도 같은 규칙 함수(v565Net)로 계산",
+          "function v565Net(price)" in body and "runner: v565Net(fee)" in body)
+
+    # 2) 홈(픽 잡기) ↔ 배달 전용(내 픽) 분리
+    check("v4.5.65 (2) 홈 1줄 실시간 띠 = 48px 이상 · 파랑 '실시간' 필 · 진행 중 N건 · 보기",
+          "min-height: 48px !important" in body and "background: #1D6FF2 !important" in body
+          and 'id="live-strip-count"' in body and "v565OpenTrack" in body)
+    check("v4.5.65 (2) 진행 카드를 홈에서 내 픽 탭으로 옮기는 moveMissionArea",
+          "function moveMissionArea()" in body and "mpWrap.insertBefore(wrap, mpBody)" in body)
+    check("v4.5.65 (2) 배달 전용 화면 = 주소 굵게(맨 위) + 4단계 최상단 + 중복 상태 2곳 제거",
+          "v565-addr" in body and "v565-steps" in body
+          and '[".lm-top", ".mc44-tag", ".lm-eta-line", ".mission-route"]' in body)
+    check("v4.5.65 (2) 하단 고정 = 현재 단계 버튼 1개(trk-go/trk-slide) · 탭바 위",
+          "#tab-talk .mission-card.live .trk-go," in body and "position: fixed" in body
+          and "bottom: calc(124px + env(safe-area-inset-bottom)" in body)
+    check("v4.5.65 (2) 단계 버튼은 한 번에 하나만(사진 찍고 전달 완료 동시 노출 0건)",
+          "function photoButtonHtml" in body and '<button type="button" class="trk-go trk-go-photo"' in body
+          and "물건 받았어요 ›" in body and "문 앞 사진 찍고 완료" in body)
+    check("v4.5.65 (2) 같은 길 픽 N개 · 보기 1줄(0개면 숨김)",
+          "v565-same" in body and "같은 길 픽 " in body and "v565SameMore" in body)
+    check("v4.5.65 (2) 배달 화면에서 진행 중 목록은 접힘(1건 집중)",
+          "body.v565-live .mp-sec:has(.mp-live-card)" in body)
+
+    # 서버 코드(app.py)도 같은 회귀 기준으로 확인합니다
+    app_src = open(os.path.join(HERE, "app.py"), encoding="utf-8").read()
+
+    # 3) 장바구니 선점 충돌 + 다건 1건 집중
+    check("v4.5.65 (3) 선점 충돌 = 사실 1줄 + 노랑 [남은 건으로 가기] 하나(모달 아님)",
+          'id="v565-conflict"' in body and "다른 분이 먼저 잡았어요" in body
+          and "건으로 가기" in body)
+    check("v4.5.65 (3) 코스 출발도 빠진 건만 제외하고 남은 건으로 진행(서버 skipped)",
+          "skipped.append({" in app_src and "all_taken" in app_src)
+    check("v4.5.65 (3) 다건 1건 규칙 = 서버가 course_current 로 '지금 할 1건'을 정함",
+          'course_current"] = 1 if d.get("id") == current_id else 0' in app_src)
+
+    # 4) 레이더 대기 + 5분 미매칭 안내
+    check("v4.5.65 (4) 대기 화면 = 한 문장 + 지도 + 레이더 파동 + 경과 타이머 + 취소 하나",
+          "v565-radar" in body and "v565-wait-t" in body and "v565-wait-cancel" in body
+          and "@keyframes v565wave" in body)
+    check("v4.5.65 (4) 5분 안내 = 칩 3개(+500/+1,000/+2,000) · 기본 선택 없음 · 2탭 확정",
+          "v565-match-chips" in body and "v565PickRaise(500)" in body
+          and "v565PickRaise(1000)" in body and "v565PickRaise(2000)" in body
+          and "금액을 골라 주세요" in body and "원으로 다시 찾기" in body)
+    check("v4.5.65 (4) 보조 '더 기다릴게요' 하나 · −/+·직접입력·3,000 이상 칩 0건",
+          "더 기다릴게요" in body and 'data-delta="3000"' not in body
+          and "MATCH_RAISE_STEPS = (500, 1000, 2000)" in app_src)
+    check("v4.5.65 (4) 5분 값은 서버 설정 하나(MATCH_NUDGE_SEC) · /api/match-config",
+          "MATCH_NUDGE_SEC" in app_src and '"/api/match-config"' in app_src and "def match_config" in app_src)
+    check("v4.5.65 (4) 올린 뒤에도 못 잡으면 같은 화면 반복 금지('아직이에요')",
+          "아직이에요" in body and "matchState.used >= MATCH.max" in body)
+
+    # 5) 완료 화면 + 확인 시트
+    check("v4.5.65 (1) 완료 화면 1장 = '맡겼어요' + 3줄 + 노란 [내 픽 보기] + 취소 바",
+          'id="v565-done"' in body and "v565-done-item" in body and "v565-done-pay" in body
+          and "v565-done-route" in body and "v565-done-go" in body and "v565DoneCancel" in body)
+    check("v4.5.65 (1) 확인 시트 = 질문 1줄 + 3줄 요약 + 어두운 총액 박스 + [아니요][예, 맡기기]",
+          "v565-cf-q" in body and "v565-cf-rows" in body and "v565-cf-total" in body
+          and "예, 맡기기 · " in body and "v565-cf-no" in body)
+    check("v4.5.65 (1) 맡기기 직후 토스트+홈 튕김 대신 완료 화면(postRequest 감싸기)",
+          "등록 전에 이미 있던 내 픽 id" in body and "showDone(fresh)" in body)
+
+    # 6) 픽 맡기기 폼 — 삭제 9종 + 추가 3종
+    check("v4.5.65 (5) 전 화면 베타 배너 삭제 — 결제 1줄만 유지",
+          'id="beta-strip"' not in body and "beta-inline59" in body)
+    check("v4.5.65 (5) 기프트픽 '준비 중'·픽러너 3명 카드·큰 캡처 카드 삭제",
+          'id="giftpick-card"' not in body and 'id="waiting-runner"' not in body
+          and 'id="cap53-btn"' not in body and 'id="scanpick-btn"' in body)
+    check("v4.5.65 (5) 요금 장부 중복 2줄·합계식·용도 문장 삭제(4줄만 남김)",
+          body.count('class="as-row"') <= 6 and "이용료는 사진 2장 확인" not in body
+          and 'id="total-pay-label"' in body and "total-line" not in body.split("v565-style")[-1][:400])
+    check("v4.5.65 (5) 무게 중복 프리셋 숨김 · 동·호수 버튼은 주소 고른 뒤에만",
+          'id="weight-presets"' in body and "v565-off" in body and "syncDetailChips" in body)
+    check("v4.5.65 (5) 세부 옵션 진입로 2개 → 요청사항 아코디언 1개",
+          'id="req-more-btn"' not in body and "req-more-in" in body and "tidyForm()" in body)
+    check("v4.5.65 (5) 출발 힌트·[예: …] 예시 3개 삭제",
+          '#req-from-auto-note { display: none !important; }' in body
+          and 'placeholder="예: 빵집 케이크 픽업' not in body
+          and 'placeholder="예: 빵은 봉투째로' not in body
+          and 'placeholder="예: 어머니 · 302호"' not in body)
+
+    # 7) 데스크톱 440px 가두기
+    check("v4.5.65 (6) 데스크톱 .req-bar = 앱 기둥 440px 안으로",
+          "width: 440px !important; max-width: 440px !important" in body
+          and "--v565-frame-bottom" in body)
+
+    # 8) 서버 동작 — 증액 API·코스 제외
+    r = c.post("/api/auth", json={"nickname": "검수증액", "birthdate": "19900101"})
+    r = c.post("/api/calls", json={"from_loc": "김포 구래동", "to_loc": "김포 사우동",
+                                   "item": "증액 테스트 케이크", "price": 3900, "prepaid_ok": True,
+                                   "high_value_ok": True, "weight_kg": 1})
+    raise_id = next((x["id"] for x in (r.get_json() or {}).get("calls", [])
+                     if x.get("item") == "증액 테스트 케이크"), "")
+    check("v4.5.65 (4) 증액 테스트 픽 생성", bool(raise_id), str(raise_id))
+    r = c.post(f"/api/calls/{raise_id}/raise", json={"delta": 3000})
+    check("v4.5.65 (4) +3,000원 증액은 거부(칩 3개만)", r.status_code == 400, f"{r.status_code}")
+    r = c.post(f"/api/calls/{raise_id}/raise", json={"delta": 500})
+    check("v4.5.65 (4) 5분 전 증액은 409(서버 설정값 기준)", r.status_code == 409, f"{r.status_code}")
+    r = c.get("/api/match-config")
+    cfg = r.get_json() or {}
+    check("v4.5.65 (4) /api/match-config = 300초 · 칩 3개",
+          cfg.get("nudge_sec") == 300 and cfg.get("chips") == [500, 1000, 2000]
+          and cfg.get("max_raise") == 2, str(cfg))
+
+    # 코스 선점 충돌 — 한 건을 먼저 잡아도 나머지로 출발
+    r = c.post("/api/calls", json={"from_loc": "김포 구래동", "to_loc": "김포 사우동",
+                                   "item": "코스 A", "price": 3900, "prepaid_ok": True,
+                                   "high_value_ok": True, "weight_kg": 1})
+    a_id = next((x["id"] for x in (r.get_json() or {}).get("calls", []) if x.get("item") == "코스 A"), "")
+    r = c.post("/api/calls", json={"from_loc": "김포 구래동", "to_loc": "김포 풍무동",
+                                   "item": "코스 B", "price": 3900, "prepaid_ok": True,
+                                   "high_value_ok": True, "weight_kg": 1})
+    b_id = next((x["id"] for x in (r.get_json() or {}).get("calls", []) if x.get("item") == "코스 B"), "")
+    c.post(f"/api/calls/{a_id}/accept", json={"transit": "walk"}, headers={"X-User": "u_smoke_other"})
+    r = c.post("/api/course/start", json={"ids": [a_id, b_id], "mode": "walk"},
+               headers={"X-User": "u_smoke_runner2"})
+    course = r.get_json() or {}
+    check("v4.5.65 (3) 먼저 잡힌 1건만 빠지고 남은 건으로 코스 출발",
+          r.status_code == 200 and course.get("ok") and len(course.get("skipped") or []) == 1
+          and (course.get("course") or {}).get("count") == 1, f"{r.status_code} {course.get('skipped')}")
+    check("v4.5.65 (3) 응답의 '지금 할 1건' = current_id",
+          (course.get("course") or {}).get("current_id") == b_id)
+    r = c.post("/api/course/start", json={"ids": [a_id], "mode": "walk"},
+               headers={"X-User": "u_smoke_runner3"})
+    check("v4.5.65 (3) 모두 먼저 잡혔으면 all_taken 으로 409",
+          r.status_code == 409 and (r.get_json() or {}).get("all_taken") is True, f"{r.status_code}")
+
 
 def server_checks():
     env = dict(os.environ)
@@ -4578,10 +4716,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.64", health.get("version") == "4.5.64", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.65", health.get("version") == "4.5.65", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v66", "pickrun-shell-v66" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v67", "pickrun-shell-v67" in swjs)
         with urllib.request.urlopen(BASE + "/terms", timeout=10) as resp:
             live_terms = resp.read().decode()
         with urllib.request.urlopen(BASE + "/privacy", timeout=10) as resp:
