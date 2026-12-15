@@ -34836,8 +34836,21 @@ try {
   function renderMiniMap(el, from, to, opts) {
     if (!el) return;
     const o = opts || {};
+    /* v4.5.64 (3) — 카드가 화면에 붙기 전(0×0)에 지도를 만들면
+       · 카카오: 오버레이·경로선이 0px 기준으로 찍혀 화면 밖으로 사라집니다(relayout으로도 안 돌아옴)
+       · 리프렛: fitBounds가 축적을 못 정해 역시 핀이 화면 밖으로 밀려니다.
+       그래서 크기가 잡힌 뒤에 그립니다. */
+    if (!el.clientWidth || !el.clientHeight) {
+      el._prPendingRender = function () { try { renderMiniMap(el, from, to, o); } catch (e) {} return true; };
+      el.innerHTML = '<div class="tm-fallback"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">' +
+        '<rect width="300" height="120" fill="#F4F5F7"/>' +
+        '<path d="M28 84 C 92 84 92 34 150 34 S 214 84 272 84" fill="none" stroke="#E1E5EA" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M28 84 C 92 84 92 34 150 34 S 214 84 272 84" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '</svg></div>';
+      return;
+    }
     // v4.5.35 카카오맵이 켜져 있으면 작은 진행 지도도 카카오맵으로 그립니다.
-    if (kakaoOn() && renderKakaoMini(el, from, to, o)) return;
+    if (kakaoOn() && renderKakaoMini(el, from, to, o)) { el._prPendingRender = null; return; }
     const fix = gpsFix();
     const fromGeo = geoForPlace(from);
     // 내 실제 위치가 이 동네(5km) 안에 있을 때만 함께 그립니다 — 엉뚱한 곳에서 지도가 축소되지 않게.
@@ -34857,14 +34870,14 @@ try {
         '<circle cx="272" cy="84" r="6" fill="#111111" stroke="#FFFFFF" stroke-width="3"/>' +
         '</svg></div>';
     };
-    if (!leafletOn()) { fallback(); return; }
-    /* v4.5.64 (3) — 카드가 화면에 붙기 전(0×0)에 지도를 만들면 fitBounds가 축적을 못 정해
-       핀이 화면 밖으로 밀려나고 타일도 로드되지 않습니다. 크기가 잡힌 뒤에 그립니다. */
-    if (!el.clientWidth || !el.clientHeight) {
+    /* v4.5.64 (3) — 리프렛이 아직 안 떴으면 가짜 지도를 보여 주고, SDK가 뜨면 다시 그립니다(핀·경로선 복구). */
+    if (!leafletOn()) {
       el._prPendingRender = function () { try { renderMiniMap(el, from, to, o); } catch (e) {} return true; };
       fallback();
       return;
     }
+    /* v4.5.64 (3) — 카드가 화면에 붙기 전(0×0)에 지도를 만들면 fitBounds가 축적을 못 정해
+       핀이 화면 밖으로 밀려나고 타일도 로드되지 않습니다. 크기가 잡힌 뒤에 그립니다. */
     // v4.5.34 좌표만 바뀌었으면 지도를 다시 만들지 않고 픽러너 핀을 부드럽게 이동시킵니다.
     if (el._prMap && el._prBase === baseKey) {
       el.dataset.pair = pair;
@@ -37704,7 +37717,7 @@ try {
       if (el._prMap) { try { el._prMap.invalidateSize(); } catch (e) {} }
       if (el._prKMap) { try { el._prKMap.relayout(); } catch (e) {} }
       /* v4.5.64 (3) — 0×0일 때 못 그린 지도가 남아 있으면, 크기가 잡힌 지금 한 번 그립니다(핀·경로선 복구). */
-      if (el._prPendingRender) {
+      if (el._prPendingRender && leafletOn()) {
         var pr0 = el._prPendingRender;
         el._prPendingRender = null;
         try { pr0(); } catch (e) {}
