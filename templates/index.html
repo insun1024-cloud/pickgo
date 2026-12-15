@@ -35483,8 +35483,14 @@ try {
         b2.extend(kLatLng(runner.lat, runner.lng));
       }
       // v4.5.50 카카오 setBounds(좌,상,우,하) 패딩 — 상태 칩·도착 핀이 잘리지 않게
-      // v4.5.64 (3) — [전체경로·내 위치] 칩(위 46px) 뒤에 출발 핀이 가리지 않도록 진행 카드는 위 여백을 더 줍니다.
-      try { map.setBounds(b2, 26, Number(o.padTop) || 24, 26, Number(o.padBottom) || 56); } catch (e) {}
+      try { map.setBounds(b2, 26, 24, 26, 56); } catch (e) {}
+      /* v4.5.64 (3) — 카카오 setBounds 패딩은 내용을 위에서 아래로 내려 주지 않아(실측: 출발 핀 y=37px)
+         출발 핀이 지도 위 [전체경로·내 위치] 칩(위 46px) 뒤로 가렸습니다. 칩 아래(56px)에 오도록 한 번 밀어 줍니다. */
+      try {
+        var keepBelow = 56;
+        var ptA = map.getProjection().containerPointFromCoords(kLatLng(a.lat, a.lng));
+        if (ptA && ptA.y < keepBelow) map.panBy(0, Math.round(ptA.y - keepBelow));
+      } catch (e) {}
       el._prKMap = map;
       el._prBase = baseKey;
       return true;
