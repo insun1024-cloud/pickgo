@@ -273,7 +273,7 @@ BUSINESS_INFO = {
     "industry": "정보통신업",
     "category": "포털 및 기타 인터넷 정보 매개 서비스업",
     "phone": "010-2715-3499",
-    "email": "insun1024@gmail.com",
+    "email": "pickrun.kr@gmail.com",
     "ecommerce_no": "신고 진행 중",
 }
 
@@ -7798,7 +7798,7 @@ def account_delete_page():
 
 - **앱에서 바로 (가장 빠름)**: 내 정보 → 설정 → 계정 관리 → **계정 삭제**
 - **이 페이지에서 요청**: 아래 **삭제 요청 메일 보내기** 버튼을 눌러 가입에 쓴 이름·닉네임을 적어 보내기
-- **이메일 요청**: insun1024@gmail.com 으로 제목 `계정 삭제 요청` 과 함께 가입 닉네임(또는 휴대폰 번호)을 보내기
+- **이메일 요청**: pickrun.kr@gmail.com 으로 제목 `계정 삭제 요청` 과 함께 가입 닉네임(또는 휴대폰 번호)을 보내기
 
 접수된 요청은 영업일 기준 7일 안에 본인 확인 후 처리하며, 처리 결과를 같은 이메일로 알려 드립니다.
 
@@ -7835,11 +7835,11 @@ def account_delete_page():
 
 ## 6. 문의
 
-- 이메일: insun1024@gmail.com
+- 이메일: pickrun.kr@gmail.com
 - 앱 안: 내 정보 → 1:1 문의 (24시간 접수)
 """
     body_html = md_to_html(body)
-    extra = ('<div style="margin:18px 0 6px"><a href="mailto:insun1024@gmail.com'
+    extra = ('<div style="margin:18px 0 6px"><a href="mailto:pickrun.kr@gmail.com'
              '?subject=%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD" '
              'style="display:inline-flex;align-items:center;justify-content:center;width:100%;'
              'min-height:48px;padding:12px 16px;border-radius:12px;background:#FFC800;color:#191F28;'

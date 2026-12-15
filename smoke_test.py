@@ -3165,7 +3165,7 @@ def client_checks():
     adh = ad.get_data(as_text=True)
     check("v4.5.32 ⑧ /account-delete 계정 삭제 안내 페이지 200",
           ad.status_code == 200 and "계정 삭제" in adh and "30일" in adh
-          and "insun1024@gmail.com" in adh and "삭제 요청 메일 보내기" in adh,
+          and "pickrun.kr@gmail.com" in adh and "삭제 요청 메일 보내기" in adh,
           f"{ad.status_code}")
 
     # ⑧ LBS — 완료·취소 즉시 픽러너 위치 좌표 파기
@@ -3364,12 +3364,12 @@ def client_checks():
           and "사업자등록번호</b> 654-05-03925" in body
           and "인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)" in body
           and "대표 전화</b> 010-2715-3499" in body
-          and "이메일</b> insun1024@gmail.com" in body
+          and "이메일</b> pickrun.kr@gmail.com" in body
           and "통신판매업</b> 신고 진행 중" in body
           and "<summary>사업자 정보" not in body)
     check("v4.5.60 ② 사업자정보 시트에도 대표 전화·이메일",
           '<div class="biz-row"><span>대표 전화</span><b>010-2715-3499</b></div>' in body
-          and '<div class="biz-row"><span>이메일</span><b>insun1024@gmail.com</b></div>' in body)
+          and '<div class="biz-row"><span>이메일</span><b>pickrun.kr@gmail.com</b></div>' in body)
     check("v4.5.60 ① 가계부 수익 시뮬 카드·계산 함수 완전 삭제(과장 산식 찌꺼기 0)",
           'id="calc300-out"' not in body and "function calc300" not in body
           and 'onclick="calc300' not in body and 'id="calc-presets"' not in body
