@@ -27832,6 +27832,9 @@ function prAddrAppendRemote(q) {
   const inp = document.getElementById("addr-full-input");
   if (!box || !PR_ADDR_REMOTE.length) return;
   if (!inp || String(inp.value || "").trim() !== String(q || "").trim()) return;
+  // v4.5.68 (3) 동네 목록이 비어 '결과가 없어요'가 떠 있어도, 장소 결과가 오면 그 안내는 걷어냅니다.
+  const emp = box.querySelector(".af-empty");
+  if (emp) emp.remove();
   const wrap = document.createElement("div");
   wrap.className = "af-remote-wrap";
   wrap.innerHTML = '<div class="af-sec"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg>' +
