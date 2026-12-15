@@ -16477,6 +16477,14 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   body:not(.trk-view) #tab-talk .mission-card.live .trk-safelink { position: static; transform: none; width: auto; max-width: none; box-shadow: none; }
   body:not(.trk-view) #tab-talk .mission-card.live .trk-go,
   body:not(.trk-view) #tab-talk .mission-card.live .trk-slide { position: static; transform: none; width: auto; max-width: none; box-shadow: none; }
+  /* 네이버지도 길찾기 바 — 진행 카드가 내 픽 탭에 있어도(v565-live) 그대로 보이게 */
+  body.v565-live #tab-talk .nav-cta57:not(.hidden) {
+    display: block !important; position: static; left: auto; right: auto; bottom: auto;
+    margin: -4px 0 0; padding: 0;
+    background: transparent; border-top: 0; box-shadow: none; z-index: auto;
+  }
+  body.v565-live #tab-talk .live-map-wrap { margin-bottom: 6px !important; }
+
   /* 같은 길 픽 1줄 — 0개면 JS가 숨깁니다 */
   .v565-same {
     display: flex; align-items: center; gap: 6px; width: 100%;
@@ -39995,6 +40003,41 @@ try {
     } catch (e) {}
   };
 
+  /* 배달 전용 화면에서도 네이버지도 길찾기 바가 그대로 살아 있게 —
+     진행 카드가 내 픽 탭으로 옮겨져 body.trk-on 이 붙지 않으면 길찾기 바가 숨겨집니다. */
+  function syncTrkOn() {
+    try {
+      var live = document.querySelector("#tab-talk .mission-card.live");
+      var on = !!live && document.body.classList.contains("trk-view");
+      document.body.classList.toggle("trk-on", on);
+      if (on) { try { window.prRestoreNavBar57 && window.prRestoreNavBar57(); } catch (e) {} }
+    } catch (e) {}
+  }
+  window.v565SyncTrkOn = syncTrkOn;
+  /* 원래 prTrkSync 는 '진행 카드가 픽 잡기 탭에 있다'는 전제로 길찾기 바를 body로 치웁니다.
+     카드가 내 픽 탭으로 옮겨진 지금은 배달 화면에서 치우지 않고 지도 아래 그대로 둡니다. */
+  var origPark = window.prParkNavBar57;
+  if (typeof origPark === "function") {
+    window.prParkNavBar57 = function () {
+      try {
+        var live = document.querySelector("#tab-talk .mission-card.live");
+        if (live && document.body.classList.contains("trk-view")) {
+          try { window.prRestoreNavBar57 && window.prRestoreNavBar57(); } catch (e) {}
+          return;
+        }
+      } catch (e) {}
+      return origPark.apply(this, arguments);
+    };
+  }
+  var origTrkSync = window.prTrkSync;
+  if (typeof origTrkSync === "function") {
+    window.prTrkSync = function () {
+      var r = origTrkSync.apply(this, arguments);
+      syncTrkOn();
+      return r;
+    };
+  }
+
   /* 진행 카드 정리 — 주소 굵게(맨 위) · 4단계 최상단 16px · 상태 중복 2곳 제거 · 같은 길 1줄 */
   function tidyCard() {
     var area = $("active-mission-area");
@@ -40051,6 +40094,7 @@ try {
         addr.setAttribute("data-pos", pos + "/" + pair.course.length);
       }
     }
+    syncTrkOn();
   }
   window.v565SameMore = function () {
     try {
@@ -40380,7 +40424,9 @@ try {
       if (name === "talk") {
         moveMissionArea();
         try { renderActiveMission(); } catch (e) {}
-      }
+        setTimeout(syncTrkOn, 120);
+        setTimeout(syncTrkOn, 600);
+      } else { document.body.classList.remove("trk-on"); }
       paintFrame();
     } catch (e) {}
     return r;
