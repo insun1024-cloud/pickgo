@@ -108,7 +108,7 @@
     --font-display: "Pretendard Variable", "Pretendard Extra", Pretendard, -apple-system,
             BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
     /* ── v4.5.67 팔레트 (S1: 값은 v4.5.66 그대로 · S2에서 이 줄들만 교체) ──
-       S2 확정값: 1단 #1B64DA · 연파랑 #EDF4FF · 2단 #B3123F · 완료 #14534E · 경고 #C22A2A */
+       S2 확정값: 1단 #1B64DA · 연파랑 #EDF4FF · 2단 #B3123F · 완료 #191F28(v4.5.70 진녹색 퇴출) · 경고 #C22A2A */
     --pr-ink: #191F28;
     --pr-brand: #1B64DA;        /* 1단 기능·정보 — 선·점·글자(큰 채운 면 금지) */
     --pr-brand-bg: #EDF4FF;     /* 연파랑 띠·배지 바탕 */
@@ -118,7 +118,7 @@
     --pr-hot-bg: #FDECF1;
     --pr-info: #1B64DA;
     --pr-info-bg: #EDF4FF;
-    --pr-ok: #14534E;           /* 완료·정상 — 흰 바탕 + 1.5px 테두리 */
+    --pr-ok: #191F28;           /* v4.5.70 완료·정상 = 차콜(진녹색 퇴출) */
     --pr-ok-bg: #F2F4F6;
     --pr-danger: #C22A2A;
     --pr-cta: #FFC800;
@@ -8818,14 +8818,14 @@
     border: 1px solid var(--pr-brand-line);
     border-radius: 12px;
     background: var(--pr-brand-bg);
-    color: #14534E;
+    color: #191F28;
     font-family: inherit;
     font-size: 13px;
     font-weight: 700;
     box-shadow: none;
     cursor: pointer;
   }
-  .empty-sign .es-act .duo { --i1: #14534E; --i2: #14534E; }
+  .empty-sign .es-act .duo { --i1: #191F28; --i2: #191F28; }
   .empty-sign .es-act:active { transform: scale(0.97); }
 
   /* ── 25) 로딩 스켈레톤 ────────────────────────────────────────── */
@@ -12757,7 +12757,7 @@
   .mp-fact .duo, .mp-fact .ln-ic { width: 14px; height: 14px; --i1: #8B95A1 !important; --i2: #8B95A1 !important; color: #8B95A1; }
   .mp-fact b { font-weight: 600; color: #191F28; }
   .mp-fact i { font-style: normal; margin-left: auto; font-size: 11.5px; font-weight: 600; color: #8B95A1; }
-  .mp-fact i.ok { color: #0F9960; }
+  .mp-fact i.ok { color: #1B64DA; }
 
   .my-trust { margin: 10px 16px 0; padding: 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #F0F2F4; }
   .mt-top { display: flex; align-items: baseline; gap: 6px; }
@@ -12812,12 +12812,12 @@
   }
   .tl-av.live::after {
     content: ""; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px;
-    border-radius: 50%; background: #0F9960; border: 2px solid #FFFFFF;
+    border-radius: 50%; background: #1B64DA; border: 2px solid #FFFFFF;
   }
   .tl-main { flex: 1 1 auto; min-width: 0; }
   .tl-top { display: flex; align-items: center; gap: 6px; }
   .tl-name { font-size: 14.5px; font-weight: 600; color: #191F28; letter-spacing: -0.01em; }
-  .tl-live { font-size: 11px; font-weight: 600; color: #0F9960; letter-spacing: -0.01em; }
+  .tl-live { font-size: 11px; font-weight: 600; color: #1B64DA; letter-spacing: -0.01em; }
   .tl-time { margin-left: auto; font-size: 11px; font-weight: 500; color: #ADB5BD; font-variant-numeric: tabular-nums; }
   .tl-prev {
     display: flex; align-items: center; gap: 6px; margin-top: 3px;
@@ -14128,7 +14128,7 @@
   height: 22px; border-radius: 999px; background: #F2F4F6;
   font-size: 10.5px; font-weight: 700; color: #4E5968; letter-spacing: -0.01em; white-space: nowrap;
 }
-.t49-k.up { background: #E7F8F1; color: #0B7A55; }
+.t49-k.up { background: #F2F4F6; color: #191F28; }
 .t49-k.down { background: #FDECEC; color: #B42318; }
 .t49-row p { margin: 0; font-size: 12px; font-weight: 500; color: #4E5968; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
 .t49-row p b { font-weight: 700; color: #191F28; }
@@ -14536,7 +14536,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     --pr51-ink: #191F28;
     --pr51-teal-bg: var(--pr-brand-bg);
     --pr51-teal: var(--pr-brand);
-    --pr51-teal-ink: #14534E;
+    --pr51-teal-ink: #191F28;
     --pr51-sub: #F2F4F6;
     --pr51-line: #E5E8EB;
     --pr51-line2: #8B95A1;
@@ -14653,7 +14653,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
   #call-list .call-card.v2 .cc-add2.added,
   #tab-calls #call-list .call-card.v2 .cc-add2.added {
     background: var(--pr-ok-bg) !important; border: 1px solid var(--pr-ok) !important;
-    color: #14534E !important;
+    color: #191F28 !important;
   }
   #call-list .call-card.v2 .cc-add2:active { background: #F2F4F6 !important; transform: scale(0.96); }
   #call-list .call-card.v2 .cc-add2.added:active { background: var(--pr-brand-line) !important; }
@@ -14770,7 +14770,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     color: #191F28 !important; font-weight: 700 !important;
   }
   #tab-map.map46 .mc-add.added {
-    background: var(--pr-ok-bg) !important; border-color: var(--pr-ok) !important; color: #14534E !important;
+    background: var(--pr-ok-bg) !important; border-color: var(--pr-ok) !important; color: #191F28 !important;
   }
   #tab-map.map46 .mcall.focus {
     border-color: var(--pr-brand) !important; background: #FFFFFF !important;
@@ -14813,21 +14813,21 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
   #scanpick-btn:active { background: #F2F4F6 !important; }
   #tab-request .rt-chip.cap .ai-auto { background: #F2F4F6 !important; color: #475569 !important; }
   #tab-request .rt-chip.cap .ln-ic { color: #191F28 !important; }
-  .addr-add.on { border-style: solid !important; border-color: var(--pr-brand) !important; background: var(--pr-brand-bg) !important; color: #14534E !important; }
+  .addr-add.on { border-style: solid !important; border-color: var(--pr-brand) !important; background: var(--pr-brand-bg) !important; color: #191F28 !important; }
 
   /* 선택 상태는 전부 딥틸 하나 — 노란 선택 칩 폐기 */
   .preset-btn.active, .people-btn.active, .living-chip.active, .dpt-chip.on, .cp-mode.on,
   .rt-chip.on, .scan-samples button.on, .large-tag.on, .mf-badge.on, .rc-fav.on,
   .pay-agree.on, .rv-stars button.on, .wet-tip .wt-btn.on, .pp-row.on, .rp-item.on {
-    background: var(--pr-brand-bg) !important; border-color: var(--pr-brand) !important; color: #14534E !important;
+    background: var(--pr-brand-bg) !important; border-color: var(--pr-brand) !important; color: #191F28 !important;
     box-shadow: none !important;
   }
   .preset-btn.active .duo, .people-btn.active .duo, .living-chip.active .duo, .dpt-chip.on .duo,
   .cp-mode.on .duo, .rt-chip.on .duo, .scan-samples button.on .duo, .large-tag.on .duo,
   .mf-badge.on .duo, .rc-fav.on .duo, .pay-agree.on .duo, .rv-stars button.on .duo {
-    --i1: #14534E !important; --i2: var(--pr-brand) !important;
+    --i1: #191F28 !important; --i2: var(--pr-brand) !important;
   }
-  .preset-btn.active .ic, .living-chip.active b, .large-tag.on, .mf-badge.on { color: #14534E !important; }
+  .preset-btn.active .ic, .living-chip.active b, .large-tag.on, .mf-badge.on { color: #191F28 !important; }
   .switch.on, [role="switch"].on { background: var(--pr-brand) !important; }
 
   /* 내 정보 — 안심지수 게이지·친구초대 아이콘·아바타를 무채색/딥틸로 */
@@ -14856,10 +14856,10 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
   .req-acc-toggle .ra-plus { background: #F2F4F6 !important; }
   #tab-request .living-chip.active,
   #tab-request .living-chip.active.is-carry {
-    background: var(--pr-brand-bg) !important; border-color: var(--pr-brand) !important; color: #14534E !important;
+    background: var(--pr-brand-bg) !important; border-color: var(--pr-brand) !important; color: #191F28 !important;
   }
-  #tab-request .living-chip.active b { color: #14534E !important; }
-  #tab-request .living-chip.active .duo { --i1: #14534E !important; --i2: var(--pr-brand) !important; }
+  #tab-request .living-chip.active b { color: #191F28 !important; }
+  #tab-request .living-chip.active .duo { --i1: #191F28 !important; --i2: var(--pr-brand) !important; }
   .living-chip.is-carry {
     background: #FFFFFF !important; border-color: #8B95A1 !important; color: #191F28 !important;
   }
@@ -15008,7 +15008,7 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
   color: #191F28 !important; font-size: 12.5px !important; font-weight: 600 !important;
 }
 #tab-map.map46 .mcall .mc-add.added {
-  background: var(--pr-ok-bg) !important; border-color: var(--pr-ok) !important; color: #14534E !important;
+  background: var(--pr-ok-bg) !important; border-color: var(--pr-ok) !important; color: #191F28 !important;
 }
 
 /* ── (P1-7) 지도 +/− 우측 16px · 40×40 · 간격 8 ── */
@@ -15063,7 +15063,7 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
   font-size: 10.5px; font-weight: 600; color: #70737C; background: #F2F4F6;
 }
 .af-hl, .addr-full-list .af-row .af-t .af-hl, .af-ri-chips .af-hl {
-  font-size: inherit; font-weight: 700; color: #14534E !important;
+  font-size: inherit; font-weight: 700; color: #191F28 !important;
   background: var(--pr-brand-bg); border-radius: 4px; padding: 1px 2px; margin: 0 -1px;
   line-height: 1.2;
 }
@@ -15073,10 +15073,10 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
   background: #FFFFFF; color: #191F28; font-family: inherit; font-size: 12px; font-weight: 600;
   letter-spacing: -0.01em; cursor: pointer;
 }
-.af-ri-chips button.on { border-color: var(--pr-brand); background: var(--pr-brand-bg); color: #14534E; }
+.af-ri-chips button.on { border-color: var(--pr-brand); background: var(--pr-brand-bg); color: #191F28; }
 .af-ri-chips .af-more { color: #70737C; border-style: dashed; }
 .af-idx.af-on { background: var(--pr-brand-bg-2); }
-.af-idx .ck { width: 16px; height: 16px; color: #14534E; }
+.af-idx .ck { width: 16px; height: 16px; color: #191F28; }
 .af-empty b { display: block; font-size: 14px; font-weight: 600; color: #191F28; margin-bottom: 3px; }
 .af-sec-note { padding: 2px 2px 6px; font-size: 11.5px; font-weight: 600; color: #70737C; }
 
@@ -15085,10 +15085,10 @@ body.has-tray #call-list { padding-bottom: 84px !important; }
    · 하단 5탭: 채팅 → 내 픽 (진행 중 라이브 닷)
    · 단일 시그니처 마커 · ETA 두 줄 · 픽 가방 3구슬 · 확인 후 담기
    · 한 줄로 5초 · 캡처 AI 카드 · 5초 취소바 · 지도 2모드/200m
-   3색 원칙: 차콜 #191F28 · 딥틸 #14534E/var(--pr-brand)/var(--pr-brand-bg) · 골드 #FFC800(3곳)
+   3색 원칙: 차콜 #191F28 · 딥틸 #191F28/var(--pr-brand)/var(--pr-brand-bg) · 골드 #FFC800(3곳)
    ══════════════════════════════════════════════════════════════════════ */
 :root{
-  --v53-charcoal:#191F28; --v53-teal:#14534E; --v53-teal2:var(--pr-brand); --v53-tealbg:var(--pr-brand-bg);
+  --v53-charcoal:#191F28; --v53-teal:#191F28; --v53-teal2:var(--pr-brand); --v53-tealbg:var(--pr-brand-bg);
   --v53-gray:#5C6773; --v53-gray2:#6B7684; --v53-line:#E5E8EB; --v53-gold:#FFC800;
 }
 
@@ -15474,7 +15474,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 .pr-voice-btn, .pr-voice-btn.is-2nd { background: var(--v53-tealbg) !important; border: 1px solid var(--v53-teal2) !important;
   color: var(--v53-teal) !important; box-shadow: none !important; }
 .pr-voice-btn .duo, .pr-voice-btn span, .pr-voice-btn.is-2nd .duo, .pr-voice-btn.is-2nd span {
-  color: var(--v53-teal) !important; --i1: #14534E !important; --i2: #14534E !important; font-weight: 700 !important; }
+  color: var(--v53-teal) !important; --i1: #191F28 !important; --i2: #191F28 !important; font-weight: 700 !important; }
 .pr-voice-btn:active { background: #D2E9E6 !important; transform: scale(0.98); }
 
 /* v4.5.53 픽러너 길안내 — 전체경로/따라가기 · 진행 방향 부채꼴 · 외부 지도 딥링크 */
@@ -15530,7 +15530,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 #tab-map.map46 #map-call-list .mcall .mc-add { width: 64px !important; height: 44px !important; min-height: 44px !important;
   padding: 0 !important; border-radius: 12px !important; background: #FFFFFF !important; border: 1px solid #8B95A1 !important;
   color: #191F28 !important; font-size: 13.5px !important; font-weight: 600 !important; }
-#tab-map.map46 #map-call-list .mcall .mc-add.added { background: var(--pr-ok-bg) !important; border: 1px solid var(--pr-ok) !important; color: #14534E !important; }
+#tab-map.map46 #map-call-list .mcall .mc-add.added { background: var(--pr-ok-bg) !important; border: 1px solid var(--pr-ok) !important; color: #191F28 !important; }
 #tab-map.map46 #map-call-list .mcall .mc-add.locked { background: #F2F4F6 !important; border-color: #E5E8EB !important; color: #70737C !important; }
 #tab-map.map46 .map-calls { margin: 0 !important; padding: 0 16px !important; background: transparent !important; }
 #tab-map.map46 .map-calls .mcall { border-radius: 0 !important; }
@@ -15583,12 +15583,12 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 
 /* v4.5.53 픽머니 — 내 픽 결제에 바로 쓰기(타인 송금 없음) */
 .pp-row.wallet { border: 1px solid var(--pr-brand) !important; background: var(--pr-brand-bg) !important; }
-.pp-row.wallet .pp-desc { color: #14534E !important; }
+.pp-row.wallet .pp-desc { color: #191F28 !important; }
 .pp-row.wallet.on { box-shadow: inset 0 0 0 1px var(--pr-brand); }
 .mw-use { height: 36px; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid #E5E8EB; background: #FFFFFF;
-  color: #14534E; font-family: inherit; font-size: 12.5px; font-weight: 700; }
+  color: #191F28; font-family: inherit; font-size: 12.5px; font-weight: 700; }
 .mw-actions { display: flex; gap: 6px; align-items: center; }
-.v53-wallet-note { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #14534E; }
+.v53-wallet-note { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #191F28; }
 
 /* v4.5.53 후속 — 픽 올리기 결제 바는 차콜(노랑은 3곳만) · 단계 제목 16인셋 */
 .req-bar .rb-go { background: #191F28 !important; color: #FFFFFF !important; }
@@ -15598,7 +15598,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 #tab-request { padding-left: 16px !important; padding-right: 16px !important; }
 #tab-request .page-head { padding-left: 0 !important; padding-right: 0 !important; }
 .req-step { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; }
-.req-step .rs-no { background: var(--pr-brand-bg) !important; color: #14534E !important; }
+.req-step .rs-no { background: var(--pr-brand-bg) !important; color: #191F28 !important; }
 /* 추가 픽 시트 행 — 제목/경로 두 줄 */
 .pbag-sug-row .pbr-b b { display: block !important; font-size: 15px !important; line-height: 1.3; }
 .pbag-sug-row .pbr-b span { display: block !important; margin-top: 3px !important; }
@@ -15622,8 +15622,8 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 .v53-pq .pq-t b { font-size: 13.5px; font-weight: 700; color: #191F28; letter-spacing: -0.01em; line-height: 1.2; }
 .v53-pq .pq-t em { font-style: normal; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: #6B7684; }
 .v53-pq.on { border-color: var(--pr-brand) !important; background: var(--pr-brand-bg) !important; }
-.v53-pq.on .pq-mark { background: #14534E; color: #FFFFFF; }
-.v53-pq.on .pq-t b, .v53-pq.on .pq-t em { color: #14534E; }
+.v53-pq.on .pq-mark { background: #191F28; color: #FFFFFF; }
+.v53-pq.on .pq-t b, .v53-pq.on .pq-t em { color: #191F28; }
 
 /* ══ v4.5.56 ══════════════════════════════════════════════════ */
 /* ③ 상세 시트 — 주 CTA 자리에서 빨간 차단 버튼 제거, 시트 끝 회색 링크 + 확인창(2탭) */
@@ -15659,7 +15659,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 }
 
 /* H1 — 초대하기 › 글자와 배경 분리(딥틸 채움 + 흰 글씨) */
-.ref-banner .rb-cta { background: #14534E !important; color: #FFFFFF !important; border: 1px solid #14534E !important; }
+.ref-banner .rb-cta { background: #191F28 !important; color: #FFFFFF !important; border: 1px solid #191F28 !important; }
 .ref-banner .rb-cta span { color: #FFFFFF !important; }
 
 /* C5 — 보이는 크기는 그대로, 터치 영역만 44px로 넓힘 */
@@ -15701,7 +15701,7 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 #tab-calls .kr-one .kro-from { flex: 1 1 auto; min-width: 0; height: 40px; justify-content: flex-start; padding: 0 2px; }
 #tab-calls .kr-one .kro-from span { font-size: 14.5px; font-weight: 600; color: #191F28; }
 #tab-calls .kr-one .kro-gps {
-  flex: 0 0 auto; font-size: 10px; font-weight: 700; color: #14534E; background: var(--pr-brand-bg);
+  flex: 0 0 auto; font-size: 10px; font-weight: 700; color: #191F28; background: var(--pr-brand-bg);
   border-radius: 999px; padding: 3px 7px; letter-spacing: -0.01em; white-space: nowrap;
 }
 #tab-calls .kr-one .kro-to { flex: 1 1 auto; min-width: 0; height: 40px; justify-content: flex-start; padding: 0 2px; }
@@ -15722,8 +15722,8 @@ body.has-tray #toast { bottom: calc(150px + env(safe-area-inset-bottom)) !import
 #call-list .call-card .cc-meta2 { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3 !important; word-break: keep-all; }
 
 /* D1 — 상세 시트: 담기 = 연한 딥틸 보조(48px), 출발 = 더 크고 묵직한 단일 메인(60px) */
-.sheet-bag-cta { background: var(--pr-brand-bg) !important; color: #14534E !important; border: 1px solid var(--pr-brand-line) !important; height: 48px !important; font-size: 14.5px !important; font-weight: 700 !important; }
-.sheet-bag-cta.added { background: var(--pr-brand-line) !important; color: #14534E !important; border-color: var(--pr-brand-line) !important; }
+.sheet-bag-cta { background: var(--pr-brand-bg) !important; color: #191F28 !important; border: 1px solid var(--pr-brand-line) !important; height: 48px !important; font-size: 14.5px !important; font-weight: 700 !important; }
+.sheet-bag-cta.added { background: var(--pr-brand-line) !important; color: #191F28 !important; border-color: var(--pr-brand-line) !important; }
 .sheet-bag-cta .sbc-n { font-size: 12px; font-weight: 700; opacity: 0.8; }
 .sheet-go-cta {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 60px;
@@ -15808,9 +15808,9 @@ body.trk-on .v53-gate { min-height: 44px; }
 body.trk-on .v53-runner-card { padding-top: 6px; padding-bottom: 6px; }
 .nav-cta57 .nc-main {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; height: 42px; border: 0; border-radius: 13px; background: #14534E; color: #FFFFFF;
+  width: 100%; height: 42px; border: 0; border-radius: 13px; background: #191F28; color: #FFFFFF;
   font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
-  box-shadow: 0 6px 16px rgba(20, 83, 78, 0.18);
+  box-shadow: 0 6px 16px rgba(25, 31, 40, 0.18);
 }
 .nav-cta57 .nc-main:active { transform: scale(0.99); }
 .nav-cta57 .nc-go { opacity: 0.8; }
@@ -15825,7 +15825,7 @@ body.trk-on #toast.toast { top: auto !important; bottom: calc(96px + env(safe-ar
 /* T2 — 내 픽 진행 카드의 같은 길찾기 버튼 */
 .mp-card .mp-nav {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px;
-  margin: 0 0 8px; border: 0; border-radius: 12px; background: #14534E; color: #FFFFFF;
+  margin: 0 0 8px; border: 0; border-radius: 12px; background: #191F28; color: #FFFFFF;
   font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
 }
 .mp-card .mp-nav .nc-go { opacity: 0.8; margin-left: 2px; }
@@ -15837,10 +15837,10 @@ body.trk-on #toast.toast { top: auto !important; bottom: calc(96px + env(safe-ar
 #tab-map.map46 .m46-sheet { flex: 0 0 auto !important; height: var(--sheet-h, 224px) !important; max-height: none !important; }
 #tab-map.map46 .m46-sheet.expanded { height: 72dvh !important; }
 #tab-map.map46 .map-calls { padding-bottom: 10px !important; }
-.m46-empty57 { display: flex; align-items: center; gap: 8px; margin: 6px 16px 2px; padding: 11px 12px; border-radius: 14px; background: var(--pr-brand-bg-2); border: 1px solid var(--pr-brand-line); font-size: 12.5px; font-weight: 600; color: #14534E; letter-spacing: -0.01em; }
+.m46-empty57 { display: flex; align-items: center; gap: 8px; margin: 6px 16px 2px; padding: 11px 12px; border-radius: 14px; background: var(--pr-brand-bg-2); border: 1px solid var(--pr-brand-line); font-size: 12.5px; font-weight: 600; color: #191F28; letter-spacing: -0.01em; }
 .m46-empty57.hidden { display: none !important; }
-.m46-empty57 .duo { width: 16px; height: 16px; --i1: #14534E; --i2: #14534E; flex: 0 0 16px; }
-.m46-empty57-go { margin-left: auto; flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: #14534E; color: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 700; }
+.m46-empty57 .duo { width: 16px; height: 16px; --i1: #191F28; --i2: #191F28; flex: 0 0 16px; }
+.m46-empty57-go { margin-left: auto; flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: #191F28; color: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 700; }
 
 /* R2 — '물건 사진' 라벨과 아이콘 사이 6px, 무게·인원 버튼 높이·여백 균일 */
 .field > label .gico, .field > label .duo { margin-right: 6px; }
@@ -15892,7 +15892,7 @@ body.req-on #tab-request .req-step, body.req-on #tab-request .field, body.req-on
 }
 .pickmode59 button.on { background: #FFFFFF; color: #191F28; box-shadow: 0 1px 3px rgba(17,24,32,.10); }
 .pickmode59 button .pm-n { font-weight: 700; color: #8B95A1; margin-left: 3px; }
-.pickmode59 button.on .pm-n { color: #14534E; }
+.pickmode59 button.on .pm-n { color: #191F28; }
 .pickmode59.hidden { display: none !important; }
 
 /* 3) 예시 카드 — 회색 바탕 · 회색 버튼(누를 수 없음) · 라벨 */
@@ -15908,7 +15908,7 @@ body.req-on #tab-request .req-step, body.req-on #tab-request .field, body.req-on
 #call-list .call-card.v2 .cc-fee59 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; }
 #call-list .call-card.v2 .cc-fee59 .f59-k { font-size: 11.5px; font-weight: 600; color: #6B7684; letter-spacing: -0.01em; }
 #call-list .call-card.v2 .cc-fee59 .f59-client { font-size: 12.5px; font-weight: 700; color: #191F28; font-variant-numeric: tabular-nums; }
-#call-list .call-card.v2 .cc-fee59 .f59-net { font-size: 12.5px; font-weight: 700; color: #14534E; font-variant-numeric: tabular-nums; }
+#call-list .call-card.v2 .cc-fee59 .f59-net { font-size: 12.5px; font-weight: 700; color: #191F28; font-variant-numeric: tabular-nums; }
 #call-list .call-card.v2 .cc-fee59 .f59-sep { color: #D1D6DB; font-size: 11px; }
 #call-list .call-card.v2 .cc-sur59 { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: #8F6200; letter-spacing: -0.01em; }
 #call-list .call-card.v2 .cc-net59 { font-size: 10.5px; font-weight: 600; color: #6B7684; text-align: right; white-space: nowrap; }
@@ -15917,7 +15917,7 @@ body.req-on #tab-request .req-step, body.req-on #tab-request .field, body.req-on
 .mcall .m53-price { display: flex !important; flex-direction: column !important; align-items: flex-end !important; line-height: 1.15; flex: 0 0 auto; }
 .mcall .m53-price .m59-amt { white-space: nowrap; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .mcall .m53-price .m59-amt i { font-style: normal; display: inline !important; font-size: 12px; font-weight: 600; margin-left: 1px; }
-.mcall .m53-price .m59-net { font-style: normal; font-size: 10.5px; font-weight: 600; color: #14534E; margin-top: 1px; }
+.mcall .m53-price .m59-net { font-style: normal; font-size: 10.5px; font-weight: 600; color: #191F28; margin-top: 1px; }
 .mcall.demo59 { background: #F7F8F9; border-radius: 10px; }
 .mcall .mc-add[disabled] { background: #E5E8EB; border-color: #E5E8EB; color: #8B95A1; }
 /* 상세 시트 — 금액 6줄과 같은 순서의 요금 카드 */
@@ -15930,7 +15930,7 @@ body.req-on #tab-request .req-step, body.req-on #tab-request .field, body.req-on
 .ft59-r { border-top: 1px solid #F1F3F5; color: #4E5968; font-weight: 600; }
 .ft59-r span { color: #6B7684; }
 .ft59-r b { text-align: right; color: #191F28; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ft59-r b:last-child { color: #14534E; }
+.ft59-r b:last-child { color: #191F28; }
 .ft59-h span:nth-child(2), .ft59-h span:nth-child(3) { text-align: right; }
 .ft59-note { font-size: 11.5px; font-weight: 600; color: #8B95A1; line-height: 1.55; }
 .fare59-card { border: 1px solid #F1F3F5; border-radius: 14px; padding: 6px 12px; background: #FFFFFF; }
@@ -15939,7 +15939,7 @@ body.req-on #tab-request .req-step, body.req-on #tab-request .field, body.req-on
 .fc59-k { flex: 0 0 auto; font-size: 12px; font-weight: 600; color: #6B7684; letter-spacing: -0.01em; }
 .fc59-v { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 13px; font-weight: 700; color: #191F28; font-variant-numeric: tabular-nums; }
 .fc59-v em { font-style: normal; font-weight: 600; font-size: 11px; color: #8B95A1; margin-left: 4px; }
-.fc59-row.net .fc59-v { font-size: 17px; color: #14534E; }
+.fc59-row.net .fc59-v { font-size: 17px; color: #191F28; }
 .fc59-row.sur .fc59-v { font-size: 12px; color: #8F6200; }
 /* v4.5.59 [내 정보] 비로그인 정리 — 로그인 카드 1개·버튼 1개, 숫자·계정설정은 숨김 */
 body.my-tab59 .app-header .login-pill { display: none !important; }
@@ -16024,11 +16024,11 @@ body.req-on #app-main { overscroll-behavior: contain; }
 .dp-transit .dpt-chip[hidden] { display: none !important; }
 .dp-transit .dpt-chip.on {
   background: var(--pr-brand-bg) !important;
-  border: 1.5px solid #14534E !important;
-  color: #14534E !important;
+  border: 1.5px solid #191F28 !important;
+  color: #191F28 !important;
   box-shadow: none !important;
 }
-.dp-transit .dpt-chip.on .duo { --i1: #14534E !important; --i2: #14534E !important; }
+.dp-transit .dpt-chip.on .duo { --i1: #191F28 !important; --i2: #191F28 !important; }
 .dp-transit .dpt-chip:active { transform: scale(0.97); }
 .dp-transit .dpt-chip[disabled] { opacity: 0.42; }
 /* v4.5.61 오토바이 안내 한 줄 — 고를 때만 */
@@ -16104,18 +16104,18 @@ body.req-on #app-main { overscroll-behavior: contain; }
 #call-list .call-card.v2 .cc-add2.added,
 .map-calls .call-card.v2 .cc-add2.added,
 #tab-map.map46 #map-call-list .call-card.v2 .cc-add2.added {
-  background: #14534E !important;
-  border: 1px solid #14534E !important;
+  background: #191F28 !important;
+  border: 1px solid #191F28 !important;
   color: #FFFFFF !important;
 }
 #call-list .call-card.v2 .cc-add2.added:active,
-.map-calls .call-card.v2 .cc-add2.added:active { background: #0F3F3B !important; transform: scale(0.97); }
+.map-calls .call-card.v2 .cc-add2.added:active { background: #333D4B !important; transform: scale(0.97); }
 .cc-add2.added .cc-num,
 #call-list .call-card.v2 .cc-add2.added .cc-num,
 .map-calls .call-card.v2 .cc-add2.added .cc-num {
   background: #FFFFFF !important;
-  color: #14534E !important;
-  border: 1px solid #14534E !important;
+  color: #191F28 !important;
+  border: 1px solid #191F28 !important;
   font-weight: 700 !important;
 }
 
@@ -16126,8 +16126,8 @@ body.req-on #app-main { overscroll-behavior: contain; }
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #14534E;
-  box-shadow: 0 2px 6px rgba(20, 83, 78, 0.35);
+  background: #191F28;
+  box-shadow: 0 2px 6px rgba(25, 31, 40, 0.35);
   pointer-events: none;
   will-change: transform, opacity;
   transform: translate(-50%, -50%);
@@ -16148,7 +16148,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
   width: 3px;
   height: 18px;
   border-radius: 2px;
-  background: #14534E;
+  background: #191F28;
   transform: scaleY(0.3);
   transform-origin: bottom;
   animation: l53Wave61 700ms ease-in-out infinite;
@@ -16162,7 +16162,7 @@ body.req-on #app-main { overscroll-behavior: contain; }
   0%, 100% { transform: scaleY(0.3); }
   50% { transform: scaleY(1); }
 }
-.line53.rec { border-color: #14534E !important; }
+.line53.rec { border-color: #191F28 !important; }
 .line53.rec input { color: #191F28; }
 .line53 .l53-mic { transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease; }
 .line53.rec .l53-mic {
@@ -16316,9 +16316,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
 /* ── 노랑 3곳 원칙 — 지도 핀·마커는 딥틸로 통일 ──────────────────────── */
 .pr-pin .pp-dot,
-.pr-pin.pp-cluster .pp-dot { background: #14534E !important; }
+.pr-pin.pp-cluster .pp-dot { background: #191F28 !important; }
 .pr-pin.sel .pp-dot, .pr-pin.sel .pp-body { }
-.map-legend .lg-pin, .lg-pin { background: #14534E !important; }
+.map-legend .lg-pin, .lg-pin { background: #191F28 !important; }
 
 /* ── (i) 개발자 도구 시트 ───────────────────────────────────────────── */
 .dev61-row {
@@ -16356,7 +16356,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   box-shadow: 0 1px 3px rgba(25, 31, 40, 0.2);
   transition: transform 0.16s ease;
 }
-.dev61-sw.on { background: #14534E; }
+.dev61-sw.on { background: #191F28; }
 .dev61-sw.on i { transform: translateX(20px); }
 .pr-demo-banner.dev61 {
   margin: 6px 12px 0;
@@ -16381,7 +16381,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     --danger: #C22A2A;
     --danger-bg: #FFF1F0;
     --danger-line: #FFD9D4;
-    --ok: #14534E;
+    --ok: #191F28;
     --ok-bg: var(--pr-ok-bg);
   }
   /* 1) 알림 토스트 — 기본 안내는 블루, 경고는 레드, 완료는 딥틸 */
@@ -16874,7 +16874,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   #tab-request .rt66-card .addr-add {
     flex: 0 0 auto; margin: 0 !important; height: 28px !important; padding: 0 8px !important;
     border-radius: 8px !important; border: 1px solid var(--pr-brand-line) !important;
-    background: var(--pr-brand-bg) !important; color: #14534E !important;
+    background: var(--pr-brand-bg) !important; color: #191F28 !important;
     font-size: 11px !important; font-weight: 700 !important;
     display: inline-flex; align-items: center; gap: 3px;
   }
@@ -16952,7 +16952,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   .af-row66 .af-pick66 .af-t b { font-size: 15px; font-weight: 600; }
   .af-dep66 {
     flex: 0 0 auto; margin: 0 2px 0 8px; height: 32px; padding: 0 11px; border-radius: 9px;
-    border: 1px solid var(--pr-brand-line); background: var(--pr-brand-bg); color: #14534E;
+    border: 1px solid var(--pr-brand-line); background: var(--pr-brand-bg); color: #191F28;
     font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
   }
   .af-dep66:active { background: var(--pr-brand-line); }
@@ -16966,7 +16966,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   .v566-need.hidden { display: none !important; }
   .v566-need button {
     margin-left: auto; height: 28px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid #DDE1E6; background: #FFFFFF; color: #14534E;
+    border: 1px solid #DDE1E6; background: #FFFFFF; color: #191F28;
     font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .v566-need button:active { background: var(--pr-brand-bg); }
@@ -17344,23 +17344,23 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     width: 13px !important; height: 13px !important;
     --i1: #191F28 !important; --i2: #191F28 !important; color: #191F28 !important;
   }
-  /* 담긴 카드 = 흰 바탕 + 2px 딥틸 테두리(크림·노랑 바탕 금지) */
+  /* v4.5.70 (1) 담긴 카드 = 흰 바탕 + 2px 시그니처 노랑 테두리 (진녹색 퇴출) */
   #tab-calls #call-list .call-card.v2.in-course {
     background: #FFFFFF !important;
-    border: 2px solid #14534E !important;
-    box-shadow: none !important;
+    border: 2px solid #FFC800 !important;
+    box-shadow: 0 0 0 0.5px #FFC800 !important;
   }
-  /* [✓ 담김] = 딥틸 채움 + 흰 글씨·체크·숫자(8.83:1) */
+  /* v4.5.70 (1) [✓ 담김] = 진한 차콜 바탕 + 노랑 체크 + 흰 글씨 */
   #tab-calls #call-list .call-card.v2 .cc-add2.added {
-    background: #14534E !important;
-    border: 1px solid #14534E !important;
+    background: #191F28 !important;
+    border: 1px solid #191F28 !important;
     color: #FFFFFF !important;
     font-weight: 700 !important;
     box-shadow: none !important;
   }
-  #tab-calls #call-list .call-card.v2 .cc-add2.added:active { background: #0F3F3B !important; }
+  #tab-calls #call-list .call-card.v2 .cc-add2.added:active { background: #333D4B !important; }
   #tab-calls #call-list .call-card.v2 .cc-add2.added .cc-num {
-    background: #FFFFFF !important; color: #14534E !important;
+    background: #FFFFFF !important; color: #191F28 !important;
     border: 0 !important; font-weight: 800 !important;
   }
   /* 하단 코스 바 — 흰 바탕에 흰 글씨로 안 보이던 첫 줄(ⓐ) 수정 + 금액을 주 정보로 */  .course-float .cf-k {
@@ -18246,6 +18246,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         <button type="submit" class="l53-go" id="l53-go">채우기</button>
       </form>
       <div class="line53-hint">한 줄로 적으면 출발·도착·물건·금액을 AI가 나눠 담아요</div>
+      <!-- v4.5.70 (10) 마이크가 막힌 인앱 브라우저(카톡 등)에서 무반응 대신 길을 알려 줍니다 -->
+      <div class="michint70 hidden" id="l53-michint" role="status" aria-live="polite"><b>마이크가 막혀 있어요</b> 키보드 오른쪽 마이크를 눌러 말하거나, 위 칸에 직접 적어 주세요</div>
       <!-- v4.5.68 (11) 기프트픽 입구 — '+ 픽 올리기' 안에서 실제 접수로 이어집니다 -->
       <button type="button" class="gp62" id="gp68-entry" onclick="openGiftpick()">
         <span class="gp62-ic" aria-hidden="true"><svg class="duo"><use href="#du-gift"/></svg></span>
@@ -19691,7 +19693,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v68</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v70</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '개발자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20162,6 +20164,12 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         </button>
       </div>
     </div>
+    <!-- v4.5.70 (6) 주소 검색창 최상단 [현재 내 위치 쓰기] — 출발·도착 어느 칸이든 1탭 -->
+    <button type="button" class="aim70" onclick="aimWriteHere70()">
+      <svg class="duo" aria-hidden="true"><use href="#du-gps"/></svg>
+      <b>현재 내 위치 쓰기</b>
+      <span id="aim70-sub">지금 있는 곳을 주소로 채워요</span>
+    </button>
     <div class="addr-quick" id="addr-quick-chips" role="group" aria-label="원터치 주소">
       <button type="button" class="aq-chip" onclick="af53Pick('home')"><svg class="duo" aria-hidden="true"><use href="#du-home"/></svg>집</button>
       <button type="button" class="aq-chip" onclick="af53Pick('work')"><svg class="duo" aria-hidden="true"><use href="#du-building"/></svg>회사</button>
@@ -20221,7 +20229,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <div class="sheet-sub">050 안심통화는 아직 연동 전이에요. 지금은 앱 내 채팅과 5초 영상으로 바로 연락할 수 있어요.</div>
     <div class="sheet-body">
       <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>서로의 실제 번호는 보이지 않고, 전달이 끝나면 안심번호가 자동 만료돼요.</div>
-      <button type="button" class="btn btn-primary" onclick="closeModal('safecall-modal')">채팅으로 돌아가기</button>
+      <button type="button" class="btn btn-primary" onclick="safeCallBackToChat()">채팅으로 돌아가기</button>
     </div>
   </div>
 </div>
@@ -21277,22 +21285,22 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
   /* ══ v4.5.67 픽런 시그니처 캐릭터 — 100% 수작업 순수 SVG (외부 이미지·이모지 0) ══
      동작은 3개만: (a) 대기 눈깜빡임·숨쉬기 (b) 담기 0.1초 눈 반짝 (c) 완료(final) 만세 1회.
-     색은 딥틸 #14534E + 흰색 + 차콜만 — 노랑은 최종 결정 버튼 하나에만 씁니다. */
+     색은 딥틸 #191F28 + 흰색 + 차콜만 — 노랑은 최종 결정 버튼 하나에만 씁니다. */
   function prMateSvg(px) {
     const n = Math.max(12, Number(px) || 24);
     return '<svg viewBox="0 0 64 64" width="' + n + '" height="' + n + '" aria-hidden="true" focusable="false">' +
     '<g class="pm-body">' +
-    '<path d="M26 17V13.5Q26 10.5 29 10.5H35Q38 10.5 38 13.5V17" fill="none" stroke="#14534E" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M19.5 26Q19.5 18 27.5 18H36.5Q44.5 18 44.5 26V41Q44.5 49 36.5 49H27.5Q19.5 49 19.5 41Z" fill="#FFFFFF" stroke="#14534E" stroke-width="2.2" stroke-linejoin="round"/>' +
-    '<path d="M27 49V55.5" fill="none" stroke="#14534E" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M37 49V55.5" fill="none" stroke="#14534E" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M26 17V13.5Q26 10.5 29 10.5H35Q38 10.5 38 13.5V17" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M19.5 26Q19.5 18 27.5 18H36.5Q44.5 18 44.5 26V41Q44.5 49 36.5 49H27.5Q19.5 49 19.5 41Z" fill="#FFFFFF" stroke="#191F28" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M27 49V55.5" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M37 49V55.5" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"/>' +
     '<g class="pm-eye">' +
     '<circle cx="27.6" cy="31.5" r="2.15" fill="#191F28"/>' +
     '<circle cx="36.4" cy="31.5" r="2.15" fill="#191F28"/>' +
     '</g>' +
     '</g>' +
-    '<path class="pm-arm-l" d="M19.8 33.5H13.6" fill="none" stroke="#14534E" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path class="pm-arm-r" d="M44.2 33.5H50.4" fill="none" stroke="#14534E" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path class="pm-arm-l" d="M19.8 33.5H13.6" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path class="pm-arm-r" d="M44.2 33.5H50.4" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"/>' +
     '</svg>';
   }
   const PR_MATE_SVG = prMateSvg(24);
@@ -26870,7 +26878,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       const basketFull = courseBasket.length >= COURSE_MAX;
       const addCls = inCourse ? " added" : (courseBasket.length ? " more" : "") + (basketFull && !inCourse ? " full" : "");
       // v4.5.52 라벨 고정 — 폭 64css 안에서 글자가 바뀌어도 우측선이 흔들리지 않게 문구를 늘리지 않습니다.
-      const addTxt = inCourse ? "✓ 담김" : (basketFull ? "가득 참" : '<i class="cplus" aria-hidden="true"></i>담기');
+      const addTxt = inCourse ? '<b class="ck70" aria-hidden="true">✓</b>담김' : (basketFull ? "가득 참" : '<i class="cplus" aria-hidden="true"></i>담기');
       // v4.5.52 목록에는 도보·자전거로 들 수 있는 픽만 오므로 차량 전용 담기 버튼은 두지 않습니다.
       const addBtn = mine
         ? `<span class="cc-own">내가 맡긴 픽</span>`
@@ -29352,9 +29360,31 @@ try {
         String(`${c.from_loc || ""}${c.to_loc || ""}${c.item || ""}`).replace(/\s+/g, "").includes(needle)
         || areaNameOf(c.from_loc).includes(q46) || areaNameOf(c.to_loc).includes(q46));
     }
-    if ((window.__mapSheetTab || "near") === "route") shown = shown.filter(routeMatch);
+    /* v4.5.70 (4) [가는 길 픽]은 내 경로 띠 기준 — 반경 원 안으로 먼저 자르면 경로 위 픽이
+       통째로 사라집니다(20건인데 '없어요'가 뜨던 원인). 경로 탭은 전체 열린 픽에서 띠로 거릅니다. */
+    if ((window.__mapSheetTab || "near") === "route") {
+      const rp70 = (typeof pr70RoutePath === "function") ? pr70RoutePath() : null;
+      const rad70 = (typeof pr70CorridorRadius === "function") ? pr70CorridorRadius() : 200;
+      const base70 = allOpen.filter(c => {
+        if (!q46) return true;
+        const needle = q46.replace(/\s+/g, "");
+        return String(`${c.from_loc || ""}${c.to_loc || ""}${c.item || ""}`).replace(/\s+/g, "").includes(needle)
+          || areaNameOf(c.from_loc).includes(q46) || areaNameOf(c.to_loc).includes(q46);
+      });
+      shown = rp70 ? base70.filter(c => pr70CorridorHit(c, rp70.path, rad70)) : [];
+    }
     // v4.5.50 정렬도 핀·반경과 같은 좌표 거리 기준
-    shown = shown.slice().sort((a, b) => nearMetersOf(a, rs.center) - nearMetersOf(b, rs.center));
+    shown = shown.slice().sort((a, b) => {
+      // v4.5.70 (4) 경로 탭은 '내 경로선에서 가까운 순' — 실제 띠 거리로 정렬합니다.
+      if ((window.__mapSheetTab || "near") === "route" && typeof pr70RoutePath === "function") {
+        const rp = pr70RoutePath();
+        if (rp) {
+          const da = pr70CorridorMeters(a, rp.path), db2 = pr70CorridorMeters(b, rp.path);
+          if (isFinite(da) && isFinite(db2) && da !== db2) return da - db2;
+        }
+      }
+      return nearMetersOf(a, rs.center) - nearMetersOf(b, rs.center);
+    });
     if (typeof m46SyncCounts === "function") { try { m46SyncCounts(); } catch (e) {} }
     // v4.5.43 (9) 3단계 [이 구역 픽 N건 보기] 숫자를 지도·반경과 실시간 동기화
     const seeN = document.getElementById("map-see-n");
@@ -29386,10 +29416,10 @@ try {
             <b class="m53-price"><span class="m59-amt">${f59m.client.toLocaleString()}<i>원</i></span><em class="m59-net">실수령 ${f59m.runner.toLocaleString()}</em></b>
             ${dem59
               ? `<button type="button" class="mc-add" disabled aria-disabled="true">예시</button>`
-              : `<button type="button" class="mc-add${inC ? " added" : (courseLocked() ? " locked" : "")}" onclick="toggleCourseFromCard(event,'${c.id}');renderMap();" aria-pressed="${inC ? "true" : "false"}" aria-label="${inC ? esc(c.item) + " 코스에서 빼기" : esc(c.item) + " 코스에 담기"}">${inC ? "✓ 담김" : (courseLocked() ? "출발 중" : '<i class="cplus" aria-hidden="true"></i>담기')}</button>`}
+              : `<button type="button" class="mc-add${inC ? " added" : (courseLocked() ? " locked" : "")}" onclick="toggleCourseFromCard(event,'${c.id}');renderMap();" aria-pressed="${inC ? "true" : "false"}" aria-label="${inC ? esc(c.item) + " 코스에서 빼기" : esc(c.item) + " 코스에 담기"}">${inC ? '<b class="ck70" aria-hidden="true">✓</b>담김' : (courseLocked() ? "출발 중" : '<i class="cplus" aria-hidden="true"></i>담기')}</button>`}
           </div>`;
         }).join("");
-      } else if ((window.__mapSheetTab || "near") === "route" && open.length) {
+      } else if ((window.__mapSheetTab || "near") === "route") {
         // 경로는 있지만 반경 안에 걸리는 픽이 없을 때 — 주변 전체로 돌아갈 길을 1탭으로 둡니다.
         listEl.innerHTML = `<div class="map-radius-empty">
           <b>현재 경로 주변에 픽이 없어요</b>
@@ -31114,6 +31144,8 @@ try {
       if (rafId) { (window.cancelAnimationFrame || clearTimeout)(rafId); rafId = 0; }
     };
     main.addEventListener("touchstart", (e) => {
+      // v4.5.70 (9) 당겨서 새로고침은 [픽 잡기] 홈에서만 — 내 픽·픽 올리기·내 정보에서는 끕니다.
+      try { if (window.__prPage && window.__prPage !== "calls") return; } catch (err) {}
       // 지도 위에서 시작한 터치는 당겨서 새로고침 대상이 아닙니다(지도 드래그 우선).
       if (e.target && e.target.closest && e.target.closest("#map-canvas")) return;
       if (!e.touches.length) return;
@@ -32722,7 +32754,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.69 업데이트 · 키보드 흰 줄 제거 · 담김 존재감 · 장소 검색 거리·업종 · 오프닝 각인", d: "2026.12.16", n: true,
+    { t: "v4.5.70 업데이트 · 실제 도로 경로 · 경로 띠 200m · 진녹색 퇴출 · 담김 차콜+노랑 · 12건", d: "2026.12.16", n: true,
+      b: "짚어 주신 12건을 한 판에 반영했습니다. 1) 지도 — 출발지와 도착지를 일직선으로 뚫던 경로선을 실제 도로·골목을 따라 꼬불꼬불 그립니다(무료 OSRM · 유료 API 0원 · 같은 구간은 캐시, 3초 늦으면 직선으로 조용히 대체). 2) [가는 길 픽] — 내 출발→도착 경로선 좌우 200m 띠 안에 픽업지나 도착지가 들어오는 픽만 정확히 계산합니다(동네 이름 맞히기 방식 폐기). [내 주변 픽]은 지금 위치 기준 원형 반경 그대로예요. 3) 색 — 눈에 거슬리던 진녹색 계열을 앱 전체에서 0% 지웠습니다. [✓ 담김]은 진한 차콜 바탕 + 노랑 체크 + 흰 글씨, 담긴 카드는 노랑 레일, 완료는 차콜, 거리·시간은 파랑, 시그니처 노랑은 담긴 카드와 최종 결정에만. 4) 나침반 — [검단동]처럼 동 이름만 찍히던 것을 카카오 좌표→주소 변환으로 도로명 주소·건물명까지 채웁니다(0원). 5) 양방향 현위치 — 주소 검색창 맨 위에 [현재 내 위치 쓰기] 1탭을 넣고, 픽 올리기 출발·도착 두 칸 모두 나침반으로 즉시 채울 수 있어요. 6) 픽 올리기 — 출발지에 [현재 위치]가 자동으로 박히지 않습니다. 가게→지인처럼 제3자끼리 보내는 심부름도 그대로 적을 수 있어요. 7) [물건 받았어요] — 노란 바탕 두 줄 검정 글씨를 차콜 바탕 + 흰 볼드로 바꾸고 아래 + 버튼과 간격을 띄웠습니다. 8) 당겨서 새로고침 — [픽 잡기]에서만 동작합니다. 내 픽·픽 올리기·내 정보에서 스크롤하다 [✓ 새 픽을 불러왔어요]가 뜨지 않아요. 9) 한 줄 말로 주문 — 녹음 중 [↑]가 확정으로 정확히 이어지고, 카톡 인앱처럼 마이크가 막힌 곳에서는 무반응 대신 키보드 마이크 안내를 띄웁니다. 10) 050 안심통화 [채팅으로 돌아가기] — 뒤 화면으로 튕기지 않고 그 픽의 채팅방이 바로 열립니다. 11) 채팅 재진입 — 진행 중 카드의 전화기 옆에 [채팅] 말풍선을 나란히 두어 1탭으로 들어갑니다. 12) 홈 목록 — 카드 바깥 둥근 테두리를 걷고 1px 구분선으로 숨통을 틔웠습니다. 제목·금액은 진한 검정, 부가정보는 연회색, 거리·시간은 파랑으로 읽는 순서를 만들었어요.", },
+    { t: "v4.5.69 업데이트 · 키보드 흰 줄 제거 · 담김 존재감 · 장소 검색 거리·업종 · 오프닝 각인", d: "2026.12.16", n: false,
       b: "짚어 주신 7건과 코드에서 함께 찾은 결함을 한 판에 반영했습니다. 1) [P0] 픽 올리기에서 키보드가 올라오면 [필요 인원] 버튼을 가로로 자르던 24px 흰 막대를 없앴습니다. 2) 담기 — 담기 알림 토스트만 픽런 노랑 원 + 차콜 체크로 바꾸고(파랑 남발 제거), 담긴 카드는 흰 바탕 + 2px 딥틸 테두리, [✓ 담김] 버튼은 딥틸로 꽉 채우고 숫자는 흰 원으로 또렷하게 했습니다. 담을 때마다 카드와 하단 코스 바가 짧게 톡 튀고, 하단 바 첫 줄은 '3,470원 받기', 둘째 줄은 '픽 가방 1/3 · 도보 3분'으로 바뀌어, 흰 바탕에 흰 글씨로 보이지 않던 첫 줄을 바로잡았습니다. 3) 주소 검색 — 카카오 장소 결과에서도 검색어가 일치한 부분만 파랑으로 표시되고, 행 오른쪽에 실제 거리(동네 중심 기준이면 '약 320m'처럼 정직하게), 둘째 줄에 업종(음식점·지하철역 등)과 주소가 함께 나옵니다. 알 수 없는 거리는 표시하지 않습니다. 4) [한 줄로 맡기기]의 녹색을 걷어 파랑 한 색으로 맞췄고, 픽을 1건 이상 담으면 보조 버튼으로 한 단계 내려가도록 되살렸습니다. 5) 홈 출발·도착 옆 3버튼(내 위치·마이크·검색) — 흐린 연파랑 네모 배경을 빼고 손수 그린 2색(차콜+파랑) 24px 심볼로 바꿨고, 누를 수 있는 넓이도 40px에서 44px로 키웠습니다. 6) 비로그인 내 정보 — 고객지원 1칸만 남아 깨져 보이던 자리에 쿠폰함·이용안내·자주 묻는 질문·고객지원 네 칸을 가지런히 놓았고, 로그인 전에는 쿠폰·친구 초대 같은 개인 API를 하나도 부르지 않습니다. 7) 오프닝 — 구슬 3개 모션을 걷어내고 로고를 1.05초 꾹 각인한 뒤 0.33초 오른쪽으로 쓱 빠지며, 화면을 누르면 바로 건너뜁니다(100% 무음). 이용약관·개인정보처리방침 원문과 로고는 한 줄도 바꾸지 않았습니다.", k: ["키보드", "담기", "주소 검색"] },
     { t: "v4.5.68 업데이트 · 진행 화면 겹침 0 · 실시간 띠 가독성 · 장소 검색 가까운 순 · 쿠폰 실제 사용 · 기프트픽 실연동", d: "2026.12.16", n: false,
       b: "짚어 주신 11건을 한 판에 반영했습니다. 1) 가는 중 화면 — 하단 노란 [문 앞 사진 찍고 완료]가 뒤 카드를 덮지 않게 흰 도크에 앉혔고, 하단 버튼과 같은 말을 큰 박스로 반복하던 요청사항은 1줄로 압축했으며, 지도 위에 둥둥 뜨던 캐릭터는 상태 줄로 옮겼습니다. 이제 지도·출발→도착 주소·길찾기·하단 완료 버튼만 깔끔하게 보입니다. 2) 홈 상단 실시간 띠 — 밝은 배경에 흰 글씨로 묻히던 것을 진한 다크 바(#191F28)로 바꾸고, 살아 있는 노랑·파랑 진행 점·손그림 이동 아이콘·흰 볼드 글씨·[보기 ›] 노랑 포인트를 넣었습니다. 3) 주소 검색 — 이미 연결된 카카오 지도 키(0원)로 장소(Places) 검색을 붙여 역·아파트·가게가 '내 위치에서 가까운 순'으로 먼저 뜨고, 행정동도 내 시·도를 먼저 보여 줍니다(‘검단’을 치면 대구 검단동이 아니라 인천 서검단동). 4) 로그인 시트 — 안드로이드 키보드가 올라올 때 시트가 두 번 튕기던 현상(타닥)을 없앴습니다. 5) 담기 시트 — 102동·105동·208동처럼 앞 건물명이 잘리지 않게 전체 주소를 두 줄로 보여 주고, 출발(● 다크)·도착(● 레드) 색 점과 하단 고정 출발 버튼을 적용했습니다. 6) 문 앞 사진 — 사진을 찍는 순간 PickRun 로고와 정확한 날짜·시각(YYYY.MM.DD HH:MM:SS), 픽 요약이 사진 위에 자동으로 새겨집니다(Canvas만 사용·0원). 7) 홈 카드 — 왼쪽에 연파랑 알약 배지 1개(예: 209m · 도보 3분)를 넣었습니다. 8) 간격 — 홈 카드 패딩 12×14·줄 간격 3px·입력창 46px·칩 34px로 4px/8px 단위를 통일했습니다. 9) 내 정보 — 위와 중복되던 안심지수 칸을 내 쿠폰함(자줏빛 레드 배지)으로 바꾸고, 아이콘·아바타 색 포인트와 친구 초대 500원 강조를 넣었습니다. 10) 쿠폰 — 쿠폰함의 [사용하기]가 결제창 쿠폰 줄과 예상 결제 금액에서 실제로 500원을 빼고, 결제하면 사용 완료·완료하면 오늘 첫 완료에 한해 500원 쿠폰이 적립됩니다(1회·30일 기한, 서버 기록). 11) 기프트픽 — 안내만 하던 메뉴를 실제 접수로 연결했습니다. 상품권·커피쿠폰 종류와 받는 분 주소·심부름비를 고르면 진짜 픽으로 등록되고, 미개봉 확인 사진 → 수령 확인 → 정산 순서로 진행됩니다. 수수료 11%·안심이용료 500원·최소 3,000원·약관 원문은 그대로입니다.", k: ["가는 중", "주소", "쿠폰"] },
@@ -32814,7 +32848,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.69")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.70")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -35781,7 +35815,7 @@ try {
 
   function showNeighborBadge() {
     const el = document.getElementById("neighbor-badge");
-    if (el) el.style.outline = "2px solid #0B7A4B";
+    if (el) el.style.outline = "2px solid #191F28";
     showToast("김포·검단 진짜 이웃 인증 배지 · 프로필과 픽 카드에 표시돼요", "honey");
   }
 
@@ -36391,8 +36425,8 @@ try {
     prMapLayers.boundary.clearLayers();
     prBoundaryCircle = L_.circle(center, {
       radius: Number(boundaryRadius) || 1000,
-      color: "#14534E", weight: 2, opacity: 0.95,
-      fillColor: "#14534E", fillOpacity: 0.07, interactive: false
+      color: "#1B64DA", weight: 2, opacity: 0.95,
+      fillColor: "#1B64DA", fillOpacity: 0.07, interactive: false
     }).addTo(prMapLayers.boundary);
     return prBoundaryCircle;
   }
@@ -36570,8 +36604,9 @@ try {
       const a = geoForPlace(myRoute.from);
       const b = geoForPlace(myRoute.to);
       /* v4.5.67 — 경로선은 흰 외곽 + 굵은 파랑 한 줄(노랑 점선 폐기), 출발은 다크 [출발] 말풍선 */
-      L_.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#FFFFFF", weight: 9, opacity: 0.92, interactive: false }).addTo(prMapLayers.route);
-      L_.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: prRouteColor(), weight: 6, opacity: 1, interactive: false }).addTo(prMapLayers.route);
+      const prPath70v = prPath70([[a.lat, a.lng], [b.lat, b.lng]]);
+      L_.polyline(prPath70v, { color: "#FFFFFF", weight: 9, opacity: 0.92, interactive: false }).addTo(prMapLayers.route);
+      L_.polyline(prPath70v, { color: prRouteColor(), weight: 6, opacity: 1, interactive: false }).addTo(prMapLayers.route);
       L_.marker([a.lat, a.lng], { icon: prDivIcon('<div class="pr-bub from"><b>출발</b></div>'), interactive: false, keyboard: false }).addTo(prMapLayers.me);
       L_.marker([b.lat, b.lng], { icon: prDivIcon('<div class="pr-bub to"><b>도착</b></div>'), interactive: false, keyboard: false }).addTo(prMapLayers.me);
     }
@@ -36762,7 +36797,7 @@ try {
     const gpsNear = (fix && fromGeo && gpsDistanceM(fix.lat, fix.lng, fromGeo.lat, fromGeo.lng) < 5000) ? fix : null;
     // v4.5.27 픽러너 서버 위치까지 pair에 넣어, 좌표가 바뀌면 지도를 다시 그립니다.
     const runner = (o.runner && (o.runner.lat || o.runner.lng)) ? o.runner : null;
-    const baseKey = `${from}|${to}|${gpsNear ? gpsNear.lat.toFixed(4) + "," + gpsNear.lng.toFixed(4) : "nogps"}`;
+    const baseKey = `${from}|${to}|${gpsNear ? gpsNear.lat.toFixed(4) + "," + gpsNear.lng.toFixed(4) : "nogps"}|r${prRouteVer70()}`;
     const pair = baseKey
       + `|${runner ? Number(runner.lat).toFixed(4) + "," + Number(runner.lng).toFixed(4) : "norunner"}`;
     const fallback = () => {
@@ -36813,8 +36848,9 @@ try {
       prTileLayer().addTo(map);
       const a = geoForPlace(from);
       const b = geoForPlace(to);
-      window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#FFFFFF", weight: 9, opacity: 0.92 }).addTo(map);
-      window.L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: prRouteColor(), weight: 6, opacity: 1, dashArray: o.dash ? "7 6" : null, className: o.dash ? "pr-flow" : "" }).addTo(map);
+      const prPath70m = prPath70([[a.lat, a.lng], [b.lat, b.lng]]);
+      window.L.polyline(prPath70m, { color: "#FFFFFF", weight: 9, opacity: 0.92 }).addTo(map);
+      window.L.polyline(prPath70m, { color: prRouteColor(), weight: 6, opacity: 1, dashArray: o.dash ? "7 6" : null, className: o.dash ? "pr-flow" : "" }).addTo(map);
       /* v4.5.67 카카오T식 말풍선 — 밋밋한 점 대신 다크 [출발] · 크림슨 [도착] (지도 안에서만 쓰는 색) */
       window.L.marker([a.lat, a.lng], { icon: prDivIcon('<div class="pr-bub from"><b>출발</b></div>'), interactive: false }).addTo(map);
       window.L.marker([b.lat, b.lng], {
@@ -37030,16 +37066,173 @@ try {
       center: kLatLng(c[0], c[1]),
       radius: Number(boundaryRadius) || 1000,
       strokeWeight: 2,
-      strokeColor: "#14534E",
+      strokeColor: "#1B64DA",
       strokeOpacity: 0.95,
       strokeStyle: "solid",
-      fillColor: "#14534E",
+      fillColor: "#1B64DA",
       fillOpacity: 0.07
     });
     prKCircle.setMap(prKMap);
     prBoundaryCircle = prKCircle;   // 슬라이더 0.18초 감속 애니메이션이 그대로 동작합니다.
     return prKCircle;
   }
+
+  /* ══ v4.5.70 (3)(4) 실제 도로·도보 경로 — 무료 OSRM 공개 API (0원) ══════════
+     · 출발→도착 두 점을 잇던 일직선을 실제 도로·골목 좌표(geojson)로 바꿉니다.
+     · 같은 구간은 6시간 캐시 · 3초 타임아웃 · 실패하면 기존 직선으로 조용히 폴백.
+     · 받아 온 좌표는 카카오맵 Polyline · OSM 폴리라인 · 경로 띠(코리도) 계산이 함께 씁니다. */
+  var PR70_ROUTES = {};              // key → { pts: [[lat,lng],…], at }
+  var PR70_ROUTE_TTL = 6 * 60 * 60 * 1000;
+  var PR70_ROUTE_WAIT = {};
+  var PR70_ROUTE_VER = 0;            // 새 경로가 도착하면 +1 — 미니 지도가 다시 그려집니다
+  function prRouteVer70() { return PR70_ROUTE_VER; }
+  function pr70Key(a, b) {
+    return Number(a[0]).toFixed(5) + "," + Number(a[1]).toFixed(5) + ">" +
+      Number(b[0]).toFixed(5) + "," + Number(b[1]).toFixed(5);
+  }
+  function pr70CachedRoute(a, b) {
+    var c = PR70_ROUTES[pr70Key(a, b)];
+    if (!c || (Date.now() - c.at) > PR70_ROUTE_TTL) return null;
+    return c.pts;
+  }
+  function pr70ParseRoute(d) {
+    try {
+      if (!d || d.code !== "Ok" || !d.routes || !d.routes[0]) return null;
+      var g = (d.routes[0].geometry && d.routes[0].geometry.coordinates) || [];
+      if (g.length < 2) return null;
+      var pts = [], last = null;
+      for (var i = 0; i < g.length; i++) {
+        var la = Number(g[i][1]), ln = Number(g[i][0]);
+        if (!isFinite(la) || !isFinite(ln)) continue;
+        if (last && gpsDistanceM(last[0], last[1], la, ln) < 0.3) continue;   // 0.3m 중복점 정리
+        pts.push([la, ln]);
+        last = [la, ln];
+      }
+      return pts.length >= 2 ? pts : null;
+    } catch (e) { return null; }
+  }
+  /* 경로를 요청합니다. 캐시가 있으면 바로 알려 주고, 없으면 3초 안에 받아 알려 줍니다. */
+  function pr70Route(a, b, mode, cb) {
+    if (!a || !b) { if (cb) cb(null); return null; }
+    var key = pr70Key(a, b);
+    var hit = pr70CachedRoute(a, b);
+    if (hit) { try { if (cb) cb(hit); } catch (e) {} return hit; }
+    if (PR70_ROUTE_WAIT[key]) { if (cb) PR70_ROUTE_WAIT[key].push(cb); return null; }
+    PR70_ROUTE_WAIT[key] = cb ? [cb] : [];
+    var prof = /자전거|자동차|오토바이|킥|bike|car|scooter|motor/i.test(String(mode || "")) ? "driving" : "foot";
+    var url = "https://router.project-osrm.org/route/v1/" + prof + "/" +
+      Number(a[1]).toFixed(6) + "," + Number(a[0]).toFixed(6) + ";" +
+      Number(b[1]).toFixed(6) + "," + Number(b[0]).toFixed(6) +
+      "?overview=full&geometries=geojson";
+    var done = false, timer = 0, ctrl = null;
+    var finish = function (pts) {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      if (pts && pts.length >= 2) {
+        PR70_ROUTES[key] = { pts: pts, at: Date.now() };
+        PR70_ROUTE_VER += 1;
+      }
+      var wait = PR70_ROUTE_WAIT[key] || [];
+      delete PR70_ROUTE_WAIT[key];
+      wait.forEach(function (fn) { try { fn(pts || null); } catch (e) {} });
+    };
+    try {
+      ctrl = window.AbortController ? new AbortController() : null;
+      timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} finish(null); }, 3000);
+      fetch(url, ctrl ? { signal: ctrl.signal } : {})
+        .then(function (r) { return r.json(); })
+        .then(function (d) { finish(pr70ParseRoute(d)); })
+        .catch(function () { finish(null); });
+    } catch (e) { finish(null); }
+    return null;
+  }
+  /* 지도에 그릴 좌표열 — 받아 둔 실제 도로 좌표가 있으면 그것, 없으면 직선 두 점. */
+  function prPath70(pair) {
+    try {
+      if (!pair || pair.length < 2) return pair;
+      var hit = pr70CachedRoute(pair[0], pair[pair.length - 1]);
+      return hit || pair;
+    } catch (e) { return pair; }
+  }
+  window.prPath70 = prPath70; window.pr70Route = pr70Route; window.prRouteVer70 = prRouteVer70;
+  window.pr70CachedRoute = pr70CachedRoute;
+
+  /* ── (4) 경로 띠(코리도) — 선분마다 점→선분 최단거리(미터) ─────────────── */
+  function pointToSegmentMeters(p, a, b) {
+    var latRef = ((p[0] + a[0] + b[0]) / 3) * Math.PI / 180;
+    var mx = 111320 * Math.cos(latRef), my = 110540;
+    var px = p[1] * mx, py = p[0] * my;
+    var ax = a[1] * mx, ay = a[0] * my;
+    var bx = b[1] * mx, by = b[0] * my;
+    var dx = bx - ax, dy = by - ay;
+    var len2 = dx * dx + dy * dy;
+    var t = len2 > 0 ? (((px - ax) * dx) + ((py - ay) * dy)) / len2 : 0;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    var cx = ax + (t * dx), cy = ay + (t * dy);
+    return Math.sqrt(((px - cx) * (px - cx)) + ((py - cy) * (py - cy)));
+  }
+  window.pointToSegmentMeters = pointToSegmentMeters;
+  function pr70PathDistM(p, path) {
+    if (!p || !path || path.length < 2) return Infinity;
+    var best = Infinity;
+    for (var i = 1; i < path.length; i++) {
+      var d = pointToSegmentMeters(p, path[i - 1], path[i]);
+      if (d < best) best = d;
+      if (best < 1) break;
+    }
+    return best;
+  }
+  window.pr70PathDistM = pr70PathDistM;
+
+  /* 내 경로의 두 끝 — 출발이 [현재 위치]면 지금 GPS, 없으면 지도 기준점. */
+  function pr70RouteEnds() {
+    try {
+      var to = String((myRoute && myRoute.to) || "").trim();
+      if (!to) return null;
+      var fromRaw = String((myRoute && myRoute.from) || "").trim();
+      var a = null;
+      if (!fromRaw || /^(현재 위치|현위치|내 위치|현 위치)$/.test(fromRaw)) {
+        var f = (typeof gpsFix === "function") ? gpsFix() : null;
+        a = f ? [f.lat, f.lng] : (function () { var g = geoForPlace("현재 위치"); return [g.lat, g.lng]; })();
+      } else {
+        var g2 = geoForPlace(fromRaw);
+        a = [g2.lat, g2.lng];
+      }
+      var gb = geoForPlace(to);
+      var b = [gb.lat, gb.lng];
+      if (!isFinite(a[0]) || !isFinite(b[0])) return null;
+      if (gpsDistanceM(a[0], a[1], b[0], b[1]) < 15) return null;   // 같은 지점이면 '가는 길'이 없습니다
+      return { a: a, b: b };
+    } catch (e) { return null; }
+  }
+  /* 경로 위 실제 폴리라인 — OSRM 좌표가 오면 그 선, 아직이면 직선 두 점. */
+  function pr70RoutePath() {
+    var ends = pr70RouteEnds();
+    if (!ends) return null;
+    return { a: ends.a, b: ends.b, path: prPath70([ends.a, ends.b]) };
+  }
+  window.pr70RoutePath = pr70RoutePath;
+
+  /* 내 경로를 미리 받아 둡니다(지도·목록이 같은 선을 씁니다). */
+  var pr70EnsureTimer = 0;
+  function pr70EnsureRoute(force) {
+    var ends = pr70RouteEnds();
+    if (!ends) return;
+    var mode = (typeof transitMode !== "undefined") ? transitMode : "walk";
+    var run = function () {
+      pr70Route(ends.a, ends.b, mode, function (pts) {
+        if (!pts) return;
+        try { if (typeof renderMap === "function" && window.__prPage === "map") renderMap(); } catch (e) {}
+        try { if (typeof renderCalls === "function") renderCalls(); } catch (e) {}
+        try { if (typeof renderTalk === "function" && window.__prPage === "talk") renderTalk(); } catch (e) {}
+        try { if (typeof paintMyPicks === "function" && window.__prPage === "mypickgo") paintMyPicks(); } catch (e) {}
+      });
+    };
+    clearTimeout(pr70EnsureTimer);
+    pr70EnsureTimer = setTimeout(run, force ? 0 : 180);
+  }
+  window.pr70EnsureRoute = pr70EnsureRoute;
 
   function kLine(points, opt) {
     if (!prKMap || !points || points.length < 2) return null;
@@ -37106,9 +37299,10 @@ try {
       if (myRoute.from && myRoute.to) {
         const a = geoForPlace(myRoute.from);
         const b = geoForPlace(myRoute.to);
-        const white = kLine([[a.lat, a.lng], [b.lat, b.lng]], { color: "#FFFFFF", weight: 9, opacity: 0.92, z: 2 });
+        const prPath70v = prPath70([[a.lat, a.lng], [b.lat, b.lng]]);
+        const white = kLine(prPath70v, { color: "#FFFFFF", weight: 9, opacity: 0.92, z: 2 });
         if (white) prKOverlays.route.push(white);
-        const dark = kLine([[a.lat, a.lng], [b.lat, b.lng]], { color: prRouteColor(), weight: 6, opacity: 1, z: 3 });
+        const dark = kLine(prPath70v, { color: prRouteColor(), weight: 6, opacity: 1, z: 3 });
         if (dark) prKOverlays.route.push(dark);
         const meOv = kOverlay(kLatLng(a.lat, a.lng), '<div class="pr-bub from"><b>출발</b></div>', "", null, 4);
         meOv.setMap(map);
@@ -37329,7 +37523,7 @@ try {
     const fromGeo = geoForPlace(from);
     const gpsNear = (fix && fromGeo && gpsDistanceM(fix.lat, fix.lng, fromGeo.lat, fromGeo.lng) < 5000) ? fix : null;
     const runner = (o.runner && (o.runner.lat || o.runner.lng)) ? o.runner : null;
-    const baseKey = `${from}|${to}|${gpsNear ? gpsNear.lat.toFixed(4) + "," + gpsNear.lng.toFixed(4) : "nogps"}`;
+    const baseKey = `${from}|${to}|${gpsNear ? gpsNear.lat.toFixed(4) + "," + gpsNear.lng.toFixed(4) : "nogps"}|r${prRouteVer70()}`;
     const pair = baseKey + `|${runner ? Number(runner.lat).toFixed(4) + "," + Number(runner.lng).toFixed(4) : "norunner"}`;
     const a = geoForPlace(from);
     const b = geoForPlace(to);
@@ -37352,12 +37546,12 @@ try {
       const host = el.querySelector(".kk-inner");
       const map = new window.kakao.maps.Map(host, { center: kLatLng(a.lat, a.lng), level: 5 });
       const white = new window.kakao.maps.Polyline({
-        path: [kLatLng(a.lat, a.lng), kLatLng(b.lat, b.lng)],
+        path: prPath70([[a.lat, a.lng], [b.lat, b.lng]]).map(function (p) { return kLatLng(p[0], p[1]); }),
         strokeWeight: 9, strokeColor: "#FFFFFF", strokeOpacity: 0.92
       });
       white.setMap(map);
       const dark = new window.kakao.maps.Polyline({
-        path: [kLatLng(a.lat, a.lng), kLatLng(b.lat, b.lng)],
+        path: prPath70([[a.lat, a.lng], [b.lat, b.lng]]).map(function (p) { return kLatLng(p[0], p[1]); }),
         strokeWeight: 6, strokeColor: prRouteColor(), strokeOpacity: 1,
         strokeStyle: o.dash ? "dashed" : "solid"
       });
@@ -37979,7 +38173,7 @@ try {
   .gp62:active { background: #F7F8FA; }
   .gp62-ic { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; background: var(--pr-ok-bg);
     display: inline-flex; align-items: center; justify-content: center; }
-  .gp62-ic .duo { width: 19px; height: 19px; --i1: #14534E; --i2: #14534E; }
+  .gp62-ic .duo { width: 19px; height: 19px; --i1: #191F28; --i2: #191F28; }
   .gp62-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .gp62-b b { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #191F28; letter-spacing: -0.01em; }
   .gp62-b > span { font-size: 12px; font-weight: 500; color: #5C6773; letter-spacing: -0.01em;
@@ -37992,7 +38186,7 @@ try {
   .gp62-flow { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; padding: 8px 10px;
     border-radius: 12px; background: #F7F8FA; }
   .gp62-step { display: flex; align-items: center; gap: 5px; padding: 0; background: none; flex: 1 1 0; min-width: 0; }
-  .gp62-step > b { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: #14534E; color: #FFFFFF;
+  .gp62-step > b { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: #191F28; color: #FFFFFF;
     font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   .gp62-step > span { display: block; font-size: 11.5px; font-weight: 600; color: #191F28; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
@@ -39349,8 +39543,15 @@ try {
       if (!toRaw) miss.push("도착");
       if (!item) miss.push("물건");
       if (miss.length) {
-        warn.innerHTML = '<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="#C22A2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8 20.8 20H3.2z"/><path d="M12 10.4v4.2"/><path d="M12 17.2h.01"/></svg>'
-          + '<span><b>' + miss.join(" · ") + '</b>을 넣어야 픽을 올릴 수 있어요</span>';
+        /* v4.5.70 (7) 출발지 자동 채움을 없앴으므로, 아직 아무것도 안 적은 첫 화면에서는
+           빨간 경고 대신 연한 안내를 둡니다(누르기 전에 혼내지 않기). */
+        var nothing70 = !fromRaw && !toRaw && !item && !window.__reqTry70;
+        warn.className = "v567-warn" + (nothing70 ? " soft" : "");
+        warn.innerHTML = nothing70
+          ? '<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8 20.8 20H3.2z"/><path d="M12 10.4v4.2"/><path d="M12 17.2h.01"/></svg>'
+            + '<span>출발·도착·물건을 넣으면 바로 올릴 수 있어요</span>'
+          : '<svg class="wic" viewBox="0 0 24 24" fill="none" stroke="#C22A2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8 20.8 20H3.2z"/><path d="M12 10.4v4.2"/><path d="M12 17.2h.01"/></svg>'
+            + '<span><b>' + miss.join(" · ") + '</b>을 넣어야 픽을 올릴 수 있어요</span>';
         warn.classList.remove("hidden");
       } else {
         warn.classList.add("hidden");
@@ -39372,6 +39573,10 @@ try {
       var blocked = !toRaw;
       go.setAttribute("aria-disabled", blocked ? "true" : "false");
       go.classList.toggle("ready", !!(fromRaw && toRaw && item));
+      if (!go.__v70) {
+        go.__v70 = true;
+        go.addEventListener("click", function () { window.__reqTry70 = true; });
+      }
     }
   }
   window.reqBarSync = reqBarSync;
@@ -40790,8 +40995,11 @@ try {
           '<span class="v53-mode-badge">' + esc2(label) + "</span>" +
           '<div class="vrc-b"><b>' + esc2(word) + "</b><span>" + esc2(ownerView ? (c.picker_nick || "픽러너") : (c.owner_nick || "맡기는 분")) +
           (ownerView ? "" : " · 요청자") + "</span></div>" +
+          '<div class="vrc-btns">' +
           '<button type="button" class="vrc-call" onclick="showSafeCallNotice()" aria-label="050 안심통화">' +
-          '<svg class="duo" style="width:18px;height:18px" aria-hidden="true"><use href="#du-phone"/></svg></button></div>';
+          '<svg class="duo" style="width:18px;height:18px" aria-hidden="true"><use href="#du-phone"/></svg></button>' +
+          '<button type="button" class="vrc-call vrc-chat70" onclick="openChatForCall(\'' + esc2(c.id) + '\')" aria-label="채팅방 열기">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2a2.4 2.4 0 0 1-2.4 2.4H8.6L4 21V6.4A2.4 2.4 0 0 1 6.4 4h11.2A2.4 2.4 0 0 1 20 6.4Z"/><path d="M8.6 9.4h6.8"/><path d="M8.6 12.8h4.2"/></svg></button></div></div>';
         var mapWrap = card.querySelector(".live-map-wrap");
         if (mapWrap && mapWrap.parentNode) mapWrap.insertAdjacentHTML("afterend", rc);
         else (card.querySelector(".mc44") || card).insertAdjacentHTML("beforebegin", rc);
@@ -41273,6 +41481,9 @@ try {
   };
 
   function requestDefaultFrom() {
+    /* v4.5.70 (7) 출발지에 [현재 위치]를 자동으로 박지 않습니다 — 가게·지인처럼 제3자끼리 보내는
+       심부름도 그대로 적을 수 있게 빈 검색 상태로 둡니다. 나침반 1탭으로 원할 때만 채웁니다. */
+    return;
     try {
       var inp = $("req-from");
       if (!inp || String(inp.value || "").trim()) return;
@@ -41304,7 +41515,7 @@ try {
   }
   function walletRowHtml(bal) {
     return '<button type="button" class="pp-row wallet" data-key="wallet" role="radio" aria-checked="false" onclick="v53PickWallet()">' +
-      '<span class="pp-ico" aria-hidden="true"><svg class="duo" style="--i1:#14534E;--i2:var(--pr-brand)"><use href="#du-wallet"/></svg></span>' +
+      '<span class="pp-ico" aria-hidden="true"><svg class="duo" style="--i1:#191F28;--i2:var(--pr-brand)"><use href="#du-wallet"/></svg></span>' +
       '<span class="pp-body"><span class="pp-title">픽머니</span>' +
       '<span class="pp-desc">보유 ' + fmt(bal) + '원 · 내 픽 결제에 바로 쓰기</span></span>' +
       '<span class="pp-radio" aria-hidden="true"></span></button>';
@@ -41613,7 +41824,7 @@ try {
       var net = Math.max(0, v565Net(c.price));
       // v4.5.57 D1 — 담기는 연한 딥틸 보조 버튼, 출발은 더 크고 묵직한 단일 메인 버튼. [+ 같이 담기] 중복 삭제.
       var html = '<button type="button" class="sheet-bag-cta' + (inBag ? " added" : "") + '" onclick="sheetBagAdd(\'' + esc2(id) + '\')">' +
-        (inBag ? "✓ 가는 길에 담김" : "+ 가는 길에 더 담기") + '<span class="sbc-n">' + n + "/3</span></button>" +
+        (inBag ? '<b class="ck70" aria-hidden="true">✓</b> 가는 길에 담김' : "+ 가는 길에 더 담기") + '<span class="sbc-n">' + n + "/3</span></button>" +
         '<div class="delay-note60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span>약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 지연 보상이 정산에서 차감돼요(25%·최대 30%). 차감분은 맡기신 분께 <b>전액 환급</b>되고, 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" onclick="openDelayRule()">자세히</button></span></div>' +
         '<button type="button" class="sheet-go-cta" onclick="acceptFromSheet(\'' + esc2(id) + '\')">이 픽 맡을게요 · ' + net.toLocaleString() + '원<span class="sgc-tail">실수령</span></button>' +
         '<div class="sheet-bag-note">담아 두고 가는 길에 한 번에 출발해요 · 담기만으로는 결제되지 않아요</div>' +
@@ -42588,6 +42799,624 @@ try {
   else setTimeout(boot66, 220);
 })();
 </script>
+
+<script id="v570-script">
+/* ══════════════════════════════════════════════════════════════════════
+   픽런 v4.5.70 — 실도로 경로 · 경로 띠(코리도) · 색 위계 · 결함 12건
+   기존 함수는 지우지 않고 감싸서(override) 덧붙입니다.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function say(m, k, t) { try { if (typeof showToast === "function") showToast(m, k, t); } catch (e) {} }
+  function ping(n) { try { if (window.buzz) window.buzz(n); } catch (e) {} }
+  function logIt(where, e) { try { if (typeof logErr === "function") logErr("v570_" + where, e && e.message); } catch (err) {} }
+
+  /* ══ (4) 가는 길 픽 = 내 경로 폴리라인 좌우 띠(코리도) ═════════════ */
+  var MATCH_CACHE = {};
+  function homeRadiusM() {
+    /* v4.5.70 (4) 경로 띠 기본 200m — 사용자가 반경 칩을 직접 고른 뒤에는 그 값을 그대로 따릅니다. */
+    if (window.__prRadiusUserSet) {
+      var r = 0;
+      try { r = Number(homeRadius) || 0; } catch (e) { r = 0; }
+      if (r) return Math.max(50, r);
+    }
+    return 200;
+  }
+  window.pr70CorridorRadius = homeRadiusM;
+
+  function callPoints(c) {
+    var pick = null, drop = null;
+    try {
+      var g = (typeof callGeo59 === "function") ? callGeo59(c) : null;
+      if (!g) g = geoForPlace(c && c.from_loc);
+      if (g && isFinite(g.lat) && isFinite(g.lng)) pick = [Number(g.lat), Number(g.lng)];
+    } catch (e) { pick = null; }
+    try {
+      var d = geoForPlace(c && c.to_loc);
+      if (d && isFinite(d.lat) && isFinite(d.lng)) drop = [Number(d.lat), Number(d.lng)];
+    } catch (e) { drop = null; }
+    return { pick: pick, drop: drop };
+  }
+
+  /* 픽업지·도착지가 띠 안에 들어오면 '내 길 위 픽'.
+     · 픽업지가 띠 안 → 내가 지나가며 바로 집을 수 있음(정답).
+     · 도착지만 띠 안 → 픽업지가 띠에서 조금만 벗어난 경우(최대 600m)만 인정합니다.
+       픽업지가 8km 밖인데 도착지 이름만 우리 동네인 픽이 '내 길 위'로 새어 들어오던 것을 막습니다. */
+  function corridorHit(c, path, radius) {
+    if (!c || !path || path.length < 2) return false;
+    var pt = callPoints(c);
+    var pd = pt.pick ? pr70PathDistM(pt.pick, path) : Infinity;
+    var dd = pt.drop ? pr70PathDistM(pt.drop, path) : Infinity;
+    if (pd <= radius) return true;
+    if (dd <= radius && pd <= Math.max(600, radius)) return true;
+    return false;
+  }
+  window.pr70CorridorHit = corridorHit;
+  function corridorMeters(c, path) {
+    if (!c || !path || path.length < 2) return Infinity;
+    var pt = callPoints(c);
+    var pd = pt.pick ? pr70PathDistM(pt.pick, path) : Infinity;
+    if (pd <= 600) return pd;
+    var dd = pt.drop ? pr70PathDistM(pt.drop, path) : Infinity;
+    return Math.min(pd, dd);
+  }
+  window.pr70CorridorMeters = corridorMeters;
+
+  var origRouteMatch = window.routeMatch;
+  window.routeMatch = function (c) {
+    try {
+      var rp = (typeof pr70RoutePath === "function") ? pr70RoutePath() : null;
+      if (!rp || !c) return false;
+      var radius = homeRadiusM();
+      var key = String(c.id || "") + "|" + radius + "|" + rp.path.length + "|" +
+        rp.path[0][0].toFixed(4) + "," + rp.path[0][1].toFixed(4) + "|" +
+        rp.path[rp.path.length - 1][0].toFixed(4) + "," + rp.path[rp.path.length - 1][1].toFixed(4);
+      if (Object.prototype.hasOwnProperty.call(MATCH_CACHE, key)) return MATCH_CACHE[key];
+      var hit = corridorHit(c, rp.path, radius);
+      MATCH_CACHE[key] = hit;
+      return hit;
+    } catch (e) {
+      logIt("routeMatch", e);
+      try { return origRouteMatch ? origRouteMatch(c) : false; } catch (err) { return false; }
+    }
+  };
+  try { window.pr70ClearMatchCache = function () { MATCH_CACHE = {}; }; } catch (e) {}
+
+  /* 픽존 지도 — [내 주변 픽] 원형 반경 / [가는 길 픽] 경로 띠 */
+  window.m46SyncCounts = function () {
+    try {
+      var open = allCalls.filter(function (c) { return c.status === "open"; }).filter(walkReady);
+      var rs = mapRadiusState();
+      var near = open.filter(function (c) { return nearMetersOf(c, rs.center) <= rs.radius; });
+      var rp = (typeof pr70RoutePath === "function") ? pr70RoutePath() : null;
+      var corridor = homeRadiusM();
+      var route = rp ? open.filter(function (c) { return corridorHit(c, rp.path, corridor); }) : [];
+      var n1 = $("m46-near-n"), n2 = $("m46-route-n");
+      if (n1) n1.textContent = near.length;
+      if (n2) n2.textContent = route.length;
+      var rt = $("m46-radius-t");
+      if (rt) rt.textContent = boundaryLabel(rs.radius);
+      var note = $("map-radius-note");
+      if (note && mapSheetTab === "route") {
+        note.innerHTML = "<b>내 경로</b> 좌우 <b>" + (corridor >= 1000 ? (corridor / 1000) + "km" : corridor + "m") +
+          "</b> 안 픽 <b>" + route.length + "건</b> · 실제 도로 경로 기준";
+      }
+      var set = (typeof krRouteSet === "function") ? krRouteSet() : !!(myRoute && myRoute.from && myRoute.to);
+      var routeTab = document.querySelector('.m46-tab[data-mt="route"]');
+      if (routeTab) {
+        routeTab.classList.toggle("hidden", !set);
+        routeTab.setAttribute("aria-hidden", set ? "false" : "true");
+        if (!set && mapSheetTab === "route") {
+          mapSheetTab = "near";
+          window.__mapSheetTab = "near";
+          document.querySelectorAll(".m46-tab").forEach(function (b) {
+            var on = b.dataset.mt === "near";
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+        }
+      }
+    } catch (e) { logIt("m46SyncCounts", e); }
+  };
+
+  /* ══ (5) 내 위치 → 도로명·지번 상세 주소 (kakao coord2Address · 0원) ══ */
+  var HERE = { key: "", label: "", road: "", jibun: "", at: 0, busy: false, wait: [] };
+  var HERE_TTL = 90 * 1000;
+  function hereKey() {
+    var f = (typeof gpsFix === "function") ? gpsFix() : null;
+    if (!f) return "";
+    return Number(f.lat).toFixed(4) + "," + Number(f.lng).toFixed(4);
+  }
+  function hereCached() {
+    var k = hereKey();
+    if (!k || !HERE.label || HERE.key !== k) return null;
+    if (Date.now() - HERE.at > HERE_TTL) return null;
+    return HERE;
+  }
+  window.pr70HereCached = hereCached;
+  function hereAddr(cb) {
+    var f = (typeof gpsFix === "function") ? gpsFix() : null;
+    if (!f) { if (cb) cb(null); return null; }
+    var k = Number(f.lat).toFixed(4) + "," + Number(f.lng).toFixed(4);
+    var hit = hereCached();
+    if (hit) { if (cb) cb(hit); return hit; }
+    if (HERE.busy && HERE.key === k) { if (cb) HERE.wait.push(cb); return null; }
+    var svc = null;
+    try { svc = (typeof prKakaoServices68 === "function") ? prKakaoServices68() : null; } catch (e) { svc = null; }
+    if (!svc || !svc.Geocoder) { if (cb) cb(null); return null; }
+    HERE.busy = true; HERE.key = k; HERE.wait = cb ? [cb] : [];
+    var done = function (v) {
+      HERE.busy = false;
+      if (v) { HERE.label = v.label; HERE.road = v.road; HERE.jibun = v.jibun; HERE.at = Date.now(); }
+      var w = HERE.wait || []; HERE.wait = [];
+      w.forEach(function (fn) { try { fn(v); } catch (e) {} });
+    };
+    try {
+      var geo = new svc.Geocoder();
+      geo.coord2Address(Number(f.lng), Number(f.lat), function (res, status) {
+        try {
+          var ok = (window.kakao && kakao.maps && kakao.maps.services && kakao.maps.services.Status)
+            ? kakao.maps.services.Status.OK : "OK";
+          if (status !== ok || !res || !res.length) { done(null); return; }
+          var r = res[0] || {};
+          var road = r.road_address ? String(r.road_address.address_name || "") : "";
+          var bldg = r.road_address ? String(r.road_address.building_name || "") : "";
+          var jibun = r.address ? String(r.address.address_name || "") : "";
+          var label = road ? (bldg && road.indexOf(bldg) < 0 ? road + " " + bldg : road) : (jibun || "");
+          done(label ? { label: label, road: road, jibun: jibun } : null);
+        } catch (e) { done(null); }
+      });
+    } catch (e) { done(null); }
+    return null;
+  }
+  window.pr70HereAddr = hereAddr;
+
+  /* 동네 이름만 찍히던 [검단동 내 위치] → 실제 도로명 주소 */
+  var origLiveFromLabel = window.liveFromLabel;
+  window.liveFromLabel = function () {
+    try {
+      var hit = hereCached();
+      if (hit) return hit.label;
+      var f = (typeof gpsFix === "function") ? gpsFix() : null;
+      if (f) hereAddr(function (a) {
+        if (!a) return;
+        try { if (typeof renderRouteBar === "function") renderRouteBar(); } catch (e) {}
+        try { if (typeof krSyncHead === "function") krSyncHead(); } catch (e) {}
+      });
+      return origLiveFromLabel ? origLiveFromLabel() : "현재 위치";
+    } catch (e) {
+      try { return origLiveFromLabel(); } catch (err) { return "현재 위치"; }
+    }
+  };
+
+  /* 조준경(현위치) — 누르면 실제 도로명 주소로 채웁니다. */
+  var aimSeq70 = 0;
+  function aimPut70(which, label) {
+    var lab = String(label || "").trim() || "현재 위치";
+    if (which === "rfrom" || which === "rto") {
+      var cur = (typeof myRoute !== "undefined" && myRoute) ? myRoute : { from: "", to: "" };
+      myRoute = which === "rfrom" ? { from: lab, to: cur.to } : { from: cur.from, to: lab };
+      window.__pickrunRouteSet = true;
+      try { persistRoute(); } catch (e) {}
+      try { renderCalls(); } catch (e) {}
+      try { if (typeof renderRouteBar === "function") renderRouteBar(); } catch (e) {}
+      try { if (typeof krSyncHead === "function") krSyncHead(); } catch (e) {}
+    } else {
+      var w = which === "from" ? "from" : "to";
+      var inp = $(w === "from" ? "req-from" : "req-to");
+      if (inp) inp.value = lab;
+      try { prSyncAddrDetail(w); } catch (e) {}
+      try { rememberAddr(lab); } catch (e) {}
+      try { updatePriceGuide(); } catch (e) {}
+      try { if (window.syncDetailChips66) syncDetailChips66(); } catch (e) {}
+    }
+    say(((which === "from" || which === "rfrom") ? "출발지" : "도착지") + "를 " + lab + "로 맞췄어요", "depart");
+  }
+  window.prAim66Tap = function (which, btn) {
+    var w = which;
+    if (w !== "from" && w !== "to" && w !== "rfrom" && w !== "rto") {
+      w = (typeof addrFullTarget === "string" && addrFullTarget) ? addrFullTarget : "to";
+    }
+    var seq = ++aimSeq70;
+    if (btn && btn.classList) {
+      btn.classList.add("is-ping");
+      setTimeout(function () { btn.classList.remove("is-ping"); }, 460);
+    }
+    ping(12);
+    var first = (typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치";
+    aimPut70(w, first);
+    var hit = hereCached();
+    if (hit) { aimPut70(w, hit.label); return; }
+    var apply = function (a) {
+      if (seq !== aimSeq70) return;
+      var lab = a && a.label ? a.label : first;
+      if (lab && lab !== first) aimPut70(w, lab);
+    };
+    if (!(navigator.geolocation && navigator.geolocation.getCurrentPosition)) { hereAddr(apply); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      if (seq !== aimSeq70) return;
+      try {
+        if (typeof gpsApplyFix === "function") {
+          gpsApplyFix(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+        }
+      } catch (e) {}
+      hereAddr(apply);
+    }, function () { hereAddr(apply); }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 });
+  };
+
+  /* 주소 검색창 최상단 [현재 내 위치 쓰기] */
+  window.aimWriteHere70 = function () {
+    var w = (typeof addrFullTarget === "string" && addrFullTarget) ? addrFullTarget : "to";
+    var btn = document.querySelector(".aim70");
+    if (btn) { btn.classList.add("is-ping"); setTimeout(function () { btn.classList.remove("is-ping"); }, 460); }
+    ping(12);
+    var first = (typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치";
+    var finish = function (lab) {
+      try { if (typeof applyAddrToTarget === "function") applyAddrToTarget(lab, "현위치", w); } catch (e) {}
+      try { if (typeof closeAddrFull === "function") closeAddrFull(); } catch (e) {}
+      try { if (typeof requestGps === "function") requestGps({ silent: true }); } catch (e) {}
+      say((w === "from" ? "출발지" : "도착지") + "에 지금 있는 곳을 넣었어요", "depart");
+    };
+    var hit = hereCached();
+    if (hit) { finish(hit.label); return; }
+    finish(first);
+    hereAddr(function (a) {
+      if (!a || !a.label) return;
+      var inp = $(w === "from" ? "req-from" : "req-to");
+      if (inp && String(inp.value || "").trim() === first) {
+        inp.value = a.label;
+        try { prSyncAddrDetail(w); } catch (e) {}
+        try { if (window.syncDetailChips66) syncDetailChips66(); } catch (e) {}
+      }
+    });
+  };
+  window.af53Current = function () { return window.aimWriteHere70(); };
+
+  /* ══ (7) 픽 올리기 진입 시 출발지 '현재 위치' 자동 고정 해제 ════════ */
+  window.requestDefaultFrom = function () { return; };
+
+  /* ══ (10) 한 줄 말로 주문 — 녹음 중 [↑]는 확정(voicePillSend) ═══════ */
+  function micHint70(show, msg) {
+    var el = $("l53-michint");
+    if (!el) return;
+    if (msg) { el.innerHTML = "<b>" + msg + "</b> 키보드 오른쪽 마이크를 눌러 말하거나, 위 칸에 직접 적어 주세요"; }
+    el.classList.toggle("hidden", !show);
+  }
+  window.pr70MicHint = micHint70;
+  function micUsable() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var md = navigator.mediaDevices;
+    return { mic: !!(md && md.getUserMedia), sr: !!SR };
+  }
+  var origLine53Go = window.line53Go;
+  window.line53Go = function () {
+    var form = $("line53-form");
+    if (form && form.classList.contains("rec")) {
+      var sent = false;
+      try { if (typeof voicePillSend === "function") { voicePillSend(); sent = true; } } catch (e) { sent = false; }
+      if (!sent) {
+        try { if (typeof window.voicePillSend === "function") { window.voicePillSend(); sent = true; } } catch (e) { sent = false; }
+      }
+      if (!sent) {
+        micHint70(true, "녹음 확정을 열지 못했어요");
+        say("말한 내용을 확정하지 못했어요 · 위 칸에 직접 적어 주세요", "alert", 2600);
+        try { if (typeof line53Rec61 === "function") line53Rec61(false); } catch (e) {}
+      }
+      return;
+    }
+    try { return origLine53Go ? origLine53Go.apply(this, arguments) : undefined; }
+    catch (e) { logIt("line53Go", e); }
+  };
+
+  var origStartPickVoice = window.startPickVoice;
+  window.startPickVoice = function () {
+    var form = $("line53-form");
+    if (form && form.classList.contains("rec")) {
+      try { return origStartPickVoice ? origStartPickVoice.apply(this, arguments) : undefined; } catch (e) {}
+      return;
+    }
+    var u = micUsable();
+    if (!u.mic && !u.sr) {
+      micHint70(true, "이 브라우저는 마이크를 막고 있어요");
+      say("마이크가 막혀 있어요 · 키보드 마이크로 말하거나 직접 적어 주세요", "alert", 2800);
+      var inp0 = $("line53-input");
+      try { if (inp0 && inp0.focus) { inp0.removeAttribute("readonly"); inp0.focus(); } } catch (e) {}
+      return;
+    }
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: "microphone" }).then(function (p) {
+          if (p && p.state === "denied") {
+            micHint70(true, "마이크 권한이 꺼져 있어요");
+            say("마이크 권한이 꺼져 있어요 · 키보드 마이크로 말해 주세요", "alert", 2800);
+          } else {
+            micHint70(false);
+          }
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    var r = origStartPickVoice ? origStartPickVoice.apply(this, arguments) : undefined;
+    /* 2.4초 동안 아무 소리도 못 들으면(카톡 인앱 등) 안내를 띄웁니다 — 무반응 방지 */
+    setTimeout(function () {
+      try {
+        var f2 = $("line53-form");
+        if (!f2 || !f2.classList.contains("rec")) return;
+        var heard = $("line53-input") ? String($("line53-input").value || "").trim() : "";
+        if (heard) return;
+        var cap = $("vpill-cap") ? String($("vpill-cap").textContent || "") : "";
+        if (/권한|못 들|지원하지/.test(cap)) micHint70(true, "마이크를 쓸 수 없어요");
+      } catch (e) {}
+    }, 2400);
+    return r;
+  };
+
+  /* ══ (11) 050 안심통화 → 실제 채팅방 복귀 ══════════════════════════ */
+  var LAST_CHAT_ID = "";
+  var origOpenChat = window.openChat;
+  if (typeof origOpenChat === "function") {
+    window.openChat = function (cid) {
+      if (cid) LAST_CHAT_ID = cid;
+      return origOpenChat.apply(this, arguments);
+    };
+  }
+  window.openChatForCall = function (cid) {
+    if (!cid) return;
+    try { if (typeof closeModal === "function") closeModal("safecall-modal"); } catch (e) {}
+    try { if (typeof openChat === "function") openChat(cid); } catch (e) { logIt("openChatForCall", e); }
+  };
+  window.safeCallBackToChat = function () {
+    var id = window.activeChatCallId || LAST_CHAT_ID || "";
+    try { if (typeof closeModal === "function") closeModal("safecall-modal"); } catch (e) {}
+    if (!id) {
+      try { var c = (typeof getMyActiveCall === "function") ? getMyActiveCall() : null; if (c) id = c.id; } catch (e) {}
+    }
+    if (!id) {
+      say("진행 중인 픽에서 다시 열 수 있어요 · [내 픽]에서 채팅을 골라 주세요", "alert", 2600);
+      return;
+    }
+    setTimeout(function () {
+      try { if (typeof openChat === "function") openChat(id); } catch (e) { logIt("safeCallBackToChat", e); }
+    }, 70);
+  };
+
+  /* ══ (3) 내 경로 실도로 좌표를 미리 받아 둡니다 ═════════════════════ */
+  function ensureRoute() {
+    try { if (typeof pr70EnsureRoute === "function") pr70EnsureRoute(); } catch (e) {}
+  }
+  var origRenderRouteBar = window.renderRouteBar;
+  if (typeof origRenderRouteBar === "function") {
+    window.renderRouteBar = function () {
+      var r = origRenderRouteBar.apply(this, arguments);
+      ensureRoute();
+      return r;
+    };
+  }
+  var origSwitchTab70 = window.switchTab;
+  if (typeof origSwitchTab70 === "function") {
+    window.switchTab = function (name) {
+      var r = origSwitchTab70.apply(this, arguments);
+      try {
+        if (name === "map" || name === "calls" || name === "request") ensureRoute();
+        if (name === "request") { try { micHint70(false); } catch (e) {} }
+      } catch (e) {}
+      return r;
+    };
+  }
+  var origRenderCalls70 = window.renderCalls;
+  if (typeof origRenderCalls70 === "function") {
+    window.renderCalls = function () {
+      var r = origRenderCalls70.apply(this, arguments);
+      try { if (typeof pr70ClearMatchCache === "function") pr70ClearMatchCache(); } catch (e) {}
+      return r;
+    };
+  }
+
+  /* ══ 부팅 ═══════════════════════════════════════════════════════════ */
+  function boot70() {
+    try {
+      var dev = $("dev61-b");
+      if (dev) dev.textContent = "v4.5.70 · 캐시 pickrun-shell-v70";
+    } catch (e) {}
+    ensureRoute();
+    try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
+    /* GPS가 새로 잡히면 내 경로(현위치 출발)도 다시 받습니다. */
+    var lastFix = "";
+    setInterval(function () {
+      try {
+        var f = (typeof gpsFix === "function") ? gpsFix() : null;
+        if (!f) return;
+        var k = Number(f.lat).toFixed(3) + "," + Number(f.lng).toFixed(3);
+        if (k === lastFix) return;
+        lastFix = k;
+        if (typeof pr70EnsureRoute === "function") pr70EnsureRoute(true);
+        hereAddr(function (a) {
+          if (!a) return;
+          try { renderRouteBar(); } catch (e) {}
+        });
+      } catch (e) {}
+    }, 6000);
+    setInterval(function () {
+      try {
+        if (window.__prPage === "calls" || window.__prPage === "map") {
+          if (typeof pr70EnsureRoute === "function") pr70EnsureRoute();
+        }
+      } catch (e) {}
+    }, 20000);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot70, 260); });
+  else setTimeout(boot70, 260);
+})();
+</script>
+
+<style id="v570-style">
+/* ══════════════════════════════════════════════════════════════════════
+   픽런 v4.5.70 — 12건 통합 (실도로 경로 · 색 위계 · 결함)
+   · 기존 화면은 지우지 않고 덧붙이기만 합니다(추가하되 날리지 않기).
+   · 색 위계 3단: 차콜 #191F28(담김·완료) · 파랑 #1B64DA(정보·거리) · 노랑 #FFC800(담긴 카드·시그니처)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── (2) 홈 목록 카드 — 대표 배달앱형 개방감(테두리 0 · 1px 구분선) ── */
+#tab-calls #call-list { background: transparent !important; }
+#tab-calls #call-list .call-card.v2 {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #F2F4F6 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 16px 2px !important;
+}
+#tab-calls #call-list .call-card.v2:last-child { border-bottom: 0 !important; }
+#tab-calls #call-list .call-card.v2:active { background: #FAFBFC !important; }
+#tab-calls #call-list .call-card.v2.mine,
+#tab-calls #call-list .call-card.v2.near3 {
+  background: transparent !important;
+  border: 0 !important; border-bottom: 1px solid #F2F4F6 !important;
+  box-shadow: none !important;
+}
+#tab-calls #call-list .call-card.v2.near3 { border-bottom-color: #F2F4F6 !important; }
+/* 글씨 강약 — 제목·금액 진한 검정 / 부가정보 연회색 / 핵심 거리·시간 파랑 */
+#tab-calls #call-list .call-card.v2 .cc-title,
+#tab-calls #call-list .call-card.v2 .cc-l1 b { color: #191F28 !important; font-weight: 700 !important; letter-spacing: -0.01em !important; }
+#call-list .call-card.v2 .cc-name { color: #191F28 !important; font-weight: 700 !important; }
+#call-list .call-card.v2 .cc-price .num { color: #191F28 !important; font-weight: 800 !important; }
+#call-list .call-card.v2 .cc-price .won { color: #191F28 !important; font-weight: 700 !important; }
+#call-list .call-card.v2 .cc-net59 { color: #8B95A1 !important; font-weight: 500 !important; }
+#call-list .call-card.v2 .cc-l2,
+#call-list .call-card.v2 .cc-l2 b { color: #6B7684 !important; font-weight: 500 !important; }
+#call-list .call-card.v2 .cc-l1-ar { color: #C3CAD1 !important; }
+#call-list .call-card.v2 .cc-fee59,
+#call-list .call-card.v2 .cc-fee59 .f59-k,
+#call-list .call-card.v2 .cc-fee59 .f59-client { color: #8B95A1 !important; font-weight: 500 !important; }
+/* 거리·시간은 알약 박스 없이 파란 글씨만 — 카드 안 상자 겹침을 걷어냅니다 */
+#call-list .call-card.v2 .cc-meta2 { color: #1B64DA !important; font-weight: 700 !important; font-size: 13px !important; }
+#call-list .call-card.v2 .cc-pill {
+  background: transparent !important; border: 0 !important;
+  padding: 0 !important; height: auto !important; border-radius: 0 !important;
+  color: #1B64DA !important;
+}
+#call-list .call-card.v2 .cc-pill-row { margin: 0 0 2px !important; }
+#call-list .call-card.v2 .cc-l3 { justify-content: flex-start !important; gap: 6px !important; flex-wrap: wrap !important; }
+#call-list .call-card.v2 .cc-tag { color: #6B7684 !important; background: #F5F6F8 !important; font-weight: 600 !important; }
+#call-list .call-card.v2 .cc-tag.route { color: #1B64DA !important; background: #EDF4FF !important; }
+#call-list .call-card.v2 .cc-tag.urgent { color: #B3123F !important; background: #FDECF1 !important; }
+#call-list .call-card.v2 .cc-sur59 { color: #8B95A1 !important; }
+
+/* ── (8) [물건 받았어요 ›] — 차콜 바탕 + 흰 볼드, 아래 + 버튼과 간격 ── */
+.trk-go.trk-go-photo {
+  background: #191F28 !important;
+  border: 1px solid #191F28 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 1px 0 rgba(25, 31, 40, 0.10) !important;
+}
+/* 하단 도크 안에서도 아래 + 버튼과 18px 떨어지게 (도크 규칙보다 세게) */
+#tab-talk .trk-dock .trk-go.trk-go-photo,
+#tab-talk .trk-dock .trk-slide { margin: 0 0 18px 0 !important; }
+#tab-talk .trk-dock { padding-bottom: 2px !important; }
+.trk-go.trk-go-photo:active { background: #333D4B !important; border-color: #333D4B !important; }
+.trk-go.trk-go-photo *,
+.trk-go.trk-go-photo .tg-txt b,
+.trk-go.trk-go-photo .tg-txt span { color: #FFFFFF !important; }
+.trk-go.trk-go-photo .tg-txt b { opacity: 0.72 !important; font-weight: 600 !important; }
+.trk-go.trk-go-photo .tg-txt span { font-weight: 800 !important; letter-spacing: -0.01em !important; }
+.trk-go.trk-go-photo .duo,
+.trk-go.trk-go-photo .gico { --i1: #FFFFFF !important; --i2: #FFC800 !important; }
+/* 마지막 대면 전달 슬라이드도 같은 차콜 언어로 통일 */
+/* 마지막 대면 전달 슬라이드도 같은 차콜 언어로 통일 (여백은 위 도크 규칙) */
+
+/* ── (10) 마이크가 막힌 브라우저 안내 ─────────────────────────────── */
+.michint70 {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 6px 16px 0; padding: 9px 11px; border-radius: 12px;
+  background: #FFF8DB; border: 1px solid #FFE08A;
+  font-size: 12.5px; font-weight: 600; color: #6B4E00; line-height: 1.45;
+}
+.michint70 b { color: #191F28; font-weight: 800; }
+.michint70.hidden { display: none !important; }
+
+/* ── (12) 진행 카드 — 전화기 옆 [채팅] 말풍선 ─────────────────────── */
+.v53-runner-card .vrc-btns { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.v53-runner-card .vrc-call.vrc-chat70 {
+  color: #FFFFFF; background: #1B64DA; border: 1px solid #1B64DA;
+}
+.v53-runner-card .vrc-call.vrc-chat70 svg { width: 19px; height: 19px; }
+.v53-runner-card .vrc-call.vrc-chat70:active { background: #164FB0; transform: scale(0.96); }
+@media (max-width: 379px) {
+  .v53-runner-card .vrc-btns { gap: 5px; }
+  .v53-runner-card .vrc-call { width: 38px; height: 38px; flex: 0 0 38px; }
+}
+
+/* ── (6) 주소 검색창 최상단 [현재 내 위치 쓰기] ───────────────────── */
+.aim70 {
+  display: flex; align-items: center; gap: 9px; width: calc(100% - 32px);
+  margin: 8px 16px 2px; padding: 13px 14px; min-height: 52px;
+  border: 1px solid #D6E1FF; border-radius: 14px;
+  background: #EDF4FF; color: #1B64DA;
+  font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+  text-align: left; cursor: pointer;
+}
+.aim70 b { color: #191F28; font-weight: 800; }
+.aim70 span { margin-left: auto; font-size: 12px; font-weight: 600; color: #5C6773; }
+.aim70 .duo { width: 20px; height: 20px; --i1: #1B64DA; --i2: #1B64DA; flex: 0 0 20px; }
+.aim70:active { background: #DCE8FF; transform: scale(0.995); }
+.aim70.is-ping .duo { animation: aimPing70 0.42s ease-out; }
+@keyframes aimPing70 { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+
+/* 픽 올리기 첫 화면 — 빨간 경고 대신 연한 안내 (제출 전에 혼내지 않기) */
+.v567-warn.soft {
+  background: #F5F6F8 !important; border: 1px solid #E5E8EB !important;
+  color: #6B7684 !important; font-weight: 600 !important;
+}
+/* ── (1) 담김 버튼 = 진한 차콜 + 노랑 체크 + 흰 글씨 ─────────────────── */
+.ck70 { color: #FFC800 !important; font-weight: 800 !important; margin-right: 3px; font-style: normal; }
+#call-list .call-card.v2 .cc-add2.added,
+#tab-calls #call-list .call-card.v2 .cc-add2.added,
+.map-calls .call-card.v2 .cc-add2.added,
+#tab-map.map46 #map-call-list .call-card.v2 .cc-add2.added,
+#tab-map.map46 #map-call-list .mcall .mc-add.added,
+.mcall .mc-add.added {
+  background: #191F28 !important;
+  border: 1px solid #191F28 !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+#tab-map.map46 #map-call-list .mcall .mc-add.added { border-radius: 10px !important; }
+.mcall .mc-add.added .ck70,
+.sheet-bag-cta.added .ck70 { color: #FFC800 !important; }
+.cc-add2.added .cc-num {
+  background: #FFC800 !important; color: #191F28 !important;
+  border: 0 !important; font-weight: 800 !important;
+  top: -8px !important; right: -2px !important;
+}
+/* 담긴 카드 = 은은한 연노랑 바탕 + 3px 노랑 레일 (테두리 박스 없이도 한눈에) */
+#tab-calls #call-list .call-card.v2.in-course,
+#tab-calls #call-list .call-card.v2.near3.in-course,
+#tab-calls #call-list .call-card.v2.mine.in-course {
+  background: #FFFDF4 !important;
+  border-bottom-color: #F2F4F6 !important;
+  box-shadow: inset 3px 0 0 #FFC800 !important;
+}
+/* 가방 담기 CTA(상세 시트)도 같은 언어 */
+.sheet-bag-cta.added {
+  background: #191F28 !important; border: 1px solid #191F28 !important; color: #FFFFFF !important;
+}
+.sheet-bag-cta.added .sbc-n { color: #FFC800 !important; }
+
+
+/* ── 넓은 화면(700px+) — 하단 고정 바가 앱 기둥(412px) 밖으로 늘어나지 않게 ──
+   v4.5.69에서 코스 바만 묶었는데, 픽 올리기 하단 바(req-bar)가 화면 폭만큼 늘어나
+   본문 카드와 겹쳐 보이던 것을 같은 기준으로 묶습니다. */
+@media (min-width: 700px) {
+  body.req-on .req-bar {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(412px, calc(100vw - 32px)) !important;
+    max-width: 412px !important;
+  }
+}
+</style>
 
 </body>
 </html>
