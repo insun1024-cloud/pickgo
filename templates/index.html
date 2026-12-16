@@ -17363,8 +17363,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     background: #FFFFFF !important; color: #14534E !important;
     border: 0 !important; font-weight: 800 !important;
   }
-  /* 하단 코스 바 — 흰 바탕에 흰 글씨로 안 보이던 첫 줄(ⓐ) 수정 + 금액을 주 정보로 */
-  .course-float .cf-k {
+  /* 하단 코스 바 — 흰 바탕에 흰 글씨로 안 보이던 첫 줄(ⓐ) 수정 + 금액을 주 정보로 */  .course-float .cf-k {
     color: #191F28 !important;
     font-size: 15px !important; font-weight: 800 !important;
     font-variant-numeric: tabular-nums;
@@ -17379,6 +17378,15 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
   }
   @media (max-width: 399px) { .course-float .cf-v2 { display: none !important; } }
+  /* 넓은 화면(PC 1280px 등)에서는 앱 기둥(약 440px) 밖으로 트레이가 늘어나지 않게 — 기둥 폭에 맞춥니다.
+     휴대폰 폭에서는 이 규칙이 적용되지 않습니다(700px 이상에서만). */
+  @media (min-width: 700px) {
+    .course-float {
+      left: max(16px, calc(50% - 206px)) !important;
+      right: auto !important;
+      width: min(412px, calc(100vw - 32px)) !important;
+    }
+  }
   /* 손맛 — 담기 1.025 톡(260ms) · 2·3번째 담기는 트레이가 180ms 톡 */
   #call-list .call-card.cc-pop { animation: ccPop69 260ms var(--pr-spring) !important; }
   @keyframes ccPop69 {
