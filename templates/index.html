@@ -17672,8 +17672,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <span class="live-tag ls-tag" aria-hidden="true">실시간</span>
       <span id="live-strip-text">물건 가지러 가는 중</span>
       <span class="ls-prog" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="ls-count" id="live-strip-count">진행 중 1건</span>
-      <span class="ls-go" aria-hidden="true">보기 ›</span>
+      <!-- v4.5.73 (3번) 배경에 묻히던 [2건 보기 ›]를 흰 알약 버튼 하나로 — 1초에 눌러야 할 것으로 읽힘 -->
+      <span class="ls-cta73" aria-hidden="true"><span class="ls-count" id="live-strip-count">진행 중 1건</span><span class="ls-go">보기 ›</span></span>
     </div>
   </header>
 
@@ -17723,6 +17723,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
               <span class="kro-k">출발</span>
               <button type="button" class="kro-from" onclick="krBarTap('from')" aria-label="출발지 바꾸기">
                 <span id="kr-one-from">현위치</span>
+                <!-- v4.5.73 (5번) 주소 설정형 — 큰 주소 옆 작은 [현재 위치] 연파랑 알약 1줄 -->
+                <span class="kr-now73 hidden" id="kr-one-from-now">현재 위치</span>
               </button>
               <!-- v4.5.66 과녁 조준경 — 정적 'GPS 자동' 글자를 눌러서 현위치를 다시 잡는 버튼으로 -->
               <button type="button" class="kro-ic kro-aim66" id="kro-gps" onclick="event.stopPropagation();prAim66Tap('rfrom', this)" aria-label="현재 위치로 맞추기" title="현재 위치로 맞추기"><svg class="duo" aria-hidden="true"><use href="#du-aim69"/></svg></button>
@@ -17765,6 +17767,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             <span class="kr-edit-rows">
               <button type="button" class="kr-fld" onclick="openAddrFull('rfrom')" aria-label="출발지 바꾸기">
                 <span class="kr-k">출발</span><b id="kr-edit-from">내 위치</b>
+                <!-- v4.5.73 (5번) 펼친 편집 줄에도 같은 [현재 위치] 배지 -->
+                <span class="kr-now73 hidden" id="kr-edit-from-now">현재 위치</span>
               </button>
               <button type="button" class="kr-fld" onclick="openAddrFull('rto')" aria-label="도착지 바꾸기">
                 <span class="kr-k">도착</span><b id="kr-edit-to">어디로 갈까요?</b>
@@ -18145,7 +18149,13 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="m46-tab active" data-mt="near" role="tab" aria-selected="true" onclick="setMapSheetTab('near')">가까운 픽 <b id="m46-near-n">0</b></button>
           <button type="button" class="m46-tab" data-mt="route" role="tab" aria-selected="false" onclick="setMapSheetTab('route')">내 길 위 픽 <b id="m46-route-n">0</b></button>
           <button type="button" class="m46-radius" id="m46-radius" onclick="m46OpenRadius()" aria-label="반경 바꾸기"><i aria-hidden="true"></i><span id="m46-radius-t">500m</span></button>
-          <button type="button" class="m46-refresh" id="m46-refresh" onclick="refreshPicks()" aria-label="지금 뜬 픽 새로 불러오기" title="새 픽"></button>
+          <!-- v4.5.73 (4번) 'C'자처럼 보이던 ::before 원을 걷고, 작고 또렷한 화살표 달린 새로고침 SVG로 -->
+          <button type="button" class="m46-refresh" id="m46-refresh" onclick="refreshPicks()" aria-label="지금 뜬 픽 새로 불러오기" title="새 픽">
+            <svg class="rf73" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M19.4 12a7.4 7.4 0 1 1-2.17-5.23" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M19.5 4.9v4.1h-4.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
         <div class="boundary-panel slim" id="boundary-panel">
         <!-- v4.5.43 (9) 3단계 흐름을 한 줄로 — 지점 → 반경 → 목록 -->
@@ -19681,7 +19691,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v72</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v73</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '개발자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -32798,7 +32808,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.72 업데이트 · 화면 다이어트 · 연결선 4단계 · 도착 버튼 2줄 · 연락 허락 1줄", d: "2026.12.16", n: true,
+    { t: "v4.5.73 업데이트 · 연회색 바탕 + 순백 카드 · 제목 가볍게·가격만 굵게 · [현재 위치] 배지", d: "2026.12.16", n: true,
+      b: "잘 만든 앱들을 나란히 놓고 '왜 우리만 허옇고 껍데기처럼 보이나'를 짚어 반영한 밀도 개편입니다. 1) 바탕과 카드의 층 — 홈·가는 중·내 정보의 바탕을 연회색(#F4F5F7)으로 누르고, 홈 픽 카드·진행 카드·내 정보 섹션·검색 블록만 순백 카드(16px 둥근 모서리)로 띄워 종이처럼 얇아 보이던 느낌을 없앴습니다. 2) 글씨 두께 반전 — 카드 제목은 500으로 가볍게 낮추고 금액(3,920원)만 700으로 굵게 잡아 눈이 먼저 가게 했습니다. 숫자는 자리 고정 숫자(tabular)에 자간을 조여 단위와 붙여 읽힙니다. 3) 누르는 것을 또렷하게 — 상단 실시간 띠의 [3건 보기 ›]를 흰 알약 버튼으로 바꾸고, 하단 내 픽 탭의 작은 점을 진행 중 건수 숫자 배지로 바꿨습니다. 카드의 [담기]와 지도 [이 구역 픽 보기]·[반경 넓히기]는 꽉 찬 차콜 솔리드로 마감했습니다. 4) 군더더기 2건 — [✓ 담김] 카드 왼쪽의 검은 세로 막대기를 지우고, 지도 시트 우측의 'C'자처럼 보이던 새로고침을 작은 화살표 아이콘으로 바꿨습니다. 5) 주소 — 출발지가 내 위치일 때 '원당동(내 위치)'처럼 글자로 붙이지 않고, 주소 옆에 작은 [현재 위치] 연파랑 알약으로 1줄 정돈했습니다. 이용약관 v1.25·사업자 정보 6종·타사 공식 로고·KICC 테스트 결제창·풍무동 테스트 픽 5건·100% 무음은 그대로입니다.", k: ["화면", "카드", "배지"] },
+    { t: "v4.5.72 업데이트 · 화면 다이어트 · 연결선 4단계 · 도착 버튼 2줄 · 연락 허락 1줄", d: "2026.12.16", n: false,
       b: "삼형제(클로드·메타 AI·푸딩) 합동 심사에서 나온 6건을 한 판에 반영했습니다. 1) 픽 올리기 — 아코디언에 3줄 큰 박스로 묻혀 있던 연락 방식을 [전화·채팅 허용 / 채팅만 / 연락 없이 문 앞] 1줄 3분할 버튼으로 끌어올렸고, 고른 값은 픽러너 화면의 050 안심통화·채팅 버튼에 바로 반영됩니다. 2) 출발지 — 동 이름만 남기던 표기를 '마전동 1033'·'장릉로 79'처럼 번지·도로명까지 보여 주고, 말풍선·스크린리더에는 전체 주소를 담았습니다(토스트와 같은 주소). 3) 가는 중 화면 — 전화 옆 파란 채팅 버튼과 아래 [채팅 · 동네이웃] 긴 버튼이 중복되던 것을 걷어내 채팅은 위 1개만 남겼고, '도보' 배지는 부제로 내리며 상태 문구를 1줄로 줄였습니다. 4) 4단계 — 뚝뚝 떨어진 네모 4칸을 점 20px·연결선 2px 스텝 라인으로 바꿨습니다. 지나온 단계는 차콜 원 + 흰 체크, 지금 단계는 차콜 링 + 점, 남은 단계는 회색 테두리이고 스크린리더가 '진행 단계 2/4 · 픽업 이동'을 읽습니다. 5) [도착했어요] — '1번 · 물건 · 도착지' 서브줄 + 큰 '도착했어요 ›' 2줄로 바꾸고, 진행 카드 위쪽이 잘리던 것을 고정부 구분선 + 본문 10px 여백 + 위·아래 페이드로 없앴습니다. 6) 색·글자 다이어트 — 홈 카드를 6줄에서 4줄로(물건 이름 17px / 출발→도착 / 거리·요청자 부담 / 담기) 줄이고, 거리 알약 배경·노란 원 +·연파랑 버튼·파란 채팅 채움·노란 스텝·연노랑 코스 카드를 걷어냈습니다. 하단 탭 글씨는 12px·#6B7684로 올려 흰 바탕 대비 4.6:1을 지켰고, 12px 미만 글씨는 0건입니다. 이용약관·사업자 정보·로고·결제창·풍무동 테스트 픽·무음 원칙은 그대로입니다.", k: ["화면", "4단계", "연락 허락"] },
     { t: "v4.5.71 업데이트 · 100% 무음 · 담김 테두리 제거 · 지도 튕김 0 · 무신사형 정리", d: "2026.12.16", n: false,
       b: "1) 앱 전체 소리 0% — 담기·출발·완료·알림·도착벨·음성 시작음까지 모든 오디오 재생 경로를 차단했습니다(진동만 유지, 오프닝 무음도 그대로). 2) 담긴 카드 — 카드를 감싸던 4면 노란 테두리와 노란 레일을 없애고 평상시와 같은 1px 하단 구분선 위에 은은한 연노랑 바탕(6%)과 차콜 [✓ 담김] 버튼으로만 구분합니다. 3) 지도 튕김·깜빡임 — 6초·20초 타이머와 경로 재요청이 같은 경로를 반복해서 renderMap(prKClear)을 부르지 않게 막았고, 드래그·줌·+/-·터치·휠을 누르는 순간 지도를 잠가(prUserMoved) 새 경로·GPS·홈 가드가 절대 시야를 끌어오지 않습니다. 잠금은 [내 위치] 나침반 버튼을 직접 누를 때만 풀립니다. 4) 상단 필터·탭 — 네모 테두리 칩을 가벼운 밑줄 탭과 테두리 없는 글씨형/연회색 얇은 칩으로 정리했습니다(터치 영역 44px 이상). 5) 내 정보 — 무신사 마이처럼 흰 바탕 프로필 줄 + 3칸 숫자 요약(출금 가능·이번 달 수익·쿠폰, 1px 세로 선) + 8px 연회색 구역 띠 + 박스 없는 리스트 메뉴(제목·한 줄 설명·›)로 개편했습니다. 로그인·로그아웃·쿠폰함·약관·고객지원·사업자 정보는 그대로 동작하고 비로그인 화면도 깨지지 않습니다. 6) 카드 배지를 작은 연회색 톤으로 줄이고 하단 탭 바를 얇은 선형 아이콘·깔끔한 선택 표시로 정돈했습니다.", k: ["무음", "지도", "내 정보"] },
@@ -32896,7 +32908,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.72")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.73")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -38508,14 +38520,20 @@ try {
     raw = String(raw || "").trim();
     if (!raw || raw === "현재 위치") {
       var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치";
-      // [마전동 내 위치] → [마전동(내 위치)]
-      return lab.indexOf(" 내 위치") > 0 ? lab.replace(" 내 위치", "(내 위치)") : lab;
+      // v4.5.73 (5번) "원당동 내 위치"처럼 글자로 붙이지 않고, 주소 옆 [현재 위치] 배지로 뺍니다.
+      var m = lab.match(/^(.*)\s내 위치$/);
+      return m ? m[1] : lab;
     }
     var toks = raw.split(/\s+/).filter(Boolean);
     var kept = toks.filter(function (t) { return !(KR_REGION.test(t) || KR_METRO[t]); });
     var out = (kept.length ? kept : toks).join(" ");
     if (out.length > 22) out = out.slice(0, 21) + "…";
     return out || raw;
+  }
+  // v4.5.73 (5번) 출발지가 내 현위치일 때만 [현재 위치] 알약 배지를 붙입니다.
+  function krFromIsNow() {
+    var raw = String((myRoute && myRoute.from) || "").trim();
+    return !raw || raw === "현재 위치";
   }
   function krFromText() {
     return krFullFrom((myRoute && myRoute.from) || "");
@@ -38534,6 +38552,16 @@ try {
       setText("kr-edit-from", krFromText());
       setText("kr-edit-to", krToText());
     }
+    // v4.5.73 (5번) 큰 주소 옆 작은 [현재 위치] 알약 — 현위치 출발일 때만 (모르는 곳이면 '내 위치' 글자가 남지 않게)
+    var isNow = krFromIsNow();
+    var fromTxt = krFromText();
+    ["kr-one-from-now", "kr-edit-from-now"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      var show = isNow && fromTxt !== "현재 위치";
+      b.classList.toggle("hidden", !show);
+      b.setAttribute("aria-hidden", show ? "false" : "true");
+    });
     // v4.5.72 (2번) 화면엔 짧게("마전동 1033"), 말풍선·스크린리더엔 원문 전체 주소
     var fullFrom = String((myRoute && myRoute.from) || "").trim() ||
       ((typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치");
@@ -40429,8 +40457,20 @@ try {
   function paintTabDot() {
     var dot = $("mypick-tab-dot");
     var act = activeMine();
-    var on = act.length > 0;
-    if (dot) dot.classList.toggle("hidden", !on);
+    var n = act.length;
+    var on = n > 0;
+    // v4.5.73 (3번) 작은 점 → 진행 중 건수 숫자 배지. 1건이어도 '1'이 또렷하게 보입니다.
+    if (dot) {
+      dot.textContent = on ? String(n) : "";
+      dot.classList.toggle("hidden", !on);
+      dot.setAttribute("aria-hidden", on ? "false" : "true");
+      dot.setAttribute("aria-label", on ? ("진행 중 " + n + "건") : "");
+      var tab = dot.closest ? dot.closest(".tab-btn") : null;
+      if (tab) {
+        if (on) tab.setAttribute("aria-label", "내 픽 · 진행 중 " + n + "건");
+        else tab.removeAttribute("aria-label");
+      }
+    }
     var head = $("mp-head-live");
     if (head) head.className = "pr-live" + (on ? "" : " still");
   }
@@ -43353,8 +43393,8 @@ try {
   /* ══ 부팅 ═══════════════════════════════════════════════════════════ */
   function boot70() {
     try {
-      var dev = $("dev61-b");
-      if (dev) dev.textContent = "v4.5.71 · 캐시 pickrun-shell-v72";
+      var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
+      if (dev) dev.textContent = "v4.5.73 · 캐시 pickrun-shell-v73";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -44357,6 +44397,361 @@ try {
   #call-list .call-card.v2 .cc-l3 .cc-fee72 { font-size: 12px; }
   .cp72-opt { font-size: 12.5px; padding: 0 4px; }
   .st72 .s72-labs b { font-size: 12px; }
+}
+</style>
+
+<style id="v573-style">
+/* ══════════════════════════════════════════════════════════════════════
+   픽런 v4.5.73 — 대기업 밀도 개편 (연회색 바탕 · 순백 카드 · 두께 반전 · 솔리드)
+   1) 연회색 바탕 + 순백 둥근 카드 … 허연 껍데기 제거
+   2) 글씨 두께 반전 (제목 500 / 가격 700) · 자간·숫자 정돈
+   3) 솔리드 핵심 버튼 · [N건 보기 ›] 흰 알약 · 내 픽 숫자 배지
+   4) 잔여 군더더기 2건 (담김 카드 검은 세로 막대기 · 'C'자 새로고침)
+   5) 큰 주소 옆 작은 [현재 위치] 연파랑 알약
+   규칙: 새로 쓰는 색은 토큰(var(--c-*))만. 기존 판의 좋은 규칙은 지우지 않고 덮습니다.
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  --c-bg73: #F4F5F7;        /* 바탕 — 카드가 떠 보이게 누르는 연회색 */
+  --c-card73: #FFFFFF;      /* 카드 — 순백 */
+  --c-edge73: #ECEEF2;      /* 카드 1px 경계 */
+  --c-r73: 16px;            /* 카드 둥근 모서리 16px */
+  --c-now-bg73: #E8F1FD;    /* [현재 위치] 알약 연파랑 바탕 */
+  --c-press73: #F7F8FA;     /* 카드 눌림 */
+  --c-ink-press73: #333D4B; /* 차콜 버튼 눌림 */
+  /* 연회색 바탕(#F4F5F7) 위에서도 4.5:1을 넘도록 보조 글씨를 한 단계 진하게 (흰 바탕 5.3:1) */
+  --c-gray1: #626C7B;
+}
+
+/* ══ 1) 층 — 연회색 바탕 위 순백 카드 ══════════════════════════════════ */
+#tab-calls, #tab-talk, #tab-mypickgo { background: var(--c-bg73) !important; }
+/* v4.5.70까지 흰 종이를 만들던 넓은 흰 바탕(구역·머리·필터·목록)은 걷어내고 바탕색을 드러냅니다 */
+#tab-calls .zone-live, #tab-calls .zone-mine,
+#tab-calls .kr-top, #tab-calls .kr-head, #tab-calls #kr-head,
+#tab-calls #kr-filters.kr-filters, #tab-calls #call-list { background: transparent !important; }
+
+/* 홈 첫 줄(5초면 맡겨요) — 흰 카드 */
+#tab-calls .pr-hero.compact {
+  margin: 8px 16px 8px !important;
+  padding: 12px 14px !important;
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+  box-shadow: none !important;
+}
+
+/* 홈 픽 카드 — 흰 판 + 16px 둥근 모서리 + 카드 사이 8px 숨통 */
+#tab-calls #call-list .call-card.v2 {
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+  box-shadow: none !important;
+  padding: 10px 14px !important;
+  margin: 0 0 8px !important;
+}
+#tab-calls #call-list .call-card.v2:last-child { margin-bottom: 12px !important; }
+#tab-calls #call-list .call-card.v2:active { background: var(--c-press73) !important; }
+#tab-calls #call-list .call-card.v2.mine,
+#tab-calls #call-list .call-card.v2.near3 {
+  border: 1px solid var(--c-edge73) !important;
+  background: var(--c-card73) !important;
+}
+
+/* v4.5.73 (4번) 담김 카드 왼쪽 검은 세로 막대기 완전 삭제 — 오른쪽 [✓ 담김] 하나로 구분 */
+#tab-calls #call-list .call-card.v2.in-course,
+#tab-calls #call-list .call-card.v2.near3.in-course,
+#tab-calls #call-list .call-card.v2.mine.in-course,
+#tab-calls #call-list .call-card.v2.in-course:active,
+#call-list .call-card.v2.in-course,
+.map-calls .call-card.v2.in-course {
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+  padding-left: 14px !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+#call-list .call-card.v2.in-course::before,
+#call-list .call-card.v2::before { content: none !important; }
+
+/* 진행(가는 중) 카드 — 연회색 바탕 위 순백 카드 */
+#tab-talk .mission-wrap { margin: 8px 12px 0 !important; }
+#tab-talk .mission-card.live {
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+  box-shadow: none !important;
+}
+
+/* 내 정보 — 계정·안심지수·3칸 요약 = 한 장의 흰 카드 / 메뉴·친구 초대 = 각각 흰 카드 */
+#tab-mypickgo .page-head.my-page-head { background: transparent !important; }
+#tab-mypickgo .my46-account,
+#tab-mypickgo #my-guest-card53 {
+  margin: 6px 12px 0 !important;
+  padding: 12px 14px !important;
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-bottom: 0 !important;
+  border-radius: var(--c-r73) var(--c-r73) 0 0 !important;
+}
+#tab-mypickgo .my46-bat {
+  margin: 0 12px !important;
+  padding: 6px 14px 12px !important;
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+}
+#tab-mypickgo .my71-sum {
+  margin: 0 12px 12px !important;
+  padding: 6px 0 4px !important;
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-top: 0 !important;
+  border-radius: 0 0 var(--c-r73) var(--c-r73) !important;
+}
+#tab-mypickgo .my71-band { display: none !important; }
+/* 비로그인 — 계정 카드 한 장만 남으므로 네 모서리를 다 둥글게 */
+#tab-mypickgo.guest59 .my46-account,
+#tab-mypickgo.guest59 #my-guest-card53 {
+  margin-bottom: 12px !important;
+  border-bottom: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+}
+#tab-mypickgo .my46-grid:not(.my-guest-menu),
+#tab-mypickgo.guest59 .my46-grid.my-guest-menu {
+  margin: 0 12px 10px !important;
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+  overflow: hidden !important;
+}
+#tab-mypickgo .my46-grid button { border-bottom: 1px solid var(--c-hair) !important; }
+#tab-mypickgo .my46-grid button:last-child { border-bottom: 0 !important; }
+#tab-mypickgo .my46-invite {
+  margin: 0 12px 12px !important;
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+}
+#tab-mypickgo .my46-account.bottom {
+  margin: 0 12px 12px !important;
+  background: var(--c-card73) !important;
+  border: 1px solid var(--c-edge73) !important;
+  border-radius: var(--c-r73) !important;
+}
+/* 홈 검색(경로) 블록 — 이미 흰 카드, 모서리만 카드와 같은 16px로 */
+#tab-calls .kr-one { border-radius: var(--c-r73) !important; }
+
+/* ══ 2) 글씨 두께 반전 — 제목은 가볍게, 금액만 굵게 · 숫자·단위 자간 ═══ */
+#tab-calls #call-list .call-card.v2 .cc-title,
+#tab-calls #call-list .call-card.v2 .cc-l1 b {
+  font-weight: 500 !important; letter-spacing: -0.025em !important;
+}
+#call-list .call-card.v2 .cc-name { font-weight: 500 !important; letter-spacing: -0.025em !important; }
+/* 금액만 강하게 — 숫자는 자리 고정(tabular) + 살짝 조인 자간 */
+#tab-calls #call-list .call-card.v2 .cc-price .num,
+#call-list .call-card.v2 .cc-price .num {
+  font-weight: 700 !important; letter-spacing: -0.03em !important;
+  font-variant-numeric: tabular-nums;
+}
+#tab-calls #call-list .call-card.v2 .cc-price .won,
+#call-list .call-card.v2 .cc-price .won { font-weight: 600 !important; letter-spacing: 0 !important; }
+#call-list .call-card.v2 .cc-net59 { font-weight: 500 !important; letter-spacing: -0.01em !important; }
+/* 카드 안 세로 리듬 — 오른쪽 열 간격 0, 3번째 줄 줄간격 1.3 (카드 높이 110px 이하 유지) */
+#tab-calls #call-list .call-card.v2 .cc-side,
+#call-list .call-card.v2 .cc-side { gap: 2px !important; }
+#tab-calls #call-list .call-card.v2 .cc-side .cc-price,
+#tab-calls #call-list .call-card.v2 .cc-side .cc-net59,
+#tab-calls #call-list .call-card.v2 .cc-side .cc-add2 { margin: 0 !important; }
+#tab-calls #call-list .call-card.v2 .cc-l3,
+#call-list .call-card.v2 .cc-l3 { line-height: 1.3 !important; row-gap: 2px !important; }
+#tab-calls #call-list .call-card.v2 .cc-main,
+#call-list .call-card.v2 .cc-main { gap: 3px !important; }
+/* 한 카드 안 글씨 스타일 2단으로 단순화 — 경로는 회색 500, 거리는 파랑 600, 부담은 회색 500 */
+#call-list .call-card.v2 .cc-l2,
+#call-list .call-card.v2 .cc-l2 b { font-weight: 500 !important; letter-spacing: -0.015em !important; }
+#call-list .call-card.v2 .cc-l3 .cc-meta2 {
+  font-weight: 600 !important; letter-spacing: -0.015em !important;
+  font-variant-numeric: tabular-nums;
+}
+#call-list .call-card.v2 .cc-l3 .cc-fee72 { font-weight: 500 !important; letter-spacing: -0.01em !important; }
+#call-list .call-card.v2 .cc-l3 .cc-fee72 b { font-weight: 600 !important; }
+/* 내 정보 제목·숫자도 같은 결 — 800 남발 대신 600~700 */
+#tab-mypickgo .my46-account .ma-id b { font-weight: 700 !important; letter-spacing: -0.02em !important; }
+#tab-mypickgo .my46-bat .mb46-v { font-weight: 700 !important; letter-spacing: -0.02em !important; }
+#tab-mypickgo .my71-sum button b { font-weight: 700 !important; letter-spacing: -0.02em !important; }
+#tab-mypickgo .my-page-head .my-head-t h1 { font-weight: 700 !important; letter-spacing: -0.025em !important; }
+
+/* ══ 3) 솔리드 핵심 버튼 · [N건 보기 ›] 흰 알약 · 내 픽 숫자 배지 ═══════ */
+/* 3-1) 홈 상단 실시간 띠 오른쪽 — 흰 알약 버튼 하나로 (배경에 묻히지 않게) */
+#live-strip.live-strip { gap: 7px !important; }
+#live-strip .ls-cta73 {
+  margin-left: auto; flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 11px;
+  border-radius: 999px;
+  background: var(--c-white);
+}
+#live-strip .ls-cta73 .ls-count {
+  margin-left: 0 !important; flex: 0 0 auto;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--c-ink) !important;
+  font-size: 12.5px !important; font-weight: 700 !important;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+#live-strip .ls-cta73 .ls-go {
+  display: inline-flex !important; align-items: center;
+  margin: 0 !important; padding: 0 !important;
+  background: transparent !important;
+  color: var(--c-ink) !important;
+  font-size: 12.5px !important; font-weight: 700 !important;
+  letter-spacing: -0.02em;
+}
+
+/* 3-1b) 카드의 핵심 액션 [담기] — 꽉 찬 차콜 솔리드 + 흰 글씨 (담기 ↔ ✓ 담김 토글) */
+#tab-calls #call-list .call-card.v2 .cc-add2,
+#call-list .call-card.v2 .cc-add2,
+.map-calls .call-card.v2 .cc-add2 {
+  background: var(--c-ink) !important;
+  border: 1.5px solid var(--c-ink) !important;
+  color: var(--c-white) !important;
+  font-weight: 700 !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-add2,
+#call-list .call-card.v2 .cc-add2 { min-width: 74px !important; padding: 0 12px !important; }
+#tab-calls #call-list .call-card.v2 .cc-add2 .cplus,
+#call-list .call-card.v2 .cc-add2 .cplus,
+.map-calls .call-card.v2 .cc-add2 .cplus { color: var(--c-white) !important; }
+#tab-calls #call-list .call-card.v2 .cc-add2.added,
+#call-list .call-card.v2 .cc-add2.added,
+.map-calls .call-card.v2 .cc-add2.added {
+  background: var(--c-ink) !important;
+  border-color: var(--c-ink) !important;
+  color: var(--c-white) !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-add2.added .cplus,
+#call-list .call-card.v2 .cc-add2.added .cplus { color: var(--c-yellow) !important; }
+#tab-calls #call-list .call-card.v2 .cc-add2:active,
+#call-list .call-card.v2 .cc-add2:active { background: var(--c-ink-press73) !important; }
+
+/* 3-2) 하단 [내 픽] 탭 — 작은 점 대신 진행 중 건수 숫자 배지 */
+.tabbar .tab-live-dot {
+  top: 3px !important; right: 50% !important; transform: translateX(19px) !important;
+  position: absolute !important;
+  width: auto !important; min-width: 18px !important; height: 18px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: var(--c-ink) !important;
+  box-shadow: 0 0 0 2px var(--c-white) !important;
+  color: var(--c-white) !important;
+  font-size: 12px !important; font-weight: 700 !important; font-style: normal !important;
+  line-height: 18px !important; text-align: center; letter-spacing: -0.02em;
+  box-sizing: border-box;
+}
+.tabbar .tab-live-dot.hidden { display: none !important; }
+
+/* 3-3) 핵심 액션은 꽉 찬 솔리드 — 지도 '이 구역 픽 N건 보기' */
+#tab-map .map-see-picks, .map-see-picks {
+  background: var(--c-ink) !important; color: var(--c-white) !important;
+  border: 0 !important; box-shadow: none !important;
+  font-weight: 700 !important; letter-spacing: -0.01em !important;
+}
+#tab-map .map-see-picks:active, .map-see-picks:active { background: var(--c-ink-press73) !important; }
+#tab-map .map-see-picks .ln-ic, .map-see-picks .ln-ic {
+  --i1: var(--c-white) !important; --i2: var(--c-white) !important; color: var(--c-white) !important;
+}
+/* 지도 빈 화면 [반경 넓히기] — 노란 테두리 대신 차콜 솔리드 44px */
+.map-radius-empty button {
+  height: 44px !important; padding: 0 18px !important;
+  border: 0 !important; border-radius: 12px !important;
+  background: var(--c-ink) !important; color: var(--c-white) !important;
+  font-size: 13px !important; font-weight: 700 !important;
+}
+.map-radius-empty button:active { background: var(--c-ink-press73) !important; }
+
+/* ══ 4) 잔여 군더더기 — 'C'자 새로고침 → 작고 또렷한 화살표 SVG ═══════ */
+.m46-tabs .m46-refresh::before,
+.m46-tabs .m46-refresh::after,
+#tab-map.map46 .m46-tabs .m46-refresh::before,
+#tab-map.map46 .m46-tabs .m46-refresh::after { content: none !important; display: none !important; }
+.m46-tabs .m46-refresh,
+#tab-map.map46 .m46-tabs .m46-refresh {
+  width: 44px !important; height: 44px !important; min-height: 44px !important;
+  flex: 0 0 44px !important;
+  border: 0 !important; border-radius: 12px !important;
+  background: transparent !important;
+  color: var(--c-ink) !important;
+  display: inline-flex !important; align-items: center; justify-content: center;
+}
+.m46-tabs .m46-refresh .rf73 { display: block; width: 19px; height: 19px; }
+.m46-tabs .m46-refresh:active,
+#tab-map.map46 .m46-tabs .m46-refresh:active { background: var(--c-press) !important; }
+
+/* ══ 4-1) 진행 카드 안 '지금 단계' 코스 줄 — 검은 세로 막대기 대신 옅은 바탕 ══ */
+#tab-talk .cr-item.current::before,
+.cr-item.current::before { content: none !important; display: none !important; }
+#tab-talk .cr-item.current {
+  background: var(--c-press) !important;
+  border: 1px solid var(--c-line) !important;
+  padding-left: 10px !important;
+}
+
+/* ══ 5) 큰 주소 옆 작은 [현재 위치] 연파랑 알약 ═══════════════════════ */
+#tab-calls .kr-one .kro-from .kr-now73,
+#tab-calls .kr-edit .kr-fld .kr-now73,
+.kr-now73 {
+  flex: 0 0 auto !important;
+  display: inline-flex !important; align-items: center;
+  height: 20px; padding: 0 7px; margin-left: 6px;
+  border-radius: 999px;
+  background: var(--c-now-bg73) !important; color: var(--c-blue) !important;
+  font-size: 12px !important; font-weight: 700 !important; letter-spacing: -0.01em;
+  white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+  line-height: 1;
+}
+#tab-calls .kr-one .kro-from .kr-now73.hidden,
+#tab-calls .kr-edit .kr-fld .kr-now73.hidden,
+.kr-now73.hidden { display: none !important; }
+#tab-calls .kr-one .kro-from { gap: 0 !important; }
+#tab-calls .kr-one .kro-from #kr-one-from {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-weight: 600 !important;
+}
+/* 펼친 편집 줄(출발)도 같은 배지 — 주소는 말줄임 */
+#tab-calls .kr-edit .kr-fld { gap: 6px !important; }
+#tab-calls .kr-edit .kr-fld #kr-edit-from { flex: 0 1 auto; min-width: 0; }
+
+/* ══ 5-1) 연회색 바탕 위 보조 글씨 — #6B7684 리터럴 자리도 4.5:1 넘게 ═══ */
+#tab-calls .kr-switch > span:not(.ks-track),
+#tab-calls .home-biz-link, #tab-calls .home-biz-link .hb-go,
+#tab-calls #kr-live, #tab-calls .section-note,
+#tab-calls #kr-filters .kr-dd span { color: var(--c-gray1) !important; }
+
+/* ══ 5-2) 지도 시트·축척 라벨 — 12px 미만 0 ══════════════════════════════ */
+.map-radius-empty span { font-size: 12.5px !important; color: var(--c-gray1) !important; }
+.map-radius-empty b { font-size: 14px !important; }
+.leaflet-control-scale-line { font-size: 12px !important; color: var(--c-gray2) !important; }
+
+/* ══ 5-3) 내 정보 — 보조 글씨·꺾쇠·푸터 4.5:1 이상 · 12px 이상 ════════ */
+#tab-mypickgo .my46-account .ma-acts button { font-size: 12px !important; }
+#tab-mypickgo .my46-invite .mi46-go { color: var(--c-gray2) !important; }
+/* 푸터는 탭 섹션 밖(페이지 맨 아래)에 있어 전역으로 — 옅은 회색(#8B95A1 3.04:1) → 4.5:1 이상 */
+.app-footer .fl-dot, .app-footer .footer-hint, .app-footer .footer-ver,
+.app-footer .footer-hint b { color: var(--c-gray1) !important; font-size: 12px !important; }
+.app-footer .footer-note,
+.app-footer, .app-footer span,
+.app-footer .footer-tip { color: var(--c-gray1) !important; font-size: 12px !important; }
+#tab-mypickgo .my71-band { background: transparent !important; }
+
+/* ══ 6) 360px 이하 미세 조정 ══════════════════════════════════════════ */
+@media (max-width: 379px) {
+  #tab-calls #call-list .call-card.v2 { padding: 10px 12px !important; }
+  #live-strip .ls-cta73 { height: 30px; padding: 0 9px; gap: 3px; }
+  #live-strip .ls-cta73 .ls-count,
+  #live-strip .ls-cta73 .ls-go { font-size: 12px !important; }
+  .kr-now73 { padding: 0 6px; margin-left: 5px; }
 }
 </style>
 
