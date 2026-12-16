@@ -14006,18 +14006,7 @@
 /* ── (5) 실시간 배달 중 — 지도 156px · 4단계 · 남은 시간 강조 ───────────────── */
 .mission-card.live .live-map-wrap { height: 158px !important; margin-bottom: 12px !important; }
 .mc44-steps i { display: none !important; }
-.st48 {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-  margin: 10px 0 8px;
-}
-.st48 > span {
-  display: flex; align-items: center; justify-content: center;
-  height: 28px; border-radius: 999px; background: #F2F4F6;
-  color: #5C6470; font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em;
-  white-space: nowrap; overflow: hidden;
-}
-.st48 > span.done { background: #FFF4CC; color: #8F6200; }
-.st48 > span.now { background: #191F28; color: #FFFFFF; font-weight: 700; }
+/* v4.5.72 — 4단계는 .st72 연결선 스텝 라인 하나로 통합(옛 .st48 색 규칙 삭제) */
 .mc44-eta { font-size: 13px !important; font-weight: 700 !important; color: #191F28 !important; }
 .mc44-eta b { font-size: 14px !important; font-weight: 700 !important; }
 .mc44-eta em { font-weight: 600 !important; }
@@ -16455,10 +16444,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   .v565-addr .v565-addr-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .v565-addr .v565-addr-ar { flex: 0 0 auto; color: #B0B8C1; font-weight: 700; }
   /* 4칸 스텝을 카드 최상단 16px로 — 지도 위가 아니라 카드 맨 위 */
-  .v565-steps { margin: 0 0 10px !important; }
-  .v565-steps > span { height: 34px !important; font-size: 12.5px !important; border-radius: 10px !important; }
-  .v565-steps > span.done { background: #FFF4CC !important; color: #8F6200 !important; }
-  .v565-steps > span.now { background: #191F28 !important; color: #FFFFFF !important; }
+  /* v4.5.72 — 34px 강제 해제: .st72가 점 20px + 라벨 12px로 스스로 높이를 잡습니다 */
   /* 하단 고정 — 지금 할 1건의 다음 단계 버튼 하나만 탭바 바로 위에 */
   #tab-talk .mission-card.live .trk-go,
   #tab-talk .mission-card.live .trk-slide {
@@ -16524,7 +16510,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   /* 물건 이름은 하단 노란 버튼이 이미 보여 줍니다 — 카드 안에서 또 반복하지 않음 */
   #tab-talk .mission-card.live .mc44-item { display: none !important; }
   #tab-talk .mission-card.live .mc44 { padding-bottom: 8px; }
-  #tab-talk .mission-card.live .st48 { margin-bottom: 6px; }
+  #tab-talk .mission-card.live .st48, #tab-talk .mission-card.live .st72 { margin-bottom: 6px; }
   /* 요청사항 1줄 — 동그라미 아이콘을 덜어 주소 같은 정보에 자리를 넘깁니다 */
   #tab-talk .v53-reqcard .rc-way .rc-ic { display: none !important; }
   #tab-talk .v53-reqcard .rc-k { min-width: 44px; }
@@ -18531,6 +18517,17 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         </div>
       </div>
 
+      <!-- v4.5.72 (1번) 연락 허락 — 아코디언 밖에서 1탭. 3개 큰 박스로 접혀 있던 것을 1줄 3분할로 -->
+      <div class="cp72" role="group" aria-label="연락 허락">
+        <div class="cp72-h">연락 허락</div>
+        <div class="cp72-seg" id="contact-pick-top" role="radiogroup" aria-label="연락 허락 선택">
+          <button type="button" class="cp72-opt" data-contact="부재 시 050 안심통화" role="radio" aria-checked="true" aria-pressed="true" onclick="pickContact('부재 시 050 안심통화', this)">전화·채팅 허용</button>
+          <button type="button" class="cp72-opt" data-contact="채팅만" role="radio" aria-checked="false" aria-pressed="false" onclick="pickContact('채팅만', this)">채팅만</button>
+          <button type="button" class="cp72-opt" data-contact="조용히 문 앞" role="radio" aria-checked="false" aria-pressed="false" onclick="pickContact('조용히 문 앞', this)">연락 없이 문 앞</button>
+        </div>
+        <div class="cp72-note" id="contact-note-text" role="status" aria-live="polite">픽 진행 중에만 050 통화 · 완료 즉시 만료</div>
+      </div>
+
       <!-- v4.5.46 (14) 선택 항목은 1줄 아코디언 — [요청사항·받는 분 추가]를 누를 때만 펼칩니다 -->
       <button type="button" class="req-acc-toggle" id="req-acc-btn" aria-expanded="false" aria-controls="req-acc" onclick="toggleReqAcc()">
         <span class="ra-plus" aria-hidden="true"><svg class="ln-ic"><use href="#ln-plus"/></svg></span>
@@ -18728,25 +18725,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           </div>
         </div>
 
-        <!-- v4.5.16 050 안심통화 — 채팅만(전화 완전 거부) / 부재 시에만 허용 -->
-        <div class="field">
-          <label>연락 방식 <span style="font-weight:600;color:var(--muted-2);">· 미리 정해 두면 연락이 엇갈리지 않아요</span></label>
-          <div class="contact-pick" id="contact-pick" role="radiogroup" aria-label="연락 방식 선택">
-            <button type="button" class="contact-opt" data-contact="채팅만" role="radio" aria-checked="false" onclick="pickContact('채팅만', this)">
-              <span class="co-ico" aria-hidden="true"><svg class="duo" style="width:16px;height:16px;" aria-hidden="true"><use href="#du-chat"/></svg></span>
-              <span class="co-body"><b>채팅만 (전화 완전 거부)</b><span>050 통화 버튼 비활성 · 부재 시 지정한 도어픽·대체 장소로 바로 전환</span></span>
-            </button>
-            <button type="button" class="contact-opt" data-contact="부재 시 050 안심통화" role="radio" aria-checked="false" onclick="pickContact('부재 시 050 안심통화', this)">
-              <span class="co-ico" aria-hidden="true"><svg class="duo" style="width:16px;height:16px;" aria-hidden="true"><use href="#du-phone"/></svg></span>
-              <span class="co-body"><b>부재 시에만 050 안심통화 허용</b><span>픽 진행 중에만 한시적으로 안심번호 연결 · 완료 즉시 자동 만료</span></span>
-            </button>
-            <button type="button" class="contact-opt" data-contact="조용히 문 앞" role="radio" aria-checked="false" onclick="pickContact('조용히 문 앞', this)">
-              <span class="co-ico" aria-hidden="true"><svg class="duo" style="width:18px;height:18px;" aria-hidden="true"><use href="#du-quietdoor"/></svg></span>
-              <span class="co-body"><b>조용히 문 앞 (연락 없이 사진만)</b><span>벨·전화·채팅 요청 없이 문 앞에 두고 사진 1장만 남겨요</span></span>
-            </button>
-          </div>
-          <div class="mini-note" id="contact-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg><span id="contact-note-text">완료 즉시 안심번호가 만료되고, 상대 번호는 서로에게 저장되지 않아요</span></div>
-        </div>
+        <!-- v4.5.72 (1번) 연락 방식 3박스는 위 [연락 허락] 1줄 세그먼트로 올렸습니다(여기 중복 없음) -->
 
         <!-- v4.5.11 차량 수평 운반 — 케이크·꽃은 자동 체크, 직접 체크도 가능 -->
         <div class="field">
@@ -19702,7 +19681,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v71</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v72</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '개발자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -24228,7 +24207,13 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       </button>`;
     }
     if (step === 1) {
-      return `<button type="button" class="trk-go" onclick="advanceMission('${c.id}')"><svg class="duo mono gico" aria-hidden="true"><use href="#du-pin"/></svg>도착했어요 ›</button>`;
+      // v4.5.72 (5번) — [도착했어요 ›]만 뜨던 버튼을 2줄로: 위 = 순번 · 물건 · 도착지
+      const toShort = shortPlace(c.to_loc);
+      const arrLabel = (pos ? pos + "번 · " : "") + callParts(c).name + (toShort ? " · " + toShort : "");
+      return `<button type="button" class="trk-go trk-go-arrive" onclick="advanceMission('${c.id}')">
+        <span class="tg-ico" aria-hidden="true"><svg class="duo mono gico" aria-hidden="true"><use href="#du-pin"/></svg></span>
+        <span class="tg-txt"><b>${esc(arrLabel)}</b><span>도착했어요 ›</span></span>
+      </button>`;
     }
     if (step === 2 && face) {
       return trkSlideHtml(c);
@@ -24390,7 +24375,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         <div class="live-map-wrap">
           <div class="tm-map" id="trk-map"></div>
           <!-- v4.5.68 (1) 지도 위에 둥둥 뜨던 캐릭터 동그라미는 지도를 가려서 걷어냈습니다 — 상태 줄로 이동 -->
-          <span class="lm-runner" id="lm-chip"><i class="lm-live" style="display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:#FFC800;display:inline-block;"></span>실시간</i> · ${pos}번째 · 전체 약 ${totalMin}분</span>
+          <span class="lm-runner" id="lm-chip"><i class="lm-live" style="display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--c-white);display:inline-block;"></span>실시간</i> · ${pos}번째 · 전체 약 ${totalMin}분</span>
         </div>
         <div class="lm-eta-line">
           <span class="lm-live"><i aria-hidden="true"></i>${curStep === 0 ? "물건 가지러 이동 중" : "다음 전달지로 이동 중"}</span>
@@ -24403,7 +24388,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             <span class="mc44-tag"><i aria-hidden="true"></i>지금 가는 중</span>
             <span class="mc44-eta">${pos}번 도착 <b>${esc(arriveText)}</b> <em>· 전체 약 ${totalMin}분</em></span>
           </div>
-          <div class="st48" aria-hidden="true">${pr48Steps(curStep)}</div>
+          <div class="st72" role="group" aria-label="${pr48Aria(curStep)}">${pr48Steps(curStep)}</div>
           <div class="mc44-item">${esc(callParts(cur).name)}</div>
           <div class="mc44-line">${esc(w.kick)} · <b>${esc(shortPlace(curStep === 0 ? cur.from_loc : cur.to_loc))}</b> · ${pos}번째 / ${list.length}건</div>
           <div class="mc44-settle" id="settle-hero">
@@ -24420,11 +24405,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
                <span class="tsl-go" aria-hidden="true">›</span>
              </button>`
           : photoButtonHtml(cur, pos)}</div>
-        <div class="trk-quick">
-          <button type="button" class="tq-chat" onclick="openChat('${cur.id}')"><svg class="duo" aria-hidden="true"><use href="#du-chat"/></svg><span>채팅 · ${esc(partner)}</span></button>
-          ${ownerView ? `<button type="button" class="tq-chat" onclick="shareTrackLink('${cur.id}')"><svg class="duo" aria-hidden="true"><use href="#du-link2"/></svg><span>받는 분께 위치 공유</span></button>` : ""}
-          ${curStep >= 1 ? `<button type="button" class="tq-help" onclick="openHelpRequest('${cur.id}')"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</button>` : ""}
-        </div>
+        <!-- v4.5.72 (3번) 아래 중복 [채팅 · 동네이웃]·위치 공유는 걷어냈습니다 — 위 전화·채팅 2개와 도크 하나로 충분.
+             도움·문제 신고는 [정산·도구 더보기] 접힘 안에 그대로 있습니다. -->
 
         <div class="course-run">${rows}</div>
         <!-- v4.5.24 2) 카드 아래 중복 꼬리(누가·단계·지연·또 하나의 버튼)는 이 접기 안으로만 -->
@@ -24548,7 +24530,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             <span class="mc44-tag"><i aria-hidden="true"></i>매칭 대기</span>
             <span class="mc44-eta">15분 안에 수락 없으면 <b>자동 취소</b></span>
           </div>
-          <div class="st48" aria-hidden="true">${pr48Steps(-1)}</div>
+          <div class="st72" role="group" aria-label="${pr48Aria(-1)}">${pr48Steps(-1)}</div>
           <div class="mc44-item">${esc(callParts(c).name)}</div>
           <div class="mc44-line"><b>${esc(shortPlace(c.from_loc))}</b> 근처 픽러너를 찾고 있어요 · ${esc(transitLabel(e.mode))} 약 ${Number(e.mins) || 0}분</div>
         </div>
@@ -24626,7 +24608,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             <span class="mc44-tag"><i aria-hidden="true"></i>지금 가는 중</span>
             <span class="mc44-eta">도착 예정 <b>${esc(etaM.windowText || etaM.arriveText)}</b> <em>· 약 ${Number(etaM.mins) || 0}분</em></span>
           </div>
-          <div class="st48" aria-hidden="true">${pr48Steps(step)}</div>
+          <div class="st72" role="group" aria-label="${pr48Aria(step)}">${pr48Steps(step)}</div>
           <div class="mc44-item">${esc(callParts(m).name)}</div>
           <div class="mc44-line">${esc(w.kick)} · <b>${esc(shortPlace(step === 0 ? m.from_loc : m.to_loc))}</b> · ${esc(transitLabel(etaM.mode))} 기준</div>
           <div class="mc44-settle" id="settle-hero">
@@ -24637,11 +24619,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         </div>
         ${delayBannerHtml60(m, ownerView)}
         <div class="trk-dock">${bigButton}</div>
-        <!-- v4.5.24 2) 중복 버튼·빠른 멘트·진행 단계는 없앨고 — 작은 [채팅] 하나만 -->
-        <div class="trk-quick">
-          <button type="button" class="tq-chat" onclick="openChat('${m.id}')"><svg class="duo" aria-hidden="true"><use href="#du-chat"/></svg><span>채팅 · ${esc(ownerView ? (m.picker_nick || "픽러너") : (m.owner_nick || "맡기는 분"))}</span></button>
-          ${step >= 1 ? `<button type="button" class="tq-help" onclick="openHelpRequest('${m.id}')"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg>도움·문제 신고</button>` : ""}
-        </div>
+        <!-- v4.5.72 (3번) 아래 중복 [채팅] 버튼 삭제 — 같은 화면에 채팅 버튼은 위 전화 옆 하나뿐입니다.
+             도움·문제 신고는 [정산·도구 더보기] 접힘 안에 그대로 있습니다. -->
         <div class="mission-route" style="margin-top:2px;">${esc(m.from_loc)}<svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg>${esc(m.to_loc)}</div>
         <div class="trk-fold" id="trk-fold">
           <button type="button" class="trk-fold-btn" onclick="toggleTrkFold()" aria-expanded="false" aria-controls="trk-fold-body">
@@ -26185,7 +26164,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         });
       }
       if (opt.contact) {
-        const cb = [...document.querySelectorAll("#contact-pick .contact-opt")]
+        const cb = [...document.querySelectorAll("[data-contact]")]
           .find(b => (b.dataset.contact || "") === opt.contact);
         if (cb && typeof pickContact === "function") pickContact(opt.contact, cb);
         else contactMode = opt.contact;
@@ -26486,17 +26465,36 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (window.__prSetHomeRadius) window.__prSetHomeRadius(homeRadius); else renderCalls();
   }
   /* ── v4.5.48 (5) 4단계 진행 — 수락 → 픽업 이동 → 전달 중 → 완료 ───────── */
-  function pr48Steps(step, done) {
-    const labels = ["수락", "픽업 이동", "전달 중", "완료"];
+  var ST72_LABELS = ["수락", "픽업 이동", "전달 중", "완료"];
+  function pr48Cur(step, done) {
     // step 0 = 물건 가지러 이동 중 → 이미 수락됨. 그래서 현재 칸은 step+1입니다.
-    const s0 = Math.max(0, Math.min(3, Number(step) || 0));
     const raw = Number(step);
-    let cur = raw < 0 ? -1 : (s0 === 0 ? 1 : s0 === 1 ? 2 : s0 === 2 ? 2 : 3);
-    if (done) cur = 3;
-    return labels.map(function (t, i) {
-      const cls = i < cur ? "done" : (i === cur ? "now" : "");
-      return '<span' + (cls ? ' class="' + cls + '"' : "") + ">" + t + "</span>";
-    }).join("");
+    const s0 = Math.max(0, Math.min(3, Number(step) || 0));
+    if (done) return 3;
+    if (raw < 0) return -1;
+    return (s0 === 0 ? 1 : s0 === 1 ? 2 : s0 === 2 ? 2 : 3);
+  }
+  // v4.5.72 (4번) 네모 4칸 나열 폐기 — 점 20px + 연결선 2px + 손수 그린 체크
+  function pr48Steps(step, done) {
+    const cur = pr48Cur(step, done);
+    var cells = "", labs = "";
+    for (var i = 0; i < 4; i++) {
+      var cls = i < cur ? "done" : (i === cur ? "now" : "");
+      var node = i < cur
+        ? '<span class="s72-node done"><svg class="ck72" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6.2 5 9l5-6"/></svg></span>'
+        : (i === cur ? '<span class="s72-node now"><i></i></span>' : '<span class="s72-node"></span>');
+      cells += '<span class="s72-cell' + (cls ? " " + cls : "") + '">' + node +
+        (i < 3 ? '<span class="s72-line' + (i < cur ? " done" : "") + '"></span>' : "") + "</span>";
+      labs += "<b" + (cls ? ' class="' + cls + '"' : "") + ">" + ST72_LABELS[i] + "</b>";
+    }
+    return '<span class="s72-row" aria-hidden="true">' + cells + '</span>' +
+      '<span class="s72-labs" aria-hidden="true">' + labs + "</span>";
+  }
+  // 스크린리더가 읽는 한 줄 — "진행 단계 2/4 · 픽업 이동"
+  function pr48Aria(step, done) {
+    const cur = pr48Cur(step, done);
+    if (cur < 0) return "진행 단계 시작 전 · 픽러너를 찾는 중";
+    return "진행 단계 " + (cur + 1) + "/4 · " + ST72_LABELS[cur];
   }
 
   /* ── v4.5.48 (4) 말로·캡처로 채운 뒤 1줄 확인 배너 ──────────────────── */
@@ -26948,16 +26946,16 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       const fromLab59 = placeLabel59(c.from_loc);
       const toLab59 = placeLabel59(c.to_loc);
       const distLine59 = (nearNow > 0 ? (nearNow >= 1000 ? (nearNow / 1000).toFixed(1) + "km" : nearNow + "m") : "거리 계산 중")
-        + " · 도보 약 " + walkMin59(c) + "분";
+        + " · 도보 " + walkMin59(c) + "분";
       const sur59 = surchargeLine59(c);
       // v4.5.46 (8)(9) 특이사항은 카드당 딱 1개 — 긴급(코랄) 또는 내 길 +N분(앰버)
+      // v4.5.72 (6번) 특이사항은 알약 배경 없는 글씨만 — 색은 '혜택·주의' 한 곳에만
       const accentTag = flash
-        ? '<span class="cc-tag urgent">긴급</span>'
+        ? '<span class="cc-tagtxt urgent">긴급</span>'
         : (onMyWay && etaChip(c) && etaChip(c) !== "우회 없음" && etaChip(c) !== "방금"
-          ? `<span class="cc-tag route">내 길 ${esc(etaChip(c))}</span>`
-          : (wet ? '<span class="cc-tag wet">비·눈</span>' : ""));
-      // v4.5.59 거리 줄 태그 — 긴급/내 길/비·눈 + 무게
-      const tags59 = [accentTag, kgTxt ? `<span class="cc-tag">${esc(kgTxt)}</span>` : ""].filter(Boolean).join("");
+          ? `<span class="cc-tagtxt route">내 길 ${esc(etaChip(c))}</span>`
+          : (wet ? '<span class="cc-tagtxt">비·눈</span>' : ""));
+      const kgTag59 = kgTxt ? `<span class="cc-tagtxt">${esc(kgTxt)}</span>` : "";
       // v4.5.31 [3] 목록 2~3번째 사이 1줄 혜택 띠 — 스크롤 끝까지 안 내려도 혜택이 바로 보입니다.
       const giftBand = false
         ? `<button type="button" class="list-gift" onclick="openInviteQuick()" aria-label="친구 초대 혜택 보기 · 둘 다 500원 무료 + 2시간 우선 매칭권">
@@ -26973,21 +26971,20 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         <div class="cc-thumb">${thumbHtml(c, p.name)}</div>
         <div class="cc-main">
           ${isDemo59(c) ? '<span class="demo-tag59">예시 화면 — 실제 픽이 아니에요</span>' : ''}
-          <!-- v4.5.68 (7) 카드 왼쪽 포인트 알약 1개 — 연파랑 바탕 + 파랑 글씨(거리·도보 시간) -->
-          <div class="cc-pill-row"><span class="cc-pill"><span class="cc-meta2">${esc(distLine59)}</span></span></div>
-          <div class="cc-l1"><b class="cc-title">${esc(p.name)}</b></div>
+          <!-- v4.5.72 (6번) 카드 4줄 — ① 물건 이름 ② 출발 → 도착 ③ 거리·무게 + 요청자 부담 ④ [담기]
+               거리 알약 배경은 걷어내고 파랑 글씨만 남겼습니다(노랑·파랑 면 0). -->
+          <div class="cc-l1"><b class="cc-title">${esc(p.name)}</b>${accentTag}</div>
           <div class="cc-l2">
             <b>${esc(fromLab59)}</b>
             <span class="cc-l1-ar" aria-hidden="true">→</span>
             <b>${esc(toLab59)}</b>
           </div>
           <div class="cc-l3">
-            ${tags59}
+            <span class="cc-meta2">${esc(distLine59)}</span>
+            ${kgTag59}
+            <span class="cc-fee72">요청자 부담 <b>${clientTotal59.toLocaleString()}원</b></span>
+            ${sur59 ? `<span class="cc-tagtxt">${esc(sur59)}</span>` : ""}
           </div>
-          <div class="cc-fee59">
-            <span class="f59-k">요청자 부담</span><span class="f59-client">${clientTotal59.toLocaleString()}원</span>
-          </div>
-          ${sur59 ? `<div class="cc-sur59">${esc(sur59)}</div>` : ""}
         </div>
         <div class="cc-side">
           <span class="cc-price"><span class="num">${runnerNet59.toLocaleString()}</span><span class="won">원</span></span>
@@ -31585,16 +31582,17 @@ try {
   function pickContact(mode, el) {
     // v4.5.23 연락 방식 3종: 채팅만 / 부재 시 050 안심통화 / 조용히 문 앞
     contactMode = (mode === "채팅만" || mode === "조용히 문 앞") ? mode : "부재 시 050 안심통화";
-    document.querySelectorAll("#contact-pick .contact-opt").forEach(b => {
+    document.querySelectorAll("#contact-pick-top .cp72-opt, #contact-pick .contact-opt, [data-contact]").forEach(b => {
       const on = b.dataset.contact === contactMode;
       b.classList.toggle("on", on);
       b.setAttribute("aria-checked", on ? "true" : "false");
+      if (b.classList.contains("cp72-opt")) b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     setText("contact-note-text", contactMode === "채팅만"
-      ? "전화를 받지 않아요 · 부재 시 지정한 도어픽·대체 장소로 바로 전환돼요"
+      ? "부재 시 도어픽·대체 장소로 바로 전환돼요"
       : contactMode === "조용히 문 앞"
-        ? "벨·전화·채팅 요청 없이 문 앞에 두고 사진 1장만 남겨요 · 완료되면 사진으로 알려드려요"
-        : "완료 즉시 안심번호가 만료되고, 상대 번호는 서로에게 저장되지 않아요");
+        ? "벨·전화·채팅 없이 문 앞에 사진 1장만 남겨요"
+        : "픽 진행 중에만 050 통화 · 완료 즉시 만료");
     const callBtn = document.getElementById("chat-050-btn");
     if (callBtn) {
       const deny = contactMode !== "부재 시 050 안심통화";
@@ -32800,7 +32798,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.71 업데이트 · 100% 무음 · 담김 테두리 제거 · 지도 튕김 0 · 무신사형 정리", d: "2026.12.16", n: true,
+    { t: "v4.5.72 업데이트 · 화면 다이어트 · 연결선 4단계 · 도착 버튼 2줄 · 연락 허락 1줄", d: "2026.12.16", n: true,
+      b: "삼형제(클로드·메타 AI·푸딩) 합동 심사에서 나온 6건을 한 판에 반영했습니다. 1) 픽 올리기 — 아코디언에 3줄 큰 박스로 묻혀 있던 연락 방식을 [전화·채팅 허용 / 채팅만 / 연락 없이 문 앞] 1줄 3분할 버튼으로 끌어올렸고, 고른 값은 픽러너 화면의 050 안심통화·채팅 버튼에 바로 반영됩니다. 2) 출발지 — 동 이름만 남기던 표기를 '마전동 1033'·'장릉로 79'처럼 번지·도로명까지 보여 주고, 말풍선·스크린리더에는 전체 주소를 담았습니다(토스트와 같은 주소). 3) 가는 중 화면 — 전화 옆 파란 채팅 버튼과 아래 [채팅 · 동네이웃] 긴 버튼이 중복되던 것을 걷어내 채팅은 위 1개만 남겼고, '도보' 배지는 부제로 내리며 상태 문구를 1줄로 줄였습니다. 4) 4단계 — 뚝뚝 떨어진 네모 4칸을 점 20px·연결선 2px 스텝 라인으로 바꿨습니다. 지나온 단계는 차콜 원 + 흰 체크, 지금 단계는 차콜 링 + 점, 남은 단계는 회색 테두리이고 스크린리더가 '진행 단계 2/4 · 픽업 이동'을 읽습니다. 5) [도착했어요] — '1번 · 물건 · 도착지' 서브줄 + 큰 '도착했어요 ›' 2줄로 바꾸고, 진행 카드 위쪽이 잘리던 것을 고정부 구분선 + 본문 10px 여백 + 위·아래 페이드로 없앴습니다. 6) 색·글자 다이어트 — 홈 카드를 6줄에서 4줄로(물건 이름 17px / 출발→도착 / 거리·요청자 부담 / 담기) 줄이고, 거리 알약 배경·노란 원 +·연파랑 버튼·파란 채팅 채움·노란 스텝·연노랑 코스 카드를 걷어냈습니다. 하단 탭 글씨는 12px·#6B7684로 올려 흰 바탕 대비 4.6:1을 지켰고, 12px 미만 글씨는 0건입니다. 이용약관·사업자 정보·로고·결제창·풍무동 테스트 픽·무음 원칙은 그대로입니다.", k: ["화면", "4단계", "연락 허락"] },
+    { t: "v4.5.71 업데이트 · 100% 무음 · 담김 테두리 제거 · 지도 튕김 0 · 무신사형 정리", d: "2026.12.16", n: false,
       b: "1) 앱 전체 소리 0% — 담기·출발·완료·알림·도착벨·음성 시작음까지 모든 오디오 재생 경로를 차단했습니다(진동만 유지, 오프닝 무음도 그대로). 2) 담긴 카드 — 카드를 감싸던 4면 노란 테두리와 노란 레일을 없애고 평상시와 같은 1px 하단 구분선 위에 은은한 연노랑 바탕(6%)과 차콜 [✓ 담김] 버튼으로만 구분합니다. 3) 지도 튕김·깜빡임 — 6초·20초 타이머와 경로 재요청이 같은 경로를 반복해서 renderMap(prKClear)을 부르지 않게 막았고, 드래그·줌·+/-·터치·휠을 누르는 순간 지도를 잠가(prUserMoved) 새 경로·GPS·홈 가드가 절대 시야를 끌어오지 않습니다. 잠금은 [내 위치] 나침반 버튼을 직접 누를 때만 풀립니다. 4) 상단 필터·탭 — 네모 테두리 칩을 가벼운 밑줄 탭과 테두리 없는 글씨형/연회색 얇은 칩으로 정리했습니다(터치 영역 44px 이상). 5) 내 정보 — 무신사 마이처럼 흰 바탕 프로필 줄 + 3칸 숫자 요약(출금 가능·이번 달 수익·쿠폰, 1px 세로 선) + 8px 연회색 구역 띠 + 박스 없는 리스트 메뉴(제목·한 줄 설명·›)로 개편했습니다. 로그인·로그아웃·쿠폰함·약관·고객지원·사업자 정보는 그대로 동작하고 비로그인 화면도 깨지지 않습니다. 6) 카드 배지를 작은 연회색 톤으로 줄이고 하단 탭 바를 얇은 선형 아이콘·깔끔한 선택 표시로 정돈했습니다.", k: ["무음", "지도", "내 정보"] },
     { t: "v4.5.70 업데이트 · 실제 도로 경로 · 경로 띠 200m · 진녹색 퇴출 · 담김 차콜+노랑 · 12건", d: "2026.12.16", n: false,
       b: "짚어 주신 12건을 한 판에 반영했습니다. 1) 지도 — 출발지와 도착지를 일직선으로 뚫던 경로선을 실제 도로·골목을 따라 꼬불꼬불 그립니다(무료 OSRM · 유료 API 0원 · 같은 구간은 캐시, 3초 늦으면 직선으로 조용히 대체). 2) [가는 길 픽] — 내 출발→도착 경로선 좌우 200m 띠 안에 픽업지나 도착지가 들어오는 픽만 정확히 계산합니다(동네 이름 맞히기 방식 폐기). [내 주변 픽]은 지금 위치 기준 원형 반경 그대로예요. 3) 색 — 눈에 거슬리던 진녹색 계열을 앱 전체에서 0% 지웠습니다. [✓ 담김]은 진한 차콜 바탕 + 노랑 체크 + 흰 글씨, 담긴 카드는 노랑 레일, 완료는 차콜, 거리·시간은 파랑, 시그니처 노랑은 담긴 카드와 최종 결정에만. 4) 나침반 — [검단동]처럼 동 이름만 찍히던 것을 카카오 좌표→주소 변환으로 도로명 주소·건물명까지 채웁니다(0원). 5) 양방향 현위치 — 주소 검색창 맨 위에 [현재 내 위치 쓰기] 1탭을 넣고, 픽 올리기 출발·도착 두 칸 모두 나침반으로 즉시 채울 수 있어요. 6) 픽 올리기 — 출발지에 [현재 위치]가 자동으로 박히지 않습니다. 가게→지인처럼 제3자끼리 보내는 심부름도 그대로 적을 수 있어요. 7) [물건 받았어요] — 노란 바탕 두 줄 검정 글씨를 차콜 바탕 + 흰 볼드로 바꾸고 아래 + 버튼과 간격을 띄웠습니다. 8) 당겨서 새로고침 — [픽 잡기]에서만 동작합니다. 내 픽·픽 올리기·내 정보에서 스크롤하다 [✓ 새 픽을 불러왔어요]가 뜨지 않아요. 9) 한 줄 말로 주문 — 녹음 중 [↑]가 확정으로 정확히 이어지고, 카톡 인앱처럼 마이크가 막힌 곳에서는 무반응 대신 키보드 마이크 안내를 띄웁니다. 10) 050 안심통화 [채팅으로 돌아가기] — 뒤 화면으로 튕기지 않고 그 픽의 채팅방이 바로 열립니다. 11) 채팅 재진입 — 진행 중 카드의 전화기 옆에 [채팅] 말풍선을 나란히 두어 1탭으로 들어갑니다. 12) 홈 목록 — 카드 바깥 둥근 테두리를 걷고 1px 구분선으로 숨통을 틔웠습니다. 제목·금액은 진한 검정, 부가정보는 연회색, 거리·시간은 파랑으로 읽는 순서를 만들었어요.", },
@@ -32896,7 +32896,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.71")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.72")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -38499,15 +38499,28 @@ try {
   function krRouteSet() {
     return !!String((myRoute && myRoute.to) || "").trim();
   }
-  function krFromText() {
-    var raw = String((myRoute && myRoute.from) || "").trim();
+  /* v4.5.72 (2번) 출발지 1줄 — 공용 routeSummaryName/shortPlace는 그대로 두고(전역 회귀 방지),
+     출발지 칸 전용 헬퍼가 "마전동 1033" / "장릉로 79" 수준까지 보여 줍니다(토스트와 같은 주소). */
+  var KR_REGION = /(특별시|광역시|특별자치시|특별자치도|시|도|구|군)$/;
+  var KR_METRO = { "서울": 1, "인천": 1, "부산": 1, "대구": 1, "광주": 1, "대전": 1, "울산": 1, "세종": 1,
+                   "경기": 1, "강원": 1, "충북": 1, "충남": 1, "전북": 1, "전남": 1, "경북": 1, "경남": 1, "제주": 1 };
+  function krFullFrom(raw) {
+    raw = String(raw || "").trim();
     if (!raw || raw === "현재 위치") {
       var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치";
       // [마전동 내 위치] → [마전동(내 위치)]
       return lab.indexOf(" 내 위치") > 0 ? lab.replace(" 내 위치", "(내 위치)") : lab;
     }
-    return (typeof routeSummaryName === "function") ? routeSummaryName(raw) : raw;
+    var toks = raw.split(/\s+/).filter(Boolean);
+    var kept = toks.filter(function (t) { return !(KR_REGION.test(t) || KR_METRO[t]); });
+    var out = (kept.length ? kept : toks).join(" ");
+    if (out.length > 22) out = out.slice(0, 21) + "…";
+    return out || raw;
   }
+  function krFromText() {
+    return krFullFrom((myRoute && myRoute.from) || "");
+  }
+  try { window.krFullFrom = krFullFrom; } catch (e) {}
   function krToText() {
     var to = String((myRoute && myRoute.to) || "").trim();
     if (!to) return "어디로 갈까요?";
@@ -38521,6 +38534,15 @@ try {
       setText("kr-edit-from", krFromText());
       setText("kr-edit-to", krToText());
     }
+    // v4.5.72 (2번) 화면엔 짧게("마전동 1033"), 말풍선·스크린리더엔 원문 전체 주소
+    var fullFrom = String((myRoute && myRoute.from) || "").trim() ||
+      ((typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치");
+    ["kr-from", "kr-edit-from"].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      e.title = fullFrom;
+      e.setAttribute("aria-label", "출발지 " + fullFrom);
+    });
     var toEl = document.getElementById("kr-to");
     if (toEl) {
       toEl.textContent = krToText();
@@ -41083,32 +41105,40 @@ try {
     /* 상단 '실시간' 골드 배지 → 딥틸 닷 한 줄 (지도 가림 0) */
     $$(".lm-top, .lm-runner, #lm-chip", card).forEach(function (el) { el.style.display = "none"; });
 
-    /* 이동수단은 마커가 아니라 카드 텍스트 배지 */
+    /* 이동수단은 마커가 아니라 카드 부제(동네이웃 · 요청자 · 도보)로 내립니다 */
     try {
-      if (!card.querySelector(".v53-runner-card")) {
-        var mode = (c.transit || c.course_mode || (typeof transitMode !== "undefined" ? transitMode : "walk"));
-        var label = (typeof transitLabel === "function") ? transitLabel(mode) : "도보";
-        var step = num(c.step);
-        // v4.5.57 조사 보정 — 대중교통만 받침이 있어 '으로', 나머지(도보·자전거·킥보드·자동차·오토바이)는 '로'
-        // v4.5.64 (2) — '자동차으로'로 찍히던 것을 바로잡았습니다(자동차 → 자동차로).
-        var ro = /통$/.test(label) ? "으로" : "로";
-        var word = step === 0 ? label + ro + " 물건 가지러 가는 중" : (step >= 2 ? "도착지로 가는 중" : label + ro + " 가는 중");
-        if (c.status === "open") word = "주변 픽러너에게 알리는 중";
-        var pos = num(c.course_pos);
-        if (pos > 1) word = pos + "번째 · " + word;
+      var mode = (c.transit || c.course_mode || (typeof transitMode !== "undefined" ? transitMode : "walk"));
+      var label = (typeof transitLabel === "function") ? transitLabel(mode) : "도보";
+      var step = num(c.step);
+      // v4.5.72 (3번) — 배지 대신 부제, 상태문구는 1줄에 들어가는 짧은 문장
+      var word = step === 0 ? "물건 가지러 가는 중"
+        : (step >= 2 ? "도착지로 가는 중" : "물건 받아 출발했어요");
+      if (c.status === "open") word = "주변 픽러너에게 알리는 중";
+      var pos = num(c.course_pos);
+      if (pos > 1) word = pos + "번째 · " + word;
+      var who = ownerView ? (c.picker_nick || "픽러너") : (c.owner_nick || "맡기는 분");
+      var sub = who + (ownerView ? "" : " · 요청자") + " · " + label;
+      var rcEl = card.querySelector(".v53-runner-card");
+      if (!rcEl) {
         var rc = '<div class="v53-runner-card"><span class="v53-mate" aria-hidden="true">' +
           (typeof prMateSvg === "function" ? prMateSvg(18) : "") + "</span>" +
-          '<span class="v53-mode-badge">' + esc2(label) + "</span>" +
-          '<div class="vrc-b"><b>' + esc2(word) + "</b><span>" + esc2(ownerView ? (c.picker_nick || "픽러너") : (c.owner_nick || "맡기는 분")) +
-          (ownerView ? "" : " · 요청자") + "</span></div>" +
+          '<div class="vrc-b"><b>' + esc2(word) + "</b><span>" + esc2(sub) + "</span></div>" +
           '<div class="vrc-btns">' +
           '<button type="button" class="vrc-call" onclick="showSafeCallNotice()" aria-label="050 안심통화">' +
           '<svg class="duo" style="width:18px;height:18px" aria-hidden="true"><use href="#du-phone"/></svg></button>' +
           '<button type="button" class="vrc-call vrc-chat70" onclick="openChatForCall(\'' + esc2(c.id) + '\')" aria-label="채팅방 열기">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2a2.4 2.4 0 0 1-2.4 2.4H8.6L4 21V6.4A2.4 2.4 0 0 1 6.4 4h11.2A2.4 2.4 0 0 1 20 6.4Z"/><path d="M8.6 9.4h6.8"/><path d="M8.6 12.8h4.2"/></svg></button></div></div>';
+          '<svg class="duo" style="width:18px;height:18px" aria-hidden="true"><use href="#du-chat"/></svg></button></div></div>';
         var mapWrap = card.querySelector(".live-map-wrap");
         if (mapWrap && mapWrap.parentNode) mapWrap.insertAdjacentHTML("afterend", rc);
         else (card.querySelector(".mc44") || card).insertAdjacentHTML("beforebegin", rc);
+        rcEl = card.querySelector(".v53-runner-card");
+      }
+      // 단계가 바뀌어도 같은 카드의 문구만 갈아 끼웁니다(카드 증식 0)
+      if (rcEl) {
+        var bEl = rcEl.querySelector(".vrc-b b");
+        if (bEl && bEl.textContent !== word) bEl.textContent = word;
+        var sEl = rcEl.querySelector(".vrc-b span");
+        if (sEl && sEl.textContent !== sub) sEl.textContent = sub;
       }
     } catch (e) { logErr("runner_card", e && e.message); }
 
@@ -42137,7 +42167,7 @@ try {
     // 늦게 얹힌 형제도 자리로 — 주소·4단계는 위에 고정, 도착 예정은 본문 맨 위, 나머지는 본문 끝.
     Array.prototype.slice.call(card.children).forEach(function (ch) {
       if (ch !== body && ch !== dock) {
-        if (ch.classList.contains("v565-addr") || ch.classList.contains("st48")) return;
+        if (ch.classList.contains("v565-addr") || ch.classList.contains("st48") || ch.classList.contains("st72")) return;
         if (ch.classList.contains("v53-eta")) body.insertBefore(ch, body.firstChild);
         else body.appendChild(ch);
       }
@@ -42195,9 +42225,8 @@ try {
         '<span class="v565-addr-t">' + esc(short(one.from_loc)) + ' <span class="v565-addr-ar">→</span> ' + esc(short(one.to_loc)) + "</span>";
     }
     if (card.firstElementChild !== addr) card.insertBefore(addr, card.firstElementChild);
-    var st = card.querySelector(".st48");
+    var st = card.querySelector(".st48, .st72");
     if (st && addr.nextElementSibling !== st) {
-      st.classList.add("v565-steps");
       addr.insertAdjacentElement("afterend", st);
     }
     // 3곳에서 반복되던 상태 중복 정리 — 도착 시각·남은 분(.mc44-eta)은 남깁니다.
@@ -43325,7 +43354,7 @@ try {
   function boot70() {
     try {
       var dev = $("dev61-b");
-      if (dev) dev.textContent = "v4.5.71 · 캐시 pickrun-shell-v71";
+      if (dev) dev.textContent = "v4.5.71 · 캐시 pickrun-shell-v72";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -43934,6 +43963,397 @@ try {
   #tab-mypickgo .my46-account .ma-acts button { padding: 0 4px !important; font-size: 11.5px !important; }
   #tab-mypickgo .my71-sum button b { font-size: 15px !important; }
   #tab-mypickgo .my46-grid button { padding: 12px 14px !important; }
+}
+</style>
+
+<script>
+/* v4.5.72 (1번) — 연락 허락 세그먼트 초기 상태를 폼의 단일 값(contactMode)과 맞춥니다. */
+(function () {
+  function boot72Contact() {
+    try {
+      if (typeof pickContact !== "function") return;
+      var m = "부재 시 050 안심통화";
+      try { if (typeof contactMode !== "undefined" && contactMode) m = contactMode; } catch (e) {}
+      pickContact(m);
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot72Contact);
+  else setTimeout(boot72Contact, 0);
+})();
+</script>
+
+<style id="v572-style">
+/* ══════════════════════════════════════════════════════════════════════
+   v4.5.72 — 지메일식 감량 · 연결선 스텝 라인 · 잘림 보정 · 연락 허락 1줄
+   규칙: 새로 쓰는 색은 전부 토큰(var(--c-*))만. hex 리터럴은 아래 :root 한 곳에만 둡니다.
+   근거: work/v4572_three_bros_review.md (삼형제 합의 사양 · 배포 Gate 12개)
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  --c-yellow: #FFC800;
+  --c-ink: #191F28;
+  --c-blue: #1B64DA;
+  --c-red: #B3123F;
+  --c-gray1: #6B7684;   /* 보조 글씨 최소값 — 흰 바탕 4.62:1 */
+  --c-gray2: #4E5968;   /* 본문 보조 — 7.05:1 */
+  --c-gray3: #8B95A1;   /* 글씨 금지 · 아이콘·테두리 전용 3.04:1 */
+  --c-line: #E5E8EB;
+  --c-line2: #D1D6DB;
+  --c-hair: #EEF0F3;
+  --c-press: #F2F4F6;
+  --c-white: #FFFFFF;
+  --c-on-ink: rgba(255, 255, 255, 0.72);
+}
+
+/* ══ 0) v4.5.71 회귀 복구 — 하단 탭바·내 정보 보조 글씨 대비 ═══════════
+   v4.5.71은 탭 비활성 글씨를 #9AA3AE 10.5px(2.55:1)로 떨어뜨렸습니다. 80대 기준 실패. */
+.tabbar .tab-btn,
+.tabbar .tab-btn > span:not(.tab-hl):not(.fab) { color: var(--c-gray1) !important; }
+.tabbar .tab-btn > span:not(.tab-hl):not(.fab) { font-size: 12px !important; font-weight: 600 !important; }
+.tabbar .tab-btn.active,
+.tabbar .tab-btn.active > span:not(.tab-hl):not(.fab) { color: var(--c-ink) !important; }
+.tabbar .tab-btn.active > span:not(.tab-hl):not(.fab) { font-weight: 800 !important; }
+.tabbar .tab-btn.active::after {
+  content: ""; position: absolute; left: 50%; bottom: 5px;
+  width: 18px; height: 2px; border-radius: 2px; transform: translateX(-50%);
+  background: var(--c-ink);
+}
+
+#tab-mypickgo .my-page-head .my-head-t p,
+#tab-mypickgo .my71-sum button span,
+#tab-mypickgo .my46-grid button > span:not(.mg46-ico),
+#tab-mypickgo .my46-grid .mg-coupon-badge,
+#tab-mypickgo .my46-account .ma-sub,
+#tab-mypickgo .my-guest-card53 .mgc-sub { color: var(--c-gray1) !important; }
+#tab-mypickgo .my71-sum button span { font-size: 12px !important; }
+#tab-mypickgo .my46-grid .mg-coupon-badge { font-size: 12px !important; }
+#tab-mypickgo .my-page-head .my-head-t p { font-size: 12.5px !important; }
+.talk-chip { color: var(--c-gray1) !important; }
+
+/* ══ 1) 4단계 스텝 라인 — 점 20px · 연결선 2px · 손수 그린 체크 ════════ */
+.st72 { display: block; margin: 4px 0 8px; }
+.st72 .s72-row { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); }
+.st72 .s72-cell { position: relative; display: flex; align-items: center; justify-content: center; height: 20px; }
+.st72 .s72-line {
+  position: absolute; top: 9px; left: 50%; width: 100%; height: 2px;
+  background: var(--c-line2);
+}
+.st72 .s72-line.done { background: var(--c-ink); }
+.st72 .s72-node {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--c-white); border: 1.5px solid var(--c-gray3);
+}
+.st72 .s72-node.done { background: var(--c-ink); border-color: var(--c-ink); }
+.st72 .s72-node.now { background: var(--c-white); border: 2px solid var(--c-ink); }
+.st72 .s72-node.now i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--c-ink); }
+.st72 .ck72 { width: 12px; height: 12px; display: block; }
+.st72 .ck72 path { fill: none; stroke: var(--c-white); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.st72 .s72-labs { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 6px; }
+.st72 .s72-labs b {
+  text-align: center; font-size: 12px; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--c-gray1);
+}
+.st72 .s72-labs b.done { color: var(--c-gray2); font-weight: 600; }
+.st72 .s72-labs b.now { color: var(--c-ink); font-size: 13px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .st72 .s72-node, .st72 .s72-line { transition: none !important; } }
+
+/* ══ 2) 진행 카드 — 상단 잘림 보정 · 중복 채팅 제거 · 상태 1줄 ═════════
+   고정부(주소+스텝) 아래 1px 경계선을 긋고 본문을 10px 띄운 뒤 위·아래 14px 페이드. */
+#tab-talk .mission-card.live > .st72 {
+  padding-bottom: 6px !important;
+  border-bottom: 1px solid var(--c-hair);
+  margin-bottom: 0 !important;
+}
+#tab-talk .trk-body {
+  padding-top: 10px !important;
+  scroll-padding-top: 8px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--c-ink) 14px,
+    var(--c-ink) calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, var(--c-ink) 14px,
+    var(--c-ink) calc(100% - 14px), transparent 100%);
+}
+.v53-runner-card { gap: 8px !important; }
+.v53-runner-card .v53-mode-badge { display: none !important; }
+.v53-runner-card .vrc-b { min-width: 0; flex: 1 1 auto; }
+.v53-runner-card .vrc-b b {
+  display: block; font-size: 16px !important; font-weight: 700 !important;
+  color: var(--c-ink) !important; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-wrap: initial !important;
+}
+.v53-runner-card .vrc-b span {
+  display: block; margin-top: 2px; font-size: 13px !important; font-weight: 500 !important;
+  color: var(--c-gray1) !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v53-runner-card .vrc-call {
+  background: var(--c-white) !important; border: 1px solid var(--c-line2) !important;
+  color: var(--c-ink) !important; box-shadow: none !important;
+}
+.v53-runner-card .vrc-call svg, .v53-runner-card .vrc-call .duo {
+  color: var(--c-ink) !important; --i1: var(--c-ink) !important; --i2: var(--c-ink) !important;
+}
+.v53-runner-card .vrc-call:active { background: var(--c-press) !important; transform: scale(0.96); }
+
+/* [도착했어요 ›] — 순번·물건·도착지 1줄 + 큰 결론 1줄 (2줄) */
+.trk-go.trk-go-arrive { height: 60px !important; gap: 10px !important; }
+.trk-go.trk-go-arrive .tg-txt { gap: 2px !important; }
+.trk-go.trk-go-arrive .tg-txt b { font-size: 13px !important; font-weight: 600 !important; max-width: 240px !important; }
+.trk-go.trk-go-arrive .tg-txt span { font-size: 17px !important; font-weight: 800 !important; }
+.trk-go .tg-txt b { font-size: 13px !important; }
+
+/* ══ 3) 홈 카드 — 4줄 · 높이 110px 이하 · 알약 배경 0 ═════════════════ */
+#tab-calls #call-list .call-card.v2, .map-calls .call-card.v2, #call-list .call-card.v2 {
+  padding: 8px 2px !important; align-items: center;
+}
+#call-list .call-card.v2 .cc-main, .map-calls .call-card.v2 .cc-main { gap: 2px !important; min-width: 0; }
+#call-list .call-card.v2 .cc-pill-row, .map-calls .call-card.v2 .cc-pill-row { margin: 0 !important; }
+#call-list .call-card.v2 .cc-pill, .map-calls .call-card.v2 .cc-pill {
+  background: transparent !important; padding: 0 !important; height: auto !important;
+  font-size: 13px !important; font-weight: 600 !important;
+  gap: 0 !important; display: block !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+#call-list .call-card.v2 .cc-pill .cc-meta2, .map-calls .call-card.v2 .cc-pill .cc-meta2 {
+  font-size: 13px !important; font-weight: 600 !important; color: var(--c-blue) !important;
+  font-variant-numeric: tabular-nums;
+}
+/* 1줄: 물건 이름 (17/700) — 상위 선택자(#tab-calls #call-list)까지 맞춰 확실히 덮습니다 */
+#tab-calls #call-list .call-card.v2 .cc-l1,
+#call-list .call-card.v2 .cc-l1,
+.map-calls .call-card.v2 .cc-l1 {
+  display: flex !important; align-items: baseline !important; gap: 6px !important;
+  min-width: 0; white-space: nowrap; overflow: hidden;
+}
+#tab-calls #call-list .call-card.v2 .cc-title,
+#call-list .call-card.v2 .cc-l1 b.cc-title,
+.map-calls .call-card.v2 .cc-l1 b.cc-title {
+  font-size: 17px !important; font-weight: 700 !important; color: var(--c-ink) !important;
+  max-width: 100% !important; max-height: none !important; line-height: 1.25 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  flex: 0 1 auto; min-width: 0;
+}
+/* 2줄: 출발 → 도착 (13.5/500) */
+#tab-calls #call-list .call-card.v2 .cc-l2,
+#call-list .call-card.v2 .cc-l2, .map-calls .call-card.v2 .cc-l2 {
+  font-size: 13.5px !important; font-weight: 500 !important; color: var(--c-gray2) !important;
+  line-height: 1.3;
+}
+#call-list .call-card.v2 .cc-l2 b, .map-calls .call-card.v2 .cc-l2 b { font-weight: 500 !important; color: var(--c-gray2) !important; }
+/* 3줄: 거리(파랑 글씨) + 요청자 부담(회색) — 알약 배경 없음 */
+#tab-calls #call-list .call-card.v2 .cc-l3,
+#call-list .call-card.v2 .cc-l3, .map-calls .call-card.v2 .cc-l3 {
+  display: flex; align-items: baseline; gap: 6px; margin: 0 !important;
+  white-space: nowrap; overflow: hidden; min-width: 0;
+}
+#tab-calls #call-list .call-card.v2 .cc-l3 .cc-meta2,
+#call-list .call-card.v2 .cc-l3 .cc-meta2, .map-calls .call-card.v2 .cc-l3 .cc-meta2 {
+  flex: 0 1 auto; min-width: 0;
+  font-size: 13px !important; font-weight: 600 !important; color: var(--c-blue) !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#tab-calls #call-list .call-card.v2 .cc-l3 .cc-fee72,
+#call-list .call-card.v2 .cc-l3 .cc-fee72, .map-calls .call-card.v2 .cc-l3 .cc-fee72 {
+  flex: 0 0 auto; font-size: 12.5px; font-weight: 500; color: var(--c-gray1);
+  font-variant-numeric: tabular-nums;
+}
+#call-list .call-card.v2 .cc-l3 .cc-fee72 b, .map-calls .call-card.v2 .cc-l3 .cc-fee72 b {
+  font-weight: 700; color: var(--c-ink);
+}
+#call-list .call-card.v2 .cc-l3 .cc-tagtxt, .map-calls .call-card.v2 .cc-l3 .cc-tagtxt {
+  flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--c-gray1);
+}
+#call-list .call-card.v2 .cc-l3 .cc-tagtxt.urgent, .map-calls .call-card.v2 .cc-l3 .cc-tagtxt.urgent { color: var(--c-red); }
+#call-list .call-card.v2 .cc-l3 .cc-tagtxt.route, .map-calls .call-card.v2 .cc-l3 .cc-tagtxt.route { color: var(--c-red); }
+#call-list .call-card.v2 .cc-fee59, #call-list .call-card.v2 .cc-sur59 { display: none !important; }
+/* 오른쪽: 실수령 + 담기 */
+#tab-calls #call-list .call-card.v2 .cc-side,
+#call-list .call-card.v2 .cc-side, .map-calls .call-card.v2 .cc-side {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  align-self: center;
+}
+#tab-calls #call-list .call-card.v2 .cc-price .num,
+#call-list .call-card.v2 .cc-price .num, .map-calls .call-card.v2 .cc-price .num {
+  font-size: 20px !important; font-weight: 800 !important; color: var(--c-ink) !important;
+  line-height: 1.15;
+}
+#tab-calls #call-list .call-card.v2 .cc-price .won,
+#call-list .call-card.v2 .cc-price .won, .map-calls .call-card.v2 .cc-price .won {
+  font-size: 13px !important; font-weight: 700 !important; color: var(--c-ink) !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-net59,
+#call-list .call-card.v2 .cc-net59, .map-calls .call-card.v2 .cc-net59 {
+  font-size: 12px !important; font-weight: 500 !important; color: var(--c-gray1) !important;
+  line-height: 1.2;
+}
+#tab-calls #call-list .call-card.v2 .cc-add2,
+#call-list .call-card.v2 .cc-add2, .map-calls .call-card.v2 .cc-add2 {
+  min-width: 62px !important; height: 44px !important; min-height: 44px !important; padding: 0 12px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid var(--c-ink) !important; background: var(--c-white) !important;
+  color: var(--c-ink) !important; font-size: 13.5px !important; font-weight: 700 !important;
+  box-shadow: none !important;
+}
+#call-list .call-card.v2 .cc-add2 .cplus, .map-calls .call-card.v2 .cc-add2 .cplus {
+  background: transparent !important; color: var(--c-ink) !important;
+  width: auto !important; height: auto !important; flex: 0 0 auto !important;
+  margin-right: 4px !important; font-size: 15px !important; font-weight: 800 !important;
+  border-radius: 0 !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-add2.added,
+#call-list .call-card.v2 .cc-add2.added, .map-calls .call-card.v2 .cc-add2.added {
+  background: var(--c-ink) !important; border-color: var(--c-ink) !important;
+  color: var(--c-white) !important;
+}
+#call-list .call-card.v2 .cc-add2.added .cplus, .map-calls .call-card.v2 .cc-add2.added .cplus {
+  color: var(--c-yellow) !important;
+}
+#call-list .call-card.v2 .cc-add2:active { background: var(--c-press) !important; }
+/* 담긴 카드 — 노란 면 대신 1px 차콜 레일 */
+#tab-calls #call-list .call-card.v2.in-course {
+  background: var(--c-white) !important;
+  border: 0 !important; border-left: 2px solid var(--c-ink) !important;
+  border-bottom: 1px solid var(--c-hair) !important; box-shadow: none !important;
+  padding-left: 12px !important;
+}
+
+/* ══ 4) 코스 카드 현재 단계 — 연노랑/노란 테두리/노란 번호 원 → 차콜 ════ */
+.cr-item.current { background: var(--c-white) !important; border-color: var(--c-line2) !important; }
+.cr-item.current::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--c-ink); }
+.cr-item.current .cr-num { background: var(--c-ink) !important; color: var(--c-white) !important; font-weight: 700 !important; }
+.cr-item.current .cr-state { color: var(--c-ink) !important; }
+
+/* ══ 5) 홈 상단 띠·보조 버튼 — 노란 장식 0, 파란 면 0 ═════════════════ */
+.live-strip .ls-dot { background: var(--c-gray3) !important; box-shadow: none !important; }
+#live-strip .ls-go { color: var(--c-white) !important; }
+#live-strip .ls-tag { background: transparent !important; color: var(--c-white) !important; }
+.pr-voice-btn, .pr-voice-btn.is-2nd {
+  background: var(--c-white) !important; border: 1px solid var(--c-line2) !important;
+  color: var(--c-ink) !important; box-shadow: none !important;
+}
+.pr-voice-btn .duo, .pr-voice-btn span,
+.pr-voice-btn.is-2nd .duo, .pr-voice-btn.is-2nd span {
+  color: var(--c-ink) !important; --i1: var(--c-ink) !important; --i2: var(--c-ink) !important;
+  font-weight: 700 !important;
+}
+.pr-voice-btn:active, .pr-voice-btn.is-2nd:active { background: var(--c-press) !important; transform: scale(0.98); }
+#tab-calls .kro-near66 { color: var(--c-gray2) !important; }
+#tab-calls .kro-near66 b { color: var(--c-ink) !important; }
+.pr-hero.compact .ph-copy {
+  flex-direction: column !important; align-items: flex-start !important; gap: 0 !important;
+}
+.pr-hero.compact .ph-copy > span {
+  font-size: 12px !important; line-height: 1.35 !important;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.kr-switch #kr-route-only-t { font-size: 12px !important; }
+#tab-calls .ref-banner .rb-s { font-size: 12.5px !important; }
+#tab-calls .ref-banner .rb-s b { font-size: 12.5px !important; }
+#tab-calls .ref-banner .rb-cta { font-size: 13px !important; }
+.cr-item.current { position: relative; }
+
+/* ══ 6) 픽 올리기 — 연락 허락 1줄 3분할 세그먼트 (아코디언 밖) ═════════ */
+.cp72 { margin: 10px 16px 0; }
+.cp72-h {
+  font-size: 13px; font-weight: 700; color: var(--c-ink); letter-spacing: -0.01em;
+  margin: 0 2px 6px;
+}
+.cp72-seg { display: flex; gap: 6px; }
+.cp72-opt {
+  flex: 1 1 0; min-width: 0; height: 44px; padding: 0 6px;
+  border-radius: 10px; border: 0; cursor: pointer;
+  background: var(--c-press); color: var(--c-gray2);
+  font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.cp72-opt[aria-checked="true"] { background: var(--c-ink); color: var(--c-white); font-weight: 700; }
+.cp72-opt:active { transform: scale(0.98); }
+.cp72-opt:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.cp72-note {
+  margin: 6px 2px 0; font-size: 12.5px; font-weight: 500; color: var(--c-gray1);
+  line-height: 1.4; letter-spacing: -0.01em;
+}
+
+/* ══ 6-1) 진행 화면 12px 미만 글씨 0 — 배지·라벨까지 12px/대비 4.5:1 ═══ */
+#tab-talk .mission-card.live .v565-addr-k {
+  font-size: 12px !important; font-weight: 700 !important; color: var(--c-gray2) !important;
+}
+#tab-talk .v53-reqcard .rc-k { font-size: 12px !important; color: var(--c-gray1) !important; }
+#tab-talk .v53-gate button { font-size: 12px !important; }
+#tab-talk .mission-card.live .mc44-settle span,
+#tab-talk .mission-card.live .mc44-settle em { font-size: 12px !important; color: var(--c-gray1) !important; }
+#tab-talk .trk-fold-btn span, #tab-talk .trk-fold-btn { font-size: 12px !important; }
+.pr-bub b { font-size: 12px !important; }
+.v53-chip { font-size: 12px !important; }
+#tab-talk .v53-chip, #tab-talk .v53-gate button {
+  background: var(--c-press) !important; color: var(--c-gray2) !important;
+  border: 0 !important; border-radius: 8px !important;
+}
+
+/* ══ 6-1b) 진행 화면 코스 목록·지도 칩 — 12px 이상 · 대비 4.5:1 · 터치 44px ══ */
+#tab-talk .cr-num, #tab-talk .cr-route, #tab-talk .cr-state, #tab-talk .cr-name { font-size: 12px !important; }
+#tab-talk .cr-num { width: 22px !important; height: 22px !important; flex: 0 0 22px !important; }
+#tab-talk .cr-route, #tab-talk .cr-state { color: var(--c-gray2) !important; }
+#tab-talk .v565-addr-ar { color: var(--c-gray1) !important; }
+#tab-talk .trk-fold-btn { min-height: 44px !important; color: var(--c-gray2) !important; }
+#tab-talk .v53-maplinks a, #tab-talk .v53-maplinks button {
+  color: var(--c-ink) !important; height: 44px !important; min-height: 44px !important; font-size: 12.5px !important;
+}
+#tab-talk .v53-maplinks .nc-kk, #tab-talk .v53-maplinks .nc-nv,
+#tab-talk .v53-maplinks .kk, #tab-talk .v53-maplinks .nv { color: var(--c-ink) !important; }
+#tab-talk .v53-mapctl button { color: var(--c-ink) !important; }
+
+/* ══ 6-2) 하단 도크는 화면 폭 전체 — 카드 옆으로 본문이 새어 보이지 않게 ══ */
+#tab-talk .trk-dock {
+  left: 50% !important; transform: translateX(-50%) !important;
+  width: 100% !important; max-width: 440px !important;
+  border-top: 1px solid var(--c-line) !important;
+  box-shadow: 0 -10px 24px rgba(17, 24, 32, 0.08) !important;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) !important;
+}
+
+/* ══ 6-4) 남은 12px 미만·저대비·터치 44px (내 픽 헤더·지도 CTA·초대 카드·픽 올리기 칩) ══ */
+#tab-talk .mp-sec-t > span, #tab-mypickgo .mp-sec-t > span { color: var(--c-gray2) !important; }
+.nav-cta57 .nc-kk { color: var(--c-gray2) !important; font-size: 12px !important; }
+#tab-talk .v53-runner-card .vrc-call {
+  width: 44px !important; height: 44px !important; flex: 0 0 44px !important;
+}
+#tab-calls .pr-voice-btn { min-height: 44px !important; height: 44px !important; }
+#call-list .call-card.v2 .cc-l2 .cc-l1-ar, #call-list .call-card.v2 .cc-l1-ar,
+.map-calls .call-card.v2 .cc-l2 .cc-l1-ar { color: var(--c-gray1) !important; }
+#tab-calls .kr-one .kro-to span.is-empty, #tab-calls .kr-one .kro-to .is-empty,
+.kr-to.is-empty, #kr-to.is-empty, .kr-bar.is-fixed .kr-to.is-empty {
+  color: var(--c-gray1) !important; font-weight: 600 !important;
+}
+#tab-mypickgo #my-status, #tab-mypickgo #my46-status { color: var(--c-gray1) !important; }
+#tab-mypickgo .my46-invite .mi46-b span { color: var(--c-gray1) !important; font-size: 12.5px !important; }
+#tab-mypickgo .my46-invite .mi46-500 { color: var(--c-ink) !important; }
+#tab-request .opt-tag, #tab-request .rt-chip, #tab-request .gp62-tag,
+#tab-request .kp-k, #tab-request .pi-k, #tab-request .qf-hint,
+#tab-request .photo-chip, #tab-request .preset-btn .pi-k { font-size: 12px !important; }
+#tab-request .speed-opt span, #tab-request .speed-opt .so-price,
+#tab-request .walk-limit-note, #tab-request .walk-limit-note span,
+#tab-request .fee-guard, #tab-request .fee-guard span,
+#tab-request .amount-summary .as-row span, #tab-request .amount-summary .as-row em,
+#tab-request .reco-fee button, #tab-request .reco-fee span,
+#tab-request .qf-hint, #tab-request .mini-note, #tab-request .amount-hint,
+#tab-request .pp-sub, #tab-request .beta-inline59,
+#tab-request .pp-change, #tab-request .ra-s, #tab-request .ra-t,
+#tab-request .speed-opt b, #tab-request .hv-check span,
+#tab-request .req-acc-toggle, #tab-request .preset-btn { font-size: 12px !important; }
+#tab-calls .hb-go, #tab-calls .habit-banner .hb-go { color: var(--c-gray1) !important; }
+#tab-request .req-submit-card .check-box span, #tab-request .check-box b,
+#tab-request .disclaimer-line { font-size: 12px !important; }
+#req-bar .rb-meta, #req-bar .rb-route, #req-bar .rb-k, #req-bar .rb-go { font-size: 12px !important; }
+
+/* ══ 7) 360px 이하 미세 조정 ══════════════════════════════════════════ */
+@media (max-width: 379px) {
+  #call-list .call-card.v2 .cc-price .num { font-size: 19px !important; }
+  #call-list .call-card.v2 .cc-l3 .cc-fee72 { font-size: 12px; }
+  .cp72-opt { font-size: 12.5px; padding: 0 4px; }
+  .st72 .s72-labs b { font-size: 12px; }
 }
 </style>
 
