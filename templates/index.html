@@ -17650,6 +17650,16 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   catch (e) { try { navigator.vibrate = function () { return false; }; } catch (e2) {} }
 })();
 </script>
+<script id="v4578-vibe">
+/* v4.5.78 진동은 [↻ 새로고침] 1곳만 — 부팅 전부터 navigator.vibrate를 막습니다(나머지 0%). */
+(function () {
+  var native = null;
+  try { if (navigator.vibrate) native = navigator.vibrate.bind(navigator); } catch (e) {}
+  window.__prVibeEarly = native;
+  try { Object.defineProperty(navigator, "vibrate", { configurable: true, writable: true, value: function () { return false; } }); }
+  catch (e) { try { navigator.vibrate = function () { return false; }; } catch (e2) {} }
+})();
+</script>
 <style id="v4578-pre">
 #tab-calls .ref-banner, #tab-calls .home-biz-link { visibility: hidden !important; }
 #tab-calls .ref-banner.vis78, #tab-calls .home-biz-link.vis78 { visibility: visible !important; }
@@ -49576,6 +49586,7 @@ body.trk-view #near-banner { display: none !important; }
 #tab-mypickgo .my46-bat .mb46-bar { display: none !important; }
 
 /* ── 7) 내 픽 빈 화면 — 다음 행동 1개만 크게 ──────────────────────────── */
+#tab-talk .v578-empty { min-height: calc(100dvh - 170px) !important; }
 .v578-empty {
   display: flex !important; flex-direction: column !important; align-items: center !important;
   justify-content: center !important; text-align: center !important;
