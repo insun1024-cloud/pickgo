@@ -1921,7 +1921,7 @@ SEED_CALLS = [
 ]
 
 # v4.5.78 고정 픽 물건명 교체 버전 — 숫자를 올리면 기존 DB의 열린 고정 픽 문구도 새 값으로 맞춥니다.
-FIXED_TEXT_REV = "4578b"
+FIXED_TEXT_REV = "4578c"
 
 # v4.5.78 예시 픽 물건명 단축 — 이미 만들어진 DB의 예시 행도 한 줄에 읽히게 1회 갱신합니다.
 SEED_TEXT_4578 = {
@@ -1948,7 +1948,7 @@ FIXED_TEST_PICKS = [
      "note": "문 앞에 두고 벨 한번 눌러주세요", "created_at": _SEED_NOW - 3 * 60},
     {"id": "call_pungmu_2", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "풍무동 드림디포 문구점", "to_loc": "풍무자이 1차 105동",
-     "item": "초등 준비물 색연필·스케치북 픽업", "category": "book",
+     "item": "색연필·스케치북 픽업", "category": "book",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
      "price": 3400, "client_fee": 500, "eta": "25분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
