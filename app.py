@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.76"
+APP_VERSION = "4.5.77"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1447,7 +1447,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v76";
+const CACHE_NAME = "pickrun-shell-v77";
 const SHELL = [
   "/",
   "/terms",
@@ -1929,35 +1929,35 @@ FIXED_TEST_PICKS = [
      "from_loc": "풍무역 1번 출구 빵집", "to_loc": "풍무푸르지오 102동",
      "item": "단골 빵집 갓 구운 식빵 2개·우유 포장", "category": "mart",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3900, "client_fee": 500, "eta": "20분 내",
+     "price": 3400, "client_fee": 500, "eta": "20분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문 앞에 두고 벨 한번 눌러주세요", "created_at": _SEED_NOW - 3 * 60},
     {"id": "call_pungmu_2", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "풍무동 드림디포 문구점", "to_loc": "풍무자이 1차 105동",
      "item": "초등 준비물 색연필·스케치북 픽업", "category": "book",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3900, "client_fee": 500, "eta": "25분 내",
+     "price": 3400, "client_fee": 500, "eta": "25분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문 앞에 두고 벨 눌러주세요", "created_at": _SEED_NOW - 7 * 60},
     {"id": "call_pungmu_3", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "풍무동 크린토피아 세탁소", "to_loc": "당곡마을 현대아파트 203동",
      "item": "세탁소 수선 맡긴 바지 2벌 비대면 픽업", "category": "box",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3900, "client_fee": 500, "eta": "30분 내",
+     "price": 3400, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문고리에 비닐 걸어주시면 됩니다", "created_at": _SEED_NOW - 11 * 60},
     {"id": "call_pungmu_4", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "스타벅스 김포풍무점", "to_loc": "풍무센트럴푸르지오 208동",
      "item": "포장 완료된 음료 2잔 캐리어 배달", "category": "coffee",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 4000, "client_fee": 500, "eta": "20분 내",
+     "price": 3400, "client_fee": 500, "eta": "20분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "캐리어 조심히 들어 문 앞에 놓아주세요", "created_at": _SEED_NOW - 15 * 60},
     {"id": "call_pungmu_5", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "CU 풍무역점", "to_loc": "서해아파트 101동",
      "item": "생수 2병·물티슈 비대면 장보기", "category": "mart",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3500, "client_fee": 500, "eta": "30분 내",
+     "price": 3400, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문 앞 벨 누르고 문 앞에 놓아주세요", "created_at": _SEED_NOW - 19 * 60},
 ]
@@ -5451,7 +5451,7 @@ def set_boundary():
              int(time.time())),
         )
         conn.commit()
-        return jsonify(ok=True, radius_m=radius, message=f"내 출퇴근길 반경 {radius:,}m 안의 픽만 알려드려요")
+        return jsonify(ok=True, radius_m=radius, message=f"내 주변 반경 {radius:,}m 안의 픽만 알려드려요")
     finally:
         conn.close()
 
