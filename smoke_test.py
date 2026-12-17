@@ -355,7 +355,7 @@ def client_checks():
           and 'class="cp-card"' in body and 'class="cp-num"' in body)
     check("v4.5.74 (3번) 픽 카드 딱 3줄(물건 / 경로·거리 / 픽러너 실수령) + 담기",
           'class="cc-l1"' in body and 'class="cc-l2"' in body and 'class="cc-l3"' in body
-          and 'class="cc-net74"' in body and 'class="cc-sep"' in body
+          and 'class="cc-net74"' in body and 'class="cc-route74"' in body
           and 'class="call-card v2' in body
           and "cc-actions" not in body.split('listEl.innerHTML = calls.map')[1][:2800])
     check("픽 카드 우회 시간 필(etaChip)",
@@ -3967,7 +3967,7 @@ def client_checks():
           and "function pickNotifTone(" in body and "function togglePickNoti(" in body
           and "function toggleChatNoti(" in body and 'id="notif-gear"' in body)
     check("v4.5.74 (3번) 픽 카드 3줄 — 제목 + 거리(파랑 글씨) + 픽러너 실수령 (요청자 부담 0)",
-          "const distLine59" in body and "\" · 도보 \"" in body
+          "const distLine59" in body and '" · " + walkMin59(c) + "분"' in body
           and 'class="cc-tagtxt urgent"' in body and 'class="cc-tagtxt route"' in body
           and 'class="cc-net74"' in body and "픽러너 실수령" in body
           and 'class="cc-fee72"' not in body and 'class="cc-pill-row"' not in body
