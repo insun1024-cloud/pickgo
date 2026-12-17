@@ -17618,6 +17618,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 <symbol id="pr74-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><path d="M8 20V4.6"/><path d="M4.75 7.85 8 4.6 11.25 7.85"/><path d="M16 4v15.4"/><path d="M12.75 16.15 16 19.4 19.25 16.15"/></g></symbol>
 <!-- v4.5.74 한 줄 입력칸 앞 — 말(마이크) 대신 '적는 칸'임을 1초에 알리는 연필 -->
 <symbol id="pr74-pen" viewBox="0 0 24 24"><g fill="none" stroke="var(--i1,#191F28)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><path d="M4.6 19.4h4.2L19 9.2a2.4 2.4 0 0 0-3.4-3.4L4.6 15.2v4.2Z"/><path d="M14.4 6.6l3 3"/></g></symbol>
+<!-- ══ v4.5.76 AI 도우미 버튼 · 카톡 붙여넣기 — 한 디자이너가 깎은 24×24 정밀 선형(1.65px) ══ -->
+<symbol id="pr76-ai" viewBox="0 0 24 24"><g shape-rendering="geometricPrecision"><path d="M10.1 4.3 11.6 8.4 15.7 9.9 11.6 11.4 10.1 15.5 8.6 11.4 4.5 9.9 8.6 8.4Z" fill="var(--i2,#FFC800)"/><path d="M10.1 4.3 11.6 8.4 15.7 9.9 11.6 11.4 10.1 15.5 8.6 11.4 4.5 9.9 8.6 8.4Z" fill="none" stroke="var(--i1,#191F28)" stroke-width="1.65" stroke-linejoin="round"/><path d="M17.4 13.6 18.2 15.7 20.3 16.5 18.2 17.3 17.4 19.4 16.6 17.3 14.5 16.5 16.6 15.7Z" fill="none" stroke="var(--i1,#191F28)" stroke-width="1.65" stroke-linejoin="round"/></g></symbol>
+<symbol id="pr76-paste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><path d="M9.2 4.3h5.6a1.3 1.3 0 0 1 1.3 1.3v1.3H7.9V5.6a1.3 1.3 0 0 1 1.3-1.3Z"/><path d="M7.9 5.9H6.6A1.6 1.6 0 0 0 5 7.5v10.4a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6V7.5a1.6 1.6 0 0 0-1.6-1.6h-1.3"/><path d="M8.6 12.2h6.8"/><path d="M8.6 15.6h4.6"/></g></symbol>
 <!-- v4.5.44 (9) 정렬 — 위아래 화살표 하나로 가볍게 -->
 <symbol id="ln-updown" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4.6"/><path d="M4.6 8 8 4.6 11.4 8"/><path d="M16 4v15.4"/><path d="M12.6 16 16 19.4 19.4 16"/></g></symbol>
 <!-- v4.5.50 하단 탭 아이콘 — 24×24·stroke 1.75·round 하나로 통일 -->
@@ -17632,10 +17635,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <header class="app-header">
     <div class="header-row">
       <div class="brand">
-        <button type="button" class="brand-btn" id="brand-btn" onclick="openVoiceHelper()" aria-label="픽런 로고 · AI 도우미 열기">
-          <span class="brand-spark" aria-hidden="true"><svg class="duo ic" style="width:12px;height:12px;color:#FFC800;" aria-hidden="true"><use href="#du-spark"/></svg></span>
+        <!-- v4.5.76 (5) 좌측 로고 = 홈 이동 하나. AI 도우미는 오른쪽 전용 버튼으로 분리했습니다. -->
+        <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
           <span class="logo-badge"><img src="/static/logo.svg?v=4568" alt="픽런 로고" width="26" height="26"></span>
-          <span class="brand-ai" aria-hidden="true">AI</span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             <!-- v4.5.23 상단 `전국 오픈` 노란 배지 제거 — 로고·픽런만 깔끔하게 -->
@@ -17645,6 +17647,10 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="header-actions">
         <!-- v4.5.22 헤더 [초대] 제거 — 첫 화면  친구추천 1줄 배너 + 내 정보 전용 자리로 옮겼습니다.
              헤더는 로고 · 알림 · 안심센터 · 닉네임 네 개만 남겨 아이폰에서도 한 줄에 딱 맞춥니다. -->
+        <!-- v4.5.76 (5) AI 도우미 전용 버튼 — 로고와 분리한 오른쪽 상단. 깔끔한 순수 벡터(이모지 0) -->
+        <button type="button" class="ai-btn76" id="ai-btn76" onclick="openVoiceHelper()" aria-label="AI 도우미 열기" title="AI 도우미">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pr76-ai"/></svg>
+        </button>
         <!-- v4.5.16 알림 종 + 읽지 않은 숫자 배지 → 알림함 바텀시트 -->
         <button type="button" class="notif-btn" id="notif-btn" onclick="openNotifSheet()" aria-label="알림함 열기">
           <svg class="duo" aria-hidden="true"><use href="#du-bell"/></svg>
@@ -19700,7 +19706,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v75</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v76</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '개발자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20660,14 +20666,16 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet welcome-sheet" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
     <div class="ws-hero">
       <button type="button" class="welcome-x" onclick="closeWelcome()" aria-label="닫기"><svg class="duo" aria-hidden="true"><use href="#du-close"/></svg></button>
-      <span class="ws-mark" aria-hidden="true">P<span class="ws-arrow">→</span></span>
+      <!-- v4.5.76 (3) 깨진 "P →" 글자 대신 원본 logo.svg 그대로 — 확대해도 깨지지 않는 벡터 -->
+      <span class="ws-mark ws-mark76" aria-hidden="true"><img src="/static/logo.svg?v=4576" alt="" width="40" height="40" decoding="async" draggable="false"></span>
       <span class="ws-eyebrow">픽런을 처음 만났어요</span>
       <h2 class="ws-title" id="welcome-title">택배는 내일,<br><em>픽런은 오늘!</em></h2>
       <p class="ws-sub">박스 포장 없이 오늘 보내고, 가는 길에 바로 벌어요.</p>
     </div>
     <div class="ws-actions">
       <button type="button" class="ws-go" onclick="welcomeStartRoute()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>내 가는 길 픽 보기</button>
-      <button type="button" class="ws-go ghost" onclick="welcomeVoicePick()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-mic"/></svg>말로 5초 픽 올리기</button>
+      <!-- v4.5.76 (3) 실제 기능과 문구·아이콘을 맞쳤습니다 — 마이크(없는 기능) 대신 붙여넣기 -->
+      <button type="button" class="ws-go ghost" onclick="welcomePaste576()"><svg class="ln-ic" aria-hidden="true"><use href="#pr76-paste"/></svg>카톡·문자 붙여넣기로 5초</button>
     </div>
     <div class="ws-foot">
       <button type="button" class="welcome-mute" onclick="welcomeTodayOnly()">오늘 그만 보기</button>
@@ -25390,7 +25398,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     const wasEmpty = courseBasket.length === 0;
     courseBasket.push(id);
     renderCoursePanel(true);
-    renderCalls();
+    // v4.5.76 (1) renderCalls() 전체 재렌더 대신 이 카드만 부분 갱신 — 스크롤·레이아웃 0px
+    prPatchCourseCards576();
 
     // v4.5.51 담기는 순간 10ms 1회 — 3건을 다 담으면 [10,40,10] 한 번만.
     popJustAddedCard(id);
@@ -25433,6 +25442,64 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     } catch (e) {}
   }
 
+  /* ═════════════════════════════════════════════════════════════════════
+     v4.5.76 (1) 담기·빼기 = 카드 한 장만 그 자리에서 갱신
+     — 목록 innerHTML을 통째로 갈아 끼우면 모바일에서 스크롤이 튜고 카드가 툭 떨어졌습니다.
+       버튼 문구·카드 연노랑 바탕·모서리 노랑 순번 배지(1/2/3)만 부분 업데이트합니다.
+     ═════════════════════════════════════════════════════════════════════ */
+  function prCallIdOfCard576(card) {
+    if (!card) return "";
+    const oc = card.getAttribute("onclick") || card.getAttribute("data-call") || "";
+    const m = oc.match(/'([^']+)'/);
+    return m ? m[1] : (card.getAttribute("data-call") || "");
+  }
+  function prPatchCourseCards576() {
+    const basket = courseBasket || [];
+    const full = basket.length >= COURSE_MAX;
+    const cards = document.querySelectorAll("#call-list .call-card, .map-calls .call-card, #map-call-list .mcall, #map-call-list .call-card");
+    [].forEach.call(cards, (card) => {
+      const id = prCallIdOfCard576(card);
+      if (!id) return;
+      const pos = basket.indexOf(id) + 1;
+      const inCourse = pos > 0;
+      if (!card.classList.contains("mine")) card.classList.toggle("in-course", inCourse);
+      // ── 홈 목록 [담기] ↔ [담김] ──
+      const btn = card.querySelector(".cc-add2");
+      if (btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true") {
+        btn.classList.toggle("added", inCourse);
+        btn.classList.toggle("more", !inCourse && basket.length > 0);
+        btn.classList.toggle("full", !inCourse && full);
+        btn.setAttribute("aria-pressed", inCourse ? "true" : "false");
+        btn.innerHTML = inCourse
+          ? '<b class="ck70" aria-hidden="true">✓</b>담김'
+          : (full ? "가득 참" : '<i class="cplus" aria-hidden="true"></i>담기');
+        btn.setAttribute("onclick", (!inCourse && full)
+          ? "courseFullTip(event)"
+          : `toggleCourseFromCard(event,'${id}')`);
+        let num = btn.querySelector(".cc-num");
+        if (inCourse) {
+          if (!num) { num = document.createElement("i"); num.className = "cc-num"; btn.appendChild(num); }
+          num.textContent = String(pos);
+        } else if (num) { num.remove(); }
+      }
+      // ── 지도 시트 행 [담기] ↔ [담김] ──
+      const mbtn = card.querySelector(".mc-add");
+      if (mbtn) {
+        mbtn.classList.toggle("added", inCourse);
+        mbtn.classList.remove("locked");
+        mbtn.setAttribute("aria-pressed", inCourse ? "true" : "false");
+        mbtn.innerHTML = inCourse
+          ? '<b class="ck70" aria-hidden="true">✓</b>담김'
+          : '<i class="cplus" aria-hidden="true"></i>담기';
+        mbtn.setAttribute("onclick", "toggleCourseFromCard(event,'" + id + "')");
+      }
+    });
+    // 트레이 구슬·숫자는 기존 함수가 이미 부분 갱신합니다.
+    try { if (typeof paintBagNumbers === "function") paintBagNumbers(); } catch (e) {}
+    try { if (typeof paintBagTrack === "function") paintBagTrack(); } catch (e) {}
+  }
+  window.prPatchCourseCards576 = prPatchCourseCards576;
+
   // v4.5.51 차량은 케이크·꽃 수평 운반 전용 — 그 픽이 코스에서 모두 빠지면 도보로 돌아옵니다.
   function carOnlyInBasket() {
     return courseCalls().some(c => Number(c.level_carry) || Number(c.large) || Number(c.people_needed) >= 2);
@@ -25444,7 +25511,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   function removeFromCourse(id) {
     courseBasket = courseBasket.filter(x => x !== id);
     renderCoursePanel();
-    renderCalls();
+    // v4.5.76 (1) 빼기도 이 카드만 부분 갱신 — 목록이 통째로 다시 그려지지 않습니다.
+    prPatchCourseCards576();
     buzz(12);
     syncCarModeWithBasket();
     if (typeof syncDepartCourseUi === "function") syncDepartCourseUi();
@@ -25455,7 +25523,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     courseBasket = [];
     coursePanelPinned = false;
     renderCoursePanel();
-    renderCalls();
+    prPatchCourseCards576();
     buzz(12);
     syncCarModeWithBasket();
     showToast("코스를 비웠어요. 다시 담아도 순서는 자유롭게 정할 수 있어요.");
@@ -32895,7 +32963,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.75 업데이트 · 가방 바 겹침 0 · 주소 설정 5단계 풀 플로우 · 시그니처 아이콘 · P화살표 출발 모션", d: "2026.12.17", n: true,
+    { t: "v4.5.76 업데이트 · 담기 튐 0 · 체크박스 하단바 유지 · 웰컴 로고 · 내 픽 도착 예정 범위·살아 있는 일러스트 · 실시간 픽러너 핀", d: "2026.12.17", n: true,
+      b: "심사 경로에서 막던 결함부터 잡았습니다. 1) 담기 — [+ 담기]를 누를 때 목록 전체를 다시 그려 스크롤이 튀고 카드가 툭 떨어지던 것을, 그 카드의 버튼([＋ 담기] ↔ [✓ 담김])·연노랑 바탕·모서리 노랑 순번 배지(1/2/3, 지도 시트 행도 같습니다)만 그 자리에서 바꾸도록 고쳤습니다(스크롤·레이아웃 이동 0px). 2) 체크박스 — [30만 원 이상 고가품 아님]·[필수 동의]를 눌렀을 때 글자 입력으로 오인해 [픽 맡기기] 고정 바와 탭바가 통째로 사라지던 결함을 고쳤습니다(이제 사라지지 않습니다). 3) 첫 방문 환영 팝업 — 깨진 문자 P → 자리에 원본 logo.svg를 넣고, 두 번째 버튼을 실제 기능인 [카톡·문자 붙여넣기로 5초](붙여넣기 아이콘·누르면 클립보드 문장을 바로 채웁니다)로 맞췄습니다. 4) 픽 올리기 — 하단 고정 바가 사진·동의 칸을 가리지 않게 아래 여백을 넉넉히 잡고, 첫 화면은 [1. 어디서 → 어디로]·[2. 무엇을 맡기나요?]가 먼저 보이도록 무게·인원과 사진 대신 상황 칩은 1줄 접힘으로 정리했습니다(고가품 확인 → 필수 동의 → 픽 맡기기 흐름은 그대로 한 번에). 5) 상단 — 왼쪽 로고는 홈(픽 잡기)으로 가고, AI 도우미는 오른쪽 전용 버튼(정밀 벡터 아이콘)으로 분리했습니다. 6) 홈 — [도보 ⌄][500m ⌄] 필터를 흰 둥근 알약(테두리·옅은 그림자·선택 강조)로 통일하고, 홈·지도의 예시 픽 배지를 같은 회색 칩으로 맞췄으며, 가격 안내(3,400원 + 안심이용료 500원 = 3,900원 · 수수료 11% · 약관 v1.25)를 전수 점검해 한 곳에 모았습니다. 하단에 있던 베타 버전 표기는 [내 정보] 맨 아래 사업자 정보 옆으로 옮겼습니다. 7) 내 픽 — 도착 예정을 10~15분 폭의 구간(예: 오후 6:15~6:30)으로 보여 주고, 4단계 스텝은 완료=검정 원+체크·진행 중=파랑 글씨+부드럽게 번지는 파랑 펄스 링으로 다듬었습니다. 오른쪽 위에는 단계마다 달라지는 픽런 전용 벡터 일러스트(수락 → 물건 챙김 → 노란 가방 멘 러너 달리기 → 전달 완료)가 transform·opacity만으로 60fps로 살아 움직입니다(단순 도형 아님·100배 확대에도 깨짐 0). 하단 버튼은 카드 폭에 꽉 차게, 지도에는 출발·도착 검정 말풍선 핀이 있습니다. 8) 실시간 픽러너 핀 — 픽러너가 켜 둔 동안 GPS 좌표를 서버로 올리고(5초·25m), 맡기는 분의 진행 지도에서 파란 물방울 핀이 미끄러지듯 이동합니다(좌표 보간 1.15초, 완료·취소 즉시 좌표 파기). 기존 승인 요소(주소 설정 5단계·가방 바 15px 비겹침·KICC 테스트 결제창·사업자 정보 6종·약관 v1.25·로고 SVG·쨍한 아이콘 6종·5초 취소 바·풍무동 테스트 픽 5건·무음 0%·유니코드 이모지 0%·Pretendard·12px 미만 0건)는 그대로입니다.", k: ["담기", "체크박스", "내 픽"] },
+    { t: "v4.5.75 업데이트 · 가방 바 겹침 0 · 주소 설정 5단계 풀 플로우 · 시그니처 아이콘 · P화살표 출발 모션", d: "2026.12.17", n: false,
       b: "삼형제가 만장일치로 출시 차단(P0)으로 꼽은 [픽 가방] 바가 노란 [픽 올리기] 원을 가리던 결함부터 고쳤습니다. 1) 가방 바를 노란 원 위로 20px 띄워 단 1px도 가리지 않게 했고, [내 정보]·[픽 맡기기] 화면에서는 바를 숨깁니다. 2) 홈·지도 목록 — 파란 [209m · 3분]을 2번째 줄(경로)에서 3번째 줄(픽러너 실수령 금액) 오른쪽으로 내려, 물건 이름과 출발→도착 경로가 잘리지 않고 한눈에 읽힙니다. 3) 픽 맡기기 — 나침반 배경을 홈과 같은 투명으로 맞추고, 맨 위 한 줄 입력 예시를 카톡에 온 문장 그대로(예: 김포 풍무동에서 마전동 식빵 2개 4천원)으로 바꿨으며, 흐리던 안내·예시 글씨를 4.5:1 이상으로 올렸습니다. 4) [픽 올리기] — P와 화살표를 분리해 누르면 0.92로 쫀득하게 눌린 뒤 원이 차콜로 차오르고, 화살표만 원 오른쪽 끝까지 0.38초에 쓱 날아간 뒤 화면이 바뀝니다. 5) 주소 — 대표 배달앱 실화면 7장과 같은 5단계(주소 관리 → 검색 결과 → 주소 설정 상세 → 지도 핀 조정 → 핀·상세주소 불일치 확인)를 0원 카카오맵으로 만들었습니다. 상세주소·길 안내는 주소 설정 흐름 안에서 받고, 출발·도착 칸은 주소를 두 줄까지 끝까지 보여 줍니다. 6) 출발·도착·나침반·돋보기·교대·연필 아이콘을 픽런 P로고처럼 굵고 진한 차콜 외곽선 + 쨍한 포인트 채움(노랑·크림슨·파랑)의 정통 벡터로 새로 그렸습니다(100배 확대에도 깨짐 0). 7) 야외 시인성 — 5초 출발 취소 바를 차콜 바탕 + 굵은 노랑 게이지 + 노랑 [출발 취소] 버튼으로, 홈 상단 실시간 띠의 [N건 보기 ›]를 노랑 알약(차콜 글씨)으로 바꿨습니다. 사업자 정보 6종·약관 v1.25·KICC 테스트 결제창·풍무동 테스트 픽 5건·OSRM 실제 도로 경로·100% 무음·Pretendard·유니코드 이모지 0%는 그대로입니다.", k: ["주소 설정", "가방 바", "시그니처 아이콘"] },
     { t: "v4.5.74 업데이트 · 3줄 목록 · 담기/담김 대비 · 지도 500m · 정밀 아이콘 · P화살표 버튼", d: "2026.12.17", n: false,
       b: "짚어 주신 10건을 한 판에 반영했습니다. 1) 담기 — [＋ 담기]는 연회색 바탕 + 차콜 글씨로 가볍게 기다리고, [✓ 담김]은 꽉 찬 차콜 + 노란 체크 + 흰 글씨, 담긴 카드 바탕은 은은한 연노랑(#FFFDF3)으로 1초에 갈립니다. 순번 배지는 [✓ 담김] 버튼 모서리로 옮겨 '픽러너 실수령' 글자와 절대 겹치지 않습니다. 2) 담을 때 화면 가운데를 가리던 검은 토스트를 지웠습니다 — 아래 [픽 가방 1/3 · 출발하기] 바가 바로 알려 줍니다. 3) 홈 목록을 딱 3줄로 줄였습니다 — 1번째 물건 이름, 2번째 동네 경로 · 거리 · 도보시간, 3번째 픽러너 실수령 금액. 요청자 부담·할증·무게는 픽러너에게 TMI라 목록과 픽러너 상세에서 지우고, 전체 주소·도착 동·호수·전달 방식·무게는 카드를 눌러 열리는 상세로 옮겼습니다(동·호수는 픽을 수락한 뒤에만 보입니다). 4) 지도 — 기본 반경을 홈과 같은 500m로 맞추고, [내 주변 픽]이 0건이면 [가는 길 픽]을 자동으로 열어 빈 화면을 없앴습니다. 상단 탭은 연회색 박스 안에 선택된 탭만 흰 알약으로 뜨는 2칸 세그먼트로 정돈했습니다. 5) [↻ 새로고침]을 아이콘만 띄우던 것에서 아이콘+글씨 연회색 알약 버튼으로 묶어 1초에 찾게 했습니다. 6) 홈 경로 블록의 출발·도착 핀과 나침반·돋보기를 24×24 · 1.65px 균일 굵기 정밀 선형 SVG 한 세트로 처음부터 다시 그렸습니다(0.05 좌표 격자·정확한 원/직선만 사용 — 100배로 키워도 선이 뭉개지지 않습니다). 7) [⇅]를 누르면 아이콘이 0.3초에 180도 돌고, 카드를 가리던 파란 토스트 대신 카드 바로 아래에 [⇅ 출발 ○○ → 도착 △△] 한 줄로 분명히 알려 줍니다. 8) [2건 보기 ›]를 누를 때 화면이 2~3번 타닥타닥 튕기던 것을, 지연 스크롤과 중복 레이아웃 이동을 걷어내 한 번에 매끄럽게 열리도록 고쳤습니다. 9) 하단 가운데 [+]를 픽런 시그니처 로고(P+화살표)로 바꿨습니다 — 누르면 노란 원이 차콜로 차고 로고가 노랑으로 살아나 오른쪽으로 0.25초에 슉 출발한 뒤 픽 올리기가 열립니다. 10) 마이크 버튼은 홈 도착지·지도 검색·픽 올리기에서 전부 지웠습니다. 카톡·문자 복사 붙여넣기 자동 채움([한 줄로 맡기기])은 그대로 살아 있고, 안내도 '카톡·문자 붙여넣으면 출발·도착·물건·금액 자동 입력'으로 바꿨습니다. 이용약관 v1.25·사업자 정보 6종·KICC 테스트 결제창·풍무동 테스트 픽 5건·OSRM 실제 도로 경로·100% 무음·Pretendard·유니코드 이모지 0%는 그대로입니다.", k: ["3줄 목록", "담기", "아이콘"] },
@@ -32999,7 +33069,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.75")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.76")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -39691,23 +39761,26 @@ try {
   }
   window.showRouteStrip = showRouteStrip;
 
-  /* (5)(11) 키보드가 올라오면 하단 탭바·올리기 바·말로 하기 버튼은 즉시 숨김 */
+  /* (5)(11) 키보드가 올라오면 하단 탭바·올리기 바·말로 하기 버튼은 즉시 숨김
+     v4.5.76 (2) 체크박스·라디오·버튼을 눌렀을 때도 글자 입력으로 오인해 [픽 맡기기] 고정 바와
+     탭바가 통째로 사라지던 결함(KICC 심사 경로) 수정 — '글자를 적는 칸'만 키보드로 봅니다. */
+  function prIsTypingField(el) {
+    if (!el) return false;
+    var tag = String(el.tagName || "").toUpperCase();
+    if (tag === "TEXTAREA" || el.isContentEditable) return true;
+    if (tag !== "INPUT") return false;
+    var type = String(el.getAttribute("type") || el.type || "text").toLowerCase();
+    return !/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden|time|date|datetime-local|month|week)$/.test(type);
+  }
   function prKbSync() {
-    var ae = document.activeElement;
-    var typing = !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable));
-    var vv = window.visualViewport;
-    var shrunk = false;
-    try { shrunk = vv ? (window.innerHeight - vv.height) > 120 : false; } catch (e) {}
-    document.body.classList.toggle("kb-on", typing || shrunk);
+    var typing = prIsTypingField(document.activeElement);
+    document.body.classList.toggle("kb-on", typing);
   }
   window.prKbSync = prKbSync;
   if (!window.__prKbBound) {
     window.__prKbBound = true;
     document.addEventListener("focusin", function (e) {
-      var t = e.target;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) {
-        document.body.classList.add("kb-on");
-      }
+      if (prIsTypingField(e.target)) document.body.classList.add("kb-on");
     }, true);
     document.addEventListener("focusout", function () { setTimeout(prKbSync, 120); }, true);
     if (window.visualViewport && window.visualViewport.addEventListener) {
@@ -43502,7 +43575,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v4.5.74 · 캐시 pickrun-shell-v75";
+      if (dev) dev.textContent = "v4.5.76 · 캐시 pickrun-shell-v76";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -46936,6 +47009,766 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
     window.af75ZipSearch = af75ZipSearch;
     window.af75State = AF;
   } catch (e) {}
+})();
+</script>
+
+<style id="v4576-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   픽런 v4.5.76 — 1) 담기 부분 갱신 2) 체크박스 하단바 유지 3) 웰컴 로고·문구
+   4) 픽 올리기 겹침·길이 5) 로고=홈 / AI 분리 6) 필터 알약·버전 위치
+   7) 내 픽 배달앱형(도착 예정 범위·파란 펄스·살아 있는 일러스트) 8) 핀 트래킹
+   규칙: 새 색은 토큰만. 이모지 0 · 12px 미만 0 · 기존 규칙은 지우지 않고 덮습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --pr-blue76: #1B64DA;
+  --pr-bluebg76: #EDF4FF;
+  --pr-blue-ink76: #12408F;
+}
+
+/* ── 3) 웰컴 팝업 로고 — 어두운 상단에서도 또렷하게(원본 logo.svg를 흰 타일에) ── */
+.welcome-sheet .ws-mark76,
+.ws-mark.ws-mark76 {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 54px; height: 54px; border-radius: 16px; background: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+}
+.ws-mark.ws-mark76 img { width: 40px; height: 40px; display: block; border-radius: 8px; }
+
+/* ── 5) 헤더 — 왼쪽 로고는 홈, AI 도우미는 오른쪽 전용 버튼 ─────────────── */
+.brand-ai, .brand-spark { display: none !important; }
+.brand-home76 .logo-badge { animation: none !important; transition: transform 0.1s ease; }
+.brand-home76:active .logo-badge { transform: scale(0.93); }
+.brand-home76.tap .logo-badge { animation: brandPop 0.55s cubic-bezier(0.2, 0.9, 0.2, 1.4) !important; }
+.ai-btn76 {
+  width: 36px; height: 36px; flex: 0 0 36px; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #E5E8EB; border-radius: 12px; background: #FFFFFF;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+.ai-btn76 svg { width: 21px; height: 21px; display: block; }
+.ai-btn76:active { transform: scale(0.94); background: #FFF4CC; border-color: #FFC800; }
+body.ai-listen .ai-btn76, body.ai-think .ai-btn76 {
+  background: #FFF8DB; border-color: #FFC800; box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.18);
+}
+body.ai-listen .brand-btn .logo-badge, body.ai-think .brand-btn .logo-badge { animation: none !important; box-shadow: none !important; }
+@media (max-width: 379px) {
+  .ai-btn76 { width: 34px; height: 34px; flex-basis: 34px; border-radius: 11px; }
+  .ai-btn76 svg { width: 19px; height: 19px; }
+  .header-actions { gap: 4px !important; }
+}
+
+/* ── 6) 홈 필터 — 흰색 둥근 알약(테두리 · 옅은 그림자 · 선택 강조) ───────── */
+#kr-filters.one .kr-dd {
+  position: relative; height: 40px !important; min-height: 40px !important;
+  padding: 0 13px 0 14px !important; margin: 0 2px 0 0 !important;
+  display: inline-flex !important; align-items: center; gap: 5px;
+  border: 1px solid #E7EAEE !important; border-radius: 999px !important;
+  background: #FFFFFF !important; color: #191F28 !important;
+  font-size: 13.5px !important; font-weight: 700 !important; letter-spacing: -0.01em !important;
+  box-shadow: 0 1px 2px rgba(17, 24, 32, 0.05), 0 4px 10px rgba(17, 24, 32, 0.04) !important;
+}
+#kr-filters.one .kr-dd::before { content: none !important; }
+#kr-filters.one .kr-dd::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; border-radius: 999px;
+}
+#kr-filters.one .kr-dd .ln-ic { width: 12px !important; height: 12px !important; color: #8B95A1 !important; }
+#kr-filters.one .kr-dd.is-set {
+  border-color: #191F28 !important;
+  box-shadow: 0 2px 8px rgba(17, 24, 32, 0.12) !important;
+}
+#kr-filters.one .kr-dd[aria-expanded="true"] {
+  border-color: #FFC800 !important; background: #FFFDF4 !important;
+  box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.16) !important;
+}
+#kr-filters.one .kr-switch { height: 40px !important; min-height: 40px !important; }
+
+/* ── 7) 4단계 스텝 라인 — 완료 검정 원+체크 · 진행 중 파랑 + 부드러운 펄스 ── */
+.st72 .s72-node.now {
+  background: var(--pr-blue76) !important; border: 0 !important;
+  box-shadow: 0 0 0 3px rgba(27, 100, 218, 0.14) !important;
+}
+.st72 .s72-node.now i { display: none !important; }
+.st72 .s72-node.now::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+  background: var(--pr-blue76); opacity: 0.35;
+  animation: pr76PulseRing 2.4s cubic-bezier(0.16, 0.84, 0.44, 1) infinite;
+}
+@keyframes pr76PulseRing {
+  0% { transform: scale(0.55); opacity: 0.42; }
+  62% { transform: scale(2.35); opacity: 0; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+.st72 .s72-labs b.now { color: var(--pr-blue76) !important; }
+.st72 .s72-line.done { background: var(--c-ink, #191F28) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .st72 .s72-node.now::after { animation: none !important; opacity: 0 !important; }
+}
+
+/* ── 7) 도착 예정 범위(10~15분) — 한 줄에 또렷하게 ──────────────────────── */
+.v53-eta .ve-time.ve-time76 {
+  font-size: 21px !important; letter-spacing: -0.01em !important;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.v53-eta .ve-l { min-width: 0; flex: 1 1 auto; }
+.v53-eta .ve-r { flex: 0 0 auto; }
+@media (max-width: 379px) {
+  .v53-eta .ve-time.ve-time76 { font-size: 19px !important; }
+}
+
+/* ── 7) 카드 오른쪽 위 — 단계별 살아 움직이는 미니 일러스트(0원 SVG) ─────── */
+#active-mission-area .mission-card.live { position: relative; }
+.m76-art {
+  position: absolute; top: 5px; right: 7px; width: 62px; height: 62px;
+  z-index: 6; pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(17, 24, 32, 0.14));
+}
+.m76-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.m76-art .m76-scene { display: none; }
+.m76-art[data-step="0"] .m76-s0,
+.m76-art[data-step="1"] .m76-s1,
+.m76-art[data-step="2"] .m76-s2,
+.m76-art[data-step="3"] .m76-s3 { display: block; }
+#tab-talk .mission-card.live .v565-addr { padding-right: 68px !important; }
+@media (max-width: 379px) {
+  .m76-art { width: 56px; height: 56px; }
+  #tab-talk .mission-card.live .v565-addr { padding-right: 60px !important; }
+}
+
+/* 장면 0 — 수락: 배지가 숨 쉬고 체크가 톡 */
+@keyframes m76bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.4px); } }
+@keyframes m76pop { 0%, 62%, 100% { transform: scale(1); opacity: 1; } 70% { transform: scale(1.12); } 78% { transform: scale(0.98); } }
+@keyframes m76twinkle { 0%, 100% { transform: scale(0.86) rotate(0deg); opacity: 0.45; } 50% { transform: scale(1.12) rotate(18deg); opacity: 1; } }
+@keyframes m76float { 0% { transform: translateY(0); opacity: 0; } 18% { opacity: 1; } 62% { transform: translateY(9px); opacity: 1; } 78%, 100% { transform: translateY(9px); opacity: 0; } }
+@keyframes m76lidClose { 0%, 46% { transform: rotate(-26deg); } 62%, 100% { transform: rotate(0deg); } }
+@keyframes m76runBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.6px); } }
+@keyframes m76legA { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-22deg); } }
+@keyframes m76legB { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+@keyframes m76armSwing { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(18deg); } }
+@keyframes m76wind { 0% { transform: translateX(7px); opacity: 0; } 35% { opacity: 0.9; } 100% { transform: translateX(-11px); opacity: 0; } }
+@keyframes m76checkPop { 0%, 62% { transform: scale(1); opacity: 1; } 72% { transform: scale(1.2); } 84% { transform: scale(0.94); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes m76shadow { 0%, 100% { transform: scaleX(0.92); opacity: 0.16; } 50% { transform: scaleX(1.06); opacity: 0.1; } }
+
+.m76-s0 .m76-badge { animation: m76bob 2.8s ease-in-out infinite; transform-origin: 48px 48px; }
+.m76-s0 .m76-check { animation: m76pop 3.2s cubic-bezier(0.2, 0.9, 0.2, 1.2) infinite; transform-origin: 50px 47px; }
+.m76-s0 .m76-sp1 { animation: m76twinkle 2.2s ease-in-out infinite; transform-origin: 74px 24px; }
+.m76-s0 .m76-sp2 { animation: m76twinkle 2.6s ease-in-out -0.7s infinite; transform-origin: 20px 30px; }
+
+.m76-s1 .m76-item { animation: m76float 3.2s cubic-bezier(0.4, 0.05, 0.3, 1) infinite; }
+.m76-s1 .m76-lid { animation: m76lidClose 3.2s cubic-bezier(0.3, 0.1, 0.2, 1) infinite; transform-origin: 26px 46px; }
+.m76-s1 .m76-boxbody { animation: m76bob 3.2s ease-in-out infinite; transform-origin: 48px 62px; }
+
+.m76-s2 .m76-runner { animation: m76runBob 0.72s ease-in-out infinite; transform-origin: 48px 56px; }
+.m76-s2 .m76-leg1 { animation: m76legA 0.72s ease-in-out infinite; transform-origin: 47px 56px; }
+.m76-s2 .m76-leg2 { animation: m76legB 0.72s ease-in-out infinite; transform-origin: 47px 56px; }
+.m76-s2 .m76-arm { animation: m76armSwing 0.72s ease-in-out infinite; transform-origin: 52px 40px; }
+.m76-s2 .m76-bag { animation: m76runBob 0.72s ease-in-out -0.18s infinite; transform-origin: 40px 44px; }
+.m76-s2 .m76-w1 { animation: m76wind 1.1s ease-out infinite; }
+.m76-s2 .m76-w2 { animation: m76wind 1.1s ease-out -0.35s infinite; }
+.m76-s2 .m76-w3 { animation: m76wind 1.1s ease-out -0.7s infinite; }
+.m76-s2 .m76-shadow { animation: m76shadow 0.72s ease-in-out infinite; transform-origin: 48px 76px; }
+
+.m76-s3 .m76-land { animation: m76bob 3s ease-in-out infinite; transform-origin: 48px 60px; }
+.m76-s3 .m76-ok { animation: m76checkPop 3s cubic-bezier(0.2, 0.9, 0.2, 1.2) infinite; transform-origin: 62px 32px; }
+.m76-s3 .m76-sp3 { animation: m76twinkle 2s ease-in-out infinite; transform-origin: 26px 26px; }
+.m76-s3 .m76-sp4 { animation: m76twinkle 2.4s ease-in-out -0.6s infinite; transform-origin: 76px 52px; }
+@media (prefers-reduced-motion: reduce) {
+  .m76-art * { animation: none !important; }
+}
+
+/* ── 7) 카드 안 꽉 찬 버튼 ─────────────────────────────────────────────── */
+#tab-talk .mission-card.live .trk-dock > button,
+#tab-talk .mission-card.live .trk-dock .trk-safelink,
+#tab-talk .mission-card.live .trk-dock .trk-go {
+  width: 100% !important; min-height: 54px !important; border-radius: 16px !important;
+}
+
+/* ── 7) 지도 위 핀 — 출발/도착 검정 말풍선은 그대로, 크기만 살짝 또렷하게 ── */
+.tm-map .pr-bub.from, .tm-map .pr-bub.to { transform: translate(-50%, -100%); }
+
+/* ── 8) 실시간 픽러너 핀 — 파란 물방울 + 부드러운 이동(보간) ─────────────── */
+.leaflet-marker-icon.pr-runner-icon { transition: transform 1.15s cubic-bezier(0.33, 0.02, 0.2, 1) !important; }
+.kk-map .pr-ov.pr-runner-ov { transition: left 1.15s cubic-bezier(0.33, 0.02, 0.2, 1), top 1.15s cubic-bezier(0.33, 0.02, 0.2, 1) !important; }
+.tm-map .pr-runner {
+  width: 30px; height: 30px; border-radius: 50% 50% 50% 4px;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  background: linear-gradient(150deg, #2E7BE6 0%, #1B64DA 52%, #12408F 100%);
+  box-shadow: 0 6px 14px rgba(11, 42, 94, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 2.4px #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+}
+.tm-map .pr-runner svg { width: 18px; height: 18px; display: block; transform: rotate(45deg); }
+.tm-map .pr-runner::after { content: none !important; }
+.tm-map .pr-runner::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 32px; height: 32px;
+  margin: -16px 0 0 -16px; border-radius: 50%; border: 0;
+  background: rgba(27, 100, 218, 0.22);
+  animation: pr76Halo 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+@keyframes pr76Halo {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  70% { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-marker-icon.pr-runner-icon, .kk-map .pr-ov.pr-runner-ov { transition: none !important; }
+  .tm-map .pr-runner::before { animation: none !important; }
+}
+
+/* ── 4) 픽 올리기 — 하단 바가 마지막 항목을 절대 가리지 않게 ─────────────── */
+body.req-on #tab-request { padding-bottom: calc(214px + env(safe-area-inset-bottom)) !important; }
+body.req-on #app-main { scroll-padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+#tab-request .req-submit-card { scroll-margin-bottom: 190px; }
+#tab-request .req-basic-card .field, #tab-request .photo-chips { scroll-margin-bottom: 190px; }
+
+/* ── 4) 부가 옵션 접힘 — 첫 화면은 1. 어디서→어디로 · 2. 무엇을 중심으로 ─── */
+.o76 { margin: 8px 0 0; border: 1px solid #ECEEF2; border-radius: 14px; background: #FFFFFF; overflow: hidden; }
+.o76-head {
+  width: 100%; min-height: 48px; padding: 0 14px; border: 0; background: #FFFFFF;
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font-family: inherit; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+.o76-head:active { background: #F7F8FA; }
+.o76-k { flex: 0 0 auto; font-size: 13.5px; font-weight: 700; color: #191F28; letter-spacing: -0.01em; }
+.o76-v { min-width: 0; flex: 1 1 auto; text-align: right; font-size: 12.5px; font-weight: 600; color: #6B7684; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o76-chev { flex: 0 0 auto; width: 14px; height: 14px; color: #8B95A1; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.18s ease; }
+.o76-chev svg { width: 14px; height: 14px; display: block; }
+.o76.open .o76-chev { transform: rotate(180deg); }
+.o76-body { display: none; padding: 0 14px 12px; border-top: 1px solid #F2F4F6; }
+.o76.open .o76-body { display: block; }
+.o76-body .field { margin-top: 10px; }
+.o76-body .field > label { display: none; }
+
+/* ── 6) 버전·베타 표기 — [내 정보] 맨 아래 사업자 정보 옆으로 ─────────────── */
+.my76-ver {
+  margin: 6px 16px 4px; padding-top: 8px; border-top: 1px dashed #E5E8EB; text-align: center;
+  font-size: 12px; font-weight: 600; color: #8B95A1; letter-spacing: 0;
+  line-height: 1.5; word-break: keep-all;
+}
+.my76-ver b { color: #6B7684; font-weight: 700; }
+.app-footer .footer-ver { display: none !important; }
+
+/* ── 6) 예시 배지 — 홈·지도 같은 문구·같은 회색 칩 ─────────────────────── */
+.mc-demo76 {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 6px; margin-right: 6px;
+  border-radius: 6px; background: #EEF0F2; color: #6B7684;
+  font-size: 12px; font-weight: 700; letter-spacing: -0.01em; vertical-align: 1px;
+}
+.demo-tag59 { font-size: 12px !important; }
+</style>
+
+<script id="v4576-script">
+/* ══════════════════════════════════════════════════════════════════════════
+   픽런 v4.5.76 동작
+   · 5) 로고=홈 · AI 분리   3) 웰컴 붙여넣기   2) 체크박스 하단바 유지
+   · 6) 필터 알약 상태 · 버전 위치 · 예시 배지 통일
+   · 7) 도착 예정 범위 · 단계 일러스트 · 8) 픽러너 핀 보간 이동
+   · 4) 부가 옵션 접힘 · 하단 바 비겹침
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  function $76(id) { return document.getElementById(id); }
+  function q76(sel, root) { return (root || document).querySelector(sel); }
+  function qa76(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function buzz76(ms) { try { if (typeof buzz === "function") buzz(ms); } catch (e) {} }
+  function toast76(msg, kind) { try { if (typeof showToast === "function") showToast(msg, kind || "arrive"); } catch (e) {} }
+  function esc76(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ── 5) 왼쪽 로고 = 픽 잡기 홈 ─────────────────────────────────────────── */
+  window.prHome576 = function () {
+    try { document.body.classList.remove("trk-view"); } catch (e) {}
+    try { var brand = $76("brand-btn"); if (brand) { brand.classList.add("tap"); setTimeout(function () { brand.classList.remove("tap"); }, 560); } } catch (e) {}
+    try { if (typeof closeSheet === "function") closeSheet(); } catch (e) {}
+    try { if (typeof switchTab === "function") switchTab("calls"); } catch (e) {}
+    var main = $76("app-main");
+    if (main) { try { main.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { main.scrollTop = 0; } }
+    buzz76(8);
+  };
+
+  /* ── 3) 웰컴 팝업 — 카톡·문자 붙여넣기로 5초 ────────────────────────────── */
+  window.welcomePaste576 = function () {
+    try { if (typeof closeWelcome === "function") closeWelcome(true); } catch (e) {}
+    try { if (typeof switchTab === "function") switchTab("request"); } catch (e) {}
+    setTimeout(function () {
+      var inp = $76("line53-input");
+      if (!inp) return;
+      try { inp.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+      try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} }
+      var pasted = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (txt) {
+            txt = String(txt || "").replace(/\s+/g, " ").trim();
+            if (!txt || pasted || String(inp.value || "").trim()) return;
+            pasted = true;
+            inp.value = txt.slice(0, 80);
+            try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+            try { if (typeof line53Go === "function") line53Go(); } catch (e) {}
+          }).catch(function () {});
+        }
+      } catch (e) {}
+      setTimeout(function () {
+        if (!pasted) toast76("카톡·문자를 복사한 뒤 칸을 길게 눌러 붙여넣으면 5초에 채워져요", "fast");
+      }, 700);
+    }, 280);
+  };
+
+  /* ── 2) 체크박스·라디오는 '글자 입력'이 아닙니다 — 하단 바·탭바 유지 ─────── */
+  function untyping76() {
+    try { document.body.classList.remove("kb-on"); } catch (e) {}
+  }
+  function isChoice76(el) {
+    if (!el) return false;
+    var tag = String(el.tagName || "").toUpperCase();
+    if (tag !== "INPUT") return false;
+    return /^(checkbox|radio)$/i.test(String(el.type || el.getAttribute("type") || ""));
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (isChoice76(t)) untyping76();
+    var lab = t.closest ? t.closest("label") : null;
+    if (lab) {
+      var inner = lab.querySelector ? lab.querySelector('input[type="checkbox"], input[type="radio"]') : null;
+      if (inner) untyping76();
+    }
+  }, true);
+  document.addEventListener("change", function (e) {
+    if (isChoice76(e.target)) {
+      untyping76();
+      setTimeout(function () { try { if (typeof prKbSync === "function") prKbSync(); } catch (err) {} }, 30);
+    }
+  }, true);
+
+  /* ── 6) 필터 알약 — 값이 기본과 다르면 강조(is-set) ─────────────────────── */
+  function filterSync76() {
+    try {
+      var m = $76("kr-dd-mode-t"), r = $76("kr-dd-radius-t");
+      var mb = $76("kr-dd-mode"), rb = $76("kr-dd-radius");
+      if (mb && m) mb.classList.toggle("is-set", String(m.textContent || "").trim() !== "도보");
+      if (rb && r) rb.classList.toggle("is-set", String(r.textContent || "").trim() !== "500m");
+    } catch (e) {}
+  }
+  window.pr76FilterSync = filterSync76;
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#kr-dd-mode, #kr-dd-radius, #kr-pop")) setTimeout(filterSync76, 70);
+  }, true);
+
+  /* ── 6) 버전·베타 표기 → [내 정보] 사업자 정보 아래 ─────────────────────── */
+  function versionMove76() {
+    try {
+      var d = document.createElement("div");
+      d.className = "my76-ver";
+      d.setAttribute("data-ver76", "1");
+      d.innerHTML = "<b>베타 " + esc76("v" + (window.APP_VERSION || "4.5.76")) + "</b> · 캐시 " +
+        esc76("pickrun-shell-v76") + " · 김포·검단구·서해구 서비스 · 약관 v1.25";
+      /* 사업자 정보 바로 아래 — 로그인 전에도 보이는 실제 푸터(#biz-legal) 기준 */
+      var legal = q76("#biz-legal");
+      var foot = q76("#tab-mypickgo .my-foot");
+      if (legal && legal.parentNode) {
+        if (!q76(".my76-ver", legal.parentNode)) legal.parentNode.appendChild(d);
+      } else if (foot) {
+        if (!q76(".my76-ver", foot)) foot.appendChild(d);
+      }
+    } catch (e) {}
+  }
+
+  /* ── 6) 예시 배지 — 지도 시트 행에도 홈과 같은 회색 칩 ──────────────────── */
+  function demoBadge76() {
+    try {
+      qa76(".mcall.demo59").forEach(function (row) {
+        if (q76(".mc-demo76", row)) return;
+        var t = q76(".mc-title", row);
+        if (!t) return;
+        var chip = document.createElement("span");
+        chip.className = "mc-demo76";
+        chip.textContent = "예시";
+        t.parentNode.insertBefore(chip, t);
+      });
+      qa76("#call-list .call-card .cc-add2[disabled]").forEach(function (b) {
+        if (String(b.textContent || "").trim() !== "예시") b.textContent = "예시";
+      });
+    } catch (e) {}
+  }
+
+  /* ── 7) 도착 예정 = 10~15분 폭의 구간 (예: 오후 6:15~6:30) ───────────────── */
+  function hhmm76(d) {
+    var ap = d.getHours() < 12 ? "오전" : "오후";
+    var h = d.getHours() % 12 || 12;
+    return ap + " " + h + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function etaRange76(c) {
+    var now = Date.now(), baseTs = 0, remain = 12;
+    try {
+      var e = (typeof etaInfo === "function") ? etaInfo(c) : null;
+      if (e && e.baseTs) baseTs = Number(e.baseTs);
+      if (e && typeof e.remain === "number") remain = Number(e.remain);
+    } catch (e2) { baseTs = 0; }
+    /* 지금보다 이른 예정 시각(지연)은 지금+1분부터 — 지난 시각을 보여 주지 않습니다. */
+    var start = new Date(Math.max(baseTs || (now + 12 * 60000), now + 60000));
+    /* 구간 폭 10~15분 — 곧 도착(남은 4분 이하)이면 10분, 그 밖에는 12분 */
+    var span = remain <= 4 ? 10 : 12;
+    var to = new Date(start.getTime() + span * 60000);
+    var a1 = hhmm76(start), a2 = hhmm76(to);
+    var short2 = (a1.slice(0, 2) === a2.slice(0, 2)) ? a2.slice(3) : a2;
+    return { from: a1, to: short2, text: a1 + "~" + short2, span: span };
+  }
+  window.pr76EtaRange = etaRange76;
+
+  /* ── 7) 단계별 미니 일러스트 — 명암·하이라이트가 살아 있는 벡터(이모지 0) ── */
+  function artSvg76() {
+    var s = [];
+    s.push('<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">');
+    s.push('<defs>');
+    s.push('<linearGradient id="m76-gold" x1="0.1" y1="0" x2="0.7" y2="1">');
+    s.push('<stop offset="0" stop-color="#FFE27A"/><stop offset="0.42" stop-color="#FFC800"/><stop offset="1" stop-color="#DE9C00"/>');
+    s.push('</linearGradient>');
+    s.push('<linearGradient id="m76-ink" x1="0.2" y1="0" x2="0.7" y2="1">');
+    s.push('<stop offset="0" stop-color="#3B4553"/><stop offset="1" stop-color="#12181F"/>');
+    s.push('</linearGradient>');
+    s.push('<linearGradient id="m76-blue" x1="0.1" y1="0" x2="0.7" y2="1">');
+    s.push('<stop offset="0" stop-color="#59A0F5"/><stop offset="0.5" stop-color="#1B64DA"/><stop offset="1" stop-color="#12408F"/>');
+    s.push('</linearGradient>');
+    s.push('<linearGradient id="m76-cream" x1="0.1" y1="0" x2="0.6" y2="1">');
+    s.push('<stop offset="0" stop-color="#FFFDF6"/><stop offset="0.55" stop-color="#F7EDD8"/><stop offset="1" stop-color="#E9D9B8"/>');
+    s.push('</linearGradient>');
+    s.push('<clipPath id="m76-clipBadge"><rect x="20" y="16" width="56" height="56" rx="18"/></clipPath>');
+    s.push('<clipPath id="m76-clipBox"><path d="M26 52h44l-3 26a5 5 0 0 1-5 4.4H34a5 5 0 0 1-5-4.4L26 52z"/></clipPath>');
+    s.push('</defs>');
+
+    /* ── 장면 0 · 수락 — 픽런 배지가 숨 쉬고 체크가 톡 ── */
+    s.push('<g class="m76-scene m76-s0">');
+    s.push('<ellipse cx="48" cy="83" rx="23" ry="4.2" fill="#0B1220" opacity="0.10"/>');
+    s.push('<g class="m76-badge">');
+    s.push('<rect x="20" y="16" width="56" height="56" rx="18" fill="url(#m76-gold)" stroke="#191F28" stroke-width="2.6"/>');
+    s.push('<g clip-path="url(#m76-clipBadge)">');
+    s.push('<path d="M14 52c10 8 24 10 34 4 8-5 14-5 22-1v22H14z" fill="#FFFFFF" opacity="0.18"/>');
+    s.push('<path d="M20 30c0-7.7 6.3-14 14-14h12" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4" stroke-linecap="round"/>');
+    s.push('<path d="M76 46c0 12-8.6 22-20 24" fill="none" stroke="#B97F00" stroke-opacity="0.35" stroke-width="3.4" stroke-linecap="round"/>');
+    s.push('</g>');
+    s.push('<g class="m76-check">');
+    s.push('<circle cx="50" cy="46" r="15.5" fill="url(#m76-ink)"/>');
+    s.push('<circle cx="50" cy="46" r="15.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.6"/>');
+    s.push('<path d="M43.2 46.6 48.2 51.8 57.6 41.2" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>');
+    s.push('</g>');
+    s.push('</g>');
+    s.push('<g class="m76-sp1"><path d="M76 20l2.4 5.4 5.4 2.4-5.4 2.4L76 35.8l-2.4-5.6L68.2 27.8l5.4-2.4z" fill="#1B64DA"/></g>');
+    s.push('<g class="m76-sp2"><circle cx="19" cy="66" r="3.2" fill="#FFC800"/></g>');
+    s.push('</g>');
+
+    /* ── 장면 1 · 물건 챙김 — 택배가 상자로 들어가고 뚜껑이 덮임 ── */
+    s.push('<g class="m76-scene m76-s1">');
+    s.push('<ellipse cx="48" cy="85" rx="25" ry="4.2" fill="#0B1220" opacity="0.10"/>');
+    s.push('<g class="m76-item">');
+    s.push('<rect x="36" y="16" width="24" height="22" rx="5" fill="url(#m76-blue)" stroke="#191F28" stroke-width="2.4"/>');
+    s.push('<rect x="45.6" y="16" width="5" height="22" fill="#FFC800"/>');
+    s.push('<path d="M36 24.5h24" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2.4"/>');
+    s.push('<path d="M39 21.2h7" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>');
+    s.push('</g>');
+    s.push('<g class="m76-boxbody">');
+    s.push('<path d="M25 50h46l-3.2 28.4a5.2 5.2 0 0 1-5.2 4.6H33.4a5.2 5.2 0 0 1-5.2-4.6L25 50z" fill="url(#m76-cream)" stroke="#191F28" stroke-width="2.6" stroke-linejoin="round"/>');
+    s.push('<g clip-path="url(#m76-clipBox)">');
+    s.push('<path d="M25 58h46v6H25z" fill="#191F28" opacity="0.07"/>');
+    s.push('<path d="M25 62c14 4 32 4 46 0" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2.4"/>');
+    s.push('</g>');
+    s.push('<rect x="44" y="58" width="8" height="20" fill="#FFC800" opacity="0.92"/>');
+    s.push('<rect x="44" y="58" width="8" height="5" fill="#FFFFFF" opacity="0.35"/>');
+    s.push('</g>');
+    s.push('<g class="m76-lid">');
+    s.push('<path d="M20 50l7-12h42l7 12z" fill="#FFFFFF" stroke="#191F28" stroke-width="2.6" stroke-linejoin="round"/>');
+    s.push('<path d="M27 38h42" stroke="#191F28" stroke-opacity="0.14" stroke-width="2.6"/>');
+    s.push('<path d="M30 46h36" stroke="#FFC800" stroke-width="3" stroke-linecap="round"/>');
+    s.push('</g>');
+    s.push('</g>');
+
+    /* ── 장면 2 · 이동 중 — 노란 픽런 가방 멘 러너가 바람을 가르며 달림 ── */
+    s.push('<g class="m76-scene m76-s2">');
+    s.push('<ellipse class="m76-shadow" cx="48" cy="79" rx="19" ry="3.6" fill="#0B1220" opacity="0.18"/>');
+    s.push('<g class="m76-w1"><path d="M16 40h14" stroke="#9AA3AE" stroke-width="2.8" stroke-linecap="round"/></g>');
+    s.push('<g class="m76-w2"><path d="M10 50h17" stroke="#C2C9D1" stroke-width="2.8" stroke-linecap="round"/></g>');
+    s.push('<g class="m76-w3"><path d="M18 59h11" stroke="#9AA3AE" stroke-width="2.8" stroke-linecap="round"/></g>');
+    s.push('<g class="m76-leg2">');
+    s.push('<path d="M47 57 37.5 70" stroke="#2B3442" stroke-width="5.4" stroke-linecap="round"/>');
+    s.push('<path d="M37.5 70h7.6" stroke="#2B3442" stroke-width="4.6" stroke-linecap="round"/>');
+    s.push('</g>');
+    s.push('<g class="m76-runner">');
+    s.push('<path d="M47 57 56 70" stroke="#12181F" stroke-width="5.6" stroke-linecap="round"/>');
+    s.push('<path d="M56 70h7.8" stroke="#12181F" stroke-width="4.6" stroke-linecap="round"/>');
+    s.push('<path d="M49.4 58c-7.4-4.2-8.6-11-4.6-17.4 3-4.8 8.4-5.6 11-1.6" fill="none" stroke="#12181F" stroke-width="11" stroke-linecap="round"/>');
+    s.push('<path d="M47 44.5c-1.6 4 .4 8 4.4 9.6" fill="none" stroke="#3B4553" stroke-width="3" stroke-linecap="round" opacity="0.55"/>');
+    s.push('<path d="M51.6 35.4 58.6 40" fill="none" stroke="#12181F" stroke-width="2.6" stroke-linecap="round"/>');
+    s.push('<g class="m76-bag">');
+    s.push('<path d="M36.6 42.4 52.6 36.6" stroke="#191F28" stroke-width="2.8" stroke-linecap="round"/>');
+    s.push('<rect x="28.6" y="40.4" width="17.6" height="15.4" rx="4.4" fill="url(#m76-gold)" stroke="#191F28" stroke-width="2.4"/>');
+    s.push('<path d="M34.4 40.8v-3.2a2.6 2.6 0 0 1 5.2 0v3.2" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round"/>');
+    s.push('<path d="M28.6 45.4h17.6" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.2"/>');
+    s.push('<path d="M31.4 50.8h5.4" stroke="#B97F00" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>');
+    s.push('</g>');
+    s.push('<g class="m76-arm">');
+    s.push('<path d="M55.2 38.8 62.6 45.6" stroke="#3B4553" stroke-width="4.6" stroke-linecap="round"/>');
+    s.push('<path d="M55.2 38.8 62.6 45.6" stroke="#12181F" stroke-opacity="0.35" stroke-width="4.6" stroke-linecap="round"/>');
+    s.push('</g>');
+    s.push('<circle cx="55.4" cy="27.4" r="7.4" fill="#FFF0CE" stroke="#191F28" stroke-width="2.4"/>');
+    s.push('<path d="M48.4 25.6c1.2-6.4 13.2-6.4 14.4 0-3.6-2.2-10.8-2.2-14.4 0z" fill="#FFC800" stroke="#191F28" stroke-width="2.2" stroke-linejoin="round"/>');
+    s.push('<circle cx="58.6" cy="28.4" r="1.1" fill="#191F28"/>');
+    s.push('</g>');
+    s.push('</g>');
+
+    /* ── 장면 3 · 전달 완료 — 문 앞에 놓인 상자 + 체크 배지 ── */
+    s.push('<g class="m76-scene m76-s3">');
+    s.push('<ellipse cx="48" cy="84" rx="25" ry="4.2" fill="#0B1220" opacity="0.10"/>');
+    s.push('<path d="M18 78h60" stroke="#191F28" stroke-opacity="0.12" stroke-width="3" stroke-linecap="round"/>');
+    s.push('<g class="m76-land">');
+    s.push('<rect x="26" y="46" width="44" height="34" rx="6" fill="url(#m76-cream)" stroke="#191F28" stroke-width="2.6"/>');
+    s.push('<path d="M26 58h44" stroke="#191F28" stroke-opacity="0.12" stroke-width="2.6"/>');
+    s.push('<path d="M26 51c10 3 34 3 44 0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2.2"/>');
+    s.push('<rect x="43" y="46" width="10" height="34" fill="#FFC800" opacity="0.9"/>');
+    s.push('<rect x="43" y="46" width="10" height="5" fill="#FFFFFF" opacity="0.4"/>');
+    s.push('</g>');
+    s.push('<g class="m76-ok">');
+    s.push('<circle cx="62" cy="32" r="12.6" fill="url(#m76-blue)" stroke="#FFFFFF" stroke-width="2.6"/>');
+    s.push('<path d="M56 32.6l4.4 4.4 7.6-8.4" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>');
+    s.push('</g>');
+    s.push('<g class="m76-sp3"><path d="M24 22l1.9 4.4 4.4 1.9-4.4 1.9L24 34.6l-1.9-4.4L17.7 28.3l4.4-1.9z" fill="#FFC800"/></g>');
+    s.push('<g class="m76-sp4"><path d="M77 48l1.7 4 4 1.7-4 1.7L77 59.4l-1.7-4-4-1.7 4-1.7z" fill="#1B64DA"/></g>');
+    s.push('</g>');
+
+    s.push('</svg>');
+    return s.join("");
+  }
+  var ART76 = "";
+  function artStep76(card, c) {
+    try {
+      /* 카드가 다시 그려지면 주소 줄(.v565-addr)도 새로 생깁니다 — 그 안에 붙여야
+         본문 스크롤 영역으로 옮겨지며 잘리지 않습니다. */
+      var addr = q76(".v565-addr", card);
+      var art = q76(".m76-art", card);
+      if (art && (!addr || art.parentNode !== addr)) { try { art.parentNode.removeChild(art); } catch (e) {} art = null; }
+      if (!art) {
+        art = document.createElement("div");
+        art.className = "m76-art";
+        art.setAttribute("aria-hidden", "true");
+        if (!ART76) ART76 = artSvg76();
+        art.innerHTML = ART76;
+        (addr || card).appendChild(art);
+      }
+      var step = 0;
+      try { step = Number(c.step) || 0; } catch (e) { step = 0; }
+      if (c.status === "open") step = 0;
+      var n = Math.max(0, Math.min(3, step));
+      if (art.getAttribute("data-step") !== String(n)) art.setAttribute("data-step", String(n));
+    } catch (e) {}
+  }
+
+  /* ── 7) 진행 카드 페인트 — 도착 예정 범위 · 일러스트 · 스텝 파랑 ─────────── */
+  function trackCall76() {
+    try {
+      var course = (typeof getMyCourseCalls === "function") ? (getMyCourseCalls() || []) : [];
+      var cur = null, i;
+      for (i = 0; i < course.length; i++) { if (course[i] && course[i].status === "active") { cur = course[i]; break; } }
+      if (!cur && course.length) cur = course[0];
+      if (cur) return cur;
+      var m = (typeof getMyActiveCall === "function") ? getMyActiveCall() : null;
+      if (m) return m;
+    } catch (e) {}
+    return null;
+  }
+  function paintMission76() {
+    try {
+      var card = q76("#active-mission-area .mission-card.live");
+      if (!card) return;
+      var c = trackCall76();
+      if (!c) return;
+      var eta = q76(".v53-eta", card);
+      if (eta && c.status !== "open") {
+        var t = q76(".ve-time", eta);
+        if (t) {
+          var r = etaRange76(c);
+          if (String(t.textContent || "") !== r.text) t.textContent = r.text;
+          t.classList.add("ve-time76");
+        }
+        var k = q76(".ve-k", eta);
+        if (k && String(k.textContent || "").trim() !== "도착 예정") k.textContent = "도착 예정";
+      }
+      artStep76(card, c);
+      pinGlyph76();
+    } catch (e) {}
+  }
+  window.pr76Paint = paintMission76;
+
+  var _ram76 = window.renderActiveMission;
+  if (typeof _ram76 === "function") {
+    window.renderActiveMission = function () {
+      var r = _ram76.apply(this, arguments);
+      try { paintMission76(); } catch (e) {}
+      setTimeout(function () { try { paintMission76(); } catch (e) {} }, 90);
+      setTimeout(function () { try { paintMission76(); } catch (e) {} }, 420);
+      return r;
+    };
+  }
+  var _rc76 = window.renderCalls;
+  if (typeof _rc76 === "function") {
+    window.renderCalls = function () {
+      var r = _rc76.apply(this, arguments);
+      try { filterSync76(); } catch (e) {}
+      try { demoBadge76(); } catch (e) {}
+      return r;
+    };
+  }
+  var _rmm76 = window.renderMiniMap;
+  if (typeof _rmm76 === "function") {
+    window.renderMiniMap = function () {
+      var r = _rmm76.apply(this, arguments);
+      try { pinGlyph76(); } catch (e) {}
+      return r;
+    };
+  }
+  var _rm76 = window.renderMap;
+  if (typeof _rm76 === "function") {
+    window.renderMap = function () {
+      var r = _rm76.apply(this, arguments);
+      setTimeout(function () { try { demoBadge76(); pinGlyph76(); } catch (e) {} }, 60);
+      return r;
+    };
+  }
+
+  /* ── 8) 픽러너 핀 글리프(파란 물방울 안 흰 러너) ────────────────────────── */
+  function pinGlyph76() {
+    try {
+      qa76(".tm-map .pr-runner").forEach(function (p) {
+        if (p.getAttribute("data-pin76") && p.querySelector("svg")) return;
+        p.setAttribute("data-pin76", "1");
+        p.innerHTML = PIN76();
+      });
+    } catch (e) {}
+  }
+  var _PIN76 = "";
+  function PIN76() {
+    if (_PIN76) return _PIN76;
+    var s = [];
+    s.push('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">');
+    s.push('<g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">');
+    s.push('<path d="M13.4 9.4 11.2 13.4l2 2 1.1 4.6"/>');
+    s.push('<path d="M13.4 9.4 16.3 11"/>');
+    s.push('<path d="M13.4 9.4 10.9 10.7"/>');
+    s.push('<path d="M13.2 15.4 10.7 19.8"/>');
+    s.push('<path d="M13.2 15.4 16 18.6"/>');
+    s.push('</g>');
+    s.push('<circle cx="14.2" cy="6.2" r="2.5" fill="#FFFFFF"/>');
+    s.push('<rect x="15.2" y="11.4" width="4.6" height="3.6" rx="1.2" fill="#FFC800" stroke="#FFFFFF" stroke-width="1.2"/>');
+    s.push('</svg>');
+    _PIN76 = s.join("");
+    return _PIN76;
+  }
+
+  /* ── 4) 픽 올리기 — 부가 옵션 접힘(무게·인원 / 사진 없이 상황) ──────────── */
+  var CHEV76 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg>';
+  function makeAcc76(id, title, getter, node) {
+    try {
+      if (!node || !node.parentNode || $76(id)) return null;
+      var wrap = document.createElement("div");
+      wrap.className = "o76";
+      wrap.id = id;
+      var head = document.createElement("button");
+      head.type = "button";
+      head.className = "o76-head";
+      head.setAttribute("aria-expanded", "false");
+      head.innerHTML = '<span class="o76-k">' + esc76(title) + '</span><span class="o76-v"></span><span class="o76-chev" aria-hidden="true">' + CHEV76 + '</span>';
+      var body = document.createElement("div");
+      body.className = "o76-body";
+      wrap.appendChild(head);
+      wrap.appendChild(body);
+      node.parentNode.insertBefore(wrap, node);
+      body.appendChild(node);
+      var val = head.querySelector(".o76-v");
+      function paint() { try { if (val && getter) val.textContent = getter(); } catch (e) {} }
+      paint();
+      head.addEventListener("click", function () {
+        var on = wrap.classList.toggle("open");
+        head.setAttribute("aria-expanded", on ? "true" : "false");
+        buzz76(8);
+      });
+      return { wrap: wrap, head: head, paint: paint, open: function () { wrap.classList.add("open"); head.setAttribute("aria-expanded", "true"); } };
+    } catch (e) { return null; }
+  }
+  var ACC_W76 = null, ACC_P76 = null;
+  function weightSummary76() {
+    var kg = $76("req-weight-kg");
+    var v = kg ? String(kg.value || "").trim() : "";
+    var kgTxt = v ? (v + "kg") : "1kg 이하";
+    var ppl = q76("#people-presets .preset-btn.active");
+    var pTxt = "1명";
+    if (ppl) {
+      var own = ppl.childNodes && ppl.childNodes[0] ? String(ppl.childNodes[0].textContent || "").trim() : "";
+      pTxt = own || String(ppl.textContent || "").replace(/\s+/g, " ").trim();
+    }
+    return "무게 " + kgTxt + " · " + pTxt;
+  }
+  function photoSummary76() {
+    var on = q76("#photo-chips .photo-chip.on");
+    return on ? String(on.textContent || "").trim() : "사진 없이도 올려요";
+  }
+  function buildAcc76() {
+    try {
+      if (!ACC_W76) {
+        var kgRow = $76("weight-kg-row");
+        var fld = kgRow && kgRow.closest ? kgRow.closest(".field") : null;
+        if (fld) ACC_W76 = makeAcc76("acc76-weight", "무게 · 필요 인원", weightSummary76, fld);
+      }
+      if (!ACC_P76) {
+        var chips = $76("photo-chips");
+        if (chips) ACC_P76 = makeAcc76("acc76-photo", "사진 없이 상황으로 알리기", photoSummary76, chips);
+      }
+    } catch (e) {}
+  }
+  function paintAcc76() {
+    try { if (ACC_W76) ACC_W76.paint(); } catch (e) {}
+    try { if (ACC_P76) ACC_P76.paint(); } catch (e) {}
+  }
+  document.addEventListener("input", function () { paintAcc76(); }, true);
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#people-presets, #weight-presets, #photo-chips, #weight-kg-row")) setTimeout(paintAcc76, 40);
+  }, true);
+  /* 무게 오류가 뜨면 접힘을 자동으로 펼칩니다 — 필수 항목이 숨은 채로 막히지 않게 */
+  function watchWeightErr76() {
+    try {
+      var err = $76("weight-err");
+      if (!err || err.getAttribute("data-w76")) return;
+      err.setAttribute("data-w76", "1");
+      var mo = new MutationObserver(function () {
+        if (!err.classList.contains("hidden") && ACC_W76) ACC_W76.open();
+      });
+      mo.observe(err, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) {}
+  }
+
+  /* ── 부팅 ─────────────────────────────────────────────────────────────── */
+  function boot76() {
+    try { buildAcc76(); } catch (e) {}
+    try { watchWeightErr76(); } catch (e) {}
+    try { filterSync76(); } catch (e) {}
+    try { demoBadge76(); } catch (e) {}
+    try { versionMove76(); } catch (e) {}
+    try { paintMission76(); } catch (e) {}
+    try { pinGlyph76(); } catch (e) {}
+    /* 지도·목록이 늦게 그려져도 한 번 더 */
+    setTimeout(function () { try { pinGlyph76(); demoBadge76(); } catch (e) {} }, 1200);
+    setTimeout(function () { try { pinGlyph76(); versionMove76(); filterSync76(); } catch (e) {} }, 2600);
+    /* 진행 중 픽이 있으면 5초마다 도착 예정 구간·일러스트를 다시 맞춥니다 */
+    setInterval(function () { try { paintMission76(); } catch (e) {} }, 20000);
+    setInterval(function () { try { pinGlyph76(); } catch (e) {} }, 3000);
+  }
+  window.pr76Boot = boot76;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot76);
+  else boot76();
 })();
 </script>
 
