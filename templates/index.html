@@ -18088,6 +18088,17 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           사업자 정보 <span class="hb-go" aria-hidden="true">›</span>
         </button>
 
+        <!-- v4.5.78 목록 renderCalls가 zone을 다시 그릴 때 이 둘이 지워지지 않게, 파싱 즉시 zone 밖으로 옮깁니다. -->
+        <script>
+        (function () {
+          var z = document.querySelector("#tab-calls .zone-live");
+          if (!z || !z.parentNode) return;
+          [document.getElementById("ref-banner"), document.querySelector("#tab-calls .home-biz-link")].forEach(function (el) {
+            if (el && el.parentNode === z) z.parentNode.insertBefore(el, z.nextSibling);
+          });
+        })();
+        </script>
+
       </div>
     </section>
 
