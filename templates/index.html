@@ -17610,8 +17610,20 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   catch (e) { try { navigator.vibrate = function () { return false; }; } catch (e2) {} }
 })();
 </script>
+<script id="v4578-vibe">
+/* v4.5.78 진동은 [↻ 새로고침] 1곳만 — 부팅 전부터 navigator.vibrate를 막습니다(나머지 0%). */
+(function () {
+  var native = null;
+  try { if (navigator.vibrate) native = navigator.vibrate.bind(navigator); } catch (e) {}
+  window.__prVibeEarly = native;
+  try { Object.defineProperty(navigator, "vibrate", { configurable: true, writable: true, value: function () { return false; } }); }
+  catch (e) { try { navigator.vibrate = function () { return false; }; } catch (e2) {} }
+})();
+</script>
 <style id="v4578-pre">
 #tab-calls .ref-banner, #tab-calls .home-biz-link { visibility: hidden !important; }
+#tab-calls .ref-banner.vis78, #tab-calls .home-biz-link.vis78 { visibility: visible !important; }
+
 .app-header { height: calc(56px + env(safe-area-inset-top)) !important; box-sizing: border-box !important; padding: env(safe-area-inset-top) 0 0 !important; }
 .app-header .header-row { height: 56px !important; min-height: 56px !important; max-height: 56px !important; align-items: center !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 .app-header .brand { height: 44px !important; }
@@ -50015,7 +50027,7 @@ body.trk-view #near-banner { display: none !important; }
     setTimeout(function () {
       try {
         [document.getElementById("ref-banner"), document.querySelector("#tab-calls .home-biz-link")].forEach(function (el) {
-          if (el) el.style.visibility = "visible";
+          if (el) el.classList.add("vis78");
         });
       } catch (e) {}
     }, 1400);
