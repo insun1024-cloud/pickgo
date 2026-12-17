@@ -48004,7 +48004,7 @@ body.req-on #app-main { scroll-padding-bottom: calc(190px + env(safe-area-inset-
 #call-list .call-card.v2 .cc-thumb svg { width: 32px !important; height: 32px !important; }
 #call-list .call-card.v2 .cc-thumb img { width: 100% !important; height: 100% !important; object-fit: cover; }
 #call-list .call-card.v2 .cc-main { gap: 3px !important; }
-#call-list .call-card.v2 .cc-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#call-list .call-card.v2 .cc-l1 { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; }
 #call-list .call-card.v2 .cc-title {
   font-size: 16px !important; font-weight: 600 !important; line-height: 22px !important;
   color: var(--ink77) !important;
@@ -48794,8 +48794,7 @@ body.trk-view #near-banner { display: none !important; }
         ar.textContent = "›";
         vbtn.appendChild(ar);
       }
-      vbtn.style.background = "rgba(255,255,255,0)";
-      vbtn.style.padding = "0 6px";
+
     }
     qa("#line53-form .l53-go").forEach(function (b) {
       if (b.textContent.trim() !== "자동 입력") b.textContent = "자동 입력";
