@@ -46537,9 +46537,17 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
     var lat = AF.pin.lat, lng = AF.pin.lng;
     af75KakaoReady(function (ok) {
       if (!ok) { af75PinLeaflet(lat, lng); return; }
-      var m = af75MakeMap("af75-pin-map", lat, lng, 3);
+      var m = af75MakeMap("af75-pin-map", lat, lng, 4);
       if (!m) { af75PinLeaflet(lat, lng); return; }
       try { m.relayout(); m.setCenter(new kakao.maps.LatLng(lat, lng)); } catch (e) {}
+      /* 화면에 들어오는 순간에도 실제 도로명을 한 번 읽어 카드에 채웁니다 */
+      af75RevGeo(lat, lng, function (g0) {
+        if (!g0) return;
+        AF.lastRev = g0;
+        var nm0 = g0.building || (g0.road ? String(g0.road).split(" ").slice(-2).join(" ") : "");
+        if (nm0) $75("af75-pin-place").textContent = nm0;
+        if (g0.road || g0.jibun) $75("af75-pin-road").textContent = g0.road || g0.jibun;
+      });
       /* 지도가 멈출 때마다 중심 좌표의 실제 도로명 주소를 읽어 카드에 보여 줍니다 */
       if (!m.__idle75) {
         m.__idle75 = true;
