@@ -26989,7 +26989,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       const fromLab59 = placeLabel59(c.from_loc);
       const toLab59 = placeLabel59(c.to_loc);
       const distLine59 = (nearNow > 0 ? (nearNow >= 1000 ? (nearNow / 1000).toFixed(1) + "km" : nearNow + "m") : "거리 계산 중")
-        + " · 도보 " + walkMin59(c) + "분";
+        + " · " + walkMin59(c) + "분";
       const sur59 = surchargeLine59(c);
       // v4.5.46 (8)(9) 특이사항은 카드당 딱 1개 — 긴급(코랄) 또는 내 길 +N분(앰버)
       // v4.5.72 (6번) 특이사항은 알약 배경 없는 글씨만 — 색은 '혜택·주의' 한 곳에만
@@ -27018,10 +27018,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
                요청자 부담·할증·무게는 픽러너에게 TMI라 목록에서 걷어내고 카드 클릭 상세로 옮겼습니다. -->
           <div class="cc-l1"><b class="cc-title">${esc(p.name)}</b>${accentTag}</div>
           <div class="cc-l2">
-            <b>${esc(areaLab74(c.from_loc))}</b>
-            <span class="cc-l1-ar" aria-hidden="true">→</span>
-            <b>${esc(areaLab74(c.to_loc))}</b>
-            <span class="cc-sep" aria-hidden="true">·</span>
+            <span class="cc-route74"><b>${esc(areaLab74(c.from_loc))}</b><span class="cc-l1-ar" aria-hidden="true">→</span><b>${esc(areaLab74(c.to_loc))}</b></span>
             <span class="cc-l2m">${esc(distLine59)}</span>
           </div>
           <div class="cc-l3">
@@ -44911,8 +44908,14 @@ try {
 #tab-calls #call-list .call-card.v2 .cc-l2 b,
 #call-list .call-card.v2 .cc-l2 b {
   font-weight: 500 !important; color: #6B7684 !important;
-  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: inline; white-space: nowrap;
 }
+/* 경로는 한 덩어리로 — 넘치면 도착지 끝만 말줌임(시작 이름은 살립니다) */
+.cc-route74 {
+  flex: 1 1 auto; min-width: 0; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cc-route74 .cc-l1-ar { margin: 0 3px; }
 #tab-calls #call-list .call-card.v2 .cc-l2 .cc-sep,
 #call-list .call-card.v2 .cc-l2 .cc-sep {
   flex: 0 0 auto; width: 2.5px; height: 2.5px; border-radius: 50%;
@@ -44921,7 +44924,7 @@ try {
 }
 #tab-calls #call-list .call-card.v2 .cc-l2 .cc-l2m,
 #call-list .call-card.v2 .cc-l2 .cc-l2m {
-  flex: 0 0 auto; color: var(--c-blue74) !important; font-weight: 600 !important;
+  flex: 0 0 auto; margin-left: 6px; color: var(--c-blue74) !important; font-weight: 600 !important;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 /* 3줄: 픽러너 실수령 금액 하나만 굵게 */
