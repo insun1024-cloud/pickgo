@@ -17600,7 +17600,18 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   catch (e) { try { navigator.vibrate = function () { return false; }; } catch (e2) {} }
 })();
 </script>
+<script id="v4578-vibe">
+/* v4.5.78 진동은 [↻ 새로고침] 1곳만 — 부팅 전부터 navigator.vibrate를 막습니다(나머지 0%). */
+(function () {
+  var native = null;
+  try { if (navigator.vibrate) native = navigator.vibrate.bind(navigator); } catch (e) {}
+  window.__prVibeEarly = native;
+  try { Object.defineProperty(navigator, "vibrate", { configurable: true, writable: true, value: function () { return false; } }); }
+  catch (e) { try { navigator.vibrate = function () { return false; }; } catch (e2) {} }
+})();
+</script>
 <style id="v4578-pre">
+#tab-calls .ref-banner, #tab-calls .home-biz-link { visibility: hidden !important; }
 .app-header { height: calc(56px + env(safe-area-inset-top)) !important; box-sizing: border-box !important; padding: env(safe-area-inset-top) 0 0 !important; }
 .app-header .header-row { height: 56px !important; min-height: 56px !important; max-height: 56px !important; align-items: center !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 .app-header .brand { height: 44px !important; }
@@ -50000,6 +50011,14 @@ body.trk-view #near-banner { display: none !important; }
         });
       }
     } catch (e) {}
+    /* 친구초대 배너·사업자 링크는 목록이 다 그려진 뒤에 보여 — 첫 화면에서 자리 옮김(CLS)을 만들지 않습니다. */
+    setTimeout(function () {
+      try {
+        [document.getElementById("ref-banner"), document.querySelector("#tab-calls .home-biz-link")].forEach(function (el) {
+          if (el) el.style.visibility = "visible";
+        });
+      } catch (e) {}
+    }, 1400);
     /* 스켈레톤이 사라진 뒤에는 예약 높이를 풀어 — 픽이 적어도 아래가 허옇게 비지 않습니다. */
     try {
       var list = $("call-list");
