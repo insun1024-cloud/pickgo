@@ -46163,6 +46163,9 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
             if (out.some(function (o) { return o.name === p.name; })) return;
             out.push(p);
           });
+          /* 도로명 주소가 있는 결과를 먼저 — [도로명] 배지가 붙은 실제 주소가 위로 옵니다 */
+          var isRoad = function (o) { return /(로|길)\s*\d|번길|대로/.test(String((o && (o.road || o.addr)) || "")) ? 0 : 1; };
+          out = out.slice().sort(function (a, b) { return isRoad(a) - isRoad(b); });
           AF.rows = out.slice(0, 8);
           af75PaintResults(q);
         };
