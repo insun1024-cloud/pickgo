@@ -17616,6 +17616,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 <symbol id="pr74-compass" viewBox="0 0 24 24"><g fill="none" stroke="var(--i1,#191F28)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><circle cx="12" cy="12" r="8.4"/></g><path fill="var(--i1,#191F28)" shape-rendering="geometricPrecision" d="M17.05 6.95 13.55 13.55 6.95 17.05 10.45 10.45Z"/></symbol>
 <symbol id="pr74-search" viewBox="0 0 24 24"><g fill="none" stroke="var(--i1,#191F28)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><circle cx="10.4" cy="10.4" r="6.4"/><path d="M14.95 14.95 20.1 20.1"/></g></symbol>
 <symbol id="pr74-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><path d="M8 20V4.6"/><path d="M4.75 7.85 8 4.6 11.25 7.85"/><path d="M16 4v15.4"/><path d="M12.75 16.15 16 19.4 19.25 16.15"/></g></symbol>
+<!-- v4.5.74 한 줄 입력칸 앞 — 말(마이크) 대신 '적는 칸'임을 1초에 알리는 연필 -->
+<symbol id="pr74-pen" viewBox="0 0 24 24"><g fill="none" stroke="var(--i1,#191F28)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><path d="M4.6 19.4h4.2L19 9.2a2.4 2.4 0 0 0-3.4-3.4L4.6 15.2v4.2Z"/><path d="M14.4 6.6l3 3"/></g></symbol>
 <!-- v4.5.44 (9) 정렬 — 위아래 화살표 하나로 가볍게 -->
 <symbol id="ln-updown" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4.6"/><path d="M4.6 8 8 4.6 11.4 8"/><path d="M16 4v15.4"/><path d="M12.6 16 16 19.4 19.4 16"/></g></symbol>
 <!-- v4.5.50 하단 탭 아이콘 — 24×24·stroke 1.75·round 하나로 통일 -->
@@ -18237,7 +18239,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
            (같은 기능은 아래 주소 칩 줄의 캡처 칩과 사진 칸에서 그대로 쓸 수 있어요) -->
       <!-- v4.5.53 ② 한 줄로 5초 — 음성은 보조(마이크)로 내리고, 1줄 입력이 기본 경로입니다. -->
       <form class="line53" id="line53-form" onsubmit="event.preventDefault();line53Go();" aria-label="한 줄로 픽 채우기">
-        <svg class="l53-ic duo" aria-hidden="true" style="width:18px;height:18px;"><use href="#ln-road"/></svg>
+        <svg class="l53-ic ico74" aria-hidden="true" style="width:18px;height:18px;"><use href="#pr74-pen"/></svg>
         <!-- v4.5.61 (h) 녹음 중에는 플레이스홀더 자리에 파형 5바가 서고, 인식한 글자가 그 자리에서 확정됩니다. -->
         <span class="l53-wave" id="l53-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <input id="line53-input" type="text" maxlength="80" autocomplete="off"
