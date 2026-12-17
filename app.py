@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.77"
+APP_VERSION = "4.5.78"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -213,7 +213,7 @@ HANDOFF_DISCLAIMER = "픽러너는 겉면 상태만 확인해 전달하며, 개�
 
 # ── v4.5.14 요금·수수료 최종 확정 ─────────────────────────────
 # 픽러너 중개수수료 11%(실수령 89%, 국내 최저 수준) · 요청자 안심이용료 500원 고정
-# 가벼운 일반 픽 최소 심부름비 3,000원 단일 기준 (거리로 강제 인상하지 않음)
+# 가벼운 일반 픽 최소 심부름비 3,400원 단일 기준 (거리로 강제 인상하지 않음)
 COMMISSION_RATE = 0.11
 COMMISSION_PCT = 11
 PICKER_SHARE_PCT = 89
@@ -417,11 +417,11 @@ def pay_collect_hits(*texts):
     return [k for k in PAY_COLLECT_KEYWORDS if k in blob or k.replace(" ", "") in compact]
 
 
-# ── v4.5.45 안심지수 (신뢰지수 · 엄격 점수제 · 4단계 색상) ────────────────
-# 신규 가입자는 35.0%에서 시작 — 한 건에 0.2~0.5씩만 올라 변별력이 생깁니다.
-#   0~2회 정상 #10B981 · 3~4회 주의 #F97316 · 5회 경고 #EC4899 · 5회 초과 위험 #EF4444 · 80% 이상 우수 픽러너
-BATTERY_BASE = 35.0
-BATTERY_EXCELLENT = 80.0
+# ── v4.5.78 신뢰 점수 (엄격 점수제 · 4단계 색상) ──────────────────────────
+# 신규 가입자는 80.0점에서 시작 — 한 건에 0.2~0.5씩만 올라 변별력이 생깁니다.
+#   0~2회 정상 #10B981 · 3~4회 주의 #F97316 · 5회 경고 #EC4899 · 5회 초과 위험 #EF4444 · 95점 이상 우수 픽러너
+BATTERY_BASE = 80.0
+BATTERY_EXCELLENT = 95.0
 # v4.5.45(10) 후기 1건당 점수 — 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0
 PRAISE_POINTS = {5: 0.5, 4: 0.3, 3: 0.2}
 PENALTY_POINTS = {2: -0.5, 1: -2.0}
@@ -429,7 +429,7 @@ WARNING_PENALTY = 1.0      # 경고 1회당 감점
 
 
 def battery_state(warnings, praise=0, points=None):
-    """안심지수 — 35.0에서 시작해 경고와 받은 후기 점수(points)로 움직입니다.
+    """신뢰 점수 — 80.0에서 시작해 경고와 받은 후기 점수(points)로 움직입니다.
 
     points를 주지 않으면 예전처럼 받은 고마움 건수(praise)를 0.3점씩으로 환산합니다
     (호출부 호환). 한 건에 0.2~0.5씩만 올라 수십 건을 해야 80%대에 닿습니다.
@@ -474,7 +474,7 @@ def battery_state(warnings, praise=0, points=None):
 
 
 def review_points(stars):
-    """v4.5.45(10) 후기 1건이 상대 안심지수에 남기는 점수 — 짠 상승·분명한 감점."""
+    """v4.5.45(10) 후기 1건이 상대 신뢰 점수에 남기는 점수 — 짠 상승·분명한 감점."""
     try:
         s = int(stars or 5)
     except (TypeError, ValueError):
@@ -1447,7 +1447,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v77";
+const CACHE_NAME = "pickrun-shell-v78";
 const SHELL = [
   "/",
   "/terms",
@@ -1568,7 +1568,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4559"
+SEED_VERSION = "4578"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -1603,7 +1603,7 @@ SEED_CALLS = [
         "owner_nick": "마산이웃",
         "from_loc": "구래동 동네 빵집",
         "to_loc": "구래동 e편한세상 정문",
-        "item": "단골 빵집 딸기 생크림 케이크 포장",
+        "item": "딸기 생크림 케이크",
         "category": "bakery",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
@@ -1633,7 +1633,7 @@ SEED_CALLS = [
         "owner_nick": "운양아빠",
         "from_loc": "구래동 육아용품점",
         "to_loc": "구래동 대방노블랜드 2단지",
-        "item": "유아 의자 조립 부품 소포장 · 매장에서 찾아 전달",
+        "item": "유아 의자 부품 찾아 전달",
         "category": "parcel",
         "pack": "에코백",
         "weight": "에코백(3kg↓)",
@@ -1658,7 +1658,7 @@ SEED_CALLS = [
         "owner_nick": "구래9시출근",
         "from_loc": "구래동 집 앞 경비실",
         "to_loc": "구래동 구래역 1번 출구",
-        "item": "집에 두고 온 차키 · 사무실 급히 전달",
+        "item": "두고 온 차키 급히 전달",
         "category": "parcel",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
@@ -1684,7 +1684,7 @@ SEED_CALLS = [
         "owner_nick": "마전9시출근",
         "from_loc": "구래동 구래우체국",
         "to_loc": "구래동 힐스테이트 102동",
-        "item": "우체국 등기 대신 접수할 서류 봉투",
+        "item": "우체국 등기 서류 봉투",
         "category": "parcel",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
@@ -1709,7 +1709,7 @@ SEED_CALLS = [
         "owner_nick": "구래살림꾼",
         "from_loc": "구래동 세탁소",
         "to_loc": "구래동 한강센트럴블루힐 경비실",
-        "item": "세탁소 수선 맡긴 옷 찾아 문고리에 걸어 주기",
+        "item": "세탁 수선 옷 찾아 전달",
         "category": "box",
         "pack": "손잡이 봉투 있음",
         "weight": "에코백(3kg↓)",
@@ -1737,7 +1737,7 @@ SEED_CALLS = [
         "owner_nick": "운양반찬맘",
         "from_loc": "구래동 반찬가게",
         "to_loc": "구래동 호반베르디움 3단지",
-        "item": "반찬 3팩 보냉 봉투 · 저녁 6시 전에",
+        "item": "반찬 3팩 보냉 봉투",
         "category": "grocery",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
@@ -1766,7 +1766,7 @@ SEED_CALLS = [
         "owner_nick": "불로학부모",
         "from_loc": "구래동 구래문구점",
         "to_loc": "구래동 나래중학교 후문",
-        "item": "초등 준비물 문구점 픽업 · 내일 체험학습",
+        "item": "초등 준비물 문구점 픽업",
         "category": "book",
         "pack": "손잡이 봉투 있음",
         "weight": "에코백(3kg↓)",
@@ -1920,6 +1920,20 @@ SEED_CALLS = [
     },
 ]
 
+# v4.5.78 고정 픽 물건명 교체 버전 — 숫자를 올리면 기존 DB의 열린 고정 픽 문구도 새 값으로 맞춥니다.
+FIXED_TEXT_REV = "4578b"
+
+# v4.5.78 예시 픽 물건명 단축 — 이미 만들어진 DB의 예시 행도 한 줄에 읽히게 1회 갱신합니다.
+SEED_TEXT_4578 = {
+    "call_seed_2": "딸기 생크림 케이크",
+    "call_seed_3": "유아 의자 부품 찾아 전달",
+    "call_seed_4": "두고 온 차키 급히 전달",
+    "call_seed_5": "우체국 등기 서류 봉투",
+    "call_seed_6": "세탁 수선 옷 찾아 전달",
+    "call_seed_7": "반찬 3팩 보냉 봉투",
+    "call_seed_8": "초등 준비물 문구점 픽업",
+}
+
 # v4.5.62 (e) 풍무동 실사용 테스트 픽 5건 — 예시(call_seed_*)가 아닌 실제 접수 픽입니다.
 # Render가 재배포되어 SQLite가 새로 만들어져도 이 5건은 자동으로 다시 들어가,
 # 홈 목록이 [근처에 열린 픽이 아직 없어요] 빈 화면으로 뜨지 않습니다.
@@ -1927,7 +1941,7 @@ SEED_CALLS = [
 FIXED_TEST_PICKS = [
     {"id": "call_pungmu_1", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "풍무역 1번 출구 빵집", "to_loc": "풍무푸르지오 102동",
-     "item": "단골 빵집 갓 구운 식빵 2개·우유 포장", "category": "mart",
+     "item": "식빵 2개 · 우유 1팩", "category": "mart",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
      "price": 3400, "client_fee": 500, "eta": "20분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
@@ -1941,21 +1955,21 @@ FIXED_TEST_PICKS = [
      "note": "문 앞에 두고 벨 눌러주세요", "created_at": _SEED_NOW - 7 * 60},
     {"id": "call_pungmu_3", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "풍무동 크린토피아 세탁소", "to_loc": "당곡마을 현대아파트 203동",
-     "item": "세탁소 수선 맡긴 바지 2벌 비대면 픽업", "category": "box",
+     "item": "수선 바지 2벌", "category": "box",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
      "price": 3400, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문고리에 비닐 걸어주시면 됩니다", "created_at": _SEED_NOW - 11 * 60},
     {"id": "call_pungmu_4", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "스타벅스 김포풍무점", "to_loc": "풍무센트럴푸르지오 208동",
-     "item": "포장 완료된 음료 2잔 캐리어 배달", "category": "coffee",
+     "item": "아메리카노 2잔", "category": "coffee",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
      "price": 3400, "client_fee": 500, "eta": "20분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "캐리어 조심히 들어 문 앞에 놓아주세요", "created_at": _SEED_NOW - 15 * 60},
     {"id": "call_pungmu_5", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "CU 풍무역점", "to_loc": "서해아파트 101동",
-     "item": "생수 2병·물티슈 비대면 장보기", "category": "mart",
+     "item": "생수 2병 · 물티슈", "category": "mart",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
      "price": 3400, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
@@ -2086,7 +2100,7 @@ def _review_points_for(conn, user_id):
 
 
 def _battery_for(conn, user_id):
-    """v4.5.45 한 사람의 안심지수 — 경고(warning_count)와 받은 후기 점수를 함께 봅니다."""
+    """v4.5.45 한 사람의 신뢰 점수 — 경고(warning_count)와 받은 후기 점수를 함께 봅니다."""
     row = conn.execute(
         "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
         (user_id,),
@@ -2096,7 +2110,7 @@ def _battery_for(conn, user_id):
 
 
 def _trust_stats(conn, user_id):
-    """안심지수 + 재매칭 희망률 · 응답률 — 내 정보 신뢰 카드 3줄용."""
+    """신뢰 점수 + 재매칭 희망률 · 응답률 — 내 정보 신뢰 카드 3줄용."""
     trust = _battery_for(conn, user_id)
     _pts, n, ok = _review_points_for(conn, user_id)
     trust["rematch_total"] = n
@@ -2110,6 +2124,8 @@ def _trust_stats(conn, user_id):
         "SELECT COUNT(*) FROM calls WHERE picker_id = ? AND status = 'done'", (user_id,)
     ).fetchone()[0]
     trust["response_rate"] = (round(done * 100 / acc) if acc else 100)
+    # v4.5.78 신뢰 점수와 함께 보여 주는 실제 안전 전달 건수
+    trust["safe_done"] = done
     return trust
 
 
@@ -2450,7 +2466,7 @@ def get_db():
         )
         """
     )
-    # v4.5.24 고마움(후기) — 완료 픽에 별점·칭찬 태그 저장, 상대 안심지수에 반영
+    # v4.5.24 고마움(후기) — 완료 픽에 별점·칭찬 태그 저장, 상대 신뢰 점수에 반영
     # 한 사람이 같은 픽에 두 번 남기지 못하게 (call_id, author_id) 유일 키를 씁니다.
     conn.execute(
         """
@@ -2668,11 +2684,11 @@ def get_db():
         if col not in inq_cols:
             _safe_add_column(conn, "inquiries", col, ddl)
 
-    # 기존 DB의 users 테이블에도 경고 누적 컬럼을 더합니다.(v4.5.8 안심지수 점수제)
+    # 기존 DB의 users 테이블에도 경고 누적 컬럼을 더합니다.(v4.5.8 신뢰 점수 점수제)
     user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
     if "warning_count" not in user_cols:
         _safe_add_column(conn, "users", "warning_count", "INTEGER DEFAULT 0")
-    # v4.5.24 받은 고마움(후기) 수 — 안심지수를 조용히 되돌립니다.
+    # v4.5.24 받은 고마움(후기) 수 — 신뢰 점수를 조용히 되돌립니다.
     if "praise_count" not in user_cols:
         _safe_add_column(conn, "users", "praise_count", "INTEGER DEFAULT 0")
     # v4.5.53 만 19세 이상 가입·러너 활동 — 생년월일과 성인 확인 결과를 남깁니다.
@@ -2781,6 +2797,22 @@ def get_db():
                 "AND (picker_id IS NULL OR picker_id = '')",
                 (p["created_at"], p["id"]),
             )
+        # v4.5.78 고정 픽 문구 교체 — 이미 만들어진 DB에도 짧은 물건명이 반영되게 1회만 갱신합니다.
+        rev = conn.execute("SELECT value FROM meta WHERE key = 'fixed_text_rev'").fetchone()
+        if not rev or rev[0] != FIXED_TEXT_REV:
+            for p in FIXED_TEST_PICKS:
+                conn.execute(
+                    "UPDATE calls SET item = ? WHERE id = ? AND status = 'open' "
+                    "AND (picker_id IS NULL OR picker_id = '')",
+                    (p["item"], p["id"]),
+                )
+            for sid, sitem in SEED_TEXT_4578.items():
+                conn.execute(
+                    "UPDATE calls SET item = ? WHERE id = ? AND status = 'open' "
+                    "AND (picker_id IS NULL OR picker_id = '')",
+                    (sitem, sid),
+                )
+            conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('fixed_text_rev', ?)", (FIXED_TEXT_REV,))
     if fixed_cnt == 0:
         for p in FIXED_TEST_PICKS:
             conn.execute(
@@ -3608,7 +3640,7 @@ def mypickgo():
             "net": sum(b["net"] for b in ledger_rows),
         }
 
-        # v4.5.8 안심지수: 기본 35.0점 + 경고 누적(warning_count) 기반 4단계 색상
+        # v4.5.8 신뢰 점수: 기본 35.0점 + 경고 누적(warning_count) 기반 4단계 색상
         # v4.5.24 받은 고마움(praise_count)은 잔량을 조금씩 되돌립니다.
         prow = conn.execute(
             "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
@@ -3761,13 +3793,22 @@ def create_call():
     # 500m 이내은 500m 이내만 인정합니다(클라이언트 표시값을 그대로 믿지 않습니다).
     close_pick = 1 if 0 < near_m <= 500 else 0
     speed = (data.get("speed") or "").strip().lower()
-    if speed not in ("normal", "daylong", "urgent"):
+    if speed not in ("normal", "daylong", "today", "urgent", "tomorrow"):
         speed = "urgent" if data.get("urgent") else "normal"
+    # v4.5.78 오늘 중·내일 중 — 시간 무관·출퇴근길 미리 올리기는 마감 시각을 함께 남깁니다.
     deadline = (data.get("deadline") or "").strip()[:24]
-    if speed == "daylong" and not deadline:
-        deadline = "오늘 안에만"
-    if speed != "daylong":
+    if speed in ("daylong", "today") and not deadline:
+        deadline = "시간 무관"
+    if speed == "tomorrow" and not deadline:
+        deadline = "내일 중"
+    if speed not in ("daylong", "today", "tomorrow"):
         deadline = ""
+    if speed in ("today", "tomorrow"):
+        speed = "tomorrow" if speed == "tomorrow" else "daylong"
+    # 오늘 중·내일 중은 연락 기본값을 채팅 허용으로 (요청자가 직접 고른 값은 존중)
+    if speed == "tomorrow" or (speed == "daylong" and data.get("deadline")):
+        if not (data.get("contact_mode") or "").strip():
+            data["contact_mode"] = CONTACT_TALK_ONLY
     living_type = (data.get("living_type") or "").strip()[:16]
     # v4.5.11 차량 수평 운반 — 케이크·꽃(차량) 틈새픽이거나 수평 운반 체크 시 자동 부여
     level_carry = 1 if (data.get("level_carry") or living_type == LEVEL_CARRY_LIVING
@@ -3842,10 +3883,10 @@ def create_call():
             ),
             400,
         )
-    # 손익 안전장치: 3,000원 미만(적자 구간)과 500,000원 초과는 받지 않습니다.
+    # 손익 안전장치: 3,400원 미만(적자 구간)과 500,000원 초과는 받지 않습니다.
     if price < MIN_FEE:
         return jsonify(ok=False, min_fee=MIN_FEE,
-                       error="가벼운 일반 픽 최소 심부름비는 3,000원이에요. 3,000원 이상으로 올려 주세요."), 400
+                       error="가벼운 일반 픽 최소 심부름비는 3,400원이에요. 3,400원 이상으로 올려 주세요."), 400
     if price > 500000:
         return jsonify(ok=False, error="심부름비는 최대 500,000원까지 올릴 수 있어요."), 400
     min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed)
@@ -4461,7 +4502,7 @@ def ai_check(cid):
         # v4.5.27 질문 칩·직접 입력 모두, 이 픽의 실제 물품·무게·거리로 만든 문장으로 답합니다.
         if not reply:
             reply = ai_reply_for(row, question, focus)
-        # 권장 요금 팁 — 회사 요금 기준(11%·최소 3,000원)으로만 계산하고 물건값은 다루지 않습니다.
+        # 권장 요금 팁 — 회사 요금 기준(11%·최소 3,400원)으로만 계산하고 물건값은 다루지 않습니다.
         try:
             fee = recommended_fee_for(ai_weight_kg(row), int(row["large_item"] or 0), int(row["two_person"] or 0),
                                       int(row["distance_band"] or 0), int(row["people_needed"] or 1))
@@ -4542,7 +4583,7 @@ def ai_help():
 #  브라우저가 MediaRecorder로 녹음한 소리를 서버가 Gemini로 받아 적고, 그대로 답합니다.
 VOICE_HELP_SYSTEM = (
     "너는 픽런(PickRun)의 AI 도우미다. 첨부한 한국어 음성을 그대로 받아 적고, 픽런 규칙으로 2~3줄 답한다.\n"
-    "[요금] 최소 3,000원(5kg 초과 8,000원·대형/2인 20,000원), 요청자 안심이용료 500원, 픽러너 수수료 11%.\n"
+    "[요금] 최소 3,400원, 요청자 안심이용료 500원, 픽러너 수수료 11% — 실수령 3,030원.\n"
     "[정산] [픽 받았어요] 즉시 정산, 2시간 무응답 자동 확정, 분쟁 시 보관.\n"
     "[안전] 기본 도어픽(문 앞 사진 2컷), 위급 시 안심센터 → 112.\n"
     "[금지] 물건값·가치·품질 판단 금지, 물품 대금 미관여, 앱 밖 직거래·번호 공유 금지.\n"
@@ -4812,6 +4853,8 @@ MATCH_NUDGE_SEC = int(os.environ.get("MATCH_NUDGE_SEC") or 300)
 MATCH_RAISE_STEPS = (500, 1000, 2000)   # 칩 3개 · 기본 선택 없음 · +3,000 이상 없음
 MATCH_RAISE_MAX = 2                      # 같은 화면 반복 금지(증액 최대 2회)
 BOUNDARY_MIN_M, BOUNDARY_MAX_M = 200, 5000
+# v4.5.78 지도 기본 반경 300m — 0건이면 500m·가는 길 픽으로 자동 확장
+BOUNDARY_DEFAULT_M = 300
 
 
 def _ensure_extra(conn, cid):
@@ -4902,10 +4945,10 @@ def _log_event(conn, cid, kind, actor="", note=""):
 
 
 def settlement_breakdown(price):
-    """11% 수수료 · 최소 3,000원 정책 그대로의 정산 계산."""
+    """11% 수수료 · 최소 3,400원 기준의 정산 계산 — 화면과 같은 10원 단위(3,400 → 3,030)."""
     p = max(0, int(price or 0))
-    fee = int(round(p * COMMISSION_RATE))
-    return {"price": p, "commission": fee, "net": p - fee,
+    net = _net(p)
+    return {"price": p, "commission": p - net, "net": net,
             "rate": COMMISSION_RATE, "min_fee": MIN_FEE}
 
 
@@ -5424,9 +5467,9 @@ def get_boundary():
     conn = get_db()
     try:
         row = conn.execute("SELECT * FROM boundaries WHERE user_id = ?", (uid,)).fetchone()
-        d = dict(row) if row else {"radius_m": 200, "commute_from": "", "commute_to": ""}
+        d = dict(row) if row else {"radius_m": BOUNDARY_DEFAULT_M, "commute_from": "", "commute_to": ""}
         return jsonify(ok=True, boundary=d, min_m=BOUNDARY_MIN_M, max_m=BOUNDARY_MAX_M,
-                       presets=[300, 500, 1000, 2000])
+                       presets=[BOUNDARY_DEFAULT_M, 500, 1000, 2000])
     finally:
         conn.close()
 
@@ -7184,7 +7227,7 @@ def shop_qr_page():
 <div style="font-size:12.5px;font-weight:800;color:#8A5100;background:#FFF7EA;display:inline-block;padding:4px 9px;border-radius:99px">픽런 단골가게</div>
 <div class="shop">{e(name)}</div><div class="sub">QR을 찍으면 바로 픽 올리기로 연결돼요</div>
 <div class="qr">{svg}</div>
-<div class="note">가게 앞 픽업·단골 배달을<br>동네 픽러너에게 3,000원부터</div>
+<div class="note">가게 앞 픽업·단골 배달을<br>동네 픽러너에게 3,400원부터</div>
 <div class="brand">픽런 PickRun · 배달은 픽러너가, 픽업은 QR로</div>
 <button class="copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://pickgo-3pb1.onrender.com/?ref=shop');this.textContent='링크를 복사했어요'">가게 링크 복사</button>
 </div></body></html>"""
@@ -7368,7 +7411,7 @@ _RELEASE_AFTER_START_SQL = """
 
 @app.post("/api/calls/<cid>/start-undo")
 def start_undo(cid):
-    """출발 직후 5초 [출발 취소] — 실수로 눌렀을 때 안심지수 감점 0으로 되돌립니다."""
+    """출발 직후 5초 [출발 취소] — 실수로 눌렀을 때 신뢰 점수 감점 0으로 되돌립니다."""
     uid = current_uid()
     conn = get_db()
     try:
@@ -7408,7 +7451,7 @@ def start_undo(cid):
 
 @app.get("/api/calls/<cid>/receipt")
 def call_receipt(cid):
-    """이용 확인증 — 요청사항 스냅샷 · 상태 타임라인 · 정산(11%/최소 3,000원) · 예외 신고."""
+    """이용 확인증 — 요청사항 스냅샷 · 상태 타임라인 · 정산(11%/최소 3,400원) · 예외 신고."""
     uid = current_uid()
     conn = get_db()
     try:
@@ -7762,8 +7805,8 @@ FAQ_ITEMS = (
         "a": "도어픽은 문 앞에 두고 사진 1컷으로 완료하는 조용한 비대면 전달입니다. 050 안심통화는 채팅으로 연락이 어려울 때만 연결되는 안심번호 통화이며, 등록 시 [채팅만(전화 완전 거부)]을 고르면 통화 버튼이 비활성화되고 부재 시 지정한 대체 장소로 전환됩니다.",
     },
     {
-        "q": "안심지수는 어떻게 오르고 회복되나요?",
-        "a": "안심지수는 기록이 없는 가입 직후 35.0점에서 시작해, 고마움 후기 1건마다 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2점씩 오릅니다. 아쉬웠어요는 −0.5~−2.0점, 경고 1회는 −1.0점이고 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용됩니다. 최근 30일 무사고·성실 완료 시 점수가 회복되고, 80.0점 이상이면 우수 픽러너로 표시됩니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
+        "q": "신뢰 점수는 어떻게 오르고 회복되나요?",
+        "a": "신뢰 점수는 기록이 없는 가입 직후 35.0점에서 시작해, 고마움 후기 1건마다 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2점씩 오릅니다. 아쉬웠어요는 −0.5~−2.0점, 경고 1회는 −1.0점이고 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용됩니다. 최근 30일 무사고·성실 완료 시 점수가 회복되고, 80.0점 이상이면 우수 픽러너로 표시됩니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
     },
     {
         "q": "비·눈에 젖거나 파손되면 어떻게 하나요?",
@@ -8076,7 +8119,7 @@ def _save_notif_reads(conn, uid, reads):
 
 
 def build_notifications(conn, uid, reads=None):
-    """내 기준 알림 목록 — 채팅 새 메시지·매칭·도착·정산·안심지수·픽런페이."""
+    """내 기준 알림 목록 — 채팅 새 메시지·매칭·도착·정산·신뢰 점수·픽런페이."""
     reads = reads if reads is not None else _notif_reads(conn, uid)
     items = []
     # 1) 채팅 — 내가 보내지 않은 마지막 메시지
@@ -8145,15 +8188,15 @@ def build_notifications(conn, uid, reads=None):
                 "body": f"{fav_nicks[0] or '단골 픽러너'}님 외 {max(0, len(fav_nicks) - 1)}명에게 먼저 알렸어요 · {item}",
                 "at": int(r["created_at"] or 0) + 1, "tab": "calls", "call_id": cid,
             })
-    # 3) 안심지수
+    # 3) 신뢰 점수
     prow = conn.execute("SELECT warning_count FROM users WHERE user_id = ?", (uid,)).fetchone()
     warn = int((prow[0] if prow else 0) or 0)
     if warn > 0:
         bat = battery_state(warn)
         items.append({
             "id": f"battery:{warn}", "type": "battery", "icon": NOTIF_ICONS["battery"],
-            "title": "안심지수 알림",
-            "body": f"경고 {warn}회 · 안심지수 {bat['battery']}점 ({bat['label']})",
+            "title": "신뢰 점수 알림",
+            "body": f"경고 {warn}회 · 신뢰 점수 {bat['battery']}점 ({bat['label']})",
             "at": int(time.time()) - 60, "tab": "mypickgo", "call_id": "",
         })
     seen = set()
@@ -8675,10 +8718,10 @@ def parse_scan_text(text):
 
 @app.post("/api/reviews")
 def post_review():
-    """v4.5.24 고마움(후기) — 완료한 픽의 상대에게 별점·칭찬을 남기고 안심지수에 반영합니다.
+    """v4.5.24 고마움(후기) — 완료한 픽의 상대에게 별점·칭찬을 남기고 신뢰 점수에 반영합니다.
 
     - 이 픽의 당사자(맡기는 분·픽러너)만 남길 수 있고, 전달을 마친(done) 픽만 대상입니다.
-    - 남긴 사람의 픽당 1건(다시 남기면 수정). 받은 사람의 안심지수는
+    - 남긴 사람의 픽당 1건(다시 남기면 수정). 받은 사람의 신뢰 점수는
       최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0 만큼만 움직입니다.
     """
     uid = current_uid()
@@ -8728,7 +8771,7 @@ def post_review():
                 "UPDATE users SET praise_count = COALESCE(praise_count, 0) + 1 WHERE user_id = ?",
                 (target,),
             )
-            # v4.5.45(10) 아쉬웠어요(별 1~2) → 상대 안심지수 자동 감점(-0.5~-2.0)을 경고로 남깁니다.
+            # v4.5.45(10) 아쉬웠어요(별 1~2) → 상대 신뢰 점수 자동 감점(-0.5~-2.0)을 경고로 남깁니다.
             if int(stars) <= 2:
                 conn.execute(
                     "UPDATE users SET warning_count = COALESCE(warning_count, 0) + 1 WHERE user_id = ?",
@@ -8752,7 +8795,7 @@ def post_review():
             target_nick=(nick_row["nickname"] if nick_row and nick_row["nickname"] else "이웃"),
             battery={"before": before["battery"], "after": after["battery"], "label": after["label"]},
             blocked=bool(data.get("block")),
-            message=("고마움을 남겼어요 · 상대 안심지수가 조금 올랐어요" if int(stars) >= 3
+            message=("고마움을 남겼어요 · 상대 신뢰 점수가 조금 올랐어요" if int(stars) >= 3
                      else "아쉬움을 남겼어요 · 누가 남겼는지는 상대에게 보이지 않아요"),
         )
     finally:
