@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.79"
+APP_VERSION = "4.5.80"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1476,7 +1476,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v79";
+const CACHE_NAME = "pickrun-shell-v80";
 const SHELL = [
   "/",
   "/terms",
@@ -3772,6 +3772,14 @@ def auth():
         return jsonify(ok=True, user=dict(row), age=age)
     finally:
         conn.close()
+
+
+@app.post("/api/logout")
+def logout():
+    """v4.5.80 실제 로그아웃 — 이 브라우저의 사용자 쿠키를 지워 비로그인 상태로 되돌립니다."""
+    resp = make_response(jsonify(ok=True, logged_out=True, message="로그아웃했어요"))
+    resp.set_cookie("pickgo_uid", "", max_age=0, expires=0, path="/")
+    return resp
 
 
 def _active_call_for(conn, uid):
