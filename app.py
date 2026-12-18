@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.80"
+APP_VERSION = "4.5.81"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1476,7 +1476,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v80";
+const CACHE_NAME = "pickrun-shell-v81";
 const SHELL = [
   "/",
   "/terms",
@@ -1950,7 +1950,7 @@ SEED_CALLS = [
 ]
 
 # v4.5.78 고정 픽 물건명 교체 버전 — 숫자를 올리면 기존 DB의 열린 고정 픽 문구도 새 값으로 맞춥니다.
-FIXED_TEXT_REV = "4578c"
+FIXED_TEXT_REV = "4581a"
 
 # v4.5.78 예시 픽 물건명 단축 — 이미 만들어진 DB의 예시 행도 한 줄에 읽히게 1회 갱신합니다.
 SEED_TEXT_4578 = {
@@ -1979,28 +1979,28 @@ FIXED_TEST_PICKS = [
      "from_loc": "풍무동 드림디포 문구점", "to_loc": "풍무자이 1차 105동",
      "item": "색연필·스케치북 픽업", "category": "book",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3400, "client_fee": 500, "eta": "25분 내",
+     "price": 3600, "client_fee": 500, "eta": "25분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문 앞에 두고 벨 눌러주세요", "created_at": _SEED_NOW - 7 * 60},
     {"id": "call_pungmu_3", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "풍무동 크린토피아 세탁소", "to_loc": "당곡마을 현대아파트 203동",
      "item": "수선 바지 2벌", "category": "box",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3400, "client_fee": 500, "eta": "30분 내",
+     "price": 4000, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문고리에 비닐 걸어주시면 됩니다", "created_at": _SEED_NOW - 11 * 60},
     {"id": "call_pungmu_4", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "스타벅스 김포풍무점", "to_loc": "풍무센트럴푸르지오 208동",
      "item": "아메리카노 2잔", "category": "coffee",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3400, "client_fee": 500, "eta": "20분 내",
+     "price": 3500, "client_fee": 500, "eta": "20분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "캐리어 조심히 들어 문 앞에 놓아주세요", "created_at": _SEED_NOW - 15 * 60},
     {"id": "call_pungmu_5", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "CU 풍무역점", "to_loc": "서해아파트 101동",
      "item": "생수 2병 · 물티슈", "category": "mart",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3400, "client_fee": 500, "eta": "30분 내",
+     "price": 3800, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문 앞 벨 누르고 문 앞에 놓아주세요", "created_at": _SEED_NOW - 19 * 60},
 ]
@@ -2833,9 +2833,9 @@ def get_db():
         if not rev or rev[0] != FIXED_TEXT_REV:
             for p in FIXED_TEST_PICKS:
                 conn.execute(
-                    "UPDATE calls SET item = ? WHERE id = ? AND status = 'open' "
+                    "UPDATE calls SET item = ?, price = ? WHERE id = ? AND status = 'open' "
                     "AND (picker_id IS NULL OR picker_id = '')",
-                    (p["item"], p["id"]),
+                    (p["item"], p["price"], p["id"]),
                 )
             for sid, sitem in SEED_TEXT_4578.items():
                 conn.execute(
@@ -4905,7 +4905,7 @@ MATCH_RAISE_STEPS = (500, 1000, 2000)   # 칩 3개 · 기본 선택 없음 · +3
 MATCH_RAISE_MAX = 2                      # 같은 화면 반복 금지(증액 최대 2회)
 BOUNDARY_MIN_M, BOUNDARY_MAX_M = 200, 5000
 # v4.5.78 지도 기본 반경 300m — 0건이면 500m·가는 길 픽으로 자동 확장
-BOUNDARY_DEFAULT_M = 300
+BOUNDARY_DEFAULT_M = 500
 
 
 def _ensure_extra(conn, cid):
