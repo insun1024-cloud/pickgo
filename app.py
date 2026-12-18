@@ -47,7 +47,7 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.78"
+APP_VERSION = "4.5.79"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -585,19 +585,31 @@ def delay_compensation(price, minutes_late=0):
     }
 
 
-def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
+def _band_meters(distance_band):
+    try:
+        band = int(distance_band or 0)
+    except (TypeError, ValueError):
+        band = 0
+    return {0: 400, 1: 800, 2: 1000, 3: 1500, 4: 1800, 5: 2000,
+            6: 2500, 7: 2800, 8: 3000}.get(band, 4000)
+
+
+def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1, distance_m=0):
     """최소 심부름비 — v4.5.59 거리 구간 기본요금(안1)이 바닥값입니다.
 
     가까운 거리는 기본 3,400원, 멀어지면 3,500·4,000·5,000·6,000원으로 올라가고,
     5kg 초과(8,000원)·대형/2인 운반(20,000원) 가드는 그 위에 그대로 유지합니다.
     distance_band는 화면의 구간 지수(0=같은 동네 … 9+=김포–서해구)입니다.
+    v4.5.79 distance_m(실제 직선거리, m)이 들어오면 3km 이상 구간에서 500m마다 +500원의
+    거리 비례 할증을 그대로 적용합니다(30km 상한).
     """
+    band_meters = _band_meters(distance_band)
     try:
-        band = int(distance_band or 0)
+        dm = float(distance_m or 0)
     except (TypeError, ValueError):
-        band = 0
-    band_meters = {0: 400, 1: 800, 2: 1000, 3: 1500, 4: 1800, 5: 2000,
-                   6: 2500, 7: 2800, 8: 3000}.get(band, 4000)
+        dm = 0.0
+    if dm > 0:
+        band_meters = max(float(band_meters), min(30000.0, dm))
     fee = distance_fee_for(band_meters)
     try:
         kg = float(weight_kg or 0)
@@ -962,9 +974,9 @@ def ai_reply_for(row, question="", focus=""):
     return " · ".join(bits) + " 픽이에요. 혼자 들 수 있는지, 자전거로 되는지, 얼마나 걸리는지 골라서 물어보세요."
 
 
-def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1):
+def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people_needed=1, distance_m=0):
     """최소 가드 + 무게·거리·인원 할증을 반영한 추천 심부름비(1,000원 단위)."""
-    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed)
+    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed, distance_m)
     try:
         kg = float(weight_kg or 0)
     except (TypeError, ValueError):
@@ -974,12 +986,29 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
     except (TypeError, ValueError):
         band = 0
     try:
+        dm = float(distance_m or 0)
+    except (TypeError, ValueError):
+        dm = 0.0
+    try:
         people = int(people_needed or 1)
     except (TypeError, ValueError):
         people = 1
     people = max(1, min(10, people))
+    # v4.5.79 실제 거리(m)가 있으면 그 거리 기준으로 — 3km 이상은 최소 + 1,000원 추천
+    if dm > 0:
+        meters = max(float(_band_meters(band)), min(30000.0, dm))
+        if meters <= 500:
+            base = BASE_FEE
+        elif meters <= 1000:
+            base = 3500
+        elif meters <= 2000:
+            base = 4000
+        elif meters <= 3000:
+            base = 5000
+        else:
+            base = distance_fee_for(meters) + 1000
     # v4.5.59 거리 구간 기본요금(안1) 위에 추천가를 얹습니다.
-    if band <= 0:
+    elif band <= 0:
         base = BASE_FEE
     elif band <= 2:
         base = 3500
@@ -1447,7 +1476,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v78";
+const CACHE_NAME = "pickrun-shell-v79";
 const SHELL = [
   "/",
   "/terms",
@@ -2257,6 +2286,7 @@ def get_db():
             transit TEXT DEFAULT '',
             eta_min INTEGER DEFAULT 0,
             distance_band INTEGER DEFAULT 0,
+            distance_m REAL DEFAULT 0,
             people_needed INTEGER DEFAULT 1,
             near_m INTEGER DEFAULT 0,
             close_pick INTEGER DEFAULT 0,
@@ -2623,6 +2653,7 @@ def get_db():
         ("transit", "TEXT DEFAULT ''"),
         ("eta_min", "INTEGER DEFAULT 0"),
         ("distance_band", "INTEGER DEFAULT 0"),
+        ("distance_m", "REAL DEFAULT 0"),
         ("people_needed", "INTEGER DEFAULT 1"),
         ("near_m", "INTEGER DEFAULT 0"),
         ("close_pick", "INTEGER DEFAULT 0"),
@@ -3779,6 +3810,14 @@ def create_call():
     except (TypeError, ValueError):
         distance_band = 0
     distance_band = max(0, min(10, distance_band))
+    # v4.5.79 장거리(예: 30km)도 거리 비례 할증이 그대로 반영되게 실제 거리(m)를 함께 받습니다.
+    try:
+        distance_m = float(data.get("distance_m") or 0)
+    except (TypeError, ValueError):
+        distance_m = 0.0
+    if distance_m < 0:
+        distance_m = 0.0
+    distance_m = min(30000.0, distance_m)
     # v4.5.9 필요 인원 · 500m 이내 · 오늘 안에 · 한 번에 채우기
     try:
         people_needed = int(data.get("people_needed") or 1)
@@ -3889,7 +3928,7 @@ def create_call():
                        error="가벼운 일반 픽 최소 심부름비는 3,400원이에요. 3,400원 이상으로 올려 주세요."), 400
     if price > 500000:
         return jsonify(ok=False, error="심부름비는 최대 500,000원까지 올릴 수 있어요."), 400
-    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed)
+    min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed, distance_m)
     if price < min_fee:
         return (
             jsonify(
@@ -3930,16 +3969,16 @@ def create_call():
                 id, owner_id, owner_nick, from_loc, to_loc, item, category, photo, pack, weight, mode,
                 price, client_fee, eta, nearby, walk, prepaid_ok,
                 regular, shop, urgent, boost_fee,
-                weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
+                weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
                 people_needed, near_m, close_pick, speed, deadline, living_type,
                 level_carry, flash, contact_mode, waterproof, pay_method,
                 status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price,
              fee_client, eta,
              1 if speed == "urgent" else 0, 1000 if speed == "urgent" else 0,
-             weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band,
+             weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
              people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
              flash, contact_mode, waterproof, pay_method,
              int(time.time())),
@@ -4504,8 +4543,12 @@ def ai_check(cid):
             reply = ai_reply_for(row, question, focus)
         # 권장 요금 팁 — 회사 요금 기준(11%·최소 3,400원)으로만 계산하고 물건값은 다루지 않습니다.
         try:
+            try:
+                dm_row = float(row["distance_m"] or 0)
+            except (KeyError, IndexError, TypeError, ValueError):
+                dm_row = 0.0
             fee = recommended_fee_for(ai_weight_kg(row), int(row["large_item"] or 0), int(row["two_person"] or 0),
-                                      int(row["distance_band"] or 0), int(row["people_needed"] or 1))
+                                      int(row["distance_band"] or 0), int(row["people_needed"] or 1), dm_row)
         except (TypeError, ValueError):
             fee = MIN_FEE
         return jsonify(
