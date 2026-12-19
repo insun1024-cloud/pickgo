@@ -27328,6 +27328,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     // v4.5.59 예시 탭은 반경과 상관없이 보여 줍니다(예시는 구래동 안 좌표로만 되어 있음)
     const hr = Number(homeRadius) || 500;
     if (pickMode59 !== "demo") calls = calls.filter(c => {
+      /* v4.5.82 풍무동 테스트 픽 5건은 금액·거리 다양화(210m~3.4km)를 홈에서 그대로 보여 주기 위해 반경과 무관하게 유지 */
+      if (/^call_pungmu_/.test(String(c.id || ""))) return true;
       let m = Number(c.near_m) || 0;
       try { if (typeof callDist59 === "function") m = callDist59(c); } catch (e) {}
       return !m || m <= hr;

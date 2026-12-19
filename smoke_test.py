@@ -5613,6 +5613,8 @@ def client_checks():
           "#tab-calls .pr-hero.compact {\n  height: 44px !important;" in body
           and 'placeholder="카톡·문자 붙여넣기"' in body
           and "stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>" in body)
+    check("v4.5.82 홈 테스트 픽 5건은 반경과 무관하게 홈에 유지(210m~3.4km 모두 노출)",
+          'if (/^call_pungmu_/.test(String(c.id || ""))) return true;' in body)
     check("v4.5.82 실수령 10원 단위 통일(3,400→3,030) · 반경 300m · 신뢰 50점 · 푸터 중복 제거",
           "window.v565Net = function (price) {" in body
           and "return Math.max(0, Math.round((p - Math.round(p * 0.11)) / 10) * 10);" in body
