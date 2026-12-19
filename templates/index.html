@@ -55186,6 +55186,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
 #v581-extra .req-when-card { margin: 0 !important; padding: 10px 12px !important; border-radius: 12px !important; border: 1px solid var(--v86-line) !important; background: #FFFFFF !important; box-shadow: none !important; }
 #v581-extra .req-when-card .field > label { display: block !important; }
 
+/* 픽존 지도 — 요약 카드와 같은 픽은 목록에서 숨김(중복 노출 0) */
+#map-call-list .mcall.v86-dup, #map-call-list .call-card.v2.v86-dup { display: none !important; }
+
 /* ── 5) 캡처 오류 폴백 (스캔 모달 안) ───────────────────────────────────── */
 .v86-scan-fallback { margin-top: 10px; padding: 11px 12px; border-radius: 12px; background: #F5F6F8; border: 1px solid var(--v86-line); }
 .v86-scan-fallback b { display: block; font-size: 13px; font-weight: 800; color: var(--v86-ink); }
@@ -55343,11 +55346,11 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         var r = rows[i];
         var isDup = !done && cid && r.getAttribute("data-call") === cid;
         if (isDup) {
-          r.style.display = "none";
+          r.classList.add("v86-dup");
           r.setAttribute("data-v86dup", "1");
           done = true;
         } else if (r.getAttribute("data-v86dup") === "1") {
-          r.style.display = "";
+          r.classList.remove("v86-dup");
           r.removeAttribute("data-v86dup");
         }
       }
