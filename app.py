@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.89"
+APP_VERSION = "4.5.90"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1666,7 +1666,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v89";
+const CACHE_NAME = "pickrun-shell-v90";
 const SHELL = [
   "/",
   "/terms",
@@ -5337,7 +5337,7 @@ MATCH_RAISE_STEPS = (500, 1000, 2000)   # 칩 3개 · 기본 선택 없음 · +3
 MATCH_RAISE_MAX = 2                      # 같은 화면 반복 금지(증액 최대 2회)
 BOUNDARY_MIN_M, BOUNDARY_MAX_M = 200, 5000
 # v4.5.78 지도 기본 반경 300m — 0건이면 500m·가는 길 픽으로 자동 확장 (v4.5.82 300m 원복)
-BOUNDARY_DEFAULT_M = 300
+BOUNDARY_DEFAULT_M = 500
 
 
 def _ensure_extra(conn, cid):
@@ -7384,10 +7384,54 @@ def parse_voice_pick_ai(text):
 
 @app.post("/api/voice-parse")
 def voice_parse():
-    """v4.5.37 말로 5초 픽 — Gemini가 구어체를 정리하고, 실패하면 규칙 파서로 안전하게 내려갑니다."""
+    """v4.5.37 말로 5초 픽 — Gemini가 구어체를 정리하고, 실패하면 규칙 파서로 안전하게 내려갑니다.
+
+    v4.5.90: 한 줄 입력도 최신 scanpick 30종 파서(parse_scan_text)를 함께 거쳐
+    화살표·슬래시·멀티라인·희망시간·요청메모·예약 특가까지 같은 기준으로 읽습니다.
+    """
     data = request.get_json(silent=True) or {}
     text = data.get("text")
     parsed = parse_voice_pick(text)
+    # v4.5.90 — 최신 scanpick 파서 로직으로 통일(빈 칸 보완 + scan이 온전히 읽은 경우 우선)
+    try:
+        scan = parse_scan_text(text)
+    except Exception:
+        scan = None
+    if isinstance(scan, dict):
+        def _sval(k):
+            v = scan.get(k)
+            return v if isinstance(v, str) else ""
+        # scan이 출발·도착을 모두 읽었고 voice가 비었거나 덜 읽었으면 scan 값을 씁니다.
+        s_from, s_to, s_item = _sval("from_loc"), _sval("to_loc"), _sval("item")
+        if s_from and (not parsed.get("from_loc") or len(str(parsed.get("from_loc") or "")) < len(s_from)):
+            parsed["from_loc"] = s_from
+        if s_to and (not parsed.get("to_loc") or len(str(parsed.get("to_loc") or "")) < len(s_to)):
+            parsed["to_loc"] = s_to
+        if s_item and not parsed.get("item"):
+            parsed["item"] = s_item
+        if not parsed.get("when"):
+            if scan.get("want_time"):
+                parsed["when"] = str(scan.get("want_time"))[:60]
+            if scan.get("want_hhmm"):
+                parsed.setdefault("want_hhmm", scan.get("want_hhmm"))
+        if not parsed.get("reserve_flex") and scan.get("reserve_flex"):
+            parsed["reserve_flex"] = scan.get("reserve_flex")
+        if not parsed.get("note") and scan.get("memo"):
+            parsed["note"] = str(scan.get("memo"))[:80]
+        if not parsed.get("weight_kg") and scan.get("weight_kg"):
+            parsed["weight_kg"] = scan.get("weight_kg")
+        if not parsed.get("price") and scan.get("price_from_text") and scan.get("price"):
+            parsed["price"] = scan.get("price")
+        parsed["doorpick"] = bool(scan.get("doorpick"))
+        parsed["vehicle"] = bool(scan.get("vehicle"))
+        parsed["blocked"] = bool(scan.get("blocked"))
+        if scan.get("blocked_reason"):
+            parsed["blocked_reason"] = scan.get("blocked_reason")
+        parsed["gate_detected"] = bool(scan.get("gate_detected"))
+        if scan.get("matched"):
+            parsed["scan_matched"] = list(scan.get("matched") or [])[:12]
+        if scan.get("want_time") and not parsed.get("when"):
+            parsed["when"] = str(scan.get("want_time"))[:60]
     ai = parse_voice_pick_ai(text)
     if ai:
         # AI가 뽑은 값이 비어 있으면 규칙 파서 값으로 채웁니다(둘 다 사람이 화면에서 고칠 수 있어요).
@@ -7396,6 +7440,10 @@ def voice_parse():
                 ai[k] = parsed[k]
         if not ai.get("level_carry") and parsed.get("level_carry"):
             ai["level_carry"] = 1
+        for k in ("when", "note", "reserve_flex", "weight_kg", "price", "blocked", "blocked_reason",
+                  "doorpick", "vehicle", "gate_detected", "scan_matched", "want_hhmm"):
+            if (not ai.get(k)) and parsed.get(k):
+                ai[k] = parsed[k]
         parsed = ai
     parsed.setdefault("engine", "rule")
     parsed["transcript"] = str(text or "")[:300]
@@ -8523,7 +8571,7 @@ INQUIRY_KINDS = INQUIRY_FIELDS
 @app.get("/api/faq")
 def faq_list():
     return jsonify(ok=True, items=[{"q": q["q"], "a": q["a"]} for q in FAQ_ITEMS],
-                   channel="앱 내 채팅·문자 문의 (전화 고객센터 미운영)")
+                   channel="앱 내 채팅·문자 문의 (24시간 접수)")
 
 
 @app.get("/api/inquiry")
@@ -8566,7 +8614,7 @@ def inquiry_create():
         number = f"Q{100000 + int(cur.lastrowid)}"
         return jsonify(ok=True, number=number, kind=kind, status="접수", photo=(photo or None),
                        message="문의가 접수됐어요. 24시간 안에 앱 내 채팅·문자로 답변드려요.",
-                       channel="전화 고객센터는 운영하지 않습니다",
+                       channel="앱 내 채팅·문자로 24시간 접수해요", 
                        items=[])
     finally:
         conn.close()
