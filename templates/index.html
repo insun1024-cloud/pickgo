@@ -54634,11 +54634,13 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       }
       var list = [];
       try { list = (allCalls || []).filter(function (x) { return x && x.status === "open"; }); } catch (e) { list = []; }
+      var rad86 = 300;
+      try { rad86 = (typeof boundaryRadius === "number" && boundaryRadius > 0) ? boundaryRadius : 300; } catch (e) { rad86 = 300; }
       var withD = list.map(function (c) {
         var d = 0;
         try { d = Number(typeof callDist59 === "function" ? callDist59(c) : (c.near_m || 0)) || 0; } catch (e) { d = 0; }
         return { c: c, d: d };
-      }).filter(function (x) { return x.d > 0 && x.d <= 5000; }).sort(function (a, b) { return a.d - b.d; });
+      }).filter(function (x) { return x.d > 0 && x.d <= rad86; }).sort(function (a, b) { return a.d - b.d; });
       if (!withD.length) { card.style.display = "none"; return; }
       card.style.display = "";
       var c = withD[0].c, d = withD[0].d;
@@ -55775,8 +55777,14 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
           c.match86 = 0;
           toks.forEach(function (t) { if (blob.indexOf(v86Compact(t)) >= 0) c.match86++; });
           var cn = v86Compact(c.name);
-          c.exact86 = (cn === qn) || (cn.length >= 3 && qn.indexOf(cn) >= 0) || (qn.length >= 2 && cn.indexOf(qn) >= 0);
-          c.rank = (c.inArea ? 100 : 0) + c.match86 * 10 + (c.exact86 ? 8 : 0) + (c.approx ? 0 : 5);
+          c.exact86 = (cn === qn) || (cn.length >= 2 && (qn.indexOf(cn) >= 0 || cn.indexOf(qn) >= 0));
+          var nameBonus = 0;
+          if (cn === qn) nameBonus = 60;
+          else if (cn.indexOf(qn) === 0 && qn.length >= 2) nameBonus = 30;
+          else if (cn.indexOf(qn) >= 0) nameBonus = 0;
+          else if (qn.indexOf(cn) >= 0 && cn.length >= 2) nameBonus = 20;
+          var lenPenalty = Math.max(0, cn.length - qn.length) * 2;
+          c.rank = (c.inArea ? 100 : 0) + c.match86 * 10 + nameBonus - lenPenalty + (c.exact86 ? 8 : 0) + (c.approx ? 0 : 5);
         });
         collected.sort(function (a, b) { return b.rank - a.rank || String(a.name).localeCompare(String(b.name), "ko"); });
         var inAreaAll = collected.filter(function (c) { return c.inArea; });
@@ -55793,6 +55801,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       })();
     });
   }
+
+  try { window.v86Resolve = v86Resolve; } catch (e) {}
 
   /* ── 5-c) '맞아요, 올리기' 확인 화면 ───────────────────────────────────── */
   var CF_FIELDS = [
