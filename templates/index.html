@@ -20671,7 +20671,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       </span>
       결제
     </div>
-    <div class="sheet-sub">결제 수단만 골라 두세요 · PG 연동 전이라 <b>지금은 금액만 확인</b>해요</div>
+    <div class="sheet-sub">결제 수단을 골라 두세요 · 지금은 카드 등록 없이 <b>금액을 확인</b>해요</div>
     <div class="sheet-body">
       <!-- 1) 결제 수단 = 현재 선택 1줄 + [변경] → 누르면 7종 목록이 열립니다 -->
       <div class="pay-card">
@@ -20715,7 +20715,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="disclaimer-line">픽러너는 겉면 상태만 확인해 전달하며, 개봉·내부 물품 확인은 하지 않습니다.</div>
       <button type="button" class="btn btn-primary btn-final" id="pp-pay-btn" onclick="applyPayMethod()" disabled aria-disabled="true">3,900원 결제하기</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('pay-modal')">닫기</button>
-      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>결제는 카드 결제창(포트원 · 이지페이 KICC)에서 안전하게 진행돼요.</div>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>결제는 카드 결제창에서 안전하게 진행돼요 · 결제 전 금액을 다시 확인해요.</div>
     </div>
   </div>
 </div>
@@ -23770,7 +23770,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (sub && /카드 결제 준비 중/.test(sub.textContent || "")) sub.textContent = "카드 결제창 연결됨 · 카드로 안전하게 결제해요";
     var escs = document.querySelectorAll(".pp-escrow span");
     for (var i = 0; i < escs.length; i++) {
-      escs[i].textContent = "카드 결제창(포트원 · 이지페이 KICC)으로 결제해요 · 결제 전 금액을 다시 확인해요";
+      escs[i].textContent = "카드 결제창에서 결제해요 · 결제 전 금액을 다시 확인해요";
     }
     var beta = document.querySelector(".beta-inline59");
     if (beta) beta.innerHTML = "<b>카드 결제</b> · 결제창에서 안전하게 · 자세히";
@@ -27437,10 +27437,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         try { if (typeof callDist59 === "function") m = Number(callDist59(c)) || m; } catch (e) {}
         return m;
       };
-      /* v4.5.78 실제 접수 픽을 예시보다 먼저 — 첫 화면에서 바로 [쓱 담기]가 보이도록. */
+      /* v4.5.85 단일 배열 거리순 — 실제·예시를 한 배열로 두고 거리 오름차순으로만 정렬합니다.
+         (예시를 뒤로 미루던 이전 정렬을 없애 89m가 3.4km 뒤에 나오던 모순을 없앱니다.) */
       calls = calls.slice().sort((a, b) => {
-        const ra = rank78(a), rb = rank78(b);
-        if (ra !== rb) return ra - rb;
         const da = dist77(a), db = dist77(b);
         if (da && db && da !== db) return da - db;
         if (da && !db) return -1;
@@ -27457,7 +27456,6 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         return Number(c.weight_kg) || (m ? Number(m[1]) : 99);
       };
       calls = calls.slice().sort((a, b) =>
-        (rank78(a) - rank78(b)) ||
         (hs === "pay" ? (Number(b.price) || 0) - (Number(a.price) || 0)
           : hs === "new" ? (b.created_at || 0) - (a.created_at || 0)
             : (kgOf(a) - kgOf(b)) || (b.created_at || 0) - (a.created_at || 0)));
@@ -33599,7 +33597,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.84 업데이트 · 시그니처 카드 아이콘 · 딥네이비·노랑 포인트 · 50점 신뢰 카드 · 픽 올리기 탭바 숨김 · 위치 배너 겹침 0 · 예시 픽 구분 · 동·호수 보호", d: "2026.12.19", n: true,
+    { t: "v4.5.85 업데이트 · 척척이 목업 뼈대 · 5종 시안 픽셀 · 공식 로고 순수 벡터 · 0원 무제한 AI · 재로그인 · 풍무동 단일 배열", d: "2026.12.19", n: true,
+      b: "척척이 목업 4장의 첫인상 뼈대와 5종 Before/After 시안의 정확한 픽셀 수치를 합쳐 한 판에 반영했습니다. 1) 홈 첫 화면 — '택배는 내일, 픽런은 오늘.' 타이틀 + 다크네이비 히어로 박스(경로 그래픽 + 노란 [픽 올리기]) + 카테고리 4개(서류·열쇠·작은 물건·장보기) + [안심 픽] 1줄 스트립. 2) 홈 카드 — 어설픈 물건 그림 아이콘을 전부 걷어내고, 카드마다 순수 벡터 미니 경로 그래픽(출발 점 → 노란 점선 → 도착 핀)을 넣어 대기업 피드처럼 정돈했습니다. 3) 기준 동네를 풍무동 하나로 통일하고 실제·예시를 한 배열 거리순으로 정렬, 머리에 '실제 N건 · 예시 M건'을 나눠 적으며 조사 오타(도보는)를 고쳤습니다. 4) 픽 올리기 1단계 — 출발·도착 아래 작은 요약 지도(거리·도보 시간)를 넣어 빈 공간을 없앴고, 1~3단계는 원형 스텝퍼(1·2·3)로 바꿨습니다. 5) 3/3 금액·결제 — 노란 요청자 부담 총액(20px) 카드 + 부가 내역 1줄, 결제 수단 1줄, 요청사항 1줄, 필수 동의 1줄 + [자세히]로 절반 축소하고 결제 화면의 개발·PG 문구를 지웠으며, 동의하지 않으면 결제 버튼이 비활성화됩니다. 6) 픽 상세 시트 — 중복 픽업·도착 카드를 걷어 표 하나로 합치고, 지연 보상은 1줄 + ⓘ 접기, 하단 CTA는 고정, 상세·지도 핀에도 [예시] 배지를 일관되게 붙였습니다. 7) 픽러너 화면(내 픽) — [오늘 번 돈] + 네이비 신뢰 카드(50점 시작) + [픽 가방 1/3] 시각화 + 지금 할 픽 [픽업 → 이동 → 전달] 3단 진행바. 8) 주소 설정 시트를 440px로 앱 폭에 맞춰 고정하고 [완료] 버튼을 시트 안에 두었습니다. 9) 로그인 시트에 [이미 가입했어요 (닉네임+생년월일 로그인)]를 추가해 기존 계정으로 실제 재로그인할 수 있습니다. 10) 카카오페이·네이버페이·토스페이와 은행 10곳 로고를 공식 CI 순수 벡터 SVG로 교체(래스터·base64 0건)하고, 카드·로고를 100배 확대해도 깨지지 않게 했습니다. 11) AI 도우미와 말로 픽 올리기는 0원·무제한 — 서버 자체 픽런 FAQ·요금·이용안내 규칙 엔진과 Web Speech API(음성 인식·읽기)로 Gemini 402/429에도 끊기지 않습니다. 12) 모든 스크롤 화면에 하단 탭바(71px)와 세이프에어리어 여유 패딩을 적용하고 토스트를 전용 슬롯으로 옮겨 초대 카드·영수증·동의 박스를 덮지 않게 했습니다.", k: ["척척이 목업", "5종 시안", "공식 로고"] },
+    { t: "v4.5.84 업데이트 · 시그니처 카드 아이콘 · 딥네이비·노랑 포인트 · 50점 신뢰 카드 · 픽 올리기 탭바 숨김 · 위치 배너 겹침 0 · 예시 픽 구분 · 동·호수 보호", d: "2026.12.19", n: false,
       b: "스쿨님이 짚어 주신 시그니처 디자인 3건과 P0·P1 버그 7건을 한 판에 반영했습니다. 1) 홈 카드마다 제목 왼쪽에 품목·운반에 맞는 18px 픽런 전용 순수 SVG 아이콘(딥 네이비·노랑 2색)을 한 개씩 넣어 목록에 생동감을 더했습니다. 2) 시그니처 컬러를 되살려 [+ 쓱 담기]는 쨍한 노랑(#FEBC0B) 바탕 + 딥 네이비(#032456) 글씨로, 상단 [5초면 올려요] 배너는 딥 네이비 바탕으로 픽런 로고와 통일했습니다. 3) 내 정보 신뢰 점수 50점 카드 왼쪽에 픽런 신뢰 심볼과 등급 배지(새싹 픽러너)를 채워 좌우 균형을 맞췄습니다. 4) 픽 올리기 화면에서는 PC·모바일 모두 하단 탭바를 숨겨 [다음]·[결제하기] 버튼을 절대 가리지 않게 하고, 상단에 뚜렷한 [× 닫기] 버튼을 두었습니다. 5) 위치가 꺼졌을 때 뜨는 위치 배너가 화면 폭 전체로 퍼져 상단 배너·모달을 덮던 문제를 고쳐, 앱 폭 안의 흐름에 놓고 모달보다 낮은 층으로 내렸습니다. 6) 테스트 픽 5건도 [예시] 배지와 예시 섹션으로 분명히 구분하고, 픽을 수락하기 전에는 목록·상세 미리보기에서 상세 동·호수(102동·105동·301호 등)를 서버에서 아예 빼고 내려보내며 수락한 픽러너와 올린 본인에게만 보여 줍니다. 7) 자동 입력은 '식빵 사서 풍무푸르지오 102동'처럼 '~사서 ~아파트/동' 구문에서 물건과 도착지를 정확히 나눕니다. 8) 상세주소로 변경을 눌렀을 때 김포 주소가 서울 성북구로 튀던 문제를 고쳤습니다 — 상세주소 지오코딩에 선택한 주소를 함께 넘기고 너무 먼 결과는 무시해 김포·인천 주소를 그대로 지킵니다. 9) 출발·도착 중 하나가 비었을 때 ↕ 뒤집기를 막고 안내하며, 홈 500m 필터가 3.4km 테스트 픽까지 걸러내도록 예외를 없앴고(내 주변 전체 선택 시만 전체 노출), [올라온 픽] 제목 옆에 [실수령 기준]을 작게 표시했습니다. 10) FAQ·안내의 테스트 결제창 같은 개발 문구를 정돈하고 통신판매업·위치기반서비스 신고 현황 안내를 맞췄으며, 로그아웃 상태에서는 내 정보의 김포이웃·로그아웃·회원탈퇴를 감췄습니다. 이용약관 v1.26·사업자 정보 6종·무음 100%·Pretendard·이모지 0%는 그대로입니다.", k: ["시그니처", "P0 수정", "동·호수 보호"] },
     { t: "v4.5.83 업데이트 · 글씨·아이콘 쨍함 통일 · 새마을금고 순수 벡터 · 로그인 약관 체크박스 · 노란 그림자 제거", d: "2026.12.19", n: false,
       b: "작은 회색 글씨를 한 톤 진하게(#5E6875) 끌어올리고 9~10.5px 보조 글씨를 11.5~12px 이상으로 키워 폰 화면에서 쨍하게 읽히도록 정리했습니다. 하단 탭·헤더·검색·필터의 얇던 선 아이콘은 2.0px 안팎으로 고르게 굵혀 저배율·고배율 모두 또렷합니다. 유일하게 남아 있던 래스터 그림 새마을금고 로고를 순수 벡터(느티나무 심볼)로 다시 그려 100배 확대에도 깨지지 않습니다. 로그인 시트는 [닉네임으로 시작] 버튼의 노란 그림자를 걷어내고, [✓] [필수] 이용약관·개인정보 처리방침에 동의합니다 체크박스 행을 눈에 보이게 넣어 직접 체크·해제하고 [보기 ›]로 약관을 열 수 있으며, 체크하지 않고 시작을 누르면 체크박스가 강조됩니다." },
@@ -33721,7 +33721,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.84")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.85")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -36734,13 +36734,13 @@ try {
   const PR_AREA_GEO = [
     ["구래", 37.6451, 126.6287], ["마산", 37.6373, 126.6383], ["장기", 37.6437, 126.6125],
     ["운양", 37.6538, 126.6394], ["걸포", 37.6340, 126.6280], ["사우", 37.6227, 126.6280],
-    ["풍무", 37.6100, 126.6300], ["마전", 37.5981, 126.6665], ["당하", 37.5860, 126.6790],
+    ["풍무", 37.6120, 126.7326], ["마전", 37.5981, 126.6665], ["당하", 37.5860, 126.6790],
     ["원당", 37.5890, 126.6905], ["불로", 37.5900, 126.6850], ["완정", 37.5938, 126.6731],
     ["검단", 37.6018, 126.6570], ["김포", 37.6320, 126.6480]
   ];
   // v4.5.50 서비스 중심을 실제 주거 밀집지(김포 구래역 인근)로 — 위치 권한이 없을 때
   // 기본 지도가 산·들판이 아니라 동네로 열립니다.
-  const PR_DEFAULT_GEO = { lat: 37.6427, lng: 126.6289 };
+  const PR_DEFAULT_GEO = { lat: 37.6120, lng: 126.7326 };   // v4.5.85 기준 동네 = 풍무동(풍무역)
   // v4.5.37 픽존 지도가 0초에 우리 동네로 열리도록 마지막으로 본 위치를 이 기기에 기억합니다.
   function prLastGeo() {
     try {
@@ -42391,7 +42391,11 @@ try {
     var m = (typeof transitMode !== "undefined" ? transitMode : "walk");
     var label = (typeof transitLabel === "function") ? transitLabel(m) : "도보";
     var max = modeMax53() >= 1000 ? (modeMax53() / 1000).toFixed(1).replace(/\.0$/, "") + "km" : modeMax53() + "m";
-    note.textContent = label + "로 가기엔 너무 먼 픽 " + hidden + "건은 뺐어요 · " + label + "은 약 " + max + "까지";
+    /* v4.5.85 조사 수정 — 받침 유무에 따라 은/는 (도보→는 · 차량→은) */
+    var _last = String(label || "").slice(-1);
+    var _code = _last.charCodeAt(0) - 0xAC00;
+    var _josa = (_code >= 0 && _code <= 11171 && _code % 28 !== 0) ? "은" : "는";
+    note.textContent = label + "로 가기엔 너무 먼 픽 " + hidden + "건은 뺐어요 · " + label + _josa + " 약 " + max + "까지";
   }
 
   /* ═══════════ 6. 지도 — 기본 200m · 2모드 이름 ═══════════ */
@@ -44289,7 +44293,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v4.5.84 · 캐시 pickrun-shell-v84";
+      if (dev) dev.textContent = "v4.5.85 · 캐시 pickrun-shell-v85";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -51223,8 +51227,8 @@ body.req-on .req-bar .rb-go {
     if (!$("v579-payinfo")) {
       var payinfo = document.createElement("div");
       payinfo.id = "v579-payinfo"; payinfo.className = "v579-payinfo";
-      payinfo.innerHTML = '<b><svg class="duo" aria-hidden="true" style="width:16px;height:16px;"><use href="#du-shield"/></svg>100% 선결제 · 카드 결제(포트원 · 이지페이 KICC)</b>' +
-        '<span>아래 결제 버튼을 누르면 카드 결제창이 열려요 · 결제 전 금액을 다시 확인해요</span>';
+      payinfo.innerHTML = '<b><svg class="duo" aria-hidden="true" style="width:16px;height:16px;"><use href="#du-shield"/></svg>안전 결제 · 카드 결제창에서 결제해요</b>' +
+        '<span>결제 버튼을 누르면 카드 결제창이 열려요 · 결제 전 금액을 다시 확인해요</span>';
       p3.appendChild(payinfo);
     }
     var cp72 = q(".cp72", sec); if (cp72) p3.appendChild(cp72);
@@ -53518,6 +53522,1574 @@ body.req-on #toast.toast { bottom: calc(84px + env(safe-area-inset-bottom)) !imp
     if (t.closest(".tab-btn") || t.closest("#my46-ring") || t.closest(".mb46-more")) setTimeout(boot84, 60);
   }, true);
 })();
+</script>
+
+<style id="v4585-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   픽런 v4.5.85 — 척척이 목업 뼈대 + 5종 시안 픽셀 + 시그니처 6화면 감각
+   · 이모지 0% · 물건 그림 0% · 순수 벡터 미니 경로 · Pretendard 단일
+   · 딥네이비(#032456) + 노랑(#FEBC0B) · radius 2종(12px / 16~20px) · 최소 12px
+   · 플로팅 탭바 71px + 세이프에어리어 · 토스트 전용 슬롯 · 주소 시트 440px
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --v85-navy: #032456;
+  --v85-yellow: #FEBC0B;
+  --v85-ink: #0F1A2A;
+  --v85-sub: #4E5968;
+  --v85-mute: #6B7684;
+  --v85-line: #E5E8EB;
+  --v85-bg: #F4F5F7;
+  --v85-blue: #1B64DA;
+}
+
+/* ── 1) 공통 규율 — 최소 12px · 물 빠진 회색 제거 · radius 2종 · 배경 ─────── */
+#app-main, .modal-sheet, .sheet-body { -webkit-font-smoothing: antialiased; }
+.v85-bump { font-size: 12px !important; }
+.v85-deep { color: #5A6572 !important; }
+
+/* ── 2) 플로팅 탭바 71px + 하단 safe-area 여유 패딩 ─────────────────────── */
+/* v4.5.85 프로토타입처럼 탭바를 flex 흐름 안에 둡니다 — 탭바가 절대 화면·콘텐츠를 가리지 않음 */
+.device .tabbar {
+  position: relative !important;
+  left: auto !important; right: auto !important; bottom: auto !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 12px calc(10px + env(safe-area-inset-bottom)) !important;
+  height: 71px !important;
+  min-height: 71px !important;
+  padding: 3px 6px !important;
+  border-radius: 24px !important;
+  border: 1px solid #E5E8EB !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 6px 20px rgba(15, 26, 42, 0.10), 0 1px 2px rgba(15, 26, 42, 0.05) !important;
+  z-index: 60 !important;
+}
+.device .tabbar .tab-btn { height: 63px !important; min-height: 63px !important; padding: 3px 0 4px !important; gap: 2px !important; }
+.device .tabbar .tab-btn > span:last-child { font-size: 12px !important; font-weight: 700 !important; }
+.device .tabbar .tab-btn.center { justify-content: center !important; }
+.device .tabbar .tab-btn.center > span:last-child { display: none !important; }
+.device .tabbar .tab-btn.center .fab { width: 50px !important; height: 50px !important; min-width: 50px !important; flex: 0 0 50px !important; margin: 0 !important; }
+.device .tabbar .tab-btn.center .fab .duo, .device .tabbar .tab-btn.center .fab .ic { width: 22px !important; height: 22px !important; }
+.device .tabbar .tab-pill { display: block !important; opacity: 0.0; }
+.device .tabbar .tab-pill.on { opacity: 1; }
+body::after { display: none !important; }
+
+#app-main, .app-main {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; /* 토스트 전용 슬롯 66px 포함 — 탭바는 흐름 안이라 가리지 않음 */
+}
+body.req-on #app-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+body.req-on .device .tabbar { display: none !important; }
+
+/* ── 3) 토스트 전용 슬롯 — 탭바 위 · 콘텐츠·CTA·시트를 덮지 않음 ─────────── */
+#toast.toast, .toast, #toast.toast.near-bar, .toast.near-bar {
+  bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  max-width: 408px !important;
+  border-radius: 14px !important;
+  z-index: 150 !important;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+}
+body.req-on #toast.toast, body.req-on .toast { bottom: calc(108px + env(safe-area-inset-bottom)) !important; }
+/* 시트·모달이 열려 있으면 토스트는 화면 위쪽 전용 슬롯 — 하단 고정 CTA·동의·영수증을 절대 덮지 않음 */
+body.v85-sheet-open #toast.toast, body.v85-sheet-open .toast,
+body.v85-modal-open #toast.toast, body.v85-modal-open .toast {
+  top: calc(12px + env(safe-area-inset-top)) !important; bottom: auto !important;
+  z-index: 1600 !important; transform: translateX(-50%) translateY(-140%) !important;
+}
+body.v85-sheet-open #toast.toast.show, body.v85-sheet-open .toast.show,
+body.v85-modal-open #toast.toast.show, body.v85-modal-open .toast.show {
+  transform: translateX(-50%) translateY(0) !important;
+}
+body.v85-ai-open #toast.toast { bottom: calc(152px + env(safe-area-inset-bottom)) !important; }
+
+/* ── 4) 홈 첫 화면 — 택배는 내일, 픽런은 오늘 + 네이비 히어로 + 카테고리 4 + 안심 픽 */
+#tab-calls > #pr-hero, #tab-calls > .pr-hero.compact { display: none !important; }
+#v85-home-top { padding: 14px 16px 0; }
+.v85-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 0 2px 10px; }
+.v85-title { margin: 0; font-size: 25px; line-height: 1.16; font-weight: 800; letter-spacing: -0.045em; color: var(--v85-navy); }
+.v85-title-sub { padding-bottom: 3px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--v85-mute); white-space: nowrap; }
+.v85-hero {
+  position: relative; overflow: hidden; min-height: 160px;
+  padding: 15px 16px 14px; border-radius: 20px;
+  background: linear-gradient(160deg, #07306A 0%, #032456 58%, #021B40 100%);
+  color: #FFFFFF; box-shadow: 0 10px 26px rgba(3, 36, 86, 0.22);
+}
+.v85-hero-route { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 78px; display: block; }
+.v85-hero-copy { position: relative; z-index: 2; padding-right: 98px; }
+.v85-hero-k { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; color: var(--v85-yellow); letter-spacing: -0.01em; }
+.v85-hero-k svg { width: 13px; height: 13px; }
+.v85-hero-copy b { display: block; margin-top: 3px; font-size: 20px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.22; }
+.v85-hero-copy p { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: #C8D6EA; letter-spacing: -0.01em; }
+.v85-hero-cta {
+  position: absolute; right: 14px; top: 15px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 42px; padding: 0 15px 0 17px; border: 0; border-radius: 999px;
+  background: var(--v85-yellow); color: var(--v85-navy);
+  font-family: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em;
+  box-shadow: 0 6px 16px rgba(254, 188, 11, 0.32); cursor: pointer;
+}
+.v85-hero-cta:active { transform: scale(0.96); }
+.v85-hero-cta svg { width: 15px; height: 15px; }
+.v85-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.v85-cat {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  height: 66px; padding: 0 2px; border-radius: 14px; border: 1px solid var(--v85-line); background: #FFFFFF;
+  font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--v85-ink); cursor: pointer;
+}
+.v85-cat:active { background: #F7F8FA; transform: scale(0.97); }
+.v85-cat svg { width: 22px; height: 22px; display: block; }
+.v85-safe-strip {
+  display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 10px 12px;
+  border-radius: 12px; background: #EDF6FF; color: #2A568F;
+  font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em;
+}
+.v85-safe-strip svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.v85-safe-strip b { color: var(--v85-navy); font-weight: 800; }
+.v85-safe-strip i { font-style: normal; color: #5B7BA6; }
+
+/* ── 5) 홈 경로 바·필터 — 정돈된 카드 여백 ─────────────────────────────── */
+#tab-calls #kr-top { margin-top: 10px !important; }
+#tab-calls .kr-one, #tab-calls .rt66-card { border-radius: 16px !important; }
+#tab-calls .kr-filters { gap: 6px !important; padding: 6px 16px 0 !important; }
+#tab-calls .kr-chip, #tab-calls .kr-switch, #tab-calls .lt-sort {
+  height: 34px !important; min-height: 34px !important; border-radius: 999px !important;
+  font-size: 12.5px !important; font-weight: 700 !important;
+}
+#tab-calls .kr-live { display: none !important; }
+
+/* ── 6) 홈 목록 머리 — 풍무동 근처 픽 · 실제 N건 · 예시 M건 ──────────────── */
+#tab-calls .zone-live > .section-head { display: none !important; }
+#tab-calls .list-tools {
+  display: flex !important; align-items: center !important; gap: 6px !important;
+  margin: 0 !important; padding: 12px 16px 2px !important; background: transparent !important;
+}
+#tab-calls .list-tools .lt-count {
+  display: inline-flex !important; align-items: baseline !important; gap: 6px !important;
+  height: auto !important; padding: 0 !important; background: none !important; border: 0 !important;
+  font-size: 17px !important; font-weight: 800 !important; letter-spacing: -0.03em !important; color: var(--v85-navy) !important;
+}
+#tab-calls .list-tools .lt-count .lf-basis84 { display: none !important; }
+.v85-counts { font-size: 12.5px !important; font-weight: 700 !important; color: var(--v85-mute) !important; letter-spacing: -0.01em !important; }
+.v85-counts b { color: var(--v85-blue); font-weight: 800; }
+#tab-calls .v53-dist-note, #v53-dist-note {
+  display: flex !important; align-items: center !important; gap: 6px;
+  margin: 8px 16px 0 !important; padding: 9px 12px !important;
+  border-radius: 12px !important; background: #FFFFFF !important; border: 1px solid var(--v85-line) !important;
+  font-size: 12.5px !important; font-weight: 600 !important; color: var(--v85-sub) !important; line-height: 1.35 !important;
+}
+
+/* ── 7) 홈 픽 카드 — 어설픈 물건 그림 0 · 미니 경로 그래픽 · 정돈된 카드 ──── */
+#call-list { display: flex !important; flex-direction: column !important; gap: 10px !important; padding: 8px 16px 0 !important; margin: 0 !important; }
+#call-list .call-card.v2, #tab-calls #call-list .call-card.v2 {
+  display: flex !important; align-items: center !important; gap: 12px !important;
+  margin: 0 !important; padding: 13px 14px 13px 13px !important;
+  border: 1px solid #E5E8EB !important; border-radius: 16px !important;
+  background: #FFFFFF !important; box-shadow: none !important; overflow: hidden !important;
+}
+#call-list .call-card.v2:active { background: #F7F8FA !important; }
+#call-list .call-card.v2 .cc-ico84, #map-call-list .mcall .cc-ico84 { display: none !important; }
+#call-list .call-card.v2 .cc-main { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 3px !important; }
+.v85-tile { flex: 0 0 58px !important; width: 58px !important; height: 58px !important; border-radius: 12px !important; overflow: hidden !important; align-self: center !important; background: #EEF3F8; }
+.v85-tile svg { width: 58px !important; height: 58px !important; display: block !important; }
+#call-list .call-card.v2 .cc-l1 { display: flex !important; align-items: center !important; gap: 5px !important; min-width: 0 !important; }
+#call-list .call-card.v2 .cc-title {
+  flex: 0 1 auto !important; min-width: 0 !important;
+  font-size: 16px !important; font-weight: 800 !important; letter-spacing: -0.03em !important; color: var(--v85-ink) !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+#call-list .call-card.v2 .cc-exchip77, #map-call-list .mcall .cc-exchip77 {
+  flex: 0 0 auto; display: inline-flex !important; align-items: center; height: 20px !important; padding: 0 6px !important;
+  border-radius: 6px !important; background: #F1F3F5 !important; color: #5A6572 !important;
+  font-size: 12px !important; font-weight: 700 !important; letter-spacing: -0.01em !important;
+}
+#call-list .call-card.v2 .cc-whenchip {
+  flex: 0 0 auto; display: inline-flex !important; align-items: center; height: 22px !important; padding: 0 7px !important;
+  border-radius: 7px !important; background: #FFF4D6 !important; color: #7A5600 !important;
+  font-size: 12px !important; font-weight: 800 !important; white-space: nowrap !important;
+}
+#call-list .call-card.v2 .cc-l2 { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; }
+#call-list .call-card.v2 .cc-route74 { flex: 1 1 auto !important; min-width: 0 !important; display: inline-flex !important; align-items: center !important; gap: 4px !important; overflow: hidden !important; }
+#call-list .call-card.v2 .cc-route74 b { font-size: 13.5px !important; font-weight: 600 !important; color: var(--v85-sub) !important; letter-spacing: -0.02em !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+#call-list .call-card.v2 .cc-route74 .cc-l1-ar { color: #A3AEBE !important; font-size: 12.5px !important; }
+#call-list .call-card.v2 .cc-l2m, #call-list .call-card.v2 .cc-l2m75 { display: none !important; }
+#call-list .call-card.v2 .v85-dist {
+  display: block !important; margin: 2px 0 0 !important;
+  font-size: 12.5px !important; font-weight: 700 !important; color: var(--v85-blue) !important;
+  letter-spacing: -0.01em !important; white-space: nowrap !important; font-variant-numeric: tabular-nums;
+}
+#call-list .call-card.v2 .cc-l3 { display: flex !important; align-items: flex-end !important; justify-content: space-between !important; gap: 8px !important; margin-top: 2px !important; }
+#call-list .call-card.v2 .cc-net74 { display: inline-flex !important; align-items: baseline !important; gap: 1px !important; }
+#call-list .call-card.v2 .cc-net74 .num { font-size: 20px !important; font-weight: 800 !important; letter-spacing: -0.035em !important; color: var(--v85-ink) !important; font-variant-numeric: tabular-nums; }
+#call-list .call-card.v2 .cc-net74 .won { font-size: 13px !important; font-weight: 800 !important; color: var(--v85-ink) !important; margin-left: 1px !important; }
+#call-list .call-card.v2 .cc-add2, #call-list .call-card.v2 .cc-add2.more, #call-list .call-card.v2 .cc-add2.added {
+  flex: 0 0 auto !important; width: 72px !important; min-width: 72px !important; height: 34px !important; padding: 0 !important;
+  border-radius: 999px !important; border: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important;
+  font-size: 12.5px !important; font-weight: 800 !important;
+  background: var(--v85-yellow) !important; color: var(--v85-navy) !important;
+}
+#call-list .call-card.v2 .cc-add2.added { background: var(--v85-navy) !important; color: #FFFFFF !important; }
+#call-list .call-card.v2 .cc-add2.added .ck70 { color: var(--v85-yellow) !important; }
+#call-list .call-card.v2 .cc-add2 .cplus { background: currentColor; }
+#call-list .call-card.v2 .cc-exchip77 + .cc-tagtxt, #call-list .call-card.v2 .cc-tagtxt { font-size: 12px !important; font-weight: 700 !important; }
+#call-list .call-card.v2 .cc-fly78 { display: none !important; }
+/* 예시 섹션 머리·구분선은 단일 배열 정렬과 겹치므로 접습니다(카드마다 예시 배지가 그대로 보임) */
+.v84-exhead, .v84-exsub { display: none !important; }
+#call-list .call-card.v2.v84-exhide { display: flex !important; }
+
+/* 홈 아래 초대·사업자 링크 — 카드처럼 정돈 */
+#ref-banner.ref-banner { margin: 14px 16px 0 !important; border-radius: 16px !important; border: 1px solid var(--v85-line) !important; box-shadow: none !important; }
+.home-biz-link { margin: 10px auto 4px !important; }
+
+/* ── 8) 픽 올리기 — 1·2·3 원형 스텝퍼 ───────────────────────────────────── */
+#w79-progress { margin: 2px 16px 8px !important; padding: 0 !important; display: block !important; }
+#w79-progress .w79-bars, #w79-progress #w79-prog-t { display: none !important; }
+.v85-stepper { display: flex; align-items: flex-start; justify-content: space-between; padding: 4px 4px 2px; }
+.v85-st { flex: 0 0 auto; width: 86px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.v85-st-c {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #E9ECF1; color: #6B7684; font-size: 13px; font-weight: 800; line-height: 1;
+  transition: background .18s ease, color .18s ease;
+}
+.v85-st em { font-style: normal; font-size: 12px; font-weight: 700; color: #6B7684; letter-spacing: -0.02em; white-space: nowrap; }
+.v85-st.on .v85-st-c { background: var(--v85-yellow); color: var(--v85-navy); box-shadow: 0 0 0 3px rgba(254, 188, 11, 0.22); }
+.v85-st.on em { color: var(--v85-navy); font-weight: 800; }
+.v85-st.done .v85-st-c { background: var(--v85-ink); color: #FFFFFF; }
+.v85-st.done em { color: var(--v85-ink); }
+.v85-st-line { flex: 1 1 10px; height: 2px; margin-top: 13px; border-radius: 2px; background: #E5E8EB; }
+.v85-st-line.done { background: var(--v85-ink); }
+
+/* ── 9) 픽 올리기 1단계 — 요약 지도(거리·도보 시간) ─────────────────────── */
+#v85-rt-map { margin: 10px 0 2px; border-radius: 16px; border: 1px solid var(--v85-line); background: #FFFFFF; overflow: hidden; }
+#v85-rt-map .v85-rm-svg { display: block; width: 100%; height: 86px; background: #EEF3F8; }
+#v85-rt-map .v85-rm-info { display: flex; align-items: center; gap: 8px; padding: 10px 13px 11px; }
+#v85-rt-map .v85-rm-info b { font-size: 15px; font-weight: 800; letter-spacing: -0.03em; color: var(--v85-navy); white-space: nowrap; }
+#v85-rt-map .v85-rm-info span { font-size: 12.5px; font-weight: 700; color: var(--v85-mute); letter-spacing: -0.01em; }
+#v85-rt-map .v85-rm-info .v85-rm-arrow { margin-left: auto; color: #98A2B3; font-weight: 800; }
+#v85-rt-map.is-empty .v85-rm-svg { opacity: 0.55; }
+
+/* ── 10) 픽 올리기 3/3 — 5겹 박스 절반 축소 ─────────────────────────────── */
+#w79-step3 .req-step { margin-top: 8px !important; }
+#w79-step3 .v579-paynote {
+  margin: 0 16px 10px !important; padding: 10px 13px !important; border-radius: 12px !important;
+  background: #FFF7DC !important; border: 1px solid #F3DFA0 !important; display: flex !important; flex-direction: column !important; gap: 2px !important;
+}
+#w79-step3 .v579-paynote b { font-size: 14px !important; font-weight: 800 !important; color: var(--v85-navy) !important; letter-spacing: -0.02em !important; }
+#w79-step3 .v579-paynote span { font-size: 12px !important; font-weight: 600 !important; color: #6B5A2A !important; }
+
+#w79-step3 .amount-card { background: #FFFFFF !important; border: 1px solid var(--v85-line) !important; border-radius: 16px !important; box-shadow: none !important; padding: 14px !important; }
+#w79-step3 .amount-display { justify-content: flex-start !important; text-align: left !important; padding: 0 2px 4px !important; }
+#w79-step3 .amount-input { flex: 0 1 auto !important; width: auto !important; font-size: 32px !important; font-weight: 800 !important; letter-spacing: -0.04em !important; color: var(--v85-ink) !important; text-align: left !important; }
+#w79-step3 .amount-unit { font-size: 16px !important; font-weight: 800 !important; color: var(--v85-ink) !important; margin-left: 6px !important; }
+#w79-step3 .amount-quick { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; margin-top: 8px !important; }
+#w79-step3 .quick-amt, #w79-step3 .quick-amt.low, #w79-step3 .quick-amt.off, #w79-step3 .quick-amt:disabled {
+  position: relative !important; height: 40px !important; min-height: 40px !important; border-radius: 12px !important;
+  border: 1px solid var(--v85-line) !important; background: #FFFFFF !important; color: var(--v85-ink) !important;
+  font-size: 14px !important; font-weight: 800 !important; text-decoration: none !important; opacity: 1 !important;
+}
+#w79-step3 .quick-amt.low, #w79-step3 .quick-amt.off, #w79-step3 .quick-amt:disabled {
+  background: #F4F5F7 !important; color: #8A94A3 !important; border-color: #ECEEF1 !important;
+}
+#w79-step3 .quick-amt.low::after, #w79-step3 .quick-amt.off::after { content: none !important; display: none !important; border: 0 !important; text-decoration: none !important; }
+#w79-step3 .quick-amt.active { background: #FFF3CC !important; border-color: var(--v85-yellow) !important; color: var(--v85-navy) !important; box-shadow: inset 0 0 0 1px var(--v85-yellow) !important; }
+#w79-step3 .amount-reset { margin-top: 6px !important; height: 28px !important; font-size: 12px !important; color: var(--v85-mute) !important; }
+#w79-step3 .amount-hint { margin-top: 4px !important; font-size: 12px !important; color: var(--v85-mute) !important; line-height: 1.4 !important; }
+#w79-step3 .reco-fee, #w79-step3 .fee-guard {
+  margin-top: 8px !important; padding: 9px 12px !important; border-radius: 12px !important;
+  background: #F7F8FA !important; border: 0 !important; font-size: 12.5px !important; font-weight: 600 !important; color: var(--v85-sub) !important;
+}
+#w79-step3 .reco-fee b, #w79-step3 .fee-guard b { color: var(--v85-navy) !important; font-weight: 800 !important; }
+#w79-step3 .reco-fee button { height: 30px !important; border-radius: 999px !important; border: 1px solid #D5DBE3 !important; background: #FFFFFF !important; font-size: 12px !important; font-weight: 800 !important; color: var(--v85-navy) !important; }
+#w79-step3 .amount-summary { display: none !important; }
+
+.v85-total-box {
+  margin: 10px 0 2px; padding: 12px 14px; border-radius: 12px;
+  background: #FFF3CC; border: 1px solid #F3DC8E;
+}
+.v85-total-box .v85-tb-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.v85-total-box .v85-tb-top span { font-size: 13px; font-weight: 800; color: #6B5200; }
+.v85-total-box .v85-tb-top b { font-size: 20px; font-weight: 800; letter-spacing: -0.035em; color: var(--v85-navy); font-variant-numeric: tabular-nums; }
+.v85-total-box .v85-tb-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; margin-top: 4px; font-size: 12px; font-weight: 600; color: #6B5A2A; }
+.v85-total-box .v85-tb-sub b { font-weight: 800; color: var(--v85-navy); font-size: 12.5px; }
+.v85-total-box .v85-tb-info { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #8C7A45; color: #6B5A2A; font-size: 12px; font-weight: 800; background: transparent; cursor: pointer; padding: 0; }
+.v85-total-box .v85-tb-detail { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E3CE8B; font-size: 12px; color: #6B5A2A; line-height: 1.55; }
+.v85-total-box.open .v85-tb-detail { display: block; }
+
+#w79-step3 .pp-card {
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  width: 100% !important; height: 54px !important; padding: 0 12px !important; margin-top: 2px !important;
+  border: 1px solid var(--v85-line) !important; border-radius: 14px !important; background: #FFFFFF !important; box-shadow: none !important;
+}
+#w79-step3 .pp-card .pp-badge { flex: 0 0 32px !important; width: 32px !important; height: 32px !important; border-radius: 10px !important; overflow: hidden !important; background: #F4F6F9 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-shadow: none !important; }
+#w79-step3 .pp-card .pp-badge img, #w79-step3 .pp-card .pp-badge .v85-paylogo { width: 30px !important; height: 30px !important; display: block !important; object-fit: contain !important; }
+#w79-step3 .pp-card .pp-badge .pmark { display: none !important; }
+#w79-step3 .pp-card .pp-main { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; }
+#w79-step3 .pp-card .pp-name { font-size: 14px !important; font-weight: 800 !important; color: var(--v85-ink) !important; }
+#w79-step3 .pp-card .pp-sub { font-size: 12px !important; font-weight: 600 !important; color: var(--v85-mute) !important; }
+#w79-step3 .pp-card .pp-change { flex: 0 0 auto !important; height: 32px !important; padding: 0 10px !important; border-radius: 999px !important; border: 1px solid var(--v85-line) !important; background: #FFFFFF !important; font-size: 12px !important; font-weight: 800 !important; color: var(--v85-navy) !important; }
+#w79-step3 .pp-escrow, #w79-step3 .beta-inline59, #w79-step3 .v579-payinfo { display: none !important; }
+
+.v85-note-row { display: flex; align-items: center; gap: 8px; margin: 10px 16px 0; }
+.v85-note-row label { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: var(--v85-navy); }
+.v85-note-row input { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--v85-line); background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--v85-ink); }
+.v85-note-row input::placeholder { color: #8B95A1; font-weight: 500; }
+
+#w79-step3 .req-acc-toggle { margin: 8px 16px 0 !important; border-radius: 12px !important; border: 1px solid var(--v85-line) !important; background: #FFFFFF !important; min-height: 44px !important; }
+#w79-step3 .req-acc { margin: 0 16px !important; }
+#w79-step3 .cp72 { margin-top: 10px !important; }
+#w79-step3 .pay-guard-one { margin: 10px 16px 0 !important; padding: 10px 12px !important; border-radius: 12px !important; background: #F7F8FA !important; border: 0 !important; }
+#w79-step3 .pay-guard-one .pg1-body > b { font-size: 13px !important; }
+#w79-step3 .pay-guard-one .pg1-body > span { display: none !important; }
+#w79-step3 .pay-guard-one.guard-open .pg1-body > span { display: block !important; }
+
+#w79-step3 .req-submit-card { margin: 10px 16px 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+#req-consent-box.check-box {
+  display: flex !important; align-items: center !important; gap: 9px !important;
+  min-height: 48px !important; padding: 11px 12px !important; margin: 0 !important;
+  border-radius: 12px !important; border: 1px solid var(--v85-line) !important; background: #FFFFFF !important;
+}
+#req-consent-box input[type="checkbox"] { flex: 0 0 22px !important; width: 22px !important; height: 22px !important; margin: 0 !important; accent-color: var(--v85-navy); }
+#req-consent-box > span { flex: 1 1 auto; font-size: 13.5px !important; font-weight: 700 !important; color: var(--v85-ink) !important; line-height: 1.35 !important; }
+#req-consent-box .v85-consent-main { font-size: 13.5px; font-weight: 800; color: var(--v85-ink); }
+#req-consent-box .v85-consent-detail { display: none; font-size: 12px !important; font-weight: 600 !important; color: var(--v85-mute) !important; line-height: 1.5 !important; }
+#req-consent-box.v85-open .v85-consent-detail { display: block; margin-top: 4px; }
+#req-consent-box .v85-consent-more { flex: 0 0 auto; height: 32px; padding: 0 6px; border: 0; background: none; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--v85-blue); cursor: pointer; }
+#w79-step3 .disclaimer-line, #w79-step3 #req-consent-err { margin: 8px 4px 0 !important; font-size: 12px !important; }
+
+/* 하단 고정 바 — [이전] + [다음/결제] */
+body.req-on .req-bar {
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  display: flex !important; align-items: center !important; gap: 8px !important;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) !important;
+  background: rgba(255, 255, 255, 0.96) !important; border-top: 1px solid var(--v85-line) !important;
+  box-shadow: 0 -6px 18px rgba(15, 26, 42, 0.06) !important; z-index: 95 !important;
+}
+body.req-on .req-bar .rb-sum { display: none !important; }
+body.req-on .req-bar .w79-back {
+  flex: 0 0 64px !important; height: 52px !important; min-height: 52px !important; border-radius: 14px !important;
+  border: 1px solid var(--v85-line) !important; background: #FFFFFF !important; color: var(--v85-ink) !important;
+  font-size: 15px !important; font-weight: 800 !important;
+}
+body.req-on .req-bar .rb-go {
+  flex: 1 1 auto !important; height: 52px !important; min-height: 52px !important; border-radius: 14px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+  background: var(--v85-navy) !important; color: #FFFFFF !important; border: 0 !important;
+  font-family: inherit !important; font-size: 16px !important; font-weight: 800 !important; letter-spacing: -0.02em !important;
+}
+body.req-on .req-bar .rb-go .ln-ic, body.req-on .req-bar .rb-go svg { display: none !important; }
+body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true"] {
+  background: #DDE2E8 !important; color: #77828F !important;
+}
+
+/* ── 11) 픽 상세 시트 통합 — 표 1개 · 지연 1줄+ⓘ · CTA 고정 ─────────────── */
+#call-sheet .modal-sheet { display: flex !important; flex-direction: column !important; max-height: 90dvh !important; }
+#call-sheet-body { overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; padding-bottom: 96px !important; }
+#call-sheet-body .sh-thumb { display: none !important; }
+#call-sheet-body .sh-thumb.v85-real { display: block !important; }
+#call-sheet-body .sheet-hero { padding-left: 0 !important; padding-right: 0 !important; align-items: flex-start !important; }
+#call-sheet-body .sh-name { display: flex !important; align-items: center !important; gap: 6px !important; font-size: 19px !important; font-weight: 800 !important; letter-spacing: -0.035em !important; color: var(--v85-ink) !important; }
+#call-sheet-body .sheet-hero .sh-price { margin-top: 4px !important; }
+#call-sheet-body .sheet-hero .sh-won { font-size: 22px !important; font-weight: 800 !important; letter-spacing: -0.035em !important; color: var(--v85-ink) !important; }
+#call-sheet-body .timeline, #call-sheet-body .sheet-sec:has(.timeline) { display: none !important; }
+#call-sheet-body .fare59-card { border: 1px solid var(--v85-line) !important; border-radius: 16px !important; background: #FFFFFF !important; padding: 2px 14px !important; }
+#call-sheet-body .fc59-row { padding: 11px 0 !important; border-bottom: 1px solid #F0F2F5 !important; display: flex !important; align-items: baseline !important; justify-content: space-between !important; gap: 12px !important; }
+#call-sheet-body .fc59-row:last-child { border-bottom: 0 !important; }
+#call-sheet-body .fc59-k { font-size: 12.5px !important; font-weight: 700 !important; color: var(--v85-mute) !important; white-space: nowrap !important; }
+#call-sheet-body .fc59-v { font-size: 13.5px !important; font-weight: 700 !important; color: var(--v85-ink) !important; text-align: right !important; }
+#call-sheet-body .fc59-row.net .fc59-v { font-size: 16px !important; font-weight: 800 !important; color: var(--v85-navy) !important; }
+#call-sheet-body .proof-card { border: 0 !important; background: #F7F8FA !important; border-radius: 14px !important; padding: 12px 14px !important; }
+#call-sheet-body .pay-strip.sheet-pay { background: #F7F8FA !important; border: 0 !important; border-radius: 12px !important; font-size: 12.5px !important; color: var(--v85-sub) !important; }
+
+/* 대기 진행 카드 */
+.v85-wait-card { margin: 2px 0 12px; padding: 14px; border: 1px solid var(--v85-line); border-radius: 16px; background: #FFFFFF; }
+.v85-wait-card .v85-wc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v85-wait-card .v85-wc-top b { font-size: 14.5px; font-weight: 800; color: var(--v85-ink); letter-spacing: -0.02em; }
+.v85-wait-card .v85-wc-top span { font-size: 12px; font-weight: 700; color: var(--v85-mute); white-space: nowrap; }
+.v85-wc-steps { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.v85-wc-st { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.v85-wc-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #EDF0F4; color: #6B7684; font-size: 12px; font-weight: 800; }
+.v85-wc-st.on .v85-wc-dot { background: var(--v85-navy); color: #FFFFFF; }
+.v85-wc-st em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--v85-mute); }
+.v85-wc-st.on em { color: var(--v85-navy); font-weight: 800; }
+.v85-wc-line { flex: 1 1 12px; height: 2px; background: #E5E8EB; margin-top: -14px; }
+
+/* 지연 보상 1줄 + ⓘ 접기 */
+.delay-note60 { padding: 9px 12px !important; border-radius: 12px !important; background: #FFF7DC !important; border: 1px solid #F3DFA0 !important; font-size: 12.5px !important; color: #6B5A2A !important; display: flex !important; align-items: center !important; gap: 8px !important; }
+.delay-note60 .v85-dn-main { flex: 1 1 auto; font-weight: 700; color: #6B5A2A; }
+.v85-dn-i { flex: 0 0 22px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid #A18B4C; background: transparent; color: #6B5A2A; font-size: 12px; font-weight: 800; cursor: pointer; }
+.delay-note60 .v85-dn-detail { display: none; width: 100%; font-size: 12px; line-height: 1.55; color: #6B5A2A; }
+.delay-note60.v85-open { flex-wrap: wrap; }
+.delay-note60.v85-open .v85-dn-detail { display: block; }
+
+/* 하단 고정 CTA */
+#call-sheet-body .sheet-go-cta.v85-sticky {
+  position: sticky !important; bottom: 0 !important; z-index: 8 !important;
+  width: 100% !important; height: 52px !important; margin: 10px 0 0 !important; border-radius: 14px !important;
+  background: var(--v85-navy) !important; color: #FFFFFF !important; border: 0 !important;
+  font-size: 16px !important; font-weight: 800 !important; letter-spacing: -0.02em !important;
+  box-shadow: 0 -10px 18px rgba(255, 255, 255, 0.95) !important;
+}
+#call-sheet-body .sheet-go-cta.v85-sticky .sgc-tail { font-size: 12px !important; font-weight: 700 !important; opacity: 0.85; margin-left: 4px; }
+#call-sheet-body .sheet-bag-cta { height: 44px !important; border-radius: 12px !important; font-size: 13.5px !important; font-weight: 800 !important; }
+#call-sheet-body .demo-lead59 { border-radius: 12px !important; background: #F1F3F5 !important; color: #5A6572 !important; font-size: 12.5px !important; font-weight: 700 !important; padding: 10px 12px !important; }
+#call-sheet-body .sheet-report-link { min-height: 44px !important; }
+#call-sheet-body .sheet-x, #call-sheet-body .sheet-close { min-width: 44px; min-height: 44px; }
+.v85-sheet-ex { margin-left: 2px; }
+
+/* ── 12) 픽러너 화면 (내 픽) — 오늘 번 돈 · 네이비 신뢰 카드 · 픽 가방 · 지금 할 픽 */
+#v85-runner-dash { margin: 10px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+.v85-earn-card { padding: 14px 16px; border: 1px solid var(--v85-line); border-radius: 16px; background: #FFFFFF; }
+.v85-earn-k { display: block; font-size: 12.5px; font-weight: 800; color: var(--v85-mute); letter-spacing: -0.01em; }
+.v85-earn-v { display: block; margin-top: 2px; font-size: 28px; font-weight: 800; letter-spacing: -0.04em; color: var(--v85-navy); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.v85-earn-v small { font-size: 15px; font-weight: 800; margin-left: 2px; }
+.v85-earn-sub { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--v85-mute); }
+.v85-trust-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(150deg, #07306A 0%, #032456 70%); color: #FFFFFF; }
+.v85-trust-l { display: flex; flex-direction: column; gap: 2px; }
+.v85-trust-l b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+.v85-trust-l span { font-size: 12px; font-weight: 600; color: #B9C7DD; }
+.v85-trust-r { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.v85-trust-r b { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: var(--v85-yellow); font-variant-numeric: tabular-nums; line-height: 1; }
+.v85-trust-r span { font-size: 13px; font-weight: 800; color: #FFFFFF; }
+.v85-bag-card { padding: 12px 14px 13px; border: 1px solid var(--v85-line); border-radius: 16px; background: #FFFFFF; }
+.v85-bag-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.v85-bag-head b { font-size: 14px; font-weight: 800; color: var(--v85-ink); letter-spacing: -0.02em; }
+.v85-bag-head span { font-size: 13px; font-weight: 800; color: var(--v85-navy); font-variant-numeric: tabular-nums; }
+.v85-bag-slots { display: flex; gap: 8px; }
+.v85-bag-slot { flex: 1 1 0; height: 44px; border-radius: 12px; background: #F2F4F6; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; color: #8B95A1; }
+.v85-bag-slot svg { width: 18px; height: 18px; }
+.v85-bag-slot.on { background: var(--v85-yellow); color: var(--v85-navy); font-weight: 800; }
+.v85-nowpick { padding: 14px; border: 1px solid var(--v85-line); border-radius: 16px; background: #FFFFFF; }
+.v85-nowpick .v85-np-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.v85-nowpick .v85-np-head b { font-size: 14.5px; font-weight: 800; color: var(--v85-ink); letter-spacing: -0.02em; }
+.v85-nowpick .v85-np-head span { font-size: 12px; font-weight: 700; color: var(--v85-mute); }
+.v85-nowpick .v85-np-title { margin-top: 4px; font-size: 15px; font-weight: 800; color: var(--v85-navy); letter-spacing: -0.02em; }
+.v85-nowpick .v85-np-sub { font-size: 12.5px; font-weight: 600; color: var(--v85-mute); }
+.v85-prog3 { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.v85-p3 { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.v85-p3-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #EDF0F4; color: #6B7684; font-size: 12px; font-weight: 800; }
+.v85-p3.done .v85-p3-dot { background: var(--v85-ink); color: #FFFFFF; }
+.v85-p3.on .v85-p3-dot { background: var(--v85-yellow); color: var(--v85-navy); box-shadow: 0 0 0 3px rgba(254, 188, 11, 0.22); }
+.v85-p3 em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--v85-mute); }
+.v85-p3.on em { color: var(--v85-navy); font-weight: 800; }
+.v85-p3-line { flex: 1 1 10px; height: 2px; margin-top: -14px; background: #E5E8EB; }
+.v85-p3-line.done { background: var(--v85-ink); }
+.v85-empty-pick { padding: 12px 2px 2px; font-size: 12.5px; font-weight: 600; color: var(--v85-mute); line-height: 1.5; }
+.v85-empty-pick button { display: inline-flex; align-items: center; height: 34px; margin-top: 8px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--v85-yellow); color: var(--v85-navy); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+
+/* ── 13) 주소 설정 시트 440px 통일 ─────────────────────────────────────── */
+.af75 {
+  width: min(100%, 440px) !important; max-width: 440px !important;
+  left: 0 !important; right: 0 !important; margin: 0 auto !important;
+  box-shadow: 0 0 0 100vmax rgba(15, 26, 42, 0.45) !important;
+}
+#af75 .af75-dlg { width: min(100%, 440px) !important; max-width: 440px !important; left: 0 !important; right: 0 !important; margin: 0 auto !important; }
+#af75-s-detail .af75-bottom { padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+#af75 .af75-done, #af75 .af75-pin-set { background: var(--v85-navy) !important; color: #FFFFFF !important; border-radius: 14px !important; }
+#af75 .af75-row.on { background: #EAF2FF !important; }
+
+/* ── 14) 로그인 시트 — 시작하기 + 이미 가입했어요(재로그인) ──────────────── */
+.v85-auth-login {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
+  width: 100% !important; min-height: 48px !important; margin-top: 8px !important; padding: 0 14px !important;
+  border-radius: 12px !important; border: 1px solid var(--v85-line) !important; background: #FFFFFF !important;
+  text-align: left !important; cursor: pointer !important;
+}
+.v85-auth-login b { display: block; font-family: inherit; font-size: 14px !important; font-weight: 800 !important; color: var(--v85-navy) !important; }
+.v85-auth-login span { display: block; font-size: 12px !important; font-weight: 600 !important; color: var(--v85-mute) !important; }
+.v85-auth-login svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.v85-auth-login.on { border-color: var(--v85-navy) !important; background: #F2F6FC !important; }
+#auth-nick-start.v85-login-mode { background: var(--v85-navy) !important; color: #FFFFFF !important; }
+#auth-modal .auth-consent-row { min-height: 44px !important; }
+
+/* ── 15) AI 도우미 · 음성 — 0원 무제한 · Web Speech API ─────────────────── */
+.v85-ai-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; margin-left: 6px; border-radius: 999px; background: #FFF3CC; color: #6B5200; font-size: 12px; font-weight: 800; vertical-align: 1px; }
+.v85-ai-tools { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.v85-ai-tools button { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--v85-line); background: #FFFFFF; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--v85-navy); cursor: pointer; }
+.v85-ai-tools button.on { background: var(--v85-navy); color: #FFFFFF; border-color: var(--v85-navy); }
+.v85-ai-tools svg { width: 15px; height: 15px; }
+.bot-input-row { display: flex !important; align-items: center !important; gap: 6px !important; }
+.bot-input-row #bot-input { flex: 1 1 auto !important; min-width: 0 !important; }
+.v85-bot-mic { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--v85-line); background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--v85-navy); }
+.v85-bot-mic.on {background: var(--v85-yellow) !important; border-color: var(--v85-yellow) !important; }
+.v85-bot-mic svg { width: 18px; height: 18px; }
+.bot-msg.bot .v85-speak { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-left: 4px; border: 0; background: transparent; color: var(--v85-blue); cursor: pointer; vertical-align: -6px; }
+.bot-msg.bot .v85-speak svg { width: 15px; height: 15px; }
+
+/* ── 16) 결제 로고 — 공식 CI 순수 벡터 ─────────────────────────────────── */
+.payu-logo, .v85-paylogo { display: block; width: 28px; height: 28px; object-fit: contain; }
+.pp-row .pp-ico img.payu-logo { width: 26px !important; height: 26px !important; }
+.v53-pq .pq-mark { overflow: hidden !important; background: #F4F6F9 !important; border-radius: 9px !important; }
+.v53-pq .pq-mark img { width: 100% !important; height: 100% !important; object-fit: contain !important; display: block !important; }
+.v53-pq .pq-mark .v85-pq-p { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; height: 100% !important; background: var(--v85-navy) !important; color: var(--v85-yellow) !important; font-size: 13px !important; font-weight: 800 !important; }
+.pm-ico img.payu-logo { width: 26px; height: 26px; }
+
+/* ── 17) 내 정보 — 카드/메뉴 정돈 (여백·radius·구분선) ──────────────────── */
+#tab-mypickgo .my46-bat, #tab-mypickgo .my71-sum, #tab-mypickgo .my46-grid, #tab-mypickgo .my46-invite { border-radius: 16px !important; }
+#tab-mypickgo .my46-grid button { min-height: 48px !important; }
+
+/* ── 17-b) v4.5.85 스쿨님 결정 — 말로 입력(마이크 STT·음성 읽기) UI 전면 숨김 (카톡 인앱 불안정) */
+#vp-fab-wrap, #vpill-wrap, #chat-mic-btn, #v-talk-btn, #v-mute-btn, #v-replay-btn, .v-wave, #pick-voice-modal,
+.v85-bot-mic, .v85-ai-tools, .l53-wave, #l53-michint, .vpm-say { display: none !important; }
+#cs-bot .bot-input-row #bot-input { flex: 1 1 auto !important; }
+
+/* ── 18) 모션 최소화 ───────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .v85-hero-cta, .v85-cat, .v85-st-c { transition: none !important; }
+}
+
+/* ── 19) v4.5.88 추가 — 시그니처 프로토타입 3요소 (절제된 대기업 톤) ───────── */
+.v85-dash-head { padding: 14px 16px 2px; }
+.v85-dash-head h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.04em; color: var(--v85-ink); }
+.v85-dash-head p { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: var(--v85-mute); }
+#my-picks-root .mp-head { display: none !important; }
+
+/* 픽 상세 시트 — 본인인증 · 안전결제 · 사진 인증 3열 미니 벡터 배지 */
+.v85-trust3 { display: grid; grid-template-columns: repeat(3, 1fr); margin: 2px 0 12px; border: 1px solid var(--v85-line); border-radius: 16px; background: #FFFFFF; overflow: hidden; }
+.v85-trust3 > div { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 4px 10px; border-left: 1px solid #F0F2F5; }
+.v85-trust3 > div:first-child { border-left: 0; }
+.v85-trust3 svg { width: 22px; height: 22px; display: block; margin-bottom: 2px; }
+.v85-trust3 b { font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--v85-navy); white-space: nowrap; }
+.v85-trust3 span { font-size: 12px; font-weight: 600; color: var(--v85-mute); white-space: nowrap; }
+
+/* 픽존 지도 — 깔끔한 하단 요약 카드 (실수령·예상 시간·거리·바로 액션) */
+.v85-map-card { margin: 4px 12px 8px; padding: 12px 13px 11px; border: 1px solid var(--v85-line); border-radius: 18px; background: #FFFFFF; box-shadow: 0 4px 14px rgba(15, 26, 42, 0.06); }
+.v85-map-card .v85-mc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.v85-map-card .v85-mc-l { min-width: 0; }
+.v85-map-card .v85-mc-title { display: flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 800; letter-spacing: -0.03em; color: var(--v85-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v85-map-card .v85-mc-route { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--v85-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v85-map-card .v85-mc-price { flex: 0 0 auto; text-align: right; line-height: 1.15; }
+.v85-map-card .v85-mc-price em { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: var(--v85-mute); }
+.v85-map-card .v85-mc-price b { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; color: var(--v85-navy); font-variant-numeric: tabular-nums; }
+.v85-map-card .v85-mc-meta { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+.v85-map-card .v85-mc-meta span { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 999px; background: #F4F5F7; font-size: 12.5px; font-weight: 700; color: var(--v85-sub); font-variant-numeric: tabular-nums; }
+.v85-map-card .v85-mc-meta svg { width: 13px; height: 13px; }
+.v85-map-card .v85-mc-btns { display: flex; gap: 6px; margin-top: 9px; }
+.v85-map-card .v85-mc-btns button { height: 42px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
+.v85-map-card .v85-mc-add { flex: 1 1 auto; border: 0; background: var(--v85-yellow); color: var(--v85-navy); }
+.v85-map-card .v85-mc-add.added { background: var(--v85-navy); color: #FFFFFF; }
+.v85-map-card .v85-mc-detail { flex: 0 0 92px; border: 1px solid var(--v85-line); background: #FFFFFF; color: var(--v85-ink); }
+#tab-map.map46 .m46-sheet { padding-top: 2px; }
+
+</style>
+
+<script id="v4585-script">
+/* ══════════════════════════════════════════════════════════════════════════
+   픽런 v4.5.85 동작
+   1) 홈 첫 화면 — 택배는 내일, 픽런은 오늘 + 네이비 히어로 + 카테고리 4 + 안심 픽
+   2) 홈 카드 — 미니 경로 그래픽(순수 벡터) · 물건 그림 0 · 실제/예시 건수 분리
+   3) 픽 올리기 — 1·2·3 스텝퍼 · 1단계 요약 지도 · 3/3 총액 카드·동의 1줄·비활성 결제
+   4) 픽 상세 시트 — 통합 표 · 대기 진행 카드 · 지연 1줄+ⓘ · 하단 고정 CTA · 예시 배지
+   5) 픽러너 화면(내 픽) — 오늘 번 돈 · 네이비 신뢰 카드(50점) · 픽 가방 · 3단 진행바
+   6) 재로그인 — [이미 가입했어요 (닉네임+생년월일 로그인)]
+   7) AI 도우미 · 음성 — Web Speech API(STT/TTS) · 0원 무제한 안내
+   8) 공식 간편결제 로고(카카오페이·네이버페이·토스페이) 교체 · 가독성 스윕(최소 12px)
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function q(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
+  function qa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function toast85(msg, kind) { try { if (typeof showToast === "function") showToast(msg, kind || "fast"); } catch (e) {} }
+  function isSeed85(id) { return /^call_seed_/.test(String(id || "")) || /^call_pungmu_/.test(String(id || "")); }
+  function findCall85(id) {
+    try { return (allCalls || []).filter(function (x) { return x && x.id === id; })[0] || null; } catch (e) { return null; }
+  }
+  function fmt85(n) { try { return Number(n || 0).toLocaleString("ko-KR"); } catch (e) { return String(n); } }
+  var NAVY = "#032456", YEL = "#FEBC0B";
+
+  /* ══════════════════════════════════════════════════════════════════════
+     1) 홈 첫 화면 — 타이틀 · 네이비 히어로 · 카테고리 4 · 안심 픽 스트립
+     ══════════════════════════════════════════════════════════════════════ */
+  function ic85(inner, vb) {
+    return '<svg viewBox="' + (vb || "0 0 24 24") + '" fill="none" aria-hidden="true" focusable="false">' + inner + '</svg>';
+  }
+  var CAT85 = [
+    { key: "doc", label: "서류", item: "서류 봉투",
+      svg: ic85('<path d="M6.2 3.6h7.6l4 4v12.2a1.2 1.2 0 0 1-1.2 1.2H6.2A1.2 1.2 0 0 1 5 19.8V4.8a1.2 1.2 0 0 1 1.2-1.2Z" fill="#FFF3CC" stroke="' + NAVY + '" stroke-width="1.9" stroke-linejoin="round"/><path d="M13.8 3.6v4h4M8.6 12h6.4M8.6 15.4h4.2" stroke="' + NAVY + '" stroke-width="1.7" stroke-linecap="round"/>') },
+    { key: "key", label: "열쇠", item: "열쇠",
+      svg: ic85('<circle cx="8.2" cy="8.2" r="4.1" fill="#FFF3CC" stroke="' + NAVY + '" stroke-width="1.9"/><path d="M11.2 11.2 19.6 19.6M16.2 16.2l2.2-2.2M13.8 13.8l1.9-1.9" stroke="' + NAVY + '" stroke-width="2" stroke-linecap="round"/>') },
+    { key: "small", label: "작은 물건", item: "작은 물건",
+      svg: ic85('<path d="M4.2 8.2 12 4.2l7.8 4v7.6L12 19.8l-7.8-4V8.2Z" fill="#FFF3CC" stroke="' + NAVY + '" stroke-width="1.9" stroke-linejoin="round"/><path d="M4.4 8.3 12 12.2l7.6-3.9M12 12.2v7.4" stroke="' + NAVY + '" stroke-width="1.7" stroke-linejoin="round"/>') },
+    { key: "grocery", label: "장보기", item: "장보기",
+      svg: ic85('<path d="M5.2 8.4h13.6l-1 10.2c-.1.9-.8 1.5-1.7 1.5H7.9c-.9 0-1.6-.6-1.7-1.5L5.2 8.4Z" fill="#FFF3CC" stroke="' + NAVY + '" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.8 8.4V7a3.2 3.2 0 0 1 6.4 0v1.4" stroke="' + NAVY + '" stroke-width="1.9" stroke-linecap="round"/>') }
+  ];
+  function heroRouteSvg() {
+    return '<svg class="v85-hero-route" viewBox="0 0 360 78" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' +
+      '<path d="M0 66 C 60 50, 104 70, 156 52 S 250 34, 360 44" fill="none" stroke="#1A447E" stroke-width="10" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M0 22 C 70 30, 120 14, 190 26 S 300 30, 360 20" fill="none" stroke="#123866" stroke-width="2" opacity=".7"/>' +
+      '<path d="M40 0 C 52 26, 48 52, 64 84" fill="none" stroke="#123866" stroke-width="2" opacity=".55"/>' +
+      '<path d="M236 0 C 244 22, 236 50, 252 84" fill="none" stroke="#123866" stroke-width="2" opacity=".55"/>' +
+      '<path d="M32 60 C 96 34, 148 58, 206 36 S 292 26, 330 30" fill="none" stroke="' + YEL + '" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 9"/>' +
+      '<circle cx="32" cy="60" r="7" fill="#FFFFFF"/><circle cx="32" cy="60" r="3.6" fill="' + NAVY + '"/>' +
+      '<path d="M330 18c5.2 6 7.6 10.2 7.6 13.4a7.6 7.6 0 1 1-15.2 0c0-3.2 2.4-7.4 7.6-13.4Z" fill="' + YEL + '"/><circle cx="330" cy="31.6" r="2.6" fill="' + NAVY + '"/>' +
+      '</svg>';
+  }
+  function buildHomeTop() {
+    var sec = $("tab-calls");
+    if (!sec || $("v85-home-top")) return;
+    var top = document.createElement("div");
+    top.id = "v85-home-top";
+    top.innerHTML =
+      '<div class="v85-title-row"><h1 class="v85-title">택배는 내일,<br>픽런은 오늘.</h1><span class="v85-title-sub">가는 길에 맡기고, 오늘 받아요</span></div>' +
+      '<div class="v85-hero" role="group" aria-label="픽 올리기">' +
+        '<div class="v85-hero-copy">' +
+          '<span class="v85-hero-k">' + ic85('<path d="M13.4 2.8 5.8 13.2h4.3L9.8 21.2 18.2 10.4h-4.6Z" fill="' + YEL + '"/>') + '5초면 올려요</span>' +
+          '<b>지금 올리면<br>오늘 도착</b>' +
+          '<p>3,900원부터 · 안심이용료 포함</p>' +
+        '</div>' +
+        heroRouteSvg() +
+        '<button type="button" class="v85-hero-cta" onclick="v85GoPost()" aria-label="픽 올리기 화면으로 이동">픽 올리기' + ic85('<path d="M5 12h13M13 6.5 18.5 12 13 17.5" stroke="' + NAVY + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', "0 0 24 24") + '</button>' +
+      '</div>' +
+      '<div class="v85-cats" role="group" aria-label="빠른 카테고리">' +
+        CAT85.map(function (c) {
+          return '<button type="button" class="v85-cat" onclick="v85CatGo(\'' + c.key + '\')" aria-label="' + esc(c.label) + ' 픽 올리기">' + c.svg + '<span>' + esc(c.label) + '</span></button>';
+        }).join("") +
+      '</div>' +
+      '<div class="v85-safe-strip" role="note">' +
+        ic85('<path d="M12 2.6 4.8 5.4v5.3c0 4.5 3 8.4 7.2 10.7 4.2-2.3 7.2-6.2 7.2-10.7V5.4L12 2.6Z" fill="' + NAVY + '"/><path d="M8.6 12.1 11 14.5l4.6-5" stroke="' + YEL + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>') +
+        '<span><b>안심 픽</b> · 신원 확인된 이웃 <i>·</i> 실시간 위치 <i>·</i> 사진 2장 인증</span>' +
+      '</div>';
+    sec.insertBefore(top, sec.firstChild);
+  }
+  window.v85GoPost = function () { try { switchTab("request"); } catch (e) {} };
+  window.v85CatGo = function (key) {
+    var c = CAT85.filter(function (x) { return x.key === key; })[0];
+    var item = c ? c.item : "";
+    try { switchTab("request"); } catch (e) {}
+    setTimeout(function () {
+      var it = $("req-item");
+      if (it && item) {
+        it.value = item;
+        try { it.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+      }
+      try { if (typeof w79GoStep === "function") w79GoStep(1); } catch (e) {}
+    }, 260);
+  };
+
+  /* ══════════════════════════════════════════════════════════════════════
+     2) 홈 카드 — 미니 경로 그래픽 · 물건 그림 제거 · 실제/예시 건수
+     ══════════════════════════════════════════════════════════════════════ */
+  function tileSvg85(seed) {
+    var v = Math.abs(Number(seed) || 0) % 3;
+    var p1 = ["M11 46 C 20 44, 22 22, 44 16", "M10 40 C 22 40, 26 30, 45 22", "M12 44 C 24 38, 28 34, 44 14"][v];
+    var blkA = ["6 5 13 9", "34 4 16 10", "5 4 12 10"][v];
+    var blkB = ["37 36 15 14", "5 38 14 12", "36 35 16 14"][v];
+    function rect(s) { var a = s.split(" "); return '<rect x="' + a[0] + '" y="' + a[1] + '" width="' + a[2] + '" height="' + a[3] + '" rx="3" fill="#DCEBD8"/>'; }
+    return '<svg viewBox="0 0 58 58" aria-hidden="true" focusable="false">' +
+      '<rect width="58" height="58" fill="#EDF3F9"/>' +
+      rect(blkA) + rect(blkB) +
+      '<path d="M0 33 L58 26" stroke="#FFFFFF" stroke-width="5"/><path d="M20 0 L26 58" stroke="#FFFFFF" stroke-width="4"/>' +
+      '<path d="M40 0 L34 58" stroke="#FFFFFF" stroke-width="3"/>' +
+      '<path d="' + p1 + '" fill="none" stroke="' + NAVY + '" stroke-width="5.4" stroke-linecap="round" opacity=".22"/>' +
+      '<path d="' + p1 + '" fill="none" stroke="' + NAVY + '" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.5 5.5"/>' +
+      '<circle cx="11" cy="46" r="5" fill="' + NAVY + '"/><circle cx="11" cy="46" r="2.1" fill="#FFFFFF"/>' +
+      '<path d="M44 7c3.4 4 5 6.7 5 8.9a5 5 0 1 1-10 0c0-2.2 1.6-4.9 5-8.9Z" fill="' + YEL + '" stroke="' + NAVY + '" stroke-width="1.4"/><circle cx="44" cy="16.2" r="1.8" fill="' + NAVY + '"/>' +
+      '</svg>';
+  }
+  function distText85(c) {
+    var d = 0, m = 2;
+    try { d = Number(typeof callDist59 === "function" ? callDist59(c) : (c && c.near_m)) || 0; } catch (e) { d = Number(c && c.near_m) || 0; }
+    try { m = Number(typeof walkMin59 === "function" ? walkMin59(c) : Math.max(2, Math.round(d / 70))) || Math.max(2, Math.round(d / 70)); } catch (e) { m = Math.max(2, Math.round(d / 70)); }
+    var dt = d > 0 ? (d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m") : "거리 계산 중";
+    return dt + (d > 0 ? " · 도보 " + m + "분" : "");
+  }
+  var decorating85 = false;
+  function decorateHome85() {
+    if (decorating85) return;
+    decorating85 = true;
+    try {
+      var list = $("call-list");
+      if (!list) return;
+      /* 물건 그림(18px 아이콘) 전면 제거 — 이모지·그림 0% 원칙 */
+      qa(".cc-ico84", list).forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      qa(".v84-exhead, .v84-exsub", list).forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      var cards = qa(".call-card.v2", list);
+      cards.forEach(function (card, idx) {
+        var m = String(card.getAttribute("onclick") || "").match(/openCallSheet\('([^']+)'\)/);
+        var id = m ? m[1] : "";
+        var c = findCall85(id);
+        if (!card.querySelector(".v85-tile")) {
+          var tile = document.createElement("span");
+          tile.className = "v85-tile";
+          tile.setAttribute("aria-hidden", "true");
+          tile.innerHTML = tileSvg85(idx + 1);
+          card.insertBefore(tile, card.firstChild);
+        }
+        /* 거리 줄은 카드 왼쪽 3번째 줄로 — 금액·[쓱 담기] 줄과 겹치지 않게 */
+        var mt = card.querySelector(".cc-l2m, .v85-dist");
+        if (mt && !mt.classList.contains("v85-dist")) {
+          mt.classList.add("v85-dist");
+          var l2 = card.querySelector(".cc-l2");
+          if (l2 && l2.parentNode) l2.parentNode.insertBefore(mt, l2.nextSibling);
+        }
+        if (mt) {
+          var t = c ? distText85(c) : (mt.textContent || "");
+          if (mt.textContent !== t) mt.textContent = t;
+        }
+        /* 예시 배지 일관 — 테스트 5건 포함 */
+        if (isSeed85(id) && !card.querySelector(".cc-exchip77")) {
+          var title = card.querySelector(".cc-title");
+          if (title) {
+            var chip = document.createElement("span");
+            chip.className = "cc-exchip77";
+            chip.textContent = "예시";
+            title.parentNode.insertBefore(chip, title.nextSibling);
+          }
+        }
+      });
+      paintListHead85(cards);
+    } finally { decorating85 = false; }
+  }
+  function paintListHead85(cards) {
+    var el = $("lt-count");
+    if (!el) return;
+    cards = cards || qa("#call-list .call-card.v2");
+    var ex = cards.filter(function (c) { return !!c.querySelector(".cc-exchip77"); }).length;
+    var real = cards.length - ex;
+    var routeSet = false;
+    try { routeSet = (typeof routeIsSet === "function") ? routeIsSet() : false; } catch (e) {}
+    var cnt85 = (real > 0 ? '실제 <b>' + real + '</b>건 · ' : '') + '예시 <b>' + ex + '</b>건';
+    if (ex === 0) cnt85 = '실제 <b>' + real + '</b>건';
+    if (routeSet) {
+      try {
+        el.innerHTML = esc((typeof shortPlace === "function" ? shortPlace(myRoute.from) : "") + " → " + (typeof shortPlace === "function" ? shortPlace(myRoute.to) : "")) + " 픽" +
+          '<span class="v85-counts">' + cnt85 + '</span>';
+        return;
+      } catch (e) {}
+    }
+    el.innerHTML = '풍무동 근처 픽<span class="v85-counts">' + cnt85 + '</span>';
+  }
+  window.pr85Decorate = decorateHome85;
+
+  /* ══════════════════════════════════════════════════════════════════════
+     3) 픽 올리기 — 1·2·3 스텝퍼 · 1단계 요약 지도 · 3/3 정리
+     ══════════════════════════════════════════════════════════════════════ */
+  var STEP85 = ["어디서 어디로", "무엇을", "얼마에"];
+  function ensureStepper85() {
+    var prog = $("w79-progress");
+    if (!prog || $("v85-stepper")) return;
+    var d = document.createElement("div");
+    d.id = "v85-stepper";
+    d.className = "v85-stepper";
+    d.setAttribute("role", "list");
+    d.setAttribute("aria-label", "픽 올리기 3단계");
+    d.innerHTML = [1, 2, 3].map(function (n) {
+      var line = n < 3 ? '<i class="v85-st-line" data-line="' + n + '"></i>' : "";
+      return '<div class="v85-st" data-s="' + n + '" role="listitem"><span class="v85-st-c">' + n + '</span><em>' + STEP85[n - 1] + '</em></div>' + line;
+    }).join("");
+    prog.appendChild(d);
+  }
+  function routeMapSvg85() {
+    return '<svg class="v85-rm-svg" viewBox="0 0 360 86" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+      '<rect width="360" height="86" fill="#EDF3F9"/>' +
+      '<rect x="14" y="10" width="84" height="26" rx="7" fill="#DCEBD8"/><rect x="262" y="50" width="84" height="26" rx="7" fill="#DCEBD8"/><rect x="262" y="8" width="58" height="24" rx="7" fill="#D9E6F7"/>' +
+      '<path d="M0 58 L360 44" stroke="#FFFFFF" stroke-width="8"/><path d="M64 0 L86 86" stroke="#FFFFFF" stroke-width="6"/><path d="M248 0 L228 86" stroke="#FFFFFF" stroke-width="6"/>' +
+      '<path d="M48 58 C 112 58, 128 30, 190 30 S 268 34, 312 26" fill="none" stroke="' + NAVY + '" stroke-width="8" stroke-linecap="round" opacity=".14"/>' +
+      '<path d="M48 58 C 112 58, 128 30, 190 30 S 268 34, 312 26" fill="none" stroke="' + YEL + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="48" cy="58" r="9" fill="#FFFFFF"/><circle cx="48" cy="58" r="5" fill="' + NAVY + '"/>' +
+      '<path d="M312 12c6 7.2 9 12 9 15.8a9 9 0 1 1-18 0c0-3.8 3-8.6 9-15.8Z" fill="' + NAVY + '"/><circle cx="312" cy="28.2" r="3.2" fill="' + YEL + '"/>' +
+      '</svg>';
+  }
+  function ensureRouteMap85() {
+    var rh = q("#w79-step1 .rt-hero") || $("route-hero");
+    if (!rh || $("v85-rt-map")) return;
+    var d = document.createElement("div");
+    d.id = "v85-rt-map";
+    d.className = "is-empty";
+    d.innerHTML = routeMapSvg85() + '<div class="v85-rm-info"><b id="v85-rm-main">출발·도착을 넣어 주세요</b><span id="v85-rm-sub">거리와 도보 시간을 바로 보여드려요</span><span class="v85-rm-arrow">›</span></div>';
+    rh.parentNode.insertBefore(d, rh.nextSibling);
+  }
+  function paintRouteMap85() {
+    var box = $("v85-rt-map");
+    if (!box) return;
+    var fv = (($("req-from") || {}).value || "").trim();
+    var tv = (($("req-to") || {}).value || "").trim();
+    var main = $("v85-rm-main"), sub = $("v85-rm-sub");
+    if (!fv || !tv) {
+      box.classList.add("is-empty");
+      if (main) main.textContent = !fv ? "출발지를 넣어 주세요" : "도착지를 넣어 주세요";
+      if (sub) sub.textContent = "출발·도착을 넣으면 거리와 도보 시간을 보여드려요";
+      return;
+    }
+    box.classList.remove("is-empty");
+    var info = null;
+    try { info = (typeof window.prDistInfo79 === "function") ? window.prDistInfo79() : null; } catch (e) {}
+    if (info && info.known && info.m > 0) {
+      var d = info.m;
+      var dt = d >= 1000 ? (d / 1000).toFixed(d >= 10000 ? 0 : 1) + "km" : d + "m";
+      var mins = Math.max(2, Math.round(d / 70));
+      if (main) main.textContent = "약 " + dt + " · 도보 " + mins + "분";
+    } else if (main) {
+      main.textContent = "거리 계산 중";
+    }
+    if (sub) sub.textContent = (typeof shortPlace === "function" ? shortPlace(fv) : fv) + " → " + (typeof shortPlace === "function" ? shortPlace(tv) : tv);
+  }
+  function ensureTotalBox85() {
+    if ($("v85-total-box")) return;
+    var ac = q("#w79-step3 .amount-card");
+    if (!ac || !ac.parentNode) return;
+    var d = document.createElement("div");
+    d.id = "v85-total-box";
+    d.className = "v85-total-box";
+    d.innerHTML =
+      '<div class="v85-tb-top"><span>요청자 부담 총액</span><b id="v85-total-pay">4,500원</b></div>' +
+      '<div class="v85-tb-sub"><span id="v85-total-break">심부름비 4,000원 + 안심이용료 500원</span><span>픽러너 실수령 <b id="v85-total-net">3,560원</b></span><button type="button" class="v85-tb-info" id="v85-tb-info" aria-label="금액 자세히 보기">i</button></div>' +
+      '<div class="v85-tb-detail" id="v85-tb-detail">요청자 부담 총액 = 심부름비 + 안심이용료 500원. 픽러너 실수령은 심부름비에서 수수료 11%를 뺀 금액이에요. 결제금은 픽 완료 확인 전까지 안전하게 보관돼요.</div>';
+    ac.parentNode.insertBefore(d, ac.nextSibling);
+    var b = $("v85-tb-info");
+    if (b) b.addEventListener("click", function () { d.classList.toggle("open"); });
+  }
+  function ensureNoteRow85() {
+    if ($("v85-note-row")) return;
+    var accBtn = $("req-acc-btn");
+    if (!accBtn || !accBtn.parentNode) return;
+    var d = document.createElement("div");
+    d.id = "v85-note-row";
+    d.className = "v85-note-row";
+    d.innerHTML = '<label for="v85-note-input">요청사항</label><input id="v85-note-input" type="text" maxlength="100" placeholder="예) 문 앞에 두고 초인종 눌러 주세요" aria-label="요청사항 한 줄">';
+    accBtn.parentNode.insertBefore(d, accBtn);
+    var inp = $("v85-note-input"), real = $("req-note");
+    if (inp) inp.addEventListener("input", function () {
+      if (real) { real.value = inp.value; try { real.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} }
+    });
+  }
+  function ensureConsent85() {
+    var box = $("req-consent-box");
+    if (!box || box.getAttribute("data-v85") === "1") return;
+    var sp = null;
+    qa("span", box).forEach(function (s) { if (!sp) sp = s; });
+    if (!sp) return;
+    var detail = (sp.textContent || "").replace(/^필수 동의\s*·?\s*/, "").trim();
+    box.setAttribute("data-v85", "1");
+    sp.innerHTML = '<span class="v85-consent-main">위 내용을 확인했어요 (필수)</span>' +
+      '<span class="v85-consent-detail">' + esc(detail || "물품 대금 사전 정산 완료와 물건 상태·분실·환불에 대한 본인 책임에 동의합니다. (픽런은 이동·전달만 중개)") + '</span>';
+    var more = document.createElement("button");
+    more.type = "button";
+    more.className = "v85-consent-more";
+    more.id = "v85-consent-more";
+    more.textContent = "자세히 ›";
+    more.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      box.classList.toggle("v85-open");
+      more.textContent = box.classList.contains("v85-open") ? "접기" : "자세히 ›";
+    });
+    sp.parentNode.insertBefore(more, sp.nextSibling);
+    var cb = $("req-prepaid");
+    if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
+  }
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=4585", "네이버페이": "/static/banks/naverpay.svg?v=4585", "토스페이": "/static/banks/tosspay.svg?v=4585" };
+  function paintPayRow85() {
+    var card = q("#w79-step3 #pp-card");
+    if (!card) return;
+    var nm = $("pp-method-name"), sb = $("pp-method-sub");
+    var sel = "";
+    try { sel = (typeof selectedPay !== "undefined") ? selectedPay : ""; } catch (e) {}
+    if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
+    if (sb && sb.textContent !== "등록된 카드 없음 · 변경") sb.textContent = "등록된 카드 없음 · 변경";
+    var badge = card.querySelector(".pp-badge");
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=4585";
+    if (badge && badge.getAttribute("data-logo") !== src) {
+      badge.setAttribute("data-logo", src);
+      badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
+    }
+  }
+  function paintWizard85() {
+    try {
+      ensureStepper85(); ensureRouteMap85(); ensureTotalBox85(); ensureNoteRow85(); ensureConsent85();
+      var step = Number(window.__w79Step) || 1;
+      var steps = qa("#v85-stepper .v85-st");
+      steps.forEach(function (el) {
+        var n = Number(el.getAttribute("data-s"));
+        el.classList.toggle("on", n === step);
+        el.classList.toggle("done", n < step);
+      });
+      qa("#v85-stepper .v85-st-line").forEach(function (el) {
+        el.classList.toggle("done", Number(el.getAttribute("data-line")) < step);
+      });
+      paintRouteMap85();
+      /* 3/3 총액 카드 — 기존 금액 줄(#fs-pay·#fs-net)을 그대로 읽어 맞춥니다 */
+      var pay = $("fs-pay"), net = $("fs-net"), total = $("v85-total-pay"), netEl = $("v85-total-net"), brk = $("v85-total-break");
+      if (total && pay && pay.textContent.trim()) total.textContent = pay.textContent.trim();
+      if (netEl && net && net.textContent.trim()) netEl.textContent = net.textContent.trim();
+      if (brk) {
+        var fee = $("as-fee"), safe = $("as-safe");
+        var fT = fee && fee.textContent.trim() ? fee.textContent.trim() : "";
+        var sT = safe && safe.textContent.trim() ? safe.textContent.trim() : "500원";
+        var bt = (fT ? "심부름비 " + fT + " + " : "") + "안심이용료 " + sT;
+        if (brk.textContent !== bt) brk.textContent = bt;
+      }
+      paintPayRow85();
+      /* 3/3 — 필수 동의 전에는 결제 버튼 비활성 */
+      var go = $("req-bar-go");
+      if (go && step === 3) {
+        var cb = $("req-prepaid");
+        var ok = !!(cb && cb.checked);
+        go.classList.toggle("off", !ok);
+        go.setAttribute("aria-disabled", ok ? "false" : "true");
+        if (!ok && /결제하기/.test(go.textContent || "")) go.classList.add("off");
+      } else if (go) {
+        go.classList.remove("off");
+      }
+      /* 3/3 단계 부제 — 약 거리 · 무게 · 도보 시간 */
+      var sub3 = q("#w79-step3 .req-step .rs-sub");
+      if (sub3) {
+        var bits = [];
+        try {
+          var info = (typeof window.prDistInfo79 === "function") ? window.prDistInfo79() : null;
+          if (info && info.known && info.m > 0) {
+            var dd = info.m;
+            bits.push(dd >= 1000 ? (dd / 1000).toFixed(1) + "km" : dd + "m");
+            bits.push("도보 " + Math.max(2, Math.round(dd / 70)) + "분");
+          }
+        } catch (e) {}
+        var kg = (($("req-weight-kg") || {}).value || "").trim();
+        if (kg) bits.push(kg + "kg");
+        if (bits.length) sub3.textContent = "약 " + bits.join(" · ");
+      }
+    } catch (e) {}
+  }
+  window.v85PaintWizard = paintWizard85;
+
+  /* ══════════════════════════════════════════════════════════════════════
+     4) 픽 상세 시트 — 통합 표 · 대기 카드 · 지연 1줄+ⓘ · CTA 고정 · 예시 배지
+     ══════════════════════════════════════════════════════════════════════ */
+  function polishSheet85(id) {
+    var body = $("call-sheet-body");
+    if (!body) return;
+    var c = findCall85(id);
+    var mine = false;
+    try { mine = !!(c && c.owner_id === myUid); } catch (e) {}
+    var demo = isSeed85(id);
+    /* 실사 사진 썸네일만 표시 */
+    var th = q(".sh-thumb", body);
+    if (th) th.classList.toggle("v85-real", !!q("img", th));
+    /* 예시 배지 */
+    if (demo) {
+      var nm = q(".sh-name", body);
+      if (nm && !q(".v85-sheet-ex", nm)) {
+        var chip = document.createElement("span");
+        chip.className = "cc-exchip77 v85-sheet-ex";
+        chip.textContent = "예시";
+        nm.appendChild(chip);
+      }
+    }
+    /* 예시 안내 문구 정리 */
+    var lead = q(".demo-lead59", body);
+    if (lead) lead.innerHTML = "예시 픽이에요 · 실제 거래가 아니에요 · 화면과 금액을 미리 보는 용도예요.";
+    /* 3열 미니 벡터 신뢰 배지 — 본인인증 · 안전결제 · 사진 인증 */
+    if (!q(".v85-trust3", body)) {
+      var t3 = document.createElement("div");
+      t3.className = "v85-trust3";
+      t3.innerHTML =
+        '<div>' + ic85('<path d="M12 2.8 5 5.6v5.2c0 4.5 3 8.4 7 10.5 4-2.1 7-6 7-10.5V5.6L12 2.8Z" fill="' + NAVY + '"/><path d="M8.8 12.2 11 14.4l4.2-4.6" stroke="' + YEL + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>') + '<b>본인인증</b><span>완료한 이웃</span></div>' +
+        '<div>' + ic85('<rect x="3" y="5.4" width="18" height="13.2" rx="2.6" fill="none" stroke="' + NAVY + '" stroke-width="1.9"/><path d="M3 9.8h18" stroke="' + NAVY + '" stroke-width="1.9"/><rect x="6" y="13" width="5" height="2.4" rx="1.2" fill="' + YEL + '"/>') + '<b>안전결제</b><span>완료 전 보관</span></div>' +
+        '<div>' + ic85('<rect x="3.2" y="6.6" width="17.6" height="12.8" rx="2.6" fill="none" stroke="' + NAVY + '" stroke-width="1.9"/><circle cx="12" cy="13" r="3.2" fill="' + YEL + '" stroke="' + NAVY + '" stroke-width="1.7"/><path d="M8 6.6 9.4 4.6h5.2L16 6.6" fill="none" stroke="' + NAVY + '" stroke-width="1.8" stroke-linejoin="round"/>') + '<b>사진 인증</b><span>2장 기록</span></div>';
+      var heroEl = q(".sheet-hero", body);
+      if (heroEl && heroEl.parentNode) heroEl.parentNode.insertBefore(t3, heroEl.nextSibling);
+      else body.insertBefore(t3, body.firstChild);
+    }
+    /* 대기 진행 카드 (열린 픽) */
+    if (c && c.status === "open" && !q(".v85-wait-card", body) && !mine) {
+      var wc = document.createElement("div");
+      wc.className = "v85-wait-card";
+      wc.innerHTML = '<div class="v85-wc-top"><b>픽러너 수락을 기다리고 있어요</b><span>보통 3분 안에 수락</span></div>' +
+        '<div class="v85-wc-steps"><div class="v85-wc-st on"><span class="v85-wc-dot">1</span><em>요청 접수</em></div><i class="v85-wc-line"></i>' +
+        '<div class="v85-wc-st"><span class="v85-wc-dot">2</span><em>픽러너 수락</em></div><i class="v85-wc-line"></i>' +
+        '<div class="v85-wc-st"><span class="v85-wc-dot">3</span><em>픽업·전달</em></div></div>';
+      var hero = q(".sheet-hero", body);
+      if (hero && hero.parentNode) hero.parentNode.insertBefore(wc, hero.nextSibling);
+    }
+    /* 지연 보상 — 1줄 + ⓘ 접기 */
+    var dn = q(".delay-note60", body);
+    if (dn && dn.getAttribute("data-v85") !== "1") {
+      var price = c ? Number(c.price) || 3400 : 3400;
+      var maxComp = Math.round(price * 0.30);
+      dn.setAttribute("data-v85", "1");
+      dn.innerHTML = '<span class="v85-dn-main">지연되면 최대 ' + fmt85(maxComp) + '원 보상</span>' +
+        '<button type="button" class="v85-dn-i" id="v85-dn-i" aria-label="지연 보상 자세히 보기">i</button>' +
+        '<div class="v85-dn-detail">약속한 완료 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감돼요(25%·최대 30%). 차감분은 올리신 분께 전액 환급되고, 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" class="ft59-link" onclick="openDelayRule()">규칙 보기</button></div>';
+      var di = q("#v85-dn-i", dn);
+      if (di) di.addEventListener("click", function () { dn.classList.toggle("v85-open"); });
+    }
+    /* 하단 고정 CTA — 시트 맨 끝으로 이동 */
+    var cta = q(".sheet-go-cta", body);
+    if (cta) {
+      cta.classList.add("v85-sticky");
+      if (!mine) {
+        var logged = false;
+        try { logged = !!(typeof myUser !== "undefined" && myUser && myUser.nickname); } catch (e) {}
+        if (!logged) {
+          cta.innerHTML = "로그인하고 수락하기";
+        } else if (!/실수령|원/.test(cta.textContent || "")) {
+          var net = c ? Math.max(0, Math.round((Number(c.price) || 0) * 0.89)) : 0;
+          cta.innerHTML = "이 픽 맡을게요 · " + fmt85(net) + "원<span class=\"sgc-tail\">실수령</span>";
+        }
+      }
+      body.appendChild(cta);
+    }
+    /* 보고서 링크·닫기는 CTA 아래로 */
+    var report = q(".sheet-report-divider", body);
+    if (report) body.appendChild(report);
+    var rlink = q(".sheet-report-link", body);
+    if (rlink) body.appendChild(rlink);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     5) 픽러너 화면(내 픽) — 오늘 번 돈 · 신뢰 카드 · 픽 가방 · 지금 할 픽
+     ══════════════════════════════════════════════════════════════════════ */
+  function todayKey85(ts) {
+    try {
+      var d = new Date(Number(ts) * 1000);
+      return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    } catch (e) { return ""; }
+  }
+  function paintRunner85() {
+    var root = $("my-picks-root");
+    if (!root || !$("mp-body")) return;
+    var logged = false;
+    try { logged = !!(typeof myUser !== "undefined" && myUser && myUser.nickname); } catch (e) {}
+    var dash = $("v85-runner-dash");
+    if (!logged) { if (dash && dash.parentNode) dash.parentNode.removeChild(dash); return; }
+    if (!dash) {
+      dash = document.createElement("div");
+      dash.id = "v85-runner-dash";
+      root.insertBefore(dash, $("mp-body"));
+    }
+    /* 오늘 번 돈 */
+    var picks = [];
+    try { picks = (typeof MP_HISTORY !== "undefined" && MP_HISTORY) ? MP_HISTORY : []; } catch (e) { picks = []; }
+    var today = todayKey85(Date.now() / 1000);
+    var todayDone = picks.filter(function (p) {
+      if (!p || p.status !== "done") return false;
+      var ts = p.receipt_at || p.done_at || p.created_at || 0;
+      return todayKey85(ts) === today;
+    });
+    var earned = 0, cnt = 0;
+    todayDone.forEach(function (p) {
+      var pr = Number(p.price) || 0;
+      if (!pr) return;
+      var net = pr;
+      try { net = (typeof v565Net === "function") ? Number(v565Net(pr)) : Math.round(pr * 0.89); } catch (e) { net = Math.round(pr * 0.89); }
+      earned += net; cnt += 1;
+    });
+    /* 신뢰 점수 (50점 시작 유지) */
+    var score = 50;
+    var bat = $("my46-bat");
+    if (bat) { var mm = String(bat.textContent || "").replace(/[^0-9.]/g, ""); if (mm) score = Math.round(Number(mm)); }
+    var grade = "새싹 픽러너";
+    var ge = $("my84-grade");
+    if (ge && ge.textContent) grade = ge.textContent.trim();
+    /* 픽 가방 */
+    var bag = 0;
+    try { bag = (typeof courseBasket !== "undefined" && courseBasket) ? courseBasket.length : 0; } catch (e) { bag = 0; }
+    bag = Math.max(0, Math.min(3, Number(bag) || 0));
+    /* 지금 할 픽 */
+    var active = null;
+    try {
+      active = (allCalls || []).filter(function (x) {
+        return x && x.status === "active" && (x.picker_id === myUid);
+      })[0] || null;
+    } catch (e) { active = null; }
+    var bagIcon = ic85('<path d="M5.4 8.5h13.2l-1 10.1c-.1.9-.8 1.4-1.7 1.4H8.1c-.9 0-1.6-.5-1.7-1.4L5.4 8.5Z" fill="currentColor" opacity=".22"/><path d="M5.4 8.5h13.2l-1 10.1c-.1.9-.8 1.4-1.7 1.4H8.1c-.9 0-1.6-.5-1.7-1.4L5.4 8.5ZM8.8 8.5V7a3.2 3.2 0 0 1 6.4 0v1.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>');
+    var slots = [0, 1, 2].map(function (i) {
+      return '<span class="v85-bag-slot' + (i < bag ? " on" : "") + '">' + (i < bag ? bagIcon + "담김" : "비어 있음") + '</span>';
+    }).join("");
+    var npHtml = "";
+    if (active) {
+      var stepN = Number(active.step) || 0;
+      var cur = stepN >= 2 ? 3 : (stepN === 1 ? 2 : 1);
+      var stNames = ["픽업", "이동", "전달"];
+      npHtml = '<div class="v85-np-head"><b>지금 할 픽</b><span>진행 중</span></div>' +
+        '<div class="v85-np-title">' + esc((typeof shortPlace === "function" ? shortPlace(active.from_loc) : active.from_loc) || "출발지") + ' → ' + esc((typeof shortPlace === "function" ? shortPlace(active.to_loc) : active.to_loc) || "도착지") + '</div>' +
+        '<div class="v85-np-sub">' + esc(active.item || "물건") + (active.picker_id === myUid ? " · 실수령 " + fmt85(Math.max(0, Math.round((Number(active.price) || 0) * 0.89))) + "원" : "") + '</div>' +
+        '<div class="v85-prog3" role="group" aria-label="진행 단계 ' + cur + '/3 · ' + stNames[cur - 1] + '">' +
+        [1, 2, 3].map(function (n) {
+          var cls = n < cur ? "done" : (n === cur ? "on" : "");
+          var line = n < 3 ? '<i class="v85-p3-line' + (n < cur ? " done" : "") + '"></i>' : "";
+          return '<div class="v85-p3 ' + cls + '"><span class="v85-p3-dot">' + (n < cur ? "✓" : n) + '</span><em>' + stNames[n - 1] + '</em></div>' + line;
+        }).join("") + '</div>';
+    } else {
+      npHtml = '<div class="v85-np-head"><b>지금 할 픽</b><span>대기 중</span></div>' +
+        '<div class="v85-empty-pick">지금 진행 중인 픽이 없어요. 가는 길에 맞는 픽을 픽 가방에 담아 출발해 보세요.<br><button type="button" onclick="switchTab(\'calls\')">픽 잡기에서 보기</button></div>';
+    }
+    var html =
+      '<div class="v85-dash-head"><h1>내 픽</h1><p>진행 중인 픽과 지난 기록을 한곳에서</p></div>' +
+      '<div class="v85-earn-card"><span class="v85-earn-k">오늘 번 돈</span><b class="v85-earn-v" id="v85-earn-v">' + fmt85(earned) + '<small>원</small></b><span class="v85-earn-sub">완료 ' + cnt + '건 · 건당 실수령 3,030원 기준 · 수수료 11% 제외</span></div>' +
+      '<div class="v85-trust-card"><span class="v85-trust-l"><b>픽러너 신뢰 점수</b><span>' + esc(grade) + ' · 50점에서 시작해요</span></span><span class="v85-trust-r"><b id="v85-trust-score">' + fmt85(score) + '</b><span>점</span></span></div>' +
+      '<div class="v85-bag-card"><div class="v85-bag-head"><b>픽 가방</b><span>' + bag + '/3</span></div><div class="v85-bag-slots">' + slots + '</div></div>' +
+      '<div class="v85-nowpick">' + npHtml + '</div>';
+    if (dash.getAttribute("data-sig") !== html) {
+      dash.setAttribute("data-sig", html);
+      dash.innerHTML = html;
+    }
+  }
+  window.pr85Runner = paintRunner85;
+
+  /* ══════════════════════════════════════════════════════════════════════
+     5-b) 픽존 지도 — 깔끔한 하단 요약 카드 (실수령 금액 · 예상 시간/거리 · 바로 액션)
+     ══════════════════════════════════════════════════════════════════════ */
+  window.v85MapBag = function (id) {
+    try {
+      if (typeof addToCourseFromMap === "function") addToCourseFromMap(id);
+      else if (typeof addToCourse === "function") addToCourse(id);
+      else if (typeof addToCourseFromSheet === "function") addToCourseFromSheet(id);
+    } catch (e) {}
+    setTimeout(function () { try { paintMapCard85(true); } catch (e) {} }, 120);
+  };
+  window.v85MapOpen = function (id) {
+    try { if (typeof openCallSheet === "function") openCallSheet(id); } catch (e) {}
+  };
+  function inBag85(id) {
+    try { return (typeof courseBasket !== "undefined" && courseBasket && courseBasket.indexOf(id) >= 0); } catch (e) { return false; }
+  }
+  function paintMapCard85(force) {
+    try {
+      var tab = $("tab-map"), sheet = $("m46-sheet");
+      if (!tab || !sheet || tab.classList.contains("hidden")) return;
+      var card = $("v85-map-card");
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "v85-map-card";
+        card.className = "v85-map-card";
+        var grip = $("m46-grip");
+        if (grip && grip.parentNode === sheet) sheet.insertBefore(card, grip.nextSibling);
+        else sheet.insertBefore(card, sheet.firstChild);
+      }
+      var list = [];
+      try { list = (allCalls || []).filter(function (x) { return x && x.status === "open"; }); } catch (e) { list = []; }
+      var withD = list.map(function (c) {
+        var d = 0;
+        try { d = Number(typeof callDist59 === "function" ? callDist59(c) : (c.near_m || 0)) || 0; } catch (e) { d = 0; }
+        return { c: c, d: d };
+      }).filter(function (x) { return x.d > 0 && x.d <= 5000; }).sort(function (a, b) { return a.d - b.d; });
+      if (!withD.length) { card.style.display = "none"; return; }
+      card.style.display = "";
+      var c = withD[0].c, d = withD[0].d;
+      var id = c.id;
+      var nm = (typeof shortPlace === "function" ? shortPlace(c.from_loc) : c.from_loc) || "출발";
+      var nt = (typeof shortPlace === "function" ? shortPlace(c.to_loc) : c.to_loc) || "도착";
+      var mins = Math.max(2, Math.round(d / 70));
+      var dt = d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m";
+      var price = Number(c.price) || 0;
+      var net = Math.max(0, Math.round(price * 0.89));
+      var added = inBag85(id);
+      var ex = isSeed85(id) ? '<span class="cc-exchip77">예시</span>' : "";
+      var html = '<div class="v85-mc-top"><div class="v85-mc-l"><div class="v85-mc-title">' + esc(c.item || "픽") + ex + '</div>' +
+        '<div class="v85-mc-route">' + esc(nm) + ' → ' + esc(nt) + '</div></div>' +
+        '<div class="v85-mc-price"><em>실수령</em><b>' + fmt85(net) + '원</b></div></div>' +
+        '<div class="v85-mc-meta"><span>' + ic85('<circle cx="12" cy="12" r="8.4" fill="none" stroke="' + NAVY + '" stroke-width="2.1"/><path d="M12 7.6V12l3 1.9" fill="none" stroke="' + NAVY + '" stroke-width="2.1" stroke-linecap="round"/>') + '예상 ' + mins + '분</span>' +
+        '<span>' + ic85('<path d="M12 21c4.4-4.8 6.6-8.2 6.6-11.3a6.6 6.6 0 1 0-13.2 0C5.4 12.8 7.6 16.2 12 21Z" fill="none" stroke="' + NAVY + '" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="2.2" fill="' + NAVY + '"/>') + '거리 ' + dt + '</span></div>' +
+        '<div class="v85-mc-btns"><button type="button" class="v85-mc-add' + (added ? ' added' : '') + '" onclick="v85MapBag(\'' + esc(id) + '\')">' + (added ? '픽 가방에 담김' : '가는 길에 담기') + '</button>' +
+        '<button type="button" class="v85-mc-detail" onclick="v85MapOpen(\'' + esc(id) + '\')">상세 보기</button></div>';
+      if (force || card.getAttribute("data-sig") !== html) {
+        card.setAttribute("data-sig", html);
+        card.innerHTML = html;
+      }
+    } catch (e) {}
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     6) 재로그인 — 이미 가입했어요 (닉네임 + 생년월일 로그인)
+     ══════════════════════════════════════════════════════════════════════ */
+  function enhanceAuth85() {
+    var modal = $("auth-modal");
+    if (!modal || $("v85-auth-login")) return;
+    var btn = $("auth-nick-start");
+    if (!btn || !btn.parentNode) return;
+    var d = document.createElement("button");
+    d.type = "button";
+    d.id = "v85-auth-login";
+    d.className = "v85-auth-login";
+    d.setAttribute("aria-pressed", "false");
+    d.innerHTML = '<span><b>이미 가입했어요</b><span>닉네임 + 생년월일로 로그인</span></span>' +
+      ic85('<path d="M5 12h13M13 6.5 18.5 12 13 17.5" stroke="' + NAVY + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+    btn.parentNode.insertBefore(d, btn.nextSibling);
+    d.addEventListener("click", function () {
+      var on = !window.__v85AuthLogin;
+      window.__v85AuthLogin = on;
+      d.classList.toggle("on", on);
+      d.setAttribute("aria-pressed", on ? "true" : "false");
+      var st = $("auth-nick-start");
+      if (st) {
+        st.textContent = on ? "로그인" : "닉네임으로 시작";
+        st.classList.toggle("v85-login-mode", on);
+      }
+      var crow = $("auth-consent-row");
+      if (crow) crow.style.display = on ? "none" : "";
+      var soon = $("auth-soon-note");
+      if (soon) soon.textContent = on ? "가입할 때 적은 닉네임과 생년월일 8자리를 넣어 주세요" : "카카오·휴대폰·구글 로그인은 정식 오픈 예정이에요";
+    });
+  }
+  function wrapAuth85() {
+    var prev = window.openAuthModal;
+    if (typeof prev !== "function" || prev.__v85) return;
+    var w = function () {
+      window.__v85AuthLogin = false;
+      var r = prev.apply(this, arguments);
+      try { enhanceAuth85(); } catch (e) {}
+      setTimeout(function () {
+        try {
+          var d = $("v85-auth-login"); if (d) { d.classList.remove("on"); d.setAttribute("aria-pressed", "false"); }
+          var st = $("auth-nick-start"); if (st) { st.textContent = "닉네임으로 시작"; st.classList.remove("v85-login-mode"); }
+          var crow = $("auth-consent-row"); if (crow) crow.style.display = "";
+        } catch (e) {}
+      }, 0);
+      return r;
+    };
+    w.__v85 = 1;
+    window.openAuthModal = w;
+  }
+  function wrapAuthStart85() {
+    var prev = window.authStartNick;
+    if (typeof prev !== "function" || prev.__v85) return;
+    var w = async function () {
+      if (!window.__v85AuthLogin) return prev.apply(this, arguments);
+      var nick = String((($("auth-nick-visible") || {}).value) || "").trim();
+      var birth = String((($("auth-birth") || {}).value) || "").replace(/\D/g, "");
+      if (!nick) { toast85("닉네임을 적어 주세요", "alert"); try { $("auth-nick-visible").focus(); } catch (e) {} return; }
+      if (birth.length !== 8) { toast85("생년월일 8자리를 정확히 적어 주세요 · 예: 19900101", "alert"); try { $("auth-birth").focus(); } catch (e) {} return; }
+      try {
+        var res = await fetch("api/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nickname: nick, birthdate: birth })
+        });
+        var d = await res.json();
+        if (res.ok && d && d.ok) {
+          try { myUser = d.user; } catch (e) {}
+          try { if (typeof updateAuthPill === "function") updateAuthPill(); } catch (e) {}
+          try { if (typeof syncMe === "function") syncMe(); } catch (e) {}
+          try { if (typeof loadMyPicks === "function") loadMyPicks(true); } catch (e) {}
+          try { if (typeof renderMyPickgo === "function") renderMyPickgo(); } catch (e) {}
+          try { closeModal("auth-modal"); } catch (e) {}
+          window.__v85AuthLogin = false;
+          toast85(nick + "님, 다시 오신 걸 환영해요 · 로그인했어요", "depart");
+        } else {
+          toast85((d && d.error) || "닉네임 또는 생년월일이 맞지 않아요", "alert");
+        }
+      } catch (e) { toast85("네트워크 오류 · 잠시 뒤 다시 눌러 주세요", "alert"); }
+    };
+    w.__v85 = 1;
+    window.authStartNick = w;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     7) AI 도우미 · 음성 — Web Speech API(STT/TTS) · 0원 무제한
+     ══════════════════════════════════════════════════════════════════════ */
+  function enhanceBot85() {
+    /* v4.5.85 — 카톡 인앱에서 음성(마이크·읽기)은 숨기고 글로 묻는 0원·무제한 AI만 유지 */
+    var box = $("cs-bot");
+    if (!box || box.getAttribute("data-v85") === "1") return;
+    box.setAttribute("data-v85", "1");
+    var head = q(".chatbot-head .s", box);
+    if (head && head.textContent.indexOf("무제한") < 0) head.textContent = "0원·무제한 AI 안내 · 약관 기준 자동 응답";
+    var inp = $("bot-input");
+    if (inp) inp.placeholder = "궁금한 점을 적어주세요 (예: 환불 언제 돼요?)";
+    var badge = document.createElement("span");
+    badge.className = "v85-ai-badge"; badge.textContent = "0원 · 무제한";
+    var title = q(".chatbot-head b, .chatbot-head strong", box);
+    if (title && !q(".v85-ai-badge", box)) title.appendChild(badge);
+    else if (!q(".v85-ai-badge", box)) box.insertBefore(badge, box.firstChild);
+  }
+  function wrapAskBot85() {
+    /* 답변이 그려지면 가독성 스윕만 다시 — 소리 재생 없음 */
+    var log = $("bot-log") || $("voice-log");
+    if (!log || log.getAttribute("data-v85obs") === "1") return;
+    log.setAttribute("data-v85obs", "1");
+    new MutationObserver(function () { queueSweep85(); }).observe(log, { childList: true });
+  }
+  function enhanceVoiceModal85() {
+    /* v4.5.85 — AI 도우미는 글로 묻는 0원·무제한 텍스트 안내만 (마이크·읽기 숨김) */
+    var sheet = $("voice-sheet");
+    if (!sheet || sheet.getAttribute("data-v85") === "1") return;
+    sheet.setAttribute("data-v85", "1");
+    ["v-mute-btn", "v-talk-btn", "v-replay-btn", "vp-speak", "v-wave"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.style.setProperty("display", "none", "important");
+    });
+    var sub = q(".sheet-sub", sheet);
+    if (sub && sub.textContent.indexOf("무제한") < 0) {
+      sub.textContent = "보내는 방법·수수료·정산·안전을 글로 바로 답해 드려요 · 0원 무제한";
+    }
+    var note = $("v-note");
+    if (note) note.textContent = "글 또는 캡처 사진으로 물어보면 픽런 규칙 엔진이 바로 답해요 · 0원·무제한 · 전화 상담은 운영하지 않아요";
+    var st = $("v-status-text");
+    if (st) st.textContent = "글 안내 · 0원 무제한";
+    var inp = $("voice-input");
+    if (inp) inp.placeholder = "예: 5kg 이불은 심부름비 얼마부터?";
+    var chips = $("voice-chips");
+    if (chips) {
+      var btns = qa("button", chips);
+      if (btns[0]) btns[0].setAttribute("onclick", "askVoice('풍무역에서 풍무푸르지오까지 케이크 보내고 싶은데 어떻게 해요?')");
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     8) 공식 간편결제 로고 교체 (카카오페이·네이버페이·토스페이) · 가독성
+     ══════════════════════════════════════════════════════════════════════ */
+  function decoratePayLogos85() {
+    /* 원터치 간편결제 4칩 — 글자 K/N/T → 공식 CI 벡터 */
+    qa(".v53-payquick .v53-pq").forEach(function (b) {
+      var k = b.getAttribute("data-pq");
+      var mk = q(".pq-mark", b);
+      if (!mk) return;
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=4585"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=4585"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=4585" : "";
+      if (want) {
+        if (mk.getAttribute("data-logo") !== want) {
+          mk.setAttribute("data-logo", want);
+          mk.innerHTML = '<img src="' + want + '" alt="">';
+        }
+      } else if (k === "wallet" && mk.getAttribute("data-logo") !== "P") {
+        mk.setAttribute("data-logo", "P");
+        mk.innerHTML = '<span class="v85-pq-p">P</span>';
+      }
+    });
+    /* 결제 수단 목록 7종 — 공식 CI */
+    qa("#pp-list .pp-row").forEach(function (row) {
+      var k = row.getAttribute("data-key");
+      var ico = q(".pp-ico", row);
+      if (!ico) return;
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=4585") : "";
+      if (!want) return;
+      if (ico.getAttribute("data-logo") !== want) {
+        ico.setAttribute("data-logo", want);
+        ico.innerHTML = '<img class="payu-logo" src="' + want + '" alt="">';
+      }
+    });
+    /* 결제 시트 상단 현재 수단 아이콘 */
+    var pm = q("#pay-modal .pm-ico");
+    var cur = $("pp-current-name");
+    if (pm && cur) {
+      var nm = cur.textContent.trim();
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=4585", "네이버페이": "/static/banks/naverpay.svg?v=4585", "토스페이": "/static/banks/tosspay.svg?v=4585" };
+      var src = map[nm] || "/static/logo.svg?v=4585";
+      if (pm.getAttribute("data-logo") !== src) {
+        pm.setAttribute("data-logo", src);
+        pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
+      }
+    }
+  }
+  function wrapPaySheets85() {
+    var prev = window.openPaySheet;
+    if (typeof prev === "function" && !prev.__v85) {
+      var w = function () {
+        var r = prev.apply(this, arguments);
+        try { decoratePayLogos85(); } catch (e) {}
+        setTimeout(function () { try { decoratePayLogos85(); } catch (e) {} }, 120);
+        setTimeout(function () { try { decoratePayLogos85(); } catch (e) {} }, 420);
+        return r;
+      };
+      w.__v85 = 1;
+      window.openPaySheet = w;
+    }
+    var prevSel = window.selectPayMethod;
+    if (typeof prevSel === "function" && !prevSel.__v85) {
+      var s = function () {
+        var r = prevSel.apply(this, arguments);
+        try { decoratePayLogos85(); } catch (e) {}
+        setTimeout(function () { try { decoratePayLogos85(); } catch (e) {} }, 80);
+        return r;
+      };
+      s.__v85 = 1;
+      window.selectPayMethod = s;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     9) 가독성 스윕 — 최소 12px · 물 빠진 #B0B8C1 제거 (대비 4.5:1 이상)
+     ══════════════════════════════════════════════════════════════════════ */
+  var sweepQueued85 = false;
+  function sweepLegibility85() {
+    try {
+      var root = $("app-main");
+      if (!root) return;
+      var els = root.querySelectorAll("span, b, em, i, small, p, button, label, div, li, a, strong, dt, dd");
+      var n = Math.min(els.length, 1600);
+      for (var k = 0; k < n; k++) {
+        var el = els[k];
+        if (el.closest && el.closest("svg")) continue;
+        if (el.children && el.children.length > 0 && el.textContent && el.textContent.length > 60) continue;
+        var st = window.getComputedStyle(el);
+        if (!st || st.display === "none" || st.visibility === "hidden") continue;
+        var fs = parseFloat(st.fontSize || "0");
+        if (fs > 0 && fs < 11.9 && el.getAttribute("data-v85fs") !== "1") {
+          el.style.setProperty("font-size", "12px", "important");
+          el.setAttribute("data-v85fs", "1");
+        }
+        var col = st.color || "";
+        if ((col === "rgb(176, 184, 193)" || col === "rgb(153, 161, 171)" || col === "rgb(170, 178, 188)") && el.getAttribute("data-v85col") !== "1") {
+          el.style.setProperty("color", "#6B7684", "important");
+          el.setAttribute("data-v85col", "1");
+        }
+      }
+    } catch (e) {}
+  }
+  function queueSweep85() {
+    if (sweepQueued85) return;
+    sweepQueued85 = true;
+    setTimeout(function () { sweepQueued85 = false; try { sweepLegibility85(); } catch (e) {} }, 180);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     10) 탭·시트 상태 클래스 · 래퍼 연결 · 부팅
+     ══════════════════════════════════════════════════════════════════════ */
+  function syncBodyClasses85() {
+    try {
+      document.body.classList.toggle("v85-sheet-open", !!(function () { var s = $("call-sheet"); return s && !s.classList.contains("hidden"); })());
+      var modals = ["auth-modal", "pay-modal", "invite-modal", "deposit-modal", "my-settings-modal", "coupon-modal", "policy-modal"];
+      var open = modals.some(function (id) { var m = $(id); return m && !m.classList.contains("hidden"); });
+      document.body.classList.toggle("v85-modal-open", !!open);
+      document.body.classList.toggle("v85-ai-open", !!(function () { var v = $("voice-sheet"); return v && !v.classList.contains("hidden"); })());
+    } catch (e) {}
+  }
+  function wrapRender85() {
+    var prev = window.renderCalls;
+    if (typeof prev === "function" && !prev.__v85) {
+      var w = function () {
+        var r = prev.apply(this, arguments);
+        try { decorateHome85(); } catch (e) {}
+        return r;
+      };
+      w.__v85 = 1;
+      window.renderCalls = w;
+    }
+    var prevMap = window.renderMap;
+    if (typeof prevMap === "function" && !prevMap.__v85) {
+      var m = function () {
+        var r = prevMap.apply(this, arguments);
+        return r;
+      };
+      m.__v85 = 1;
+      window.renderMap = m;
+    }
+  }
+  function wrapOpenSheet85() {
+    var prev = window.openCallSheet;
+    if (typeof prev === "function" && !prev.__v85) {
+      var w = function (id) {
+        var r = prev.apply(this, arguments);
+        try { polishSheet85(id); } catch (e) {}
+        setTimeout(function () { try { polishSheet85(id); } catch (e) {} syncBodyClasses85(); }, 60);
+        try { syncBodyClasses85(); } catch (e) {}
+        return r;
+      };
+      w.__v85 = 1;
+      window.openCallSheet = w;
+    }
+  }
+  function wrapSubmit85() {
+    var prev = window.submitFromBar;
+    if (typeof prev === "function" && !prev.__v85) {
+      var w = function () {
+        var st = Number(window.__w79Step) || 1;
+        if (st === 3) {
+          var cb = $("req-prepaid");
+          if (cb && !cb.checked) {
+            toast85("아래 [위 내용을 확인했어요]에 체크해야 결제할 수 있어요", "alert");
+            try { cb.scrollIntoView({ block: "center", behavior: "smooth" }); cb.focus({ preventScroll: true }); } catch (e) {}
+            return;
+          }
+        }
+        return prev.apply(this, arguments);
+      };
+      w.__v85 = 1;
+      window.submitFromBar = w;
+    }
+  }
+  function wrapSwitchTab85() {
+    var prev = window.switchTab;
+    if (typeof prev === "function" && !prev.__v85) {
+      var w = function (name) {
+        var r = prev.apply(this, arguments);
+        try {
+          if (name === "talk") { paintRunner85(); }
+          if (name === "request") { setTimeout(function () { try { paintWizard85(); } catch (e) {} }, 80); }
+          if (name === "calls") { setTimeout(function () { try { decorateHome85(); } catch (e) {} }, 80); }
+          if (name === "map") { setTimeout(function () { try { paintMapCard85(true); } catch (e) {} }, 120); }
+        } catch (e) {}
+        return r;
+      };
+      w.__v85 = 1;
+      window.switchTab = w;
+    }
+  }
+
+  function boot85() {
+    try { buildHomeTop(); } catch (e) {}
+    try { decorateHome85(); } catch (e) {}
+    try { ensureStepper85(); paintWizard85(); } catch (e) {}
+    try { paintRunner85(); } catch (e) {}
+    try { paintMapCard85(); } catch (e) {}
+    try { enhanceAuth85(); } catch (e) {}
+    try { enhanceBot85(); } catch (e) {}
+    try { enhanceVoiceModal85(); } catch (e) {}
+    try { decoratePayLogos85(); } catch (e) {}
+    try { wrapRender85(); wrapOpenSheet85(); wrapSubmit85(); wrapSwitchTab85(); wrapAuth85(); wrapAuthStart85(); wrapPaySheets85(); } catch (e) {}
+    try { wrapAskBot85(); } catch (e) {}
+    try { sweepLegibility85(); } catch (e) {}
+  }
+
+  /* DOM 변화 감시 — 목록·시트·마이픽·결제창이 다시 그려질 때 따라 붙습니다 */
+  function startObservers85() {
+    try {
+      var list = $("call-list");
+      if (list) new MutationObserver(function () { decorateHome85(); queueSweep85(); }).observe(list, { childList: true });
+      var mp = $("mp-body");
+      if (mp) new MutationObserver(function () { paintRunner85(); queueSweep85(); }).observe(mp, { childList: true });
+      var csb = $("call-sheet-body");
+      if (csb) new MutationObserver(function () { queueSweep85(); }).observe(csb, { childList: true });
+      var pay = $("pay-modal");
+      if (pay) new MutationObserver(function () { decoratePayLogos85(); }).observe(pay, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+      var am = $("auth-modal");
+      if (am) new MutationObserver(function () { enhanceAuth85(); queueSweep85(); }).observe(am, { childList: true });
+      var vlog = $("bot-log") || $("voice-log");
+      if (vlog) new MutationObserver(function () { queueSweep85(); }).observe(vlog, { childList: true });
+      var am2 = $("app-main");
+      if (am2) new MutationObserver(function () { queueSweep85(); }).observe(am2, { childList: true, subtree: true });
+      var req = $("tab-request");
+      if (req) new MutationObserver(function () { try { ensureStepper85(); ensureRouteMap85(); ensureTotalBox85(); ensureNoteRow85(); ensureConsent85(); } catch (e) {} queueSweep85(); }).observe(req, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot85);
+  else boot85();
+  setTimeout(boot85, 350);
+  setTimeout(boot85, 900);
+  setTimeout(function () { buildHomeTop(); decorateHome85(); paintWizard85(); paintRunner85(); enhanceBot85(); enhanceVoiceModal85(); wrapAuth85(); wrapAuthStart85(); wrapPaySheets85(); wrapAskBot85(); wrapRender85(); wrapOpenSheet85(); wrapSubmit85(); wrapSwitchTab85(); startObservers85(); queueSweep85(); }, 1600);
+  setTimeout(function () { buildHomeTop(); decorateHome85(); paintRunner85(); enhanceBot85(); startObservers85(); queueSweep85(); }, 2600);
+
+  setInterval(function () {
+    try { paintWizard85(); } catch (e) {}
+    try { syncBodyClasses85(); } catch (e) {}
+    try { decoratePayLogos85(); } catch (e) {}
+    try { paintMapCard85(); } catch (e) {}
+  }, 900);
+  setInterval(function () {
+    try { paintRunner85(); } catch (e) {}
+    try { decorateHome85(); } catch (e) {}
+    try { queueSweep85(); } catch (e) {}
+  }, 1800);
+  document.addEventListener("click", function () {
+    setTimeout(function () { try { paintWizard85(); paintRunner85(); syncBodyClasses85(); queueSweep85(); } catch (e) {} }, 120);
+    setTimeout(function () { try { decoratePayLogos85(); enhanceBot85(); enhanceVoiceModal85(); } catch (e) {} }, 420);
+  }, true);
+  document.addEventListener("input", function (e) {
+    try {
+      if (e.target && e.target.closest && e.target.closest("#tab-request")) { setTimeout(paintWizard85, 60); }
+    } catch (err) {}
+  }, true);
+  document.addEventListener("change", function () {
+    setTimeout(function () { try { paintWizard85(); } catch (e) {} }, 80);
+  }, true);
+  window.addEventListener("resize", function () { setTimeout(function () { try { sweepLegibility85(); } catch (e) {} }, 200); });
+})();
+
 </script>
 
 <!-- v4579-end -->

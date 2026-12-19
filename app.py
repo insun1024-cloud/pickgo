@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.84"
+APP_VERSION = "4.5.85"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -513,9 +513,9 @@ def distance_fee_for(distance_m):
     return DISTANCE_FEE_LONG + extra * DISTANCE_FEE_LONG_STEP
 
 
-# v4.5.59 예시 픽 기준점 = 김포 구래동 중심 (지도 기본 중심과 같은 좌표)
-PR_ANCHOR_LAT = 37.6425
-PR_ANCHOR_LNG = 126.6288
+# v4.5.85 기준 동네 = 김포 풍무동(풍무역) — 지도 기본 중심·거리·예시 픽 좌표를 한 곳으로 통일
+PR_ANCHOR_LAT = 37.6120
+PR_ANCHOR_LNG = 126.7326
 
 
 def haversine_m(lat1, lng1, lat2, lng2):
@@ -1374,12 +1374,150 @@ def ai_help_actions(question):
     return [new_pick, my_route]
 
 
+# ── v4.5.85 0원·무제한 픽런 자체 규칙 엔진 ─────────────────────────────
+#  Gemini 402/429·키 없음·한도 초과와 무관하게 수만 명이 동시에 써도 끊기지 않는 로컬 FAQ.
+#  각 항목: (주제, 키워드 튜플, 답변). 질문에 더 많은·더 긴 키워드가 걸린 항목이 이깁니다.
+AI_RULE_TOPICS = (
+    ("요금", ("수수료", "요금", "얼마", "가격", "비용", "이용료", "심부름비", "할증", "팁", "번개픽", "긴급", "3,400", "3400", "3,900", "3900", "3,030"),
+     "요금은 심부름비(최소 3,400원 · 맡기는 분이 정함) + 안심이용료 500원 = 총 3,900원부터예요.\n"
+     "· 거리 할증: 500m~1km 4,000원 · 1~2km 4,500원 · 2~3km 5,500원 · 3km 이상 6,500원부터(500m마다 +500원)\n"
+     "· 픽러너 수수료는 심부름비의 11% — 기본 3,400원이면 실수령 3,030원\n"
+     "· 번개픽 +1,000원(픽러너 +800원) · 비·눈 팁은 맡기는 분이 선택해요. 물건값은 픽런이 받지 않아요."),
+    ("정산", ("정산", "입금", "출금", "받을", "돈 들어", "수령", "계좌"),
+     "맡기는 분이 [픽 받았어요]를 누르면 바로 정산돼요.\n"
+     "· 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 후 2시간이 지나면 자동 확정\n"
+     "· 2시간 안에 이의가 있으면 정산이 자동 보류되고, 분쟁 확인이 끝나면 다시 진행돼요\n"
+     "· 출금은 정산 계좌 인증(예금주 일치) 후 가능해요."),
+    ("환불·취소", ("환불", "취소", "돈 돌려", "반환", "결제 취소"),
+     "환불은 앱 안에서 자동으로 처리되고 결제한 수단으로 돌려드려요.\n"
+     "· 픽러너 수락 전 취소 · 매칭 실패 → 전액 환불\n"
+     "· 매칭 직후·출발 전 실수 취소 → 무료·전액 환불\n"
+     "· 출발 후 취소 → 제한(승인 시 기본료 2,000원 + 이동 구간 50% 보상)\n"
+     "· 판매자 노쇼·헛걸음 → 픽러너 기본료 2,000원 보상 후 차액 환불 · 매칭 후 15분 미출발 → 자동 취소·전액 환불"),
+    ("지연·노쇼", ("지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수", "안와", "안옴"),
+     "먼저 채팅으로 도착 예정 시간을 확인해 보세요.\n"
+     "· 약속 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감(25%·최대 30%)되고 차감분은 올리신 분께 전액 환급돼요\n"
+     "· 60분을 넘긴 픽은 수수료 없이 취소·전액 환불\n"
+     "· 픽러너가 못 가게 되면 자동 재매칭, 안 되면 전액 환불 · 계속 끊기면 앱 내 신고(노쇼는 3진 아웃)\n"
+     "· 위협을 느끼면 상단 '안심센터' → 확인 후 112 연결(경로·기록 보호 저장)"),
+    ("파손·분실", ("파손", "하자", "고장", "깨", "불량", "분실", "사라졌"),
+     "픽런은 이동·전달만 중개하고 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n"
+     "· 완료 기준: 물건 사진 1장 + 문 앞 사진 1장 · 수령 확정 전 이상이 보이면 채팅에 사진을 남기고 신고해 주세요\n"
+     "· 수령 확정 이후의 하자·환불 다툼은 판매자와 맡기는 분 사이에서 해결 · 30만 원 이상 고가품은 배상 제외 동의 후 이용"),
+    ("직거래·제재", ("직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지", "제재", "차단"),
+     "앱 밖 직거래 유도와 연락처·계좌 공유는 금지예요. 채팅에 번호·계좌를 쓰면 자동으로 가려지고 경고가 표시돼요.\n"
+     "· 1회 위반 경고 → 2회 7일 정지 → 3회 영구 정지 + 동일 명의 재가입 차단\n"
+     "· 연락이 필요하면 050 안심번호를 쓰세요(완료 후 만료). 외부 직거래 사고는 보호·배상이 어려워요."),
+    ("안전·112", ("안전", "무서", "위협", "112", "신고", "따라와", "안심센터", "위급"),
+     "위급하면 상단 '안심센터'를 누르세요. 위급 여부를 확인한 뒤 112 긴급 신고 통화로 연결돼요(경로·상대 기록 보호 저장).\n"
+     "· 대면 전달은 CCTV가 있는 '안심 픽존'(편의점·은행·지하철역·로비)에서만 · 실내 진입 금지, 기본은 문 앞 도어픽\n"
+     "· 사후에는 앱 내 채팅으로 신고를 남겨 주세요."),
+    ("도어픽·전달", ("도어픽", "전달", "문 앞", "경비실", "대면", "픽존", "안심코드"),
+     "기본은 문 앞 비대면 '도어픽'이에요. 픽업 사진 → 문 앞 사진을 올리면 벨소리 없이 바로 전송·완료돼요.\n"
+     "· 대면은 안심 픽존에서 4자리 안심코드 확인 · 부재 시 [도착 호출] → 5분 대기 후 도어픽·경비실 전환\n"
+     "· 경비실·관리실 맡김도 고를 수 있어요."),
+    ("050 안심통화", ("050", "안심통화", "안심번호", "전화"),
+     "연락은 '픽런 톡'(채팅)이 먼저예요. 부재처럼 꼭 필요할 때만 050 안심통화가 연결되고 완료 즉시 만료돼요.\n"
+     "· [채팅만]을 고르면 통화 버튼이 비활성화되고 부재 시 대체 장소로 전환돼요\n"
+     "· 상대에게 실제 번호는 보이지 않아요."),
+    ("금지품목", ("금지", "고가품", "현금", "귀금속", "노트북", "tv", "위험물", "주류", "담배", "약"),
+     "현금·수표·유가증권, 금·귀금속, 위험물, 마약·불법물품, 살아있는 동물, 주류·담배는 접수할 수 없어요.\n"
+     "· TV·노트북 등 30만 원 이상 고가품은 '회사 배상 제외·본인 책임'에 동의하면 이용할 수 있어요\n"
+     "· 금지품목이 확인되면 픽 취소 + 이용 정지, 필요 시 수사기관 통보"),
+    ("픽 올리기", ("픽 올리기", "올리", "맡기", "접수", "등록", "어떻게 보내", "보내고 싶", "심부름 맡", "픽 올려"),
+     "픽 올리기는 3단계로 1분이면 끝나요. 하단 가운데 [픽 올리기]를 누르세요.\n"
+     "· 1단계 어디서 → 어디로 · 2단계 무슨 물건(사진 선택) · 3단계 금액 확인·결제\n"
+     "· 최소 심부름비 3,400원 + 안심이용료 500원 = 3,900원부터 · 카톡·문자 문장을 붙여넣으면 자동으로 채워져요\n"
+     "· 5kg 이하 소형 물건만 도보·자전거로 맡길 수 있어요(큰 짐은 용달·택배)."),
+    ("픽 잡기", ("픽 잡기", "픽러너", "수락", "코스", "담기", "픽 가방", "수익", "벌"),
+     "픽 잡기는 [픽 잡기] 탭에서 내 주변·가는 길 픽을 보고 [쓱 담기]로 픽 가방(최대 3건)에 담은 뒤 출발해요.\n"
+     "· 1건만 담아도 바로 출발할 수 있고, 담기만으로는 결제되지 않아요\n"
+     "· 기본 실수령 3,030원 · 수수료 11%만 차감 · 도어픽 사진 2장으로 완료하면 정산돼요."),
+    ("무게·운반", ("무게", "크기", "kg", "킬로", "차량", "케이크", "꽃", "2인", "들 수", "가방", "대형"),
+     "도보·자전거는 한 손에 드는 5kg 이하만 옮길 수 있어요. 2명 필요하거나 큰 짐은 맡길 수 없어요.\n"
+     "· 케이크·꽃처럼 눕히면 안 되는 물건은 '차량 수평 운반'(차량 픽러너만 수락)으로 잡아요\n"
+     "· 픽 상세에서 [AI 크기·무게 확인]으로 혼자·자전거·도보 가능 여부를 바로 확인할 수 있어요."),
+    ("주소·위치", ("주소", "위치", "풍무", "동네", "지도", "반경", "검색", "픽존 지도", "동·호수", "상세주소"),
+     "기준 동네는 풍무동이고, 위치를 허용하면 내 위치 기준으로 거리를 계산해요.\n"
+     "· 홈 출발·도착 칸을 누르면 주소 검색(주소 설정)이 열려 도로명·건물명·동 이름으로 찾을 수 있어요\n"
+     "· 동·호수는 수락한 픽러너와 올린 본인에게만 보여요 · 위치가 꺼져 있으면 '풍무동 기준'으로 안내해요."),
+    ("가입·로그인", ("가입", "로그인", "회원", "탈퇴", "닉네임", "생년월일", "19세", "재로그인"),
+     "로그인은 닉네임 + 생년월일(8자리)이면 돼요. 만 19세 이상만 가입·활동할 수 있어요.\n"
+     "· 이미 가입했다면 로그인 화면에서 [이미 가입했어요]를 눌러 닉네임·생년월일로 로그인해요\n"
+     "· 내 정보에서 로그아웃·회원 탈퇴가 가능하고, 탈퇴 시 계정 정보는 즉시 삭제돼요."),
+    ("신뢰점수", ("신뢰", "점수", "등급", "새싹", "우수", "후기", "고마움"),
+     "신뢰 점수는 가입 직후 50점에서 시작해요. 안전 전달 기록이 쌓이면 올라가요.\n"
+     "· 고마움 후기: 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 −0.5~−2.0\n"
+     "· 경고 1회 −1.0 · 최근 30일 무사고면 감점 회복 · 95점 이상 우수 픽러너"),
+    ("혜택", ("쿠폰", "초대", "추천", "스탬프", "우선 매칭", "황금", "혜택", "500원 무료"),
+     "혜택은 이렇게 받아요.\n"
+     "· 친구 초대: 친구가 첫 픽을 마치면 나도·친구도 안심이용료 500원 무료 + 2시간 우선 매칭권\n"
+     "· 스탬프 5회 → 2시간 우선 매칭권 + 황금 픽러너 배지 · 쿠폰함에서 할인 쿠폰을 확인하세요."),
+    ("고객센터", ("고객센터", "상담원", "문의", "채팅 접수", "사람"),
+     "고객센터는 앱 내 채팅·문자로 24시간 접수해요.\n"
+     "· 이 AI 안내가 약관 기준으로 1차 응대하고, 사람 확인이 필요하면 접수 순서대로 채팅으로 결과를 안내해요\n"
+     "· 채팅·문자 기록이 남아 분쟁 처리에도 유리해요."),
+    ("개인정보", ("인증", "개인정보", "실명", "신분증", "번호 저장"),
+     "가입·정산 시에만 본인·계좌 확인을 거치고, 상대에게는 닉네임과 인증 배지만 보여요.\n"
+     "· 진행 중 이동 경로는 내부에만 기록 · 위치·채팅 기록은 분쟁·수사기관 요청 시에만 협조\n"
+     "· 탈퇴 시 법정 보관 기간이 지난 정보는 파기돼요."),
+    ("물건값 미관여", ("물건값", "물품 대금", "대납", "착불", "입금 대기", "선입금", "대신 결제"),
+     "픽런은 이동·전달만 중개하고 물건값 거래에는 관여하지 않아요.\n"
+     "· 현장 착불·대신 결제·현금 받아 오기·입금 대기 요청은 등록이 차단돼요\n"
+     "· 물건값은 픽을 올리기 전에 거래 당사자끼리 정산해 주세요. 심부름비만 앱에서 결제해요."),
+    ("AI·기능", ("ai", "도우미", "챗봇", "음성", "말로", "마이크", "사진", "캡처", "자동 입력", "무제한"),
+     "AI 도우미와 말로 픽 올리기는 0원·무제한이에요.\n"
+     "· 마이크 버튼을 누르고 말하면 출발·도착·물건·금액을 자동으로 정리해 채워 줘요\n"
+     "· 카톡·문자 캡처를 올리거나 문장을 붙여넣어도 자동 입력돼요 · 마이크가 막힌 앱에서는 글로 물어보세요."),
+    ("확인증", ("영수증", "이용 확인증", "확인증", "내역"),
+     "완료된 픽은 [내 픽]에서 이용 확인증을 볼 수 있어요. 사진 2장·시각·금액이 남아요.\n"
+     "· [픽 받았어요]를 누르면 정산이 확정되고, 2시간 무응답이면 자동 확정돼요."),
+)
+
+
+def ai_help_rule_hit(question):
+    """v4.5.85 규칙 엔진 — 질문에 맞는 항목이 있으면 True. (0원·무제한 1차 응대)"""
+    s = re.sub(r"\\s+", " ", str(question or "")).strip().lower()
+    if not s:
+        return False
+    best, best_score = None, 0
+    for name, keys, _ans in AI_RULE_TOPICS:
+        score = 0
+        for k in keys:
+            if k.lower() in s:
+                score += len(k) + (2 if re.search(r"[가-힣]", k) else 0)
+        if score > best_score:
+            best, best_score = name, score
+    if not best:
+        return False
+    # 두 글자 이하 아주 약한 매칭(예: '얼마')은 Gemini가 있으면 Gemini로 보강
+    return best_score >= 3
+
+
+def ai_help_rule_answer(question):
+    s = re.sub(r"\\s+", " ", str(question or "")).strip().lower()
+    best, best_score, best_ans = None, 0, None
+    for name, keys, ans in AI_RULE_TOPICS:
+        score = 0
+        for k in keys:
+            if k.lower() in s:
+                score += len(k) + (2 if re.search(r"[가-힣]", k) else 0)
+        if score > best_score:
+            best, best_score, best_ans = name, score, ans
+    if best and best_score >= 2:
+        return best_ans
+    return None
+
+
 def ai_help_local_answer(question):
-    """Gemini가 없거나 잠시 막힐 때 — 옛 키워드 재질문 대신 픽런 규칙으로 바로 안내합니다."""
-    s = re.sub(r"\s+", " ", str(question or "")).strip()
+    """Gemini가 없거나 잠시 막힐 때 — 픽런 자체 규칙 엔진이 바로 안내합니다(0원·무제한)."""
+    s = re.sub(r"\\s+", " ", str(question or "")).strip()
+    hit = ai_help_rule_answer(question)
+    if hit:
+        return hit
     item = next((w for w in AI_ITEM_WORDS if w in s), "")
-    m = re.search(r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\s*(?:에서|부터)\s*"
-                  r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\s*(?:까지|으로|로)", s)
+    m = re.search(r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\\s*(?:에서|부터)\\s*"
+                  r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\\s*(?:까지|으로|로)", s)
     start, end = (m.group(1), m.group(2)) if m else ("", "")
     if start and end:
         first = f"{start} → {end} 구간은 [픽 올리기]에서 출발·도착만 넣으면 픽러너가 바로 잡아요."
@@ -1395,7 +1533,7 @@ def ai_help_local_answer(question):
               if item in ("케이크", "꽃", "꽃다발") else
               "픽러너 수수료는 심부름비의 11%(픽러너가 89% 수령)이고, 결제금은 완료 전까지 보관돼요.")
     third = "물품 대금은 픽런이 받지 않아요 — 물건값은 보내는 분과 받는 분이 직접 정산해요."
-    return "\n".join([first, second, third])
+    return "\\n".join([first, second, third])
 
 
 def _photo_inline_data(row):
@@ -1488,7 +1626,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v84";
+const CACHE_NAME = "pickrun-shell-v85";
 const SHELL = [
   "/",
   "/terms",
@@ -1609,7 +1747,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4578"
+SEED_VERSION = "4585"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -1617,8 +1755,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u1",
         "owner_nick": "풍무맘",
-        "from_loc": "구래동 구래문구점",
-        "to_loc": "구래동 힐스테이트 102동",
+        "from_loc": "풍무동 풍무문구점",
+        "to_loc": "풍무푸르지오 102동",
         "item": "아이 학원 준비물 문구점 픽업",
         "category": "box",
         "pack": "가방 필요",
@@ -1634,7 +1772,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6418, 126.6288], "to": [37.6412, 126.6302]},
+        "geo": {"from": [37.6113, 126.7326], "to": [37.6107, 126.734]},
         "created_at": _SEED_NOW - 95 * 60,
     },
     {
@@ -1642,8 +1780,8 @@ SEED_CALLS = [
         "photo": "item_cake.jpg",
         "owner_id": "seed_u2",
         "owner_nick": "마산이웃",
-        "from_loc": "구래동 동네 빵집",
-        "to_loc": "구래동 e편한세상 정문",
+        "from_loc": "풍무동 동네 빵집",
+        "to_loc": "풍무센트럴푸르지오 정문",
         "item": "딸기 생크림 케이크",
         "category": "bakery",
         "pack": "손잡이 봉투 있음",
@@ -1656,7 +1794,7 @@ SEED_CALLS = [
         "walk": 1,
         "prepaid_ok": 1,
         "regular": 1,
-        "shop": "구래 동네 빵집",
+        "shop": "풍무 동네 빵집",
         "speed": "daylong",
         "deadline": "오늘 19:00까지",
         "living_type": "반찬·빵",
@@ -1664,7 +1802,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6429, 126.6301], "to": [37.6441, 126.6316]},
+        "geo": {"from": [37.6124, 126.7339], "to": [37.6136, 126.7354]},
         "created_at": _SEED_NOW - 88 * 60,
     },
     {
@@ -1672,8 +1810,8 @@ SEED_CALLS = [
         "photo": "item_chair.jpg",
         "owner_id": "seed_u3",
         "owner_nick": "운양아빠",
-        "from_loc": "구래동 육아용품점",
-        "to_loc": "구래동 대방노블랜드 2단지",
+        "from_loc": "풍무동 육아용품점",
+        "to_loc": "풍무자이 1차 105동",
         "item": "유아 의자 부품 찾아 전달",
         "category": "parcel",
         "pack": "에코백",
@@ -1689,16 +1827,16 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6436, 126.6271], "to": [37.6401, 126.6268]},
+        "geo": {"from": [37.6131, 126.7309], "to": [37.6096, 126.7306]},
         "created_at": _SEED_NOW - 80 * 60,
     },
     {
         "id": "call_seed_4",
         "photo": None,
         "owner_id": "seed_u4",
-        "owner_nick": "구래9시출근",
-        "from_loc": "구래동 집 앞 경비실",
-        "to_loc": "구래동 구래역 1번 출구",
+        "owner_nick": "풍무9시출근",
+        "from_loc": "풍무자이 경비실",
+        "to_loc": "풍무역 1번 출구",
         "item": "두고 온 차키 급히 전달",
         "category": "parcel",
         "pack": "가방 필요",
@@ -1715,7 +1853,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6441, 126.6306], "to": [37.6449, 126.6285]},
+        "geo": {"from": [37.6136, 126.7344], "to": [37.6144, 126.7323]},
         "created_at": _SEED_NOW - 3 * 60,
     },
     {
@@ -1723,8 +1861,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u5",
         "owner_nick": "마전9시출근",
-        "from_loc": "구래동 구래우체국",
-        "to_loc": "구래동 힐스테이트 102동",
+        "from_loc": "풍무동 우체국",
+        "to_loc": "풍무푸르지오 102동",
         "item": "우체국 등기 서류 봉투",
         "category": "parcel",
         "pack": "가방 필요",
@@ -1740,16 +1878,16 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6442, 126.6266], "to": [37.6412, 126.6302]},
+        "geo": {"from": [37.6137, 126.7304], "to": [37.6107, 126.734]},
         "created_at": _SEED_NOW - 9 * 60,
     },
     {
         "id": "call_seed_6",
         "photo": None,
         "owner_id": "seed_u6",
-        "owner_nick": "구래살림꾼",
-        "from_loc": "구래동 세탁소",
-        "to_loc": "구래동 한강센트럴블루힐 경비실",
+        "owner_nick": "풍무살림꾼",
+        "from_loc": "풍무동 세탁소",
+        "to_loc": "풍무센트럴푸르지오 경비실",
         "item": "세탁 수선 옷 찾아 전달",
         "category": "box",
         "pack": "손잡이 봉투 있음",
@@ -1762,13 +1900,13 @@ SEED_CALLS = [
         "walk": 1,
         "prepaid_ok": 1,
         "regular": 1,
-        "shop": "구래 세탁소",
+        "shop": "풍무 세탁소",
         "living_type": "세탁픽",
         "status": "open",
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6422, 126.6262], "to": [37.6396, 126.6299]},
+        "geo": {"from": [37.6117, 126.73], "to": [37.6091, 126.7337]},
         "created_at": _SEED_NOW - 17 * 60,
     },
     {
@@ -1776,8 +1914,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u7",
         "owner_nick": "운양반찬맘",
-        "from_loc": "구래동 반찬가게",
-        "to_loc": "구래동 호반베르디움 3단지",
+        "from_loc": "풍무동 반찬가게",
+        "to_loc": "당곡마을 현대아파트 203동",
         "item": "반찬 3팩 보냉 봉투",
         "category": "grocery",
         "pack": "손잡이 봉투 있음",
@@ -1790,14 +1928,14 @@ SEED_CALLS = [
         "walk": 1,
         "prepaid_ok": 1,
         "regular": 1,
-        "shop": "구래 반찬가게",
+        "shop": "풍무 반찬가게",
         "near_m": 360,
         "close_pick": 1,
         "status": "open",
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6434, 126.6294], "to": [37.6458, 126.6272]},
+        "geo": {"from": [37.6129, 126.7332], "to": [37.6153, 126.731]},
         "created_at": _SEED_NOW - 25 * 60,
     },
     {
@@ -1805,8 +1943,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u8",
         "owner_nick": "불로학부모",
-        "from_loc": "구래동 구래문구점",
-        "to_loc": "구래동 나래중학교 후문",
+        "from_loc": "풍무동 풍무문구점",
+        "to_loc": "풍무중학교 후문",
         "item": "초등 준비물 문구점 픽업",
         "category": "book",
         "pack": "손잡이 봉투 있음",
@@ -1823,7 +1961,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6418, 126.6288], "to": [37.6405, 126.6322]},
+        "geo": {"from": [37.6113, 126.7326], "to": [37.61, 126.736]},
         "created_at": _SEED_NOW - 32 * 60,
     },
     {
@@ -1831,13 +1969,13 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u9",
         "owner_nick": "사우꽃집이웃",
-        "from_loc": "구래동 꽃집",
-        "to_loc": "구래동 동일스위트파크뷰",
+        "from_loc": "풍무동 꽃집",
+        "to_loc": "풍무2차 푸르지오",
         "item": "꽃다발 한 단",
         "category": "flower",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
-        "mode": "직접 대면 · 안심 픽존(구래역) · 카드(할부 가능)",
+        "mode": "직접 대면 · 안심 픽존(풍무역) · 카드(할부 가능)",
         "price": 10000,
         "client_fee": 500,
         "eta": "도보 7분 · 내 경로 +3분",
@@ -1848,7 +1986,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6431, 126.6266], "to": [37.6388, 126.6272]},
+        "geo": {"from": [37.6126, 126.7304], "to": [37.6083, 126.731]},
         "created_at": _SEED_NOW - 41 * 60,
     },
     {
@@ -1856,8 +1994,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u10",
         "owner_nick": "당하주부",
-        "from_loc": "구래동 동네 마트",
-        "to_loc": "구래동 대방노블랜드 2단지",
+        "from_loc": "풍무동 동네 마트",
+        "to_loc": "풍무자이 1차 105동",
         "item": "생수 2병·세제 소포장 장보기",
         "category": "box",
         "pack": "손잡이 봉투 있음",
@@ -1873,7 +2011,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6424, 126.631], "to": [37.6401, 126.6268]},
+        "geo": {"from": [37.6119, 126.7348], "to": [37.6096, 126.7306]},
         "created_at": _SEED_NOW - 52 * 60,
     },
     {
@@ -1881,8 +2019,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u11",
         "owner_nick": "운양두아이맘",
-        "from_loc": "구래동 동네 마트",
-        "to_loc": "구래동 한강센트럴블루힐",
+        "from_loc": "풍무동 동네 마트",
+        "to_loc": "풍무센트럴푸르지오",
         "item": "기저귀·생필품 소포장",
         "category": "box",
         "pack": "에코백",
@@ -1898,7 +2036,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6424, 126.631], "to": [37.6396, 126.6299]},
+        "geo": {"from": [37.6119, 126.7348], "to": [37.6091, 126.7337]},
         "created_at": _SEED_NOW - 63 * 60,
     },
     {
@@ -1906,8 +2044,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u12",
         "owner_nick": "사우맞벌이",
-        "from_loc": "구래동 사무실",
-        "to_loc": "구래동 김포한강스포츠센터",
+        "from_loc": "풍무동 사무실",
+        "to_loc": "풍무체육공원",
         "item": "노트북 충전기 급히 전달 · 오후 회의 전",
         "category": "digital",
         "pack": "가방 필요",
@@ -1923,7 +2061,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6445, 126.6296], "to": [37.6466, 126.63]},
+        "geo": {"from": [37.614, 126.7334], "to": [37.6161, 126.7338]},
         "created_at": _SEED_NOW - 72 * 60,
     },
     # v4.5.52 도보·자전거 전용 목록 — 차량 수평 운반(케이크·꽃) 예시는 걷어냈습니다.
@@ -1934,8 +2072,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u14",
         "owner_nick": "마산단골맘",
-        "from_loc": "구래동 떡집",
-        "to_loc": "구래동 e편한세상 정문",
+        "from_loc": "풍무동 떡집",
+        "to_loc": "풍무센트럴푸르지오 정문",
         "item": "반찬·떡 3팩 보냉 봉투 픽업",
         "category": "grocery",
         "pack": "손잡이 봉투 있음",
@@ -1948,7 +2086,7 @@ SEED_CALLS = [
         "walk": 1,
         "prepaid_ok": 1,
         "regular": 1,
-        "shop": "구래 떡집",
+        "shop": "풍무 떡집",
         "near_m": 420,
         "close_pick": 1,
         "living_type": "반찬·떡·빵·정육",
@@ -1956,7 +2094,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6422, 126.6276], "to": [37.6441, 126.6316]},
+        "geo": {"from": [37.6117, 126.7314], "to": [37.6136, 126.7354]},
         "created_at": _SEED_NOW - 19 * 60,
     },
 ]
@@ -2017,15 +2155,25 @@ FIXED_TEST_PICKS = [
      "note": "문 앞 벨 누르고 문 앞에 놓아주세요", "created_at": _SEED_NOW - 19 * 60},
 ]
 
+# v4.5.85 풍무동 고정 5건 좌표 — 풍무역 기준 210m·270m·850m·1.8km·3.4km (v4.5.82 거리 다양화 유지)
+_PUNGMU = (37.6120, 126.7326)
+for _fp, _fm, _fa in zip(FIXED_TEST_PICKS, (210, 270, 850, 1800, 3400), (35, 205, 110, 250, 160)):
+    _fr = math.radians(_fa)
+    _flat = round(_PUNGMU[0] + (_fm * math.cos(_fr)) / 111320.0, 6)
+    _flng = round(_PUNGMU[1] + (_fm * math.sin(_fr)) / (111320.0 * math.cos(math.radians(_PUNGMU[0]))), 6)
+    _fp["geo"] = {"from": [_flat, _flng],
+                  "to": [round(_flat + 0.0006, 6), round(_flng + 0.0007, 6)]}
+
 # v4.5.59 예시 픽 좌표 — 목록·지도 핀이 같은 배열 하나를 쓰도록 서버가 좌표를 함께 내려 줍니다.
 SEED_GEO = {s["id"]: s["geo"] for s in SEED_CALLS if s.get("geo")}
+SEED_GEO.update({p["id"]: p["geo"] for p in FIXED_TEST_PICKS if p.get("geo")})
 # ── 첫 화면 소셜 프루프: 방금 완료된 동네 픽 1줄 (시드 예시) ──
 RECENT_DONE = [
-    {"from_loc": "구래동 동네 빵집", "to_loc": "구래동 힐스테이트 102동",
+    {"from_loc": "풍무동 동네 빵집", "to_loc": "풍무푸르지오 102동",
      "item": "생크림 케이크 포장", "price": 5500, "minutes_ago": 3},
-    {"from_loc": "구래동 세탁소", "to_loc": "구래동 한강센트럴블루힐",
+    {"from_loc": "풍무동 세탁소", "to_loc": "풍무센트럴푸르지오",
      "item": "겨울 이불 찾아오기", "price": 9000, "minutes_ago": 9},
-    {"from_loc": "구래동 반찬가게", "to_loc": "구래동 e편한세상 정문",
+    {"from_loc": "풍무동 반찬가게", "to_loc": "풍무센트럴푸르지오 정문",
      "item": "반찬 3팩 보냉 봉투", "price": 5000, "minutes_ago": 14},
 ]
 
@@ -3807,6 +3955,38 @@ def auth():
         conn.close()
 
 
+@app.post("/api/auth/login")
+def auth_login():
+    """v4.5.85 이미 가입했어요 — 닉네임 + 생년월일(8자리)로 기존 계정에 다시 로그인합니다."""
+    data = request.get_json(silent=True) or {}
+    nick = (data.get("nickname") or "").strip()[:16]
+    birth_raw = str(data.get("birthdate") or "").strip()
+    birth = parse_birthdate(birth_raw)
+    if not nick or not birth:
+        return jsonify(ok=False, error="닉네임과 생년월일 8자리를 정확히 입력해 주세요."), 400
+    if age_on(birth) < ADULT_AGE:
+        return jsonify(ok=False, blocked="minor", age=age_on(birth), adult_age=ADULT_AGE, error=MINOR_MSG), 403
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT * FROM users WHERE lower(trim(nickname)) = lower(?) AND birthdate = ? "
+            "ORDER BY rowid DESC LIMIT 1",
+            (nick, birth.strftime("%Y%m%d")),
+        ).fetchone()
+        if not row:
+            return jsonify(ok=False, error="일치하는 계정이 없어요 · 닉네임과 생년월일을 다시 확인해 주세요."), 404
+        uid_old = row["user_id"]
+        resp = make_response(jsonify(ok=True, user=dict(row), relogin=True,
+                                     message="다시 오신 걸 환영해요 · 로그인됐어요"))
+        resp.set_cookie(
+            "pickgo_uid", uid_old, max_age=60 * 60 * 24 * 365,
+            httponly=True, samesite="Lax", secure=request.is_secure,
+        )
+        return resp
+    finally:
+        conn.close()
+
+
 @app.post("/api/logout")
 def logout():
     """v4.5.80 실제 로그아웃 — 이 브라우저의 사용자 쿠키를 지워 비로그인 상태로 되돌립니다."""
@@ -4641,24 +4821,22 @@ def ai_help():
             return jsonify(ok=True, engine="chat", fallback=False, chit_chat=True,
                           answer=ai_chit_chat_reply(question), actions=[],
                           quota=ai_quota_info(conn, uid))
+        # v4.5.85 0원·무제한 AI 도우미 — 픽런 자체 규칙 엔진이 먼저 즉시 답합니다(과금 0 · 인원 제한 없음).
         local = ai_help_local_answer(question)
-        quota = ai_quota_info(conn, uid)
-        if not gemini_available():
-            return jsonify(ok=True, engine="local", fallback=True, reason="no_key",
-                          answer=local, actions=actions, quota=quota)
+        unlimited_quota = {"used": 0, "limit": 0, "left": 0, "unlimited": True}
+        if ai_help_rule_hit(question) or not gemini_available():
+            return jsonify(ok=True, engine="local", fallback=False, unlimited=True, reason="rules",
+                          answer=local, actions=actions, quota=unlimited_quota)
+        used = 0
         allowed, used, limit = ai_quota_take(conn, uid)
-        if not allowed:
-            return jsonify(ok=True, engine="local", fallback=True, reason="quota",
-                          answer=f"오늘 AI 상담 {limit}회를 다 썼어요. 아래 안내로 먼저 도와드릴게요.\n{local}",
-                          actions=actions,
-                          quota={"used": used, "limit": limit, "left": 0})
-        answer = ai_help_answer(question)
-        if not answer:
-            return jsonify(ok=True, engine="local", fallback=True, reason="api_error",
-                          answer=local, actions=actions,
+        answer = ai_help_answer(question) if allowed else None
+        if answer:
+            return jsonify(ok=True, engine="gemini", fallback=False, answer=answer, actions=actions,
                           quota={"used": used, "limit": limit, "left": max(0, limit - used)})
-        return jsonify(ok=True, engine="gemini", fallback=False, answer=answer, actions=actions,
-                      quota={"used": used, "limit": limit, "left": max(0, limit - used)})
+        # Gemini 402/429·한도·오류여도 침묵하지 않습니다 — 규칙 엔진이 그대로 답해요.
+        return jsonify(ok=True, engine="local", fallback=True, unlimited=True,
+                      reason="gemini_unavailable" if gemini_available() else "no_key",
+                      answer=local, actions=actions, quota=unlimited_quota)
     finally:
         conn.close()
 
@@ -4683,6 +4861,12 @@ def ai_voice():
     data = request.get_json(silent=True) or {}
     audio = re.sub(r"^data:audio/[a-z0-9.+-]+;base64,", "", str(data.get("audio") or "").strip())
     mime = "audio/wav"
+    heard_in = str(data.get("text") or "").strip()[:300]
+    if not audio and heard_in:
+        # v4.5.85 Web Speech API로 브라우저가 받아 적은 글 — 0원·무제한 규칙 엔진이 바로 답합니다.
+        ans = ai_chit_chat_reply(heard_in) if ai_is_chit_chat(heard_in) else ai_help_local_answer(heard_in)
+        return jsonify(ok=True, engine="local", unlimited=True, text=heard_in, answer=ans,
+                      actions=ai_help_actions(heard_in), quota={"used": 0, "limit": 0, "left": 0, "unlimited": True})
     if not audio:
         return jsonify(ok=False, error="녹음된 소리가 비어 있어요."), 400
     if len(audio) > AI_VOICE_MAX_B64:
@@ -4691,7 +4875,7 @@ def ai_voice():
     try:
         if not gemini_available():
             return jsonify(ok=False, engine="local", reason="no_key",
-                          error="지금은 음성 인식이 잠깐 안 돼요 · 아래 입력칸에 글로 적어 주세요.")
+                          error="지금은 음성 인식이 잠깐 안 돼요 · 마이크(웹 음성)로 말하거나 아래 입력칸에 글로 적어 주세요.")
         allowed, used, limit = ai_quota_take(conn, uid)
         if not allowed:
             return jsonify(ok=False, engine="local", reason="quota",
@@ -7898,7 +8082,7 @@ FAQ_ITEMS = (
     },
     {
         "q": "결제는 어떻게 하나요?",
-        "a": "픽을 올릴 때 심부름비와 안심이용료 500원을 카드 결제창(포트원 · 이지페이 KICC)에서 한 번에 결제합니다. 결제금은 픽 완료 확인 전까지 결제대금예치(에스크로)로 보관되고, 매칭 전 취소·매칭 실패 시 결제한 수단으로 전액 자동 환불됩니다.",
+        "a": "픽을 올릴 때 심부름비와 안심이용료 500원을 카드 결제창에서 한 번에 결제합니다. 결제금은 픽 완료 확인 전까지 결제대금예치(에스크로)로 보관되고, 매칭 전 취소·매칭 실패 시 결제한 수단으로 전액 자동 환불됩니다.",
     },
     {
         "q": "사업자 정보와 신고 현황은 어디서 확인하나요?",
