@@ -58455,6 +58455,19 @@ body.req-on .req-bar .v87-paywhy b { color: #111827 !important; }
           ? '<b id="map-center-label">검색</b> ' + esc90(q) + ' 결과 <b>' + n + '건</b>'
           : '<b id="map-center-label">검색</b> ' + esc90(q) + ' 결과가 없어요';
       }
+      /* v4.5.90 — 상단 지도 요약 카드(v85-map-card)도 검색·경로 탭 결과 밖이면 숨겨 목록·핀·카드가 같은 픽만 가리키게 합니다. */
+      var mc = $90("v85-map-card");
+      if (mc) {
+        var rt90 = (window.__mapSheetTab || "near") === "route";
+        if (q || rt90) {
+          var db = mc.querySelector(".v85-mc-detail");
+          var mm = db ? String(db.getAttribute("onclick") || "").match(/'([^']+)'/) : null;
+          var idm = mm ? mm[1] : "";
+          if (!idm || !list.querySelector('.mcall[data-call="' + idm + '"]')) mc.style.display = "none";
+        } else if (mc.innerHTML && mc.innerHTML.trim()) {
+          mc.style.display = "";
+        }
+      }
     } catch (e) {}
   }
   try {
