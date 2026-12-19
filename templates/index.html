@@ -57896,15 +57896,25 @@ body.v589-lock { overflow: hidden !important; }
   var lastResSig89 = "";
   function paintReserved89(force) {
     var area = $("active-mission-area");
-    if (!area) return;
+    // v4.5.89 — 실제 진행 카드(#active-mission-area)는 [내 픽] 탭으로 옮겨지므로,
+    // 예약 픽 카드는 [픽 잡기] 홈의 .zone-mine 맨 위에 띄워 픽러너·요청자 모두 첫 화면에서 봅니다.
+    var host = q("#tab-calls .zone-mine") || (area && area.parentElement);
+    if (!host) return;
     if (typeof allCalls === "undefined" || !allCalls) return;
     var uid = (typeof myUid !== "undefined") ? myUid : "";
     var list = allCalls.filter(function (c) { return c && c.status === "reserved" && (c.picker_id === uid || c.owner_id === uid); });
     var old = $("v589-resv-card");
-    if (!list.length) { if (old) old.remove(); lastResSig89 = ""; return; }
+    var zone = host;
+    if (!list.length) {
+      if (old) old.remove();
+      lastResSig89 = "";
+      try { if (zone && typeof window.prCollapseEmptyMine === "function") window.prCollapseEmptyMine(); } catch (e) {}
+      return;
+    }
     var c = list[0];
     var ownerView = c.owner_id === uid;
     var sig = [c.id, c.status, c.picker_id, c.reserve_flex, c.reserved_until, c.deadline, ownerView ? 1 : 0].join("|");
+    if (zone) zone.classList.remove("is-empty");
     if (!force && sig === lastResSig89 && old) return;
     lastResSig89 = sig;
     var sp = function (v) { try { return (typeof shortPlace === "function") ? shortPlace(v) : String(v || ""); } catch (e) { return String(v || ""); } };
@@ -57925,9 +57935,11 @@ body.v589-lock { overflow: hidden !important; }
       old.id = "v589-resv-card";
       old.className = "v589-resv-card";
       old.setAttribute("data-cid", c.id);
-      area.insertBefore(old, area.firstChild);
+      host.insertBefore(old, host.firstChild);
     }
     old.innerHTML = html;
+    // v4.5.52 빈 영역 접기(is-empty)가 예약 카드까지 숨기지 않게 펼칩니다.
+    if (zone) zone.classList.remove("is-empty");
   }
   window.paintReserved89 = paintReserved89;
   wrapGlobal("renderActiveMission", function () { setTimeout(function () { try { paintReserved89(false); } catch (e) {} }, 0); });
