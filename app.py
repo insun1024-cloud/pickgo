@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import zlib
-from flask import Flask, Response, jsonify, make_response, redirect, render_template, request
+from flask import Flask, Response, jsonify, make_response, redirect, render_template, request, send_file
 
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
@@ -47,7 +47,9 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-APP_VERSION = "4.5.81"
+# v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
+OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
+APP_VERSION = "4.5.82"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -76,6 +78,10 @@ GEMINI_MODELS = ([GEMINI_MODEL] + [m for m in ("gemini-3.5-flash-lite", "gemini-
 GEMINI_LIST_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models"
 _GEMINI_MODEL_CACHE = {"list": [], "at": 0}
 _GEMINI_DEAD = set()             # 404로 닫힌 모델 — 이번 프로세스에서는 다시 시도하지 않음
+# v4.5.82 선불 크레딧 소진(402)·쿼터 초과(429)는 모든 모델이 같은 상태라 한 번 확인하면
+# 곧바로 멈추고 10분간 다시 찔러보지 않습니다(느린 실패로 화면이 멈추는 걸 막음).
+_GEMINI_PAUSED = {"at": 0, "status": 0}
+GEMINI_PAUSE_SEC = 600
 GEMINI_HELP_TOKENS = 900
 AI_LAST_ERROR = {"model": "", "status": 0, "msg": "", "at": 0}
 AI_LAST_TRACE = []            # v4.5.40 진단 — 마지막 시도(최대 6개)의 모델·HTTP·후보·finishReason
@@ -418,9 +424,9 @@ def pay_collect_hits(*texts):
 
 
 # ── v4.5.78 신뢰 점수 (엄격 점수제 · 4단계 색상) ──────────────────────────
-# 신규 가입자는 80.0점에서 시작 — 한 건에 0.2~0.5씩만 올라 변별력이 생깁니다.
+# v4.5.82 신규 가입자는 50.0점에서 시작 — 채워 가는 재미와 저신뢰 필터링을 강화합니다.
 #   0~2회 정상 #10B981 · 3~4회 주의 #F97316 · 5회 경고 #EC4899 · 5회 초과 위험 #EF4444 · 95점 이상 우수 픽러너
-BATTERY_BASE = 80.0
+BATTERY_BASE = 50.0
 BATTERY_EXCELLENT = 95.0
 # v4.5.45(10) 후기 1건당 점수 — 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0
 PRAISE_POINTS = {5: 0.5, 4: 0.3, 3: 0.2}
@@ -429,7 +435,7 @@ WARNING_PENALTY = 1.0      # 경고 1회당 감점
 
 
 def battery_state(warnings, praise=0, points=None):
-    """신뢰 점수 — 80.0에서 시작해 경고와 받은 후기 점수(points)로 움직입니다.
+    """신뢰 점수 — 50.0에서 시작해 경고와 받은 후기 점수(points)로 움직입니다.
 
     points를 주지 않으면 예전처럼 받은 고마움 건수(praise)를 0.3점씩으로 환산합니다
     (호출부 호환). 한 건에 0.2~0.5씩만 올라 수십 건을 해야 80%대에 닿습니다.
@@ -1248,6 +1254,8 @@ def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, js
     """
     if not GEMINI_API_KEY:
         return None
+    if time.time() - float(_GEMINI_PAUSED.get("at") or 0) < GEMINI_PAUSE_SEC:
+        return None
     want_tokens = int(max_tokens or GEMINI_MAX_OUTPUT_TOKENS)
     order = list(models or gemini_models())
     for model in order:
@@ -1269,6 +1277,10 @@ def gemini_generate(parts, system_text="", temperature=0.35, max_tokens=None, js
                     continue
                 # 키 자체가 틀린 경우만 즉시 중단 — 나머지 400은 이 설정/모델 문제라 다음 후보로.
                 if status in (401, 403):
+                    return None
+                # v4.5.82 크레딧 소진(402)·쿼터 초과(429) — 다른 모델도 같으므로 즉시 멈춥니다.
+                if status in (402, 429):
+                    _GEMINI_PAUSED.update({"at": time.time(), "status": status})
                     return None
                 if status == 400 and "api key" in str(AI_LAST_ERROR.get("msg") or "").lower():
                     return None
@@ -1476,7 +1488,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v81";
+const CACHE_NAME = "pickrun-shell-v82";
 const SHELL = [
   "/",
   "/terms",
@@ -1949,8 +1961,8 @@ SEED_CALLS = [
     },
 ]
 
-# v4.5.78 고정 픽 물건명 교체 버전 — 숫자를 올리면 기존 DB의 열린 고정 픽 문구도 새 값으로 맞춥니다.
-FIXED_TEXT_REV = "4581a"
+# v4.5.78 고정 픽 물건명 교체 버전 — 숫자를 올리면 기존 DB의 열린 고정 픽 문구·금액도 새 값으로 맞춥니다.
+FIXED_TEXT_REV = "4582a"
 
 # v4.5.78 예시 픽 물건명 단축 — 이미 만들어진 DB의 예시 행도 한 줄에 읽히게 1회 갱신합니다.
 SEED_TEXT_4578 = {
@@ -1979,28 +1991,28 @@ FIXED_TEST_PICKS = [
      "from_loc": "풍무동 드림디포 문구점", "to_loc": "풍무자이 1차 105동",
      "item": "색연필·스케치북 픽업", "category": "book",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3600, "client_fee": 500, "eta": "25분 내",
+     "price": 4000, "client_fee": 500, "eta": "25분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문 앞에 두고 벨 눌러주세요", "created_at": _SEED_NOW - 7 * 60},
     {"id": "call_pungmu_3", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "풍무동 크린토피아 세탁소", "to_loc": "당곡마을 현대아파트 203동",
      "item": "수선 바지 2벌", "category": "box",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 4000, "client_fee": 500, "eta": "30분 내",
+     "price": 7600, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문고리에 비닐 걸어주시면 됩니다", "created_at": _SEED_NOW - 11 * 60},
     {"id": "call_pungmu_4", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "스타벅스 김포풍무점", "to_loc": "풍무센트럴푸르지오 208동",
      "item": "아메리카노 2잔", "category": "coffee",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3500, "client_fee": 500, "eta": "20분 내",
+     "price": 5000, "client_fee": 500, "eta": "20분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "캐리어 조심히 들어 문 앞에 놓아주세요", "created_at": _SEED_NOW - 15 * 60},
     {"id": "call_pungmu_5", "owner_id": "owner", "owner_nick": "동네이웃",
      "from_loc": "CU 풍무역점", "to_loc": "서해아파트 101동",
      "item": "생수 2병 · 물티슈", "category": "mart",
      "pack": "", "weight": "", "mode": "도어픽(문 앞 비대면) · 픽런페이",
-     "price": 3800, "client_fee": 500, "eta": "30분 내",
+     "price": 12900, "client_fee": 500, "eta": "30분 내",
      "nearby": 1, "walk": 1, "prepaid_ok": 1,
      "note": "문 앞 벨 누르고 문 앞에 놓아주세요", "created_at": _SEED_NOW - 19 * 60},
 ]
@@ -2099,12 +2111,13 @@ def round10(value):
     """v4.5.65 10원 단위 정리 — 화면·정산이 같은 값(1원 단위는 쓰지 않습니다).
 
     3,900 × 89% = 3,471 → 3,470 / 3,500 × 89% = 3,115 → 3,120 (반올림).
+    v4.5.82 — 브라우저 Math.round 와 같은 반올림(half-up)으로 맞춥니다(400.5 → 401).
     """
     try:
         v = int(round(float(value) or 0))
     except (TypeError, ValueError):
         v = 0
-    return int(round(v / 10.0) * 10)
+    return int(math.floor(v / 10.0 + 0.5) * 10)
 
 
 def _net(price):
@@ -4904,8 +4917,8 @@ MATCH_NUDGE_SEC = int(os.environ.get("MATCH_NUDGE_SEC") or 300)
 MATCH_RAISE_STEPS = (500, 1000, 2000)   # 칩 3개 · 기본 선택 없음 · +3,000 이상 없음
 MATCH_RAISE_MAX = 2                      # 같은 화면 반복 금지(증액 최대 2회)
 BOUNDARY_MIN_M, BOUNDARY_MAX_M = 200, 5000
-# v4.5.78 지도 기본 반경 300m — 0건이면 500m·가는 길 픽으로 자동 확장
-BOUNDARY_DEFAULT_M = 500
+# v4.5.78 지도 기본 반경 300m — 0건이면 500m·가는 길 픽으로 자동 확장 (v4.5.82 300m 원복)
+BOUNDARY_DEFAULT_M = 300
 
 
 def _ensure_extra(conn, cid):
@@ -7857,7 +7870,7 @@ FAQ_ITEMS = (
     },
     {
         "q": "신뢰 점수는 어떻게 오르고 회복되나요?",
-        "a": "신뢰 점수는 기록이 없는 가입 직후 35.0점에서 시작해, 고마움 후기 1건마다 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2점씩 오릅니다. 아쉬웠어요는 −0.5~−2.0점, 경고 1회는 −1.0점이고 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용됩니다. 최근 30일 무사고·성실 완료 시 점수가 회복되고, 80.0점 이상이면 우수 픽러너로 표시됩니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
+        "a": "신뢰 점수는 기록이 없는 가입 직후 50점에서 시작해, 고마움 후기 1건마다 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2점씩 오릅니다. 아쉬웠어요는 −0.5~−2.0점, 경고 1회는 −1.0점이고 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용됩니다. 최근 30일 무사고·성실 완료 시 점수가 회복되고, 95.0점 이상이면 우수 픽러너로 표시됩니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
     },
     {
         "q": "비·눈에 젖거나 파손되면 어떻게 하나요?",
@@ -8703,62 +8716,200 @@ def my_pay_convert():
 
 
 SCAN_ITEM_WORDS = (
-    "케이크", "꽃다발", "꽃", "택배", "서류", "옷", "세탁물", "책", "화분", "노트북", "모니터",
-    "의자", "책상", "반찬", "빵", "약", "우유", "커피", "음료", "장보기", "쇼핑백", "가방",
-    "소형가전", "에어프라이어", "선풍기", "프린터", "박스", "키", "차키", "우산", "과일", "정육",
+    "케이크", "꽃다발", "꽃", "택배", "서류", "세탁물", "이불", "수선 바지", "바지", "운동화", "신발",
+    "옷", "책", "화분", "노트북", "모니터", "의자", "책상", "반찬", "식빵", "빵", "약", "우유", "커피",
+    "아메리카노", "라떼", "음료", "장보기", "쇼핑백", "가방", "소형가전", "에어프라이어", "선풍기",
+    "프린터", "박스", "차키", "키", "우산", "과일", "정육", "생수", "물티슈", "색연필", "스케치북",
+    "문구", "장난감", "공구", "밥", "도시락",
 )
 SCAN_VEHICLE_WORDS = ("케이크", "꽃", "유리", "액자", "TV", "모니터", "냉장고", "수평", "넘어지면")
 SCAN_DOOR_WORDS = ("문 앞", "문앞", "도어픽", "경비실", "택배함", "무인택배", "비대면", "놓아")
 SCAN_PLACE_HINTS = ("역", "출구", "동", "아파트", "단지", "마트", "편의점", "카페", "학교", "병원",
                     "사무실", "가게", "빌딩", "호", "로", "길", "광장", "터미널", "공원")
 
+# v4.5.82 — 캡처 사진(OCR) 속 글자를 규칙 엔진이 읽기 좋게 정리합니다.
+#   · 상태바·날짜·시각·전송 버튼·머리글 이름(풍무동) 같은 UI 글자를 걷어냅니다.
+#   · Tesseract 한글 OCR은 "풍 무역 2 번"처럼 글자 사이에 공백을 넣으므로
+#     한글·숫자 사이 공백을 모두 붙여 "풍무역2번" 한 덩어리로 만든 뒤 규칙을 적용하고,
+#     화면에 넣을 때 다시 읽기 좋은 띄어쓰기로 되돌립니다(_scan_pretty).
+def _scan_flat(text):
+    t = str(text or "").replace("\u00a0", " ")
+    t = re.sub(r"\([^()]{0,14}동\)", " ", t)                       # 김민지(풍무동) · 당근이웃(구래동)
+    t = re.sub(r"\b01\d[-\s]?\d{3,4}[-\s]?\d{4}\b", " ", t)        # 발신 번호
+    t = re.sub(r"\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일[^\n]*", " ", t)
+    t = re.sub(r"(?:오전|오후)\s*\d{1,2}\s*:\s*\d{2}", " ", t)
+    t = re.sub(r"\b\d{1,2}:\d{2}\b", " ", t)
+    t = re.sub(r"\b5[6G]\s*\d{2,4}\s*%?|\b\d{2,3}\s*%", " ", t)
+    t = re.sub(r"메시지\s*입력|문자\s*메시지|전송", " ", t)
+    t = re.sub(r"[<>〈〉]", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"(?<=[가-힣0-9])\s+(?=[가-힣0-9])", "", t)
+    return re.sub(r"\s*([,.!?~·])\s*", r"\1", t)
+
+
+_SCAN_UNIT = r"(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분)"
+_SCAN_ITEM_UNIT = r"(?:잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트)"
+_SCAN_UNIT_CHARS = ("번", "호", "동", "층", "잔", "벌", "개", "켤레", "컬레", "팩", "병", "봉지", "장",
+                    "권", "통", "조각", "인분", "세트", "박스", "줄", "시", "분")
+
+
+def _scan_pretty(s):
+    """OCR로 붙여 놓은 지명·물건을 읽기 좋은 띄어쓰기로 되돌립니다."""
+    s = str(s or "").strip(" ,.·!?~")
+    s = re.sub(r"([가-힣])(\d)", r"\1 \2", s)
+    s = re.sub(r"(\d)(?!(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분))(?=[가-힣])", r"\1 ", s)
+    s = re.sub(r"(\d(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분))(?=[가-힣])", r"\1 ", s)
+    s = re.sub(r"(출구|정문|후문|역|앞)(?=[가-힣])", r"\1 ", s)
+    s = re.sub(r"(인천|김포)(서구|계양구|부평구|검단구|서해구)", r"\1 \2 ", s)
+    s = re.sub(r"(김포시|인천시|인천광역시)(?=[가-힣]{2,})", r"\1 ", s)
+    s = re.sub(r"(서구|계양구|부평구|검단구|서해구)(?=[가-힣]{2,})", r"\1 ", s)
+    s = re.sub(r"(?<=[가-힣])(앞|뒤|옆|건너편|맞은편)(?=$|\s)", r" \1", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+_SCAN_LEAD_RE = re.compile(
+    r"^(?:혹시|안녕하세요|안녕|여보세요|저기|실례지만|잠깐|오늘|내일|모레|글피|아침|점심|저녁|밤|낮|새벽|"
+    r"오전|오후|\d{1,2}시(?:\d{1,2}분)?|\d{1,2}분|\d{1,2}:\d{2}|까지|전에|안에|쯤|정도|좀|제발|꼭)"
+)
+_SCAN_CUT_MARKS = ("까지", "부터", "전에", "안에", "오전", "오후", "아침", "점심", "저녁", "새벽",
+                   "오늘", "내일", "모레", "혹시", "안녕하세요", "안녕", "!", "?", ".", "·")
+
+
+def _scan_drop_lead(s):
+    s = str(s or "")
+    for _ in range(12):
+        m = _SCAN_LEAD_RE.match(s)
+        if not m:
+            break
+        s = s[m.end():]
+    return s
+
+
+def _scan_from_window(window):
+    """'에서' 앞 40자 안에서 시간·인사말·UI 찌꺼기를 잘라 출발지만 남깁니다."""
+    s = str(window or "").strip()
+    cut = 0
+    for mk in _SCAN_CUT_MARKS:
+        i = s.rfind(mk)
+        if i >= 0:
+            cut = max(cut, i + len(mk))
+    s = s[cut:]
+    s = _scan_drop_lead(s)
+    s = re.sub(r"^(?:에서|부터|은|는|이|가|을|를)+", "", s)
+    return s.strip(" ,.·!?~")
+
+
+def _scan_trim_to(s):
+    s = str(s or "").strip()
+    s = re.sub(r"^.*(?:에서|부터|받아서|찾아서|사서|와서|가서|들고|챙겨서|픽업해서|픽업하고|받고|사고|찾고|·)", "", s)
+    s = _scan_drop_lead(s)
+    s = re.sub(r"(?:이에요|입니다|이요|예요|에요|이에용|입니당)$", "", s)
+    return s.strip(" ,.·!?~")
+
 
 def parse_scan_text(text):
-    """채팅·거래 캡처 — 메신저·중고거래 대화 글에서 출발·도착·물건·차량/도어픽·추천 금액을 뽑아냅니다."""
-    raw = re.sub(r"\s+", " ", str(text or "")).strip()
+    """채팅·거래 캡처 — 붙여넣은 글·사진 OCR 글에서 출발·도착·물건·차량/도어픽·금액을 뽑아냅니다.
+
+    v4.5.82: OCR이 글자 사이에 공백을 넣은 글("풍 무역 2 번")과
+    여러 말풍선에 나뉜 요청("…스타벅스에서 아메리카노 2잔…" + "도착지는 …")도 읽습니다.
+    """
+    flat = _scan_flat(text)
     out = {"from_loc": "", "to_loc": "", "item": "", "vehicle": False, "doorpick": False,
            "price": 0, "matched": []}
-    if not raw:
+    if not flat:
         return out
-    # 1) 출발 · 도착 — "A에서 B로/까지" 패턴 우선
-    m = re.search(r"([가-힣A-Za-z0-9·\s]{2,30}?)\s*(?:에서|부터)\s*([가-힣A-Za-z0-9·\s]{2,30}?)\s*(?:로|으로|까지|쪽으로)", raw)
-    if m:
-        out["from_loc"] = m.group(1).strip(" ,.·")
-        out["to_loc"] = m.group(2).strip(" ,.·")
+
+    from_raw = to_raw = ""
+    # 1) 출발지 — 첫 '에서/부터' 앞 40자 창에서 시간·인사·UI 글자를 잘라냅니다.
+    mf = re.search(r"에서|부터", flat)
+    if mf:
+        win = flat[max(0, mf.start() - 40):mf.start()]
+        from_raw = _scan_from_window(win)
+        # 2) 같은 문장 안의 "…로/까지/에 + (물건) + 동사"를 먼저,
+        #    없으면 "도착지는 …", 그다음 뒤 문장의 목적지 표현을 봅니다.
+        tail = flat[mf.end():]
+        sent = re.split(r"[.!?]", tail, 1)[0]
+        to_pat = (r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
+                  r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)")
+        mt = re.search(to_pat, sent)
+        if mt:
+            to_raw = _scan_trim_to(mt.group(1))
+    md = re.search(r"(?:도착지|도착하는곳|갖다줄곳|갖다줄데|전달할곳|전달할데|배달지|받는곳|놓을곳)(?:는|은|:)?([^.!?]{2,60})", flat)
+    if md and not to_raw:
+        to_raw = _scan_trim_to(md.group(1))
+    if not to_raw:
+        mt2 = re.search(
+            r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
+            r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)", flat)
+        if mt2:
+            to_raw = _scan_trim_to(mt2.group(1))
+    if not from_raw or not to_raw:
+        # 4) 예전 방식 — 장소 힌트가 있는 조각 두 개
+        places = [p for p in re.split(r"[,.!?\n·]|에서|부터|까지|으로|로", flat)
+                  if any(h in p for h in SCAN_PLACE_HINTS) and 2 <= len(p.strip()) <= 40]
+        places = [_scan_drop_lead(p.strip(" ·,.")) for p in places if p.strip()]
+        places = [p for p in places if p]
+        if not from_raw and places:
+            from_raw = places[0]
+        if not to_raw and len(places) >= 2:
+            to_raw = places[1] if places[0] != from_raw else (places[2] if len(places) > 2 else places[1])
+    if from_raw and not to_raw:
+        spaces = re.findall(r"[가-힣0-9]{2,40}(?:로|으로|까지)", flat)
+        if spaces:
+            to_raw = _scan_trim_to(spaces[0][:-1] if spaces[0].endswith(("로", "까지")) else spaces[0])
+    from_loc = _scan_pretty(from_raw)[:40].strip()
+    to_loc = _scan_pretty(to_raw)[:48].strip()
+    if from_loc and to_loc:
+        out["from_loc"], out["to_loc"] = from_loc, to_loc
         out["matched"].append("출발·도착")
-    else:
-        places = [p for p in re.split(r"[,.\n]|\s→\s|에서|부터|까지|으로|로\s", raw)
-                  if any(h in p for h in SCAN_PLACE_HINTS) and 2 <= len(p.strip()) <= 30]
-        places = [p.strip(" ·,.") for p in places if p.strip()]
-        if len(places) >= 2:
-            out["from_loc"], out["to_loc"] = places[0], places[1]
-            out["matched"].append("출발·도착")
-    # 2) 물건 — 대표 물건 단어 중 먼저 나오는 것
-    for w in SCAN_ITEM_WORDS:
-        if w in raw:
-            out["item"] = w
-            out["matched"].append("물건")
-            break
+
+    # 5) 물건 — "아메리카노 2잔"처럼 수량이 붙으면 통째로, 아니면 대표 물건 단어
+    mi = re.search(r"([가-힣]{1,16}?)(\d{1,2})(" + _SCAN_ITEM_UNIT + r")", flat)
+    if mi:
+        name = mi.group(1)
+        name = re.sub(r"^.*(?:에서|부터|까지|사서|받아서|찾아서|챙겨서|와서|가서|들고|사고|받고|찾고|그리고|로|을|를|좀|하나|두|세|네)", "", name)
+        name = re.sub(r"^(수선|아이|어린이|남성|여성|겨울|여름|큰|작은|무거운|새|헌)(?=[가-힣]{2,})", r"\1 ", name)
+        unit = "켤레" if mi.group(3) == "컬레" else mi.group(3)
+        out["item"] = (name + " " + mi.group(2) + unit).strip()[:20]
+        out["matched"].append("물건")
     if not out["item"]:
-        mm = re.search(r"([가-힣]{2,8})\s*(?:좀|을|를|이|가)?\s*(?:보내|전달|갖다|가져|픽업)", raw)
+        comp = flat.replace(" ", "")
+        for w in SCAN_ITEM_WORDS:
+            if w.replace(" ", "") in comp:
+                out["item"] = w
+                out["matched"].append("물건")
+                break
+    if not out["item"]:
+        mm = re.search(r"([가-힣]{2,8})(?:좀|을|를|이|가)?(?:보내|전달|갖다|가져|찾아|픽업|사다)", flat)
         if mm:
             out["item"] = mm.group(1)
             out["matched"].append("물건")
-    # 3) 차량 수평 · 도어픽
-    if any(w in raw for w in SCAN_VEHICLE_WORDS) or out["item"] in ("케이크", "꽃", "꽃다발"):
+
+    # 6) 차량 수평 · 도어픽
+    if any(w in (flat + " " + out["item"]) for w in SCAN_VEHICLE_WORDS) or out["item"] in ("케이크", "꽃", "꽃다발"):
         out["vehicle"] = True
         out["matched"].append("차량 수평")
-    if any(w in raw for w in SCAN_DOOR_WORDS):
+    if any(w in flat for w in SCAN_DOOR_WORDS):
         out["doorpick"] = True
         out["matched"].append("도어픽")
-    # 4) 금액 — "5,000원" 우선, 없으면 물건·차량 기준 추천
-    pm = re.findall(r"([0-9][0-9,]{2,7})\s*원", raw)
+
+    # 7) 금액 — "4,500원" 우선, "5천원"도 읽고, 없으면 기준 추천
+    pm = re.search(r"([0-9][0-9,]{2,7})\s*원", flat)
     if pm:
         try:
-            out["price"] = max(MIN_FEE, min(500000, int(pm[0].replace(",", ""))))
+            out["price"] = max(MIN_FEE, min(500000, int(pm.group(1).replace(",", ""))))
             out["matched"].append("금액")
         except ValueError:
             out["price"] = 0
+    if not out["price"]:
+        mc = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*천\s*원", flat)
+        if mc:
+            try:
+                out["price"] = max(MIN_FEE, min(500000, int(float(mc.group(1)) * 1000)))
+                out["matched"].append("금액")
+            except ValueError:
+                out["price"] = 0
     if not out["price"]:
         base = 4000 if out["doorpick"] else 5000
         if out["vehicle"]:
@@ -8906,6 +9057,9 @@ def scan_image_fields(data_uri):
     """
     if not data_uri or not gemini_available():
         return None
+    # v4.5.82 크레딧 소진·쿼터 초과로 멈춘 동안에는 바로 None — 화면은 0원 OCR로 넘어갑니다.
+    if time.time() - float(_GEMINI_PAUSED.get("at") or 0) < GEMINI_PAUSE_SEC:
+        return None
     m = re.match(r"^data:image/(png|jpe?g|webp);base64,(.+)$", data_uri, re.S)
     if not m:
         return None
@@ -8972,8 +9126,11 @@ def scan_pick():
         if fields:
             return jsonify(ok=True, source="image", fields=fields, sample=False,
                            ms=900, engine="캡처 이미지 인식 (Gemini 비전)")
+        # v4.5.82 Gemini가 없는·쉬는 중이면 바로 client_ocr를 알려 주어
+        # 기다리지 않고 브라우저 0원 무제한 OCR(Tesseract.js)로 넘어가게 합니다.
         # 콘솔 오류를 남기지 않도록 200 + ok:false (앱은 안내 문구만 띄웁니다)
-        return jsonify(ok=False, error="사진 속 글자를 못 읽었어요 · 대화 내용을 붙여넣거나 예시를 골라 주세요.")
+        return jsonify(ok=False, client_ocr=True,
+                       error="사진 속 글자를 못 읽었어요 · 아래 0원 OCR로 다시 읽어 볼게요.")
     if sample and not text:
         text = SAMPLE_SCAN_TEXTS.get(sample, "")
     if not text.strip():
@@ -8984,6 +9141,32 @@ def scan_pick():
     return jsonify(ok=True, source="sample" if sample and not data.get("text") else "text",
                    fields=parsed, sample=bool(sample)
                    and not bool(data.get("text")), ms=500, engine="채팅·거래 캡처 (글자 인식)")
+
+
+# v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 서빙 — 저장소 확장자 규칙(.js 금지) 때문에
+# .dat로 두고 브라우저가 기대하는 경로(/ocr/...)와 Content-Type으로 내려 줍니다.
+OCR_ROUTES = {
+    "tesseract.min.js": ("tesseract.min.js.dat", "application/javascript"),
+    "worker.min.js": ("worker.min.js.dat", "application/javascript"),
+    "tesseract-core-simd-lstm.wasm.js": ("tesseract-core-simd-lstm.wasm.js.dat", "application/javascript"),
+    "lang/kor.traineddata.gz": ("kor.traineddata.gz", "application/octet-stream"),
+}
+
+
+@app.get("/ocr/<path:name>")
+def ocr_asset(name):
+    hit = OCR_ROUTES.get(str(name or ""))
+    if not hit:
+        return Response("", status=404)
+    path = os.path.join(OCR_ASSET_DIR, hit[0])
+    if not os.path.isfile(path):
+        return Response("", status=404)
+    resp = send_file(path, mimetype=hit[1], max_age=60 * 60 * 24 * 30, conditional=True)
+    try:
+        resp.headers["Cache-Control"] = "public, max-age=2592000"
+    except Exception:
+        pass
+    return resp
 
 
 SAMPLE_SCAN_TEXTS = {
