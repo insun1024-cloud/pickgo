@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.88"
+APP_VERSION = "4.5.89"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -393,6 +393,21 @@ WALK_ONLY_MESSAGE = (
     "도보·자전거로 한 손에 들 수 있는 5kg 이하만 맡길 수 있어요"
     "(큰 짐은 용달·택배를 이용해 주세요)"
 )
+# v4.5.89 출퇴근·장거리 예약 픽 — 시간 여유(아무 때나·출근길·퇴근길)를 고르면
+# 급송 대비 500원 낮은 특가 최소 금액(2,900원 + 안심이용료 500원 = 3,400원부터)을 허용합니다.
+COMMUTE_FLEX_MIN_FEE = 2900
+COMMUTE_FLEX_DISCOUNT = 500
+COMMUTE_FLEX_KINDS = ("any", "commute_am", "commute_pm")
+
+def commute_flex_min_fee(fee):
+    """예약·출퇴근길 특가 최소 금액 — 기본 최소에서 500원 내리되 2,900원 밑으로는 내리지 않습니다."""
+    try:
+        base = int(fee or 0)
+    except (TypeError, ValueError):
+        base = 0
+    if base <= 0:
+        return base
+    return max(COMMUTE_FLEX_MIN_FEE, base - COMMUTE_FLEX_DISCOUNT)
 
 
 def walk_ready_call(row):
@@ -1651,7 +1666,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v88";
+const CACHE_NAME = "pickrun-shell-v89";
 const SHELL = [
   "/",
   "/terms",
@@ -2860,6 +2875,14 @@ def get_db():
         ("delay_min", "INTEGER DEFAULT 0"),
         ("delay_amount", "INTEGER DEFAULT 0"),
         ("delay_state", "TEXT DEFAULT ''"),
+        # v4.5.89 출퇴근·예약 픽 3단 흐름 — 유연 시간대·예약 잡아두기·출발 ETA 알림
+        ("reserve_flex", "TEXT DEFAULT ''"),
+        ("reserved", "INTEGER DEFAULT 0"),
+        ("reserved_until", "INTEGER DEFAULT 0"),
+        ("departed_at", "INTEGER DEFAULT 0"),
+        ("arrival_eta_min", "INTEGER DEFAULT 0"),
+        ("arrival_eta_at", "INTEGER DEFAULT 0"),
+        ("eta_notified_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
             _safe_add_column(conn, "calls", col, ddl)
@@ -3161,6 +3184,7 @@ def serialize_calls(conn, uid=None):
     물건·주소는 본인(픽러너)과 그 맡기는 분에게만 보입니다.
     """
     auto_confirm_receipts(conn)
+    auto_reopen_reserved(conn)
     if uid:
         rows = conn.execute(
             "SELECT * FROM calls WHERE status = 'open' OR owner_id = ? OR picker_id = ? "
@@ -3211,7 +3235,9 @@ def serialize_calls(conn, uid=None):
         # · 만료된 픽은 올린 본인에게만 '아직 담지 않았어요' 카드로 보이고, 다른 사람 목록에서는 빠집니다.
         d["expired"] = 0
         # v4.5.62 풍무동 고정 테스트 픽(call_pungmu_*)도 화면용 고정 픽이라 만료시키지 않습니다.
-        if d.get("status") == "open" and not str(d.get("id") or "").startswith(("call_seed_", "call_pungmu_")):
+        # v4.5.89 출퇴근·예약 픽(reserve_flex)은 미리 올려 두는 픽이라 15분 미수락 만료에서 제외합니다.
+        if (d.get("status") == "open" and not str(d.get("id") or "").startswith(("call_seed_", "call_pungmu_"))
+                and not str(d.get("reserve_flex") or "")):
             try:
                 if int(time.time()) - int(d.get("created_at") or 0) >= OPEN_EXPIRE_SEC:
                     d["expired"] = 1
@@ -4034,6 +4060,82 @@ def _active_call_for(conn, uid):
     ).fetchone()
 
 
+# ── v4.5.89 출퇴근·장거리 예약 픽 3단 흐름 ────────────────────────────────
+# 요청자: 내일 아무 때나 / 출근길·퇴근길 아무 때나 + 특가 최소 금액
+# 픽러너: 미리 예약 픽으로 잡아두기 → 예정 시각까지 [출발] 미클릭 시 자동 재오픈
+# 출발: [출발] 누르고 도착 예정 시간을 입력/선택 → 요청자에게 바로 알림
+from datetime import datetime as _dt89, timezone as _tz89, timedelta as _td89
+KST89 = _tz89(_td89(hours=9))
+
+
+def reserved_until_for(deadline, reserve_flex="", now_ts=None):
+    """예약 픽의 출발 마감 시각(epoch 초, KST) — 이 시각까지 [출발]을 누르지 않으면 자동 재오픈."""
+    try:
+        now_ts = int(now_ts if now_ts is not None else time.time())
+    except (TypeError, ValueError):
+        now_ts = int(time.time())
+    now_k = _dt89.fromtimestamp(now_ts, KST89)
+    s = str(deadline or "")
+    kind = str(reserve_flex or "").strip().lower()
+    # 1) 유연 시간대 기본값
+    if kind == "any" or "아무 때나" in s or "시간 무관" in s:
+        day_off = 0 if ("오늘" in s and "내일" not in s) else 1
+        base = now_k + _td89(days=day_off)
+        if kind == "commute_am" or "출근" in s:
+            hh, mm = 9, 0
+        else:
+            hh, mm = 23, 0
+    elif kind == "commute_pm" or "퇴근" in s:
+        day_off = 1 if "내일" in s else 0
+        base = now_k + _td89(days=day_off)
+        hh, mm = 23, 0
+    elif kind == "commute_am" or "출근" in s:
+        day_off = 0 if "오늘" in s else 1
+        base = now_k + _td89(days=day_off)
+        hh, mm = 9, 0
+    else:
+        day_off = 1 if "내일" in s else 0
+        base = now_k + _td89(days=day_off)
+        hh, mm = 23, 59
+        m2 = re.search(r"(\d{1,2})\s*:\s*(\d{2})", s)
+        if m2:
+            hh, mm = int(m2.group(1)), min(59, int(m2.group(2)))
+        else:
+            m1 = re.search(r"(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?", s)
+            if m1:
+                hh = int(m1.group(1))
+                mm = min(59, int(m1.group(2) or 0))
+                if hh <= 6 and ("오후" in s or "저녁" in s or "퇴근" in s):
+                    hh += 12
+                elif hh <= 7 and not ("오전" in s or "아침" in s):
+                    hh += 12
+    target = base.replace(hour=max(0, min(23, hh)), minute=max(0, min(59, mm)), second=0, microsecond=0)
+    if target.timestamp() <= now_ts:
+        target = target + _td89(days=1)
+    return int(target.timestamp())
+
+
+def auto_reopen_reserved(conn):
+    """예약 시각(reserved_until)이 지나도 [출발](depart)을 누르지 않은 예약 픽을 자동으로 다시 엽니다."""
+    now = int(time.time())
+    rows = conn.execute(
+        "SELECT id, picker_nick FROM calls WHERE status = 'reserved' AND COALESCE(step, 0) = 0 "
+        "AND reserved_until > 0 AND reserved_until <= ?", (now,)
+    ).fetchall()
+    for r in rows:
+        conn.execute(
+            "UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL, "
+            "reserved = 0, reserved_until = 0, started_at = 0, planned_done_at = 0, "
+            "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?", (r["id"],),
+        )
+        _log_event(conn, r["id"], "reserved_expired", "system",
+                   "예약 시각까지 출발 미클릭 · 자동 재오픈")
+    if rows:
+        conn.commit()
+    return len(rows)
+
+
+
 @app.post("/api/calls")
 def create_call():
     uid = current_uid()
@@ -4096,6 +4198,22 @@ def create_call():
         deadline = ""
     if speed in ("today", "tomorrow"):
         speed = "tomorrow" if speed == "tomorrow" else "daylong"
+    # v4.5.89 출퇴근·예약 픽 — 시간 여유 옵션(내일 아무 때나 / 6시 이후 퇴근길 아무 때나 / 출근길 아무 때나)
+    reserve_flex = (data.get("reserve_flex") or "").strip().lower()
+    if reserve_flex not in COMMUTE_FLEX_KINDS:
+        reserve_flex = ""
+    if reserve_flex:
+        if not deadline:
+            deadline = {"any": "내일 아무 때나", "commute_pm": "6시 이후 퇴근길 아무 때나",
+                        "commute_am": "내일 6~9시 출근길 아무 때나"}.get(reserve_flex, "")[:24]
+        if reserve_flex == "commute_pm" and speed not in ("daylong", "tomorrow"):
+            speed = "daylong"
+        if reserve_flex in ("any", "commute_am") and speed not in ("daylong", "tomorrow"):
+            speed = "tomorrow"
+    # v4.5.89 무게 제한 서버 검증 — 도보·자전거 한 손 기준 5kg을 넘으면 등록 자체를 막습니다.
+    if weight_kg > WALK_LIMIT_KG:
+        return jsonify(ok=False, blocked="walk_limit", keywords=["5kg"],
+                       error=WALK_ONLY_MESSAGE), 400
     # 오늘 중·내일 중은 연락 기본값을 채팅 허용으로 (요청자가 직접 고른 값은 존중)
     if speed == "tomorrow" or (speed == "daylong" and data.get("deadline")):
         if not (data.get("contact_mode") or "").strip():
@@ -4174,13 +4292,18 @@ def create_call():
             ),
             400,
         )
-    # 손익 안전장치: 3,400원 미만(적자 구간)과 500,000원 초과는 받지 않습니다.
-    if price < MIN_FEE:
-        return jsonify(ok=False, min_fee=MIN_FEE,
-                       error="가벼운 일반 픽 최소 심부름비는 3,400원이에요. 3,400원 이상으로 올려 주세요."), 400
+    # 손익 안전장치: 기본은 3,400원 미만(적자 구간), 출퇴근길 예약 특가는 2,900원 미만을 받지 않습니다.
+    floor_fee = COMMUTE_FLEX_MIN_FEE if reserve_flex else MIN_FEE
+    if price < floor_fee:
+        return jsonify(ok=False, min_fee=floor_fee,
+                       error=("출퇴근길 특가 최소 심부름비는 2,900원이에요. 2,900원 이상으로 올려 주세요."
+                              if reserve_flex else
+                              "가벼운 일반 픽 최소 심부름비는 3,400원이에요. 3,400원 이상으로 올려 주세요.")), 400
     if price > 500000:
         return jsonify(ok=False, error="심부름비는 최대 500,000원까지 올릴 수 있어요."), 400
     min_fee = min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed, distance_m)
+    if reserve_flex:
+        min_fee = commute_flex_min_fee(min_fee)
     if price < min_fee:
         return (
             jsonify(
@@ -4223,16 +4346,16 @@ def create_call():
                 regular, shop, urgent, boost_fee,
                 weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
                 people_needed, near_m, close_pick, speed, deadline, living_type,
-                level_carry, flash, contact_mode, waterproof, pay_method,
+                level_carry, flash, contact_mode, waterproof, pay_method, reserve_flex,
                 status, step, picker_id, picker_nick, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price,
              fee_client, eta,
              1 if speed == "urgent" else 0, 1000 if speed == "urgent" else 0,
              weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
              people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
-             flash, contact_mode, waterproof, pay_method,
+             flash, contact_mode, waterproof, pay_method, reserve_flex,
              int(time.time())),
         )
         if coupon_saved:
@@ -4315,8 +4438,10 @@ def accept_call(cid):
         eta_min = max(1, int(data.get("eta_min") or 0))
     except (TypeError, ValueError):
         eta_min = 0
+    want_reserve = bool(data.get("reserve"))
     conn = get_db()
     try:
+        auto_reopen_reserved(conn)
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "인증 픽러너"
         adult_ok, adult_resp = _adult_guard(conn, uid)
@@ -4341,6 +4466,21 @@ def accept_call(cid):
         if _active_call_for(conn, uid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
         accepted_at = int(time.time())
+        # v4.5.89 예약 픽으로 미리 잡아두기 — 아직 출발 전(status='reserved')이라 진행 중 픽으로 잠그지 않습니다.
+        if want_reserve:
+            r_until = reserved_until_for(row["deadline"], row["reserve_flex"] or "", accepted_at)
+            conn.execute(
+                "UPDATE calls SET status = 'reserved', step = 0, picker_id = ?, picker_nick = ?, "
+                "course_id = '', course_pos = 0, course_mode = ?, transit = ?, eta_min = 0, started_at = 0, "
+                "planned_done_at = 0, delay_min = 0, delay_amount = 0, delay_state = '', "
+                "reserved = 1, reserved_until = ?, departed_at = 0, arrival_eta_min = 0, arrival_eta_at = 0 "
+                "WHERE id = ?",
+                (uid, nick, transit, transit, r_until, cid),
+            )
+            _log_event(conn, cid, "reserved", nick,
+                       "예약 픽으로 잡아둠 · " + (row["deadline"] or "예정 시각까지") + " 출발")
+            conn.commit()
+            return jsonify(ok=True, reserved=True, reserved_until=r_until, calls=serialize_calls(conn, uid))
         # v4.5.60 P0-4 — 수락할 때 완료 예정 시각을 확정합니다(러너가 고른 권장 시간 기준).
         planned_done_at = accepted_at + eta_min * 60 if eta_min else 0
         conn.execute(
@@ -4353,6 +4493,50 @@ def accept_call(cid):
         _log_event(conn, cid, "accepted", nick, TRANSIT_LABELS.get(transit, transit))
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/depart")
+def depart_call(cid):
+    """v4.5.89 [출발] — 실제 이동 시작을 누르고 도착 예정 시간(분)을 확정해 요청자에게 바로 알립니다."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    try:
+        eta_min = int(float(data.get("eta_min") or 0))
+    except (TypeError, ValueError):
+        eta_min = 0
+    if eta_min <= 0:
+        return jsonify(ok=False, error="도착 예정 시간을 골라 주세요."), 400
+    eta_min = max(1, min(240, eta_min))
+    conn = get_db()
+    try:
+        auto_reopen_reserved(conn)
+        row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if not row["picker_id"] or row["picker_id"] != uid:
+            return jsonify(ok=False, error="매칭된 픽러너만 출발할 수 있어요."), 403
+        if row["status"] not in ("reserved", "active"):
+            return jsonify(ok=False, error="예약 또는 진행 중인 픽에서만 출발할 수 있어요."), 400
+        if int(row["step"] or 0) != 0:
+            return jsonify(ok=False, error="이미 출발한 픽이에요."), 400
+        now = int(time.time())
+        eta_at = now + eta_min * 60
+        conn.execute(
+            "UPDATE calls SET status = 'active', step = 0, reserved = 0, reserved_until = 0, "
+            "departed_at = ?, started_at = ?, eta_min = ?, arrival_eta_min = ?, arrival_eta_at = ?, "
+            "planned_done_at = ?, eta_notified_at = ?, delay_min = 0, delay_amount = 0, delay_state = '' "
+            "WHERE id = ?", (now, now, eta_min, eta_min, eta_at, eta_at, now, cid),
+        )
+        eta_k = _dt89.fromtimestamp(eta_at, KST89)
+        eta_txt = f"{eta_k.hour:02d}:{eta_k.minute:02d}"
+        _log_event(conn, cid, "depart_eta", row["picker_nick"] or uid,
+                   f"출발 · 도착 예정 {eta_min}분 후 ({eta_txt})")
+        conn.commit()
+        return jsonify(ok=True, eta_min=eta_min, arrival_eta_at=eta_at, eta_text=eta_txt,
+                       message=f"출발! 도착 예정 {eta_min}분 후({eta_txt})를 요청자에게 바로 알렸어요",
+                       calls=serialize_calls(conn, uid))
     finally:
         conn.close()
 
@@ -6667,8 +6851,8 @@ VOICE_FROM_RE = re.compile(r"(.+?)(?:에서|부터)\s*(.+?)(?:로|으로|까지)
 
 # v4.5.51 말로 픽 규칙 파서용 어휘 — 구어체에서 물건 이름을 먼저 잡아 출발·도착과 분리합니다.
 VOICE_ITEM_WORDS = (
-    "서류 봉투", "서류봉투", "꽃다발", "꽃바구니", "생크림 케이크", "케이크", "도시락", "차키", "자동차키",
-    "우유", "두유", "기저귀", "생수", "세제", "휴지", "과일", "채소", "정육", "고기", "떡", "김치",
+    "노트북 충전기", "휴대폰 충전기", "서류 봉투", "서류봉투", "꽃다발", "꽃바구니", "생크림 케이크", "케이크", "도시락", "차키", "자동차키",
+    "교과서", "색연필", "스케치북", "바지", "서류", "우유", "두유", "기저귀", "생수", "세제", "휴지", "과일", "채소", "정육", "고기", "떡", "김치",
     "반찬", "빵", "약", "처방약", "옷", "세탁물", "이불", "노트북", "충전기", "책", "소포", "택배",
     "상자", "박스", "봉투", "커피", "음식", "피자", "치킨", "샐러드", "아이스크림", "꽃", "신발",
     "가방", "문구", "준비물", "장보기", "핸드폰", "휴대폰", "usb", "열쇠", "우산", "화분", "선물",
@@ -6729,25 +6913,43 @@ def _voice_extract_price(raw):
             amount = max(0, min(500000, amount))
             return amount, (text[:m.start()] + " " + text[m.end():])
     pats = (
-        r"((?:\d[\d,]*(?:\.\d+)?|[영공일이삼사오육칠팔구십백천만억])+)\s*원",
-        r"(\d+(?:\.\d+)?)\s*천\s*원",
+        r"(?<![가-힣])((?:\d[\d,]*(?:\.\d+)?|[영공일이삼사오육칠팔구십백천만억])+)\s*원(?![가-힣])",
     )
     for pat in pats:
         m = re.search(pat, text)
         if not m:
             continue
-        amount = _voice_kr_amount(m.group(1))
+        # '구 원당동'처럼 지명 첫 글자(구/원)를 금액으로 오인하지 않게 — 숫자가 아닌 한글은 '천/만/백'이 함께 있을 때만 금액
+        g0 = str(m.group(1) or "")
+        if not re.search(r"\d", g0) and not any(k in g0 for k in ("천", "만", "백", "십")):
+            continue
+        amount = _voice_kr_amount(g0)
         if amount <= 0:
             continue
         amount = max(0, min(500000, int(amount)))
         return amount, (text[:m.start()] + " " + text[m.end():])
+    # ‘5천원’처럼 숫자+천은 천 단위를 붙여 계산합니다.
+    m = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)\s*천\s*원(?![가-힣])", text)
+    if m:
+        try:
+            amount = max(0, min(500000, int(float(m.group(1)) * 1000)))
+        except (TypeError, ValueError):
+            amount = 0
+        if amount > 0:
+            return amount, (text[:m.start()] + " " + text[m.end():])
     return 0, text
 
 
 def _voice_clean_place(value, limit=40):
     s = re.sub(r"\s+", " ", str(value or "")).strip(" ,.·!?")
-    s = re.sub(r"(에서|부터|까지|으로|로)$", "", s).strip()
-    s = re.sub(r"^(오늘|내일|지금|좀|그|저|제발|혹시)\s+", "", s).strip()
+    s = re.sub(r"^(?:주소|출발지|도착지|from|to)\s*[:：]?\s*", "", s, flags=re.I)
+    # v4.5.89 — 감탄사·웃음·울음 찌꺼기를 지명에서 뗍니다. ("야 풍무동", "마전역 ㅋㅋ")
+    s = re.sub(r"^(?:야|아|어|음|저기|저기요|여보세요|안녕하세요|안녕)\s*[,.!~]?\s*", "", s).strip()
+    s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
+    s = re.sub(r"(에서|부터|까지|으로|로|에)\s*$", "", s).strip()
+    s = re.sub(r"^(오늘|내일|지금|좀|그|저|제발|혹시|아무\s*때나|시간\s*무관)\s+", "", s).strip()
+    s = re.sub(r"^(?:\d{1,2}\s*시\s*이후\s*)?(?:출근길|퇴근길)?\s*아무\s*때나\s*", "", s).strip()
+    s = re.sub(r"\s+", " ", s).strip(" ,.·")
     return s[:limit]
 
 
@@ -6820,15 +7022,44 @@ def _voice_find_item(text):
 
 def _voice_clean_item(text):
     s = re.sub(r"\s+", " ", str(text or "")).strip(" ,.·!?")
-    s = re.sub(r"\d+(?:\.\d+)?\s*(?:kg|킬로|g|개|팩|봉|장|병|통|박스|상자)", " ", s, flags=re.I)
+    s = re.sub(r"[\d,.]+\s*(?:원|만원|천원)", " ", s)
+    s = re.sub(r"\d+(?:\.\d+)?\s*(?:kg|킬로|g|개|팩|봉|장|병|통|박스|상자|권|세트|벌|잔|묶음)", " ", s, flags=re.I)
+    s = re.sub(r"^\d+\s*학년\s*", "", s)   # v4.5.89 '2학년 교과서'의 학년은 물건 수량이 아닙니다
+    s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
     for _ in range(3):
-        s2 = re.sub(r"(보내줘|보내|전달해줘|전달|갖다줘|갖다|가져다줘|가져다|배달해줘|배달|배송해줘|배송|운반해줘|운반|픽업해줘|픽업|수거해줘|수거|찾아줘|찾아|맡겨줘|맡겨|부탁해|부탁|해줘|해 줘|줘)$", "", s).strip()
+        s2 = re.sub(r"(보내줘|보내|전달해줘|전달|갖다줘|갖다|가져다줘|가져다|배달해줘|배달|배송해줘|배송|운반해줘|운반|픽업해줘|픽업|수거해줘|수거|찾아줘|찾아|맡겨줘|맡겨|부탁해|부탁|해줘|해 줘|줘|와주세요|와주라|가주세요|가줘|주세요)$", "", s).strip()
         if s2 == s:
             break
         s = s2
-    s = re.sub(r"^(좀|빨리|급히|오늘|내일|지금)\s+", "", s).strip()
+    s = re.sub(r"^(좀|빨리|급히|오늘|내일|지금|야|아)\s+", "", s).strip()
     s = re.sub(r"\s+", " ", s).strip(" ,.·")
     return s[:60]
+
+
+_VOICE_FLEX_RE = re.compile(
+    r"(?:(?P<day>오늘|내일|모레)\s*)?(?:(?P<h>\d{1,2})\s*시\s*이후\s*)?(?P<kind>출근길|퇴근길)?\s*아무\s*때나(?:\s*까지)?|시간\s*무관"
+)
+
+
+def _voice_extract_reserve(text):
+    """v4.5.89 '내일 아무 때나' · '6시 이후 퇴근길 아무 때나' — 유연 시간대를 when으로 뗍니다."""
+    s = str(text or "")
+    m = _VOICE_FLEX_RE.search(s)
+    if not m:
+        return "", "", s
+    day = m.group("day") or ("내일" if (m.group("kind") == "출근길" or (m.group("h") and "퇴근" not in m.group(0) and "출근" not in m.group(0))) else "오늘")
+    h = m.group("h") or ""
+    kind = m.group("kind") or ""
+    want = " ".join(x for x in [day, (h + "시 이후") if h else "", kind, "아무 때나"] if x)
+    flex = ""
+    if "출근" in kind:
+        flex = "commute_am"
+    elif "퇴근" in kind:
+        flex = "commute_pm"
+    elif "아무" in m.group(0):
+        flex = "any"
+    body = (s[:m.start()] + " " + s[m.end():]).strip()
+    return want, flex, re.sub(r"\s+", " ", body).strip()
 
 
 def _voice_extract_when(text):
@@ -6841,7 +7072,7 @@ def _voice_extract_when(text):
     )
     if not m:
         if re.search(r"(지금|바로|즉시)", s[:12]):
-            s2 = re.sub(r"^\s*(지금|바로|즉시)(?:부터|에)?\s*", "", s, count=1)
+            s2 = re.sub(r"^\s*(?:지금|바로|즉시)(?:\s+(?:지금|바로|즉시))*\s*", "", s, count=1)
             return "지금 바로", re.sub(r"\s+", " ", s2).strip()
         return "", s
     raw_span = m.group(0)
@@ -6880,6 +7111,15 @@ def _voice_extract_when(text):
     return when, re.sub(r"\s+", " ", s2).strip()
 
 
+def _voice_split_from_place(raw_from):
+    """출발 칸 앞에 물건·동작어가 섞인 경우(‘서류 좀 보내줘 구래역’, ‘바지 2벌 풍무동 세탁소’)를 지명만 남깁니다."""
+    s = str(raw_from or "")
+    if re.search(r"(?:보내줘|보내|전달|갖다|부탁|찾아|픽업|사서|받아|배송|운반)\s*", s):
+        s = re.split(r"(?:보내줘|보내|전달해줘|전달|갖다줘|갖다|부탁해|부탁|찾아서|찾아|픽업해|픽업|사서|받아서|배송|운반)\s*", s)[-1]
+    s = re.sub(r"^\d+\s*(?:벌|개|권|팩|병|장|세트|묶음)\s*", "", s.strip())
+    return _voice_clean_place(s)
+
+
 def parse_voice_pick(text):
     """v4.5.51 `말로 5초 픽` 규칙 파서 — Gemini가 없거나 실패할 때의 안전한 2차 경로.
 
@@ -6888,9 +7128,14 @@ def parse_voice_pick(text):
     `김포시청 앞에서 구래역까지 도시락 삼천오백원` 같은 구어체에서
     출발·도착·물건·금액(정수 원)을 뽑아냅니다. 화면에서 사용자가 고칠 수 있습니다.
     """
-    raw = re.sub(r"\s+", " ", str(text or "")).strip()
+    raw0 = re.sub(r"\s+", " ", str(text or "")).strip()
+    # v4.5.89 — 앞머리 감탄사·뒷꼬리 웃음/울음, 화살표(→, ->) 정리
+    raw0 = re.sub(r"^(?:야|아|어|음|저기요?|여보세요)\s*[,.!~]?\s*", "", raw0)
+    raw0 = re.sub(r"[\s]*(?:→|->|⇒|➔|➡)[\s]*", " 에서 ", raw0)
+    raw0 = re.sub(r"\s*[ㅋㅎㅠㅜㅡ]{2,}\s*", " ", raw0).strip()
+    raw = re.sub(r"\s+", " ", raw0).strip()
     out = {"from_loc": "", "to_loc": "", "to_detail": "", "item": "", "receiver": "", "when": "",
-           "mode": "", "level_carry": 0, "weight_kg": 0.0, "people": 1, "note": "", "price": 0,
+           "reserve_flex": "", "mode": "", "level_carry": 0, "weight_kg": 0.0, "people": 1, "note": "", "price": 0,
            "transcript": raw, "engine": "rule"}
     if not raw:
         return out
@@ -6898,37 +7143,97 @@ def parse_voice_pick(text):
     price, body = _voice_extract_price(raw)
     out["price"] = price
     body = re.sub(r"\s+", " ", body).strip()
-    # v4.5.88 
+    # v4.5.89 0-a) 유연 시간대(내일 아무 때나 · 6시 이후 퇴근길 아무 때나)를 먼저 when으로
+    res_when, res_flex, body = _voice_extract_reserve(body)
+    if res_when:
+        out["when"] = res_when
+        out["reserve_flex"] = res_flex
+    # v4.5.88
     # 0) 시간 표현을 먼저 떼어 `when`으로 — `오늘 오후 3시 강남역`의 시간이 출발지에 섞이지 않게
-    when_x, body = _voice_extract_when(body)
-    if when_x:
-        out["when"] = when_x
-    elif out["when"] == "":
-        when_r, _b2 = _voice_extract_when(raw)
-        if when_r:
-            out["when"] = when_r
+    if not res_when:
+        when_x, body = _voice_extract_when(body)
+        if when_x:
+            out["when"] = when_x
+        elif out["when"] == "":
+            when_r, _b2 = _voice_extract_when(raw)
+            if when_r:
+                out["when"] = when_r
 
+    # v4.5.89 멀티라인 ‘주소 먼저, 나중에 빵집에서 식빵 사다’ — 앞에 적힌 동·호 주소를 도착지로
+    addr_to = ""
+    m_et = re.search(r"에서\s*(.*)$", body)
+    if m_et and re.search(r"(?:\d+\s*동|\d+\s*호)", body[:m_et.start()]) and re.search(r"(사다|사줘|사서|찾아|가져|갖다|픽업|받아)", m_et.group(1)) and not re.search(r"(?:까지|으로|로)\s", m_et.group(1)):
+        before = body[:m_et.start()]
+        ma = re.search(r"((?:[가-힣]+\s+)?[가-힣]*\d+\s*동(?:\s*\d+\s*호)?)", before)
+        mshop = re.search(r"([가-힣A-Za-z0-9]+\s*(?:빵집|마트|편의점|가게|약국|문구점|카페|세탁소|식당))\s*$", before)
+        if ma and mshop:
+            addr_to = _voice_clean_place(ma.group(1))
+            body = mshop.group(1) + " 에서 " + m_et.group(1)
+    # v4.5.89 ‘/’로 나열한 주소 — 주소: A / B / 물건 / 시간
+    if "/" in body and not re.search(r"에서|부터", body):
+        _parts = [p.strip(" ,·") for p in body.split("/") if p.strip(" ,·")]
+        _pp = [p for p in _parts if any(h in p for h in ("동", "호", "역", "로", "길", "구", "아파트", "단지", "마트", "출구")) and not any(w in p for w in ("생수", "우유", "식빵", "서류", "택배"))]
+        if len(_pp) >= 2:
+            out["from_loc"] = _voice_clean_place(_pp[0])
+            out["to_loc"] = _voice_clean_place(_pp[1])
+            body = " ".join(p for p in _parts if p not in _pp[:2])
     # 1) `A에서/부터` — 가장 흔한 말투. 출발지를 먼저 떼어 냅니다.
-    fm = re.search(r"^(.*?)\s*(?:에서|부터)\s*(.*)$", body)
+    from_item_word = ""
+    fm = None if out["from_loc"] else re.search(r"^(.*?)\s*(?:에서|부터)\s*(.*)$", body)
     if fm:
-        out["from_loc"] = _voice_clean_place(fm.group(1))
+        _fi = _voice_find_item(fm.group(1))
+        if _fi:
+            from_item_word = _voice_clean_item(_fi[1])
+        out["from_loc"] = _voice_split_from_place(fm.group(1))
         rest = fm.group(2).strip()
     elif "여기서" in body:
         out["from_loc"] = "현재 위치"
         rest = body.split("여기서", 1)[1].strip()
     else:
-        rest = body
+        rest = body if not out["from_loc"] else body
+    if addr_to:
+        out["to_loc"] = addr_to
+        rest = re.sub(r"(?:까지|으로|로|에)\s*", " ", rest).strip()
+
+    # v4.5.89 ‘찾아서/사서/픽업해와서’ 뒤 목적지를 물건과 분리
+    spivot = None
+    if not addr_to:
+        pm = re.search(r"(?:사서|사다가|사다|사고|받아서|받고|찾아서|찾고|챙겨서|픽업해와서|픽업해서|픽업하고|가져와서|가져가서|빌려서)\s*", rest)
+        if pm:
+            lp, rp = rest[:pm.start()].strip(), rest[pm.end():].strip()
+            tpm = re.search(r"^(.*?)\s*(?:까지|으로|로)(?=\s|$)\s*(.*)$", rp)
+            if tpm and _voice_clean_place(tpm.group(1)):
+                spivot = (_voice_clean_place(tpm.group(1)), lp, _voice_clean_place(tpm.group(1)) + " " + tpm.group(2))
+                rest = lp + " " + _voice_clean_item(lp)
+                out["to_loc"] = spivot[0]
+                tail = lp + " " + _voice_clean_item(lp)
+                # 물건은 왼쪽(lp)에서 찾습니다
+                out["item"] = _voice_clean_item(lp)
+                rest = ""
 
     # 2) `B로/으로/까지` — 도착지와 나머지를 나눕니다.
-    tm = re.search(r"^(.*?)\s*(?:까지|으로|로)(?=\s|$)\s*(.*)$", rest)
-    if tm and _voice_clean_place(tm.group(1)):
-        out["to_loc"] = _voice_clean_place(tm.group(1))
-        tail = tm.group(2).strip()
-    else:
+    tm = None
+    if addr_to or spivot:
         tail = rest
+    else:
+        rest2 = re.split(r"[·ㆍ]", rest)[-1].strip()
+        rest2 = re.sub(r"^(?:오늘|내일|모레)\s*", "", rest2)
+        tm = re.search(r"^(.*?)\s*(?:까지|으로|로)(?=\s|$)\s*(.*)$", rest2)
+        if tm and _voice_clean_place(tm.group(1)):
+            out["to_loc"] = _voice_clean_place(tm.group(1))
+            tail = tm.group(2).strip()
+        else:
+            ms = re.match(r"^\s*([^/]+?)\s*/\s*(.*)$", rest2) if "/" in rest2 else None
+            if ms and not _voice_find_item(ms.group(1)) and re.search(r"(동|역|구|리|로|길|사거리|앞|뒤|옆|입구|출구)\s*$", ms.group(1).strip()):
+                out["to_loc"] = _voice_clean_place(ms.group(1))
+                tail = ms.group(2).strip()
+            else:
+                tail = rest2
 
     # 3) 물건 — 알려진 물건 단어를 먼저 찾고, 없으면 남은 말에서 동작어를 걷어 냅니다.
-    found = _voice_find_item(tail)
+    if out["item"]:
+        tail = ""
+    found = _voice_find_item(tail) if tail else None
     if found:
         pos, word = found
         if not out["to_loc"]:
@@ -6941,8 +7246,8 @@ def parse_voice_pick(text):
                 out["item"] = _voice_clean_item(tail)
         else:
             out["item"] = _voice_clean_item(word)
-    else:
-        if not out["to_loc"]:
+    elif not out["item"]:
+        if not out["to_loc"] and tail:
             lead, left = _voice_leading_place(tail)
             out["to_loc"] = _voice_clean_place(lead)
             tail = left
@@ -6952,7 +7257,13 @@ def parse_voice_pick(text):
             if 1 < len(cand) <= 30 and not _voice_find_item(cand):
                 out["to_loc"] = cand
                 tail = ""
-        out["item"] = _voice_clean_item(tail)
+        out["item"] = _voice_clean_item(tail) if tail else ""
+    if not out["item"] and from_item_word:
+        out["item"] = from_item_word
+    if not out["item"] and from_item_word == "":
+        _fi2 = _voice_find_item(body)
+        if _fi2:
+            out["item"] = _voice_clean_item(_fi2[1])
 
     # 출발지만 말한 경우(예: `마전동에서 케이크`) — 도착지는 비워 둡니다.
     if out["from_loc"] and not out["to_loc"]:
@@ -8551,6 +8862,23 @@ def build_notifications(conn, uid, reads=None):
                 "at": int(r["started_at"] or r["created_at"] or 0),
                 "tab": "calls", "call_id": cid,
             })
+            # v4.5.89 [출발] + 도착 예정 시간 알림 — 요청자에게 바로 보여 줍니다.
+            if int(r["departed_at"] or 0) or int(r["arrival_eta_at"] or 0):
+                _ea = int(r["arrival_eta_at"] or 0)
+                _etxt = ""
+                if _ea:
+                    try:
+                        _ek = _dt89.fromtimestamp(_ea, KST89)
+                        _etxt = f"{_ek.hour:02d}:{_ek.minute:02d} 도착 예정"
+                    except Exception:
+                        _etxt = ""
+                items.append({
+                    "id": f"depart_eta:{cid}", "type": "depart", "icon": NOTIF_ICONS["match"],
+                    "title": "픽러너가 출발했어요",
+                    "body": (f"{int(r['arrival_eta_min'] or 0)}분 후 · " if int(r["arrival_eta_min"] or 0) else "") + (_etxt or "도착 예정") + f" · {item}",
+                    "at": int(r["departed_at"] or r["started_at"] or r["created_at"] or 0),
+                    "tab": "calls", "call_id": cid,
+                })
             if step >= 2:
                 items.append({
                     "id": f"arrive:{cid}", "type": "arrive", "icon": NOTIF_ICONS["arrive"],
@@ -8558,6 +8886,14 @@ def build_notifications(conn, uid, reads=None):
                     "at": int(r["photo_done_at"] or r["started_at"] or r["created_at"] or 0),
                     "tab": "calls", "call_id": cid,
                 })
+        elif st == "reserved" and r["picker_id"]:
+            items.append({
+                "id": f"reserved:{cid}", "type": "match", "icon": NOTIF_ICONS["match"],
+                "title": "예약 픽으로 잡혔어요",
+                "body": f"{r['picker_nick'] or '픽러너'} · {r['deadline'] or '예정 시각'} 출발 예정 · {item}",
+                "at": int(r["reserved_until"] or r["created_at"] or 0),
+                "tab": "calls", "call_id": cid,
+            })
         elif st == "done" and not r["receipt_confirmed"]:
             items.append({
                 "id": f"settle:{cid}", "type": "settle", "icon": NOTIF_ICONS["settle"],
@@ -9062,6 +9398,11 @@ SCAN_PLACE_HINTS = ("역", "출구", "동", "아파트", "단지", "마트", "�
 #     화면에 넣을 때 다시 읽기 좋은 띄어쓰기로 되돌립니다(_scan_pretty).
 def _scan_flat(text):
     t = str(text or "").replace("\u00a0", " ")
+    # v4.5.89 — 화살표(->, =>, →)는 < > 제거 전에 ‘→’ 하나로 통일합니다.
+    t = re.sub(r"\s*(?:-->|->|=>|⇒|➔|➡|⟶)\s*", " → ", t)
+    # v4.5.89 — 앞머리 감탄사·웃음/울음 찌꺼기 제거
+    t = re.sub(r"^\s*(?:야|아|어|음|저기요?|여보세요|안녕하세요)\s*[,.!~]?\s*", "", t, flags=re.M)
+    t = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", t)
     t = re.sub(r"\([^()]{0,14}동\)", " ", t)                       # 김민지(풍무동) · 당근이웃(구래동)
     t = re.sub(r"\b01\d[-\s]?\d{3,4}[-\s]?\d{4}\b", " ", t)        # 발신 번호
     t = re.sub(r"\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일[^\n]*", " ", t)
@@ -9084,6 +9425,8 @@ _SCAN_UNIT_CHARS = ("번", "호", "동", "층", "잔", "벌", "개", "켤레", "
 def _scan_pretty(s):
     """OCR로 붙여 놓은 지명·물건을 읽기 좋은 띄어쓰기로 되돌립니다."""
     s = str(s or "").strip(" ,.·!?~")
+    s = re.sub(r"^(?:주소|출발지|도착지|from|to)\s*[:：]?\s*", "", s, flags=re.I)
+    s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
     s = re.sub(r"([가-힣])(\d)", r"\1 \2", s)
     s = re.sub(r"(\d)(?!(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분))(?=[가-힣])", r"\1 ", s)
     s = re.sub(r"(\d(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분))(?=[가-힣])", r"\1 ", s)
@@ -9097,11 +9440,12 @@ def _scan_pretty(s):
 
 
 _SCAN_LEAD_RE = re.compile(
-    r"^(?:혹시|안녕하세요|안녕|여보세요|저기|실례지만|잠깐|오늘|내일|모레|글피|아침|점심|저녁|밤|낮|새벽|"
-    r"오전|오후|\d{1,2}시(?:\d{1,2}분)?|\d{1,2}분|\d{1,2}:\d{2}|까지|전에|안에|쯤|정도|좀|제발|꼭)"
+    r"^(?:혹시|안녕하세요|안녕|여보세요|저기요?|실례지만|잠깐|오늘|내일|모레|글피|아침|점심|저녁|밤|낮|새벽|"
+    r"오전|오후|지금|바로|아무\s*때나|시간\s*무관|이후|출근길|퇴근길|야|아|어|음|\d{1,2}시(?:\d{1,2}분)?|\d{1,2}분|\d{1,2}:\d{2}|까지|전에|안에|쯤|정도|좀|제발|꼭)\s*"
 )
 _SCAN_CUT_MARKS = ("까지", "부터", "전에", "안에", "오전", "오후", "아침", "점심", "저녁", "새벽",
-                   "오늘", "내일", "모레", "혹시", "안녕하세요", "안녕", "!", "?", ".", "·")
+                   "오늘", "내일", "모레", "혹시", "안녕하세요", "안녕", "!", "?", ".", "·",
+                   "지금", "바로", "아무때나", "아무 때나", "시간무관", "이후")
 
 
 def _scan_drop_lead(s):
@@ -9117,6 +9461,7 @@ def _scan_drop_lead(s):
 def _scan_from_window(window):
     """'에서' 앞 40자 안에서 시간·인사말·UI 찌꺼기를 잘라 출발지만 남깁니다."""
     s = str(window or "").strip()
+    s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
     cut = 0
     for mk in _SCAN_CUT_MARKS:
         i = s.rfind(mk)
@@ -9124,30 +9469,87 @@ def _scan_from_window(window):
             cut = max(cut, i + len(mk))
     s = s[cut:]
     s = _scan_drop_lead(s)
+    # v4.5.89 ‘서류 좀 보내줘 구래역’처럼 동작어 뒤에 지명이 오면 뒤 지명만 남깁니다.
+    if re.search(r"(보내줘|보내|갖다줘|갖다|전달해줘|전달|부탁해|부탁|찾아서|찾아|픽업해|픽업|사서|사줘)", s):
+        s = re.split(r"(?:보내줘|보내|갖다줘|갖다|전달해줘|전달|부탁해|부탁|찾아서|찾아|픽업해|픽업|사서|사줘)\s*", s)[-1]
     s = re.sub(r"^(?:에서|부터|은|는|이|가|을|를)+", "", s)
+    # v4.5.89 ‘수선 맡긴 바지 2벌 풍무동 세탁소’ — 앞에 붙은 물건·수량을 떼어 냅니다.
+    try:
+        found = _voice_find_item(s)
+        if found:
+            p, w = found
+            aft = s[p + len(w):]
+            aft = re.sub(r"^\s*\d+\s*(?:벌|개|권|팩|병|장|세트|묶음)\s*", "", aft)
+            if len(aft.strip()) >= 2 and (any(h in aft for h in SCAN_PLACE_HINTS) or any(aft.endswith(x) for x in ("집", "가게", "점", "역", "소", "국"))):
+                s = aft.strip(" ,.·!?~")
+    except Exception:
+        pass
     return s.strip(" ,.·!?~")
 
 
 def _scan_trim_to(s):
     s = str(s or "").strip()
-    s = re.sub(r"^.*(?:에서|부터|받아서|찾아서|사서|와서|가서|들고|챙겨서|픽업해서|픽업하고|받고|사고|찾고|·)", "", s)
+    # v4.5.89 화살표 뒤 목적지 — '/' 경계·동작어 앞까지만
+    s = re.split(r"[/|]", s)[0]
+    s = re.sub(r"^.*(?:에서|부터|받아서|찾아서|사서|와서|가서|들고|챙겨서|픽업해서|픽업하고|픽업해와서|픽업해|가져와서|가져가서|받고|사고|찾고|·)", "", s)
     s = _scan_drop_lead(s)
     # v4.5.86 도착지 뒤에 붙은 시간·금액·물건을 잘라냅니다("마전역까지케이크5,000원오늘오후6시" → "마전역")
-    s = re.split(r"(?:오늘|내일|모레|오전|오후|아침|점심|저녁|밤|\d{1,2}\s*시|\d{1,2}\s*:\s*\d{2}|[0-9][0-9,]{2,}\s*원|\d+\s*천)", s)[0]
+    s = re.split(r"(?:오늘|내일|모레|오전|오후|아침|점심|저녁|밤|\d{1,2}\s*시|\d{1,2}\s*:\s*\d{2}|[0-9][0-9,]{2,}\s*원|[0-9][0-9,]{2,}$|\d+\s*천|\d+\s*만)", s)[0]
     for _w in SCAN_ITEM_WORDS:
         _i = s.find(_w)
         if _i > 1 and s[:_i].endswith(("까지", "로", "으로", "에")):
             s = s[:_i]
             break
+    # v4.5.89 — 조사 없이 붙은 꼬리 물건을 잘라냅니다. ("장기동한강신도시우유" → "장기동한강신도시")
+    #          단 "빵집·약국·꽃집"처럼 가게 이름의 일부는 자르지 않습니다.
+    best_i = len(s)
+    for _w in SCAN_ITEM_WORDS:
+        pos = 2
+        while True:
+            _i = s.find(_w, pos)
+            if _i < 0:
+                break
+            aft = s[_i + len(_w):_i + len(_w) + 3]
+            if not any(aft.startswith(g) for g in ("집", "가게", "점", "역", "동", "아파트", "단지", "마트", "학교", "병원", "카페", "약국", "세탁소", "문구점", "식당")):
+                best_i = min(best_i, _i)
+                break
+            pos = _i + 1
+    if best_i < len(s):
+        s = s[:best_i]
     s = re.sub(r"(?:까지|으로|로|에|쪽으로)$", "", s.strip())
     s = re.sub(r"(?:이에요|입니다|이요|예요|에요|이에용|입니당)$", "", s)
+    s = re.sub(r"(?:으로|로)\s*$", "", s.strip())
     return s.strip(" ,.·!?~")
+
+
+# v4.5.89 — 화살표(→, ->) · 유연 시간대(아무 때나) 지원
+_SCAN_ARROW_RE = re.compile(r"(?:→|->|⇒|➔|➡|⟶|-->|=>)")
+_SCAN_FLEX_RE = re.compile(
+    r"(?:(?P<day>오늘|내일|모레)\s*)?(?:(?P<h>\d{1,2})\s*시\s*이후\s*)?(?P<kind>출근길|퇴근길)?\s*아무\s*때나(?:\s*까지)?|시간\s*무관"
+)
+_SCAN_FLEX_FILLER_RE = re.compile(
+    r"(?:(?:오늘|내일|모레)\s*)?(?:\d{1,2}\s*시\s*이후\s*)?(?:출근길|퇴근길)?\s*아무\s*때나\s*(?:까지)?|시간\s*무관"
+)
+
+
+def _scan_flex_kind(text):
+    m = _SCAN_FLEX_RE.search(str(text or ""))
+    if not m:
+        return ""
+    s0 = m.group(0)
+    if "출근" in s0:
+        return "commute_am"
+    if "퇴근" in s0:
+        return "commute_pm"
+    if "아무" in s0:
+        return "any"
+    return ""
 
 
 # v4.5.84 P1 — "식빵 사서 풍무푸르지오 102동"처럼 '물건 + 사서/찾아서 + 도착지' 구문을
 # 물건과 도착지로 정확히 가릅니다. "~아파트/동" 주소가 물건 이름에 통째로 들어가던 문제 수정.
 _SCAN_PIVOT_RE = re.compile(
-    r"(?:사서|사다가|사다|사고|받아서|받고|찾아서|찾고|챙겨서|챙기고|들고|픽업해서|픽업하고|가져가서|가져와서|빌려서|빌리고)"
+    r"(?:사서|사다가|사다|사고|받아서|받고|찾아서|찾고|챙겨서|챙기고|들고|픽업해서|픽업해와서|픽업해와|픽업하고|가져가서|가져와서|빌려서|빌리고)"
 )
 _SCAN_TO_STOPS = ("놓아", "놔", "두고", "두세요", "갖다", "가져", "전달", "보내", "부탁", "주실", "주시",
                   "주세요", "줄수", "가주", "와주", "픽업", "챙겨", "들고", "사다", "받아", "맡겨", "전해", "드려", "까지")
@@ -9265,6 +9667,27 @@ def _scan_extract_time(text):
     s = re.sub(r"\s+", " ", str(text or "")).strip()
     if not s:
         return "", "", ""
+    # 0) v4.5.89 — 출퇴근·예약 유연 시간대: ‘내일 아무 때나’ · ‘6시 이후 퇴근길 아무 때나’
+    m = _SCAN_FLEX_RE.search(s)
+    if m:
+        s0 = m.group(0)
+        day_m = m.group("day")
+        hh = m.group("h") or ""
+        kind = m.group("kind") or ""
+        if day_m:
+            day = day_m
+        elif kind == "출근길" or (hh and "퇴근" not in s0 and "출근" not in s0 and int(hh) < 12):
+            day = "내일"
+        else:
+            day = "오늘"
+        parts = [day]
+        if hh:
+            parts.append(f"{hh}시 이후")
+        if kind:
+            parts.append(kind)
+        parts.append("아무 때나")
+        want = re.sub(r"\s+", " ", " ".join(parts)).strip()
+        return want, "", ("tomorrow" if day == "내일" else "today")
     # 1) 날짜 + 오전/오후 + 시:분까지
     m = re.search(r"(오늘|내일|모레)\s*(오전|오후|아침|점심|저녁|밤)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?\s*까지", s)
     if m:
@@ -9401,8 +9824,12 @@ def parse_scan_text(text):
     if gate_hit:
         memo = re.sub(r"(?:공동\s*현관|현관)?\s*(?:비밀\s*번호|비밀번호|비번)\s*[:：]?\s*[#*]?\s*\d{4,8}\s*[#*]?", " ", memo).strip()
     flat = _scan_flat(raw0_masked)
+    flex_kind = _scan_flex_kind(raw0_masked)
+    flat = _SCAN_FLEX_FILLER_RE.sub("", flat)
+    flat = re.sub(r"^(?:주소|출발지|도착지|from|to)\s*[:：]?\s*", "", flat, flags=re.I)
     out = {"from_loc": "", "to_loc": "", "item": "", "want_time": want_time,
            "want_hhmm": want_hhmm, "want_day": want_day, "memo": memo,
+           "reserve_flex": flex_kind,
            "vehicle": False, "doorpick": False, "price": 0, "weight_kg": 0.0, "matched": [],
            "masked": bool(state["masked"]), "gate_detected": bool(gate_hit),
            "blocked": blocked, "blocked_reason": blocked_reason, "unsure": []}
@@ -9411,18 +9838,49 @@ def parse_scan_text(text):
         return out
 
     from_raw = to_raw = ""
+    # 0) v4.5.89 멀티라인 — 첫 줄에 동·호 주소, 나중 줄에 ‘빵집에서 식빵 사다’ → 앞 주소가 도착지
+    lines = [l.strip() for l in raw0_masked.split("\n") if l.strip()]
+    if len(lines) >= 2 and re.search(r"에서", flat) and re.search(r"(사다|사줘|사서|찾아|가져|갖다|픽업|전달|받아)", flat):
+        addr_line = ""
+        for _l in lines:
+            if re.search(r"\d{1,4}\s*동", _l) and any(h in _l for h in SCAN_PLACE_HINTS) and not re.search(r"에서|부터", _l):
+                addr_line = _l
+                break
+        fline = next((_l for _l in lines if "에서" in _l), "")
+        if addr_line and fline:
+            from_raw = _scan_from_window(_scan_flat(fline.split("에서")[0]))
+            to_raw = _scan_trim_to(_scan_flat(addr_line))
+
+    # 0-b) v4.5.89 화살표(→, ->) — 왼쪽이 출발, 오른쪽이 도착
+    if not (from_raw and to_raw):
+        am = _SCAN_ARROW_RE.search(flat)
+        if am:
+            from_raw = _scan_from_window(flat[:am.start()])
+            to_raw = _scan_trim_to(flat[am.end():])
+
+    # 0-c) v4.5.89 ‘/’로 나열한 주소 — 주소: A / B / 물건 / 시간
+    if not (from_raw and to_raw) and "/" in flat and not re.search(r"에서|부터", flat):
+        parts = [p.strip(" ,·") for p in flat.split("/") if p.strip(" ,·")]
+        place_parts = [p for p in parts if any(h in p for h in SCAN_PLACE_HINTS) and not any(w in p for w in ("생수", "우유", "식빵", "서류", "택배"))]
+        if len(place_parts) >= 2:
+            from_raw = _scan_trim_to(place_parts[0])
+            to_raw = _scan_trim_to(place_parts[1])
+
     # 1) 출발지 — 첫 '에서/부터' 앞 40자 창에서 시간·인사·UI 글자를 잘라냅니다.
-    mf = re.search(r"에서|부터", flat)
-    if mf:
-        win = flat[max(0, mf.start() - 40):mf.start()]
-        from_raw = _scan_from_window(win)
-        tail = flat[mf.end():]
-        sent = re.split(r"[.!?]", tail, 1)[0]
-        to_pat = (r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
-                  r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)")
-        mt = re.search(to_pat, sent)
-        if mt:
-            to_raw = _scan_trim_to(mt.group(1))
+    tail_after_et = ""
+    if not from_raw:
+        mf = re.search(r"에서|부터", flat)
+        if mf:
+            win = flat[max(0, mf.start() - 40):mf.start()]
+            from_raw = _scan_from_window(win)
+            tail = flat[mf.end():]
+            tail_after_et = tail
+            sent = re.split(r"[.!?]", tail, 1)[0]
+            to_pat = (r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
+                      r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)")
+            mt = re.search(to_pat, sent)
+            if mt and not to_raw:
+                to_raw = _scan_trim_to(mt.group(1))
     md = re.search(r"(?:도착지|도착하는곳|갖다줄곳|갖다줄데|전달할곳|전달할데|배달지|받는곳|놓을곳)(?:는|은|:)?([^.!?]{2,60})", flat)
     if md and not to_raw:
         to_raw = _scan_trim_to(md.group(1))
@@ -9436,28 +9894,45 @@ def parse_scan_text(text):
                 from_raw = cand_from
         if p_right and not md:
             if (not to_raw) or re.search(r"(?:사서|사다|사고|받아서|찾아서|챙겨서|들고|픽업)", to_raw):
-                to_raw = p_right
+                to_raw = _scan_trim_to(p_right)
+    if from_raw and not to_raw and tail_after_et:
+        cand_et = _scan_trim_to(tail_after_et)
+        if cand_et and any(h in cand_et for h in SCAN_PLACE_HINTS):
+            to_raw = cand_et
     if not to_raw:
         mt2 = re.search(
             r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
             r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)", flat)
-        if mt2:
-            to_raw = _scan_trim_to(mt2.group(1))
-    if (not from_raw or not to_raw) and not piv:
+        if mt2 and not re.search(r"(?:지금|바로|아무|때나)", mt2.group(1)):
+            _mc = _scan_trim_to(mt2.group(1))
+            if _mc and (any(h in _mc for h in SCAN_PLACE_HINTS) or len(_mc) >= 2):
+                to_raw = _mc
+    if (not from_raw or not to_raw) and not piv and not (from_raw and to_raw):
         places = [p for p in re.split(r"[,.!?\n·]|에서|부터|까지|으로|로", flat)
                   if any(h in p for h in SCAN_PLACE_HINTS) and 2 <= len(p.strip()) <= 40]
-        places = [_scan_drop_lead(p.strip(" ·,.")) for p in places if p.strip()]
+        places = [_scan_drop_lead(p.strip(" ·,.\"'")) for p in places if p.strip()]
+        places = [_scan_trim_to(p) for p in places if p]
         places = [p for p in places if p]
-        if not from_raw and places:
+        if not from_raw and not to_raw and places and not re.search(r"에서|부터", flat):
+            # ‘…으로/까지’ 목적지만 있는 문장 — 도착지로 넣습니다.
+            mdir = re.search(r"([가-힣0-9]{2,40}?)(?:으로|로|까지)", flat)
+            if mdir and any(h in mdir.group(1) for h in SCAN_PLACE_HINTS):
+                to_raw = _scan_trim_to(mdir.group(1))
+        if not from_raw and places and (re.search(r"에서|부터", flat) or not to_raw):
             from_raw = places[0]
-        if not to_raw and len(places) >= 2:
-            to_raw = places[1] if places[0] != from_raw else (places[2] if len(places) > 2 else places[1])
+        if not to_raw:
+            other = [p for p in places if p != from_raw]
+            if other:
+                to_raw = other[0]
     if from_raw and not to_raw:
-        spaces = re.findall(r"[가-힣0-9]{2,40}(?:로|으로|까지)", flat)
+        spaces = [sp for sp in re.findall(r"[가-힣0-9]{2,40}(?:로|으로|까지)", flat)
+                  if not re.search(r"(?:지금|바로|아무|때나|시간)", sp)]
         if spaces:
             to_raw = _scan_trim_to(spaces[0][:-1] if spaces[0].endswith(("로", "까지")) else spaces[0])
     from_loc = _scan_pretty(from_raw)[:40].strip()
     to_loc = _scan_pretty(to_raw)[:48].strip()
+    if from_loc and to_loc and from_loc == to_loc:
+        to_loc = ""
     if from_loc:
         out["from_loc"] = from_loc
     if to_loc:
@@ -9466,9 +9941,13 @@ def parse_scan_text(text):
         out["matched"].append("출발·도착")
     elif to_loc:
         out["matched"].append("도착")
+    elif from_loc:
+        out["matched"].append("출발")
 
     # 5) 물건 — "아메리카노 2잔"처럼 수량이 붙으면 통째로, 아니면 대표 물건 단어
-    mi = re.search(r"([가-힣]{1,16}?)(\d{1,2})(" + _SCAN_ITEM_UNIT + r")", flat)
+    # v4.5.89 ‘2학년 교과서 1권’처럼 학년 숫자를 수량으로 오인하지 않게 학년을 먼저 떼어 냅니다.
+    flat_item = re.sub(r"\d+\s*학년", "학년", flat)
+    mi = re.search(r"([가-힣]{1,16}?)(\d{1,2})(" + _SCAN_ITEM_UNIT + r")", flat_item)
     if mi:
         name = mi.group(1)
         name = re.sub(r"^.*(?:에서|부터|까지|사서|받아서|찾아서|챙겨서|와서|가서|들고|사고|받고|찾고|그리고|로|을|를|좀|하나|두|세|네)", "", name)
@@ -9512,6 +9991,16 @@ def parse_scan_text(text):
         if mc:
             try:
                 out["price"] = max(MIN_FEE, min(500000, int(float(mc.group(1)) * 1000)))
+                out["matched"].append("금액")
+                price_found = True
+            except ValueError:
+                out["price"] = 0
+    if not out["price"]:
+        # v4.5.89 ‘만원’·‘1.5만원’도 읽습니다.
+        mm = re.search(r"(?:([0-9]+(?:\.[0-9]+)?)\s*)?만\s*원", flat)
+        if mm:
+            try:
+                out["price"] = max(MIN_FEE, min(500000, int(float(mm.group(1) or 1) * 10000)))
                 out["matched"].append("금액")
                 price_found = True
             except ValueError:
