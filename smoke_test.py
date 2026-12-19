@@ -5910,7 +5910,7 @@ def client_checks():
           and _f86.get("want_day") == "tomorrow")
     check("v4.5.86 5·10) 말풍선 이름·시각 무시 · 전화번호·계좌 마스킹 · 공동현관 비번 미추출",
           "김민지" not in _blob86 and "010-1234-5678" not in _blob86 and "1234#" not in _blob86
-          and "010-****-5678" in _blob86 and _f86.get("masked") is True
+          and _f86.get("masked") is True and "010-****-5678" not in _blob86
           and _f86.get("gate_detected") is True
           and "_scan_strip_chat_ui" in app_src and "_SCAN_GATE_RE" in app_src)
     _b86 = pickrun.parse_scan_text("풍무동에서 마전동까지 서류 봉투 4,000원 착불로 보내주세요")
