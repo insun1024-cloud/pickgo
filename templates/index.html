@@ -56264,13 +56264,23 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
   }
   function boot86() {
     try { upgradeHome86(); } catch (e) {}
+    try { ensureMapCardObs86(); } catch (e) {}
     try { syncMapDupe86(); } catch (e) {}
     try { polishSheet86(); } catch (e) {}
     try { compactStep2_86(); } catch (e) {}
     try { scanBotUnknown86(); } catch (e) {}
     try { wrapOpenSheet86(); wrapSwitchTab86(); } catch (e) {}
   }
+  function ensureMapCardObs86() {
+    try {
+      var card = $("v85-map-card");
+      if (!card || card.__v86obs) return;
+      card.__v86obs = 1;
+      new MutationObserver(function () { syncMapDupe86(); }).observe(card, { childList: true, attributes: true, attributeFilter: ["style"] });
+    } catch (e) {}
+  }
   function startObs86() {
+    try { ensureMapCardObs86(); } catch (e) {}
     try {
       var list = $("call-list");
       if (list && !list.__v86obs) { list.__v86obs = 1; new MutationObserver(function () { upgradeHome86(); }).observe(list, { childList: true }); }
