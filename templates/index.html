@@ -58241,6 +58241,7 @@ body.v85-modal-open #toast.toast, body.v85-sheet-open #toast.toast {
 #tab-map.map46 { height: 100% !important; }
 #tab-map.map46 .m46-sheet { padding-bottom: 10px !important; }
 #tab-map.map46 #map-call-list { padding-bottom: 22px !important; }
+#tab-map #v85-map-card.v590-filtered { display: none !important; }
 .v590-search-empty b { display: block; font-size: 14.5px; font-weight: 700; color: #111827; }
 .v590-search-empty span { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 500; color: #4E5968; line-height: 1.45; word-break: keep-all; }
 .mz-btn:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -58455,18 +58456,19 @@ body.req-on .req-bar .v87-paywhy b { color: #111827 !important; }
           ? '<b id="map-center-label">검색</b> ' + esc90(q) + ' 결과 <b>' + n + '건</b>'
           : '<b id="map-center-label">검색</b> ' + esc90(q) + ' 결과가 없어요';
       }
-      /* v4.5.90 — 상단 지도 요약 카드(v85-map-card)도 검색·경로 탭 결과 밖이면 숨겨 목록·핀·카드가 같은 픽만 가리키게 합니다. */
+      /* v4.5.90 — 상단 지도 요약 카드(v85-map-card)도 검색·경로 탭 결과 밖이면 숨겨 목록·핀·카드가 같은 픽만 가리키게 합니다.
+         900ms마다 paintMapCard85가 inline display를 되돌리므로 클래스 + CSS !important로 확실히 숨깁니다. */
       var mc = $90("v85-map-card");
       if (mc) {
         var rt90 = (window.__mapSheetTab || "near") === "route";
+        var hideCard = false;
         if (q || rt90) {
           var db = mc.querySelector(".v85-mc-detail");
           var mm = db ? String(db.getAttribute("onclick") || "").match(/'([^']+)'/) : null;
           var idm = mm ? mm[1] : "";
-          if (!idm || !list.querySelector('.mcall[data-call="' + idm + '"]')) mc.style.display = "none";
-        } else if (mc.innerHTML && mc.innerHTML.trim()) {
-          mc.style.display = "";
+          hideCard = !idm || !list.querySelector('.mcall[data-call="' + idm + '"]');
         }
+        mc.classList.toggle("v590-filtered", hideCard);
       }
     } catch (e) {}
   }
@@ -58553,6 +58555,7 @@ body.req-on .req-bar .v87-paywhy b { color: #111827 !important; }
   setInterval(function () {
     try { hideRequesterNet90(); } catch (e) {}
     try { syncMapZoom90(); } catch (e) {}
+    try { syncMapCounts90(); } catch (e) {}
     try { watchAnchor90(); } catch (e) {}
     try {
       var req = $90("tab-request");
