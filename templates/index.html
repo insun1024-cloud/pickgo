@@ -55738,9 +55738,12 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         });
       }
       function nomi(qq) {
+        if ((window.__v86NomiFail || 0) >= 2) return Promise.resolve();   // OSM이 계속 막히면 더 기다리지 않습니다
         var url = "https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=kr&accept-language=ko&viewbox=126.48,37.50,126.80,37.72&bounded=0&q=" + encodeURIComponent(qq);
-        return fetch(url, { headers: { "Accept": "application/json" } })
-          .then(function (r) { return r.json(); })
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 3500);
+        return fetch(url, { headers: { "Accept": "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) { clearTimeout(timer); if (!r.ok) { window.__v86NomiFail = (window.__v86NomiFail || 0) + 1; return []; } return r.json(); })
           .then(function (arr) {
             (Array.isArray(arr) ? arr : []).forEach(function (x) {
               var parts = String(x.display_name || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -55750,10 +55753,12 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
               var addr = parts.slice(1, stop).join(" ");
               add({ name: nm, addr: addr, lat: Number(x.lat), lng: Number(x.lon) });
             });
-          }).catch(function () {});
+          }).catch(function () { clearTimeout(timer); window.__v86NomiFail = (window.__v86NomiFail || 0) + 1; });
       }
       (async function () {
+        var baseNomi = nomi(qv);          // 카카오와 동시에 OSM 기본 검색 — 역·건물처럼 카카오에 없는 곳도 잡습니다
         await kakaoStep();
+        await baseNomi;
         var vs = v86QueryVariants(qv), tried = {};
         async function tryNomi(qq) {
           qq = String(qq || "").trim();
@@ -55784,10 +55789,14 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
           else if (cn.indexOf(qn) >= 0) nameBonus = 0;
           else if (qn.indexOf(cn) >= 0 && cn.length >= 2) nameBonus = 20;
           var lenPenalty = Math.max(0, cn.length - qn.length) * 2;
-          c.rank = (c.inArea ? 100 : 0) + c.match86 * 10 + nameBonus - lenPenalty + (c.exact86 ? 8 : 0) + (c.approx ? 0 : 5);
+          var dongBonus = 0;
+          toks.forEach(function (t) { if (t.length >= 2 && c.addr && c.addr.indexOf(t) >= 0 && cn !== qn) dongBonus = 4; });
+          c.rank = (c.inArea ? 100 : 0) + c.match86 * 10 + nameBonus - lenPenalty + dongBonus + (c.exact86 ? 8 : 0) + (c.approx ? 0 : 5);
         });
-        collected.sort(function (a, b) { return b.rank - a.rank || String(a.name).localeCompare(String(b.name), "ko"); });
+        collected.sort(function (a, b) { return b.rank - a.rank || ((a.dist || 9e9) - (b.dist || 9e9)) || String(a.name).localeCompare(String(b.name), "ko"); });
         var inAreaAll = collected.filter(function (c) { return c.inArea; });
+        var named = inAreaAll.filter(function (c) { return v86Compact(c.name) === qn && !c.approx; });
+        if (named.length === 1) { resolve({ status: "ok", cands: [named[0]] }); return; }   // 이름이 정확히 같은 실제 장소만 바로 확정
         var exacts = inAreaAll.filter(function (c) { return !c.approx; }).slice(0, 3);
         if (exacts.length === 1) { resolve({ status: "ok", cands: exacts }); return; }
         if (exacts.length > 1) {
