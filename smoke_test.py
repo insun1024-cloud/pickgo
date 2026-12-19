@@ -6049,7 +6049,7 @@ def client_checks():
     check("v4.5.88 1) 빈 화면 여백 — 카드·안내문이 하단 탭바에 걸리지 않게 패딩 확보",
           "#call-list .empty-sign { padding: 18px 16px 20px !important;" in v4588_css
           and "#app-main, .app-main { padding-bottom: calc(118px + env(safe-area-inset-bottom)) !important; }" in v4588_css
-          and "window.__v88EmptyScroll" in v4588_js)
+          and "function autoEmptyScroll88" in v4588_js and "es.__v88done" in v4588_js)
     check("v4.5.88 2) 캡처 주소 핵심 지명 추출 — '앞/문 앞/202동' 떼어 좌표·거리 계산",
           "function prCorePlace88(text)" in body and "coreVariants(core);" in body
           and "v86Compact(core)" not in body[:0]

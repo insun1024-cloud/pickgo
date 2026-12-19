@@ -57072,38 +57072,39 @@ body.ai-kb-on #ai-modal { align-items: flex-start !important; }
     } catch (e) {}
   }, 500);
 
-  /* ── 1) 빈 화면일 때 안내문이 탭바에 걸리지 않게 목록으로 부드럽게 이동 ── */
+  /* ── 1) 빈 화면일 때 안내문이 탭바에 걸리지 않게 목록을 부드럽게 올립니다 ── */
+  var lastAuto88 = "";
+  function autoEmptyScroll88() {
+    try {
+      var tab = document.getElementById("tab-calls");
+      if (!tab || tab.classList.contains("hidden")) return;
+      if (typeof routeIsSet !== "function" || !routeIsSet()) return;
+      var es = document.querySelector("#call-list .empty-sign");
+      if (!es || es.__v88done) return;
+      var tabTop = window.innerHeight - 86;
+      var er = es.getBoundingClientRect();
+      if (er.bottom > tabTop - 10) {
+        var delta = er.bottom - (tabTop - 10);
+        var mn = document.getElementById("app-main");
+        if (mn && delta > 0) {
+          try { mn.scrollTo({ top: mn.scrollTop + delta, behavior: "smooth" }); } catch (e) { mn.scrollTop = mn.scrollTop + delta; }
+          es.__v88done = 1;
+        }
+      } else if (er.top >= 0 && er.bottom <= tabTop) {
+        es.__v88done = 1;
+      }
+    } catch (e) {}
+  }
+  setInterval(autoEmptyScroll88, 500);
+  setTimeout(autoEmptyScroll88, 700);
+  setTimeout(autoEmptyScroll88, 1600);
   try {
     if (typeof window.renderCalls === "function" && !window.renderCalls.__v88) {
       var origRC88 = window.renderCalls;
       var wrappedRC88 = function () {
         var r = origRC88.apply(this, arguments);
-        try {
-          var tab = document.getElementById("tab-calls");
-          if (tab && !tab.classList.contains("hidden") && typeof routeIsSet === "function" && routeIsSet()) {
-            var es = document.querySelector("#call-list .empty-sign");
-            if (es && !window.__v88EmptyScroll) {
-              window.__v88EmptyScroll = 1;
-              setTimeout(function () {
-                window.__v88EmptyScroll = 0;
-                try {
-                  var main = document.getElementById("app-main");
-                  var top = document.getElementById("kr-top");
-                  if (!main) return;
-                  var mr = main.getBoundingClientRect();
-                  var er = es.getBoundingClientRect();
-                  var tr = top ? top.getBoundingClientRect() : null;
-                  var stickyH = tr ? Math.max(0, tr.bottom - mr.top) : 0;
-                  var tabTop = window.innerHeight - 86;
-                  if (er.bottom > tabTop) {
-                    var want = er.top - mr.top - stickyH - 8;
-                    if (want > 0) main.scrollTo({ top: Math.max(0, main.scrollTop + want), behavior: "smooth" });
-                  }
-                } catch (e) {}
-              }, 140);
-            }
-          }
-        } catch (e) {}
+        setTimeout(autoEmptyScroll88, 120);
+        setTimeout(autoEmptyScroll88, 500);
         return r;
       };
       wrappedRC88.__v88 = 1;
