@@ -19978,7 +19978,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v87</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v88</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -26369,14 +26369,57 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     return String((c && c.eta) || "").includes("방금") ? "방금" : "우회 없음";
   }
 
+  /* v4.5.88 — 주소 끝에 붙는 수식어(앞·문 앞·N동·N호·출구 등)를 떼어 낸 핵심 지명 */
+  function prCorePlace88(text) {
+    var s = String(text || "").replace(/[(){}\[\],·~!?]/g, " ").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    for (var i = 0; i < 3; i++) {
+      var before = s;
+      s = s.replace(/\s*(?:문\s*앞|정문\s*앞|후문\s*앞|입구\s*앞|앞|근처|쪽|옆|건너편|맞은편)\s*$/g, "").trim();
+      s = s.replace(/\s*\d{1,4}\s*(?:동|호|층|번길|번지)\s*(?:문\s*앞)?\s*$/g, "").trim();
+      s = s.replace(/\s*(?:까지|으로|에서|부터)$/g, "").trim();
+      if (s === before) break;
+    }
+    return s;
+  }
   function shortPlace(text) {
-    const toks = String(text || "").trim().split(/\s+/).filter(Boolean);
+    var raw = String(text || "").trim();
+    if (!raw) return "";
+    /* v4.5.88 — '현재 위치'가 '현재'로 잘려 '마전동 → 현재 픽'처럼 보이던 오류 수정 */
+    var nowM = raw.match(/^(.+?)\s*(?:내\s*위치|현\s*위치)$/);
+    if (nowM) {
+      var preArea = nowM[1].trim();
+      if (preArea && !/^(현재|현위치)$/.test(preArea)) return preArea;
+    }
+    if (/^(현재\s*위치|현위치)$/.test(raw)) {
+      var lab = "";
+      try { lab = (typeof liveFromLabel === "function") ? liveFromLabel() : ""; } catch (e) {}
+      var area = String(lab || "").replace(/\s*(?:내\s*위치|현\s*위치|현재\s*위치)$/, "").trim();
+      if (area && !/^(현재|현위치)$/.test(area)) return area;
+      return "내 위치";
+    }
+    var cleaned = prCorePlace88(raw) || raw;
+    var toks = cleaned.split(/\s+/).filter(Boolean);
     if (!toks.length) return "";
-    /* v4.5.80 — 동·읍·면·역을 먼저, 없으면 시·군·구, 그래도 없으면 첫 토막.
-       "경기도 김포시 …"가 "경기도"만으로 잘리지 않게 합니다. */
-    const dong = toks.find(t => /(동|역|읍|면)$/.test(t));
-    if (dong) return dong;
-    const city = toks.find(t => /(시|군|구)$/.test(t) && !/(광역시|특별시)$/.test(t) && !/^(경기도?|강원도?|충청|전라|경상|제주|인천|서울|부산|대구|대전|광주|울산|세종)$/.test(t));
+    var isNumDong = function (t) { return /^\d+\s*(동|호|층)$/.test(t); };
+    /* 1) 동·읍·면·역 — '202동' 같은 숫자 동은 지명으로 보지 않습니다 */
+    var dong = toks.find(function (t) { return /(동|역|읍|면)$/.test(t) && !isNumDong(t); });
+    if (dong) {
+      if (/역$/.test(dong)) return dong;
+      var dm = dong.match(/^([가-힣]{2,5}(?:동|읍|면))(?=.+)/);
+      return dm ? dm[1] : dong;
+    }
+    /* 1-b) '원당동검단신도시호반써밋'처럼 붙여 쓴 지명은 동 이름만 */
+    var emb = toks.find(function (t) { return /^[가-힣]{2,5}(?:동|읍|면)[가-힣]/.test(t); });
+    if (emb) { var em = emb.match(/^([가-힣]{2,5}(?:동|읍|면))/); if (em) return em[1]; }
+    /* 2) 도로명 — '완정로188번길' → '완정로' */
+    var road = toks.find(function (t) { return /^[가-힣A-Za-z0-9]+?(로|길)(\d+(번길|번지)?)?$/.test(t) && t.length >= 2; });
+    if (road) {
+      var rm = road.match(/^([가-힣A-Za-z0-9]+?(?:로|길))(?:\d+(?:번길|번지)?)?$/);
+      return rm ? rm[1] : road.replace(/\d+(?:번길|번지)?$/, "");
+    }
+    /* 3) 시·군·구 — 광역시 이름은 건너뜁니다 */
+    var city = toks.find(function (t) { return /(시|군|구)$/.test(t) && !/(광역시|특별시)$/.test(t) && !/^(경기도?|강원도?|충청|전라|경상|제주|인천|서울|부산|대구|대전|광주|울산|세종)$/.test(t); });
     if (city) return city;
     return toks[0] || "";
   }
@@ -27357,8 +27400,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (modeBox) modeBox.classList.add("hidden");   // v4.5.61 (i) 목록 구분 토글은 화면에서 내렸습니다(개발자 도구에서만 제어).
     const pmRealN = document.getElementById("pm-real-n");
     const pmDemoN = document.getElementById("pm-demo-n");
-    if (pmRealN) pmRealN.textContent = String(realAll59.length);
-    if (pmDemoN) pmDemoN.textContent = String(demoAll59.length);
+    /* v4.5.88 — 도착지를 골랐을 때 먼저 계산할 수 있는 '현재 목록' 기준으로 잡은 변수들 */
+    const routeSetNow88 = (typeof routeIsSet === "function") ? routeIsSet() : false;
+    let callsForReal = null;
     // v4.5.61 (i) 예시 데이터는 개발자 도구로 켰을 때만, 그것도 '개발자 테스트' 띠로 분명히 알립니다.
     const demoBanner = document.getElementById("pr-demo-banner");
     if (demoBanner) demoBanner.classList.toggle("hidden", pickMode59 !== "demo");
@@ -27442,7 +27486,10 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     }
     setText("lt-n", calls.length);
     window.__shownCount = calls.length;   // v4.5.45(17) 토스트·새로고침이 같은 숫자를 씁니다
-    setText("golla-count", gollaNow.length);
+    /* v4.5.88 — 상단·배너·목록 건수 통일: 지금 화면에 실제로 걸러진 calls 하나로 셉니다 */
+    setText("golla-count", calls.length);
+    if (pmRealN) pmRealN.textContent = String(calls.filter(c => !isDemo59(c)).length);
+    if (pmDemoN) pmDemoN.textContent = String(calls.filter(c => isDemo59(c)).length);
     if (countEl) countEl.textContent = calls.length + "건";
     setText("kr-live-count", calls.length + "건");
     // v4.5.42 (4) 필터 아래 1줄 실시간 배지
@@ -27451,9 +27498,13 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     setText("kr-live-r", hrTxt84);
     const liveTxt = document.getElementById("kr-live-text");
     if (liveTxt) {
-      let area = (liveFromLabel() || "").replace(/\s*내 위치$/, "");
-      if (!area || /현재\s*위치/.test(area)) area = "내 주변";
-      liveTxt.innerHTML = `지금 ${esc(area)} 근처 · <b>${hrTxt84}</b> · <b>${calls.length}</b>건`;
+      if (routeSetNow88) {
+        liveTxt.innerHTML = `지금 ${esc(shortPlace(myRoute.from))} → ${esc(shortPlace(myRoute.to))} · <b>${calls.length}</b>건`;
+      } else {
+        let area = (liveFromLabel() || "").replace(/\s*내 위치$/, "");
+        if (!area || /현재\s*위치/.test(area)) area = "내 주변";
+        liveTxt.innerHTML = `지금 ${esc(area)} 근처 · <b>${hrTxt84}</b> · <b>${calls.length}</b>건`;
+      }
     }
     // v4.5.37 제목 — 경로가 있으면 [출발 → 도착 가는 길 픽 N건]으로 CTA와 1:1로 이어 줍니다.
     const onWay = calls.filter(routeMatch);
@@ -27479,6 +27530,20 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     // v4.5.38 [6]  오른쪽 끝이 잘리던 [최대 +37,...] 칩은 제거 — 제목 한 줄이 온전히 보입니다.
     if (maxEl) { maxEl.textContent = ""; maxEl.classList.add("hidden"); }
     if (!listEl) return;
+
+    /* v4.5.88 — 김포·검단(인천 서구) 서비스 지역 밖 경로면 다른 픽을 보여 주지 않고 안내합니다. */
+    let outArea88 = false;
+    try { outArea88 = routeSetNow88 && (typeof window.prOutArea88 === "function") && (prOutArea88(myRoute.from) || prOutArea88(myRoute.to)); } catch (e) { outArea88 = false; }
+    if (outArea88) {
+      listEl.innerHTML = emptySignHtml({
+        mascot: false,
+        icon: "search",
+        title: "현재 서비스 지역(김포·검단) 밖이에요",
+        sub: "김포·검단(인천 서구)에서만 이용할 수 있어요<br>출발·도착을 우리 동네 주소로 바꿔 주세요",
+        actions: [{ label: "도착지 다시 고르기", on: "krBarTap('to')" }, { label: "주소 바꾸기", on: "flipCommute()", ghost: true }]
+      });
+      return;
+    }
 
     if (!calls.length) {
       if (!callsLoaded) {
@@ -27658,6 +27723,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
   async function askAiCheck(question) {
     if (!aiCallId) return;
+    window.__aiAskSeq = (window.__aiAskSeq || 0) + 1;
+    const aiSeq = window.__aiAskSeq;
     const aiT0 = Date.now();
     const inp = document.getElementById("ai-q");
     const fromChip = typeof question === "string";
@@ -27666,7 +27733,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     const ans = document.getElementById("ai-answers");
     const reply = document.getElementById("ai-reply");
     if (reply) { reply.classList.add("hidden"); reply.textContent = ""; }
-    if (ans && !fromChip) aiThinking(ans, "무게·크기 계산 중...");
+    /* v4.5.88 — 빠른 질문 칩도 누르는 순간 '생각 중'을 보여 주고, 자유 질문도 질문/답이 바뀌는 게 바로 보이게 */
+    if (ans) aiThinking(ans, "무게·크기 계산 중...");
     try {
       const res = await fetch(`api/calls/${aiCallId}/ai-check`, {
         method: "POST",
@@ -27674,22 +27742,24 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         body: JSON.stringify({ question: q })
       });
       const data = await res.json();
+      if (aiSeq !== window.__aiAskSeq) return;
       if (!res.ok || !data.ok) {
         if (ans) ans.innerHTML = aiGuardHtml("지금은 AI 안내를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.");
         return;
       }
       // 가격·상품 품질·추천 여부는 답하지 않고 즉시 차단 안내만 보여 줍니다.
       if (data.blocked) {
-        if (ans) ans.innerHTML = aiGuardHtml(data.message || "가격·상품 품질·추천 여부는 안내하지 않아요.");
+        if (ans) ans.innerHTML = (q ? '<div class="ai-qecho"><b>Q.</b> ' + esc(q) + '</div>' : '') + aiGuardHtml(data.message || "가격·상품 품질·추천 여부는 안내하지 않아요.");
         return;
       }
       // 생각 중 모션은 최소 0.5초 보여 준 뒤 결과를 띄웁니다.
       const waitMs = Math.max(0, 500 - (Date.now() - aiT0));
       if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+      if (aiSeq !== window.__aiAskSeq) return;
       const rows = (data.answers || []).map((a, i) =>
         `<div class="ai-row${data.focus === a.key ? " hit" : ""}"><span class="ai-rank">${i + 1}</span><div><span class="ai-label">${esc(a.label)}</span><span class="ai-value">${esc(a.value)}</span></div></div>`
       ).join("");
-      if (ans) ans.innerHTML = rows;
+      if (ans) ans.innerHTML = (q ? '<div class="ai-qecho"><b>Q.</b> ' + esc(q) + '</div>' : '') + rows;
       // v4.5.87 AI 추천 금액 — 현재 의뢰 금액과 구분하고 수수료 11%를 명확히 표시합니다.
       if (ans && data.fee_tip && Number(data.fee_tip.amount) > 0) {
         const aiAmt = Number(data.fee_tip.amount) || 0;
@@ -27708,7 +27778,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       }
       if (data.notice) setText("ai-notice", data.notice);
       brandPulse();
+      try { if (ans && ans.scrollIntoView) ans.scrollIntoView({ block: "nearest" }); } catch (e) {}
     } catch (e) {
+      if (aiSeq !== window.__aiAskSeq) return;
       if (ans) ans.innerHTML = aiGuardHtml("연결이 잠깐 끊겼어요. 다시 눌러 주세요.");
     }
   }
@@ -29036,7 +29108,15 @@ try {
       const input = document.getElementById(t.input);
       if (input) input.value = val;
     }
-    if (c && c.lat != null && c.lng != null && !isNaN(c.lat)) rememberGeo(c.name, Number(c.lat), Number(c.lng));
+    if (c && c.lat != null && c.lng != null && !isNaN(c.lat)) {
+      rememberGeo(c.name, Number(c.lat), Number(c.lng));
+      /* v4.5.88 — 입력칸에 들어가는 표시값(val)·주소(addr)로도 좌표를 기억해
+         '구래역 이마트 앞'·'인천 서구 원당동검단신도시호반써밋 202동 문 앞' 같은 긴 주소도
+         거리 계산이 멈추지 않게 합니다. */
+      rememberGeo(val, Number(c.lat), Number(c.lng));
+      if (c.addr) rememberGeo(c.addr, Number(c.lat), Number(c.lng));
+      try { var _core88 = (typeof prCorePlace88 === "function") ? prCorePlace88(val) : ""; if (_core88) rememberGeo(_core88, Number(c.lat), Number(c.lng)); } catch (e) {}
+    }
     rememberAddr(val);
     closeAddrFull();
     if (addrFullIsRoute(which)) {
@@ -33649,7 +33729,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.87 업데이트 · 실클릭 P0·13건 개선 · 역 검색 1순위 · 이전 버튼 잘림 수정 · 이동수단 시간 연동 · 금액 구분", d: "2026.12.20", n: true,
+    { t: "v4.5.88 업데이트 · 아이폰 맞춤 · 빈 화면 여백 · 캡처 주소 보강 · AI 묻기·보상 답변 · 도착지 건수 통일", d: "2026.12.20", n: true,
+      b: "아이폰 실기기 사진에서 짚어 주신 것과 척척이 클릭 보고서 P0 4건을 한 판에 반영했습니다. 1) 빈 화면 안내문이 하단 탭바에 걸리지 않게 여백과 위치를 조정했습니다. 2) 캡처 주소 뒤에 \"앞\"·\"문 앞\"·\"202동\"이 붙어도 핵심 지명(구래역 이마트 · 검단신도시 호반써밋)만 떼어 좌표를 잡아 거리 계산이 멈추지 않습니다. 3) 아이폰에서 글씨가 자동으로 커지지 않게 막고(-webkit-text-size-adjust 100%), Pretendard 서체를 고정하며, 투박하게 찍히던 가장 굵은 글씨(800)를 700으로 한 단계 낮췄습니다. 4) 아이폰 카톡 인앱에서 내 정보 푸터와 지도 목록이 하단 탭바 뒤로 들어가지 않게 아래 여백을 넉넉히 확보했습니다. 5) 친구 초대 문구가 …로 잘리지 않게 줄바꿈을 살렸습니다. 6) 홈 제목이 마전동 → 현재 픽처럼 잘못 줄지 않고 실제 동네·도로명(완정로·원당동)으로 표시됩니다. 7) 픽 상세의 AI 크기·무게 확인은 빠른 질문도 바로 답하고, 질문과 답이 바뀌는 것이 눈에 보이게 했으며, 한 손/두 손 안내와 이미 표시된 거리 문구가 서로 모순되지 않게 맞췄습니다. 8) 한 줄 입력에서 오늘 오후 3시 같은 시간 표현이 출발지에 섞이지 않고 물건·무게·금액이 정확히 나뉘며, 확인 화면은 요청자 부담 총액 하나로 숫자를 통일했습니다. 9) 고객지원 AI에서 잃어버리면 최대 얼마 보상 같은 질문이 요금이 아닌 분실·파손·보상 기준으로 답합니다. 10) 도착지를 골랐을 때 상단·배너·목록 건수를 실제 필터된 건수로 맞추고, 김포·검단 밖 주소는 현재 서비스 지역(김포·검단) 밖이에요라고 분명히 안내합니다.", k: ["아이폰 맞춤", "AI 묻기", "서비스 지역"] },
+    { t: "v4.5.87 업데이트 · 실클릭 P0·13건 개선 · 역 검색 1순위 · 이전 버튼 잘림 수정 · 이동수단 시간 연동 · 금액 구분", d: "2026.12.20", n: false,
       b: "실제 화면을 하나씩 눌러 확인하며 찾은 13건을 한 판에 반영했습니다. 1) 홈 히어로에 거리별 대략 요금(3,900원부터 · 동네 3,900원 · 6km 약 1만 원, 안심이용료 포함)을 함께 보여 줍니다. 2) '마전역'처럼 역 이름으로 찾으면 아파트·상호(…역점)보다 지하철역·출구를 1순위 후보로 올립니다. 3) 알림 토스트는 2초 뒤 자동으로 사라지고, 단계를 넘기면 곧바로 정리됩니다. 4) 최소 금액보다 낮아 회색으로 꺼진 금액 칩에는 '최소 N원' 이유를 붙이고, 회색 결제 버튼에는 [필수 동의] 체크·최소 금액 이유를 버튼 위에 알려 드립니다. 5) 캡처 확인 화면의 초록·노랑 안내 박스 여러 개를 한 개 안내 박스로 합쳤습니다. 6) 픽 올리기 부제를 '서울 가는 길에 이웃 물건 하나 — 출퇴근길에 쓱 픽!'으로 쉽게 풀어썼습니다. 7) 픽 올리기 2단계 아래 빈 공간에 케이크·꽃·서류·열쇠 원터치 칩을 추가했습니다. 8) 내 정보 푸터 사업자정보의 줄바꿈과 우측 여백을 정리하고, 오타와 일반 화면의 개발 문구를 정리했습니다. 9) AI 상담 [전송] 버튼을 입력창 높이에 맞추고 색·글씨 두께를 균형 있게 맞췄습니다. 10) PC·태블릿에서 픽 올리기 [이전] 버튼이 화면 왼쪽 밖으로 밀려 잘리던 하단 바 정렬을 고쳤습니다. 11) 홈 필터에서 자전거·자동차를 고르면 카드·상세·지도의 예상 소요 시간도 그 이동수단 속도로 계산해 보여 줍니다. 12) 의뢰 상세는 '현재 의뢰 금액'과 '픽러너 실수령(수수료 11% 제외)'을 나눠 적고, AI 확인 창은 'AI 추천 금액'과 수수료를 별도로 보여 주며 상세 시트 위에 열려도 제목·닫기 버튼이 선명하게 보입니다. 13) 주소 검색은 결과 0건('검색 결과 없음')과 API·네트워크 오류('검색 오류')를 나눠 안내합니다. 이용약관·수수료 11%·안심이용료 500원·이모지 0%·Pretendard 단일 서체는 그대로입니다.", k: ["실클릭 개선", "역 검색", "이전 버튼"] },
     { t: "v4.5.86 업데이트 · 차분한 톤 안정화 · 캡처 주인공 히어로 · 자동 입력 최신화 · 경량화", d: "2026.12.19", n: false,
       b: "홈 히어로와 내 픽 신뢰 점수의 큰 군청 남색 덩어리를 걷어내고 순백·연회색 바탕 위에 먹색 글씨와 절제된 노란 포인트만 남겼습니다. 홈 히어로는 더 슬림해지고 가장 강력한 [사진 캡처로 올리기](노란 메인 버튼)와 [직접 올리기](라인 버튼)를 첫 화면에 바로 두었으며, 상단을 압축해 390×844 첫 화면에 픽 카드가 2장 이상 시원하게 보입니다. 픽 상세 시트는 하단 고정 버튼 아래까지 불투명 배경을 깔아 뒤쪽 표가 비치지 않게 하고 픽 가방·대행·AI 안내 중복을 줄였고, 픽존 지도는 상단 요약 카드와 바로 아래 목록 첫 줄이 두 번 나오지 않게 했습니다. 캡처 자동 입력은 출발·도착·물건·희망시간·요청메모를 한 번에 읽고 말풍선 상대 이름·프로필·시각·읽음 표시를 무시하며 전화번호·계좌는 가려서만 보관하고 공동현관 비번은 뽑지 않습니다. 김포·검단 지역을 우선으로 주소를 찾고 애매하면 후보 2~3개 중 골라 주소를 확정하며, 지역 밖이면 '아직 서비스 지역이 아니에요'라고 알려 드립니다. 출발·도착이 확정되면 거리와 정액·추천 요금(10원 단위·총액 가장 크게)을 바로 보여 주고 착불·대신 결제·입금이 있으면 등록을 막습니다. '맞아요, 올리기' 확인 화면에서 칸별로 확인·수정하고 자신 없는 칸은 노랗게 표시하며 [자주 가는 곳 저장]으로 이어지고, 인식 실패·주소 미발견 때도 한 줄 붙여넣기나 직접 입력으로 막힘없이 넘어갑니다. 큰 사진은 긴 변 1,600px로 줄이고 회전을 보정해 읽으며 원본 이미지는 처리 후 즉시 버립니다. 24개 주제 밖 AI 질문엔 '잘 모르겠어요, 심부름으로 올려볼까요?'와 [요청 올리기] 버튼으로 답하고, 신규 계정의 가짜 예시 실적은 0건·0원으로 정리했으며 마이크 문구와 말로 픽 잔여 화면을 모두 걷어냈습니다. 픽 올리기 2단계의 무게·인원·속도·사진 등 부가 옵션은 [자세히 보기] 안에 기본 접힘으로 두었습니다.", k: ["차분한 톤", "캡처 자동 입력", "경량화"] },
@@ -33777,7 +33859,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.87")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.88")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44349,7 +44431,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v4.5.87 · 캐시 pickrun-shell-v87";
+      if (dev) dev.textContent = "v4.5.88 · 캐시 pickrun-shell-v88";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -51037,6 +51119,10 @@ body.req-on .req-bar .rb-go {
     if (!fv || !tv) { window.__prDist79 = out; return out; }
     out.band = 4;
     var a = prAddrGeo79(fv), b = prAddrGeo79(tv);
+    /* v4.5.88 — 캡처·한 줄 입력의 긴 주소('구래역 이마트 앞', '…호반서밋 202동 문 앞')도
+       핵심 지명의 동네 좌표로라도 잡아 '거리 계산 중'에서 멈추지 않게 합니다. */
+    if (!a) { try { a = prFallbackGeo88(fv); if (a) rememberGeo(fv, a.lat, a.lng); } catch (e) {} }
+    if (!b) { try { b = prFallbackGeo88(tv); if (b) rememberGeo(tv, b.lat, b.lng); } catch (e) {} }
     if (a && b) {
       var d = Math.round(prHaversine79(a, b));
       if (isFinite(d) && d > 0) {
@@ -51399,9 +51485,17 @@ body.req-on .req-bar .rb-go {
     if (go && goT) {
       if (st === 1) {
         var d1 = !!(from && to);
-        goT.textContent = d1 ? "다음" : (!from ? "출발지를 정해 주세요" : "도착지를 정해 주세요");
-        go.classList.toggle("ready", d1);
-        go.setAttribute("aria-disabled", d1 ? "false" : "true");
+        var oof79 = false;
+        try { oof79 = d1 && (typeof window.prOutArea88 === "function") && (window.prOutArea88(from) || window.prOutArea88(to)); } catch (e) { oof79 = false; }
+        if (oof79) {
+          goT.textContent = "서비스 지역 밖";
+          go.classList.remove("ready");
+          go.setAttribute("aria-disabled", "true");
+        } else {
+          goT.textContent = d1 ? "다음" : (!from ? "출발지를 정해 주세요" : "도착지를 정해 주세요");
+          go.classList.toggle("ready", d1);
+          go.setAttribute("aria-disabled", d1 ? "false" : "true");
+        }
       } else if (st === 2) {
         var d2 = !!item;
         goT.textContent = d2 ? "다음" : "무슨 물건인지 적어 주세요";
@@ -51456,6 +51550,11 @@ body.req-on .req-bar .rb-go {
     if (st === 1) {
       if (!val("req-from")) { toast79("출발지를 먼저 골라 주세요", "alert"); try { openAddrFull("from"); } catch (e) {} return; }
       if (!val("req-to")) { toast79("도착지를 골라 주세요", "alert"); try { openAddrFull("to"); } catch (e) {} return; }
+      if (typeof window.prOutArea88 === "function" && (window.prOutArea88(val("req-from")) || window.prOutArea88(val("req-to")))) {
+        toast79("현재 서비스 지역(김포·검단) 밖이에요 · 김포·검단(인천 서구)에서만 이용할 수 있어요", "alert");
+        try { showToast("현재 서비스 지역(김포·검단) 밖이에요 · 김포·검단(인천 서구)에서만 이용할 수 있어요", "alert", 3200); } catch (e) {}
+        return;
+      }
       goStep79(2);
       return;
     }
@@ -54407,6 +54506,14 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       return;
     }
     box.classList.remove("is-empty");
+    /* v4.5.88 — 서비스 지역(김포·검단) 밖 주소면 엉뚱한 거리·금액 대신 안내를 먼저 보여 줍니다. */
+    var oof85 = false;
+    try { oof85 = (typeof window.prOutArea88 === "function") && (window.prOutArea88(fv) || window.prOutArea88(tv)); } catch (e) { oof85 = false; }
+    if (oof85) {
+      if (main) main.textContent = "현재 서비스 지역(김포·검단) 밖이에요";
+      if (sub) sub.textContent = "김포·검단(인천 서구)에서만 이용할 수 있어요 · 주소를 바꿔 주세요";
+      return;
+    }
     var info = null;
     try { info = (typeof window.prDistInfo79 === "function") ? window.prDistInfo79() : null; } catch (e) {}
     if (info && info.known && info.m > 0) {
@@ -55804,11 +55911,36 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     out.push(qv.replace(/\s*\d+\s*번\s*출구/g, "").trim());
     out.push(qv.replace(/\s*\d+\s*동.*$/, "").trim());
     out.push(qv.replace(/\s*(?:앞|근처|쪽|입구|정문|후문)$/g, "").trim());
+    /* v4.5.88 — 뒤에 붙은 '문 앞'·'앞'·'202동'을 떼어 낸 핵심 지명으로도 찾습니다.
+       예) '구래역 이마트 앞' → '구래역 이마트' / '…호반써밋 202동 문 앞' → '…호반써밋' */
+    var core = (typeof prCorePlace88 === "function") ? prCorePlace88(qv) : qv;
+    if (core && core !== qv) out.push(core);
     var cNo = c.replace(/\d+번출구/g, "").replace(/\d+동.*$/, "");
     if (cNo && cNo !== c) out.push(cNo);
     keys.forEach(function (k) {
       if (c.indexOf(k) === 0 && c.length > k.length + 1) out.push(k + " " + c.slice(k.length));
     });
+    /* v4.5.88 — 행정구역 접두어를 떼고, 붙여 쓴 신도시·아파트 이름을 띄어 씑니다.
+       '인천 서구 원당동검단신도시호반써밋' → '원당동검단신도시호반써밋' → '원당동 검단신도시 호반써밋' */
+    function coreVariants(txt) {
+      var t = String(txt || "").trim();
+      if (!t) return;
+      out.push(t);
+      var noReg = t.replace(/^(?:인천광역시|인천|경기도|김포시|서구|서해구|검단구)\s+/g, "").trim();
+      if (noReg && noReg !== t) out.push(noReg);
+      var sp2 = noReg.replace(/(신도시|아파트|단지|마을|타운)/, "$1 ").replace(/\s+/g, " ").trim();
+      if (sp2 && sp2 !== noReg) out.push(sp2);
+      var mS = noReg.match(/^([가-힣]{2,5}(?:동|읍|면))\s*(.+)$/);
+      if (mS) {
+        out.push(mS[1] + " " + mS[2]);
+        out.push(mS[2]);
+        var sp = mS[2].replace(/(신도시|아파트|단지|마을|타운)/, "$1 ").replace(/\s+/g, " ").trim();
+        if (sp && sp !== mS[2]) out.push(sp);
+        var words = sp.split(" ").filter(function (w) { return w.length >= 2; });
+        if (words.length >= 2) out.push(words[words.length - 1]);
+      }
+    }
+    coreVariants(core);
     var brands = ["이마트24", "이마트", "홈플러스", "롯데마트", "GS25", "세븐일레븐", "파리바게뜨", "맥도날드", "농협", "우체국", "국민은행", "신한은행", "CU"];
     var c2 = c.replace(/([가-힣])(\d)/g, "$1$2");
     brands.forEach(function (br) {
@@ -55824,7 +55956,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     out.push(c);
     var seen = {}, res = [];
     out.forEach(function (v) { v = String(v || "").trim(); if (v && !seen[v]) { seen[v] = 1; res.push(v); } });
-    return res.slice(0, 9);
+    return res.slice(0, 14);
   }
   function v86Resolve(raw) {
     return new Promise(function (resolve) {
@@ -55841,7 +55973,13 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         seen[k] = 1;
         var name = String(c.name).trim().slice(0, 60);
         var addr = String(c.addr || "").trim().slice(0, 90);
-        var inArea = v86InAreaText(name + " " + addr) || v86InAreaLL(lat, lng);
+        /* v4.5.88 — 주소에 다른 시·도가 적혀 있으면(예: '경상남도 거제시 마전동') 같은 동 이름만 보고
+           김포·검단으로 착각하지 않습니다. 좌표가 서비스 범위 안이면 그대로 지역 안으로 봅니다. */
+        var inArea = v86InAreaLL(lat, lng);
+        if (inArea !== true) {
+          var badReg = /(경상남도|경상북도|전라남도|전라북도|충청남도|충청북도|강원특별자치도|강원도|제주특별자치도|제주도|부산|대구|울산|광주|대전|세종|서울특별시|서울시|경기도\s*(?!김포))/.test(addr);
+          inArea = !badReg && (v86InAreaLL(lat, lng) === true || v86InAreaText(name + " " + addr));
+        }
         collected.push({ name: name, addr: addr, lat: lat, lng: lng, inArea: inArea, approx: !!c.approx, cat: String(c.cat || "").trim(), dist: Number(c.dist) || 0 });
       }
       function countIn() { return collected.filter(function (c) { return c.inArea; }).length; }
@@ -55886,11 +56024,13 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
           await nomi(qq);
         }
         if (countIn() === 0) {
-          for (var i = 0; i < vs.length && i < 6 && countIn() === 0; i++) await tryNomi(vs[i]);
+          for (var i = 0; i < vs.length && i < 10 && countIn() === 0; i++) await tryNomi(vs[i]);
         }
         if (countIn() === 0) await tryNomi(qv + " 김포");
         if (countIn() === 0) await tryNomi(qv + " 검단");
-        if (!collected.length) {
+        /* v4.5.88 — 정확한 장소가 안 잡혀도 동네 키워드가 있으면 그 일대 좌표를 후보로 올립니다.
+           (밖 지역 결과만 왔을 때도 약 위치 후보가 있으면 거리 계산이 '거리 계산 중'에서 멈추지 않아요) */
+        if (!collected.length || countIn() === 0) {
           var key = areaKeyword86(qv);
           if (key) { var geo = areaGeo86(key); if (geo) add({ name: v86CleanQ(raw), addr: geo.addr, lat: geo.lat, lng: geo.lng, approx: true }); }
         }
@@ -55977,6 +56117,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     f.masked = !!src.masked;
     f.gate_detected = !!src.gate_detected;
     f.blocked = !!src.blocked;
+    /* v4.5.88 — 캡처·한 줄 입력에서 뽑은 무게(kg)를 확인 화면에 보여 주고 올리기 때 그대로 채웁니다. */
+    f.weight_num = Number(src.weight_kg) || 0;
+    f.weight_kg = f.weight_num > 0 ? (String(f.weight_num).replace(/\.0$/, "") + "kg") : "";
     f.unsure = Array.isArray(src.unsure) ? src.unsure.slice() : [];
     ["from_loc", "to_loc", "item", "want_time", "memo"].forEach(function (k) { if (!f[k] && f.unsure.indexOf(k) < 0) f.unsure.push(k); });
     CF.f = f;
@@ -56000,6 +56143,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       if (seq !== CF.seq) return;
       CF.res[addr] = r;
       if (r.status === "ok" && r.cands && r.cands.length === 1) CF.chosen[addr] = r.cands[0];
+      /* v4.5.88 — 후보가 하나뿐이면(정확한 장소 1개 또는 '약 위치' 1개) 미리 선택해 두어
+         [맞아요, 올리기]만 눌러도 좌표가 함께 넘어가 거리·요금이 바로 계산됩니다. */
+      else if (r.status === "ambiguous" && r.cands && r.cands.length === 1) CF.chosen[addr] = r.cands[0];
       else CF.chosen[addr] = null;
       renderConfirm86();
     }).catch(function () {
@@ -56047,10 +56193,13 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (!a || !b) return null;
     var m = Math.max(1, Math.round(haversine86(a, b)));
     if (a.approx && b.approx && m < 150) return null;   // 같은 동네 중심(약)끼리라 거리로 쓰지 않음
-    var fee = round10(feeForMeters86(m));
-    var reco = round10(Math.max(fee, recoForMeters86(m)));
+    /* v4.5.88 — 확인 화면 숫자 1개로 통일: 캡처·한 줄 입력에 적힌 금액이 있으면 심부름비에 반영하고,
+       요청자 부담 총액 = 심부름비 + 안심이용료 500원 하나만 대표로 보여 줍니다. */
+    var distFee = round10(feeForMeters86(m));
+    var cap = (CF.f && CF.f.price_from_text && Number(CF.f.price)) ? round10(CF.f.price) : 0;
+    var fee = Math.max(distFee, cap);
     var safe = 500;
-    return { m: m, approx: !!(a.approx || b.approx), fee: fee, reco: reco, safe: safe, total: round10(fee + safe), recoTotal: round10(reco + safe) };
+    return { m: m, approx: !!(a.approx || b.approx), fee: fee, distFee: distFee, cap: cap, safe: safe, total: round10(fee + safe) };
   }
 
   function dispName86(c) {
@@ -56096,13 +56245,13 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       if (r.status === "searching") add("wait", lab + " 주소를 찾고 있어요 · 잠깐만요");
       else if (ch && (r.status === "ok" || r.status === "ambiguous")) add("ok", "✓ " + lab + " " + esc(dispName86(ch)) + (ch.addr ? " · " + esc(ch.addr) : "") + (ch.approx ? " (약 위치)" : ""));
       else if (r.status === "ambiguous") add("wait", lab + " 주소 후보가 여러 개예요 · 아래에서 하나를 골라 주세요");
-      else if (r.status === "outside") add("bad", lab + " 주소가 아직 서비스 지역이 아니에요 · 김포·검단(서구)에서만 이용할 수 있어요");
+      else if (r.status === "outside") add("bad", "현재 서비스 지역(김포·검단) 밖이에요 · " + lab + " 주소(" + esc(dispName86((r.cands && r.cands[0]) || {})) + ")는 이용할 수 없어요");
       else if (r.status === "empty") add("wait", lab + " 주소를 못 읽었어요 · 칸을 눌러 직접 적어 주세요");
       else if (r.status === "error") add("bad", lab + " 주소 검색 오류 · 잠시 뒤 다시 시도하거나 칸을 눌러 직접 적어 주세요");
       else add("wait", lab + " 주소를 찾지 못했어요 · 칸을 눌러 직접 적거나 아래에서 다시 읽어 보세요");
     });
     if (!fare && CF.chosen.from && CF.chosen.to) add("wait", "두 주소가 같은 동네(약 위치)로 잡혀 있어요 · 주소를 조금 더 정확히 골라 주시면 거리와 요금을 계산해요");
-    else if (!fare && f.from_loc && f.to_loc) add("wait", "출발·도착 주소가 확정되면 거리와 정액·추천 요금을 바로 보여드려요");
+    else if (!fare && f.from_loc && f.to_loc) add("wait", "출발·도착 주소가 확정되면 거리와 요청자 부담 총액을 바로 보여드려요");
     var priv = [];
     if (f.masked) priv.push("전화번호·계좌번호는 가려서 표시했어요 · 원문은 저장하지 않아요");
     if (f.gate_detected) priv.push("공동현관 비밀번호는 저장하지 않았어요 · 픽 올리기 화면에서 직접 넣어 주세요");
@@ -56151,19 +56300,22 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     /* v4.5.87 — 초록·노랑 안내 박스 여러 개 → 1개 안내 박스 */
     h += guideBox86(f, fare);
     CF_FIELDS.forEach(function (fd) { h += rowHtml86(fd); });
+    if (f.weight_num > 0) {
+      h += '<div class="v86-cf-row" data-k="weight_kg"><span class="k">무게</span><span class="v">' + esc(f.weight_kg) + '</span><span class="edit" aria-hidden="true"></span></div>';
+    }
 
-    /* 거리 · 정액/추천 요금 — 출발·도착 확정 즉시 */
+    /* 거리 · 요청자 부담 총액 1개 — 출발·도착 확정 즉시 */
     if (fare) {
       h += '<div class="v86-cf-fare" id="v86-cf-fare">' +
         '<span class="fl">' + (fare.approx ? '약 ' : '') + '거리 ' + distText86(fare.m) + ' · 출발·도착 확정</span>' +
         '<div class="ft"><span>요청자 부담 총액</span><b id="v86-cf-total">' + fmt(fare.total) + '원</b></div>' +
-        '<div class="fs">정액 <b>' + fmt(fare.fee) + '원</b> · 추천 <b>' + fmt(fare.reco) + '원</b> (총 ' + fmt(fare.recoTotal) + '원) · 안심이용료 <b>500원</b> 포함 · 10원 단위' +
-        (f.price_from_text && f.price ? ' · 캡처 금액 <b>' + fmt(f.price) + '원</b>' : '') + '</div>' +
+        '<div class="fs">심부름비 <b>' + fmt(fare.fee) + '원</b> + 안심이용료 <b>500원</b> · 10원 단위' +
+        (fare.cap && fare.cap > fare.distFee ? ' · 적어 주신 금액 반영' : '') + '</div>' +
       '</div>';
     }
 
     /* 실패 폴백 — 주소 미발견/지역 밖/못 읽음 */
-    var needFb = !f.from_loc || !f.to_loc || CF.res.from.status === "none" || CF.res.from.status === "outside" || CF.res.from.status === "error" || CF.res.to.status === "none" || CF.res.to.status === "outside" || CF.res.to.status === "error";
+    var needFb = !f.from_loc || !f.to_loc || CF.res.from.status === "none" || CF.res.from.status === "error" || CF.res.to.status === "none" || CF.res.to.status === "error";
     if (needFb) {
       h += '<div class="v86-cf-fallback" id="v86-cf-fallback"><b>주소를 못 찾았어요 · 이렇게 해보세요</b>' +
         '<span>카톡·문자 내용을 한 줄로 붙여넣으면 다시 읽어 드려요. 직접 입력해도 돼요.</span>' +
@@ -56174,8 +56326,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
 
     var foot = $("v86-cf-foot");
     if (foot) {
+      var outside86 = CF.res.from.status === "outside" || CF.res.to.status === "outside";
       foot.innerHTML = '<button type="button" class="v86-cf-save" onclick="v86SaveFav()">자주 가는 곳 저장</button>' +
-        '<button type="button" class="v86-cf-ok" id="v86-cf-ok" onclick="v86ConfirmOK()"' + (f.blocked ? ' disabled aria-disabled="true"' : '') + '>맞아요, 올리기</button>';
+        '<button type="button" class="v86-cf-ok" id="v86-cf-ok" onclick="v86ConfirmOK()"' + ((f.blocked || outside86) ? ' disabled aria-disabled="true"' : '') + '>' + (outside86 ? '서비스 지역 밖' : '맞아요, 올리기') + '</button>';
     }
     body.innerHTML = h;
     if (CF.edit) {
@@ -56305,6 +56458,11 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
   window.v86ConfirmOK = function () {
     var f = CF.f || {};
     if (f.blocked) { toast(f.blocked_reason || "착오·대신 결제·입금 요청은 등록할 수 없어요", "alert"); return; }
+    /* v4.5.88 — 서비스 지역(김포·검단) 밖 주소는 엉뚱한 금액 없이 안내만 띄우고 진행을 막습니다. */
+    if (CF.res.from.status === "outside" || CF.res.to.status === "outside") {
+      toast("현재 서비스 지역(김포·검단) 밖이에요 · 김포·검단(인천 서구)에서만 이용할 수 있어요", "alert", 3200);
+      return;
+    }
     var a = CF.chosen.from, b = CF.chosen.to;
     var fare = fare86();
     try { v86CloseConfirm(); } catch (e) {}
@@ -56324,13 +56482,26 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       try { if (f.memo) { var nt = $("req-note"); if (nt) { nt.value = f.memo; nt.dispatchEvent(new Event("input", { bubbles: true })); } var nt2 = $("v85-note-input"); if (nt2) nt2.value = f.memo; } } catch (e) {}
       try { applyWantTime86(f); } catch (e) {}
       try {
-        if (f.price_from_text && f.price) {
-          var base = Math.max(fare ? fare.fee : 3400, Number(f.price) || 3400);
-          selectedPrice = Math.max(3400, Math.min(500000, round10(base)));
-          var pin = $("req-price"); if (pin) pin.value = selectedPrice.toLocaleString();
-        } else if (fare) {
+        if (f.weight_num > 0) {
+          var wk86 = $("req-weight-kg");
+          if (wk86) {
+            wk86.value = String(f.weight_num);
+            try { wk86.dispatchEvent(new Event("input", { bubbles: true })); } catch (e2) {}
+            try { if (typeof onWeightKgInput === "function") onWeightKgInput(); } catch (e2) {}
+          }
+          try { selectedWeightKg = f.weight_num; weightMode = "direct"; } catch (e2) {}
+        }
+      } catch (e) {}
+      try {
+        /* v4.5.88 — 확인 화면의 '요청자 부담 총액'과 결제 화면 총액이 같은 숫자가 되도록
+           fare.fee(심부름비, 입력 금액 반영) 하나로 통일합니다. */
+        if (fare) {
           selectedPrice = Math.max(3400, Math.min(500000, round10(fare.fee)));
           var pin2 = $("req-price"); if (pin2) pin2.value = selectedPrice.toLocaleString();
+        } else if (f.price_from_text && f.price) {
+          var base = Math.max(3400, Number(f.price) || 3400);
+          selectedPrice = Math.max(3400, Math.min(500000, round10(base)));
+          var pin = $("req-price"); if (pin) pin.value = selectedPrice.toLocaleString();
         }
       } catch (e) {}
       try { if (typeof hideReqSum === "function") {} } catch (e) {}
@@ -56736,6 +56907,209 @@ body.req-on .req-bar .rb-go { min-width: 0 !important; box-sizing: border-box !i
     try { watchWizard87(); } catch (e) {}
     try { syncPriceReason87(); } catch (e) {}
   }, 350);
+})();
+</script>
+
+<style id="v4588-css">
+/* ══════════════════════════════════════════════════════════════════════
+   픽런 v4.5.88 — 아이폰 맞춤 · 빈 화면 · 글씨 투박함 완화 · 카톡 인앱 여백
+   ══════════════════════════════════════════════════════════════════════ */
+/* 5) iOS 글씨 자동 확대 차단 & Pretendard 강제 · 투박한 굵기 800 → 700 */
+html, body { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body, button, input, textarea, select { font-family: "Pretendard Variable", "Pretendard Extra", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif !important; }
+:is(.ps-step.current .ps-dot, .ps-step.current .ps-label, .af-hl, .addr-full-list .af-row .af-t .af-hl, .af-ri-chips .af-hl, .btn.btn-final, .cplus, .v567-warn b, .af-cur, .af-dep66, .pr-bub, #tab-calls #call-list .call-card.v2 .cc-add2.added .cc-num, .course-float .cf-k, #call-list .call-card.v2 .cc-price .num, .trk-go.trk-go-photo .tg-txt span, .michint70 b, .aim70 b, .ck70, .cc-add2.added .cc-num, .v53-mapctl button.on, #tab-map.map46 .m46-tab.active, .act-tab.active, .talk-chip.active, #tab-mypickgo .my-page-head .my-head-t h1, #tab-mypickgo .my46-account .ma-id b, #my-guest-card53 .my71-pb b, #tab-mypickgo .my46-bat .mb46-v, #tab-mypickgo .my71-sum button b, .tabbar .tab-btn.active > span:last-child, .tabbar .tab-btn.active > span:not(.tab-hl):not(.fab), .st72 .s72-labs b.now, .trk-go.trk-go-arrive .tg-txt span, #tab-calls #call-list .call-card.v2 .cc-price .num, #call-list .call-card.v2 .cc-price .num, .map-calls .call-card.v2 .cc-price .num, #call-list .call-card.v2 .cc-add2 .cplus, .map-calls .call-card.v2 .cc-add2 .cplus, .cc-net74 .num, #call-list .call-card.v2 .cc-add2 .cplus, #call-list .call-card.v2 .cc-add2 .ck70, #tab-calls #call-list .call-card.v2 .cc-add2.added, #call-list .call-card.v2 .cc-add2.added, .map-calls .call-card.v2 .cc-add2.added, #tab-map.map46 #map-call-list .call-card.v2 .cc-add2.added, #tab-calls #call-list .call-card.v2 .cc-add2.added .cc-num, #tab-calls #call-list .call-card.v2 .cc-add2 .cc-num, #call-list .call-card.v2 .cc-add2 .cc-num, .map-calls .call-card.v2 .cc-add2 .cc-num, .cc-add2.added .cc-num, #tab-map.map46 .m46-tabs .m46-seg .m46-tab b, .m46-seg .m46-tab b, #tab-map.map46 .m46-tabs .m46-seg .m46-tab.active, .m46-seg .m46-tab.active, #tab-map #map-call-list .m59-amt, #map-call-list .m59-amt, #map-call-list .mcall .mc-l3 .cc-net74 .num, .qc53 .qc-n75, .qc53 .qc-t, .qc53 .qc-t b, .qc53 .qc-t i, .qc53 .qc-x, #live-strip #live-strip-text, #live-strip .ls-cta73 .ls-count, #live-strip .ls-cta73 .ls-go, #live-strip .ls-cta73 .ls-go, .af75-kind.on, .af75-done, .af75-pin-set, .af75-pin-mark span, .af75-pin-name b, .af75-dlg-tag, .af75-dlg-card h3, .af75-dlg-main, .af75-dlg-sub, #call-list .call-card.v2 .cc-net74 b.num, #map-call-list .mcall .cc-net74 b.num, #tab-mypickgo .mb46-ring b, .tab-btn .tab-bag78, #w79-prog-t b, #tab-request .req-step .rs-no, .v579-paynote b, .v579-payinfo b, .v580-cc-t, .v580-cc-no, .v580-cc-yes, #tab-calls .pr-hero.compact .ph-copy b, #tab-calls .pr-hero.compact .pr-voice-btn, #tab-calls .pr-hero.compact .pr-voice-btn span, #consent-modal .cs-row b em, #consent-modal .cs-all b, #scan-modal .scan-main-btn .sm-body b, #tab-calls #call-list .call-card.v2 .cc-net74 b.num, #call-list .call-card.v2 .cc-net74 b.num, #scan-modal .sheet-title, #auth-modal .auth-consent-row .acb-t em, .tabbar .tab-btn.active:not(.center) > span:not(.tab-hl), #tab-calls #call-list .call-card.v2 .cc-main .cc-add2, #call-list .call-card.v2 .cc-main .cc-add2, #map-call-list .call-card.v2 .cc-add2, .map-calls .call-card.v2 .cc-add2, .mcall .mc-add, #tab-map.map46 #map-call-list .mcall .mc-add, #tab-mypickgo .v84-tr-grade, .v84-req-close, .v84-exhead b, .v85-title, .v85-hero-k, .v85-hero-copy b, .v85-hero-cta, .v85-cat, .v85-safe-strip b, #tab-calls .list-tools .lt-count, .v85-counts b, #call-list .call-card.v2 .cc-title, #call-list .call-card.v2 .cc-whenchip, #call-list .call-card.v2 .cc-net74 .num, #call-list .call-card.v2 .cc-net74 .won, #call-list .call-card.v2 .cc-add2, #call-list .call-card.v2 .cc-add2.more, #call-list .call-card.v2 .cc-add2.added, .v85-st-c, .v85-st.on em, #v85-rt-map .v85-rm-info b, #v85-rt-map .v85-rm-info .v85-rm-arrow, #w79-step3 .v579-paynote b, #w79-step3 .amount-input, #w79-step3 .amount-unit, #w79-step3 .quick-amt, #w79-step3 .quick-amt.low, #w79-step3 .quick-amt.off, #w79-step3 .quick-amt:disabled, #w79-step3 .reco-fee b, #w79-step3 .fee-guard b, #w79-step3 .reco-fee button, .v85-total-box .v85-tb-top span, .v85-total-box .v85-tb-top b, .v85-total-box .v85-tb-sub b, .v85-total-box .v85-tb-info, #w79-step3 .pp-card .pp-name, #w79-step3 .pp-card .pp-change, .v85-note-row label, #req-consent-box .v85-consent-main, #req-consent-box .v85-consent-more, body.req-on .req-bar .w79-back, body.req-on .req-bar .rb-go, #call-sheet-body .sh-name, #call-sheet-body .sheet-hero .sh-won, #call-sheet-body .fc59-row.net .fc59-v, .v85-wait-card .v85-wc-top b, .v85-wc-dot, .v85-wc-st.on em, .v85-dn-i, #call-sheet-body .sheet-go-cta.v85-sticky, #call-sheet-body .sheet-bag-cta, .v85-earn-k, .v85-earn-v, .v85-earn-v small, .v85-trust-l b, .v85-trust-r b, .v85-trust-r span, .v85-bag-head b, .v85-bag-head span, .v85-bag-slot.on, .v85-nowpick .v85-np-head b, .v85-nowpick .v85-np-title, .v85-p3-dot, .v85-p3.on em, .v85-empty-pick button, .v85-auth-login b, .v85-ai-badge, .v85-ai-tools button, .v53-pq .pq-mark .v85-pq-p, .v85-dash-head h1, .v85-trust3 b, .v85-map-card .v85-mc-title, .v85-map-card .v85-mc-price b, .v85-map-card .v85-mc-btns button, .v86-hero-k, .v86-hero-head b, .v86-hero-btns button, .v86-scan-fallback b, .v86-scan-fallback button, .v86-cf-title, .v86-cf-row .k, .v86-cf-row .v, .v86-cf-row .edit, .v86-cf-panel .pl, .v86-cf-cand b, .v86-cf-cand .pick, .v86-cf-fare .fl, .v86-cf-fare .ft span, .v86-cf-fare .ft b, .v86-cf-fare .fs b, .v86-cf-save, .v86-cf-ok, .v86-cf-fallback > b, .v86-cf-fallback button, .v86-ai-go, .v86-hero-fare b, #w79-step3 #v87-minwhy b, body.req-on .req-bar .v87-paywhy, .v86-cf-guide .gl-t b, #tab-request #v87-quickitems .v87-qi-k, #tab-request #v87-quickitems .v87-qi, #voice-modal .v-input-row .v-send, #ai-modal .ai-head .sheet-title, .ai-fee .ai-value, #call-sheet-body .fc59-row.nowreq .fc59-v) { font-weight: 700 !important; }
+
+/* 6) 아이폰 카톡 인앱 하단 여백 — 탭바(71px + 아래 여백) 위로 푸터·목록이 올라오게 */
+#app-main, .app-main { padding-bottom: calc(118px + env(safe-area-inset-bottom)) !important; }
+body.req-on #app-main { padding-bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
+#tab-mypickgo .my-foot { padding-bottom: 26px !important; margin-bottom: 8px !important; }
+#tab-mypickgo { padding-bottom: 12px !important; }
+#tab-map.map46 { height: calc(100% - 92px - env(safe-area-inset-bottom)) !important; }
+#tab-map.map46 .m46-sheet { padding-bottom: 10px !important; }
+#tab-map.map46 #map-call-list { padding-bottom: 22px !important; }
+
+/* 1) 빈 화면(근처에 열린 픽이 아직 없어요) 안내문이 하단 탭바에 걸리지 않게 */
+#call-list .empty-sign { padding: 18px 16px 20px !important; gap: 5px !important; }
+#call-list .empty-sign .es-badge { margin-bottom: 4px !important; }
+#call-list .empty-sign .es-acts { margin-top: 10px !important; }
+#tab-calls .zone-live { padding-bottom: 10px !important; }
+
+/* 4) 친구 초대 문구 … 잘림 해소 — 두 줄까지 자연스럽게 줄바꿈 */
+#tab-calls .ref-banner .rb-s, #ref-banner .rb-s {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  line-height: 1.4 !important; word-break: keep-all !important;
+}
+#tab-calls .ref-banner .rb-t { white-space: normal !important; line-height: 1.32 !important; }
+#tab-calls .ref-banner .rb-body { flex: 1 1 auto !important; min-width: 0 !important; }
+#tab-calls .ref-banner .rb-cta { flex: 0 0 auto !important; white-space: nowrap !important; }
+
+/* 3) 카톡 인앱 우측 가장자리 P(페이지) 핸들에 주요 버튼이 가리지 않게 우측 안전 여백 */
+.v578-empty.v581-guest .v578-empty-pri { max-width: 286px !important; }
+#tab-map.map46 .map-locate, #tab-map .map-locate { right: 56px !important; }
+#tab-map.map46 .map-zoomctl { right: 12px !important; }
+
+/* 8) AI 크기·무게 확인 — 질문/답 표시, 키보드가 올라와도 [묻기]가 가리지 않게 */
+#ai-modal .ai-qecho {
+  margin: 0 0 8px; padding: 9px 11px; border-radius: 10px;
+  background: #F2F4F6; color: #191F28; font-size: 13px; font-weight: 600; line-height: 1.45;
+}
+#ai-modal .ai-qecho b { color: #1B64DA; font-weight: 700; margin-right: 4px; }
+#ai-modal .ai-input-row { position: sticky; bottom: 0; z-index: 3; background: #FFFFFF; padding-top: 8px; padding-bottom: 2px; }
+#ai-modal .ai-chips { flex-wrap: wrap; }
+#ai-modal .modal-sheet { max-height: 88dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+body.ai-kb-on #ai-modal { align-items: flex-start !important; }
+</style>
+
+<script id="v4588-script">
+(function () {
+  "use strict";
+  /* ── 11) 서비스 지역(김포·검단) 판정 · 핵심 지명 좌표 폴백 ───────────── */
+  function inAreaText88(s) {
+    return /(김포|검단|서해구|인천\s*서구|마전|당하|불로|원당|왕길|오류|풍무|구래|장기|운양|사우|마산|감정|걸포|북변|고촌|양촌|통진|대곶|월곶|하성|완정)/.test(String(s || ""));
+  }
+  function inAreaLL88(lat, lng) {
+    var a = Number(lat), o = Number(lng);
+    if (!isFinite(a) || !isFinite(o) || !a || !o) return null;
+    return a >= 37.50 && a <= 37.74 && o >= 126.46 && o <= 126.84;
+  }
+  function areaKey88(s) {
+    var keys = ["풍무", "구래", "마산", "장기", "운양", "걸포", "사우", "마전", "당하", "원당", "불로", "완정", "검단"];
+    var t = String(s || "");
+    for (var i = 0; i < keys.length; i++) if (t.indexOf(keys[i]) >= 0) return keys[i];
+    if (/김포/.test(t)) return "김포";
+    if (/검단|서구|서해구/.test(t)) return "검단";
+    return "";
+  }
+  function geoFromTable88(text) {
+    var s = String(text || "");
+    if (!s) return null;
+    try {
+      if (typeof PR_AREA_GEO !== "undefined" && PR_AREA_GEO) {
+        var k = areaKey88(s);
+        if (k) {
+          for (var i = 0; i < PR_AREA_GEO.length; i++) {
+            if (PR_AREA_GEO[i][0] === k) return { lat: PR_AREA_GEO[i][1], lng: PR_AREA_GEO[i][2] };
+          }
+        }
+        var core = (typeof prCorePlace88 === "function") ? prCorePlace88(s) : s;
+        for (var j = 0; j < PR_AREA_GEO.length; j++) {
+          if (core && core.indexOf(PR_AREA_GEO[j][0]) >= 0) return { lat: PR_AREA_GEO[j][1], lng: PR_AREA_GEO[j][2] };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function fallbackGeo88(text) {
+    var s = String(text || "");
+    if (!s) return null;
+    try {
+      if (typeof prGeoCache !== "undefined" && prGeoCache) {
+        var core = (typeof prCorePlace88 === "function") ? prCorePlace88(s) : s;
+        if (prGeoCache[s] && typeof prGeoCache[s].lat === "number") return prGeoCache[s];
+        if (core && prGeoCache[core] && typeof prGeoCache[core].lat === "number") return prGeoCache[core];
+        var best = null, bl = 0;
+        for (var k in prGeoCache) {
+          var g = prGeoCache[k];
+          if (!g || typeof g.lat !== "number") continue;
+          var hit = (core && (core.indexOf(k) >= 0 || k.indexOf(core) >= 0)) || s.indexOf(k) >= 0 || (k.indexOf(s) >= 0 && s.length >= 2);
+          if (hit && k.length > bl) { bl = k.length; best = g; }
+        }
+        if (best) return best;
+      }
+    } catch (e) {}
+    return geoFromTable88(s);
+  }
+  function outArea88(text) {
+    var s = String(text || "").trim();
+    if (!s) return false;
+    if (/^(현재\s*위치|현위치)$/.test(s) || /(내\s*위치|현\s*위치)$/.test(s)) return false;
+    var g = fallbackGeo88(s);
+    if (g) {
+      var inside = inAreaLL88(g.lat, g.lng);
+      if (inside === true) return false;
+      if (inside === false) return true;
+    }
+    if (inAreaText88(s)) return false;
+    if (/(서울|강남|양재|잠실|홍대|여의도|판교|분당|수원|부천|일산|파주|송파|마포|용산|성남|안양|안산|화성|평택|인천\s*(?:남동|연수|부평|계양|미추홀))/.test(s)) return true;
+    return false;
+  }
+  window.prInAreaText88 = inAreaText88;
+  window.prInAreaLL88 = inAreaLL88;
+  window.prFallbackGeo88 = fallbackGeo88;
+  window.prOutArea88 = outArea88;
+
+  /* ── 8) AI 크기·무게 확인 — 키보드가 올라와도 시트·[묻기]가 가리지 않게 ── */
+  function aiKb88() {
+    var m = document.getElementById("ai-modal");
+    if (!m) return;
+    var open = !m.classList.contains("hidden");
+    var vv = window.visualViewport;
+    if (!open) { document.body.classList.remove("ai-kb-on"); return; }
+    if (!vv) return;
+    var kb = Math.max(0, window.innerHeight - vv.height);
+    var on = kb > 120;
+    document.body.classList.toggle("ai-kb-on", on);
+    var sheet = m.querySelector(".modal-sheet");
+    if (!sheet) return;
+    if (on) {
+      sheet.style.maxHeight = Math.max(220, Math.round(vv.height - 14)) + "px";
+      sheet.style.marginBottom = Math.round(kb) + "px";
+    } else {
+      sheet.style.maxHeight = "";
+      sheet.style.marginBottom = "";
+    }
+  }
+  window.addEventListener("resize", aiKb88);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", aiKb88);
+    window.visualViewport.addEventListener("scroll", aiKb88);
+  }
+  var aiObs = setInterval(function () {
+    try {
+      var m = document.getElementById("ai-modal");
+      if (m && !m.classList.contains("hidden")) aiKb88();
+    } catch (e) {}
+  }, 500);
+
+  /* ── 1) 빈 화면일 때 안내문이 탭바에 걸리지 않게 목록으로 부드럽게 이동 ── */
+  try {
+    if (typeof window.renderCalls === "function" && !window.renderCalls.__v88) {
+      var origRC88 = window.renderCalls;
+      var wrappedRC88 = function () {
+        var r = origRC88.apply(this, arguments);
+        try {
+          var tab = document.getElementById("tab-calls");
+          if (tab && !tab.classList.contains("hidden") && typeof routeIsSet === "function" && routeIsSet()) {
+            var es = document.querySelector("#call-list .empty-sign");
+            if (es && !window.__v88EmptyScroll) {
+              window.__v88EmptyScroll = 1;
+              setTimeout(function () {
+                window.__v88EmptyScroll = 0;
+                try {
+                  var main = document.getElementById("app-main");
+                  var top = document.getElementById("kr-top");
+                  if (!main) return;
+                  var mr = main.getBoundingClientRect();
+                  var er = es.getBoundingClientRect();
+                  var tr = top ? top.getBoundingClientRect() : null;
+                  var stickyH = tr ? Math.max(0, tr.bottom - mr.top) : 0;
+                  var tabTop = window.innerHeight - 86;
+                  if (er.bottom > tabTop) {
+                    var want = er.top - mr.top - stickyH - 8;
+                    if (want > 0) main.scrollTo({ top: Math.max(0, main.scrollTop + want), behavior: "smooth" });
+                  }
+                } catch (e) {}
+              }, 140);
+            }
+          }
+        } catch (e) {}
+        return r;
+      };
+      wrappedRC88.__v88 = 1;
+      window.renderCalls = wrappedRC88;
+    }
+  } catch (e) {}
 })();
 </script>
 

@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.87"
+APP_VERSION = "4.5.88"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -685,6 +685,17 @@ def ai_distance_m(row):
         near = int(row["near_m"] or 0)
     except (TypeError, ValueError):
         near = 0
+    if near > 0:
+        return near
+    # v4.5.88 — DB의 near_m이 0(시드·고정 테스트 픽)이어도 serialize_calls와 같은 기준(기준점→출발 좌표)으로
+    # 거리를 계산해, 화면에 거리가 떠 있는데 AI가 '주소를 넣으면 계산'이라고 답하던 모순을 없앱니다.
+    try:
+        cid = str(row["id"] or "")
+        sg = SEED_GEO.get(cid) if "SEED_GEO" in globals() else None
+        if sg and sg.get("from"):
+            return int(haversine_m(PR_ANCHOR_LAT, PR_ANCHOR_LNG, sg["from"][0], sg["from"][1]))
+    except (KeyError, IndexError, TypeError, ValueError):
+        pass
     return near
 
 
@@ -706,6 +717,9 @@ def ai_analyze_call(row):
     large = int(row["large_item"] or 0)
     two = int(row["two_person"] or 0)
     level = int(row["level_carry"] or 0)
+    # v4.5.88 — 케이크·꽃은 level_carry 값이 비어 있어도 정책상 차량 수평 운반입니다.
+    if "케이크" in item or "꽃" in item:
+        level = 1
     living = str(row["living_type"] or "")
 
     # 1) 예상 크기·무게
@@ -734,15 +748,22 @@ def ai_analyze_call(row):
     if pack:
         size += f" / 포장 {pack}"
 
-    # 2) 혼자 vs 2인
+    # 2) 혼자 vs 2인 — 크기(한 손 / 두 손)와 같은 기준으로 답합니다.
     if people >= 2:
         who = f"{people}인 필요 · 요청자가 {people}인 운반으로 올린 픽이에요"
+    elif "케이크" in item or "꽃" in item:
+        who = "혼자 가능 · 두 손으로 수평을 유지해 받쳐 드세요(차량 수평 운반)"
     elif large or two or kg > 7:
         who = "2인 권장 · 혼자는 무리예요(계단·엘리베이터에서 특히)"
     elif kg >= 5:
-        who = "혼자 가능하지만 2인이면 편해요(계단이 있으면 2인 권장)"
+        who = "혼자 가능하지만 2인이면 편해요 · 두 손으로 받쳐 드세요(계단이 있으면 2인 권장)"
+    elif kg >= 3:
+        who = "혼자 가능 · 두 손으로 받쳐 드는 무게예요(한 손으로는 무거워요)"
     else:
-        who = "혼자 가능 · 한 손으로 들 수 있는 무게예요"
+        if kg > 0:
+            who = "혼자 가능 · 한 손으로 들 수 있는 무게예요"
+        else:
+            who = "혼자 가능 · 한 손(가방·봉투 하나)으로 들 수 있는 픽이에요"
 
     # 3) 이동수단
     if near:
@@ -817,10 +838,10 @@ def ai_eta_answer(row):
         speed, label = 250 if mode_txt != "kick" else 220, ("자전거" if mode_txt != "kick" else "킥보드")
     else:
         speed, label = 70, "도보"
-    if int(row["level_carry"] or 0):
+    if int(row["level_carry"] or 0) or "케이크" in str(row["item"] or "") or "꽃" in str(row["item"] or ""):
         speed, label = 400, "차량"
     mins = max(1, int(round(near / speed)))
-    tail = "(수평 고정)" if int(row["level_carry"] or 0) else ""
+    tail = "(수평 고정)" if (int(row["level_carry"] or 0) or "케이크" in str(row["item"] or "") or "꽃" in str(row["item"] or "")) else ""
     return f"{dist_txt} · {label} 약 {mins}분{tail}"
 
 
@@ -858,6 +879,9 @@ def ai_facts(row):
         people = max(1, int(row["people_needed"] or 1))
     except (TypeError, ValueError):
         people = 1
+    level = int(row["level_carry"] or 0)
+    if "케이크" in item or "꽃" in item:
+        level = 1
     return {
         "item": item,
         "kg": kg,
@@ -866,7 +890,7 @@ def ai_facts(row):
         "people": people,
         "large": int(row["large_item"] or 0),
         "two": int(row["two_person"] or 0),
-        "level": int(row["level_carry"] or 0),
+        "level": level,
         "transit": str(row["transit"] or ""),
     }
 
@@ -911,6 +935,10 @@ def ai_reply_for(row, question="", focus=""):
     level_note = "차량 수평 운반이라 차량 픽러너만 수락할 수 있어요. " if f["level"] else ""
 
     if focus == "people":
+        if f["level"]:
+            return (f"{item}{j('은', '는')} {kg_txt} · 차량 수평 운반이 필요한 픽이라 픽러너가 차량으로 평평하게 옮겨요. "
+                    f"혼자 들 수는 있지만 두 손으로 수평을 잡아 차에 실어 주세요."
+                    + (f" {dist} 거리예요." if dist else ""))
         if f["people"] >= 2:
             return (f"{item}{j('은', '는')} {f['people']}명이 함께 드는 픽이에요. 혼자 들기엔 {kg_txt}이라 "
                     "계단이나 엘리베이터에서 무리가 갈 수 있어요.")
@@ -921,6 +949,10 @@ def ai_reply_for(row, question="", focus=""):
         if kg >= 5:
             mid = f"{dist}라서 걷기보다 자전거·차량이 편해요." if dist else "계단이 있으면 두 명이 나아요."
             return (f"{item}{j('은', '는')} {kg_txt} · 두 손이 꼭 필요한 무게예요. 혼자 들 수는 있지만 {mid}")
+        if kg >= 3:
+            tail = f" {walk} 거리라 손에 들고 걸어도 부담은 적어요." if walk else ""
+            return (f"{item}{j('은', '는')} {kg_txt} · 혼자 들 수는 있지만 한 손으로는 무거워 두 손으로 받쳐 드세요."
+                    f"{tail} {level_note}".strip())
         if kg > 0:
             tail = f" {walk} 거리라 손에 들고 걸어도 부담은 적어요." if walk else ""
             return (f"{item}{j('은', '는')} {kg_txt} · 한 손으로 들 수 있는 무게라 혼자 충분해요."
@@ -1394,16 +1426,18 @@ AI_RULE_TOPICS = (
      "· 매칭 직후·출발 전 실수 취소 → 무료·전액 환불\n"
      "· 출발 후 취소 → 제한(승인 시 기본료 2,000원 + 이동 구간 50% 보상)\n"
      "· 판매자 노쇼·헛걸음 → 픽러너 기본료 2,000원 보상 후 차액 환불 · 매칭 후 15분 미출발 → 자동 취소·전액 환불"),
-    ("지연·노쇼", ("지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수", "안와", "안옴"),
+    ("지연·노쇼", ("지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수", "안와", "안옴", "지연 보상", "지연보상"),
      "먼저 채팅으로 도착 예정 시간을 확인해 보세요.\n"
      "· 약속 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감(25%·최대 30%)되고 차감분은 올리신 분께 전액 환급돼요\n"
      "· 60분을 넘긴 픽은 수수료 없이 취소·전액 환불\n"
      "· 픽러너가 못 가게 되면 자동 재매칭, 안 되면 전액 환불 · 계속 끊기면 앱 내 신고(노쇼는 3진 아웃)\n"
      "· 위협을 느끼면 상단 '안심센터' → 확인 후 112 연결(경로·기록 보호 저장)"),
-    ("파손·분실", ("파손", "하자", "고장", "깨", "불량", "분실", "사라졌"),
-     "픽런은 이동·전달만 중개하고 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n"
-     "· 완료 기준: 물건 사진 1장 + 문 앞 사진 1장 · 수령 확정 전 이상이 보이면 채팅에 사진을 남기고 신고해 주세요\n"
-     "· 수령 확정 이후의 하자·환불 다툼은 판매자와 맡기는 분 사이에서 해결 · 30만 원 이상 고가품은 배상 제외 동의 후 이용"),
+    ("파손·분실·보상", ("파손", "하자", "고장", "깨", "불량", "분실", "사라졌", "사라", "잃어버", "잃어", "없어졌", "망실", "훼손", "보상", "배상", "최대 얼마", "얼마 보상", "얼마까지", "어디까지 보상", "손해"),
+     "운송 중 파손·분실의 배상 의무자는 해당 픽러너 본인이에요(회사는 직접 배상하지 않아요).\n"
+     "· 배상 한도: 영수증·구매내역으로 확인된 실제 손해액, 권장 상한 1건당 최대 30만 원(픽러너 본인 배상)\n"
+     "· 30만 원 이상 고가품은 '회사 배상 제외·본인 책임' 동의 후 이용할 수 있어요\n"
+     "· 회사는 통신판매중개자로서 정산 보류·증거 패키지 제공·분쟁 중재만 지원해요\n"
+     "· 완료 기준: 픽업 사진 1장 + 문 앞 사진 1장 · 이상이 보이면 채팅에 사진을 남기고 바로 신고해 주세요"),
     ("직거래·제재", ("직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지", "제재", "차단"),
      "앱 밖 직거래 유도와 연락처·계좌 공유는 금지예요. 채팅에 번호·계좌를 쓰면 자동으로 가려지고 경고가 표시돼요.\n"
      "· 1회 위반 경고 → 2회 7일 정지 → 3회 영구 정지 + 동일 명의 재가입 차단\n"
@@ -1481,7 +1515,10 @@ AI_UNKNOWN_ANSWER = "잘 모르겠어요, 심부름으로 올려볼까요?"
 def ai_help_rule_score(question):
     """v4.5.86 규칙 엔진 점수 — 질문에 맞는 24개 주제의 (이름, 점수, 답변).
 
-    v4.5.85에서 \\s+ 로 이중 이스케이프돼 공백이 합쳐지지 않던 문제를 고칩니다.
+    v4.5.87에서 \\s+ 로 이중 이스케이프돼 공백이 합쳐지지 않던 문제를 고칩니다.
+    v4.5.88 — '얼마' 같은 짧은 공통 단어가 분실·보상 질문을 요금으로 끌고 가던 것을 막습니다:
+    한 주제에서 여러 키워드가 걸리면 보너스를 주고, '잃어버리면·보상·분실·파손'처럼 긴 핵심
+    단어가 '얼마'보다 항상 우선하도록 가중치를 길이에 비례해 높였습니다.
     """
     s = re.sub(r"\s+", " ", str(question or "")).strip().lower()
     best, best_score, best_ans = None, 0, None
@@ -1489,9 +1526,13 @@ def ai_help_rule_score(question):
         return None, 0, None
     for name, keys, ans in AI_RULE_TOPICS:
         score = 0
+        hits = 0
         for k in keys:
             if k.lower() in s:
-                score += len(k) + (2 if re.search(r"[가-힣]", k) else 0)
+                hits += 1
+                score += len(k) * 2 + (3 if re.search(r"[가-힣]", k) else 1)
+        if hits >= 2:
+            score += 8
         if score > best_score:
             best, best_score, best_ans = name, score, ans
     return best, best_score, best_ans
@@ -1500,13 +1541,13 @@ def ai_help_rule_score(question):
 def ai_help_rule_hit(question):
     """v4.5.86 규칙 엔진 — 질문에 맞는 24개 주제가 있으면 True. (0원·무제한 1차 응대)"""
     _best, best_score, _ans = ai_help_rule_score(question)
-    # 두 글자 이하 아주 약한 매칭(예: '얼마')은 규칙으로 확정하지 않습니다
-    return best_score >= 3
+    # 두 글자 이하 아주 약한 매칭(예: '얼마' 한 단어)은 규칙으로 확정하지 않습니다
+    return best_score >= 5
 
 
 def ai_help_rule_answer(question):
     _best, best_score, best_ans = ai_help_rule_score(question)
-    if best_score >= 3:
+    if best_score >= 5:
         return best_ans
     return None
 
@@ -1610,7 +1651,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v87";
+const CACHE_NAME = "pickrun-shell-v88";
 const SHELL = [
   "/",
   "/terms",
@@ -1731,7 +1772,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4587"
+SEED_VERSION = "4588"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -6744,23 +6785,99 @@ def _voice_leading_place(rest):
 
 
 def _voice_find_item(text):
+    """v4.5.88 — 물건은 가장 앞에 나온 물건 단어부터 시작해 바로 뒤에 붙은 물건 단어까지
+    한 덩어리로 묶습니다. (`노트북 충전기` → `노트북`만 뽑던 것을 둘 다 유지)"""
+    s = str(text or "")
     best = None
     for w in VOICE_ITEM_WORDS:
-        pos = text.find(w)
-        if pos < 0:
-            continue
-        if best is None or pos < best[0] or (pos == best[0] and len(w) > len(best[1])):
-            best = (pos, w)
-    return best
+        start = 0
+        while True:
+            pos = s.find(w, start)
+            if pos < 0:
+                break
+            end = pos + len(w)
+            phrase = w
+            for _ in range(2):
+                rest = s[end:]
+                m2 = re.match(r"\s*", rest)
+                sp = m2.end() if m2 else 0
+                nxt = None
+                for w2 in VOICE_ITEM_WORDS:
+                    if rest[sp:].startswith(w2) and (nxt is None or len(w2) > len(nxt)):
+                        nxt = w2
+                if not nxt:
+                    break
+                phrase = phrase + " " + nxt
+                end = end + sp + len(nxt)
+            cand = (pos, -len(phrase), phrase)
+            if best is None or cand < best:
+                best = cand
+            start = pos + 1
+    if best is None:
+        return None
+    return best[0], best[2]
 
 
 def _voice_clean_item(text):
     s = re.sub(r"\s+", " ", str(text or "")).strip(" ,.·!?")
     s = re.sub(r"\d+(?:\.\d+)?\s*(?:kg|킬로|g|개|팩|봉|장|병|통|박스|상자)", " ", s, flags=re.I)
-    s = re.sub(r"(보내줘|보내|전달해줘|전달|갖다줘|갖다|가져다줘|가져다|배달해줘|배달|픽업해줘|픽업|수거해줘|수거|찾아줘|찾아|맡겨줘|맡겨|부탁해|부탁|해줘|해 줘|줘)$", "", s).strip()
+    for _ in range(3):
+        s2 = re.sub(r"(보내줘|보내|전달해줘|전달|갖다줘|갖다|가져다줘|가져다|배달해줘|배달|배송해줘|배송|운반해줘|운반|픽업해줘|픽업|수거해줘|수거|찾아줘|찾아|맡겨줘|맡겨|부탁해|부탁|해줘|해 줘|줘)$", "", s).strip()
+        if s2 == s:
+            break
+        s = s2
     s = re.sub(r"^(좀|빨리|급히|오늘|내일|지금)\s+", "", s).strip()
     s = re.sub(r"\s+", " ", s).strip(" ,.·")
     return s[:60]
+
+
+def _voice_extract_when(text):
+    """v4.5.88 — 말 앞머리의 시간 표현(`오늘 오후 3시`, `내일 오전 10시 30분까지`)을
+    출발지에서 떼어 내 `when`으로 옮깁니다. ('오늘 오후 3시 강남역'이 출발지로 오염되던 것 방지)"""
+    s = str(text or "")
+    m = re.search(
+        r"(?:(오늘|내일|모레)\s*)?(?:(오전|오후|아침|점심|저녁|밤|새벽)\s*)?(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?(?:\s*(?:까지|쯤|전에|에))?",
+        s,
+    )
+    if not m:
+        if re.search(r"(지금|바로|즉시)", s[:12]):
+            s2 = re.sub(r"^\s*(지금|바로|즉시)(?:부터|에)?\s*", "", s, count=1)
+            return "지금 바로", re.sub(r"\s+", " ", s2).strip()
+        return "", s
+    raw_span = m.group(0)
+    # 시각이 아닌 말(`3시` 같은 진짜 시각만) — 0~23시 밖은 시간으로 보지 않습니다.
+    try:
+        h = int(m.group(3))
+    except (TypeError, ValueError):
+        return "", s
+    if h > 23:
+        return "", s
+    day = m.group(1) or "오늘"
+    ampm = m.group(2) or ""
+    mm = int(m.group(4) or 0)
+    if mm > 59:
+        mm = 0
+    if ampm in ("오후", "저녁", "밤"):
+        if h < 12:
+            h += 12
+    elif ampm == "오전":
+        if h == 12:
+            h = 0
+    elif ampm in ("아침",):
+        pass
+    elif ampm == "새벽":
+        pass
+    elif ampm in ("점심",):
+        if h <= 2:
+            h += 12
+    else:
+        # 오전·오후를 말하지 않았으면 기존처럼 1~9시는 오후로 읽습니다 (배달은 저녁 수요가 많음).
+        if h <= 9:
+            h += 12
+    when = f"{day} {h:02d}:{mm:02d}까지"
+    s2 = (s[:m.start()] + " " + s[m.end():]).strip()
+    s2 = re.sub(r"^\s*(까지|에|쯤)\s*", "", s2)
+    return when, re.sub(r"\s+", " ", s2).strip()
 
 
 def parse_voice_pick(text):
@@ -6781,6 +6898,15 @@ def parse_voice_pick(text):
     price, body = _voice_extract_price(raw)
     out["price"] = price
     body = re.sub(r"\s+", " ", body).strip()
+    # v4.5.88 
+    # 0) 시간 표현을 먼저 떼어 `when`으로 — `오늘 오후 3시 강남역`의 시간이 출발지에 섞이지 않게
+    when_x, body = _voice_extract_when(body)
+    if when_x:
+        out["when"] = when_x
+    elif out["when"] == "":
+        when_r, _b2 = _voice_extract_when(raw)
+        if when_r:
+            out["when"] = when_r
 
     # 1) `A에서/부터` — 가장 흔한 말투. 출발지를 먼저 떼어 냅니다.
     fm = re.search(r"^(.*?)\s*(?:에서|부터)\s*(.*)$", body)
@@ -6851,12 +6977,12 @@ def parse_voice_pick(text):
     elif "친구" in raw:
         out["receiver"] = "친구"
     mt = re.search(r"(오늘\s*)?(\d{1,2})\s*시", raw)
-    if mt:
+    if mt and not out["when"]:
         h = int(mt.group(2))
         if h <= 9:
             h += 12   # 배달은 저녁 시간대가 많아 7시 → 19시로 읽습니다
         out["when"] = f"오늘 {h:02d}:00까지"
-    elif "지금" in raw or "바로" in raw:
+    elif ("지금" in raw or "바로" in raw) and not out["when"]:
         out["when"] = "지금 바로"
     mkg = re.search(r"(\d+(?:\.\d+)?)\s*(?:kg|킬로)", raw)
     if mkg:
@@ -8918,7 +9044,7 @@ def my_pay_convert():
 
 
 SCAN_ITEM_WORDS = (
-    "케이크", "꽃다발", "꽃", "택배", "서류", "세탁물", "이불", "수선 바지", "바지", "운동화", "신발",
+    "노트북 충전기", "휴대폰 충전기", "충전기", "케이크", "꽃다발", "꽃", "택배", "서류", "세탁물", "이불", "수선 바지", "바지", "운동화", "신발",
     "옷", "책", "화분", "노트북", "모니터", "의자", "책상", "반찬", "식빵", "빵", "약", "우유", "커피",
     "아메리카노", "라떼", "음료", "장보기", "쇼핑백", "가방", "소형가전", "에어프라이어", "선풍기",
     "프린터", "박스", "차키", "키", "우산", "과일", "정육", "생수", "물티슈", "색연필", "스케치북",
@@ -9149,8 +9275,24 @@ def _scan_extract_time(text):
         h12 = h if 1 <= h <= 12 else (h - 12 if h > 12 else 12)
         t = f"{day} {ap} {h12}시" + (f" {mi}분" if mi else "") + "까지"
         return re.sub(r"\s+", " ", t).strip(), f"{hh:02d}:{mi:02d}", ("tomorrow" if day == "내일" else "today")
+    # 1-b) v4.5.88 — '까지'가 없어도 '오늘 오후 3시 강남역에서'처럼 문장 앞 시간 표현을 읽습니다.
+    m = re.search(r"(오늘|내일|모레)\s*(오전|오후|아침|점심|저녁|밤)?\s*(\d{1,2})\s*시(?!\s*간)(?:\s*(\d{1,2})\s*분)?", s)
+    if m:
+        day, ap, h, mi = m.group(1), m.group(2) or "", int(m.group(3)), int(m.group(4) or 0)
+        if not ap:
+            ap = "오전" if 8 <= h <= 11 else ("오후" if 1 <= h <= 7 else ("오전" if h == 0 else "오후"))
+        hh = _scan_h24(ap, h)
+        h12 = h if 1 <= h <= 12 else (h - 12 if h > 12 else 12)
+        t = f"{day} {ap} {h12}시" + (f" {mi}분" if mi else "") + "까지"
+        return re.sub(r"\s+", " ", t).strip(), f"{hh:02d}:{mi:02d}", ("tomorrow" if day == "내일" else "today")
     # 2) 오전/오후 + 시 + 까지
     m = re.search(r"(오전|오후|아침|점심|저녁|밤)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?\s*까지", s)
+    if m:
+        ap, h, mi = m.group(1), int(m.group(2)), int(m.group(3) or 0)
+        hh = _scan_h24(ap, h)
+        return f"{ap} {h}시" + (f" {mi}분" if mi else "") + "까지", f"{hh:02d}:{mi:02d}", "today"
+    # 2-b) v4.5.88 — '오후 3시'처럼 '까지' 없이 적힌 시각도 읽습니다.
+    m = re.search(r"(오전|오후|아침|점심|저녁|밤)\s*(\d{1,2})\s*시(?!\s*간)(?:\s*(\d{1,2})\s*분)?", s)
     if m:
         ap, h, mi = m.group(1), int(m.group(2)), int(m.group(3) or 0)
         hh = _scan_h24(ap, h)
@@ -9261,7 +9403,7 @@ def parse_scan_text(text):
     flat = _scan_flat(raw0_masked)
     out = {"from_loc": "", "to_loc": "", "item": "", "want_time": want_time,
            "want_hhmm": want_hhmm, "want_day": want_day, "memo": memo,
-           "vehicle": False, "doorpick": False, "price": 0, "matched": [],
+           "vehicle": False, "doorpick": False, "price": 0, "weight_kg": 0.0, "matched": [],
            "masked": bool(state["masked"]), "gate_detected": bool(gate_hit),
            "blocked": blocked, "blocked_reason": blocked_reason, "unsure": []}
     if not flat:
@@ -9386,6 +9528,16 @@ def parse_scan_text(text):
         out["matched"].append("희망시간")
     if memo:
         out["matched"].append("요청메모")
+    # 8-b) v4.5.88 — 무게('1kg'·'2킬로')가 적혀 있으면 그대로 읽습니다.
+    mw = re.search(r"(\d+(?:\.\d+)?)\s*(?:kg|킬로(?:그램)?|키로)", raw0_masked, re.I)
+    if mw:
+        try:
+            wkg = float(mw.group(1))
+            if 0 < wkg <= 99:
+                out["weight_kg"] = round(wkg, 2)
+                out["matched"].append("무게")
+        except ValueError:
+            pass
 
     # 9) 자신 없는 칸 — 비었거나 지명 단서가 없는 칸은 노랑 표시용으로 표시합니다.
     unsure = []
