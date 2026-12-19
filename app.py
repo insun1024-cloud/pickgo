@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.83"
+APP_VERSION = "4.5.84"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1488,7 +1488,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v83";
+const CACHE_NAME = "pickrun-shell-v84";
 const SHELL = [
   "/",
   "/terms",
@@ -2957,6 +2957,20 @@ def _same_route_count(call, routes):
     return n
 
 
+def mask_detail_addr(text):
+    """v4.5.84 P0 — 수락 전 목록·상세 미리보기에서 상세 동·호수(102동·105동·301호 등)를 뺍니다."""
+    s = str(text or "")
+    s = re.sub(r"\s*\d+\s*(?:동|호|층|번지)(?=\s|$|[),.\]·])", "", s)
+    return re.sub(r"\s+", " ", s).strip(" ,·")
+
+
+def _accepted_by(d, uid):
+    """이 픽을 이미 받아서 볼 수 있는 사람인가 — 올린 본인 또는 수락한 픽러너."""
+    if not uid:
+        return False
+    return d.get("owner_id") == uid or (bool(d.get("picker_id")) and d.get("picker_id") == uid)
+
+
 def serialize_calls(conn, uid=None):
     """콜 목록 직렬화.
 
@@ -3085,6 +3099,12 @@ def serialize_calls(conn, uid=None):
             if until > int(time.time()):
                 d["fav_first_until"] = until
                 d["fav_first_count"] = fav_count
+        # v4.5.84 P0 — 수락 전에는 상세 동·호수를 내려보내지 않습니다(수락한 픽러너·올린 본인에게만 노출).
+        if not _accepted_by(d, uid):
+            d["from_loc"] = mask_detail_addr(d.get("from_loc"))
+            d["to_loc"] = mask_detail_addr(d.get("to_loc"))
+            d["detail_from"] = ""
+            d["detail_to"] = ""
         out.append(d)
     return out
 
@@ -7876,6 +7896,14 @@ FAQ_ITEMS = (
         "q": "비·눈에 젖거나 파손되면 어떻게 하나요?",
         "a": "픽 올리기에서 [방수·비닐 포장 필요 · 우천 시 차량 권장]을 체크하면 목록·상세에 젖음 주의 배지가 표시되고 픽러너에게 보호 안내가 전달됩니다. 파손·분실은 픽업 1컷·도착 1컷과 채팅 기록으로 정리하며, 배상 책임은 원칙적으로 운송한 픽러너 본인에게 있습니다.",
     },
+    {
+        "q": "결제는 어떻게 하나요?",
+        "a": "픽을 올릴 때 심부름비와 안심이용료 500원을 카드 결제창(포트원 · 이지페이 KICC)에서 한 번에 결제합니다. 결제금은 픽 완료 확인 전까지 결제대금예치(에스크로)로 보관되고, 매칭 전 취소·매칭 실패 시 결제한 수단으로 전액 자동 환불됩니다.",
+    },
+    {
+        "q": "사업자 정보와 신고 현황은 어디서 확인하나요?",
+        "a": "픽런은 이동·전달만 중개하는 통신판매중개자입니다. 상호 픽런 · 대표 신인선 · 사업자등록번호 654-05-03925 · 사업장 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌) · 대표 전화 010-2715-3499 · 이메일 pickrun.kr@gmail.com. 통신판매업 신고를 진행 중이며(2027년 1월 접수 예정), 위치기반서비스 사업 신고는 보완 진행 중입니다. 신고번호가 발급되면 내 정보의 [사업자정보확인]과 공지사항에 바로 표시합니다.",
+    },
 )
 INQUIRY_FIELDS = ("매칭", "정산·결제", "채팅", "안전·신고", "기타")
 INQUIRY_KINDS = INQUIRY_FIELDS
@@ -8808,6 +8836,34 @@ def _scan_trim_to(s):
     return s.strip(" ,.·!?~")
 
 
+# v4.5.84 P1 — "식빵 사서 풍무푸르지오 102동"처럼 '물건 + 사서/찾아서 + 도착지' 구문을
+# 물건과 도착지로 정확히 가릅니다. "~아파트/동" 주소가 물건 이름에 통째로 들어가던 문제 수정.
+_SCAN_PIVOT_RE = re.compile(
+    r"(?:사서|사다가|사다|사고|받아서|받고|찾아서|찾고|챙겨서|챙기고|들고|픽업해서|픽업하고|가져가서|가져와서|빌려서|빌리고)"
+)
+_SCAN_TO_STOPS = ("놓아", "놔", "두고", "두세요", "갖다", "가져", "전달", "보내", "부탁", "주실", "주시",
+                  "주세요", "줄수", "가주", "와주", "픽업", "챙겨", "들고", "사다", "받아", "맡겨", "전해", "드려", "까지")
+
+
+def _scan_split_pivot(flat):
+    """'물건 사서 도착지' 구문 분리 — (왼쪽 글, 도착지 글) 또는 None."""
+    m = _SCAN_PIVOT_RE.search(flat)
+    if not m:
+        return None
+    left = flat[:m.start()]
+    right = flat[m.end():]
+    cut = len(right)
+    for mk in _SCAN_TO_STOPS:
+        i = right.find(mk)
+        if i >= 0:
+            cut = min(cut, i)
+    right = right[:cut]
+    right = re.sub(r"(?:까지|으로|로|에|쪽으로|부터)$", "", right)
+    if len(right) < 2:
+        return None
+    return left, right
+
+
 def parse_scan_text(text):
     """채팅·거래 캡처 — 붙여넣은 글·사진 OCR 글에서 출발·도착·물건·차량/도어픽·금액을 뽑아냅니다.
 
@@ -8838,13 +8894,25 @@ def parse_scan_text(text):
     md = re.search(r"(?:도착지|도착하는곳|갖다줄곳|갖다줄데|전달할곳|전달할데|배달지|받는곳|놓을곳)(?:는|은|:)?([^.!?]{2,60})", flat)
     if md and not to_raw:
         to_raw = _scan_trim_to(md.group(1))
+    # v4.5.84 P1 — "식빵 사서 풍무푸르지오 102동" 분리 보강 (명시적 '도착지는 …' 이 없을 때)
+    piv = _scan_split_pivot(flat)
+    if piv:
+        p_left, p_right = piv
+        mfl = re.search(r"에서|부터", p_left)
+        if mfl:
+            cand_from = _scan_from_window(p_left[:mfl.start()])
+            if cand_from and (not from_raw or len(from_raw) > len(cand_from) + 2):
+                from_raw = cand_from
+        if p_right and not md:
+            if (not to_raw) or re.search(r"(?:사서|사다|사고|받아서|찾아서|챙겨서|들고|픽업)", to_raw):
+                to_raw = p_right
     if not to_raw:
         mt2 = re.search(
             r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
             r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)", flat)
         if mt2:
             to_raw = _scan_trim_to(mt2.group(1))
-    if not from_raw or not to_raw:
+    if (not from_raw or not to_raw) and not piv:
         # 4) 예전 방식 — 장소 힌트가 있는 조각 두 개
         places = [p for p in re.split(r"[,.!?\n·]|에서|부터|까지|으로|로", flat)
                   if any(h in p for h in SCAN_PLACE_HINTS) and 2 <= len(p.strip()) <= 40]
@@ -8860,9 +8928,15 @@ def parse_scan_text(text):
             to_raw = _scan_trim_to(spaces[0][:-1] if spaces[0].endswith(("로", "까지")) else spaces[0])
     from_loc = _scan_pretty(from_raw)[:40].strip()
     to_loc = _scan_pretty(to_raw)[:48].strip()
+    # v4.5.84 P1 — 출발지가 없어도("식빵 사서 풍무푸르지오 102동") 도착지만 따로 채워 둡니다.
+    if from_loc:
+        out["from_loc"] = from_loc
+    if to_loc:
+        out["to_loc"] = to_loc
     if from_loc and to_loc:
-        out["from_loc"], out["to_loc"] = from_loc, to_loc
         out["matched"].append("출발·도착")
+    elif to_loc:
+        out["matched"].append("도착")
 
     # 5) 물건 — "아메리카노 2잔"처럼 수량이 붙으면 통째로, 아니면 대표 물건 단어
     mi = re.search(r"([가-힣]{1,16}?)(\d{1,2})(" + _SCAN_ITEM_UNIT + r")", flat)
