@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.85"
+APP_VERSION = "4.5.86"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1466,37 +1466,27 @@ AI_RULE_TOPICS = (
      "· 현장 착불·대신 결제·현금 받아 오기·입금 대기 요청은 등록이 차단돼요\n"
      "· 물건값은 픽을 올리기 전에 거래 당사자끼리 정산해 주세요. 심부름비만 앱에서 결제해요."),
     ("AI·기능", ("ai", "도우미", "챗봇", "음성", "말로", "마이크", "사진", "캡처", "자동 입력", "무제한"),
-     "AI 도우미와 말로 픽 올리기는 0원·무제한이에요.\n"
-     "· 마이크 버튼을 누르고 말하면 출발·도착·물건·금액을 자동으로 정리해 채워 줘요\n"
-     "· 카톡·문자 캡처를 올리거나 문장을 붙여넣어도 자동 입력돼요 · 마이크가 막힌 앱에서는 글로 물어보세요."),
+     "AI 도우미와 캡처 자동 입력은 0원·무제한이에요.\n"
+     "· 카톡·문자 캡처 사진 한 장을 올리면 글자를 읽어 출발·도착·물건·희망시간·요청메모를 채워 줘요\n"
+     "· 사진이 없으면 복사한 문장을 붙여넣거나 직접 적어도 돼요 · AI 도우미는 글로 물어보면 바로 답해요."),
     ("확인증", ("영수증", "이용 확인증", "확인증", "내역"),
      "완료된 픽은 [내 픽]에서 이용 확인증을 볼 수 있어요. 사진 2장·시각·금액이 남아요.\n"
      "· [픽 받았어요]를 누르면 정산이 확정되고, 2시간 무응답이면 자동 확정돼요."),
 )
 
 
-def ai_help_rule_hit(question):
-    """v4.5.85 규칙 엔진 — 질문에 맞는 항목이 있으면 True. (0원·무제한 1차 응대)"""
-    s = re.sub(r"\\s+", " ", str(question or "")).strip().lower()
-    if not s:
-        return False
-    best, best_score = None, 0
-    for name, keys, _ans in AI_RULE_TOPICS:
-        score = 0
-        for k in keys:
-            if k.lower() in s:
-                score += len(k) + (2 if re.search(r"[가-힣]", k) else 0)
-        if score > best_score:
-            best, best_score = name, score
-    if not best:
-        return False
-    # 두 글자 이하 아주 약한 매칭(예: '얼마')은 Gemini가 있으면 Gemini로 보강
-    return best_score >= 3
+AI_UNKNOWN_ANSWER = "잘 모르겠어요, 심부름으로 올려볼까요?"
 
 
-def ai_help_rule_answer(question):
-    s = re.sub(r"\\s+", " ", str(question or "")).strip().lower()
+def ai_help_rule_score(question):
+    """v4.5.86 규칙 엔진 점수 — 질문에 맞는 24개 주제의 (이름, 점수, 답변).
+
+    v4.5.85에서 \\s+ 로 이중 이스케이프돼 공백이 합쳐지지 않던 문제를 고칩니다.
+    """
+    s = re.sub(r"\s+", " ", str(question or "")).strip().lower()
     best, best_score, best_ans = None, 0, None
+    if not s:
+        return None, 0, None
     for name, keys, ans in AI_RULE_TOPICS:
         score = 0
         for k in keys:
@@ -1504,36 +1494,30 @@ def ai_help_rule_answer(question):
                 score += len(k) + (2 if re.search(r"[가-힣]", k) else 0)
         if score > best_score:
             best, best_score, best_ans = name, score, ans
-    if best and best_score >= 2:
+    return best, best_score, best_ans
+
+
+def ai_help_rule_hit(question):
+    """v4.5.86 규칙 엔진 — 질문에 맞는 24개 주제가 있으면 True. (0원·무제한 1차 응대)"""
+    _best, best_score, _ans = ai_help_rule_score(question)
+    # 두 글자 이하 아주 약한 매칭(예: '얼마')은 규칙으로 확정하지 않습니다
+    return best_score >= 3
+
+
+def ai_help_rule_answer(question):
+    _best, best_score, best_ans = ai_help_rule_score(question)
+    if best_score >= 3:
         return best_ans
     return None
 
 
 def ai_help_local_answer(question):
-    """Gemini가 없거나 잠시 막힐 때 — 픽런 자체 규칙 엔진이 바로 안내합니다(0원·무제한)."""
-    s = re.sub(r"\\s+", " ", str(question or "")).strip()
+    """v4.5.86 0원·무제한 규칙 엔진 — 24개 주제 안이면 바로 답하고,
+    24개 주제 밖 질문엔 엉뚱한 답 대신 '잘 모르겠어요, 심부름으로 올려볼까요?'로 안내합니다."""
     hit = ai_help_rule_answer(question)
     if hit:
         return hit
-    item = next((w for w in AI_ITEM_WORDS if w in s), "")
-    m = re.search(r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\\s*(?:에서|부터)\\s*"
-                  r"([가-힣A-Za-z0-9]{2,12}(?:동|역|구|시|읍|면|로|길)?)\\s*(?:까지|으로|로)", s)
-    start, end = (m.group(1), m.group(2)) if m else ("", "")
-    if start and end:
-        first = f"{start} → {end} 구간은 [픽 올리기]에서 출발·도착만 넣으면 픽러너가 바로 잡아요."
-    elif "수수료" in s or "얼마" in s or "요금" in s:
-        first = "심부름비는 맡기는 분이 정하고 최소 3,400원부터예요(요청자 안심이용료 500원, 0~500m 기준)."
-    elif "환불" in s or "취소" in s:
-        first = "픽러너 수락 전·출발 전 실수 취소는 전액 환불이고, 출발 뒤에는 제한돼요."
-    elif "정산" in s or "입금" in s:
-        first = "[픽 받았어요]를 누르면 바로 정산되고, 2시간 무응답이면 자동 확정돼요."
-    else:
-        first = "픽런은 동네 배송·심부름을 [픽 올리기]에서 1분 만에 연결해요."
-    second = ("케이크·꽃은 흔들리지 않게 ‘차량 수평 운반’으로 잡고, 도착 3분 전에 알림이 한 번 울려요."
-              if item in ("케이크", "꽃", "꽃다발") else
-              "픽러너 수수료는 심부름비의 11%(픽러너가 89% 수령)이고, 결제금은 완료 전까지 보관돼요.")
-    third = "물품 대금은 픽런이 받지 않아요 — 물건값은 보내는 분과 받는 분이 직접 정산해요."
-    return "\\n".join([first, second, third])
+    return AI_UNKNOWN_ANSWER
 
 
 def _photo_inline_data(row):
@@ -1626,7 +1610,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v85";
+const CACHE_NAME = "pickrun-shell-v86";
 const SHELL = [
   "/",
   "/terms",
@@ -1747,7 +1731,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4585"
+SEED_VERSION = "4586"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -4821,22 +4805,22 @@ def ai_help():
             return jsonify(ok=True, engine="chat", fallback=False, chit_chat=True,
                           answer=ai_chit_chat_reply(question), actions=[],
                           quota=ai_quota_info(conn, uid))
-        # v4.5.85 0원·무제한 AI 도우미 — 픽런 자체 규칙 엔진이 먼저 즉시 답합니다(과금 0 · 인원 제한 없음).
-        local = ai_help_local_answer(question)
+        # v4.5.86 0원·무제한 AI 도우미 — 24개 주제 규칙 엔진이 먼저 답하고,
+        # 24개 주제 밖 질문엔 엉뚱한 답 대신 '잘 모르겠어요, 심부름으로 올려볼까요?' + [요청 올리기]로 잇습니다.
         unlimited_quota = {"used": 0, "limit": 0, "left": 0, "unlimited": True}
-        if ai_help_rule_hit(question) or not gemini_available():
+        if ai_help_rule_hit(question):
             return jsonify(ok=True, engine="local", fallback=False, unlimited=True, reason="rules",
-                          answer=local, actions=actions, quota=unlimited_quota)
-        used = 0
-        allowed, used, limit = ai_quota_take(conn, uid)
-        answer = ai_help_answer(question) if allowed else None
-        if answer:
-            return jsonify(ok=True, engine="gemini", fallback=False, answer=answer, actions=actions,
-                          quota={"used": used, "limit": limit, "left": max(0, limit - used)})
-        # Gemini 402/429·한도·오류여도 침묵하지 않습니다 — 규칙 엔진이 그대로 답해요.
-        return jsonify(ok=True, engine="local", fallback=True, unlimited=True,
-                      reason="gemini_unavailable" if gemini_available() else "no_key",
-                      answer=local, actions=actions, quota=unlimited_quota)
+                          answer=ai_help_rule_answer(question), actions=actions, quota=unlimited_quota)
+        unk_actions = ai_help_actions(question)
+        if unk_actions and unk_actions[0] and unk_actions[0].get("kind") == "my_route":
+            unk_actions = [unk_actions[0], {"kind": "new_pick", "item": "", "label": "요청 올리기"}]
+        else:
+            unk_actions = [{"kind": "new_pick", "item": "", "label": "요청 올리기"}]
+        return jsonify(ok=True, engine="local", fallback=False, unlimited=True, reason="unknown",
+                      unknown=True,
+                      answer=AI_UNKNOWN_ANSWER,
+                      actions=unk_actions,
+                      quota=unlimited_quota)
     finally:
         conn.close()
 
@@ -9048,16 +9032,222 @@ def _scan_split_pivot(flat):
     return left, right
 
 
-def parse_scan_text(text):
-    """채팅·거래 캡처 — 붙여넣은 글·사진 OCR 글에서 출발·도착·물건·차량/도어픽·금액을 뽑아냅니다.
+# ── v4.5.86 캡처 자동 입력 최신화 ─────────────────────────────────────────
+#  · 말풍선 상대 이름·프로필·시각·읽음 표시는 무시
+#  · 전화번호·계좌번호는 마스킹해서만 보관(원문 저장 안 함)
+#  · 공동현관 비밀번호는 뽑지 않고 버립니다(직접 입력 칸으로만)
+#  · 출발·도착·물건·희망시간·요청메모를 한 번에
+#  · 착불·대신 결제·입금 요청은 등록 차단 안내
+_SCAN_NAME_ALLOW = ("역", "동", "로", "길", "읍", "면", "리", "구", "시", "원", "점", "빵", "약", "옷",
+                    "꽃", "키", "차", "집", "학교", "병원", "마트", "카페", "문구", "세탁", "은행", "편의")
+_SCAN_VERB_HINTS = ("에서", "부터", "까지", "보내", "갖다", "부탁", "사서", "찾아", "놓아", "주세요",
+                    "해주", "가져", "와서", "가서", "받아", "들고", "전해", "맡겨", "픽업")
+_SCAN_GATE_RE = re.compile(
+    r"(?:공동\s*현관|현관|도어락|출입문)\s*(?:비밀\s*번호|비밀번호|비번|암호|패스워드)?\s*[:：]?\s*[#*]?\s*\d{4,8}\s*[#*]?"
+    r"|(?:비밀\s*번호|비밀번호|비번)\s*[:：]?\s*[#*]?\s*\d{4,8}\s*[#*]?"
+    r"|#\s*\d{4,8}\s*#?"
+)
+_SCAN_PHONE_RE = re.compile(r"(?<!\d)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)")
+_SCAN_ACCT_RE = re.compile(r"\b\d{2,6}[-\s]\d{2,6}[-\s]\d{2,7}\b|\b\d{10,16}\b")
+_SCAN_BLOCK_RE = re.compile(r"(착불|대신\s*결제|입금|대납|수금|현금\s*받아|선입금)")
+_SCAN_CHAT_UI_RE = re.compile(
+    r"^(?:읽음|전송|메시지\s*입력|프로필(?:\s*사진)?|답장|더보기|사진|이모티콘|\d{1,2}|"
+    r"(?:오전|오후)?\s*\d{1,2}\s*:\s*\d{2}|(?:오전|오후)\s*\d{1,2}:\d{2}|"
+    r"\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.?|.*님)$"
+)
 
-    v4.5.82: OCR이 글자 사이에 공백을 넣은 글("풍 무역 2 번")과
-    여러 말풍선에 나뉜 요청("…스타벅스에서 아메리카노 2잔…" + "도착지는 …")도 읽습니다.
+
+def _scan_strip_chat_ui(text):
+    """v4.5.86 말풍선 상대 이름·프로필·시각·읽음 표시를 걷어냅니다."""
+    raw = str(text or "").replace("\r", "")
+    out = []
+    for ln in raw.split("\n"):
+        t = ln.strip()
+        if not t:
+            continue
+        if _SCAN_CHAT_UI_RE.match(t):
+            continue
+        t = re.sub(r"^[가-힣]{2,6}\s*[:：]\s*", "", t)      # "김민지: 풍무역에서…"
+        t = re.sub(r"\([^()]{1,12}(?:동|님)\)", " ", t)         # 김민지(풍무동) · 프로필(사진)
+        t = re.sub(r"읽음", " ", t)
+        t = t.strip()
+        if not t:
+            continue
+        # 짧은 한글 이름 줄(장소·물건·요청 낱말이 전혀 없음)은 상대 이름으로 보고 버립니다.
+        if (re.fullmatch(r"[가-힣]{2,4}", t)
+                and not any(h in t for h in _SCAN_NAME_ALLOW)
+                and not any(v in t for v in _SCAN_VERB_HINTS)):
+            continue
+        out.append(t)
+    return "\n".join(out)
+
+
+def _scan_mask_pii(text, state):
+    """전화번호·계좌번호를 마스킹한 글을 돌려줍니다. (state['masked']=True)"""
+    s = str(text or "")
+
+    def _ph(m):
+        state["masked"] = True
+        d = re.sub(r"\D", "", m.group(0))
+        return d[:3] + "-****-" + d[-4:]
+
+    s = _SCAN_PHONE_RE.sub(_ph, s)
+
+    def _acct(m):
+        d = re.sub(r"\D", "", m.group(0))
+        if len(d) < 8:
+            return m.group(0)
+        state["masked"] = True
+        return d[:3] + "-****-" + d[-2:]
+
+    # 금액(원)·시간은 계좌로 오인하지 않도록 '원'·':' 문맥 제외
+    def _acct_ctx(m):
+        tail = s[m.end():m.end() + 2]
+        if tail[:1] in ("원", ":", "시", "분"):
+            return m.group(0)
+        return _acct(m)
+
+    s = re.sub(r"(?<![\d,])" + _SCAN_ACCT_RE.pattern + r"(?![\d,])", _acct_ctx, s)
+    return s
+
+
+def _scan_extract_gate(text):
+    """공동현관 비밀번호 문구를 찾아 원문에서 지웁니다. 값은 저장하지 않습니다."""
+    s = str(text or "")
+    hit = bool(_SCAN_GATE_RE.search(s))
+    if hit:
+        s = _SCAN_GATE_RE.sub(" ", s)
+    return s, hit
+
+
+def _scan_extract_time(text):
+    """희망시간 — (표시용 want_time, 24시간 HH:MM, today|tomorrow|now)"""
+    s = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not s:
+        return "", "", ""
+    # 1) 날짜 + 오전/오후 + 시:분까지
+    m = re.search(r"(오늘|내일|모레)\s*(오전|오후|아침|점심|저녁|밤)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?\s*까지", s)
+    if m:
+        day, ap, h, mi = m.group(1), m.group(2) or "", int(m.group(3)), int(m.group(4) or 0)
+        if not ap:
+            ap = "오전" if 8 <= h <= 11 else ("오후" if 1 <= h <= 7 else ("오전" if h == 0 else "오후"))
+        hh = _scan_h24(ap, h)
+        h12 = h if 1 <= h <= 12 else (h - 12 if h > 12 else 12)
+        t = f"{day} {ap} {h12}시" + (f" {mi}분" if mi else "") + "까지"
+        return re.sub(r"\s+", " ", t).strip(), f"{hh:02d}:{mi:02d}", ("tomorrow" if day == "내일" else "today")
+    # 2) 오전/오후 + 시 + 까지
+    m = re.search(r"(오전|오후|아침|점심|저녁|밤)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?\s*까지", s)
+    if m:
+        ap, h, mi = m.group(1), int(m.group(2)), int(m.group(3) or 0)
+        hh = _scan_h24(ap, h)
+        return f"{ap} {h}시" + (f" {mi}분" if mi else "") + "까지", f"{hh:02d}:{mi:02d}", "today"
+    # 3) HH:MM까지
+    m = re.search(r"(\d{1,2})\s*:\s*(\d{2})\s*까지", s)
+    if m:
+        h, mi = int(m.group(1)), int(m.group(2))
+        ap = "오전" if h < 12 else "오후"
+        h12 = h % 12 if h % 12 else 12
+        return f"오늘 {ap} {h12}:{mi:02d}까지", f"{h:02d}:{mi:02d}", "today"
+    # 4) N시까지 — 오전·오후를 안 적었으면 1~7시는 오후, 8~11시는 오전으로 봅니다(한국식 생활 시간)
+    m = re.search(r"(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?\s*까지", s)
+    if m:
+        h, mi = int(m.group(1)), int(m.group(2) or 0)
+        ap = "오전" if 8 <= h <= 11 else ("오후" if 1 <= h <= 7 else ("오전" if h == 0 else "오후"))
+        h24 = _scan_h24(ap, h)
+        return f"오늘 {ap} {h if h <= 12 else h - 12}시" + (f" {mi}분" if mi else "") + "까지", f"{h24:02d}:{mi:02d}", "today"
+    # 5) 지금 바로 / 즉시
+    if re.search(r"지금\s*바로|바로\s*보내|즉시|당장", s):
+        return "지금 바로", "", "now"
+    # 6) N분/N시간 안
+    m = re.search(r"(\d{1,2}\s*시간|\d{1,2}\s*분|한\s*시간|한\s*시간|30분|1시간)\s*안(?:에)?", s)
+    if m:
+        return re.sub(r"\s+", " ", m.group(0)).strip(), "", "today"
+    # 7) 오늘/내일 + 아침·오전·오후·저녁·밤
+    m = re.search(r"(오늘|내일|모레)\s*(아침|오전|점심|오후|저녁|밤)?\s*(?:중|안에|까지|에|쯤)?", s)
+    if m and (m.group(2) or re.search(r"(오늘|내일|모레)\s*(?:중|안에|까지)", m.group(0))):
+        day, ap = m.group(1), m.group(2) or ""
+        return re.sub(r"\s+", " ", f"{day} {ap}까지" if ap else f"{day} 중").strip(), "", ("tomorrow" if day == "내일" else "today")
+    # 8) 오전에/오후에/저녁에
+    m = re.search(r"(아침|오전|점심|오후|저녁|밤)\s*(?:에|까지|쯤)", s)
+    if m:
+        return f"오늘 {m.group(1)}까지", "", "today"
+    return "", "", ""
+
+
+def _scan_h24(ap, h):
+    if ap in ("오전", "아침") and h == 12:
+        return 0
+    if ap in ("오후", "점심", "저녁", "밤") and h < 12:
+        return h + 12
+    return h % 24
+
+
+_SCAN_MEMO_CUES = (
+    "문 앞", "문앞", "초인종", "벨", "노크", "조용", "소리 없이", "소리없이", "경비실", "택배함",
+    "문고리", "관리실", "조심", "살살", "세워", "눕히", "얼지", "냉장", "챙겨", "확인 후",
+    "전화", "연락", "문자", "도착하면", "도착 전", "계단", "엘리베이터",
+    "어깨", "손잡이", "기대", "두고", "놓아", "놔주", "전해", "문 밖", "로비",
+)
+
+
+def _scan_extract_memo(text):
+    """요청메모 — 요청의 구체적인 전달 방법·부탁 한 줄. (금액·지명 문장은 최소화)"""
+    s = re.sub(r"[ \t]+", " ", str(text or "")).strip()
+    if not s:
+        return ""
+    parts = [p.strip(" ,.·!?~") for p in re.split(r"[\n.!?]+", s) if p.strip(" ,.·!?~")]
+    picked = []
+    for p in parts:
+        hit_at = [p.find(c) for c in _SCAN_MEMO_CUES if c in p]
+        if hit_at:
+            # 요청 표현이 시작되는 곳부터만 메모로 남깁니다(앞의 지명·물건 문장은 잘라냄)
+            q = p[min(hit_at):]
+            q = re.sub(r"[0-9,]{3,}\s*원", " ", q)
+            q = re.sub(r"^(오늘|내일|모레)?\s*(오전|오후)?\s*\d{1,2}\s*(시|:\s*\d{2})(\s*\d{1,2}\s*분)?\s*까지\s*", "", q)
+            q = re.sub(r"\s*(오늘|내일|모레)?\s*(오전|오후)?\s*\d{1,2}\s*시\s*까지\s*$", "", q)
+            q = re.sub(r"\s+", " ", q).strip(" ,·")
+            if len(q) >= 3 and q not in picked:
+                picked.append(q)
+        if len(picked) >= 2:
+            break
+    memo = " / ".join(picked)
+    memo = re.sub(r"\s+", " ", memo).strip(" ,/")
+    # OCR이 글자 사이에 띄운 공백 정리 — "놓 아 주세요" → "놓아주세요"
+    memo = re.sub(r"(?<![가-힣])([가-힣])\s+(?=[가-힣](?:[\s.!?,]|$))", r"\1", memo)
+    memo = re.sub(r"([가-힣])\s+(?=(?:주세요|주실|해주|다뤄|챙겨|전해|부탁))", r"\1", memo)
+    memo = re.sub(r"\s+", " ", memo).strip(" ,/")
+    return memo[:70]
+
+
+def parse_scan_text(text):
+    """채팅·거래 캡처 — 출발·도착·물건·희망시간·요청메모·차량/도어픽·금액을 한 번에 뽑습니다.
+
+    v4.5.86: 말풍선 이름·시각·읽음 표시 무시, 전화번호·계좌 마스킹,
+    공동현관 비번 미추출, 희망시간·요청메모 추가 추출, 착불·대신 결제·입금 차단 안내.
     """
-    flat = _scan_flat(text)
-    out = {"from_loc": "", "to_loc": "", "item": "", "vehicle": False, "doorpick": False,
-           "price": 0, "matched": []}
+    state = {"masked": False}
+    raw0 = str(text or "")
+    raw0 = _scan_strip_chat_ui(raw0)
+    raw0, gate_hit = _scan_extract_gate(raw0)
+    raw0_masked = _scan_mask_pii(raw0, state)
+    # 차단 문구는 원문(마스킹 전)에서 확인합니다
+    block_m = _SCAN_BLOCK_RE.search(raw0)
+    blocked = bool(block_m)
+    blocked_reason = ""
+    if blocked:
+        blocked_reason = "착불·대신 결제·입금 요청은 등록할 수 없어요 · 물건값은 미리 정산해 주세요"
+    want_time, want_hhmm, want_day = _scan_extract_time(raw0_masked)
+    memo = _scan_extract_memo(raw0_masked)
+    if gate_hit:
+        memo = re.sub(r"(?:공동\s*현관|현관)?\s*(?:비밀\s*번호|비밀번호|비번)\s*[:：]?\s*[#*]?\s*\d{4,8}\s*[#*]?", " ", memo).strip()
+    flat = _scan_flat(raw0_masked)
+    out = {"from_loc": "", "to_loc": "", "item": "", "want_time": want_time,
+           "want_hhmm": want_hhmm, "want_day": want_day, "memo": memo,
+           "vehicle": False, "doorpick": False, "price": 0, "matched": [],
+           "masked": bool(state["masked"]), "gate_detected": bool(gate_hit),
+           "blocked": blocked, "blocked_reason": blocked_reason, "unsure": []}
     if not flat:
+        out["unsure"] = ["from_loc", "to_loc", "item", "want_time", "memo"]
         return out
 
     from_raw = to_raw = ""
@@ -9066,8 +9256,6 @@ def parse_scan_text(text):
     if mf:
         win = flat[max(0, mf.start() - 40):mf.start()]
         from_raw = _scan_from_window(win)
-        # 2) 같은 문장 안의 "…로/까지/에 + (물건) + 동사"를 먼저,
-        #    없으면 "도착지는 …", 그다음 뒤 문장의 목적지 표현을 봅니다.
         tail = flat[mf.end():]
         sent = re.split(r"[.!?]", tail, 1)[0]
         to_pat = (r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
@@ -9078,7 +9266,6 @@ def parse_scan_text(text):
     md = re.search(r"(?:도착지|도착하는곳|갖다줄곳|갖다줄데|전달할곳|전달할데|배달지|받는곳|놓을곳)(?:는|은|:)?([^.!?]{2,60})", flat)
     if md and not to_raw:
         to_raw = _scan_trim_to(md.group(1))
-    # v4.5.84 P1 — "식빵 사서 풍무푸르지오 102동" 분리 보강 (명시적 '도착지는 …' 이 없을 때)
     piv = _scan_split_pivot(flat)
     if piv:
         p_left, p_right = piv
@@ -9097,7 +9284,6 @@ def parse_scan_text(text):
         if mt2:
             to_raw = _scan_trim_to(mt2.group(1))
     if (not from_raw or not to_raw) and not piv:
-        # 4) 예전 방식 — 장소 힌트가 있는 조각 두 개
         places = [p for p in re.split(r"[,.!?\n·]|에서|부터|까지|으로|로", flat)
                   if any(h in p for h in SCAN_PLACE_HINTS) and 2 <= len(p.strip()) <= 40]
         places = [_scan_drop_lead(p.strip(" ·,.")) for p in places if p.strip()]
@@ -9112,7 +9298,6 @@ def parse_scan_text(text):
             to_raw = _scan_trim_to(spaces[0][:-1] if spaces[0].endswith(("로", "까지")) else spaces[0])
     from_loc = _scan_pretty(from_raw)[:40].strip()
     to_loc = _scan_pretty(to_raw)[:48].strip()
-    # v4.5.84 P1 — 출발지가 없어도("식빵 사서 풍무푸르지오 102동") 도착지만 따로 채워 둡니다.
     if from_loc:
         out["from_loc"] = from_loc
     if to_loc:
@@ -9152,12 +9337,14 @@ def parse_scan_text(text):
         out["doorpick"] = True
         out["matched"].append("도어픽")
 
-    # 7) 금액 — "4,500원" 우선, "5천원"도 읽고, 없으면 기준 추천
+    # 7) 금액 — "4,500원" 우선, "5천원"도 읽고, 없으면 기준 추천(confirmed=False)
+    price_found = False
     pm = re.search(r"([0-9][0-9,]{2,7})\s*원", flat)
     if pm:
         try:
             out["price"] = max(MIN_FEE, min(500000, int(pm.group(1).replace(",", ""))))
             out["matched"].append("금액")
+            price_found = True
         except ValueError:
             out["price"] = 0
     if not out["price"]:
@@ -9166,6 +9353,7 @@ def parse_scan_text(text):
             try:
                 out["price"] = max(MIN_FEE, min(500000, int(float(mc.group(1)) * 1000)))
                 out["matched"].append("금액")
+                price_found = True
             except ValueError:
                 out["price"] = 0
     if not out["price"]:
@@ -9173,8 +9361,28 @@ def parse_scan_text(text):
         if out["vehicle"]:
             base = 8000
         out["price"] = base
-    return out
+    out["price_from_text"] = price_found
 
+    # 8) 희망시간·요청메모 matched 표시
+    if want_time:
+        out["matched"].append("희망시간")
+    if memo:
+        out["matched"].append("요청메모")
+
+    # 9) 자신 없는 칸 — 비었거나 지명 단서가 없는 칸은 노랑 표시용으로 표시합니다.
+    unsure = []
+    if not out["from_loc"] or len(out["from_loc"]) < 2:
+        unsure.append("from_loc")
+    if not out["to_loc"] or len(out["to_loc"]) < 2:
+        unsure.append("to_loc")
+    if not out["item"]:
+        unsure.append("item")
+    if not want_time:
+        unsure.append("want_time")
+    if not memo:
+        unsure.append("memo")
+    out["unsure"] = unsure
+    return out
 
 @app.post("/api/reviews")
 def post_review():
@@ -9296,11 +9504,14 @@ SCAN_IMAGE_SYSTEM = (
 
 SCAN_IMAGE_PROMPT = (
     "이미지는 카카오톡 같은 메신저 대화, 중고거래 채팅, 또는 배달·심부름 요청 캡처입니다.\n"
-    "화면 글자에서 심부름에 필요한 값만 뽑아 아래 JSON 형식으로만 답하세요.\n"
+    "말풍선 상대 이름·프로필·시각·읽음 표시는 무시하고, 화면 글자에서 심부름에 필요한 값만 뽑아 아래 JSON 형식으로만 답하세요.\n"
     '{"from_loc": "물건을 받을 곳(동·건물·역 이름)", "to_loc": "갖다줄 곳", '
-    '"item": "물건 이름 12자 이내", "price": 5000, "vehicle": false, "doorpick": false}\n'
+    '"item": "물건 이름 12자 이내", "want_time": "희망 시간(예: 오늘 18시까지)", "memo": "요청 메모 한 줄", '
+    '"price": 5000, "vehicle": false, "doorpick": false}\n'
     "- from_loc·to_loc은 화면에 나온 지명 그대로 짧게(20자 이내), 없으면 빈 문자열.\n"
     "- item은 예: 케이크, 서류 봉투, 반찬, 의자 (설명 문장 금지).\n"
+    "- want_time은 화면에 시간 표현이 있을 때만. memo는 문 앞·초인종·조심 등 요청 한 줄만.\n"
+    "- 전화번호·계좌번호는 절대 적지 말고, 공동현관 비밀번호는 뽑지 마세요.\n"
     "- price는 원 단위 숫자만(쉼표 없이). 화면에 금액이 없으면 0.\n"
     "- vehicle은 케이크·꽃처럼 수평 운반이 필요한 물건일 때만 true.\n"
     "- doorpick은 문 앞에 놓아 달라는 요청이 있을 때만 true."
@@ -9352,8 +9563,13 @@ def scan_image_fields(data_uri):
         price = 0
     price = max(0, min(500000, price))
     out = {"from_loc": clean(d.get("from_loc")), "to_loc": clean(d.get("to_loc")),
-           "item": clean(d.get("item"), 20), "vehicle": bool(d.get("vehicle")),
-           "doorpick": bool(d.get("doorpick")), "price": price, "matched": []}
+           "item": clean(d.get("item"), 20),
+           "want_time": clean(d.get("want_time"), 30), "want_hhmm": "", "want_day": "",
+           "memo": clean(d.get("memo"), 70),
+           "vehicle": bool(d.get("vehicle")),
+           "doorpick": bool(d.get("doorpick")), "price": price, "price_from_text": bool(price),
+           "masked": False, "gate_detected": False, "blocked": False, "blocked_reason": "",
+           "unsure": [], "matched": []}
     if out["from_loc"] and out["to_loc"]:
         out["matched"].append("출발·도착")
     if out["item"]:
@@ -9365,6 +9581,9 @@ def scan_image_fields(data_uri):
     # 차량 수평·도어픽은 규칙 엔진과 같은 기준으로 한 번 더 보정합니다.
     if not out["vehicle"] and out["item"] in ("케이크", "꽃", "꽃다발"):
         out["vehicle"] = True
+    for k in ("from_loc", "to_loc", "item", "want_time", "memo"):
+        if not out.get(k):
+            out["unsure"].append(k)
     return out
 
 
