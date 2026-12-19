@@ -18085,7 +18085,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" role="tab" id="pm-real" class="on" aria-selected="true">실제 픽<span class="pm-n" id="pm-real-n">0</span></button>
         </div>
         <!-- v4.5.61 (i) 개발자 도구에서 예시 데이터를 켰을 때만 보이는 고정 띠 -->
-        <div class="pr-demo-banner dev61 hidden" id="pr-demo-banner" role="note">개발자 테스트 · 예시 데이터 표시 중</div>
+        <div class="pr-demo-banner dev61 hidden" id="pr-demo-banner" role="note">운영자 테스트 · 예시 데이터 표시 중</div>
         <!-- v4.5.51 중복 가격 줄(`가까운 심부름 3,500원부터 · 거리별 추천가`) 삭제 — 추천가는 픽 올리기 안에서 거리별로 보여 줍니다. -->
         <div class="section-head">
           <div class="sh-left">
@@ -19969,18 +19969,18 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div id="dev-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('dev-modal')">
     <div class="modal-sheet">
       <div class="sheet-grip"></div>
-      <button type="button" class="sheet-x" onclick="closeModal('dev-modal')" aria-label="개발자 도구 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="sheet-title">개발자 도구</div>
-      <div class="sheet-sub">운영자·검수용입니다 · 일반 화면·검색·정산에는 섮이지 않아요</div>
+      <button type="button" class="sheet-x" onclick="closeModal('dev-modal')" aria-label="운영자 도구 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="sheet-title">운영자 도구</div>
+      <div class="sheet-sub">운영자·검수용 화면이에요 · 일반 픽 목록과 섞이지 않아요</div>
       <div class="sheet-body">
         <div class="dev61-row">
           <span class="dev61-b"><b>예시 데이터</b><em>홈 목록에 예시 픽을 보여 줍니다</em></span>
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v86</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v87</em></span>
         </div>
-        <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '개발자 테스트' 띠가 고정으로 보입니다.</div>
+        <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
       </div>
     </div>
@@ -27215,6 +27215,16 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     // 평균 도보 70m/분 + 신호·엘리베이터 대기 포함 — 100m 미만도 2분으로 적습니다.
     return Math.max(2, Math.round(m / 70));
   }
+  /* v4.5.87 — 홈 필터에서 고른 이동수단(도보·자전거·자동차 등) 속도로 소요 시간을 계산합니다. */
+  function modeMin59(c) {
+    const base = walkMin59(c);
+    const t = TRANSITS[transitMode] || TRANSITS.walk;
+    if (!t || t.factor === 1) return base;
+    return Math.max(1, Math.round(base * t.factor));
+  }
+  function timeLabel59(c) {
+    return transitLabel() + " " + modeMin59(c) + "분";
+  }
   /* v4.5.74 (3번) 목록 2번째 줄은 '동네 수준'까지만 — "풍무동 → 구래동".
      100동·1200호 같은 상세 주소는 카드를 눌러 열리는 상세 시트에서만 보입니다. */
   function areaLab74(text) {
@@ -27336,7 +27346,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     const countEl = document.getElementById("call-count");
     renderRouteBar();
     try { prCollapseEmptyMine(); } catch (e) {}
-    // v4.5.59 예시/실제 픽 분리 — 실제 픽과 예시를 한 목록에 섮지 않습니다.
+    // v4.5.59 예시/실제 픽 분리 — 실제 픽과 예시를 한 목록에 섞지 않습니다.
     const pickMode59 = (window.__pickMode59 === "demo") ? "demo" : "real";
     /* v4.5.80 — 정렬 3종(금액 높은순·최신순·가벼운순)에서도 쓰도록 함수 맨 위에 선언 (ReferenceError 해결) */
     const rank78 = (c) => (typeof isSeed77 === "function" && isSeed77(c)) ? 1 : 0;
@@ -27573,7 +27583,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       /* v4.5.78 A5 — 위치가 꺼져 있으면 이 거리는 '내 위치'가 아니라 기본 동네(풍무동) 기준입니다. 숨기지 않고 밝힙니다. */
       const geoOff77 = (() => { try { return !(window.PR_GPS && window.PR_GPS.state === "ok"); } catch (e) { return true; } })();
       const distBase59 = (nearNow > 0 ? (nearNow >= 1000 ? (nearNow / 1000).toFixed(1) + "km" : nearNow + "m") : "거리 계산 중")
-        + " · " + walkMin59(c) + "분";
+        + " · " + transitLabel() + " " + modeMin59(c) + "분";
       const distLine59 = nearNow > 0
         ? (geoOff77 ? "풍무동 기준 " + (nearNow >= 1000 ? (nearNow / 1000).toFixed(1) + "km" : nearNow + "m") : distBase59)
         : distBase59;
@@ -27629,7 +27639,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (!c) return;
     aiCallId = id;
     const line = document.getElementById("ai-item-line");
-    if (line) line.innerHTML = `<b>${esc(shortPlace(c.from_loc))} → ${esc(shortPlace(c.to_loc))}</b> · ${esc(c.item || "")}`;
+    const aiNowFee = Math.max(0, Math.round(Number(c.price) || 0));
+    if (line) line.innerHTML = `<b>${esc(shortPlace(c.from_loc))} → ${esc(shortPlace(c.to_loc))}</b> · ${esc(c.item || "")} <em class="ai-now">현재 의뢰 금액 ${aiNowFee.toLocaleString()}원</em>`;
     const ans = document.getElementById("ai-answers");
     if (ans) aiThinking(ans, "무게·크기 계산 중...");
     const reply = document.getElementById("ai-reply");
@@ -27679,11 +27690,16 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         `<div class="ai-row${data.focus === a.key ? " hit" : ""}"><span class="ai-rank">${i + 1}</span><div><span class="ai-label">${esc(a.label)}</span><span class="ai-value">${esc(a.value)}</span></div></div>`
       ).join("");
       if (ans) ans.innerHTML = rows;
-      // v4.5.34 권장 요금 팁 — 회사 요금 기준(최소 3,400원·수수료 11%)으로만 계산한 심부름비. 물건값이 아닙니다.
+      // v4.5.87 AI 추천 금액 — 현재 의뢰 금액과 구분하고 수수료 11%를 명확히 표시합니다.
       if (ans && data.fee_tip && Number(data.fee_tip.amount) > 0) {
-        ans.innerHTML += `<div class="ai-row ai-fee"><div><span class="ai-label">권장 심부름비</span>` +
-          `<span class="ai-value">${Number(data.fee_tip.amount).toLocaleString()}원 · 픽러너 ` +
-          `${Number(data.fee_tip.net).toLocaleString()}원 수령(수수료 11% 제외)</span></div></div>`;
+        const aiAmt = Number(data.fee_tip.amount) || 0;
+        const aiNet = Number(data.fee_tip.net) || 0;
+        const aiComm = Math.round(aiAmt * 0.11);
+        let aiCur = 0;
+        try { const _cc = allCalls.find(x => x.id === aiCallId); aiCur = _cc ? Math.max(0, Math.round(Number(_cc.price) || 0)) : 0; } catch (e) {}
+        ans.innerHTML += `<div class="ai-row ai-fee"><div><span class="ai-label">AI 추천 금액</span>` +
+          `<span class="ai-value">${aiAmt.toLocaleString()}원 · 수수료 11% ${aiComm.toLocaleString()}원 차감 후 픽러너 ${aiNet.toLocaleString()}원 수령</span>` +
+          `<span class="ai-subv">지금 의뢰 금액 ${aiCur.toLocaleString()}원과 별개로 거리·무게 기준으로 계산한 참고 금액이에요(물건값 아님)</span></div></div>`;
       }
       // v4.5.27 질문 칩·직접 입력 모두 — 이 픽의 실제 물품·무게·거리로 만든 문장을 함께 보여 줍니다.
       if (reply && data.reply) {
@@ -27720,6 +27736,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     const net = c.price - fee;
     // v4.5.59 카드와 같은 금액·거리 기준 (요청자 부담 / 픽러너 실수령 / 할증)
     const f59s = fare59(c.price);
+    const fee59s = Math.max(0, Math.round(Number(c.price) || 0));
+    const comm59s = Math.round(fee59s * 0.11);
     const wait59s = 0;   // v4.5.60 20분 초과 대기할증 폐기
     const flash59s = Number(c.flash) ? 800 : 0;
     const client59s = f59s.client + wait59s + (Number(c.flash) ? 1000 : 0);
@@ -27775,10 +27793,11 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         <div class="fare59-card">
           <div class="fc59-row"><span class="fc59-k">픽업처</span><b class="fc59-v">${esc(c.from_loc || placeLabel59(c.from_loc))}</b></div>
           <div class="fc59-row"><span class="fc59-k">도착지</span><b class="fc59-v">${esc(c.to_loc || placeLabel59(c.to_loc))}${c.detail_to ? ((mine || c.picker_id === myUid) ? ` <em>${esc(c.detail_to)}</em>` : ` <em>동·호수는 픽을 수락하면 열려요</em>`) : ""}</b></div>
-          <div class="fc59-row"><span class="fc59-k">거리 · 예상 소요시간</span><b class="fc59-v">${dist59s > 0 ? (dist59s >= 1000 ? (dist59s / 1000).toFixed(1) + "km" : dist59s + "m") : "거리 계산 중"} · 도보 약 ${mins59s}분</b></div>
+          <div class="fc59-row"><span class="fc59-k">거리 · 예상 소요시간</span><b class="fc59-v">${dist59s > 0 ? (dist59s >= 1000 ? (dist59s / 1000).toFixed(1) + "km" : dist59s + "m") : "거리 계산 중"} · ${esc(transitLabel())} 약 ${modeMin59(c)}분</b></div>
           <div class="fc59-row"><span class="fc59-k">전달 방식</span><b class="fc59-v">${esc(modeShort(c.mode))}${c.contact_mode ? ` · ${esc(c.contact_mode)}` : ""}</b></div>
           ${spec.length ? `<div class="fc59-row"><span class="fc59-k">무게 · 포장</span><b class="fc59-v">${esc(spec.join(" · "))}</b></div>` : ""}
-          <div class="fc59-row net"><span class="fc59-k">픽러너 실수령</span><b class="fc59-v">${net59s.toLocaleString()}원 <em>수수료 11% 제외</em></b></div>
+          <div class="fc59-row nowreq"><span class="fc59-k">현재 의뢰 금액</span><b class="fc59-v">${fee59s.toLocaleString()}원 <em>요청자가 정한 심부름비</em></b></div>
+          <div class="fc59-row net"><span class="fc59-k">픽러너 실수령</span><b class="fc59-v">${net59s.toLocaleString()}원 <em>수수료 11% ${comm59s.toLocaleString()}원 제외</em></b></div>
           ${sur59s ? `<div class="fc59-row sur"><span class="fc59-k">할증</span><b class="fc59-v">${esc(sur59s)}</b></div>` : ""}
         </div>
       </div>
@@ -27899,6 +27918,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     const s = String(q || "").trim();
     if (!s) return [];
     const keys = s.split(/\s+/).filter(Boolean);
+    const stationQ = (typeof prStationQuery68 === "function") && prStationQuery68(s);
     const scored = [];
     ADDR_DB.forEach(item => {
       const blob = `${item.name} ${item.addr}`;
@@ -27907,7 +27927,11 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       if (!score) return;
       if (item.name.indexOf(s) === 0) score += 3;
       else if (item.name.indexOf(s) > 0) score += 1;
-      if (item.kind === "역") score += 1;
+      /* v4.5.87 역명 검색 — 지하철역·출구를 상호(…역점)·아파트보다 먼저 */
+      if (stationQ) {
+        if (item.kind === "역") score += 9;
+        else if (/역점$/.test(item.name) || /아파트|상가|편의점/.test(item.kind)) score -= 2;
+      } else if (item.kind === "역") score += 1;
       scored.push({ item, score });
     });
     return scored.sort((a, b) => b.score - a.score).slice(0, 6).map(x => x.item);
@@ -28328,9 +28352,34 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   function prDistLabel68(m) {
     return prDistLabel69(m, false);
   }
+  /* v4.5.87 — 역명 검색 1순위: '마전역'처럼 역 이름으로 찾으면 아파트·상호(…역점)보다
+     지하철역·출구를 먼저 보여 줍니다. */
+  function prStationQuery68(q) {
+    var raw = String(q || "").trim();
+    var s = raw.replace(/\s+/g, "");
+    if (!s) return false;
+    if (/역점$/.test(s)) return false;                       // 가게 지점명 '…역점'은 역이 아닙니다
+    if (/지하철역/.test(s)) return true;
+    if (/역\d*번?출구?$/.test(s)) return true;               // '마전역', '마전역 1번 출구'
+    if (/역$/.test(s)) return true;
+    return false;
+  }
+  function prIsStation68(o) {
+    if (!o) return false;
+    var nm = String(o.name || "").trim();
+    var cat = String(o.cat || o.kind || "").trim();
+    if (!nm || /역점$/.test(nm)) return false;
+    if (/지하철역|전철역/.test(cat)) return true;
+    if (/역\s*\d+\s*번?\s*출구/.test(nm)) return true;
+    if (/역$/.test(nm)) return true;
+    if (/역\s+[^\s]*호선$/.test(nm)) return true;            // '마전역 인천2호선'
+    return false;
+  }
+  try { window.prStationQuery68 = prStationQuery68; window.prIsStation68 = prIsStation68; } catch (e) {}
   function prPlacesSearch68(q, done) {
     const svc = prKakaoServices68();
     if (!svc) { done(null); return; }
+    const stationQ = prStationQuery68(q);
     let finished = false;
     const finish = (v) => { if (finished) return; finished = true; done(v); };
     setTimeout(() => finish(null), 2500);   // 응답이 없으면 조용히 OSM으로
@@ -28340,8 +28389,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       const opt = origin
         ? { location: new kakao.maps.LatLng(origin.lat, origin.lng), radius: 20000, sort: kakao.maps.services.SortBy.DISTANCE }
         : {};
-      ps.keywordSearch(q, (data, status) => {
-        if (status !== kakao.maps.services.Status.OK || !Array.isArray(data)) { finish(null); return; }
+      const collect = (data) => {
         const out = [];
         const seen = {};
         data.forEach((p) => {
@@ -28365,9 +28413,43 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             dist_label: prDistLabel69(m, !!(origin && !origin.exact))
           });
         });
-        out.sort((a, b) => (a.dist || 9e9) - (b.dist || 9e9));
-        finish(out.slice(0, 5));
+        return out;
+      };
+      if (!stationQ) {
+        ps.keywordSearch(q, (data, status) => {
+          if (status === kakao.maps.services.Status.ZERO_RESULT) { finish([]); return; }
+          if (status !== kakao.maps.services.Status.OK || !Array.isArray(data)) { finish(null); return; }
+          const out = collect(data);
+          out.sort((a, b) => (a.dist || 9e9) - (b.dist || 9e9));
+          finish(out.slice(0, 5));
+        }, opt);
+        return;
+      }
+      /* 역명 검색: 1) 내 위치 주변 거리순 + 2) 위치 없는 관련도 검색(역 자체가 먼저 오는 순서)을 합칩니다. */
+      let pending = 2, nearOut = null, relStations = [];
+      const settle = () => {
+        if (pending > 0) return;
+        if (nearOut === null && !relStations.length) { finish(null); return; }
+        const seen = {};
+        const out = [];
+        (relStations || []).concat(nearOut || []).forEach((o) => {
+          if (o && o.name && !seen[o.name]) { seen[o.name] = 1; out.push(o); }
+        });
+        out.sort((a, b) => {
+          const sa = prIsStation68(a) ? 0 : 1, sb = prIsStation68(b) ? 0 : 1;
+          return sa - sb || (a.dist || 9e9) - (b.dist || 9e9);
+        });
+        finish(out.slice(0, 6));
+      };
+      ps.keywordSearch(q, (data, status) => {
+        if (status === kakao.maps.services.Status.OK && Array.isArray(data)) nearOut = collect(data);
+        else if (status === kakao.maps.services.Status.ZERO_RESULT) nearOut = [];
+        pending--; settle();
       }, opt);
+      ps.keywordSearch(q, (data, status) => {
+        if (status === kakao.maps.services.Status.OK && Array.isArray(data)) relStations = collect(data).filter(prIsStation68);
+        pending--; settle();
+      }, {});
     } catch (e) { finish(null); }
   }
   function addrRemote68(q, seq) {
@@ -30100,10 +30182,10 @@ try {
           try { dist = (typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c)); } catch (e) { dist = Number(c.near_m) || 0; }
           const distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : dist + "m") : "";
           // v4.5.59 행 60css — 거리·도보 소요시간 + 픽업처(동일 동네 반복 제거)
-          const meta = [areaLab74(c.from_loc) + " → " + areaLab74(c.to_loc), distTxt, dist > 0 ? "도보 " + Math.max(2, Math.round(dist / 70)) + "분" : ""].filter(Boolean).join(" · ");
+          const meta = [areaLab74(c.from_loc) + " → " + areaLab74(c.to_loc), distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
           const meta74 = areaLab74(c.from_loc) + " → " + areaLab74(c.to_loc);
           // v4.5.75 (㊙3ㅋ더) 거리·시간은 3번째 줄 오른쪽으로 — 2번째 줄(경로)은 폭을 그대로 쓰고 도착지가 잘리지 않게
-          const dist75 = [distTxt, dist > 0 ? "도보 " + Math.max(2, Math.round(dist / 70)) + "분" : ""].filter(Boolean).join(" · ");
+          const dist75 = [distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
           const geoOff75 = (() => { try { return !(window.PR_GPS && window.PR_GPS.state === "ok"); } catch (e) { return true; } })();
           const dist75t = (geoOff75 && distTxt) ? "풍무동 기준 " + dist75 : dist75;
           const dem59 = isSeed77(c);
@@ -32027,7 +32109,7 @@ try {
       el.classList.remove("in");
       el.classList.add("out");
       window._t2 = setTimeout(() => { el.classList.remove("show", "out"); }, 320);
-    }, Math.max(1800, Number(holdMs) || (String(msg || "").length > 34 ? 4200 : 2900)));
+    }, Math.min(2000, Math.max(1200, Number(holdMs) || 2000)));
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -33567,7 +33649,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.86 업데이트 · 차분한 톤 안정화 · 캡처 주인공 히어로 · 자동 입력 최신화 · 경량화", d: "2026.12.19", n: true,
+    { t: "v4.5.87 업데이트 · 실클릭 P0·13건 개선 · 역 검색 1순위 · 이전 버튼 잘림 수정 · 이동수단 시간 연동 · 금액 구분", d: "2026.12.20", n: true,
+      b: "실제 화면을 하나씩 눌러 확인하며 찾은 13건을 한 판에 반영했습니다. 1) 홈 히어로에 거리별 대략 요금(3,900원부터 · 동네 3,900원 · 6km 약 1만 원, 안심이용료 포함)을 함께 보여 줍니다. 2) '마전역'처럼 역 이름으로 찾으면 아파트·상호(…역점)보다 지하철역·출구를 1순위 후보로 올립니다. 3) 알림 토스트는 2초 뒤 자동으로 사라지고, 단계를 넘기면 곧바로 정리됩니다. 4) 최소 금액보다 낮아 회색으로 꺼진 금액 칩에는 '최소 N원' 이유를 붙이고, 회색 결제 버튼에는 [필수 동의] 체크·최소 금액 이유를 버튼 위에 알려 드립니다. 5) 캡처 확인 화면의 초록·노랑 안내 박스 여러 개를 한 개 안내 박스로 합쳤습니다. 6) 픽 올리기 부제를 '서울 가는 길에 이웃 물건 하나 — 출퇴근길에 쓱 픽!'으로 쉽게 풀어썼습니다. 7) 픽 올리기 2단계 아래 빈 공간에 케이크·꽃·서류·열쇠 원터치 칩을 추가했습니다. 8) 내 정보 푸터 사업자정보의 줄바꿈과 우측 여백을 정리하고, 오타와 일반 화면의 개발 문구를 정리했습니다. 9) AI 상담 [전송] 버튼을 입력창 높이에 맞추고 색·글씨 두께를 균형 있게 맞췄습니다. 10) PC·태블릿에서 픽 올리기 [이전] 버튼이 화면 왼쪽 밖으로 밀려 잘리던 하단 바 정렬을 고쳤습니다. 11) 홈 필터에서 자전거·자동차를 고르면 카드·상세·지도의 예상 소요 시간도 그 이동수단 속도로 계산해 보여 줍니다. 12) 의뢰 상세는 '현재 의뢰 금액'과 '픽러너 실수령(수수료 11% 제외)'을 나눠 적고, AI 확인 창은 'AI 추천 금액'과 수수료를 별도로 보여 주며 상세 시트 위에 열려도 제목·닫기 버튼이 선명하게 보입니다. 13) 주소 검색은 결과 0건('검색 결과 없음')과 API·네트워크 오류('검색 오류')를 나눠 안내합니다. 이용약관·수수료 11%·안심이용료 500원·이모지 0%·Pretendard 단일 서체는 그대로입니다.", k: ["실클릭 개선", "역 검색", "이전 버튼"] },
+    { t: "v4.5.86 업데이트 · 차분한 톤 안정화 · 캡처 주인공 히어로 · 자동 입력 최신화 · 경량화", d: "2026.12.19", n: false,
       b: "홈 히어로와 내 픽 신뢰 점수의 큰 군청 남색 덩어리를 걷어내고 순백·연회색 바탕 위에 먹색 글씨와 절제된 노란 포인트만 남겼습니다. 홈 히어로는 더 슬림해지고 가장 강력한 [사진 캡처로 올리기](노란 메인 버튼)와 [직접 올리기](라인 버튼)를 첫 화면에 바로 두었으며, 상단을 압축해 390×844 첫 화면에 픽 카드가 2장 이상 시원하게 보입니다. 픽 상세 시트는 하단 고정 버튼 아래까지 불투명 배경을 깔아 뒤쪽 표가 비치지 않게 하고 픽 가방·대행·AI 안내 중복을 줄였고, 픽존 지도는 상단 요약 카드와 바로 아래 목록 첫 줄이 두 번 나오지 않게 했습니다. 캡처 자동 입력은 출발·도착·물건·희망시간·요청메모를 한 번에 읽고 말풍선 상대 이름·프로필·시각·읽음 표시를 무시하며 전화번호·계좌는 가려서만 보관하고 공동현관 비번은 뽑지 않습니다. 김포·검단 지역을 우선으로 주소를 찾고 애매하면 후보 2~3개 중 골라 주소를 확정하며, 지역 밖이면 '아직 서비스 지역이 아니에요'라고 알려 드립니다. 출발·도착이 확정되면 거리와 정액·추천 요금(10원 단위·총액 가장 크게)을 바로 보여 주고 착불·대신 결제·입금이 있으면 등록을 막습니다. '맞아요, 올리기' 확인 화면에서 칸별로 확인·수정하고 자신 없는 칸은 노랗게 표시하며 [자주 가는 곳 저장]으로 이어지고, 인식 실패·주소 미발견 때도 한 줄 붙여넣기나 직접 입력으로 막힘없이 넘어갑니다. 큰 사진은 긴 변 1,600px로 줄이고 회전을 보정해 읽으며 원본 이미지는 처리 후 즉시 버립니다. 24개 주제 밖 AI 질문엔 '잘 모르겠어요, 심부름으로 올려볼까요?'와 [요청 올리기] 버튼으로 답하고, 신규 계정의 가짜 예시 실적은 0건·0원으로 정리했으며 마이크 문구와 말로 픽 잔여 화면을 모두 걷어냈습니다. 픽 올리기 2단계의 무게·인원·속도·사진 등 부가 옵션은 [자세히 보기] 안에 기본 접힘으로 두었습니다.", k: ["차분한 톤", "캡처 자동 입력", "경량화"] },
     { t: "v4.5.85 업데이트 · 척척이 목업 뼈대 · 5종 시안 픽셀 · 공식 로고 순수 벡터 · 0원 무제한 AI · 재로그인 · 풍무동 단일 배열", d: "2026.12.19", n: false,
       b: "척척이 목업 4장의 첫인상 뼈대와 5종 Before/After 시안의 정확한 픽셀 수치를 합쳐 한 판에 반영했습니다. 1) 홈 첫 화면 — '택배는 내일, 픽런은 오늘.' 타이틀 + 다크네이비 히어로 박스(경로 그래픽 + 노란 [픽 올리기]) + 카테고리 4개(서류·열쇠·작은 물건·장보기) + [안심 픽] 1줄 스트립. 2) 홈 카드 — 어설픈 물건 그림 아이콘을 전부 걷어내고, 카드마다 순수 벡터 미니 경로 그래픽(출발 점 → 노란 점선 → 도착 핀)을 넣어 대기업 피드처럼 정돈했습니다. 3) 기준 동네를 풍무동 하나로 통일하고 실제·예시를 한 배열 거리순으로 정렬, 머리에 '실제 N건 · 예시 M건'을 나눠 적으며 조사 오타(도보는)를 고쳤습니다. 4) 픽 올리기 1단계 — 출발·도착 아래 작은 요약 지도(거리·도보 시간)를 넣어 빈 공간을 없앴고, 1~3단계는 원형 스텝퍼(1·2·3)로 바꿨습니다. 5) 3/3 금액·결제 — 노란 요청자 부담 총액(20px) 카드 + 부가 내역 1줄, 결제 수단 1줄, 요청사항 1줄, 필수 동의 1줄 + [자세히]로 절반 축소하고 결제 화면의 개발·PG 문구를 지웠으며, 동의하지 않으면 결제 버튼이 비활성화됩니다. 6) 픽 상세 시트 — 중복 픽업·도착 카드를 걷어 표 하나로 합치고, 지연 보상은 1줄 + ⓘ 접기, 하단 CTA는 고정, 상세·지도 핀에도 [예시] 배지를 일관되게 붙였습니다. 7) 픽러너 화면(내 픽) — [오늘 번 돈] + 네이비 신뢰 카드(50점 시작) + [픽 가방 1/3] 시각화 + 지금 할 픽 [픽업 → 이동 → 전달] 3단 진행바. 8) 주소 설정 시트를 440px로 앱 폭에 맞춰 고정하고 [완료] 버튼을 시트 안에 두었습니다. 9) 로그인 시트에 [이미 가입했어요 (닉네임+생년월일 로그인)]를 추가해 기존 계정으로 실제 재로그인할 수 있습니다. 10) 카카오페이·네이버페이·토스페이와 은행 10곳 로고를 공식 CI 순수 벡터 SVG로 교체(래스터·base64 0건)하고, 카드·로고를 100배 확대해도 깨지지 않게 했습니다. 11) AI 도우미와 말로 픽 올리기는 0원·무제한 — 서버 자체 픽런 FAQ·요금·이용안내 규칙 엔진과 Web Speech API(음성 인식·읽기)로 Gemini 402/429에도 끊기지 않습니다. 12) 모든 스크롤 화면에 하단 탭바(71px)와 세이프에어리어 여유 패딩을 적용하고 토스트를 전용 슬롯으로 옮겨 초대 카드·영수증·동의 박스를 덮지 않게 했습니다.", k: ["척척이 목업", "5종 시안", "공식 로고"] },
@@ -33693,7 +33777,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.86")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.87")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -37463,7 +37547,7 @@ try {
         let dist = 0;
         try { dist = (typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c)); } catch (e) { dist = Number(c.near_m) || 0; }
         const distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : dist + "m") : "";
-        const meta = [distTxt, dist > 0 ? "도보 " + Math.max(2, Math.round(dist / 70)) + "분" : ""].filter(Boolean).join(" · ");
+        const meta = [distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
         const f = fare59(c.price);
         return `<button type="button" class="mcall" onclick="closeModal('cluster-modal');openFromMap('${c.id}')">
             <span class="mc-body">
@@ -44265,7 +44349,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v4.5.85 · 캐시 pickrun-shell-v85";
+      if (dev) dev.textContent = "v4.5.87 · 캐시 pickrun-shell-v87";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -46904,6 +46988,8 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
     af75ClearBtn(q.length > 0);
     if (!q) { af75PaintHome(); return; }
     if (AF.timer) clearTimeout(AF.timer);
+    AF.state = "loading";
+    var stationQ = (typeof prStationQuery68 === "function") && prStationQuery68(q);
     var local = [];
     try { local = (typeof addrMatches === "function") ? addrMatches(q).slice(0, 3) : []; } catch (e) {}
     /* 전국 읍·면·동 자모 인덱스(앱 내장 · 왕복 0) — 카카오가 막힌 환경에서도 동네는 바로 찾습니다 */
@@ -46920,7 +47006,7 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
       AF.rows = local.map(function (c) {
         return { name: c.name, addr: c.addr || "", road: c.addr || "", lat: c.lat, lng: c.lng, kind: c.kind, local: true };
       });
-      af75PaintResults(q);
+      af75PaintResults(q, "ok");
     }
     if (q.length < 2) return;
     var seq = ++AF.seq;
@@ -46929,6 +47015,7 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
         if (seq !== AF.seq) return;
         var qi = $75("af75-q");
         if (!qi || String(qi.value || "").trim() !== q) return;
+        var remoteFailed = (places === null);
         var out = (local || []).map(function (c) {
           return { name: c.name, addr: c.addr || "", road: c.addr || "", lat: c.lat, lng: c.lng, kind: c.kind, local: true };
         });
@@ -46937,24 +47024,32 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
           if (out.some(function (o) { return o.name === p.name; })) return;
           out.push({ name: p.name, addr: p.addr || "", road: p.addr || "", lat: p.lat, lng: p.lng, kind: p.cat || "", dist: p.dist_label || "", kakao: true });
         });
-        var paint = function (extra) {
+        var paint = function (extra, osmFailed) {
           (extra || []).forEach(function (p) {
             if (!p || !p.name) return;
             if (out.some(function (o) { return o.name === p.name; })) return;
             out.push(p);
           });
-          /* 도로명 주소가 있는 결과를 먼저 — [도로명] 배지가 붙은 실제 주소가 위로 옵니다 */
+          /* 도로명 주소가 있는 결과를 먼저 — [도로명] 배지가 붙은 실제 주소가 위로 옵니다.
+             v4.5.87 역명 검색이면 지하철역·출구를 그보다 더 위로 올립니다. */
           var isRoad = function (o) { return /(로|길)\s*\d|번길|대로/.test(String((o && (o.road || o.addr)) || "")) ? 0 : 1; };
-          out = out.slice().sort(function (a, b) { return isRoad(a) - isRoad(b); });
+          var stRank = function (o) {
+            if (!stationQ) return 0;
+            if (typeof prIsStation68 === "function" && prIsStation68(o)) return /역\s*\d+\s*번?\s*출구/.test(String(o.name || "")) ? 1 : 0;
+            return 2;
+          };
+          out = out.slice().sort(function (a, b) { return stRank(a) - stRank(b) || isRoad(a) - isRoad(b); });
           AF.rows = out.slice(0, 8);
-          af75PaintResults(q);
+          /* v4.5.87 — 정상 응답 0건이면 '검색 결과 없음', 마지막 OSM 조회까지 실패하면 '검색 오류' */
+          AF.state = out.length ? "ok" : (osmFailed ? "error" : "empty");
+          af75PaintResults(q, AF.state);
         };
         if (!out.length || !out.some(function (o) { return o.kakao || o.osm; })) {
           /* 카카오 결과가 없으면 OSM(무료)으로 한 번 더 — 도로명·좌표를 채웁니다 */
-          af75OsmSearch(q, function (list) { paint(list); });
+          af75OsmSearch(q, function (list, failed) { paint(list, failed); });
           return;
         }
-        paint(null);
+        paint(null, false);
       };
       try {
         if (typeof prPlacesSearch68 !== "function") { done(null); return; }
@@ -46966,18 +47061,19 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
     }, 130);
   }
 
-  /* 카카오가 없거나 결과가 비었을 때 — 무료 OSM 검색으로 도로명·좌표를 채웁니다(0원). */
+  /* 카카오가 없거나 결과가 비었을 때 — 무료 OSM 검색으로 도로명·좌표를 채웁니다(0원).
+     v4.5.87 — cb(list, failed): 네트워크·API 오류와 정상 0건을 구분합니다. */
   function af75OsmSearch(q, cb) {
     var done = false;
-    var fin = function (v) { if (!done) { done = true; cb(v || []); } };
-    setTimeout(function () { fin([]); }, 2800);
+    var fin = function (v, failed) { if (!done) { done = true; cb(v || [], !!failed); } };
+    setTimeout(function () { fin([], true); }, 2800);
     try {
       var here = (typeof prHere68 === "function") ? prHere68() : null;
       fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=kr&accept-language=ko&q=" +
         encodeURIComponent(q))
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
         .then(function (arr) {
-          if (!Array.isArray(arr)) { fin([]); return; }
+          if (!Array.isArray(arr)) { fin([], true); return; }
           var out = arr.map(function (x) {
             var name = String((x.name || (x.display_name || "").split(",")[0] || "")).trim();
             var road = String(x.display_name || "").split(",").slice(0, 2).join(" ").trim();
@@ -46985,17 +47081,26 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
                      kind: /(로|길)\s*\d|번길|대로/.test(String(x.display_name || "")) ? "도로명" : "",
                      osm: true };
           }).filter(function (x) { return x.name; });
-          fin(out);
+          fin(out, false);
         })
-        .catch(function () { fin([]); });
-    } catch (e) { fin([]); }
+        .catch(function () { fin([], true); });
+    } catch (e) { fin([], true); }
   }
 
-  function af75PaintResults(q) {
+  window.af75Retry = function () { try { af75Input(AF.q || (($75("af75-q") || {}).value) || ""); } catch (e) {} };
+
+  function af75PaintResults(q, state) {
     var box = $75("af75-list");
     if (!box) return;
     if (!AF.rows.length) {
-      box.innerHTML = '<div class="af75-empty-wrap"><b>‘' + esc75(q) + '’ 결과가 없어요</b>도로명·지번을 다시 확인하거나<br>아래에서 우편번호로 찾아보세요.</div>' +
+      /* v4.5.87 — 결과 0건('검색 결과 없음')과 API·네트워크 오류('검색 오류')를 나눠 보여 줍니다 */
+      if (state === "error") {
+        box.innerHTML = '<div class="af75-empty-wrap" data-state="error"><b>검색 오류</b>지금 주소 검색이 잠깐 안 돼요.<br>잠시 뒤 다시 시도하거나 아래 우편번호로 찾아보세요.</div>' +
+          '<button type="button" class="af75-zip" onclick="af75Retry()">다시 시도</button>' +
+          '<button type="button" class="af75-zip" onclick="af75ZipSearch()">카카오 우편번호로 찾기</button>';
+        return;
+      }
+      box.innerHTML = '<div class="af75-empty-wrap" data-state="empty"><b>검색 결과 없음</b>‘' + esc75(q) + '’에 맞는 주소를 찾지 못했어요.<br>도로명·지번을 다시 확인하거나 아래에서 우편번호로 찾아보세요.</div>' +
         '<button type="button" class="af75-zip" onclick="af75ZipSearch()">카카오 우편번호로 찾기</button>';
       return;
     }
@@ -49238,7 +49343,8 @@ body.trk-view #near-banner { display: none !important; }
         var qc = document.getElementById("qc53");
         if (qc && !qc.classList.contains("hidden")) return;
       } catch (e) {}
-      var hold = Math.max(2400, Math.min(3000, Number(holdMs) || 2400));
+      /* v4.5.87 — 알림 토스트는 2초 뒤 자동으로 사라집니다(다음 단계까지 남지 않게) */
+      var hold = 2000;
       return orig.call(this, msg, type, hold);
     };
   })();
@@ -50187,7 +50293,7 @@ body.trk-view #near-banner { display: none !important; }
     if (!head || q("#tab-request .req-slogan78")) return;
     var p = document.createElement("p");
     p.className = "req-slogan78";
-    p.innerHTML = "동네 500m부터 지방↔서울 장거리까지 — <b>출퇴근길에 쓱 픽!</b>";
+    p.innerHTML = "서울 가는 길에 이웃 물건 하나 — <b>출퇴근길에 쓱 픽!</b>";
     if (head.parentNode) head.parentNode.insertBefore(p, head.nextSibling);
   }
 
@@ -51179,6 +51285,16 @@ body.req-on .req-bar .rb-go {
     if (whenHead) p2.appendChild(whenHead);
     var whenCard = q(".req-when-card", sec);
     if (whenCard) p2.appendChild(whenCard);
+    /* v4.5.87 2단계 하단 공백 — 자주 쓰는 물건 원터치 칩(케이크 · 꽃 · 서류 · 열쇠) */
+    if (!$("v87-quickitems")) {
+      var quickItems = ["케이크", "꽃", "서류", "열쇠"];
+      var qi = document.createElement("div");
+      qi.id = "v87-quickitems"; qi.className = "v87-quickitems";
+      qi.setAttribute("role", "group"); qi.setAttribute("aria-label", "자주 쓰는 물건");
+      qi.innerHTML = '<span class="v87-qi-k">자주 쓰는 물건</span>' +
+        quickItems.map(function (nm) { return '<button type="button" class="v87-qi" onclick="v87QuickItem(this)">' + nm + '</button>'; }).join("");
+      p2.appendChild(qi);
+    }
 
     /* ── 3단계: 금액 · 결제 ── */
     var step3Head = document.createElement("div");
@@ -54166,9 +54282,11 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
   function distText85(c) {
     var d = 0, m = 2;
     try { d = Number(typeof callDist59 === "function" ? callDist59(c) : (c && c.near_m)) || 0; } catch (e) { d = Number(c && c.near_m) || 0; }
-    try { m = Number(typeof walkMin59 === "function" ? walkMin59(c) : Math.max(2, Math.round(d / 70))) || Math.max(2, Math.round(d / 70)); } catch (e) { m = Math.max(2, Math.round(d / 70)); }
+    /* v4.5.87 — 홈 필터의 이동수단 속도로 소요 시간을 계산합니다(도보 고정 탈피) */
+    try { m = Number(typeof modeMin59 === "function" ? modeMin59(c) : (typeof walkMin59 === "function" ? walkMin59(c) : Math.max(2, Math.round(d / 70)))) || 2; } catch (e) { m = Math.max(2, Math.round(d / 70)); }
     var dt = d > 0 ? (d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m") : "거리 계산 중";
-    return dt + (d > 0 ? " · 도보 " + m + "분" : "");
+    var lab = (typeof transitLabel === "function") ? transitLabel() : "도보";
+    return dt + (d > 0 ? " · " + lab + " " + m + "분" : "");
   }
   var decorating85 = false;
   function decorateHome85() {
@@ -55317,6 +55435,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         '<div class="v86-hero-btns">' +
           '<button type="button" class="v86-cap" onclick="v86OpenCapture()" aria-label="사진 캡처로 픽 올리기">' + CLI + '사진 캡처로 올리기</button>' +
           '<button type="button" class="v86-manual" onclick="v86HeroManual()" aria-label="직접 픽 올리기">' + PEN + '직접 올리기</button>' +
+        '</div>' +
+        '<div class="v86-hero-fare" role="note" aria-label="거리별 대략 요금 안내">' +
+          '<b>3,900원부터</b><span>동네 3,900원 · 6km 약 1만 원</span><em>안심이용료 포함</em>' +
         '</div>';
     }
     top.setAttribute("data-v86", "1");
@@ -55710,6 +55831,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var qv = v86CleanQ(raw);
       if (!qv) { resolve({ status: "empty", cands: [] }); return; }
       var collected = [], seen = {};
+      var netFailed86 = false;   // v4.5.87 — 결과 0건(검색 결과 없음)과 API·네트워크 오류(검색 오류) 구분
       function add(c) {
         if (!c || !c.name) return;
         var lat = Number(c.lat), lng = Number(c.lng);
@@ -55726,7 +55848,10 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       function kakaoStep() {
         return new Promise(function (res) {
           try {
-            if (typeof prPlacesSearch68 === "function") prPlacesSearch68(qv, function (list) { (list || []).forEach(add); res(); });
+            if (typeof prPlacesSearch68 === "function") prPlacesSearch68(qv, function (list) {
+              if (list === null && typeof prKakaoServices68 === "function" && prKakaoServices68()) netFailed86 = true;
+              (list || []).forEach(add); res();
+            });
             else res();
           } catch (e) { res(); }
         });
@@ -55737,7 +55862,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
         var timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 3500);
         return fetch(url, { headers: { "Accept": "application/json" }, signal: ctrl ? ctrl.signal : undefined })
-          .then(function (r) { clearTimeout(timer); if (!r.ok) { window.__v86NomiFail = (window.__v86NomiFail || 0) + 1; return []; } return r.json(); })
+          .then(function (r) { clearTimeout(timer); if (!r.ok) { window.__v86NomiFail = (window.__v86NomiFail || 0) + 1; netFailed86 = true; return []; } return r.json(); })
           .then(function (arr) {
             (Array.isArray(arr) ? arr : []).forEach(function (x) {
               var parts = String(x.display_name || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -55747,7 +55872,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
               var addr = parts.slice(1, stop).join(" ");
               add({ name: nm, addr: addr, lat: Number(x.lat), lng: Number(x.lon) });
             });
-          }).catch(function () { clearTimeout(timer); window.__v86NomiFail = (window.__v86NomiFail || 0) + 1; });
+          }).catch(function () { clearTimeout(timer); window.__v86NomiFail = (window.__v86NomiFail || 0) + 1; netFailed86 = true; });
       }
       (async function () {
         var baseNomi = nomi(qv);          // 카카오와 동시에 OSM 기본 검색 — 역·건물처럼 카카오에 없는 곳도 잡습니다
@@ -55800,7 +55925,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         }
         if (inAreaAll.length) { resolve({ status: "ambiguous", cands: inAreaAll.slice(0, 3) }); return; }   // 약 위치는 사용자가 골라야 확정
         if (collected.length) { resolve({ status: "outside", cands: collected.slice(0, 2) }); return; }
-        resolve({ status: "none", cands: [] });
+        /* v4.5.87 — 네트워크·API가 실패해 0건이면 '검색 오류', 정상 응답인데 0건이면 '검색 결과 없음' */
+        resolve({ status: netFailed86 ? "error" : "none", cands: [] });
       })();
     });
   }
@@ -55878,7 +56004,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       renderConfirm86();
     }).catch(function () {
       if (seq !== CF.seq) return;
-      CF.res[addr] = { status: "none", cands: [] };
+      CF.res[addr] = { status: "error", cands: [] };
       CF.chosen[addr] = null;
       renderConfirm86();
     });
@@ -55938,13 +56064,11 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (g && nm.indexOf(g[1]) < 0) return nm + " (" + g[1] + ")";
     return nm;
   }
+  /* v4.5.87 안내 박스 통합 — 주소 상태·개인정보·요금 대기는 한 개 안내 박스로.
+     이 자리(resPanel86)에는 사용자가 직접 골라야 하는 후보 선택 패널만 남깁니다. */
   function resPanel86(addr) {
     var r = CF.res[addr] || { status: "empty", cands: [] };
     var chosen = CF.chosen[addr];
-    if (r.status === "searching") return '<div class="v86-cf-note warn">주소를 찾고 있어요 · 잠깐만요</div>';
-    if (r.status === "ok" && chosen) {
-      return '<div class="v86-cf-note ok">✓ ' + esc(dispName86(chosen)) + (chosen.addr ? ' · ' + esc(chosen.addr) : '') + (chosen.approx ? ' (약 위치)' : '') + '</div>';
-    }
     if (r.status === "ambiguous" && r.cands && r.cands.length) {
       var plTxt = r.cands.length === 1 ? '정확한 주소를 찾지 못했어요 · 이 위치로 쓸까요?' : '주소 후보가 여러 개예요 · 하나를 골라 주세요';
       var h = '<div class="v86-cf-panel"><div class="pl"><span>' + plTxt + '</span><span>' + r.cands.length + '개</span></div>';
@@ -55956,13 +56080,45 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       });
       return h + '</div>';
     }
-    if (r.status === "outside") {
-      return '<div class="v86-cf-note bad">아직 서비스 지역이 아니에요 · 김포·검단(서구)에서만 이용할 수 있어요</div>';
-    }
-    if (r.status === "empty") {
-      return '<div class="v86-cf-note warn">못 읽었어요 · 이 칸을 눌러 직접 적어 주세요</div>';
-    }
-    return '<div class="v86-cf-note warn">주소를 찾지 못했어요 · 칸을 눌러 직접 적거나 아래에서 한 줄 붙여넣기로 다시 읽어 보세요</div>';
+    return "";
+  }
+
+  /* v4.5.87 — 초록·노랑 안내 박스가 쌓이던 것을 1개 박스로 통합합니다. */
+  function guideLines86(f, fare) {
+    var out = [];
+    var tone = "ok";
+    function add(t, html) { out.push({ t: t, html: html }); if (t === "bad") tone = "bad"; else if (t === "wait" && tone === "ok") tone = "wait"; }
+    if (f.blocked) add("bad", '<b>등록할 수 없어요</b> · ' + esc(f.blocked_reason || "착불·대신 결제·입금 요청은 등록할 수 없어요"));
+    ["from", "to"].forEach(function (a) {
+      var lab = a === "from" ? "출발" : "도착";
+      var r = CF.res[a] || { status: "empty", cands: [] };
+      var ch = CF.chosen[a];
+      if (r.status === "searching") add("wait", lab + " 주소를 찾고 있어요 · 잠깐만요");
+      else if (ch && (r.status === "ok" || r.status === "ambiguous")) add("ok", "✓ " + lab + " " + esc(dispName86(ch)) + (ch.addr ? " · " + esc(ch.addr) : "") + (ch.approx ? " (약 위치)" : ""));
+      else if (r.status === "ambiguous") add("wait", lab + " 주소 후보가 여러 개예요 · 아래에서 하나를 골라 주세요");
+      else if (r.status === "outside") add("bad", lab + " 주소가 아직 서비스 지역이 아니에요 · 김포·검단(서구)에서만 이용할 수 있어요");
+      else if (r.status === "empty") add("wait", lab + " 주소를 못 읽었어요 · 칸을 눌러 직접 적어 주세요");
+      else if (r.status === "error") add("bad", lab + " 주소 검색 오류 · 잠시 뒤 다시 시도하거나 칸을 눌러 직접 적어 주세요");
+      else add("wait", lab + " 주소를 찾지 못했어요 · 칸을 눌러 직접 적거나 아래에서 다시 읽어 보세요");
+    });
+    if (!fare && CF.chosen.from && CF.chosen.to) add("wait", "두 주소가 같은 동네(약 위치)로 잡혀 있어요 · 주소를 조금 더 정확히 골라 주시면 거리와 요금을 계산해요");
+    else if (!fare && f.from_loc && f.to_loc) add("wait", "출발·도착 주소가 확정되면 거리와 정액·추천 요금을 바로 보여드려요");
+    var priv = [];
+    if (f.masked) priv.push("전화번호·계좌번호는 가려서 표시했어요 · 원문은 저장하지 않아요");
+    if (f.gate_detected) priv.push("공동현관 비밀번호는 저장하지 않았어요 · 픽 올리기 화면에서 직접 넣어 주세요");
+    if (priv.length) out.push({ t: "info", html: priv.join(" · ") });
+    return { tone: out.some(function (x) { return x.t === "bad"; }) ? "bad" : (out.some(function (x) { return x.t === "wait"; }) ? "wait" : "ok"), lines: out };
+  }
+  function guideBox86(f, fare) {
+    var g = guideLines86(f, fare);
+    if (!g.lines.length) return "";
+    return '<div class="v86-cf-guide tone-' + g.tone + '" id="v86-cf-guide" role="note">' +
+      g.lines.map(function (l) {
+        var ic = l.t === "ok" ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg>'
+          : (l.t === "bad" ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8 20.8 20H3.2z"/><path d="M12 10.4v4.2"/><path d="M12 17.2h.01"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/></svg>');
+        return '<div class="gl-row gl-' + l.t + '"><span class="gl-ic" aria-hidden="true">' + ic + '</span><span class="gl-t">' + l.html + '</span></div>';
+      }).join("") + '</div>';
   }
 
   function rowHtml86(fd) {
@@ -55991,13 +56147,12 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (!body || !CF.f) return;
     var f = CF.f;
     var h = "";
-    if (f.blocked) h += '<div class="v86-cf-note bad" style="margin-top:4px;"><b>등록할 수 없어요</b> · ' + esc(f.blocked_reason || "착불·대신 결제·입금 요청은 등록할 수 없어요") + '</div>';
-    if (f.masked) h += '<div class="v86-cf-note ok">전화번호·계좌번호는 가려서 표시했어요 · 원문은 저장하지 않아요</div>';
-    if (f.gate_detected) h += '<div class="v86-cf-note warn">공동현관 비밀번호는 저장하지 않았어요 · 픽 올리기 화면의 비밀번호 칸에 직접 넣어 주세요</div>';
+    var fare = fare86();
+    /* v4.5.87 — 초록·노랑 안내 박스 여러 개 → 1개 안내 박스 */
+    h += guideBox86(f, fare);
     CF_FIELDS.forEach(function (fd) { h += rowHtml86(fd); });
 
     /* 거리 · 정액/추천 요금 — 출발·도착 확정 즉시 */
-    var fare = fare86();
     if (fare) {
       h += '<div class="v86-cf-fare" id="v86-cf-fare">' +
         '<span class="fl">' + (fare.approx ? '약 ' : '') + '거리 ' + distText86(fare.m) + ' · 출발·도착 확정</span>' +
@@ -56005,14 +56160,10 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         '<div class="fs">정액 <b>' + fmt(fare.fee) + '원</b> · 추천 <b>' + fmt(fare.reco) + '원</b> (총 ' + fmt(fare.recoTotal) + '원) · 안심이용료 <b>500원</b> 포함 · 10원 단위' +
         (f.price_from_text && f.price ? ' · 캡처 금액 <b>' + fmt(f.price) + '원</b>' : '') + '</div>' +
       '</div>';
-    } else if (CF.chosen.from && CF.chosen.to) {
-      h += '<div class="v86-cf-note warn" id="v86-cf-fare-wait">두 주소가 같은 동네(약 위치)로 잡혀 있어요 · 주소를 조금 더 정확히 골라 주시면 거리와 요금을 계산해요</div>';
-    } else if (f.from_loc && f.to_loc) {
-      h += '<div class="v86-cf-note warn" id="v86-cf-fare-wait">출발·도착 주소가 확정되면 거리와 정액·추천 요금을 바로 보여드려요</div>';
     }
 
     /* 실패 폴백 — 주소 미발견/지역 밖/못 읽음 */
-    var needFb = !f.from_loc || !f.to_loc || CF.res.from.status === "none" || CF.res.from.status === "outside" || CF.res.to.status === "none" || CF.res.to.status === "outside";
+    var needFb = !f.from_loc || !f.to_loc || CF.res.from.status === "none" || CF.res.from.status === "outside" || CF.res.from.status === "error" || CF.res.to.status === "none" || CF.res.to.status === "outside" || CF.res.to.status === "error";
     if (needFb) {
       h += '<div class="v86-cf-fallback" id="v86-cf-fallback"><b>주소를 못 찾았어요 · 이렇게 해보세요</b>' +
         '<span>카톡·문자 내용을 한 줄로 붙여넣으면 다시 읽어 드려요. 직접 입력해도 돼요.</span>' +
@@ -56307,6 +56458,286 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
 })();
 </script>
 
+
+<style id="v4587-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   픽런 v4.5.87 — 실클릭 P0·13건 개선
+   1) 히어로 거리별 대략 요금  2) 역명 검색 1순위  3) 토스트 2초 소멸
+   4) 회색 칩·결제 버튼 이유  5) 캡처 확인 1개 안내 박스  6) 부제 쉽게
+   7) 2단계 자주 쓰는 물건 칩  8) 푸터 줄바꿈·여백  9) AI [전송] 균형
+   10) 이전 버튼 잘림 수정  11) 이동수단별 시간  12) 금액 구분·AI 모달 시인성
+   13) 주소 검색 빈 결과 vs 오류  · 이모지 0% · 순수 벡터 SVG · weight ≤ 800
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 홈 히어로 — 거리별 대략 요금 안내 ─────────────────────────────── */
+.v86-hero-fare {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 7px;
+  margin-top: 8px; padding-top: 7px; border-top: 1px solid #F0F2F4;
+  font-size: 12px; font-weight: 700; color: var(--v86-mute); letter-spacing: -0.02em;
+}
+.v86-hero-fare b { font-weight: 800; color: var(--v86-ink); }
+.v86-hero-fare em { font-style: normal; font-weight: 600; color: #8A94A3; }
+
+/* ── 4) 회색 금액 칩 이유 · 회색 결제 버튼 이유 ──────────────────────── */
+#w79-step3 #v87-minwhy {
+  margin-top: 7px !important; padding: 7px 10px !important; border-radius: 10px !important;
+  background: #F4F5F7 !important; color: #5E6875 !important;
+  font-size: 12px !important; font-weight: 700 !important; line-height: 1.35 !important; letter-spacing: -0.01em;
+}
+#w79-step3 #v87-minwhy b { font-weight: 800 !important; color: var(--v86-ink) !important; }
+#w79-step3 #v87-minwhy[hidden] { display: none !important; }
+#w79-step3 .quick-amt[aria-disabled="true"], #w79-step3 .quick-amt:disabled { cursor: not-allowed !important; }
+
+body.req-on .req-bar { flex-wrap: wrap !important; row-gap: 6px !important; }
+body.req-on .req-bar .v87-paywhy {
+  flex: 1 0 100% !important; order: -1 !important; display: none !important;
+  align-items: center !important; justify-content: center !important; gap: 5px !important;
+  min-height: 28px !important; padding: 4px 10px !important; border-radius: 999px !important;
+  background: #FFF3CC !important; color: #6B5200 !important;
+  font-size: 12px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; text-align: center !important;
+}
+body.req-on .req-bar .v87-paywhy.on { display: flex !important; }
+
+/* ── 5) 캡처 확인 — 안내 박스 1개로 통합 ──────────────────────────── */
+.v86-cf-guide {
+  margin-top: 8px; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid var(--v86-line); background: #F7F8FA;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.v86-cf-guide.tone-ok { background: #F1F6F1; border-color: #CFE3CF; }
+.v86-cf-guide.tone-wait { background: var(--v86-soft); border-color: var(--v86-softline); }
+.v86-cf-guide.tone-bad { background: #FDECEF; border-color: #F3B5C3; }
+.v86-cf-guide .gl-row { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; font-weight: 700; line-height: 1.4; color: #3A4656; word-break: keep-all; }
+.v86-cf-guide .gl-ic { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; }
+.v86-cf-guide .gl-ic svg { width: 14px; height: 14px; display: block; }
+.v86-cf-guide .gl-t { flex: 1 1 auto; min-width: 0; }
+.v86-cf-guide .gl-t b { font-weight: 800; }
+.v86-cf-guide .gl-ok { color: #245A2E; } .v86-cf-guide .gl-ok .gl-ic { color: #245A2E; }
+.v86-cf-guide .gl-wait { color: #6B5200; } .v86-cf-guide .gl-wait .gl-ic { color: #B8860B; }
+.v86-cf-guide .gl-bad { color: #9B1C31; } .v86-cf-guide .gl-bad .gl-ic { color: #9B1C31; }
+.v86-cf-guide .gl-info { color: #4E5968; font-weight: 600; } .v86-cf-guide .gl-info .gl-ic { color: #6B7684; }
+
+/* ── 7) 픽 올리기 2단계 — 자주 쓰는 물건 원터치 칩 ──────────────────── */
+#tab-request #v87-quickitems {
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 7px !important;
+  margin: 14px 16px 0 !important; padding: 12px !important;
+  border-radius: 14px !important; border: 1px solid var(--v86-line) !important; background: #FFFFFF !important;
+}
+#tab-request #v87-quickitems .v87-qi-k { flex: 0 0 100% !important; font-size: 12px !important; font-weight: 800 !important; color: var(--v86-mute) !important; letter-spacing: -0.01em !important; }
+#tab-request #v87-quickitems .v87-qi {
+  flex: 1 1 0 !important; min-width: 60px !important; height: 42px !important; padding: 0 10px !important;
+  border-radius: 999px !important; border: 1px solid #D5DBE3 !important; background: #FFFFFF !important;
+  color: var(--v86-ink) !important; font-family: inherit !important; font-size: 13.5px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; cursor: pointer !important;
+}
+#tab-request #v87-quickitems .v87-qi.on { border-color: var(--v86-yellow) !important; background: var(--v86-soft) !important; box-shadow: inset 0 0 0 1px var(--v86-yellow) !important; }
+#tab-request #v87-quickitems .v87-qi:active { transform: scale(.97); background: #F7F8FA !important; }
+
+/* ── 8) 내 정보 푸터 — 사업자정보 줄바꿈·우측 여백 ──────────────────── */
+.app-footer { padding: 10px 18px calc(10px + env(safe-area-inset-bottom)) !important; }
+.app-footer .biz-legal-body { font-size: 11.5px !important; line-height: 1.55 !important; letter-spacing: -0.3px !important; word-break: keep-all !important; }
+.app-footer .biz-legal-body span { display: block !important; width: auto !important; padding-right: 2px !important; }
+.app-footer .biz-legal-body span + span::before { content: none !important; }
+.app-footer .footer-note { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.45 !important; padding-right: 2px !important; }
+.app-footer .footer-ver {
+  position: static !important; order: 5 !important; align-self: flex-end !important;
+  margin: 4px 0 0 !important; padding: 0 !important; width: auto !important; display: block !important;
+  font-size: 11.5px !important; line-height: 1.3 !important; color: #5E6875 !important;
+}
+
+/* ── 9) AI 도우미 [전송] 버튼 — 입력창과 같은 높이·균형 ──────────────── */
+#voice-modal .v-input-row { gap: 8px !important; align-items: stretch !important; }
+#voice-modal .v-input-row input { height: 46px !important; min-height: 46px !important; border-radius: 12px !important; box-sizing: border-box !important; }
+#voice-modal .v-input-row .v-mic { width: 46px !important; height: 46px !important; box-sizing: border-box !important; }
+#voice-modal .v-input-row .v-send {
+  height: 46px !important; min-height: 46px !important; min-width: 64px !important; padding: 0 16px !important;
+  border-radius: 12px !important; border: 1px solid var(--v86-yellow) !important; background: var(--v86-yellow) !important;
+  color: var(--v86-ink) !important; font-size: 14px !important; font-weight: 800 !important; letter-spacing: -0.01em !important;
+  box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+
+/* ── 10) 픽 올리기 하단 바 — 이전 버튼이 왼쪽으로 밀려 잘리는 현상 수정 ── */
+body.req-on .req-bar { left: 0 !important; right: 0 !important; width: auto !important; max-width: none !important; transform: none !important; }
+body.req-on .req-bar .w79-back { flex: 0 0 64px !important; min-width: 64px !important; box-sizing: border-box !important; }
+body.req-on .req-bar .rb-go { min-width: 0 !important; box-sizing: border-box !important; }
+@media (min-width: 520px) {
+  body.req-on .req-bar { left: 50% !important; right: auto !important; width: 440px !important; max-width: 440px !important; transform: translateX(-50%) !important; }
+}
+
+/* ── 12) AI 확인 모달 — 상세 시트 위에서도 제목·닫기 선명하게 ────────── */
+#ai-modal { z-index: 140 !important; background: rgba(14, 18, 23, 0.56) !important; }
+#ai-modal .modal-sheet, #ai-sheet { background: #FFFFFF !important; }
+#ai-sheet { position: relative !important; padding-top: 6px !important; }
+#ai-modal .ai-head {
+  position: sticky !important; top: 0 !important; z-index: 3 !important;
+  background: #FFFFFF !important; display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 4px 8px !important;
+  padding: 8px 44px 9px 0 !important; margin: 0 0 8px !important; border-bottom: 1px solid var(--v86-line) !important;
+}
+#ai-modal .ai-head .sheet-title { font-size: 17px !important; font-weight: 800 !important; color: var(--v86-ink) !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; }
+#ai-modal .ai-scope { font-size: 12px !important; font-weight: 700 !important; color: var(--v86-mute) !important; }
+#ai-sheet .sheet-x, #ai-sheet .auto-x {
+  top: 10px !important; right: 10px !important; width: 36px !important; height: 36px !important; border-radius: 50% !important;
+  background: #F2F4F6 !important; color: var(--v86-ink) !important; border: 1px solid var(--v86-line) !important;
+  z-index: 5 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+#ai-sheet .sheet-x svg, #ai-sheet .auto-x svg { width: 18px !important; height: 18px !important; }
+.ai-now {
+  display: inline-block !important; margin-left: 4px !important; padding: 2px 6px !important; border-radius: 6px !important;
+  background: #F2F4F6 !important; color: #4E5968 !important; font-style: normal !important; font-size: 12px !important; font-weight: 700 !important;
+}
+.ai-fee .ai-value { font-weight: 800 !important; }
+.ai-fee .ai-subv { display: block !important; margin-top: 3px !important; font-size: 12px !important; font-weight: 600 !important; color: var(--v86-mute) !important; line-height: 1.4 !important; word-break: keep-all !important; }
+#call-sheet-body .fc59-row.nowreq .fc59-v { color: var(--v85-ink) !important; font-weight: 800 !important; }
+#call-sheet-body .fc59-row.nowreq .fc59-v em, #call-sheet-body .fc59-row.net .fc59-v em { font-style: normal !important; font-weight: 600 !important; color: var(--v85-mute) !important; }
+
+/* ── 13) 주소 검색 빈 결과 vs 오류 ──────────────────────────────── */
+.af75-empty-wrap[data-state="error"] b { color: #9B1C31 !important; }
+.af75-empty-wrap[data-state="empty"] b { color: #191F28 !important; }
+</style>
+
+<script id="v4587-script">
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function q(sel, root) { return (root || document).querySelector(sel); }
+  function qa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function num(v) { var n = Number(String(v == null ? "" : v).replace(/[^0-9]/g, "")); return isFinite(n) ? n : 0; }
+
+  /* ── 3) 토스트 — 단계를 넘기면 그 단계의 알림을 바로 정리(2초 자동 숨김과 함께) ── */
+  window.v87HideToast = function () {
+    try {
+      var el = $("toast"); if (!el) return;
+      clearTimeout(window._t); clearTimeout(window._t2);
+      el.classList.remove("show", "in", "out");
+    } catch (e) {}
+  };
+
+  /* ── 7) 2단계 자주 쓰는 물건 원터치 칩 ── */
+  window.v87QuickItem = function (btn) {
+    try {
+      var name = String((btn && btn.textContent) || "").trim();
+      var it = $("req-item"); if (!it || !name) return;
+      it.value = name;
+      try { it.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+      qa("#v87-quickitems .v87-qi").forEach(function (b) { b.classList.toggle("on", b === btn); });
+      try { if (typeof buzz === "function") buzz(8); } catch (e) {}
+      try { if (typeof paintWizard79 === "function") paintWizard79(); } catch (e) {}
+      try { if (typeof updateFeeSummary === "function") updateFeeSummary(); } catch (e) {}
+    } catch (e) {}
+  };
+
+  /* ── 4) 회색 금액 칩·결제 버튼 이유 표시 ── */
+  function minFee87() {
+    try { var m = Number(currentMinFee()); if (isFinite(m) && m > 0) return m; } catch (e) {}
+    try { var a = Number(window.minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, 0, peopleNeeded)); if (isFinite(a) && a > 0) return a; } catch (e) {}
+    return 3400;
+  }
+  function syncPriceReason87() {
+    try {
+      var step = Number(window.__w79Step) || 1;
+      var minNow = minFee87();
+      var btns = qa("#price-presets .quick-amt");
+      var offN = 0;
+      btns.forEach(function (b) {
+        var off = !!b.disabled || b.classList.contains("is-off") || b.getAttribute("aria-disabled") === "true";
+        var raw = String(b.textContent || "").trim();
+        if (off) {
+          offN++;
+          var tip = raw + "원 · 최소 " + minNow.toLocaleString() + "원 미만이라 고를 수 없어요";
+          b.setAttribute("title", "최소 " + minNow.toLocaleString() + "원부터 고를 수 있어요");
+          b.setAttribute("aria-label", tip);
+        } else {
+          b.removeAttribute("title");
+          b.setAttribute("aria-label", raw + "원 선택");
+        }
+      });
+      var why = $("v87-minwhy");
+      if (!why) {
+        var anchor = $("price-presets");
+        if (anchor && anchor.parentNode) {
+          why = document.createElement("div");
+          why.id = "v87-minwhy"; why.className = "v87-minwhy"; why.setAttribute("role", "note");
+          anchor.parentNode.insertBefore(why, anchor.nextSibling);
+        }
+      }
+      if (why) {
+        if (offN > 0 && step === 3) {
+          why.innerHTML = "회색 칩은 이 거리 최소 " + minNow.toLocaleString() + "원 미만이에요 · <b>최소 " + minNow.toLocaleString() + "원</b>부터";
+          why.hidden = false;
+        } else {
+          why.hidden = true; why.textContent = "";
+        }
+      }
+      /* 결제 버튼이 회색이면 이유를 버튼 바로 위에 */
+      var go = $("req-bar-go"), bar = $("req-bar");
+      if (go && step === 3) {
+        var selP = 0; try { selP = Number(selectedPrice) || 0; } catch (e) {}
+        var cb = $("req-prepaid");
+        var okConsent = !!(cb && cb.checked);
+        var okMin = !(selP > 0 && selP < minNow);
+        var ok = okConsent && okMin;
+        if (ok) { go.classList.remove("off"); go.setAttribute("aria-disabled", "false"); }
+        else { go.classList.add("off"); go.setAttribute("aria-disabled", "true"); }
+      }
+      var isOff = !!(go && (go.classList.contains("off") || go.getAttribute("aria-disabled") === "true"));
+      var paywhy = $("v87-paywhy");
+      if (bar && !paywhy) {
+        paywhy = document.createElement("div");
+        paywhy.id = "v87-paywhy"; paywhy.className = "v87-paywhy"; paywhy.setAttribute("role", "status");
+        bar.insertBefore(paywhy, bar.firstChild);
+      }
+      if (paywhy) {
+        var txt = "";
+        if (step === 3 && isOff) {
+          var selP2 = 0; try { selP2 = Number(selectedPrice) || 0; } catch (e) {}
+          var cb2 = $("req-prepaid");
+          var consentOff = cb2 && cb2.type === "checkbox" && !cb2.checked;
+          if (selP2 > 0 && selP2 < minNow) txt = "최소 " + minNow.toLocaleString() + "원 이상이어야 결제할 수 있어요";
+          else if (consentOff) txt = "아래 [필수 동의]를 체크하면 결제할 수 있어요";
+          else txt = "지금은 결제할 수 없어요 · 아래 안내를 확인해 주세요";
+        }
+        paywhy.textContent = txt;
+        paywhy.classList.toggle("on", !!txt);
+      }
+      var cb3 = $("req-prepaid");
+      if (cb3 && !cb3.__v87bind) {
+        cb3.__v87bind = 1;
+        cb3.addEventListener("change", function () { setTimeout(syncPriceReason87, 0); });
+      }
+    } catch (e) {}
+  }
+  window.syncPriceReason87 = syncPriceReason87;
+
+  /* ── 단계 전환 감지 — 토스트 정리 + 이유 표시 갱신 ── */
+  var lastStep87 = 0;
+  function watchWizard87() {
+    try {
+      var w = $("w79-wizard");
+      if (!w || w.__v87obs) return;
+      w.__v87obs = 1;
+      new MutationObserver(function () {
+        var st = Number(window.__w79Step) || 1;
+        if (st !== lastStep87) {
+          lastStep87 = st;
+          v87HideToast();
+          setTimeout(syncPriceReason87, 30);
+        }
+      }).observe(w, { attributes: true, attributeFilter: ["class"], subtree: true });
+    } catch (e) {}
+  }
+
+  function boot87() {
+    try { watchWizard87(); } catch (e) {}
+    try { syncPriceReason87(); } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot87);
+  else boot87();
+  setTimeout(boot87, 400); setTimeout(boot87, 1200); setTimeout(boot87, 2400);
+  setInterval(function () {
+    try { watchWizard87(); } catch (e) {}
+    try { syncPriceReason87(); } catch (e) {}
+  }, 350);
+})();
+</script>
 
 <!-- v4579-end -->
 </body>

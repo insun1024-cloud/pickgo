@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.86"
+APP_VERSION = "4.5.87"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1610,7 +1610,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v86";
+const CACHE_NAME = "pickrun-shell-v87";
 const SHELL = [
   "/",
   "/terms",
@@ -1731,7 +1731,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4586"
+SEED_VERSION = "4587"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -4770,7 +4770,7 @@ def ai_check(cid):
             fee_tip={
                 "amount": int(fee),
                 "net": _net(int(fee)),
-                "note": "픽런 기준 권장 심부름비 · 수수료 11% 제외 금액이에요(물건값 아님)",
+                "note": "AI 추천 금액 · 현재 의뢰 금액과 별개로 거리·무게 기준으로 계산했어요(수수료 11% 차감 전 · 물건값 아님)",
             },
             quota={"used": used, "limit": limit, "left": max(0, limit - used)},
             notice=AI_SCOPE_NOTICE,
