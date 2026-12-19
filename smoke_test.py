@@ -5899,7 +5899,8 @@ def client_checks():
     check("v4.5.86 4) 픽존 지도 — 상단 요약 카드와 목록 첫 줄 중복 제거",
           "syncMapDupe86" in v4586_js and 'data-v86dup' in v4586_js
           and '.mcall[data-call]' in v4586_js and 'r.classList.add("v86-dup")' in v4586_js
-          and '#map-call-list .mcall.v86-dup, #map-call-list .call-card.v2.v86-dup { display: none !important; }' in body)
+          and '#tab-map.map46 #map-call-list .mcall.v86-dup,' in body
+          and '#map-call-list .mcall.v86-dup,' in body and 'display: none !important; }' in body)
     _f86 = pickrun.parse_scan_text(
         "김민지: 풍무 이마트24에서 풍무푸르지오 102동 앞으로 빵 사다 놓아주세요 "
         "내일 오후 3시까지 010-1234-5678 공동현관 비번 1234# 조심히 다뤄주세요")
