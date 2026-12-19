@@ -55169,10 +55169,10 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
 }
 #call-sheet-body .v86-cta-dock {
   position: sticky !important; bottom: 0 !important; z-index: 30 !important;
-  margin: 10px -16px 0 !important; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)) !important;
+  margin: 12px -16px 0 !important; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)) !important;
   background: #FFFFFF !important; box-shadow: 0 -10px 18px rgba(255, 255, 255, .98) !important;
 }
-#call-sheet-body .v86-cta-dock::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: linear-gradient(to bottom, rgba(255,255,255,0), #FFFFFF); pointer-events: none; }
+#call-sheet-body .v86-cta-dock::before { content: ""; position: absolute; left: 0; right: 0; top: -26px; height: 26px; background: linear-gradient(to bottom, rgba(255,255,255,0), #FFFFFF); pointer-events: none; }
 #call-sheet-body .v86-cta-dock::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: #FFFFFF; pointer-events: none; }
 #call-sheet-body .v86-cta-dock .sheet-go-cta { display: flex !important; align-items: center !important; justify-content: center !important; }
 #call-sheet-body .sheet-pay.pay-strip { padding: 8px 10px !important; font-size: 12px !important; }
@@ -55200,7 +55200,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
 .v86-cf-title { display: flex; align-items: center; gap: 6px; padding: 2px 18px 0; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; color: var(--v86-ink); }
 .v86-cf-title svg { width: 20px; height: 20px; }
 .v86-cf-sub { padding: 3px 18px 5px; font-size: 12.5px; font-weight: 600; color: var(--v86-sub); line-height: 1.4; }
-.v86-cf-body { padding: 0 16px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+.v86-cf-body { flex: 1 1 auto; min-height: 0; padding: 0 16px 10px; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+.v86-cf-foot { flex: 0 0 auto; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid #F0F2F4; background: #FFFFFF; box-shadow: 0 -6px 16px rgba(255,255,255,.96); }
 .v86-cf-row {
   display: flex; align-items: center; gap: 9px; width: 100%; min-height: 48px;
   padding: 7px 11px; margin-top: 5px; border-radius: 12px; border: 1px solid var(--v86-line);
@@ -55233,8 +55234,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
 .v86-cf-fare .ft b { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: var(--v86-ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
 .v86-cf-fare .fs { margin-top: 3px; font-size: 12px; font-weight: 600; color: #6B5A2A; line-height: 1.45; }
 .v86-cf-fare .fs b { font-weight: 800; color: var(--v86-ink); }
-.v86-cf-actions { position: sticky; bottom: 0; z-index: 5; margin: 8px 0 0; padding: 8px 0 2px; background: #FFFFFF; box-shadow: 0 -8px 14px rgba(255, 255, 255, .96); display: flex; flex-direction: column; gap: 0; }
-.v86-cf-save { height: 36px; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--v86-blue); cursor: pointer; }
+.v86-cf-save { display: block; width: 100%; margin: 0 auto 4px; height: 36px; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--v86-blue); cursor: pointer; }
 .v86-cf-ok { width: 100%; height: 54px; border-radius: 14px; border: 0; background: var(--v86-yellow); color: var(--v86-ink); font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; cursor: pointer; }
 .v86-cf-ok:active { transform: scale(.985); background: #F5B90A; }
 .v86-cf-ok:disabled { background: #E5E8EB !important; color: #8A94A3 !important; cursor: default; }
@@ -55836,6 +55836,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         '<div class="v86-cf-title">' + CLI + '캡처에서 읽었어요</div>' +
         '<div class="v86-cf-sub" id="v86-cf-sub">틀린 칸은 눌러서 고치고, 맞으면 아래 노란 버튼을 누르세요</div>' +
         '<div class="v86-cf-body" id="v86-cf-body"></div>' +
+        '<div class="v86-cf-foot" id="v86-cf-foot"></div>' +
       '</div>';
     document.body.appendChild(d);
   }
@@ -56026,16 +56027,24 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
         '<button type="button" class="manual-go" onclick="v86ManualGo()">직접 입력</button></div></div>';
     }
 
-    h += '<div class="v86-cf-actions">' +
-      '<button type="button" class="v86-cf-save" onclick="v86SaveFav()">자주 가는 곳 저장</button>' +
-      '<button type="button" class="v86-cf-ok" id="v86-cf-ok" onclick="v86ConfirmOK()"' + (f.blocked ? ' disabled aria-disabled="true"' : '') + '>맞아요, 올리기</button>' +
-      '</div>';
-
+    var foot = $("v86-cf-foot");
+    if (foot) {
+      foot.innerHTML = '<button type="button" class="v86-cf-save" onclick="v86SaveFav()">자주 가는 곳 저장</button>' +
+        '<button type="button" class="v86-cf-ok" id="v86-cf-ok" onclick="v86ConfirmOK()"' + (f.blocked ? ' disabled aria-disabled="true"' : '') + '>맞아요, 올리기</button>';
+    }
     body.innerHTML = h;
     if (CF.edit) {
       setTimeout(function () { var inp = $("v86-cf-input"); if (inp) { try { inp.focus(); } catch (e) {} } }, 40);
     }
-    try { body.scrollTop = 0; } catch (e) {}
+    if (fare && !CF.edit) {
+      var key = (CF.chosen.from ? CF.chosen.from.lat + "," + CF.chosen.from.lng : "") + "|" + (CF.chosen.to ? CF.chosen.to.lat + "," + CF.chosen.to.lng : "");
+      if (CF.fareKey !== key) {
+        CF.fareKey = key;
+        setTimeout(function () { try { var fb = $("v86-cf-fare"); if (fb) fb.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 60);
+      }
+    } else if (!CF.edit) {
+      try { body.scrollTop = 0; } catch (e) {}
+    }
   }
 
   window.v86EditRow = function (k) {
