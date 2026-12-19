@@ -27885,7 +27885,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     { name: "김포 걸포북변역", addr: "김포시 걸포동 · 김포골드라인", kind: "역", pt: { x: -80, y: 2650 } },
     { name: "김포 사우역 2번 출구", addr: "김포시 사우동 · 김포골드라인", kind: "역", pt: { x: 900, y: 3320 } },
     { name: "김포 풍무역 1번 출구", addr: "김포시 풍무동 · 김포골드라인", kind: "역", pt: { x: 120, y: 4620 } },
-    { name: "인천 마전역 1번 출구", addr: "인천 서해구 마전동 · 인천1호선", kind: "역", pt: { x: 7480, y: 5190 } },
+    { name: "인천 마전역 1번 출구", addr: "인천 검단구 마전동 · 인천2호선", kind: "역", pt: { x: 7480, y: 5190 } },
     { name: "인천 당하역 2번 출구", addr: "인천 서해구 당하동 · 인천1호선", kind: "역", pt: { x: 8320, y: 4390 } },
     { name: "장기동 라베니체", addr: "김포시 장기동 · 상가·주상복합", kind: "아파트", pt: { x: -780, y: 1180 } },
     { name: "구래동 힐스테이트 102동", addr: "김포시 구래동 · 아파트", kind: "아파트", pt: { x: 230, y: -160 } },
@@ -28368,7 +28368,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (!o) return false;
     var nm = String(o.name || "").trim();
     var cat = String(o.cat || o.kind || "").trim();
-    if (!nm || /역점$/.test(nm)) return false;
+    if (!nm || /역점$/.test(nm) || /점$/.test(nm)) return false;   // '…역점'·'…1번출구점' 같은 가게 이름은 역이 아닙니다
     if (/지하철역|전철역/.test(cat)) return true;
     if (/역\s*\d+\s*번?\s*출구/.test(nm)) return true;
     if (/역$/.test(nm)) return true;
