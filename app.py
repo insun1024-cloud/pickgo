@@ -2973,6 +2973,12 @@ def get_db():
                 "AND (picker_id IS NULL OR picker_id = '')",
                 (p["created_at"], p["id"]),
             )
+            # v4.5.87 풍무동 고정 테스트 픽은 시스템 데모(owner) 글이라 닉네임을 항상 '동네이웃'으로 지킵니다.
+            conn.execute(
+                "UPDATE calls SET owner_nick = ? WHERE id = ? AND owner_id = 'owner' AND status = 'open' "
+                "AND (picker_id IS NULL OR picker_id = '') AND COALESCE(owner_nick, '') != ?",
+                (p["owner_nick"], p["id"], p["owner_nick"]),
+            )
         # v4.5.78 고정 픽 문구 교체 — 이미 만들어진 DB에도 짧은 물건명이 반영되게 1회만 갱신합니다.
         rev = conn.execute("SELECT value FROM meta WHERE key = 'fixed_text_rev'").fetchone()
         if not rev or rev[0] != FIXED_TEXT_REV:
