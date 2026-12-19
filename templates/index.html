@@ -55167,14 +55167,14 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
   background: var(--v86-ink) !important; color: #FFFFFF !important; border: 0 !important;
   box-shadow: none !important; font-size: 16px !important; font-weight: 800 !important;
 }
-#call-sheet-body .v86-cta-dock {
-  position: sticky !important; bottom: 0 !important; z-index: 30 !important;
-  margin: 12px -16px 0 !important; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)) !important;
-  background: #FFFFFF !important; box-shadow: 0 -10px 18px rgba(255, 255, 255, .98) !important;
+#call-sheet .modal-sheet > .v86-cta-dock {
+  position: relative !important; flex: 0 0 auto !important; z-index: 30 !important;
+  margin: 0 !important; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)) !important;
+  background: #FFFFFF !important; border-top: 1px solid #F0F2F4 !important;
+  box-shadow: 0 -8px 18px rgba(255, 255, 255, .96) !important;
 }
-#call-sheet-body .v86-cta-dock::before { content: ""; position: absolute; left: 0; right: 0; top: -26px; height: 26px; background: linear-gradient(to bottom, rgba(255,255,255,0), #FFFFFF); pointer-events: none; }
-#call-sheet-body .v86-cta-dock::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: #FFFFFF; pointer-events: none; }
-#call-sheet-body .v86-cta-dock .sheet-go-cta { display: flex !important; align-items: center !important; justify-content: center !important; }
+#call-sheet-body .v86-cta-dock { display: none !important; }
+#call-sheet .v86-cta-dock .sheet-go-cta { display: flex !important; align-items: center !important; justify-content: center !important; }
 #call-sheet-body .sheet-pay.pay-strip { padding: 8px 10px !important; font-size: 12px !important; }
 #call-sheet-body .sheet-hero + .v85-wait-card { margin-top: 4px !important; }
 #call-sheet-body .v85-trust3 { margin-bottom: 10px !important; }
@@ -55370,27 +55370,15 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       if (!sheet || !body || sheet.classList.contains("hidden")) return;
       var cta = body.querySelector(".sheet-go-cta");
       if (!cta) return;
-      var dock = body.querySelector(".v86-cta-dock");
+      var modal = sheet.querySelector(".modal-sheet") || sheet.firstElementChild;
+      if (!modal) return;
+      var dock = modal.querySelector(".v86-cta-dock");
       if (!dock) {
         dock = document.createElement("div");
         dock.className = "v86-cta-dock";
-        body.appendChild(dock);
+        modal.appendChild(dock);
       }
-      var rep = body.querySelector(".sheet-report-divider");
-      var rlink = body.querySelector(".sheet-report-link");
       if (cta.parentNode !== dock) dock.appendChild(cta);
-      var seq = [];
-      if (rep && rep.parentNode === body) seq.push(rep);
-      if (rlink && rlink.parentNode === body) seq.push(rlink);
-      seq.push(dock);
-      var kids = body.children;
-      var tail = Array.prototype.slice.call(kids, Math.max(0, kids.length - seq.length));
-      var same = tail.length === seq.length && tail.every(function (el, i) { return el === seq[i]; });
-      if (!same) {
-        body.appendChild(dock);
-        if (rep && rep.parentNode === body) body.insertBefore(rep, dock);
-        if (rlink && rlink.parentNode === body) body.insertBefore(rlink, dock);
-      }
     } catch (e) {}
   }
 

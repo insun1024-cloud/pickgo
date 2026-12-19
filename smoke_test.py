@@ -5893,7 +5893,8 @@ def client_checks():
           and "카톡 캡처 한 장이면 끝" not in body and "캡처 한 장이면 끝" in v4586_js)
     check("v4.5.86 3) 상세 시트 하단 불투명 도크(비침 0) + 중간 안내 정리",
           "v86-cta-dock" in v4586_js and "polishSheet86" in v4586_js
-          and "#call-sheet-body .v86-cta-dock::after" in v4586_css
+          and "#call-sheet .modal-sheet > .v86-cta-dock" in v4586_css
+          and "border-top: 1px solid #F0F2F4 !important;" in v4586_css
           and "#call-sheet-body .sheet-bag-note, #call-sheet-body .sh-tracks { display: none !important; }" in v4586_css
           and "#call-sheet-body { padding-bottom: 0 !important; }" in v4586_css)
     check("v4.5.86 4) 픽존 지도 — 상단 요약 카드와 목록 첫 줄 중복 제거",
