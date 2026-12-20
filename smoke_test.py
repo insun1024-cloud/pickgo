@@ -131,7 +131,7 @@ def client_checks():
           and "<b>내 출퇴근길 그대로</b>" not in body)
     check("v4.5.80 (4번) 하단 가운데 탭 = 노란 원 + 순수 손그림 SVG 시그니처 캐릭터(상자 들어 올리기) + [픽 올리기] 라벨",
           'class="fab fab74 fab75"' in body and 'class="fab80-mark"' in body
-          and 'class="fab74-t">픽 올리기</span>' in body and 'onclick="fabLaunch74(this)"' in body
+          and 'class="fab74-t">올리기</span>' in body and 'onclick="fabLaunch74(this)"' in body
           and "window.fabLaunch74 = function" in body and "playLift79" in body
           and "class=\"fab75-p\"" not in body and "class=\"fab75-ar\"" not in body
           and 'class="fab-arw"' not in body)
@@ -718,7 +718,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.90", (c.get("/healthz").get_json() or {}).get("version") == "4.5.90",
+    check("앱 버전 4.5.91", (c.get("/healthz").get_json() or {}).get("version") == "4.5.91",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1471,7 +1471,7 @@ def client_checks():
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
     check("v4.5.59 캐시 키 갱신(버전·서비스워커·og 이미지)",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS
           and "/static/icons/icon-512.png?v=4568" in body)
     check("v4.5.9 2) 필요 인원 1·2·3·기타 UI",
           'id="people-presets"' in body and "1명 (기본)" in body
@@ -1538,7 +1538,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v90" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v91" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -2152,8 +2152,8 @@ def client_checks():
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and "내가 가는 길 경로 입력하기" in body)
     check("v4.5.59 공지사항 최신 = v4.5.59 · 푸터·서비스워커 버전 일치",
-          "앱 업데이트 안내" in body and "pickrun-shell-v90" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.90" and 't: "v4.5.80 업데이트' in body)
+          "앱 업데이트 안내" in body and "pickrun-shell-v91" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.91" and 't: "v4.5.80 업데이트' in body)
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2767,7 +2767,7 @@ def client_checks():
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
     check("v4.5.59 버전 통일 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.90" and "pickgo-shell" not in body
+          pickrun.APP_VERSION == "4.5.91" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -3040,7 +3040,7 @@ def client_checks():
     check("v4.5.59 버전 통일 = APP_VERSION · ?v=4568 · shell-v63",
           f"PickRun v{pickrun.APP_VERSION} · 김포·검단구·서해구 서비스" in body and "?v=4568" in body
           and "?v=4534" not in body and "앱 업데이트 안내" in body
-          and "pickrun-shell-v90" in pickrun.SW_JS)
+          and "pickrun-shell-v91" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('class="zone-live"', 1)[0]
@@ -3280,9 +3280,9 @@ def client_checks():
           and 'id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>' in body
           and '"픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"' not in body)
     check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4568 · 최신 공지 1건(n:true)",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS
           and "?v=4568" in body and "?v=4534" not in body
-          and 'window.APP_VERSION || "4.5.90"' in body
+          and 'window.APP_VERSION || "4.5.91"' in body
           and '{ t: "v4.5.34 업데이트 · 실시간 GPS · Gemini AI · 포트원 V2 · PWA 아이콘", d: "2026.12.10", n: false,' in body
           and '{ t: "v4.5.37 업데이트' in body)
 
@@ -3780,7 +3780,7 @@ def client_checks():
           and "function useHomeWorkRoute" in body
           and "카카오·휴대폰·구글 로그인은 정식 오픈 예정" in body and "function authProvider" in body)
     check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=4568 · 공지 최신 v4.5.59",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS
           and "?v=4568" in body and "앱 업데이트 안내" in body)
 
     # ══ v4.5.45 11대 보완 — 음성 실연동 · 공식로고 · 스와이프 · 60fps ══════════
@@ -4130,7 +4130,7 @@ def client_checks():
           "#boundary-panel.slim .map-see-picks { display: none !important; }" in body
           and "#tab-map.map46 .section-head { display: none !important; }" in body)
     check("v4.5.47 (18) 내 정보 = 순백 + 얇은 구분선 + 2열 그리드 (카드 박스 0)",
-          'class="my46-grid"' in body and "function renderMyPickgo" in body
+          'class="my46-grid' in body and "function renderMyPickgo" in body
           and "#tab-mypickgo { background: #FFFFFF !important; }" in body
           and body.count("my46-grid") >= 2)
     check("v4.5.47 (18)(21) 계정설정·로그아웃 위/아래 2곳 + [친구 초대] 내 정보로",
@@ -4236,7 +4236,7 @@ def client_checks():
           "번호판은 배정된 픽러너에게 배달 중에만 보이고, 전달 완료 즉시 서버에서 자동 삭제" in body
           and "localStorage)에만 저장" not in body)
     check("v4.5.59 (0) 버전 = APP_VERSION 4.5.59 · SW pickrun-shell-v68 · ?v=4568",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS
           and "?v=4568" in body and "?v=4548" not in body)
 
     check("v4.5.47 실서버 healthz·SW 버전 일치", True)
@@ -4305,8 +4305,8 @@ def client_checks():
     # v4.5.51 · 8대 시그니처 통합 — 소리·PTR·말로 파서·3색·탁 모션·1초·지도·4종
     # ══════════════════════════════════════════════════════════════════════
     check("v4.5.59 버전 = APP_VERSION 4.5.59 · SW v63 · ?v=4568",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS
-          and "?v=4568" in body and 'window.APP_VERSION || "4.5.90"' in body)
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS
+          and "?v=4568" in body and 'window.APP_VERSION || "4.5.91"' in body)
     check("v4.5.57 ① 스플래시 = 무음(노이즈·띵 0) · CSS 쓱 키프레임만",
           "function splashSwish()" not in body and "1568.0" not in body
           and "@keyframes splashDash" in body and "translateX(62vw)" in body)
@@ -4383,8 +4383,8 @@ def client_checks():
           and "flex: 0 0 auto; display: inline-flex !important" in body)
     check("v4.5.53 P0-3 탭바 아래 9px 불투명 흰 띠",
           "body::after {" in body and "height: calc(9px + env(safe-area-inset-bottom))" in body)
-    check("v4.5.74 (9번) 가운데 P화살표 원 아래 [픽 올리기] 라벨",
-          '<span class="fab74-t">픽 올리기</span>' in body and ".tab-btn.center > span:last-child {" in body
+    check("v4.5.74 (9번) 가운데 P화살표 원 아래 [올리기] 라벨",
+          '<span class="fab74-t">올리기</span>' in body and ".tab-btn.center > span:last-child {" in body
           and ".tab-btn.center .fab74-t {" in body)
     check("v4.5.80 [쓱 담기] 알약 = 내용 폭 자동 + 우측 정렬(추가 담기 문구 제거)",
           "padding: 0 15px !important" in body
@@ -5083,8 +5083,8 @@ def client_checks():
 
     # (3) 비로그인 내 정보 — 정적 메뉴 4칸 · 개인 API 0건
     check("v4.5.69-3) 게스트 전용 정적 메뉴 4칸(쿠폰함·이용안내·FAQ·고객지원)",
-          'class="my46-grid my-guest-menu"' in body
-          and body.count('<div class="my46-grid my-guest-menu"') == 1
+          'class="my46-grid my-guest-menu' in body
+          and body.count('<div class="my46-grid my-guest-menu') == 1
           and "guestAuth69('coupon')" in body and "openTerms()" in body
           and "openSub('help')" in body and "openSub('cs')" in body)
     check("v4.5.69-3) [ⓑ] 게스트에서 기존 6칸그리드·친구초대·신뢰 점수 1줄 숨김 (nth-child 1칸 깨짐 0)",
@@ -5102,7 +5102,8 @@ def client_checks():
     # (4) 홈 3버튼 — 새 2색 심볼 · 투명 · 44px
     check("v4.5.80 (6번) 시그니처 SVG 세트 pr75 6종(출발·도착·나침반·돋보기·교대·연필) + 굵은 차콜/포인트 채움",
           all(f'id="pr75-{n}"' in body for n in ("pin-from", "pin-to", "compass", "search", "swap", "pen"))
-          and all(f'href="#pr75-{n}"' in body for n in ("pin-from", "pin-to", "compass", "search", "swap", "pen"))
+          and all(f'href="#pr75-{n}"' in body for n in ("compass", "search", "swap", "pen"))
+          and 'href="#pr91-dot-from"' in body and 'href="#pr91-pin-to"' in body
           and "stroke-width=\"2.2\"" in body and "#FFC800" in body and "#B3123F" in body and "#E3EDFF" in body
           and 'shape-rendering="geometricPrecision"' in body
           and 'id="du-mic69"' not in body and 'id="du-search69"' not in body
@@ -5201,7 +5202,7 @@ def client_checks():
           'id="prTrack"' in body and "픽 가방" in body and "COURSE_MAX = 3" in body
           and "function paintBagTrack()" in body)
     check("v4.5.69-12) 버전 = 4.5.74 (app.py · 서비스워커 캐시 v74)",
-          'APP_VERSION = "4.5.90"' in app_src and 'pickrun-shell-v90' in app_src)
+          'APP_VERSION = "4.5.91"' in app_src and 'pickrun-shell-v91' in app_src)
 
     # ══ v4.5.70 — 실도로 경로 · 색 위계 · 결함 12건 회귀 단언 ═════════════
     # (1) 진녹색 퇴출 + 3단 색 위계
@@ -5493,7 +5494,7 @@ def client_checks():
     check("v4.5.71-5) 내 정보 기존 기능·비로그인 유지 — 로그인/로그아웃·쿠폰·약관·고객지원·사업자 정보",
           'id="my46-logout2"' in body and "function logoutAccount" in body
           and 'id="my71-sum"' in body and "#tab-mypickgo.guest59 .my71-sum { display: none !important; }" in v571
-          and 'class="my46-grid my-guest-menu"' in body and 'onclick="openTerms()"' in body
+          and 'class="my46-grid my-guest-menu' in body and 'onclick="openTerms()"' in body
           and 'onclick="openSub(\'cs\')"' in body and 'class="app-footer"' in body
           and "사업자등록번호" in body and "function openAuthModal" in body
           and 'my71-login' in body and 'my-guest-card53' in body)
@@ -5503,8 +5504,8 @@ def client_checks():
           and ".tabbar .tab-btn > svg, .tabbar .tab-btn .ic, .tabbar .tab-btn .duo {\n  width: 23px !important; height: 23px !important; stroke-width: 1.55 !important;" in v571
           and ".tabbar .tab-btn.active > span:last-child {\n  color: #191F28 !important; font-weight: 800 !important;" in v571)
     check("v4.5.80 버전 = APP_VERSION 4.5.80 · pickrun-shell-v82 · 최신 공지 v4.5.74",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS
-          and 't: "v4.5.74 업데이트' in body and 'window.APP_VERSION || "4.5.90"' in body)
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS
+          and 't: "v4.5.74 업데이트' in body and 'window.APP_VERSION || "4.5.91"' in body)
 
     # ══════════ v4.5.80 — 필터 겹침 0 · 쓱 담기 통일 · 밀도 · 시그니처 캐릭터 · 3단계 픽 올리기 · 거리 비례 ══════════
     check("v4.5.80 1) 홈 필터 겹침 해소 — kr-top 고정 높이 해제 + near/filters/list-tools 분리",
@@ -5706,13 +5707,11 @@ def client_checks():
           "try { authConsentNeed(); } catch (e) {}" in body
           and "아래 약관 동의 체크박스를 먼저 눌러 주세요" in body
           and ".auth-consent-row.is-need" in body and "authNeed83" in body)
-    check("v4.5.90 최신 공지 v4.5.90 (n:true) · v4.5.89 이전 공지 유지",
-          't: "v4.5.90 업데이트' in body and 't: "v4.5.89 업데이트' in body and 't: "v4.5.87 업데이트' in body and 't: "v4.5.86 업데이트' in body
-          and 't: "v4.5.83 업데이트 · 글씨·아이콘 쨍함 통일 · 새마을금고 순수 벡터 · 로그인 약관 체크박스 · 노란 그림자 제거", d: "2026.12.19", n: false,' in body
-          and 't: "v4.5.85 업데이트 · 척척이 목업 뼈대' in body.split('t: "v4.5.84')[0]
-          and '{ t: "v4.5.90 업데이트' in body and 'd: "2026.12.20", n: true,' in body.split('{ t: "v4.5.90 업데이트')[1][:200]
+    check("v4.5.91 최신 공지 v4.5.91 (n:true) · v4.5.90 공지는 지난 소식",
+          't: "v4.5.91 업데이트' in body and 't: "v4.5.90 업데이트' in body and 't: "v4.5.89 업데이트' in body and 't: "v4.5.87 업데이트' in body
+          and '{ t: "v4.5.91 업데이트' in body and 'd: "2026.12.20", n: true,' in body.split('{ t: "v4.5.91 업데이트')[1][:220]
+          and '{ t: "v4.5.90 업데이트' in body and 'd: "2026.12.20", n: false,' in body.split('{ t: "v4.5.90 업데이트')[1][:220]
           and '{ t: "v4.5.89 업데이트' in body and 'd: "2026.12.20", n: false,' in body.split('{ t: "v4.5.89 업데이트')[1][:200]
-          and '{ t: "v4.5.87 업데이트' in body and 'd: "2026.12.20", n: false,' in body.split('{ t: "v4.5.87 업데이트')[1][:200]
           and 't: "v4.5.86 업데이트 · 차분한 톤 안정화' in body and 'd: "2026.12.19", n: false,' in body.split('{ t: "v4.5.86 업데이트')[1][:200])
     # ══════════ v4.5.84 — 시그니처 디자인 3건 + P0·P1 수정 7건 ══════════
     v4584_css = body.split('<style id="v4584-css">')[1].split('</style>')[0] if '<style id="v4584-css">' in body else ""
@@ -5995,7 +5994,7 @@ def client_checks():
           and "svgIc(" in v4586_js and "<img" not in v4586_css and "Pretendard" not in v4586_css)
     check("v4.5.87 17) 최신 공지 v4.5.87 · v4.5.86 공지 유지 · 앱 버전·서비스워커 일치",
           't: "v4.5.87 업데이트' in body and 't: "v4.5.86 업데이트 · 차분한 톤 안정화' in body
-          and pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS)
+          and pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS)
 
     # ══════════ v4.5.87 — 실클릭 P0·13건 개선 ══════════
     v4587_css = body.split('<style id="v4587-css">')[1].split("</style>")[0] if '<style id="v4587-css">' in body else ""
@@ -6129,8 +6128,8 @@ def client_checks():
     # ══════════════ v4.5.89 — 역할분리 · 출퇴근예약 · 파서30종 · 폼/금액/지도/무게 ══════════════
     v4589_css = body.split('<style id="v4589-css">')[1].split("</style>")[0] if '<style id="v4589-css">' in body else ""
     v4589_js = body.split('<script id="v4589-script">')[1].split("</script>")[0] if '<script id="v4589-script">' in body else ""
-    check("v4.5.89 1) 버전·서비스워커 = 4.5.89 · pickrun-shell-v90",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS and v4589_css and v4589_js)
+    check("v4.5.89 1) 버전·서비스워커 = 4.5.91 · pickrun-shell-v91",
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS and v4589_css and v4589_js)
     _lazy_terms = open(os.path.join(HERE, "static", "lazy", "terms_core.html"), encoding="utf-8").read()
     _lazy_faq = open(os.path.join(HERE, "static", "lazy", "faq_cs.html"), encoding="utf-8").read()
     check("v4.5.89 2) 약관·FAQ 지연 분리 — 정적 파일 + data-lazy",
@@ -6194,29 +6193,39 @@ def client_checks():
           pickrun.reserved_until_for("내일 아무 때나", "any", _now89) > _now89 + 36000
           and pickrun.reserved_until_for("6시 이후 퇴근길 아무 때나", "commute_pm", _now89) > _now89
           and pickrun.reserved_until_for("내일 6~9시 출근길 아무 때나", "commute_am", _now89) > _now89)
-    check("v4.5.89 14) 출퇴근 특가 최소 금액 — 3,400 → 2,900 (500원 완화)",
-          pickrun.commute_flex_min_fee(3400) == 2900 and pickrun.commute_flex_min_fee(8000) == 7500
-          and pickrun.commute_flex_min_fee(2900) == 2900)
+    check("v4.5.91 14) 0~500m(1km 미만) 3,400원 사수 · 1km 이상 출퇴근 특가 500원",
+          pickrun.commute_flex_min_fee(3400) == 3400
+          and pickrun.commute_flex_min_fee(3400, 350, 0) == 3400
+          and pickrun.commute_flex_min_fee(3400, 900, 2) == 3400
+          and pickrun.commute_flex_min_fee(3400, 1000, 2) == 2900
+          and pickrun.commute_flex_min_fee(8000, 5000, 9) == 7500
+          and pickrun.commute_flex_min_fee(2900, 5000, 9) == 2900
+          and not pickrun.commute_flex_eligible(800, 1)
+          and not pickrun.commute_flex_eligible(0, 2)
+          and pickrun.commute_flex_eligible(1000, 2)
+          and pickrun.commute_flex_eligible(0, 5))
     _rb = {"from_loc": "김포 구래역", "to_loc": "인천 마전역", "prepaid_ok": True, "category": "box",
            "weight": "1kg 이하", "pack": "가방 필요", "weight_kg": 1}
     r = c.post("/api/calls", json=dict(_rb, item="일반 서류", price=2900))
     check("v4.5.89 15) 일반 픽 2,900원 → 400 (최소 3,400원)",
           r.status_code == 400 and (r.get_json() or {}).get("min_fee") == 3400,
           f"{r.status_code} {(r.get_json() or {}).get('min_fee')}")
-    r = c.post("/api/calls", json=dict(_rb, item="출근길 서류 봉투", price=2900, speed="tomorrow",
-                                       deadline="내일 아무 때나", reserve_flex="any"),
+    r = c.post("/api/calls", json=dict(_rb, item="출근길 서류 봉투", price=4500, speed="tomorrow",
+                                       deadline="내일 아무 때나", reserve_flex="any",
+                                       distance_m=2500, distance_band=5),
                headers={"X-User": "u_res_owner"})
     _rj = r.get_json() or {}
     _rc = next((x for x in _rj.get("calls", []) if x.get("id") == _rj.get("id")), {})
     res_id = _rj.get("id")
-    check("v4.5.89 16) 출퇴근길 특가 2,900원 등록 + reserve_flex 저장",
+    check("v4.5.89 16) 출퇴근길 특가 4,500원(2.5km·기본 5,000→500원 할인) 등록 + reserve_flex 저장",
           r.status_code == 200 and _rc.get("reserve_flex") == "any" and _rc.get("speed") == "tomorrow"
           and _rc.get("deadline") == "내일 아무 때나",
           f"{r.status_code} {_rj.get('error')} {_rc.get('reserve_flex')}")
-    r = c.post("/api/calls", json=dict(_rb, item="특가 미달", price=2000, speed="tomorrow",
-                                       deadline="내일 아무 때나", reserve_flex="any"),
+    r = c.post("/api/calls", json=dict(_rb, item="특가 미달", price=4400, speed="tomorrow",
+                                       deadline="내일 아무 때나", reserve_flex="any",
+                                       distance_m=2500, distance_band=5),
                headers={"X-User": "u_res_owner"})
-    check("v4.5.89 17) 특가도 2,900원 미만 → 400", r.status_code == 400, f"{r.status_code}")
+    check("v4.5.89 17) 특가도 할인가 미만 → 400", r.status_code == 400 and (r.get_json() or {}).get("min_fee") == 4500, f"{r.status_code} {(r.get_json() or {}).get('min_fee')}")
     r = c.post(f"/api/calls/{res_id}/accept", json={"reserve": True, "transit": "walk", "eta_min": 12},
                headers={"X-User": "u_res_runner"})
     _aj = r.get_json() or {}
@@ -6244,8 +6253,9 @@ def client_checks():
     r = c.post(f"/api/calls/{res_id}/depart", json={"eta_min": 0}, headers={"X-User": "u_res_runner"})
     check("v4.5.89 22) [출발] ETA 0분 → 400", r.status_code == 400, f"{r.status_code}")
     # 예약 시각이 지나면 자동 재오픈
-    r = c.post("/api/calls", json=dict(_rb, item="퇴근길 서류", price=2900, speed="daylong",
-                                       deadline="6시 이후 퇴근길 아무 때나", reserve_flex="commute_pm"),
+    r = c.post("/api/calls", json=dict(_rb, item="퇴근길 서류", price=4500, speed="daylong",
+                                       deadline="6시 이후 퇴근길 아무 때나", reserve_flex="commute_pm",
+                                       distance_m=2500, distance_band=5),
                headers={"X-User": "u_res_owner2"})
     _exp_id = (r.get_json() or {}).get("id")
     r = c.post(f"/api/calls/{_exp_id}/accept", json={"reserve": True, "transit": "walk"},
@@ -6270,13 +6280,13 @@ def client_checks():
     # ══════════════ v4.5.90 — P가방 SVG · 네이비 캡처 · 지뢰 4종 박멸 · 상세 마감 ══════════════
     v4590_css = body.split('<style id="v4590-css">')[1].split("</style>")[0] if '<style id="v4590-css">' in body else ""
     v4590_js = body.split('<script id="v4590-script">')[1].split("</script>")[0] if '<script id="v4590-script">' in body else ""
-    check("v4.5.90 1) 버전·서비스워커 = 4.5.90 · pickrun-shell-v90 · v4590 블록",
-          pickrun.APP_VERSION == "4.5.90" and "pickrun-shell-v90" in pickrun.SW_JS and v4590_css and v4590_js)
-    check("v4.5.90 2) 알파벳 P가방 시그니처 SVG(24그리드·stroke 2·round) + [픽 올리기] 라벨 노출",
+    check("v4.5.90 1) 버전·서비스워커 = 4.5.91 · pickrun-shell-v91 · v4590 블록",
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS and v4590_css and v4590_js)
+    check("v4.5.90 2) 알파벳 P가방 시그니처 SVG(24그리드·stroke 2·round) + [올리기] 라벨 노출",
           'viewBox="0 0 24 24"' in body and "M8.6 9.8C8.6 0.6 15.4 0.6 15.4 9.8" in body
           and "M6.8 21.4V9.8h5.4a4.2 4.2 0 0 1 0 8.4H6.8" in body
           and "M6.8 14h8.4" in body and "M16 4.2 21.8 10.8H10.2Z" not in body
-          and 'class="fab74-t">픽 올리기</span>' in body
+          and 'class="fab74-t">올리기</span>' in body
           and ".tab-btn.center > span.fab74-t" in v4590_css)
     check("v4.5.90 3) 시작 시트 네이비 카드(#111827)+흰 제목/14px 부제+노란 1줄 CTA · 닫기 제거 · X 44",
           "#111827" in v4590_css and ".v59n-card" in body and ".v59n-cta" in body
@@ -6320,6 +6330,161 @@ def client_checks():
           and "서류" in str(_vd.get("item") or "") and float(_vd.get("weight_kg") or 0) == 1.0
           and int(_vd.get("price") or 0) == 5000, str({k: _vd.get(k) for k in ("from_loc","to_loc","item","weight_kg","price")}))
 
+    # ══════════════ v4.5.91 — 내 정보 2열 · 티맵식 주소 · 3,400원 사수 · 5분 금액 올리기 · 위치공유 안전 가드 ══════════════
+    v4591_css = body.split('<style id="v4591-css">')[1].split("</style>")[0] if '<style id="v4591-css">' in body else ""
+    v4591_js = body.split('<script id="v4591-script">')[1].split("</script>")[0] if '<script id="v4591-script">' in body else ""
+    check("v4.5.91 1) 버전·서비스워커 = 4.5.91 · pickrun-shell-v91 · v4591 블록",
+          pickrun.APP_VERSION == "4.5.91" and "pickrun-shell-v91" in pickrun.SW_JS and v4591_css and v4591_js)
+    check("v4.5.91 2) 내 정보 2열 — 화이트+네이비+노랑 3색 · 섹션 제목(내 활동/이용 · 설정) · 2열 메뉴",
+          'class="my46-grid v591-grid"' in body and '.v591-sec' in v4591_css
+          and "내 활동" in body and "이용 · 설정" in body
+          and "grid-template-columns: 1fr 1fr !important" in v4591_css
+          and 'class="v591-mi"' in body and body.count('class="v591-mi"') >= 12
+          and "#tab-mypickgo { background: #FFFFFF !important; }" in v4591_css
+          and "#FFC800" in v4591_css and "#111827" in v4591_css)
+    check("v4.5.91 3) 가운데 [올리기] 3글자 일렬 + 44px P가방 시그니처 SVG 유지",
+          'class="fab74-t">올리기</span>' in body and '<span class="fab74-t">픽 올리기</span>' not in body
+          and 'id="tab-center74"' in body and "fab80-mark" in body
+          and "width: 44px !important; height: 44px !important; min-width: 44px !important" in v4591_css
+          and "margin-bottom: 1px !important" in v4591_css)
+    check("v4.5.91 4) 티맵식 주소검색 — 집·회사·★ 즐겨찾기 칩 + 최근 기록 ✕ + 즐겨찾기 별명 저장 + [+ 즐겨찾기 추가]",
+          'id="v591-af-chips"' in body and 'data-fk="집"' in body and 'data-fk="회사"' in body and 'data-fk="fav"' in body
+          and "pickgo_favs_v91" in v4591_js and "v591RecentDel" in v4591_js and "v591FavSave" in v4591_js
+          and "부모님 댁, 어린이집" in body and "+ 즐겨찾기 추가" in body and "최근 기록" in v4591_js)
+    check("v4.5.91 5) 주소 선택 = 하단 진한 네이비 확정 바(선택한 곳·호수만 입력·길안내·노란 [이 주소로 하기])",
+          'id="v591-confirm-bar"' in body and "선택한 곳" in body and 'placeholder="호수만 입력"' in body
+          and 'placeholder="길안내"' in body and "이 주소로 하기" in body
+          and "background: #111827" in v4591_css and "background: #FFC800" in v4591_css
+          and "window.v591PickRow" in body and "window.v591ConfirmApply" in body
+          and "window.v591PaintAddrHome" in body and 'id="v591-fav-modal"' in body)
+    check("v4.5.91 6) [픽 잡기] 주소창 출발 네이비 점 ↔ 도착 노랑 핀 (색 분리·입체감)",
+          'id="pr91-dot-from"' in body and 'id="pr91-pin-to"' in body
+          and 'href="#pr91-dot-from"' in body and 'href="#pr91-pin-to"' in body
+          and "drop-shadow(0 1px 1.5px rgba(17, 24, 39, 0.18))" in v4591_css)
+    check("v4.5.91 7) 픽존 지도 — [내 위치] 검색창 아래 중앙 흰 알약 · 2칸 탭(내 주변 픽|가는 길 픽) · 흰 핀+노란 점",
+          "top: calc(64px + env(safe-area-inset-top)) !important; left: 50% !important" in v4591_css
+          and ">내 주변 픽</span>" in body and ">가는 길 픽</span>" in body
+          and "pr-pin .pp-dot" in v4591_css and "background: #FFC800 !important" in v4591_css)
+    check("v4.5.91 8) 3단계 빠른 금액 칩 — 15,000 우측 걸림 해소 + 1km 미만 2,900원 특가 칩 회색 비활성",
+          "grid-auto-flow: column !important; grid-auto-columns: minmax(0, 1fr) !important" in v4591_css
+          and "syncSaleChip91" in v4591_js and "flexEligible91" in v4591_js
+          and "dupReady" in v4591_js and "#w79-step3 .amount-quick" in v4591_css)
+
+    _trb = {"from_loc": "김포 구래역", "to_loc": "인천 마전역", "prepaid_ok": True, "category": "box",
+            "weight": "1kg 이하", "pack": "가방 필요", "weight_kg": 1, "high_value_ok": True}
+    r = c.post("/api/calls", json=dict(_trb, item="짧은 출근길", price=2900, speed="tomorrow",
+                                       deadline="내일 아무 때나", reserve_flex="any",
+                                       distance_m=400, distance_band=0),
+               headers={"X-User": "u_flex91_short"})
+    _sj = r.get_json() or {}
+    check("v4.5.91 9) 1km 미만 출퇴근 예약 2,900원 → 400 · 최소 3,400원 사수",
+          r.status_code == 400 and _sj.get("min_fee") == 3400 and "1km 이상" in (_sj.get("error") or ""),
+          f"{r.status_code} {_sj.get('min_fee')} {_sj.get('error')}")
+    r = c.post("/api/calls", json=dict(_trb, item="짧은 출퇴근 3400", price=3400, speed="tomorrow",
+                                       deadline="내일 아무 때나", reserve_flex="any",
+                                       distance_m=400, distance_band=0),
+               headers={"X-User": "u_flex91_short"})
+    check("v4.5.91 10) 1km 미만 출퇴근 예약 3,400원은 등록 가능(특가 없음)",
+          r.status_code == 200, f"{r.status_code} {(r.get_json() or {}).get('error')}")
+    r = c.post("/api/calls", json=dict(_trb, item="긴 출근길 특가", price=3000, speed="tomorrow",
+                                       deadline="내일 아무 때나", reserve_flex="any",
+                                       distance_m=1000, distance_band=2),
+               headers={"X-User": "u_flex91_long"})
+    check("v4.5.91 11) 1km 이상 출퇴근 예약 — 기본 3,500원 → 500원 특가 3,000원 등록",
+          r.status_code == 200, f"{r.status_code} {(r.get_json() or {}).get('error')}")
+    r = c.post("/api/calls", json=dict(_trb, item="특가 미달 2900", price=2900, speed="tomorrow",
+                                       deadline="내일 아무 때나", reserve_flex="any",
+                                       distance_m=1000, distance_band=2),
+               headers={"X-User": "u_flex91_long"})
+    check("v4.5.91 12) 1km 이상 특가도 할인가(3,000원) 미만은 400",
+          r.status_code == 400 and (r.get_json() or {}).get("min_fee") == 3000, f"{r.status_code} {(r.get_json() or {}).get('min_fee')}")
+
+    _tkb = {"from_loc": "김포 구래역 2번 출구", "to_loc": "인천 마전역 1번 출구", "prepaid_ok": True,
+            "high_value_ok": True, "category": "doc", "weight": "1kg 이하", "pack": "가방 필요",
+            "weight_kg": 1, "distance_m": 400, "distance_band": 0, "price": 3400, "item": "위치공유 검증"}
+    r = c.post("/api/calls", json=_tkb, headers={"X-User": "u_trk91_owner"})
+    _tkid = (r.get_json() or {}).get("id")
+    r = c.post(f"/api/calls/{_tkid}/accept", json={"transit": "walk", "eta_min": 12},
+               headers={"X-User": "u_trk91_runner"})
+    _ok_accept = r.status_code == 200
+    r = c.post(f"/api/calls/{_tkid}/track-link", json={}, headers={"X-User": "u_trk91_owner"})
+    _nj = r.get_json() or {}
+    check("v4.5.91 13) 위치 공유 — 픽러너 동의 전에는 링크 403(blocked=runner_consent)",
+          _ok_accept and r.status_code == 403 and _nj.get("blocked") == "runner_consent",
+          f"{r.status_code} {_nj.get('blocked')} accept={_ok_accept}")
+    r = c.post(f"/api/calls/{_tkid}/track-consent", json={"allow": True},
+               headers={"X-User": "u_trk91_runner"})
+    check("v4.5.91 14) 픽러너 위치 공유 동의 → track_consent=1",
+          r.status_code == 200 and (r.get_json() or {}).get("track_consent") == 1, str(r.status_code))
+    r = c.post(f"/api/calls/{_tkid}/track-link", json={}, headers={"X-User": "u_trk91_owner"})
+    _tl = r.get_json() or {}
+    _tok = _tl.get("token") or ""
+    check("v4.5.91 15) 동의 후 위치 공유 링크 발급(t…·/track/<token>)",
+          r.status_code == 200 and _tok.startswith("t") and _tl.get("url") == f"/track/{_tok}", str(_tl))
+    r = c.get(f"/api/track/{_tok}")
+    _tp = (r.get_json() or {}).get("track") or {}
+    check("v4.5.91 16) 픽업 전에는 위치·ETA 비노출(대기 안내만)",
+          r.status_code == 200 and _tp.get("state") == "before_pickup" and _tp.get("available") is False
+          and not _tp.get("approx") and "runner" not in _tp, str(_tp)[:120])
+    _png91 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII="
+    r = c.post(f"/api/calls/{_tkid}/photo", json={"kind": "pickup", "photo": _png91},
+               headers={"X-User": "u_trk91_runner"})
+    _pick_ok = r.status_code == 200
+    r = c.post(f"/api/calls/{_tkid}/location", json={"lat": 37.62224, "lng": 126.64883, "acc": 20},
+               headers={"X-User": "u_trk91_runner"})
+    r = c.get(f"/api/track/{_tok}")
+    _tp2 = (r.get_json() or {}).get("track") or {}
+    _ap = _tp2.get("approx") or {}
+    _approx_json = json.dumps(_tp2, ensure_ascii=False)
+    check("v4.5.91 17) 픽업 후 — 약 250m 반경 좌표·분 단위 ETA만 · 정확 좌표/전화/이름/물건/금액 비노출",
+          _pick_ok and r.status_code == 200 and _tp2.get("state") == "visible" and _tp2.get("available") is True
+          and int(_tp2.get("mask_radius_m") or 0) == 250 and int(_ap.get("radius_m") or 0) == 250
+          and _tp2.get("eta_text", "").startswith("약 ") and "분 뒤 도착" in _tp2.get("eta_text", "")
+          and "runner" not in _tp2 and "37.62224" not in _approx_json and "126.64883" not in _approx_json
+          and "u_trk91" not in _approx_json and "위치공유 검증" not in _approx_json and "3,400" not in _approx_json,
+          f"pick={_pick_ok} {str(_tp2)[:140]}")
+    r = c.get(f"/track/{_tok}")
+    _th = r.get_data(as_text=True)
+    check("v4.5.91 18) /track/<token> 화면 — 250m 반경 안내 · 정확 좌표·개인정보 미포함 · noindex/no-store",
+          r.status_code == 200 and "약 250m 반경" in _th and "정확한 위치가 아니에요" in _th
+          and "37.62224" not in _th and "126.64883" not in _th and "위치공유 검증" not in _th
+          and "noindex" in _th and r.headers.get("Cache-Control") == "no-store")
+    r = c.post(f"/api/calls/{_tkid}/step", json={"action": "next"}, headers={"X-User": "u_trk91_runner"})
+    r = c.post(f"/api/calls/{_tkid}/step", json={"action": "next"}, headers={"X-User": "u_trk91_runner"})
+    _done_ok = r.status_code == 200
+    r = c.get(f"/api/track/{_tok}")
+    rp = c.get(f"/track/{_tok}")
+    check("v4.5.91 19) 완료 즉시 위치 공유 만료(API 410 ended · 페이지 410)",
+          _done_ok and r.status_code == 410 and (r.get_json() or {}).get("reason") == "ended" and rp.status_code == 410,
+          f"done={_done_ok} api={r.status_code} page={rp.status_code}")
+    check("v4.5.91 20) 진행 화면 = [받는 분께 카톡으로 위치 공유] · 픽러너 [공유 허용/공유 중 · 중단] 토글",
+          "받는 분께 카톡으로 위치 공유" in v4591_js and "공유 허용" in v4591_js and "공유 중 · 중단" in v4591_js
+          and "v591ToggleConsent" in v4591_js and "v591ShareTrack" in v4591_js and "v591-tr-row" in v4591_css)
+
+    r = c.post("/api/calls", json=dict(_tkb, item="5분 대기 검증"), headers={"X-User": "u_raise91_owner"})
+    _rid = (r.get_json() or {}).get("id")
+    r = c.post(f"/api/calls/{_rid}/raise", json={"delta": 500}, headers={"X-User": "u_raise91_owner"})
+    check("v4.5.91 21) 5분 전 금액 올리기 → 409 (서버 시간 가드)",
+          r.status_code == 409, str(r.status_code))
+    r = c.post(f"/api/calls/{_rid}/raise", json={"delta": 500, "simulate": True}, headers={"X-User": "u_raise91_owner"})
+    _rj2 = r.get_json() or {}
+    _rc2 = next((x for x in _rj2.get("calls", []) if x.get("id") == _rid), {})
+    check("v4.5.91 22) 시뮬레이션 트리거(+500원) → 즉시 재요청 · 금액 3,900원",
+          r.status_code == 200 and _rj2.get("price") == 3900 and _rc2.get("raise_count") == 1,
+          f"{r.status_code} {_rj2.get('price')} {_rc2.get('raise_count')}")
+    r = c.post(f"/api/calls/{_rid}/raise", json={"delta": 1500, "simulate": True}, headers={"X-User": "u_raise91_owner"})
+    check("v4.5.91 23) 금액 올리기는 +500/+1,000/+2,000 세 가지만", r.status_code == 400, str(r.status_code))
+    check("v4.5.91 24) 대기 화면 — 카카오T식 동심원 + '주변 가는 길 픽러너에게 요청 중입니다...' + 우측 상단 [요청 취소] + 5분 모달 문구",
+          "주변 가는 길 픽러너에게 요청 중입니다..." in v4591_js and '"요청 취소"' in v4591_js
+          and "5분 동안 픽러너와 연결되지 않았어요" in v4591_js and "금액을 올려 다시 알려 볼까요?" in v4591_js
+          and "+500원" in v4591_js and "+1,000원" in v4591_js and "+2,000원" in v4591_js
+          and "window.v591OpenNudge" in body and "window.v591Simulate5Min" in v4591_js
+          and "v565-radar::after" in v4591_css and "window.v591OpenNudge(c, used, false)" in body)
+    check("v4.5.91 25) 품질 철칙 — v4591 블록 이모지 0 · <img 0 · Pretendard 직접 지정 0",
+          "\U0001F300" not in v4591_css and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v4591_css + v4591_js)
+          and "<img" not in v4591_css and "Pretendard" not in v4591_css
+          and "font-weight: 900" not in v4591_css and "font-weight:900" not in v4591_css)
+
     r = c.post("/api/logout")
     _sc = str(r.headers.get("Set-Cookie", ""))
     check("v4.5.80 6) POST /api/logout 200 · pickgo_uid 쿠키 만료",
@@ -6354,10 +6519,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.90", health.get("version") == "4.5.90", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.91", health.get("version") == "4.5.91", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v90", "pickrun-shell-v90" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v91", "pickrun-shell-v91" in swjs)
         with urllib.request.urlopen(BASE + "/terms", timeout=10) as resp:
             live_terms = resp.read().decode()
         with urllib.request.urlopen(BASE + "/privacy", timeout=10) as resp:
