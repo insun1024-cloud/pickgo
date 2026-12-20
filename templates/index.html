@@ -18689,7 +18689,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             <button type="button" class="speed-opt active" data-speed="normal" role="radio" aria-checked="true" onclick="pickSpeed('normal')"><b>지금 바로</b><span>바로 매칭</span></button>
             <button type="button" class="speed-opt" data-speed="daylong" role="radio" aria-checked="false" onclick="pickSpeed('daylong')"><b>오늘 중</b><span>시간 무관 · 장거리</span></button>
             <button type="button" class="speed-opt" data-speed="tomorrow" role="radio" aria-checked="false" onclick="pickSpeed('tomorrow')"><b>내일 중</b><span>미리 올리기 · 출퇴근길</span></button>
-            <button type="button" class="speed-opt" data-speed="urgent" role="radio" aria-checked="false" onclick="pickSpeed('urgent')"><b><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-bolt"/></svg>긴급</b><span class="so-price">+1,000원 상단</span></button>
+            <button type="button" class="speed-opt" data-speed="urgent" role="radio" aria-checked="false" onclick="pickSpeed('urgent')"><b><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-bolt"/></svg>패스트런 · 급해요</b><span class="so-price">+1,000원</span></button>
           </div>
           <div class="daylong-box hidden" id="daylong-box">            <!-- v4.5.10 원하는 도착 마감 시간 — 오늘 안에를 고르면 입력칸이 처음부터 바로 펼쳐집니다 -->
             <div class="dl-top">
@@ -19115,7 +19115,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             <div class="ft59-r"><span>3km 이상</span><b>6,500원부터</b><b>5,340원부터</b></div>
           </div>
           <div class="ft59-note">3km 이상은 500m마다 +500원 · 비·심야·급한 픽 할증은 픽러너에게 100% · 중개수수료 11%(실수령 89%)</div>
-          <div class="ft59-note">약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 지연 보상이 정산에서 차감돼요(25%·최대 30%) · 차감분은 올리신 분께 전액 환급 · <button type="button" class="ft59-link" onclick="openDelayRule()">지연 보상 안내</button></div>
+          <div class="ft59-note">약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 정산에서 25%(최대 30%)를 덜어 내요 · 그 금액은 올리신 분께 전액 환급 · 안심이용료 500원은 이용료 일부 감면·쿠폰 환급(최대 500원) · <button type="button" class="ft59-link" onclick="openDelayRule()">지연 규칙 보기</button></div>
         </div>
 
         <div class="card block-card">
@@ -19576,7 +19576,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="help-row">
         <button type="button" class="help-item" onclick="openNotifSettings()">
           <svg class="duo" aria-hidden="true"><use href="#du-bell"/></svg>
-          <b>알림 설정</b><span id="my-push-state">켜짐 · 방해금지 22:00~07:00</span>
+          <b>알림 설정</b><span id="my-push-state">켜짐 · 방해금지 23:00~08:00</span>
         </button>
       </div>
 
@@ -19822,7 +19822,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         <span class="fl-dot" aria-hidden="true">·</span>
         <a class="footer-link" href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a>
         <span class="fl-dot" aria-hidden="true">·</span>
-        <button type="button" class="footer-link" onclick="openSosModal()">면책 안내</button>
+        <button type="button" class="footer-link" onclick="v595OpenDisclaimer()">면책 안내</button>
       </div>
       <div class="footer-note">이동·전달만 중개 · 물건 상태·하자·환불 미개입 · 물건값은 앱 결제 없음</div>
       <!-- v4.5.60 P0-2 — KICC 심사용 사업자 정보 6종은 접힘 없이 항상 펼쳐 둡니다. -->
@@ -19902,7 +19902,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v94</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v95</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20062,7 +20062,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <div class="sheet-body">
       <label class="check-box"><input id="delete-agree" type="checkbox" onchange="checkDeleteReady()"><span>안내를 확인했고, 계정 삭제에 동의합니다.</span></label>
       <button type="button" class="btn btn-danger" id="delete-confirm-btn" disabled onclick="deleteAccount()">계정 삭제하기</button>
-      <button type="button" class="btn btn-outline" onclick="closeModal('delete-modal')">취소</button>
+      <button type="button" class="btn btn-outline" onclick="v595DeleteCancel()">취소</button>
     </div>
   </div>
 </div>
@@ -20133,7 +20133,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     </div>
     <div class="chat-scroll" id="chat-scroll">
       <div class="proof-line"><svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg><span class="pl-route" id="chat-deal">거래 정보 없음</span><span>· 사진 2장이면 정산 확정</span></div>
-      <div class="chat-guard" id="chat-guard"><svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg><span>앱 밖 직거래·계좌 이체는 보호할 수 없어요 · 연락처·계좌번호는 남기지 마세요</span></div>
+      <div class="chat-guard" id="chat-guard"><svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg><span>픽런은 배송만 중개하며, 중고거래 물품 대금·3자 사기·앱 밖 계좌이체/대납 분쟁에는 책임지지 않습니다</span></div>
       <div id="chat-log" class="chat-log"></div>
       <div id="chat-vc"></div>
     </div>
@@ -20242,7 +20242,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>픽런 이용약관 · 운영수칙 요약</div>
-    <div class="sheet-sub">시행일 2026년 12월 18일 · 문서 v1.26 · 전문은 맨 아래 버튼에서 확인</div>
+    <div class="sheet-sub">시행일 2026년 12월 20일 · 문서 v1.27 · 전문은 맨 아래 버튼에서 확인</div>
     <div class="terms-core" id="terms-core" data-lazy="terms_core.html">
       <!-- v4.5.89 지연 로드: /static/lazy/terms_core.html (약관 요약을 열 때 불러옴) -->
     </div>
@@ -20600,7 +20600,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <div class="pay-row"><span>안심이용료</span><b>500원</b></div>
           <!-- v4.5.68 (10) 적용된 쿠폰 줄 — [사용/취소] 한 칸으로 실제 차감 -->
           <div class="pay-row pay-coupon" id="pay-row-coupon-wrap"><span>쿠폰</span><b id="pay-row-coupon">—</b><button type="button" class="pc-btn" id="pay-coupon-btn" onclick="payCouponTap()">사용</button></div>
-          <div class="pay-row" id="pay-row-urgent-wrap" hidden><span>긴급 우선 노출</span><b>1,000원</b></div>
+          <div class="pay-row" id="pay-row-urgent-wrap" hidden><span>패스트런 · 급해요</span><b>1,000원</b></div>
           <div class="pay-row" id="pay-row-flash-wrap" hidden><span>번개픽</span><b>1,000원</b></div>
         </div>
         <div class="prepay-line"><span>물건값은 앱에서 결제되지 않아요<em>물품 대금은 픽러너에게 따로 주고받지 않아요</em></span></div>
@@ -20755,9 +20755,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <div class="sheet-grip"></div>
     <button type="button" class="sheet-x" onclick="closeModal('notif-settings-modal')" aria-label="알림 설정 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-gear"/></svg>알림 설정</div>
-    <div class="sheet-sub" id="notif-set-summary" data-sub="1">켜짐 · 방해금지 22:00~07:00</div>
-    <input id="dnd-start" type="hidden" value="22:00">
-    <input id="dnd-end" type="hidden" value="07:00">
+    <div class="sheet-sub" id="notif-set-summary" data-sub="1">켜짐 · 방해금지 23:00~08:00</div>
+    <input id="dnd-start" type="hidden" value="23:00">
+    <input id="dnd-end" type="hidden" value="08:00">
     <div class="sheet-body">
       <!-- 1) 키워드 알림 -->
       <div class="ns-sec">
@@ -20777,15 +20777,15 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         <span class="fb-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-clock"/></svg></span>
         <span class="fb-body">
           <span class="fb-title">방해금지 시간</span>
-          <span class="fb-sub" id="dnd-sub">22:00 ~ 07:00 에는 알림을 조용히 보관해요</span>
+          <span class="fb-sub" id="dnd-sub">23:00 ~ 08:00 에는 알림을 받지 않아요</span>
         </span>
         <span class="flash-switch" aria-hidden="true"></span>
       </div>
       <div class="dnd-times" id="dnd-times">
         <span>시작</span>
-        <button type="button" class="dl-time-btn mini" id="dnd-start-btn" onclick="openDndTime('start')" aria-label="방해금지 시작 시간"><b id="dnd-start-label">오후 10:00</b></button>
+        <button type="button" class="dl-time-btn mini" id="dnd-start-btn" onclick="openDndTime('start')" aria-label="방해금지 시작 시간"><b id="dnd-start-label">오후 11:00</b></button>
         <span>~</span>
-        <button type="button" class="dl-time-btn mini" id="dnd-end-btn" onclick="openDndTime('end')" aria-label="방해금지 종료 시간"><b id="dnd-end-label">오전 7:00</b></button>
+        <button type="button" class="dl-time-btn mini" id="dnd-end-btn" onclick="openDndTime('end')" aria-label="방해금지 종료 시간"><b id="dnd-end-label">오전 8:00</b></button>
       </div>
 
       <div class="divider"></div>
@@ -21271,7 +21271,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   let scanSample = "";
   let notifData = { unread: 0, items: [] };
   /* v4.5.71 — 앱 전체 100% 무음(진동만). 기본값부터 sound:false로 둡니다. */
-  let notifSettings = { push: true, dnd: true, start: "22:00", end: "07:00", sound: false };
+  let notifSettings = { push: true, dnd: true, start: "23:00", end: "08:00", sound: false, dailyCap: 10 };
   let activeChatCallId = null;
   // v4.5.21 — 자동 AI 음성 안내는 쓰지 않습니다(버튼마다 나던 기계음 0). 소리는 효과음 한 곳에서만.
 
@@ -22613,7 +22613,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       try { pickContact("채팅만"); } catch (e) {}
     }
     updateFeeSummary();
-    if (speedMode === "urgent") showToast("긴급 우선 노출을 켰어요. 지금 뜬 픽 맨 위에 먼저 보여드려요.", "fast");
+    if (speedMode === "urgent") showToast("패스트런 · 급해요를 켰어요. +1,000원 · 지금 뜬 픽 맨 위에 먼저 보여드려요.", "fast");
     else if (speedMode === "daylong") showToast("오늘 중이면 시간 무관·장거리도 돼요. 몇 시까지인지도 정할 수 있어요.", "honey");
     else if (speedMode === "tomorrow") showToast("내일 중 미리 올리기 — 출퇴근길에 쓱 픽할 픽러너에게 보여요.", "honey");
     brandPulse();
@@ -22790,7 +22790,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
   /* v4.5.45(25) 방해금지 시간도 안드로이드 기본 시계 대신 픽런 선택기로 */
   function openDndTime(which) {
-    const cur = String((notifSettings && notifSettings[which === "start" ? "start" : "end"]) || (which === "start" ? "22:00" : "07:00"));
+    const cur = String((notifSettings && notifSettings[which === "start" ? "start" : "end"]) || (which === "start" ? "23:00" : "08:00"));
     const m = cur.match(/(\d{1,2}):(\d{2})/);
     if (m) {
       const h24 = Number(m[1]);
@@ -23275,7 +23275,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     setText("fs-net", net.toLocaleString() + "원");
     setText("sum-fee", (fee + 500 + boost + flashFee).toLocaleString() + "원");
     setText("total-pay-label", requestPayTotal().toLocaleString() + "원");
-    setText("sum-note", "중개 11% + 안심이용료 500원" + (boost ? " + 긴급 우선 노출 1,000원" : "")
+    setText("sum-note", "중개 11% + 안심이용료 500원" + (boost ? " + 패스트런 1,000원" : "")
       + (flashPick ? " + 번개픽 1,000원(픽러너 +800)" : ""));
     // v4.5.50 금액 3분해 1줄 — "3,500원 = 이웃 2,670원 + 중개 330원 + 이용료 500원"
     const baseNet = selectedPrice - fee;
@@ -23294,7 +23294,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   function toggleUrgent(el) {
     selectedUrgent = !!(el && el.checked);
     updateFeeSummary();
-    if (selectedUrgent) showToast("긴급 우선 노출을 켰어요. 지금 뜬 픽 맨 위에 먼저 보여드려요.", "fast");
+    if (selectedUrgent) showToast("패스트런 · 급해요를 켰어요. +1,000원 · 지금 뜬 픽 맨 위에 먼저 보여드려요.", "fast");
   }
 
   function clearConsentError() {
@@ -26890,7 +26890,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (c.contact_mode === "채팅만") items.push('<span class="badge">채팅만 · 전화 거부</span>');
     if (c.contact_mode === "조용히 문 앞") items.push('<span class="badge">조용히 문 앞 · 사진만</span>');
     if (c.regular) items.push(`<span class="badge regular">단골가게${c.shop ? " · " + esc(c.shop) : ""}</span>`);
-    if (c.urgent) items.push('<span class="badge urgent">긴급 우선 노출</span>');
+    if (c.urgent) items.push('<span class="badge urgent">패스트런</span>');
     if (Number(c.close_pick)) {
       let nm2 = Number(c.near_m) || 0;
       try { if (typeof nearMetersOf === "function") nm2 = Math.round(nearMetersOf(c)); } catch (e) {}
@@ -27233,15 +27233,15 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (late < 30) return "";
     if (ownerView) {
       if (late < 60) return "";
-      return `<div class="delay-banner60 d60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>픽이 60분을 넘겼어요.</b> 기다리시면 차감분이 결제수단으로 <b>전액 환급</b>되고 안심이용료 500원이 면제돼요. 60분을 넘긴 픽은 수수료 없이 취소할 수 있어요. <button type="button" onclick="openDelayRule()">보상 안내</button></span></div>`;
+      return `<div class="delay-banner60 d60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>픽이 60분을 넘겼어요.</b> 기다리시면 정산 조정분이 결제수단으로 <b>전액 환급</b>되고 안심이용료 500원은 <b>이용료 일부 감면·쿠폰 환급(최대 500원)</b>으로 돌려드려요. 60분을 넘긴 픽은 수수료 없이 취소할 수 있어요. <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
     }
     if (late >= 60) {
-      return `<div class="delay-banner60 d60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>60분을 넘겼어요.</b> 지연 보상이 정산에서 차감돼요. 비·매장 혼잡 같은 예외가 있으면 이의제기를 남겨 주세요. <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
+      return `<div class="delay-banner60 d60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>60분을 넘겼어요.</b> 정산 조정(25%·최대 30%)이 적용될 수 있어요. 비·매장 혼잡 같은 예외가 있으면 이의제기를 남겨 주세요. <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
     }
     if (late >= 45) {
-      return `<div class="delay-banner60 d45"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>${late}분 지났어요.</b> 15분 뒤면 지연 보상이 차감돼요. 매장 상황을 채팅으로 남겨 주세요. <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
+      return `<div class="delay-banner60 d45"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>${late}분 지났어요.</b> 15분 뒤면 정산 조정이 적용될 수 있어요. 매장 상황을 채팅으로 남겨 주세요. <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
     }
-    return `<div class="delay-banner60 d30"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>약속 시각에서 ${late}분 지났어요.</b> 60분을 넘기면 지연 보상이 정산에서 차감돼요(25%·최대 30%). <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
+    return `<div class="delay-banner60 d30"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span><b>약속 시각에서 ${late}분 지났어요.</b> 60분을 넘기면 정산 조정이 적용될 수 있어요(25%·최대 30%). <button type="button" onclick="openDelayRule()">규칙 보기</button></span></div>`;
   }
   function openDelayRule() {
     try {
@@ -30653,7 +30653,7 @@ try {
   function openMySettings() {
     const m = document.getElementById("my-settings-modal");
     if (!m) return;
-    setText("set-push-state", (document.getElementById("my-push-state") || {}).textContent || "켜짐 · 방해금지 22:00~07:00");
+    setText("set-push-state", (document.getElementById("my-push-state") || {}).textContent || "켜짐 · 방해금지 23:00~08:00");
     setText("set-block-state", (document.getElementById("block-count-label") || {}).textContent || "관리");
     m.classList.remove("hidden");
   }
@@ -31252,7 +31252,7 @@ try {
         <span class="d">${esc(r.date)}</span>
         <span class="cnt">${r.calls}건</span>
         <span class="bar"><i style="width:${Math.round((Number(r.net) / max) * 100)}%"></i></span>
-        <span class="amt"><b>${Number(r.net).toLocaleString()}원</b><span>수수료 ${Number(r.fee).toLocaleString()}</span>${Number(r.delay) ? `<span>지연 보상 차감 ${Number(r.delay).toLocaleString()}</span>` : ""}</span>
+        <span class="amt"><b>${Number(r.net).toLocaleString()}원</b><span>수수료 ${Number(r.fee).toLocaleString()}</span>${Number(r.delay) ? `<span>지연 정산 조정 ${Number(r.delay).toLocaleString()}</span>` : ""}</span>
       </div>`
     ).join("");
   }
@@ -31374,15 +31374,15 @@ try {
   const BOT_RULES = [
     {
       keys: ["환불", "취소", "돈 돌려", "반환", "결제 취소"],
-      answer: "환불은 앱 안에서 자동으로 처리되고, 결제한 수단으로 돌려드려요.\n· 픽러너 수락 전 취소 · 매칭 실패 → 전액 환불\n· 매칭 직후·픽업 출발 전 실수 취소 → 무료·전액 환불\n· 출발 후 취소 → 제한(승인 시 기본료 2,000원 + 이동 구간 50% 보상)\n· 판매자 노쇼·헛걸음 → 픽러너 기본료 2,000원 보상 후 차액 환불\n· 매칭 후 15분 미출발 → 자동 취소·전액 환불\n카드 환불은 카드사 처리로 3~7영업일 걸릴 수 있어요."
+      answer: "환불은 앱 안에서 자동으로 처리되고, 결제한 수단으로 돌려드려요.\n· 픽러너 수락 전 취소 · 매칭 실패 → 전액 환불\n· 매칭 직후·픽업 출발 전 실수 취소 → 무료·전액 환불\n· 출발 후 취소 → 제한(승인 시 기본료 2,000원 + 이동 구간 심부름비의 50%를 픽러너 정산으로 지급)\n· 판매자 노쇼·헛걸음 → 픽러너 기본료 2,000원 정산 후 차액 환불\n· 매칭 후 15분 미출발 → 자동 취소·전액 환불\n· 픽업지 문제(물건 없음·연락 두절·현장 추가금 요구) → [픽업지 문제 있어요]로 신뢰점수 변동 없이 자동 재매칭·전액 환불(중개 수수료 0원)\n카드 환불은 카드사 처리로 3~7영업일 걸릴 수 있어요."
     },
     {
       keys: ["지연", "늦", "연락", "두절", "안 와", "노쇼", "잠수"],
-      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 약속 시각보다 60분 넘게 늦으면 → 지연 보상이 정산에서 차감(25%·최대 30%)되고 차감분은 올리신 분께 전액 환급\n· 60분을 넘긴 픽은 → 수수료 없이 취소하고 전액 환불\n· 픽러너가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고(노쇼는 3진 아웃 대상)\n· 위협·위험을 느끼면 → 상단 '안심센터'를 누르고 '네, 위급 상황입니다'를 선택하세요. 112로 연결되며 경로와 기록이 보호 저장됩니다."
+      answer: "먼저 채팅으로 도착 예정 시간(ETA)을 확인해 보세요.\n· 약속 시각보다 60분 넘게 늦으면 → 정산에서 25%(최대 30%)를 덜어 내고 그 금액은 올리신 분께 전액 환급\n· 안심이용료 500원은 이용료 일부 감면·쿠폰 환급(최대 500원)으로 돌려드려요(물건값·대납금·현장 추가금 제외)\n· 60분을 넘긴 픽은 → 수수료 없이 취소하고 전액 환불\n· 픽러너가 못 가게 되면 → 자동 재매칭, 안 되면 전액 환불\n· 연락이 계속 끊기면 → 앱 내 신고\n· 위협·위험을 느끼면 → 상단 '안심센터'를 누르고 '네, 위급 상황입니다'를 선택하세요. 112로 연결되며 경로와 기록이 보호 저장됩니다."
     },
     {
       keys: ["파손", "하자", "고장", "깨", "불량", "마음에 안", "환불 안", "물건"],
-      answer: "픽런은 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 물건 사진 1장 + 문 앞 사진 1장\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 신고(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 맡기는 분 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용, 보상 없음"
+      answer: "픽런은 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 물건 사진 1장 + 문 앞 호수 포함 사진 1장(+건물 입구 1컷)\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 [미수령 신고] 또는 신고 접수(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 맡기는 분 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용(손해배상은 거래 당사자 간 해결)"
     },
     {
       keys: ["직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지"],
@@ -31394,7 +31394,7 @@ try {
     },
     {
       keys: ["정산", "입금", "출금", "받을", "돈 들어"],
-      answer: "맡기는 분이 [픽 받았어요]를 누르면 즉시 정산돼요.\n· 누르지 않아도 도어픽 2컷(픽업 컷·문 앞 컷) 등록 후 2시간이 지나면 자동 확정\n· 2시간 안에 이의가 있으면 정산이 자동 보류\n· 분쟁·신고가 접수되면 확인이 끝날 때까지 정산 보류\n· 계좌 인증(예금주 일치)이 되어 있어야 출금돼요."
+      answer: "맡기는 분이 [픽 받았어요]를 누르면 즉시 정산돼요.\n· 요청자가 이의 없이 완료사진 2컷(문 앞 호수 포함 1컷·건물 입구 1컷) 확인 후 2시간 지난 경우에만 자동 확정\n· [미수령 신고]가 들어오면 2시간 자동 확정은 즉시 중단되고 24시간 소명 절차로 전환돼요(정산 보류 표시)\n· 회사 선지급·선차감 없음 · 완료 확정 후 정산 · 환불·정산 여부는 양쪽 제출 자료 기준으로 확인\n· 계좌 인증(예금주 일치)이 되어 있어야 출금돼요."
     },
     {
       keys: ["금지", "고가품", "현금", "귀금속", "tv", "노트북", "위험물"],
@@ -33150,7 +33150,7 @@ try {
     setText("notif-set-summary", sum);
     setText("my-push-state", sum);
     setText("push-sub", notifSettings.push ? "채팅·매칭·도착·정산 알림을 받아요" : "모든 푸시 알림을 잠시 껐어요 · 알림함에는 계속 쌓여요");
-    setText("dnd-sub", notifSettings.dnd ? `${notifSettings.start} ~ ${notifSettings.end} 에는 알림을 조용히 보관해요` : "방해금지 시간을 쓰지 않아요");
+    setText("dnd-sub", notifSettings.dnd ? `${notifSettings.start} ~ ${notifSettings.end} 에는 알림을 받지 않아요` : "방해금지 시간을 쓰지 않아요");
     const sbox = document.getElementById("sound-box");
     if (sbox) {
       sbox.classList.toggle("on", notifSettings.sound !== false);
@@ -33673,7 +33673,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.94 업데이트 · 카카오T식 대기 카드 · 제안 카드 3줄 · 3단계 스텝퍼 · 지연 알림 · 신고·차단 · 캡처 공동현관 비번", d: "2026.12.20", n: true,
+    { t: "v4.5.95 업데이트 · 최종 완성판 · 경쟁사 최소형 4종 · 법적 방어선 · 요금 3,400원 하한 · 실클릭 버그 15건 수정", d: "2026.12.20", n: true,
+      b: "디자인과 기능 추가를 동결하고 실거래 단계로 넘어가는 최종 완성판입니다. 1) 선차감 없음·완료 확정 후 정산 — 완료사진 2컷(문 앞 호수 포함 1컷 + 건물 입구 1컷)을 픽러너 본인도 다시 보고, [미수령 신고]가 접수되면 정산 보류 표시와 함께 2시간 자동 확정이 즉시 멈추고 24시간 소명 절차로 전환됩니다(약관·도움말·화면 3곳 같은 문구). 2) 현장 사유 취소(픽업지 문제 있어요) — 사유 4종 + 선택 사진 1컷 + '현장 추가금 요구받음' 하위 칩, 신뢰점수 변동 없음·자동 재매칭·전액 환불·중개 수수료 0원. 3) 픽 카드에 약 도보 N분·보행 거리, 무게·문 앞·엘리베이터 칩은 상세에만. 4) 핀 옆 '마지막 확인 N분 전' 상시 표기와 요청자 화면 3분 멈춤 안내 1회. 5) 채팅 자주 쓰는 문구 3개(편집은 설정), 가는 길 조건 알림, 방해금지 23:00~08:00·알림 하루 상한, 패스트런·급해요(+1,000원)와 5분 금액 올리기 중복 잠금, 쓱 담기 선점 시 자동 빠짐 안내, 최저 3,400원 하한 고정. 6) 안심이용료 500원은 보상·배상 표현 대신 이용료 일부 감면·쿠폰 환급(최대 500원)으로 바꾸고 결제 전 체크박스·내용 보기·동의 로그를 저장하며, 3자 사기·중고거래 면책 3중 고지·채팅 실시간 경고·의약품 금지 필터·비번 완료 즉시 삭제 로그를 넣었습니다. 7) 면책 안내 112 오작동, 반경 300m 스냅백, 지도 탭·시트 제목 잘림, 내 위치 핀 겹침, 핀 카드 말줄임, 주소카드 터치 겹침, 푸터 링크 터치, 탈퇴 취소 복귀, 로그인 모드 약관행, 헤더 닉네임 알약, 예시 건수·잔여 테스트 픽, 초대 버튼 중복, 지역 고정 카피, 자동입력 5,000원 추천값 표기까지 실클릭에서 찾은 15건을 모두 고쳤습니다.", k: ["최종 완성판", "현장 사유 취소", "법적 방어선"] },
+    { t: "v4.5.94 업데이트 · 카카오T식 대기 카드 · 제안 카드 3줄 · 3단계 스텝퍼 · 지연 알림 · 신고·차단 · 캡처 공동현관 비번", d: "2026.12.20", n: false,
       b: "1) 매칭 대기 화면의 회전 레이더를 걷어내고 딥 네이비(#0F1E3C) 대기 카드로 바꿨습니다 — '최대 N분 거리의 픽러너에게 요청 중입니다...' + 출발→도착 세로 연결선 요약·금액, 지도에는 출발(네이비)·도착(레드 + N분 예상) 핀과 출발 핀의 잔잔한 파동 2겹, [전체경로] 잘림 수정. [요청 취소]를 누르면 환불 안내와 사유 선택 시트가 뜹니다. 2) 픽존 지도에도 이동수단 칩(도보 ↓)을 더해 픽 잡기와 선택 상태·기본 반경(도보 300m / 자전거·오토바이·대중교통 1km / 자동차 2km)이 1:1로 연동됩니다. 3) 홈 픽 카드를 좌측 정렬(제목·경로·거리) + 우측 가격·[쓱 담기] 구조로 정리하고 카드마다 붙던 [예시] 배지를 상단 '풍무동 근처 픽 예시 15건' 1회 표기로 모았습니다. 4) 홈 카드 테두리·필터 칩을 진한 네이비로 또렷하게 하고 빈 화면 [반경 넓혀 보기]를 네이비 채움 버튼으로 세웠습니다. 5) 픽 상세·채팅에서 상대를 신고(사유 선택·접수)하거나 차단할 수 있고, 차단하면 그 사용자의 픽과 채팅이 숨겨집니다. 6) 예시 15건을 실제 픽과 분리해 숨김 토글을 두고, 스토어 심사용 테스트 계정(요청자·픽러너)을 준비했습니다. 7) 위치·카메라 권한 안내 문구를 구체화하고 웹 푸시(VAPID)를 켰습니다. 8) 중복 수락·출발 전 취소·예약 노쇼 재오픈을 실전 검증했습니다. 9) 대화 캡처가 읽힌 항목만 정확히 채우고 빠진 칸은 바로 입력으로 이어지며, 공동현관 비밀번호(#1234·비번 1234*·현관 0909)도 자동으로 채웁니다. 10) 안전 카톡 위치 공유는 복사와 동시에 공유 시트를 바로 열고, /track 게스트 화면을 공식 P→ 로고·Pretendard·카카오맵·약 250m 원으로 본 앱과 똑같이 맞췄습니다. 11) 수령 확인 카드의 노란 박스·중복 문구·가짜 VIP 실적을 걷어내고 실제 완료 건수만 보여 주며, 390px KICC 결제창은 모바일 리다이렉트로 열립니다. 12) 진행 지도 픽러너 핀에 '약 N분 · NNNm' 말풍선, 픽러너 화면에 [네이버 지도로 길안내](이동수단별 nmap://)·5/10/20분 지연 알림·제안 카드 3줄 [거절/수락]·'가는 길 경유/목적지 직행' 배지·3단계 스텝퍼를 넣었습니다.", k: ["딥네이비 대기 카드", "제안 카드 3줄", "지연 알림"] },
     { t: "v4.5.93 업데이트 · 도보·반경 남색 포인트 · 도보 300m 시작 · 내 픽 주문서 아이콘 · 헤더 [초대] · 올리기 무채색 · 요금·파서·상태버그 6종 · 약관 정리", d: "2026.12.20", n: false,
       b: "1) 홈 필터의 [도보 ↓] [반경 ↓]를 연한 남색 바탕(#EEF2F8) + 또렷한 남색 테두리(#0F1E3C) + 굵은 남색 글씨로 강조해 옆의 [가까운순]과 1초에 구분되게 했습니다. 2) 도보 기본 시작 반경을 300m로 맞추고 [자전거] 1km · [자동차] 2km · [오토바이] 1km로 이동수단을 바꾸면 반경이 자동으로 따라 옵니다. 3) [내 픽] 탭 아이콘을 가방과 겹치지 않는 24px 순수 벡터 체크리스트·영수증으로 바꿨습니다. 4) 상단 헤더 알림 종 옆에 작은 [초대] 알약을 두어 1탭으로 친구 초대 시트를 엽니다. 5) 홈 출발·도착 주소를 고를 때 상세주소까지 기본 주소 뒤에 빠짐없이 붙고, 기본 주소가 동 이름만으로 잘리지 않게 보강했습니다. 6) 하단 가운데 [올리기 +]를 흰 원 + 연회색 테두리 + 네이비 +의 무채색으로 낮추고 노랑 시그니처는 활성 [픽 잡기] 한 곳에만 모았습니다. 위치 꺼짐 배너와 마감 시간 칩도 회색으로 정리했습니다. 7) 1km 미만에서 도달할 수 없던 회색 2,900원 칩을 없애고 [1km 이상 특가 -500원] 라벨로 바꿨으며, 토스트도 '최소 심부름비 3,400원 · 특가는 1km 이상부터'로 사실대로 안내합니다. '실시간 위치·도착 링크' 문구도 픽러너가 동의한 픽에서만 약 250m 반경·분 단위로 보여 준다는 실제 동작에 맞췄습니다. 8) 한 줄 입력 파서가 'A에서 B 사서 C에 맡겨줘/갖다줘/와주세요'에서 물건과 도착지를 갈라 읽고 맡김·부탁은 요청메모·도어픽으로 분리합니다(회귀 5문장 추가). 9) 작성 화면 상태 불일치 6종을 고쳤습니다 — 금액을 고치면 상단 4칸 요약 금액도 즉시 동기화, 작성 중 닫고 다시 [직접 올리기]를 열면 이전 문장·요약·예약 안내를 깨끗이 초기화, '내일 아무 때나' 뒤 시간 선택창 날짜를 내일로 통일, 위·아래 이동시간을 현재 이동수단 기준으로 통일, 6kg→1kg으로 고치면 무게 경고를 다시 계산, 주소 검색은 정확 일치·동네/핵심 주소를 먼저 보여 주고 제목을 출발지/도착지 검색으로 구분하며 운영자 도구 버전 하드코딩과 '내 정보로' 조사 오류를 정리했습니다. 10) 약관·FAQ 충돌을 1차 정리했습니다 — 전화 고객센터 표기를 없애고 공식 pickrun.kr@gmail.com만 노출, '(v4.5.78 기준)' 삭제, 결제수단을 실제 카드 결제 1종으로 일치, 신뢰 점수 50점 시작·80점 고액 가드·5kg 이하·취소 기준을 약관과 FAQ에 똑같이 적었습니다.", k: ["남색 포인트", "올리기 무채색", "상태버그 6종"] },
@@ -33815,7 +33817,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.94")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.95")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -39212,7 +39214,7 @@ try {
           <svg class="duo" aria-hidden="true"><use href="#du-user"/></svg><b>내 계정 관리</b><span>로그아웃 · 탈퇴 · 수신 동의</span><em aria-hidden="true">›</em>
         </button>
         <button type="button" class="setting-row" onclick="closeModal('my-settings-modal'); openNotifSettings()">
-          <svg class="duo" aria-hidden="true"><use href="#du-bell"/></svg><b>알림 설정</b><span id="set-push-state">켜짐 · 방해금지 22:00~07:00</span><em aria-hidden="true">›</em>
+          <svg class="duo" aria-hidden="true"><use href="#du-bell"/></svg><b>알림 설정</b><span id="set-push-state">켜짐 · 방해금지 23:00~08:00</span><em aria-hidden="true">›</em>
         </button>
         <button type="button" class="setting-row" onclick="closeModal('my-settings-modal'); openBlocksSheet()">
           <svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg><b>차단한 사용자</b><span id="set-block-state">관리</span><em aria-hidden="true">›</em>
@@ -39259,17 +39261,17 @@ try {
 <div id="delay-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('delay-modal')">
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
-    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>지연 보상 차감</div>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>지연 시 정산 조정</div>
     <div class="sheet-body">
-      <div class="delay-rule-lead">약속한 완료 시각보다 60분 넘게 늦으면 픽러너 정산에서 지연 보상을 빼서 올리신 분께 돌려드려요. 예상 20분 초과 대기할증은 없앴습니다.</div>
+      <div class="delay-rule-lead">약속한 완료 시각보다 60분 넘게 늦으면 픽러너 정산에서 25%(최대 30%)를 덜어 내고 그 금액을 올리신 분께 전액 환급해요. 안심이용료 500원은 이용료 일부 감면·쿠폰 환급(최대 500원)으로 돌려드려요(물건값·대납금·현장 추가금 제외 · 물건 분실·파손 손해배상은 거래 당사자 간 해결).</div>
       <div class="delay-rule-row"><span>판정 기준</span><b>수락 때 확정한 완료 예정 시각 + 60분</b></div>
       <div class="delay-rule-row"><span>차감률</span><b>25% 고정 · 최대 30% · 전액 미지급 없음</b></div>
       <div class="delay-rule-row"><span>90분 이상</span><b>25% + 운영자 검토</b></div>
       <div class="delay-rule-row"><span>차감액</span><b>올리신 분께 전액 환급</b></div>
-      <div class="delay-rule-row"><span>안심이용료 500원</span><b>면제 (픽런 부담)</b></div>
+      <div class="delay-rule-row"><span>안심이용료 500원</span><b>이용료 일부 감면·쿠폰 환급(최대 500원)</b></div>
       <div class="delay-rule-row"><span>제외 사유</span><b>요청자·매장 사정, 기상 특보, 앱 장애</b></div>
       <div class="delay-rule-row"><span>이의제기</span><b>증빙 1장 · 영업일 1일 안 결과</b></div>
-      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>픽러너 이의제기 결과와 관계없이 올리신 분 보상은 그대로 유지돼요.</div>
+      <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>픽러너 이의제기 결과와 관계없이 올리신 분께 돌려드리는 금액은 그대로 유지돼요.</div>
       <button type="button" class="btn btn-outline" onclick="closeModal('delay-modal')">닫기</button>
     </div>
   </div>
@@ -43013,7 +43015,7 @@ try {
       // v4.5.57 D1 — 담기는 연한 딥틸 보조 버튼, 출발은 더 크고 묵직한 단일 메인 버튼. [+ 같이 담기] 중복 삭제.
       var html = '<button type="button" class="sheet-bag-cta' + (inBag ? " added" : "") + '" onclick="sheetBagAdd(\'' + esc2(id) + '\')">' +
         (inBag ? '<b class="ck70" aria-hidden="true">✓</b> 가는 길에 담김' : "+ 가는 길에 더 담기") + '<span class="sbc-n">' + n + "/3</span></button>" +
-        '<div class="delay-note60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span>약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 지연 보상이 정산에서 차감돼요(25%·최대 30%). 차감분은 올리신 분께 <b>전액 환급</b>되고, 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" onclick="openDelayRule()">자세히</button></span></div>' +
+        '<div class="delay-note60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span>약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 정산에서 25%(최대 30%)를 덜어 내고 그 금액을 올리신 분께 <b>전액 환급</b>해요. 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" onclick="openDelayRule()">자세히</button></span></div>' +
         '<button type="button" class="sheet-go-cta" onclick="acceptFromSheet(\'' + esc2(id) + '\')">이 픽 맡을게요 · ' + net.toLocaleString() + '원<span class="sgc-tail">실수령</span></button>' +
         '<div class="sheet-bag-note">담아 두고 가는 길에 한 번에 출발해요 · 담기만으로는 결제되지 않아요</div>' +
         '<div class="sh-tracks"><span class="pbag-track">' + [0, 1, 2].map(function (i) {
@@ -43777,6 +43779,7 @@ try {
     if (!gone.length) { return; }
     try { courseBasket = courseBasket.filter(function (id) { return gone.indexOf(id) < 0; }); } catch (e) {}
     try { renderCoursePanel(); } catch (e) {}
+    try { showToast("방금 다른 러너가 먼저 잡았어요 · 담은 목록에서 " + names.slice(0, 2).join(" · ") + " 빠졌어요", "alert", 2800); } catch (e) {}
     showConflict(names, !courseBasket || !courseBasket.length);
   };
   var origRenderCalls = window.renderCalls;
@@ -44463,7 +44466,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.94") + " · 캐시 pickrun-shell-v94";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.95") + " · 캐시 pickrun-shell-v95";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -50505,7 +50508,7 @@ body.trk-view #near-banner { display: none !important; }
     if (!head || q("#tab-request .req-slogan78")) return;
     var p = document.createElement("p");
     p.className = "req-slogan78";
-    p.innerHTML = "서울 가는 길에 이웃 물건 하나 — <b>출퇴근길에 쓱 픽!</b>";
+    p.innerHTML = "가는 길에 이웃 물건 하나 — <b>출퇴근길에 쓱 픽!</b>";
     if (head.parentNode) head.parentNode.insertBefore(p, head.nextSibling);
   }
 
@@ -54862,9 +54865,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var price = c ? Number(c.price) || 3400 : 3400;
       var maxComp = Math.round(price * 0.30);
       dn.setAttribute("data-v85", "1");
-      dn.innerHTML = '<span class="v85-dn-main">지연되면 최대 ' + fmt85(maxComp) + '원 보상</span>' +
-        '<button type="button" class="v85-dn-i" id="v85-dn-i" aria-label="지연 보상 자세히 보기">i</button>' +
-        '<div class="v85-dn-detail">약속한 완료 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감돼요(25%·최대 30%). 차감분은 올리신 분께 전액 환급되고, 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" class="ft59-link" onclick="openDelayRule()">규칙 보기</button></div>';
+      dn.innerHTML = '<span class="v85-dn-main">지연되면 최대 ' + fmt85(maxComp) + '원 환급</span>' +
+        '<button type="button" class="v85-dn-i" id="v85-dn-i" aria-label="지연 시 정산 조정 자세히 보기">i</button>' +
+        '<div class="v85-dn-detail">약속한 완료 시각보다 60분 넘게 늦으면 정산에서 25%(최대 30%)를 덜어 내고 그 금액은 올리신 분께 전액 환급돼요. 안심이용료 500원은 이용료 일부 감면·쿠폰 환급(최대 500원)으로 돌려드려요. <button type="button" class="ft59-link" onclick="openDelayRule()">규칙 보기</button></div>';
       var di = q("#v85-dn-i", dn);
       if (di) di.addEventListener("click", function () { dn.classList.toggle("v85-open"); });
     }
@@ -57845,13 +57848,13 @@ body.v589-lock { overflow: hidden !important; }
   var origMinFeeJs89 = window.minFeeJs;
   window.minFeeJs = function (kg, large, two, band, people) {
     var base = origMinFeeJs89 ? Number(origMinFeeJs89.apply(this, arguments)) : 3400;
-    if (window.__prReserve89) return Math.max(2900, base - 500);
+    if (window.__prReserve89) return Math.max(3400, base - 500);
     return base;
   };
   var origRecoFeeJs89 = window.recoFeeJs;
   window.recoFeeJs = function (kg, large, two, band, people) {
     var base = origRecoFeeJs89 ? Number(origRecoFeeJs89.apply(this, arguments)) : 3400;
-    if (window.__prReserve89) return Math.max(2900, base - 500);
+    if (window.__prReserve89) return Math.max(3400, base - 500);
     return base;
   };
   function paintMinNow89() {
@@ -61492,7 +61495,7 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
     bar = document.createElement("div");
     bar.className = "v594-delay-row";
     bar.innerHTML =
-      '<span class="v594-dl-k">지연 알림</span>' +
+      '<span class="v594-dl-k">도착 시각 공유</span>' +
       '<button type="button" class="v594-dl-b" onclick="v594DelayNotify(\'' + esc94(c.id) + '\',5,this)">5분</button>' +
       '<button type="button" class="v594-dl-b" onclick="v594DelayNotify(\'' + esc94(c.id) + '\',10,this)">10분</button>' +
       '<button type="button" class="v594-dl-b" onclick="v594DelayNotify(\'' + esc94(c.id) + '\',20,this)">20분</button>';
@@ -61542,15 +61545,15 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
       });
       var d = await res.json();
       if (!res.ok || !d.ok) {
-        toast94((d && d.error) || "지연 알림을 보내지 못했어요", "alert");
+        toast94((d && d.error) || "도착 시각 공유를 보내지 못했어요", "alert");
         if (btn) btn.disabled = false;
         return;
       }
-      toast94(d.message || (mins + "분 지연 알림을 보냈어요"), "depart", 2400);
+      toast94(d.message || ("요청자에게 공유된 예상 도착 시각 · 약 " + mins + "분 늦어져요"), "depart", 2400);
       buzz94(14);
       setTimeout(function () { if (btn) btn.disabled = false; }, 2200);
     } catch (e) {
-      toast94("지연 알림 연결이 잠깐 끊겼어요", "alert");
+      toast94("도착 시각 공유 연결이 잠깐 끊겼어요", "alert");
       if (btn) btn.disabled = false;
     }
   };
@@ -61899,6 +61902,1130 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
     if (ev.key !== "Escape") return;
     var c1 = $("v594-cancel"); if (c1 && !c1.classList.contains("hidden")) window.v594CloseCancel();
     var c2 = $("v594-report"); if (c2 && !c2.classList.contains("hidden")) window.v594CloseReport();
+  });
+})();
+</script>
+
+
+<style id="v4595-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.95 최종 완성판 — 실클릭 버그 15건 · 경쟁사 최소형 4종 · 법적 방어선
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 공통 — 시트 좌우 여백 · 버튼 */
+.v595-sheet { padding: 0 0 16px !important; }
+.v595-pad { padding-left: 18px !important; padding-right: 18px !important; }
+.v595-acts { display: flex; flex-direction: column; gap: 8px; margin: 14px 16px 0; }
+.v595-btn { width: 100%; height: 50px; border-radius: 14px; border: 0; background: #0F1E3C; color: #FFFFFF; font-family: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+.v595-btn:disabled { background: #D5DBE3; color: #8B95A1; cursor: default; }
+.v595-btn.ghost { background: #FFFFFF; color: #0F1E3C; border: 1px solid #D5DBE3; font-weight: 700; }
+
+/* A-3 v4.5.94 신규 시트 제목 왼쪽 잘림 — 좌우 18px 복원 */
+#v594-cancel .sheet-title, #v594-report .sheet-title,
+.v594-cs-sheet > .sheet-title, .v594-rp-sheet .sheet-title {
+  padding: 0 18px !important; margin-left: 0 !important; margin-right: 0 !important;
+  width: 100% !important; box-sizing: border-box !important; text-align: left !important;
+}
+#v594-cancel .v594-cs-label { margin-left: 18px !important; margin-right: 18px !important; }
+#v594-report .v594-rp-sub { margin-left: 18px !important; margin-right: 18px !important; }
+
+/* A-2 픽존 지도 세그먼트 탭 글자 잘림 — 탭에 폭 우선 배분 + 새로고침 아이콘화 */
+#tab-map.map46 .m46-tabs, .m46-tabs {
+  gap: 4px !important; padding: 0 10px 4px !important; height: 46px !important; align-items: center !important;
+}
+#tab-map.map46 .m46-tabs .m46-seg, #tab-map.map46 .m46-seg {
+  flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; padding: 3px !important; gap: 2px !important;
+}
+#tab-map.map46 .m46-tabs .m46-seg .m46-tab, #tab-map.map46 .m46-seg .m46-tab {
+  flex: 1 1 0 !important; min-width: 0 !important; height: 34px !important; min-height: 34px !important;
+  padding: 0 5px !important; justify-content: center !important; white-space: nowrap !important;
+  font-size: 12.5px !important; gap: 3px !important;
+}
+#tab-map.map46 .m46-seg .m46-tab span { flex: 0 0 auto !important; max-width: none !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; }
+#tab-map.map46 .m46-seg .m46-tab b { flex: 0 0 auto !important; font-size: 11.5px !important; }
+#tab-map.map46 .m46-tabs .m46-mode { flex: 0 0 auto !important; height: 34px !important; min-height: 34px !important; padding: 0 7px !important; font-size: 12px !important; }
+#tab-map.map46 .m46-tabs .m46-radius { flex: 0 0 auto !important; height: 36px !important; min-height: 36px !important; padding: 0 3px !important; font-size: 12px !important; }
+#tab-map.map46 .m46-tabs .m46-refresh { flex: 0 0 34px !important; width: 34px !important; min-width: 34px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important; justify-content: center !important; }
+#tab-map.map46 .m46-tabs .m46-refresh span { display: none !important; }
+
+/* B 지도 '내 위치' 칩 ↔ 가격 핀 겹침 — 왼쪽 위로 옮기고 지도 핀 영역 확보 */
+#tab-map.map46 .map-locate {
+  top: calc(12px + env(safe-area-inset-top)) !important; left: 12px !important; right: auto !important;
+  transform: none !important;
+}
+#tab-map.map46 .map-locate:active { transform: scale(0.96) !important; }
+#tab-map.map46 .map-locate .ml-txt { display: none !important; }
+#tab-map.map46 .map-locate { width: 40px !important; padding: 0 !important; }
+
+/* A-4 지도 핀 카드 부제 말줄임 해소 — 본문에 폭을 주고 버튼은 아래 줄로 */
+#map-pin-card.pin-card { flex-wrap: wrap !important; gap: 6px 8px !important; padding: 10px 11px 10px !important; }
+#map-pin-card .pc-thumb { display: none !important; }
+#map-pin-card .pc-body { order: 1 !important; flex: 1 1 70% !important; min-width: 0 !important; }
+#map-pin-card .pc-close { order: 2 !important; }
+#map-pin-card .pc-add { order: 3 !important; flex: 1 1 auto !important; }
+#map-pin-card .pc-go { order: 4 !important; flex: 1 1 auto !important; justify-content: center !important; }
+#map-pin-card .pc-meta { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3 !important; }
+
+/* A-5 홈 주소카드 두 아이콘 터치 6px 겹침 — 줄 높이 확보 */
+#tab-calls .kr-one .kro-row { min-height: 50px !important; }
+#tab-calls .kr-one .kro-from, #tab-calls .kr-one .kro-to { height: 44px !important; }
+#tab-calls .kr-one .kro-ic { height: 44px !important; min-height: 44px !important; }
+
+/* A-6 푸터 법적 링크 터치 영역 44px */
+.app-footer .footer-links.compact .footer-link, .footer-link {
+  min-height: 44px !important; display: inline-flex !important; align-items: center !important;
+  padding: 0 6px !important; box-sizing: border-box !important;
+}
+
+/* A-8 로그인 모드에서 약관 동의 행 숨김 (인라인 display:none 존중) */
+#auth-modal #auth-consent-row[style*="display: none"] { display: none !important; }
+
+/* A-9 로그인 후 헤더 닉네임 알약 숨김 (인라인 display:none 존중) */
+.app-header .login-pill[style*="display: none"] { display: none !important; }
+
+/* A-11 내 정보 탭에서 헤더 [초대] 숨김 — 본문 초대 버튼 1개만 */
+body.my-tab59 .app-header #v593-invite { display: none !important; }
+
+/* 진행 화면 상단 여백 8px + 요약 줄 */
+#active-mission-area { padding-top: 8px !important; }
+#active-mission-area .mission-card.live { margin-top: 8px !important; }
+#active-mission-area .mission-card.live > .live-map-wrap { border-radius: 16px 16px 0 0 !important; }
+
+/* 러너 홈 맨 위 동선 추천 1줄 + 오늘 실수령 1줄 */
+.v595-top-lines { margin: 6px 16px 0; padding: 9px 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E8EB; display: flex; flex-direction: column; gap: 3px; }
+.v595-route-line { font-size: 12.5px; font-weight: 800; color: #0F1E3C; letter-spacing: -0.01em; line-height: 1.35; }
+.v595-route-line b { color: #1B4B8F; font-weight: 800; }
+.v595-today-line { font-size: 11.5px; font-weight: 600; color: #5B6675; line-height: 1.4; }
+
+/* 패스트런 가격 분리 표기 (카드 · 상세) */
+.v594-ch1 .v595-fastline, .v595-fastline { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; margin-left: auto; border-radius: 999px; background: #FFF4D6; color: #7A5600; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.v595-fastprice { display: block; width: 100%; text-align: right; font-size: 11.5px; font-weight: 700; color: #7A5600; line-height: 1.3; }
+#tab-calls #call-list .call-card.v2 .cc-l3 { flex-wrap: wrap !important; }
+#tab-calls #call-list .call-card.v2 .v595-fastprice { order: 0 !important; flex: 0 0 100% !important; }
+
+/* 상세 시트 확장 줄 (보행 거리 · 칩 · 면책) */
+.v595-detail-extras { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.v595-chips-line { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12px; font-weight: 700; color: #0F1E3C; }
+.v595-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; background: #EEF2F8; color: #0F1E3C; font-size: 12px; font-weight: 800; }
+.v595-chip-k { color: #5B6675; font-weight: 700; margin-right: 2px; }
+.v595-walkline { font-size: 12.5px; font-weight: 800; color: #1B4B8F; }
+.v595-liab { padding: 8px 10px; border-radius: 10px; background: #F7F8FA; border: 1px solid #E9EDF2; font-size: 11.5px; font-weight: 600; color: #4E5968; line-height: 1.45; }
+
+/* 트래킹 — 마지막 확인 N분 전 · 3분 멈춤 배너(요청자 1회) */
+#lm-runner.stale { background: #FFF4D6 !important; color: #7A5600 !important; border-color: #FFE08A !important; }
+.v595-stale { margin: 8px 16px 0; padding: 10px 12px; border-radius: 12px; background: #FFF4D6; border: 1px solid #FFE08A; display: flex; flex-direction: column; gap: 2px; }
+.v595-stale b { font-size: 12.5px; font-weight: 800; color: #7A5600; }
+.v595-stale span { font-size: 12px; font-weight: 600; color: #7A5600; }
+
+/* 픽업지 문제 있어요 (현장 사유 취소) */
+.v595-site-link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin: 8px 16px 0; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.v595-site-link:active { background: #F2F4F6; }
+.v595-site-refund { margin: 8px 16px 0; padding: 12px 13px; border-radius: 14px; background: #0F1E3C; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px; }
+.v595-site-refund b { font-size: 13.5px; font-weight: 800; color: #FFC800; }
+.v595-site-refund span { font-size: 12.5px; font-weight: 600; color: #DDE5F1; line-height: 1.5; }
+.v595-sc-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 16px; }
+.v595-sc-chip { min-height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.v595-sc-chip.on { background: #EEF2F8; border-color: #0F1E3C; font-weight: 800; }
+.v595-sc-sub { margin: 10px 16px 0; padding: 10px 12px; border-radius: 12px; background: #FFF7F6; border: 1px solid #F3C6C0; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.v595-sc-sub.hidden { display: none !important; }
+.v595-sc-sub b { font-size: 12px; font-weight: 800; color: #B42318; width: 100%; }
+.v595-sc-photo { margin: 10px 16px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.v595-sc-photo input[type="file"] { font-family: inherit; font-size: 12px; font-weight: 600; color: #0F1E3C; max-width: 100%; }
+.v595-sc-hint { margin: 6px 18px 0; font-size: 11.5px; font-weight: 600; color: #6B7684; line-height: 1.45; }
+
+/* 미수령 신고 · 완료 사진 다시 보기 */
+.v595-unrecv-btn { width: 100%; height: 46px; margin-top: 8px; border-radius: 14px; border: 1px solid #F3C6C0; background: #FFF7F6; color: #B42318; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.v595-hold-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #FFF4D6; border: 1px solid #FFE08A; font-size: 12.5px; font-weight: 800; color: #7A5600; line-height: 1.45; }
+.v595-photos-btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; margin-top: 6px; padding: 0 10px; border-radius: 999px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.v595-photo-grid { display: flex; flex-direction: column; gap: 10px; margin: 10px 16px 0; }
+.v595-photo-card { border: 1px solid #E5E8EB; border-radius: 14px; overflow: hidden; background: #F7F8FA; }
+.v595-photo-card img { display: block; width: 100%; height: auto; }
+.v595-photo-cap { padding: 8px 12px; font-size: 12px; font-weight: 700; color: #4E5968; background: #FFFFFF; border-top: 1px solid #EEF0F3; }
+
+/* 결제 전 안심이용료 체크박스 1줄 + [내용 보기] */
+.v595-fee-check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 16px 0; padding: 10px 12px; border-radius: 12px; background: #F7F8FA; border: 1px solid #E5E8EB; font-size: 12px; font-weight: 600; color: #191F28; line-height: 1.45; cursor: pointer; }
+.v595-fee-check input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; accent-color: #0F1E3C; }
+.v595-fee-more { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; margin-left: 2px; border-radius: 8px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+.v595-fee-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 16px 0; }
+.v595-fee-row { padding: 11px 12px; border-radius: 12px; background: #F7F8FA; border: 1px solid #E9EDF2; font-size: 12.5px; font-weight: 600; color: #191F28; line-height: 1.5; }
+.v595-fee-row b { display: block; font-size: 12.5px; font-weight: 800; color: #0F1E3C; margin-bottom: 2px; }
+
+/* 채팅 자주 쓰는 문구 + 실시간 경고 1줄 */
+.v595-qp { display: flex; gap: 6px; padding: 0 10px 7px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.v595-qp::-webkit-scrollbar { display: none; }
+.v595-qp-chip { flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.v595-qp-chip:active { background: #EEF2F8; }
+.v595-chat-warn { margin: 0 12px 6px; padding: 8px 10px; border-radius: 10px; background: #FFF7F6; border: 1px solid #F3C6C0; font-size: 12px; font-weight: 800; color: #B42318; line-height: 1.4; }
+.v595-chat-warn.hidden { display: none !important; }
+
+/* 알림 설정 — 가는 길 조건 알림 · 하루 상한 */
+.v595-cond-form { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; }
+.v595-cond-form input, .v595-cond-form select { width: 100%; height: 42px; padding: 0 11px; border-radius: 11px; border: 1px solid #D5DBE3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #0F1E3C; box-sizing: border-box; }
+.v595-cond-form .v595-row2 { display: flex; gap: 6px; align-items: center; }
+.v595-cond-form .v595-row2 select { flex: 1 1 auto; }
+.v595-cond-save { height: 42px; padding: 0 14px; border-radius: 11px; border: 0; background: #0F1E3C; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.v595-cap-row { display: flex; gap: 6px; margin-top: 8px; }
+.v595-cap-chip { flex: 1 1 0; height: 40px; border-radius: 11px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.v595-cap-chip.on { background: #0F1E3C; border-color: #0F1E3C; color: #FFFFFF; font-weight: 800; }
+
+/* 자주 쓰는 문구 편집 시트 */
+.v595-qp-edit { display: flex; flex-direction: column; gap: 8px; margin: 10px 16px 0; }
+.v595-qp-edit input { width: 100%; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D5DBE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #0F1E3C; box-sizing: border-box; }
+
+/* 사진 다시 보기 · 결과 안내 */
+.v595-photo-empty { margin: 16px 18px 0; padding: 20px 14px; border-radius: 14px; background: #F7F8FA; font-size: 12.5px; font-weight: 600; color: #6B7684; text-align: center; }
+.v595-tiny-note { margin: 8px 18px 0; font-size: 11.5px; font-weight: 600; color: #6B7684; line-height: 1.45; }
+
+/* 공지/변경 안내 — v4.5.94 예시 배지 잔여 카드 회색 처리 */
+#call-list .call-card.v2.demo59 { background: #F4F5F7 !important; }
+</style>
+<script id="v4595-script">
+(function () {
+  "use strict";
+  function $595(id) { return document.getElementById(id); }
+  function qsa595(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc595(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function fmt595(n) { try { return (Number(n) || 0).toLocaleString("ko-KR"); } catch (e) { return String(n); } }
+  function toast595(m, k, ms) { try { showToast(m, k || "fast", ms || 2200); } catch (e) {} }
+  function buzz595(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
+  function calls595() { try { if (typeof allCalls !== "undefined" && allCalls) return allCalls; } catch (e) {} return window.allCalls || []; }
+  function me595() { try { return myUid || window.myUid || ""; } catch (e) { return window.myUid || ""; } }
+  function findCall595(id) { var a = calls595(); for (var i = 0; i < a.length; i++) { if (a[i] && a[i].id === id) return a[i]; } return null; }
+  function api595(method, path, body) {
+    return fetch(path, { method: method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+      .catch(function () { return { ok: false, status: 0, data: {} }; });
+  }
+  function refresh595() { try { if (typeof window.refreshPicks === "function") window.refreshPicks({ silent: true }); } catch (e) {} }
+  function closeAny595(id) { try { closeModal(id); } catch (e) { var m = $595(id); if (m) m.classList.add("hidden"); } }
+
+  /* ══════════════════════════════════════════════════════════════════
+     A-1 반경 선택 300m 스냅백 — 사용자가 고른 반경을 기록하고 존중
+     ══════════════════════════════════════════════════════════════════ */
+  function radiusTouched595() { try { return localStorage.getItem("prRadiusTouched") === "1"; } catch (e) { return false; } }
+  function markRadiusTouched595() { try { localStorage.setItem("prRadiusTouched", "1"); } catch (e) {} }
+  (function fixRadius595() {
+    try {
+      var _pick = window.pickKrDD;
+      if (typeof _pick === "function") {
+        window.pickKrDD = function (kind, val) {
+          var r = _pick.apply(this, arguments);
+          if (kind === "radius") markRadiusTouched595();
+          return r;
+        };
+      }
+      var _bp = window.setBoundaryPreset;
+      if (typeof _bp === "function") {
+        window.setBoundaryPreset = function (el, m) {
+          markRadiusTouched595();
+          return _bp.apply(this, arguments);
+        };
+      }
+      var _tr = window.setTransit;
+      if (typeof _tr === "function") {
+        window.setTransit = function (mode) {
+          var keep = radiusTouched595();
+          var prev = Number(window.homeRadius) || 300;
+          var r = _tr.apply(this, arguments);
+          // 모드 변경 시 자동 반경은 사용자가 반경을 만지지 않았을 때만 적용합니다.
+          if (keep && prev) {
+            try { window.homeRadius = prev; if (typeof window.setHomeRadius === "function") window.setHomeRadius(prev); } catch (e) {}
+          }
+          return r;
+        };
+      }
+      ["input", "change", "pointerdown", "keydown"].forEach(function (evn) {
+        document.addEventListener(evn, function (ev) {
+          var t = ev.target;
+          if (t && (t.id === "bp-slider" || (t.closest && t.closest("#boundary-panel .bp-presets")))) markRadiusTouched595();
+        }, true);
+      });
+    } catch (e) {}
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════
+     B 면책 안내 (112 오작동 수정) · A-7 탈퇴 취소 복귀
+     ══════════════════════════════════════════════════════════════════ */
+  function ensureDisclaimer595() {
+    if ($595("v595-disclaimer")) return;
+    var d = document.createElement("div");
+    d.id = "v595-disclaimer"; d.className = "modal-backdrop hidden";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.setAttribute("onclick", "if(event.target===this) closeModal('v595-disclaimer')");
+    d.innerHTML =
+      '<div class="modal-sheet v595-sheet">' +
+        '<div class="sheet-grip"></div>' +
+        '<button type="button" class="sheet-x" onclick="closeModal(\'v595-disclaimer\')" aria-label="면책 안내 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<div class="sheet-title v595-pad">면책 안내</div>' +
+        '<div class="sheet-sub v595-pad">픽런은 이동·전달만 중개하는 통신판매중개자입니다</div>' +
+        '<div class="sheet-body">' +
+          '<div class="v595-fee-list">' +
+            '<div class="v595-fee-row"><b>1. 중개 범위</b>픽런은 가벼운 물건의 픽업·전달을 이어 주는 중개 서비스이며, 물건의 거래·품질·대금에는 관여하지 않습니다.</div>' +
+            '<div class="v595-fee-row"><b>2. 물건값·3자 사기 면책</b>픽런은 배송만 중개하며, 중고거래 물품 대금·3자 사기·앱 밖 계좌이체/대납 분쟁에는 책임지지 않습니다. 물건값은 앱에서 결제되지 않습니다.</div>' +
+            '<div class="v595-fee-row"><b>3. 분실·파손</b>물건 분실·파손 손해배상은 거래 당사자 간에 해결합니다. 픽런은 통신판매중개자로서 직접 배상하지 않고, 정산 보류·증거 자료 제공·이용자 간 분쟁 중재만 지원합니다.</div>' +
+            '<div class="v595-fee-row"><b>4. 안심이용료 500원</b>중개 이용료이며, 60분 초과 지연으로 자동 재매칭·전액 환불된 경우 이용료 일부 감면·쿠폰 환급(최대 500원)을 드립니다. 물건값·대납금·현장 추가금은 대상이 아니며, 천재지변·요청자 사유·현장 사유·연락 두절은 제외됩니다.</div>' +
+            '<div class="v595-fee-row"><b>5. 긴급 상황은 안심센터</b>위급 상황은 상단의 안심센터 버튼(확인 후 112 연결)을 눌러 주세요. 이 면책 안내 화면에서는 통화가 연결되지 않습니다.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="v595-acts">' +
+          '<button type="button" class="v595-btn ghost" onclick="closeModal(\'v595-disclaimer\'); try{openTerms()}catch(e){}">이용약관 전문 보기</button>' +
+          '<button type="button" class="v595-btn" onclick="closeModal(\'v595-disclaimer\')">닫기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(d);
+  }
+  window.v595OpenDisclaimer = function () {
+    ensureDisclaimer595();
+    var m = $595("v595-disclaimer"); if (m) m.classList.remove("hidden");
+    buzz595(8);
+  };
+  window.v595DeleteCancel = function () {
+    closeAny595("delete-modal");
+    try { if (typeof openAccountSheet === "function") openAccountSheet(); } catch (e) {}
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     A-10 예시 15건 카운트 · 숨김 후 잔여 테스트 픽 정리
+     ══════════════════════════════════════════════════════════════════ */
+  function isHideEx595() { return document.body.classList.contains("v594-hide-ex"); }
+  function syncExamples595() {
+    var list = $595("call-list"); if (!list) return;
+    qsa595(".call-card.v2", list).forEach(function (card) {
+      if (card.querySelector(".cc-exchip77") && !card.classList.contains("demo59")) card.classList.add("demo59");
+    });
+    var el = $595("lt-count"); if (!el) return;
+    var counts = el.querySelector(".v85-counts"); if (!counts) return;
+    var cards = qsa595(".call-card.v2", list);
+    var visible = cards.filter(function (c) { try { return getComputedStyle(c).display !== "none"; } catch (e) { return true; } });
+    var ex = visible.filter(function (c) { return !!c.querySelector(".cc-exchip77"); }).length;
+    var real = visible.length - ex;
+    var want = (real > 0 ? "실제 <b>" + real + "</b>건" : "") + (ex > 0 ? (real > 0 ? " · " : "") + "예시 <b>" + ex + "</b>건" : "");
+    if (!want) want = "실제 <b>0</b>건";
+    if (counts.innerHTML !== want) counts.innerHTML = want;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     채팅 자주 쓰는 문구 (기본 3개 · 편집은 설정 안) · 실시간 경고 1줄
+     ══════════════════════════════════════════════════════════════════ */
+  var QP_DEFAULT595 = ["문 앞에 뒀어요", "도착 5분 전이에요", "공동현관 비번 알려주세요"];
+  function qpList595() {
+    try {
+      var a = JSON.parse(localStorage.getItem("prQuickPhrases") || "[]");
+      if (Array.isArray(a) && a.length) return a.slice(0, 3).map(function (x) { return String(x || "").trim(); }).filter(Boolean);
+    } catch (e) {}
+    return QP_DEFAULT595.slice();
+  }
+  function paintQuick595() {
+    var row = $595("v595-qp"); if (!row) return;
+    row.innerHTML = qpList595().map(function (p) { return '<button type="button" class="v595-qp-chip" onclick="v595SendQuick(this)">' + esc595(p) + '</button>'; }).join("");
+  }
+  function ensureQuick595() {
+    var bottom = $595("chat-bottom"); if (!bottom) return;
+    if (!$595("v595-qp")) {
+      var row = document.createElement("div"); row.id = "v595-qp"; row.className = "v595-qp";
+      row.setAttribute("role", "group"); row.setAttribute("aria-label", "자주 쓰는 문구");
+      bottom.insertBefore(row, bottom.firstChild);
+    }
+    if (!$595("v595-chat-warn")) {
+      var warn = document.createElement("div"); warn.id = "v595-chat-warn"; warn.className = "v595-chat-warn hidden";
+      warn.setAttribute("role", "status");
+      warn.textContent = "비밀번호·대납·계좌이체 요구는 사기 위험이 있어요 · 앱 밖 거래는 보호되지 않아요";
+      bottom.insertBefore(warn, $595("chat-input-row"));
+    }
+    paintQuick595();
+  }
+  window.v595SendQuick = function (btn) {
+    var inp = $595("chat-input"); if (!inp || !btn) return;
+    inp.value = String(btn.textContent || "").trim();
+    try { sendChat(); } catch (e) {}
+    buzz595(8);
+  };
+  function qpEditOpen() {
+    if ($595("v595-qp-edit")) $595("v595-qp-edit").remove();
+    var cur = qpList595();
+    var d = document.createElement("div"); d.id = "v595-qp-edit"; d.className = "modal-backdrop hidden";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.setAttribute("onclick", "if(event.target===this) closeModal('v595-qp-edit')");
+    d.innerHTML =
+      '<div class="modal-sheet v595-sheet">' +
+        '<div class="sheet-grip"></div>' +
+        '<div class="sheet-title v595-pad">자주 쓰는 문구 편집</div>' +
+        '<div class="sheet-sub v595-pad">채팅창에 1탭으로 보내는 문구 3개예요 · 최대 24자</div>' +
+        '<div class="v595-qp-edit">' +
+          [0, 1, 2].map(function (i) { return '<input id="v595-qp-in' + i + '" type="text" maxlength="24" value="' + esc595(cur[i] || QP_DEFAULT595[i] || "") + '" aria-label="자주 쓰는 문구 ' + (i + 1) + '">'; }).join("") +
+        '</div>' +
+        '<div class="v595-acts">' +
+          '<button type="button" class="v595-btn" onclick="v595SaveQuick()">저장</button>' +
+          '<button type="button" class="v595-btn ghost" onclick="v595ResetQuick()">기본 3개로 되돌리기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.classList.remove("hidden");
+  }
+  window.v595OpenQuickEdit = qpEditOpen;
+  window.v595SaveQuick = function () {
+    var out = [];
+    for (var i = 0; i < 3; i++) { var el = $595("v595-qp-in" + i); var v = el ? String(el.value || "").trim() : ""; out.push(v || QP_DEFAULT595[i]); }
+    try { localStorage.setItem("prQuickPhrases", JSON.stringify(out)); } catch (e) {}
+    paintQuick595(); closeAny595("v595-qp-edit");
+    toast595("자주 쓰는 문구를 저장했어요", "check", 1800);
+    paintSettingsRow595();
+  };
+  window.v595ResetQuick = function () {
+    try { localStorage.removeItem("prQuickPhrases"); } catch (e) {}
+    for (var i = 0; i < 3; i++) { var el = $595("v595-qp-in" + i); if (el) el.value = QP_DEFAULT595[i]; }
+    paintQuick595(); toast595("기본 3개로 되돌렸어요", "fast", 1600);
+  };
+  function paintSettingsRow595() {
+    ["my-settings-modal", "my-settings-modal"].forEach(function (id) {});
+    var wraps = [document.querySelector("#my-settings-modal .setting-list"), document.querySelector("#tab-mypickgo .setting-list")];
+    wraps.forEach(function (list) {
+      if (!list || list.querySelector(".v595-qp-row")) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "setting-row v595-qp-row";
+      b.setAttribute("onclick", "closeModal('my-settings-modal'); v595OpenQuickEdit()");
+      b.innerHTML = '<svg class="duo" aria-hidden="true"><use href="#du-chat"/></svg><b>자주 쓰는 문구</b><span id="v595-qp-sum">채팅 1탭 문구 3개 편집</span><em aria-hidden="true">›</em>';
+      list.insertBefore(b, list.firstChild);
+    });
+  }
+  document.addEventListener("input", function (ev) {
+    if (!ev.target || ev.target.id !== "chat-input") return;
+    var w = $595("v595-chat-warn"); if (!w) return;
+    var t = String(ev.target.value || "");
+    var bad = /(비번|비밀번호|대납|계좌\s*이체|계좌이체|현금|먼저\s*내|선입금)/.test(t);
+    w.classList.toggle("hidden", !bad);
+  }, true);
+
+  /* ══════════════════════════════════════════════════════════════════
+     알림 설정 — 가는 길 조건 알림 · 방해금지 23:00~08:00 · 하루 상한
+     ══════════════════════════════════════════════════════════════════ */
+  var prefs595 = { route_alert: { on: false, from: "", to: "", radius_m: 1000 }, daily_cap: 10, fee_consent_at: 0 };
+  function loadPrefs595() {
+    return api595("GET", "api/me/prefs").then(function (r) {
+      if (r.ok && r.data && r.data.prefs) {
+        var p = r.data.prefs;
+        prefs595.route_alert = Object.assign({ on: false, from: "", to: "", radius_m: 1000 }, p.route_alert || {});
+        prefs595.daily_cap = Number(p.daily_cap) || 10;
+        prefs595.fee_consent_at = Number(p.fee_consent_at) || 0;
+        paintCond595(); paintCap595(); autoCheckFee595();
+      }
+      return prefs595;
+    });
+  }
+  function savePrefs595(patch) {
+    return api595("POST", "api/me/prefs", patch).then(function (r) {
+      if (r.ok && r.data && r.data.prefs) {
+        var p = r.data.prefs;
+        prefs595.route_alert = Object.assign({ on: false, from: "", to: "", radius_m: 1000 }, p.route_alert || {});
+        prefs595.daily_cap = Number(p.daily_cap) || 10;
+        prefs595.fee_consent_at = Number(p.fee_consent_at) || prefs595.fee_consent_at;
+      }
+      return r;
+    });
+  }
+  function ensureNotifExtras595() {
+    var body = document.querySelector("#notif-settings-modal .sheet-body"); if (!body) return;
+    if (!$595("v595-cond-sec")) {
+      var sec = document.createElement("div"); sec.id = "v595-cond-sec"; sec.className = "ns-sec";
+      sec.innerHTML =
+        '<div class="ns-h">가는 길 조건 알림</div>' +
+        '<div class="ns-d">저장한 동네·방향·반경 조건에 맞는 픽이 올라오면 알려드려요</div>' +
+        '<div class="flash-box" id="v595-cond-box" role="switch" aria-checked="false" tabindex="0" onclick="v595ToggleCond()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();v595ToggleCond();}">' +
+          '<span class="fb-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-pin"/></svg></span>' +
+          '<span class="fb-body"><span class="fb-title">가는 길 조건 알림</span><span class="fb-sub" id="v595-cond-sub">꺼짐 · 조건을 저장하면 그 픽만 알려드려요</span></span>' +
+          '<span class="flash-switch" aria-hidden="true"></span>' +
+        '</div>' +
+        '<div class="v595-cond-form" id="v595-cond-form">' +
+          '<input id="v595-cond-from" type="text" maxlength="30" placeholder="출발 동네·역 (예: 구래동, 마전역)" autocomplete="off">' +
+          '<input id="v595-cond-to" type="text" maxlength="30" placeholder="도착 동네·역 (예: 구래동, 김포시청)" autocomplete="off">' +
+          '<div class="v595-row2">' +
+            '<select id="v595-cond-radius" aria-label="조건 반경"><option value="500">500m 안</option><option value="1000">1km 안</option><option value="2000">2km 안</option><option value="3000">3km 안</option><option value="5000">5km 안</option></select>' +
+            '<button type="button" class="v595-cond-save" onclick="v595SaveCond()">조건 저장</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="divider"></div>';
+      body.insertBefore(sec, body.firstChild);
+    }
+    if (!$595("v595-cap-sec")) {
+      var cap = document.createElement("div"); cap.id = "v595-cap-sec"; cap.className = "ns-sec";
+      cap.innerHTML =
+        '<div class="ns-h">알림 하루 상한</div>' +
+        '<div class="ns-d">조건 알림·픽 알림은 하루에 이만큼만 받아요 — 피로를 줄이고 방해금지 시간에는 알림을 받지 않아요</div>' +
+        '<div class="v595-cap-row" role="group" aria-label="하루 알림 상한">' +
+          [5, 10, 20].map(function (n) { return '<button type="button" class="v595-cap-chip" data-n="' + n + '" onclick="v595PickCap(' + n + ', this)">' + n + '건</button>'; }).join("") +
+        '</div>' +
+        '<div class="divider"></div>';
+      var kw = $595("v595-cond-sec");
+      if (kw && kw.nextSibling) body.insertBefore(cap, kw.nextSibling); else body.insertBefore(cap, body.firstChild);
+    }
+    paintCond595(); paintCap595();
+  }
+  function paintCond595() {
+    var ra = prefs595.route_alert || {};
+    var box = $595("v595-cond-box"); if (box) { box.classList.toggle("on", !!ra.on); box.setAttribute("aria-checked", ra.on ? "true" : "false"); }
+    var sub = $595("v595-cond-sub");
+    if (sub) sub.textContent = ra.on
+      ? ("켜짐 · " + (ra.from || "내 주변") + " → " + (ra.to || "어디든") + " · " + (Number(ra.radius_m || 1000) >= 1000 ? (Number(ra.radius_m || 1000) / 1000) + "km" : ra.radius_m + "m"))
+      : "꺼짐 · 조건을 저장하면 그 픽만 알려드려요";
+    var f = $595("v595-cond-from"), t = $595("v595-cond-to"), rr = $595("v595-cond-radius");
+    if (f) f.value = ra.from || "";
+    if (t) t.value = ra.to || "";
+    if (rr) rr.value = String(Number(ra.radius_m || 1000));
+  }
+  function paintCap595() {
+    qsa595(".v595-cap-chip").forEach(function (b) { b.classList.toggle("on", Number(b.getAttribute("data-n")) === Number(prefs595.daily_cap || 10)); });
+  }
+  window.v595ToggleCond = function () {
+    prefs595.route_alert = Object.assign({ on: false, from: "", to: "", radius_m: 1000 }, prefs595.route_alert || {});
+    prefs595.route_alert.on = !prefs595.route_alert.on;
+    paintCond595();
+    savePrefs595({ route_alert: prefs595.route_alert }).then(function () {
+      paintCond595();
+      toast595(prefs595.route_alert.on ? "가는 길 조건 알림을 켰어요" : "가는 길 조건 알림을 껐어요", "depart", 1800);
+    });
+  };
+  window.v595SaveCond = function () {
+    var f = $595("v595-cond-from"), t = $595("v595-cond-to"), rr = $595("v595-cond-radius");
+    prefs595.route_alert = { on: true, from: f ? String(f.value || "").trim() : "", to: t ? String(t.value || "").trim() : "", radius_m: rr ? Number(rr.value) || 1000 : 1000 };
+    savePrefs595({ route_alert: prefs595.route_alert }).then(function () {
+      paintCond595();
+      toast595("가는 길 조건을 저장했어요 · 조건에 맞는 픽이 올라오면 알려드려요", "honey", 2200);
+    });
+  };
+  window.v595PickCap = function (n, btn) {
+    prefs595.daily_cap = Number(n) || 10;
+    paintCap595();
+    savePrefs595({ daily_cap: prefs595.daily_cap }).then(function () {
+      try { if (typeof notifSettings !== "undefined" && notifSettings) { notifSettings.dailyCap = prefs595.daily_cap; saveNotifSettings(); } } catch (e) {}
+      toast595("알림을 하루 " + prefs595.daily_cap + "건까지만 받아요", "fast", 1800);
+    });
+  };
+  function migrateDnd595() {
+    try {
+      var raw = localStorage.getItem("pickrun_notif_settings"); if (!raw) return;
+      var s = JSON.parse(raw) || {};
+      if (s.dnd595) return;
+      if (s.start === "22:00" && s.end === "07:00") { s.start = "23:00"; s.end = "08:00"; }
+      s.dnd595 = 1;
+      localStorage.setItem("pickrun_notif_settings", JSON.stringify(s));
+      if (typeof notifSettings !== "undefined" && notifSettings) {
+        if (notifSettings.start === "22:00" && notifSettings.end === "07:00") { notifSettings.start = "23:00"; notifSettings.end = "08:00"; }
+        notifSettings.dnd595 = 1;
+        try { applyNotifSettings(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     패스트런 · 급해요 (+1,000원) — 가격 분리 표기 · 5분 금액 올리기 잠금
+     ══════════════════════════════════════════════════════════════════ */
+  function decorateFastRun595(card, c) {
+    if (!card || !c) return;
+    if (Number(c.urgent) || Number(c.fast_run)) {
+      var l3 = card.querySelector(".cc-l3");
+      if (l3 && !l3.querySelector(".v595-fastprice")) {
+        var sp = document.createElement("span"); sp.className = "v595-fastprice";
+        sp.textContent = "기본 " + fmt595(c.price) + "원 + 패스트런 1,000원";
+        l3.insertBefore(sp, l3.firstChild);
+      }
+    }
+  }
+  function decorateSheet595(id) {
+    var body = $595("call-sheet-body"); if (!body) return;
+    var c = findCall595(id); if (!c) return;
+    var old = body.querySelector(".v595-detail-extras"); if (old) old.remove();
+    var box = document.createElement("div"); box.className = "v595-detail-extras";
+    var bits = [];
+    try {
+      var wk = (typeof walkInfo595 === "function") ? walkInfo595(c) : null;
+      if (wk) bits.push('<span class="v595-walkline">' + esc595(wk.text) + '</span>');
+    } catch (e) {}
+    var chips = [];
+    var kg = Number(c.weight_kg) || 0;
+    var wtxt = String(c.weight || "");
+    if (kg > 0 && kg <= 0.5) chips.push("≤500g"); else if (kg > 0) chips.push(kg + "kg 이하"); else if (/500g/.test(wtxt)) chips.push("≤500g");
+    var md = String(c.mode || "");
+    if (/도어픽/.test(md) || /문 앞/.test(md)) chips.push("문 앞"); else if (/대면/.test(md)) chips.push("직접 전달");
+    if (Number(c.elevator_none) || /계단/.test(md)) chips.push("엘리베이터 없음");
+    var chipsHtml = "";
+    if (chips.length) chipsHtml = '<div class="v595-chips-line"><span class="v595-chip-k">요청자 입력:</span>' + chips.map(function (x) { return '<span class="v595-chip">' + esc595(x) + '</span>'; }).join("") + '</div>';
+    var fastHtml = (Number(c.urgent) || Number(c.fast_run)) ? '<div class="v595-walkline">기본 ' + fmt595(c.price) + '원 + 패스트런 1,000원</div>' : "";
+    var liab = '<div class="v595-liab">픽런은 배송만 중개하며, 중고거래 물품 대금·3자 사기·앱 밖 계좌이체/대납 분쟁에는 책임지지 않습니다.</div>';
+    box.innerHTML = bits.join("") + fastHtml + chipsHtml + liab;
+    var hero = body.querySelector(".sheet-hero");
+    if (hero && hero.nextSibling) body.insertBefore(box, hero.nextSibling); else body.insertBefore(box, body.firstChild);
+  }
+  (function watchOpenSheet595() {
+    try {
+      var _open = window.openCallSheet;
+      if (typeof _open === "function") {
+        window.openCallSheet = function (id) {
+          var r = _open.apply(this, arguments);
+          setTimeout(function () { try { decorateSheet595(id); } catch (e) {} }, 30);
+          return r;
+        };
+      }
+    } catch (e) {}
+  })();
+  (function lockNudge595() {
+    try {
+      var _nudge = window.v591OpenNudge;
+      if (typeof _nudge === "function") {
+        window.v591OpenNudge = function (c, used, simulate) {
+          var r = _nudge.apply(this, arguments);
+          try {
+            if (c && (Number(c.urgent) || Number(c.fast_run))) {
+              var q = $595("v591-nudge-q"), sub = $595("v591-nudge-sub");
+              if (q) q.textContent = "패스트런이 적용된 픽이에요";
+              if (sub) sub.textContent = "5분 금액 올리기는 패스트런과 중복 적용할 수 없어요 · 조금 더 기다려 주세요";
+              var chips = document.querySelector("#v591-nudge .v591-nd-chips");
+              if (chips) chips.style.display = "none";
+            } else {
+              var chips2 = document.querySelector("#v591-nudge .v591-nd-chips");
+              if (chips2) chips2.style.display = "";
+            }
+          } catch (e) {}
+          return r;
+        };
+      }
+    } catch (e) {}
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════
+     쓱 담기 — 담기는 예약이 아님 1회 안내 · 선점 시 자동 빠짐(v565CheckBasket에 토스트 추가)
+     ══════════════════════════════════════════════════════════════════ */
+  (function bagNotice595() {
+    try {
+      var _add = window.addToCourse;
+      if (typeof _add === "function") {
+        window.addToCourse = function (id) {
+          var r = _add.apply(this, arguments);
+          try {
+            if (localStorage.getItem("prBagNotice595") !== "1") {
+              localStorage.setItem("prBagNotice595", "1");
+              setTimeout(function () { toast595("담기는 예약이 아니에요 · 먼저 수락한 픽러너가 가져가요", "fast", 2600); }, 120);
+            }
+          } catch (e) {}
+          return r;
+        };
+      }
+    } catch (e) {}
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════
+     보행 실거리 — 카드에 '약 도보 N분 · 420m' · 상세 칩은 상세에만
+     ══════════════════════════════════════════════════════════════════ */
+  function walkInfo595(c) {
+    if (!c) return null;
+    var d = 0;
+    try { d = (typeof callDist59 === "function") ? Number(callDist59(c)) : Number(c.near_m) || 0; } catch (e) { d = Number(c.near_m) || 0; }
+    if (!d || d <= 0) return null;
+    // 직선거리에 보행 보정(1.28배)을 적용한 '약' 보행 실거리 — 정확한 경로 거리가 아니에요.
+    var wm = Math.max(10, Math.round((d * 1.28) / 10) * 10);
+    var wmin = Math.max(1, Math.round(wm / 67));
+    var mTxt = wm >= 1000 ? (wm / 1000).toFixed(1) + "km" : wm + "m";
+    return { m: wm, min: wmin, text: "약 도보 " + wmin + "분 · " + mTxt };
+  }
+  window.walkInfo595 = walkInfo595;
+  function decorateCards595() {
+    var list = $595("call-list"); if (!list) return;
+    var mode = "walk";
+    try { mode = String(transitMode || "walk"); } catch (e) {}
+    qsa595(".call-card.v2", list).forEach(function (card) {
+      var oc = card.getAttribute("onclick") || "";
+      var m = oc.match(/openCallSheet\('([^']+)'\)/); if (!m) return;
+      var c = findCall595(m[1]); if (!c) return;
+      if (card.querySelector(".cc-exchip77") && !card.classList.contains("demo59")) card.classList.add("demo59");
+      var ch1 = card.querySelector(".v594-ch1");
+      if (ch1 && mode === "walk") {
+        var wk = walkInfo595(c);
+        if (wk) {
+          var distEl = ch1.querySelector(".v594-dist"), minEl = ch1.querySelector(".v594-min");
+          if (distEl && distEl.textContent !== ("약 도보 " + wk.min + "분")) distEl.textContent = "약 도보 " + wk.min + "분";
+          if (minEl) { var mm = wk.m >= 1000 ? (wk.m / 1000).toFixed(1) + "km" : wk.m + "m"; if (minEl.textContent !== mm) minEl.textContent = mm; }
+        }
+      }
+      decorateFastRun595(card, c);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     트래킹 — 핀 옆 '마지막 확인 N분 전' 상시 · 3분 멈춤 배너 요청자 1회
+     ══════════════════════════════════════════════════════════════════ */
+  function ageText595(sec) {
+    if (sec == null || isNaN(sec)) return "";
+    if (sec < 60) return "방금 전";
+    return Math.max(1, Math.round(sec / 60)) + "분 전";
+  }
+  function hideStale595() { var el = $595("v595-stale"); if (el) el.remove(); }
+  function showStale595(c) {
+    try {
+      var key = "prStale595:" + c.id;
+      if (sessionStorage.getItem(key) === "1") return;
+      var card = document.querySelector("#active-mission-area .mission-card.live"); if (!card) return;
+      if ($595("v595-stale")) return;
+      sessionStorage.setItem(key, "1");
+      var eta = "";
+      try { var e = etaInfo(c); eta = e.windowText || e.arriveText || ""; } catch (e2) {}
+      var el = document.createElement("div"); el.id = "v595-stale"; el.className = "v595-stale";
+      el.setAttribute("role", "status");
+      el.innerHTML = '<b>위치 갱신이 잠시 멈췄어요</b><span>도착 예정 ' + esc595(eta || "확인 중") + '</span>';
+      var wrap = card.querySelector(".live-map-wrap");
+      if (wrap && wrap.nextSibling) card.insertBefore(el, wrap.nextSibling); else card.insertBefore(el, card.firstChild);
+    } catch (e) {}
+  }
+  function tickTracking595() {
+    var uid = me595(), a = calls595(), c = null;
+    for (var i = 0; i < a.length; i++) { var x = a[i]; if (x && x.status === "active" && x.owner_id === uid && x.picker_id) { c = x; break; } }
+    var badge = $595("lm-runner");
+    if (!c || !badge || badge.classList.contains("hidden")) { hideStale595(); return; }
+    if (!Number(c.runner_lat || 0) || !Number(c.runner_lng || 0)) return;
+    var at = Number(c.runner_loc_updated_at || 0);
+    var age = at ? Math.max(0, Math.floor(Date.now() / 1000 - at)) : (c.runner_loc_age != null ? Number(c.runner_loc_age) : null);
+    var prev = badge.getAttribute("data-rem") || "";
+    if (!prev) {
+      var mm = String(badge.textContent || "").match(/남은\s*[^·]+·?\s*약\s*\d+분/);
+      if (mm) { prev = mm[0].trim(); badge.setAttribute("data-rem", prev); }
+    }
+    var html = '<svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg>마지막 확인 <b>' + esc595(ageText595(age) || "방금 전") + '</b>' + (prev ? ' · ' + esc595(prev) : "");
+    if (badge.getAttribute("data-v595") !== html) { badge.innerHTML = html; badge.setAttribute("data-v595", html); }
+    badge.classList.toggle("stale", age != null && age >= 120);
+    if (age != null && age >= 180) showStale595(c); else hideStale595();
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     현장 사유 취소 (픽업지 문제 있어요) — 신뢰점수 변동 없음 · 수수료 0원
+     ══════════════════════════════════════════════════════════════════ */
+  var SITE_REASONS595 = ["물건 없음/사진과 다름", "연락 두절/문 안 열림", "현장 취소 요청", "기타(날씨·안전)"];
+  var siteState595 = { id: "", reason: "", sub: "", photo: "" };
+  function ensureSite595() {
+    if ($595("v595-site")) return;
+    var d = document.createElement("div");
+    d.id = "v595-site"; d.className = "modal-backdrop hidden";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.setAttribute("onclick", "if(event.target===this) v595CloseSite()");
+    d.innerHTML =
+      '<div class="modal-sheet v595-sheet">' +
+        '<div class="sheet-grip"></div>' +
+        '<div class="sheet-title v595-pad">픽업지에 문제가 있나요?</div>' +
+        '<div class="v595-site-refund"><b>신뢰점수 변동 없음 · 중개 수수료 0원</b><span>현장 사유로 거래가 취하되면 픽러너에게 불이익이 없고, 요청자 결제는 전액 환불되며 중개 수수료는 부과되지 않아요. 자동 재매칭으로 다른 픽러너에게 바로 이어집니다.</span></div>' +
+        '<div class="v594-cs-label v595-pad">현장 사유를 하나 골라 주세요</div>' +
+        '<div class="v595-sc-chips" role="group" aria-label="현장 사유">' + SITE_REASONS595.map(function (r) { return '<button type="button" class="v595-sc-chip" onclick="v595PickSite(this)">' + r + '</button>'; }).join("") + '</div>' +
+        '<div class="v595-sc-sub hidden" id="v595-sc-sub"><b>추가로 해당되나요?</b><button type="button" class="v595-sc-chip" id="v595-sc-addchip" onclick="v595PickSiteSub(this)">현장 추가금 요구받음</button></div>' +
+        '<div class="v595-sc-photo"><input type="file" id="v595-sc-file" accept="image/*" capture="environment" onchange="v595SitePhoto(this)"><span class="v595-chip" id="v595-sc-photo-state">사진 1컷 · 선택</span></div>' +
+        '<div class="v595-sc-hint">사진은 선택이에요(강제하지 않음) · 위험한 현장에 오래 머물지 말고 바로 앱으로 접수해 주세요. 위치·시각은 악용 방지 기록으로만 남아요.</div>' +
+        '<div class="v595-acts">' +
+          '<button type="button" class="v595-btn" id="v595-sc-go" disabled onclick="v595SiteGo()">현장 사유로 취하하기</button>' +
+          '<button type="button" class="v595-btn ghost" onclick="v595CloseSite()">닫기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(d);
+  }
+  window.v595OpenSite = function (id) {
+    ensureSite595();
+    siteState595 = { id: id || "", reason: "", sub: "", photo: "" };
+    qsa595("#v595-site .v595-sc-chip").forEach(function (b) { b.classList.remove("on"); });
+    var sub = $595("v595-sc-sub"); if (sub) sub.classList.add("hidden");
+    var go = $595("v595-sc-go"); if (go) { go.disabled = true; go.textContent = "현장 사유로 취하하기"; }
+    var st = $595("v595-sc-photo-state"); if (st) st.textContent = "사진 1컷 · 선택";
+    var m = $595("v595-site"); if (m) m.classList.remove("hidden");
+    buzz595(8);
+  };
+  window.v595CloseSite = function () { var m = $595("v595-site"); if (m) m.classList.add("hidden"); };
+  window.v595PickSite = function (btn) {
+    if (!btn) return;
+    var txt = String(btn.textContent || "").trim();
+    qsa595("#v595-site .v595-sc-chips .v595-sc-chip").forEach(function (b) { b.classList.toggle("on", b === btn); });
+    siteState595.reason = txt; siteState595.sub = "";
+    var sub = $595("v595-sc-sub");
+    if (sub) sub.classList.toggle("hidden", txt !== "현장 취소 요청");
+    var ac = $595("v595-sc-addchip"); if (ac) ac.classList.remove("on");
+    var go = $595("v595-sc-go"); if (go) go.disabled = !siteState595.reason;
+    buzz595(8);
+  };
+  window.v595PickSiteSub = function (btn) {
+    if (!btn) return;
+    var on = !btn.classList.contains("on");
+    btn.classList.toggle("on", on);
+    siteState595.sub = on ? "현장 추가금 요구받음" : "";
+    buzz595(8);
+  };
+  window.v595SitePhoto = function (inp) {
+    var f = inp && inp.files && inp.files[0]; if (!f) return;
+    var st = $595("v595-sc-photo-state");
+    if (f.size > 8 * 1024 * 1024) { toast595("사진은 8MB 이하만 올릴 수 있어요", "alert"); inp.value = ""; return; }
+    var rd = new FileReader();
+    rd.onload = function () { siteState595.photo = String(rd.result || ""); if (st) st.textContent = "사진 1컷 첨부됨"; };
+    rd.onerror = function () { toast595("사진을 읽지 못했어요", "alert"); };
+    rd.readAsDataURL(f);
+  };
+  window.v595SiteGo = async function () {
+    var st = siteState595;
+    if (!st.id || !st.reason) return;
+    var go = $595("v595-sc-go"); if (go) { go.disabled = true; go.textContent = "접수 중…"; }
+    var body = { reason: st.reason, sub_reason: st.sub, photo: st.photo || undefined };
+    try {
+      if (typeof gpsFix === "function") { var g = gpsFix(); if (g && g.lat && g.lng) { body.lat = g.lat; body.lng = g.lng; } }
+    } catch (e) {}
+    var r = await api595("POST", "api/calls/" + encodeURIComponent(st.id) + "/site-cancel", body);
+    if (!r.ok || !r.data || !r.data.ok) {
+      toast595((r.data && r.data.error) || "현장 사유를 접수하지 못했어요", "alert", 2600);
+      if (go) { go.disabled = false; go.textContent = "현장 사유로 취하하기"; }
+      return;
+    }
+    window.v595CloseSite();
+    toast595(r.data.message || "현장 사유로 취하했어요 · 신뢰점수 변동 없음", "depart", 2800);
+    buzz595(14);
+    refresh595();
+  };
+
+  /* ══════════════════════════════════════════════════════════════════
+     미수령 신고(정산 보류) · 완료 사진 다시 보기
+     ══════════════════════════════════════════════════════════════════ */
+  var UNRECV_REASONS595 = ["문 앞에 물건이 없어요", "다른 물건이 와 있어요", "파손·누락됐어요", "기타"];
+  var urState595 = { id: "", reason: "", note: "", photo: "" };
+  function ensureUnrecv595() {
+    if ($595("v595-unrecv")) return;
+    var d = document.createElement("div");
+    d.id = "v595-unrecv"; d.className = "modal-backdrop hidden";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.setAttribute("onclick", "if(event.target===this) v595CloseUnrecv()");
+    d.innerHTML =
+      '<div class="modal-sheet v595-sheet">' +
+        '<div class="sheet-grip"></div>' +
+        '<div class="sheet-title v595-pad">미수령 신고</div>' +
+        '<div class="v595-site-refund"><b>정산 보류 · 24시간 소명 절차</b><span>신고가 접수되면 2시간 자동 확정은 즉시 멈추고 정산이 보류돼요. 바로 차감·환불되지 않으며, 양쪽이 낸 자료를 기준으로 환불·정산 여부를 확인해요.</span></div>' +
+        '<div class="v594-cs-label v595-pad">어떤 상황인가요?</div>' +
+        '<div class="v595-sc-chips" role="group" aria-label="미수령 사유">' + UNRECV_REASONS595.map(function (r) { return '<button type="button" class="v595-sc-chip" onclick="v595PickUnrecv(this)">' + r + '</button>'; }).join("") + '</div>' +
+        '<textarea class="v594-rp-ta" id="v595-ur-note" maxlength="200" placeholder="있으면 한 줄만 적어 주세요 (선택)"></textarea>' +
+        '<div class="v595-sc-photo"><input type="file" id="v595-ur-file" accept="image/*" onchange="v595UnrecvPhoto(this)"><span class="v595-chip" id="v595-ur-photo-state">사진 1컷 · 선택</span></div>' +
+        '<div class="v595-sc-hint">사진은 선택이에요 · 허위 신고가 확인되면 이용이 제한될 수 있어요.</div>' +
+        '<div class="v595-acts">' +
+          '<button type="button" class="v595-btn" id="v595-ur-go" disabled onclick="v595UnrecvGo()">미수령 신고 접수</button>' +
+          '<button type="button" class="v595-btn ghost" onclick="v595CloseUnrecv()">닫기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(d);
+  }
+  window.v595OpenUnrecv = function (id) {
+    ensureUnrecv595();
+    urState595 = { id: id || "", reason: "", note: "", photo: "" };
+    qsa595("#v595-unrecv .v595-sc-chip").forEach(function (b) { b.classList.remove("on"); });
+    var note = $595("v595-ur-note"); if (note) note.value = "";
+    var go = $595("v595-ur-go"); if (go) { go.disabled = true; go.textContent = "미수령 신고 접수"; }
+    var st = $595("v595-ur-photo-state"); if (st) st.textContent = "사진 1컷 · 선택";
+    var m = $595("v595-unrecv"); if (m) m.classList.remove("hidden");
+    buzz595(8);
+  };
+  window.v595CloseUnrecv = function () { var m = $595("v595-unrecv"); if (m) m.classList.add("hidden"); };
+  window.v595PickUnrecv = function (btn) {
+    if (!btn) return;
+    qsa595("#v595-unrecv .v595-sc-chip").forEach(function (b) { b.classList.toggle("on", b === btn); });
+    urState595.reason = String(btn.textContent || "").trim();
+    var go = $595("v595-ur-go"); if (go) go.disabled = !urState595.reason;
+    buzz595(8);
+  };
+  window.v595UnrecvPhoto = function (inp) {
+    var f = inp && inp.files && inp.files[0]; if (!f) return;
+    var st = $595("v595-ur-photo-state");
+    var rd = new FileReader();
+    rd.onload = function () { urState595.photo = String(rd.result || ""); if (st) st.textContent = "사진 1컷 첨부됨"; };
+    rd.readAsDataURL(f);
+  };
+  window.v595UnrecvGo = async function () {
+    var st = urState595; if (!st.id || !st.reason) return;
+    var note = $595("v595-ur-note");
+    st.note = note ? String(note.value || "").trim() : "";
+    var go = $595("v595-ur-go"); if (go) { go.disabled = true; go.textContent = "접수 중…"; }
+    var r = await api595("POST", "api/calls/" + encodeURIComponent(st.id) + "/unreceived", { reason: st.reason, note: st.note, photo: st.photo || undefined });
+    if (!r.ok || !r.data || !r.data.ok) {
+      toast595((r.data && r.data.error) || "미수령 신고를 접수하지 못했어요", "alert", 2600);
+      if (go) { go.disabled = false; go.textContent = "미수령 신고 접수"; }
+      return;
+    }
+    window.v595CloseUnrecv();
+    toast595(r.data.message || "미수령 신고가 접수됐어요 · 정산 보류 · 24시간 소명 절차", "alert", 3000);
+    buzz595(14);
+    refresh595();
+  };
+  window.v595OpenPhotos = function (cid) {
+    if ($595("v595-photos")) $595("v595-photos").remove();
+    var d = document.createElement("div"); d.id = "v595-photos"; d.className = "modal-backdrop hidden";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.setAttribute("onclick", "if(event.target===this) closeModal('v595-photos')");
+    d.innerHTML =
+      '<div class="modal-sheet v595-sheet">' +
+        '<div class="sheet-grip"></div>' +
+        '<button type="button" class="sheet-x" onclick="closeModal(\'v595-photos\')" aria-label="완료 사진 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<div class="sheet-title v595-pad">완료 사진 다시 보기</div>' +
+        '<div class="sheet-sub v595-pad">문 앞 호수 포함 1컷 + 건물 입구 1컷 · 당사자만 볼 수 있어요</div>' +
+        '<div class="v595-photo-grid" id="v595-photo-grid"><div class="v595-photo-empty">사진을 불러오는 중…</div></div>' +
+        '<div class="v595-tiny-note">호수는 사진 속 호수판에 자연히 보이는 수준만 남아요 · 확대 촬영·별도 수집 기능은 없어요.</div>' +
+        '<div class="v595-acts"><button type="button" class="v595-btn ghost" onclick="closeModal(\'v595-photos\')">닫기</button></div>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.classList.remove("hidden");
+    api595("GET", "api/calls/" + encodeURIComponent(cid) + "/evidence").then(function (r) {
+      var grid = $595("v595-photo-grid"); if (!grid) return;
+      var ev = (r.data && r.data.evidence) || {};
+      var cells = [];
+      function cell(label, src) {
+        if (!src) return '<div class="v595-photo-empty">' + esc595(label) + ' 사진이 아직 없어요</div>';
+        var url = String(src).indexOf("/") === 0 ? String(src) : ("/static/" + src);
+        return '<div class="v595-photo-card"><img src="' + esc595(url) + '" alt="' + esc595(label) + '"><div class="v595-photo-cap">' + esc595(label) + '</div></div>';
+      }
+      cells.push(cell("문 앞 사진 · 호수 포함 1컷", ev.door_photo));
+      cells.push(cell("건물 입구(픽업지) 1컷", ev.pickup_photo));
+      grid.innerHTML = cells.join("");
+    });
+  };
+  function decorateActive595() {
+    /* 1) 수령 확인 카드 — 미수령 신고 · 완료 사진 다시 보기 · 선차감 없음 문구 */
+    var rcard = document.querySelector("#active-mission-area .receipt-card");
+    if (rcard) {
+      var cid0 = "";
+      var rb = rcard.querySelector(".btn-receipt");
+      if (rb) { var mm = (rb.getAttribute("onclick") || "").match(/confirmReceipt\('([^']+)'\)/); if (mm) cid0 = mm[1]; }
+      var c0 = cid0 ? findCall595(cid0) : null;
+      var note = rcard.querySelector(".mission-cancel-note");
+      if (note && c0) {
+        var hold = Number(c0.settlement_hold || 0) || Number(c0.unreceived_at || 0);
+        var want = hold
+          ? "미수령 신고 접수 · 정산 보류 중 · 24시간 소명 절차가 진행돼요 (바로 차감·환불되지 않아요)"
+          : "누르면 바로 정산이 확정돼요 · 이의 없이 2시간 지나면 자동 확정 · 미수령 신고 시 즉시 정산 보류 후 24시간 소명";
+        if (note.textContent !== want) note.textContent = want;
+        if (hold && !rcard.querySelector(".v595-hold-line")) {
+          var hl = document.createElement("div"); hl.className = "v595-hold-line";
+          hl.textContent = "정산 보류 · 2시간 자동 확정 중단됨 · 양쪽 제출 자료로 환불·정산 여부를 확인해요";
+          note.parentNode.insertBefore(hl, note);
+        }
+        if (!hold && rcard.querySelector(".v595-hold-line")) rcard.querySelector(".v595-hold-line").remove();
+        if (!rcard.querySelector(".v595-unrecv-btn") && !Number(c0.receipt_confirmed || 0)) {
+          var ub = document.createElement("button"); ub.type = "button"; ub.className = "v595-unrecv-btn";
+          ub.textContent = "미수령 신고"; ub.setAttribute("onclick", "v595OpenUnrecv('" + esc595(c0.id) + "')");
+          if (note) note.parentNode.insertBefore(ub, note); else rcard.appendChild(ub);
+        }
+        if (!rcard.querySelector(".v595-photos-btn")) {
+          var pb = document.createElement("button"); pb.type = "button"; pb.className = "v595-photos-btn";
+          pb.textContent = "완료 사진 다시 보기"; pb.setAttribute("onclick", "v595OpenPhotos('" + esc595(c0.id) + "')");
+          var anchor = rcard.querySelector(".v595-unrecv-btn") || note;
+          if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(pb, anchor); else rcard.appendChild(pb);
+        }
+      }
+    }
+    /* 2) 진행 카드 — 픽업지 문제 있어요 버튼 */
+    var live = document.querySelector("#active-mission-area .mission-card.live");
+    if (live) {
+      var oc = live.getAttribute("data-cid") || "";
+      var c1 = null;
+      if (oc) c1 = findCall595(oc);
+      if (!c1) {
+        var uid = me595(), a = calls595();
+        for (var i = 0; i < a.length; i++) { var x = a[i]; if (x && x.status === "active" && (x.owner_id === uid || x.picker_id === uid)) { c1 = x; break; } }
+      }
+      if (c1 && !live.querySelector(".v595-site-link")) {
+        var sb = document.createElement("button"); sb.type = "button"; sb.className = "v595-site-link";
+        sb.textContent = "픽업지 문제 있어요";
+        sb.setAttribute("onclick", "v595OpenSite('" + esc595(c1.id) + "')");
+        var route = live.querySelector(".mission-route");
+        if (route && route.parentNode) route.parentNode.insertBefore(sb, route.nextSibling); else live.appendChild(sb);
+      }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     안심이용료 500원 — 결제 전 체크박스 1줄 + [내용 보기] + 동의 로그
+     ══════════════════════════════════════════════════════════════════ */
+  function feeCheckHtml() {
+    return '<label class="v595-fee-check"><input type="checkbox" class="v595-fee-ok" onchange="v595FeeChecked(this)"><span>안심이용료 500원은 중개 이용료이며, 아래 경우 이용료 일부 감면·쿠폰 환급(최대 500원)이 적용될 수 있음을 확인했어요 <button type="button" class="v595-fee-more" onclick="v595OpenFeeDetail()">내용 보기</button></span></label>';
+  }
+  function ensureFeeConsent595() {
+    var s3 = document.querySelector("#w79-step3 .req-submit-card");
+    if (s3 && !s3.querySelector(".v595-fee-check")) {
+      var box = s3.querySelector("#req-consent-box");
+      var tmp = document.createElement("div"); tmp.innerHTML = feeCheckHtml();
+      if (box && box.parentNode) box.parentNode.insertBefore(tmp.firstChild, box); else s3.insertBefore(tmp.firstChild, s3.firstChild);
+    }
+    ["confirm-modal", "pay-modal"].forEach(function (id) {
+      var modal = $595(id); if (!modal) return;
+      var sheet = modal.querySelector(".modal-sheet"); if (!sheet) return;
+      if (sheet.querySelector(".v595-fee-check")) return;
+      var btn = sheet.querySelector(id === "pay-modal" ? "#pp-pay-btn" : "#confirm-pay-btn");
+      if (!btn) return;
+      var tmp = document.createElement("div"); tmp.innerHTML = feeCheckHtml();
+      btn.parentNode.insertBefore(tmp.firstChild, btn);
+    });
+    autoCheckFee595();
+  }
+  function autoCheckFee595() {
+    if (!prefs595.fee_consent_at) return;
+    qsa595(".v595-fee-ok").forEach(function (c) { if (!c.checked) c.checked = true; });
+  }
+  window.v595FeeChecked = function (el) {
+    if (!el || !el.checked) return;
+    qsa595(".v595-fee-ok").forEach(function (c) { c.checked = true; });
+    var now = Math.floor(Date.now() / 1000);
+    if (prefs595.fee_consent_at) return;
+    prefs595.fee_consent_at = now;
+    savePrefs595({ fee_consent_at: now, fee_consent_ver: "595" });
+    try { localStorage.setItem("prFeeConsent595", String(now)); } catch (e) {}
+  };
+  function feeConsented595() {
+    if (prefs595.fee_consent_at) return true;
+    try { if (localStorage.getItem("prFeeConsent595")) { prefs595.fee_consent_at = Number(localStorage.getItem("prFeeConsent595")) || 1; return true; } } catch (e) {}
+    return qsa595(".v595-fee-ok").some(function (c) { return c.checked; });
+  }
+  window.v595OpenFeeDetail = function () {
+    if ($595("v595-fee-detail")) $595("v595-fee-detail").remove();
+    var d = document.createElement("div"); d.id = "v595-fee-detail"; d.className = "modal-backdrop hidden";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.setAttribute("onclick", "if(event.target===this) closeModal('v595-fee-detail')");
+    d.innerHTML =
+      '<div class="modal-sheet v595-sheet">' +
+        '<div class="sheet-grip"></div>' +
+        '<button type="button" class="sheet-x" onclick="closeModal(\'v595-fee-detail\')" aria-label="안심이용료 안내 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<div class="sheet-title v595-pad">안심이용료 500원 안내</div>' +
+        '<div class="sheet-sub v595-pad">이용료 일부 감면·쿠폰 환급(최대 500원)</div>' +
+        '<div class="v595-fee-list">' +
+          '<div class="v595-fee-row"><b>대상</b>요청자 선결제 건 중 60분 초과 지연으로 자동 재매칭·전액 환불된 경우</div>' +
+          '<div class="v595-fee-row"><b>제외</b>천재지변·요청자 사유·현장 사유·연락 두절 등</div>' +
+          '<div class="v595-fee-row"><b>환급 방법</b>회사 수수료 0원 범위 안에서 이용료 일부 감면 또는 쿠폰으로 제공하며(최대 500원), 물건값·대납금·현장 추가금은 대상이 아닙니다.</div>' +
+          '<div class="v595-fee-row"><b>손해배상</b>물건 분실·파손 손해배상은 거래 당사자 간에 해결합니다. 픽런은 통신판매중개자로서 직접 배상하지 않습니다.</div>' +
+          '<div class="v595-fee-row"><b>동의 기록</b>체크하면 시각·계정이 저장됩니다.</div>' +
+        '</div>' +
+        '<div class="v595-acts"><button type="button" class="v595-btn" onclick="closeModal(\'v595-fee-detail\')">확인했어요</button></div>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.classList.remove("hidden");
+  };
+  (function gatePayConsent595() {
+    try {
+      var _apply = window.applyPayMethod;
+      if (typeof _apply === "function") {
+        window.applyPayMethod = function () {
+          if (!feeConsented595()) { toast595("안심이용료 안내 확인에 체크해 주세요 · [내용 보기]로 확인할 수 있어요", "alert", 2600); return; }
+          return _apply.apply(this, arguments);
+        };
+      }
+      var _confirm = window.confirmRequest;
+      if (typeof _confirm === "function") {
+        window.confirmRequest = function () {
+          if (!feeConsented595()) { toast595("안심이용료 안내 확인에 체크해 주세요 · [내용 보기]로 확인할 수 있어요", "alert", 2600); return; }
+          return _confirm.apply(this, arguments);
+        };
+      }
+    } catch (e) {}
+  })();
+  /* 결제 직전 3자 사기·중고거래 면책 고지 — 확인 시트·결제 시트 */
+  function ensurePayLiab595() {
+    ["confirm-modal", "pay-modal"].forEach(function (id) {
+      var modal = $595(id); if (!modal) return;
+      var sheet = modal.querySelector(".modal-sheet"); if (!sheet || sheet.querySelector(".v595-liab")) return;
+      var el = document.createElement("div"); el.className = "v595-liab"; el.style.margin = "8px 16px 0";
+      el.textContent = "픽런은 배송만 중개하며, 중고거래 물품 대금·3자 사기·앱 밖 계좌이체/대납 분쟁에는 책임지지 않습니다.";
+      var btn = sheet.querySelector(id === "pay-modal" ? "#pp-pay-btn" : "#confirm-pay-btn");
+      if (btn && btn.parentNode) btn.parentNode.insertBefore(el, btn); else sheet.appendChild(el);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     러너 홈 — 맨 위 동선 추천 1줄 + 오늘 실수령 1줄(화면상 합계 고지)
+     ══════════════════════════════════════════════════════════════════ */
+  function paintTopLines595() {
+    var tab = $595("tab-calls"); if (!tab) return;
+    var host = tab.querySelector(".list-tools"); if (!host) return;
+    var box = $595("v595-top-lines");
+    if (!box) {
+      box = document.createElement("div"); box.id = "v595-top-lines"; box.className = "v595-top-lines";
+      host.parentNode.insertBefore(box, host);
+    }
+    var uid = me595(), a = calls595();
+    var hr = Number(window.homeRadius) || 300;
+    var hrTxt = hr >= 99999 ? "전체" : (hr >= 1000 ? (hr / 1000) + "km" : hr + "m");
+    var near = 0, best = 0, via = 0, direct = 0;
+    for (var i = 0; i < a.length; i++) {
+      var c = a[i]; if (!c || c.status !== "open") continue;
+      var d = Number(c.near_m) || 0;
+      try { if (typeof callDist59 === "function") d = Number(callDist59(c)) || d; } catch (e) {}
+      if (d && d > hr) continue;
+      near++;
+      var net = Number(c.net != null ? c.net : Math.round((Number(c.price) || 0) * 0.89 / 10) * 10) || 0;
+      if (net > best) best = net;
+      var onway = false;
+      try { onway = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
+      if (onway) via++; else direct++;
+    }
+    var routeTxt = "동선 추천 · 지금 <b>" + hrTxt + "</b> 안 <b>" + near + "건</b>" + (best ? " · 최고 실수령 <b>" + fmt595(best) + "원</b>" : "") + (near ? " · 가는 길 경유 <b>" + via + "건</b> · 목적지 직행 <b>" + direct + "건</b>" : "");
+    // 오늘 완료 건수·실수령 합계(화면상 합계)
+    var today = new Date(); var y = today.getFullYear(), mo = today.getMonth(), da = today.getDate();
+    var t0 = Math.floor(new Date(y, mo, da, 0, 0, 0).getTime() / 1000);
+    var cnt = 0, sum = 0;
+    for (var j = 0; j < a.length; j++) {
+      var x = a[j]; if (!x || x.status !== "done" || x.picker_id !== uid) continue;
+      if (Number(x.done_at || 0) < t0) continue;
+      cnt++; sum += Number(x.net != null ? x.net : Math.round((Number(x.price) || 0) * 0.89 / 10) * 10) || 0;
+    }
+    var todayTxt = uid ? ("오늘 " + cnt + "건 · 실수령 " + fmt595(sum) + "원 (화면상 합계, 실제 입금액과 다를 수 있어요)") : "로그인하면 오늘 실수령을 보여드려요";
+    var html = '<div class="v595-route-line">' + routeTxt + '</div><div class="v595-today-line">' + esc595(todayTxt) + '</div>';
+    if (box.getAttribute("data-v595") !== html) { box.innerHTML = html; box.setAttribute("data-v595", html); }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     내 픽 활동 내역 — 완료 사진 다시 보기 버튼 (러너·요청자 본인)
+     ══════════════════════════════════════════════════════════════════ */
+  function decorateActivity595() {
+    var list = $595("act-list"); if (!list) return;
+    qsa595(".act-row", list).forEach(function (row) {
+      if (row.querySelector(".v595-photos-btn")) return;
+      var m = (row.getAttribute("onclick") || "").match(/openActCall\('([^']+)'\)/); if (!m) return;
+      var cid = m[1]; var c = findCall595(cid);
+      var body = row.querySelector(".act-body"); if (!body) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "v595-photos-btn";
+      b.textContent = "완료 사진 다시 보기";
+      b.setAttribute("onclick", "event.stopPropagation();v595OpenPhotos('" + esc595(cid) + "')");
+      body.appendChild(b);
+    });
+  }
+  (function watchRenderActivity595() {
+    try {
+      var _ra = window.renderActivity;
+      if (typeof _ra === "function") {
+        window.renderActivity = function () { var r = _ra.apply(this, arguments); try { decorateActivity595(); } catch (e) {} return r; };
+      }
+    } catch (e) {}
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════
+     부팅 · 주기 갱신
+     ══════════════════════════════════════════════════════════════════ */
+  function tick595() {
+    try { syncExamples595(); } catch (e) {}
+    try { decorateCards595(); } catch (e) {}
+    try { decorateActive595(); } catch (e) {}
+    try { tickTracking595(); } catch (e) {}
+    try { paintTopLines595(); } catch (e) {}
+    try { ensureNotifExtras595(); } catch (e) {}
+    try { ensureFeeConsent595(); } catch (e) {}
+    try { ensurePayLiab595(); } catch (e) {}
+    try { ensureQuick595(); } catch (e) {}
+    try { decorateActivity595(); } catch (e) {}
+    try { paintSettingsRow595(); } catch (e) {}
+    try { migrateDnd595(); } catch (e) {}
+  }
+  function boot595() {
+    tick595();
+    loadPrefs595();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot595);
+  else boot595();
+  setTimeout(boot595, 500);
+  setTimeout(boot595, 1500);
+  setInterval(tick595, 900);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    ["v595-site", "v595-unrecv", "v595-photos", "v595-disclaimer", "v595-fee-detail", "v595-qp-edit"].forEach(function (id) {
+      var m = $595(id); if (m && !m.classList.contains("hidden")) m.classList.add("hidden");
+    });
   });
 })();
 </script>
