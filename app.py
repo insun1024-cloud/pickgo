@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.91"
+APP_VERSION = "4.5.92"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1702,7 +1702,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v91";
+const CACHE_NAME = "pickrun-shell-v92";
 const SHELL = [
   "/",
   "/terms",
@@ -3556,6 +3556,103 @@ def _lock_response(resp):
 @app.get("/healthz")
 def healthz():
     return jsonify(ok=True, version=APP_VERSION)
+
+
+# ── v4.5.92 역지오코딩 — GPS 좌표 → 실제 동·지번/도로명 주소 (서버) ──────────
+_REV_GEO_CACHE = {}
+_REV_GEO_TTL = 300
+
+
+def _rev_geo_label(dong, road, num, jibun_no):
+    """주소 표기 하나 — 동·지번이 있으면 '마전동 1033', 없으면 '장릉로 79'."""
+    dong = (dong or "").strip()
+    road = (road or "").strip()
+    num = (num or "").strip()
+    jibun_no = (jibun_no or "").strip()
+    if dong and jibun_no:
+        return f"{dong} {jibun_no}"
+    if road and num:
+        return f"{road} {num}"
+    if road:
+        return road
+    if dong and num:
+        return f"{dong} {num}"
+    return dong
+
+
+@app.get("/api/reverse-geocode")
+def api_reverse_geocode():
+    """v4.5.92 나침반(현위치) → 실제 주소: GPS 좌표를 실제 동·지번/도로명 주소로 바꿉니다.
+    카카오 REST 키(KAKAO_REST_API_KEY)가 있으면 카카오를, 없으면 무료 OSM Nominatim을 씁니다."""
+    try:
+        lat = float(request.args.get("lat", ""))
+        lng = float(request.args.get("lng", ""))
+    except Exception:
+        return jsonify(ok=False, error="좌표가 올바르지 않아요"), 400
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180) or (abs(lat) < 1e-6 and abs(lng) < 1e-6):
+        return jsonify(ok=False, error="좌표가 올바르지 않아요"), 400
+    key = f"{lat:.4f},{lng:.4f}"
+    now = time.time()
+    hit = _REV_GEO_CACHE.get(key)
+    if hit and now - hit.get("at", 0) < (hit.get("ttl") or _REV_GEO_TTL):
+        return jsonify(**hit["v"])
+
+    label = dong = road = jibun = ""
+    source = ""
+    rest_key = (os.environ.get("KAKAO_REST_API_KEY") or os.environ.get("KAKAO_REST_KEY") or "").strip()
+    if rest_key:
+        try:
+            req = urllib.request.Request(
+                f"https://dapi.kakao.com/v2/local/geo/coord2address.json?x={lng:.6f}&y={lat:.6f}",
+                headers={"Authorization": f"KakaoAK {rest_key}"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as r:
+                kd = json.loads(r.read().decode("utf-8"))
+            docs = kd.get("documents") or []
+            if docs:
+                ra = docs[0].get("road_address") or {}
+                aa = docs[0].get("address") or {}
+                dong = str(aa.get("region_3depth_name") or "")
+                road = str(ra.get("road_name") or "")
+                num = str(ra.get("main_building_no") or "") + (("-" + str(ra.get("sub_building_no"))) if ra.get("sub_building_no") else "")
+                jno = str(aa.get("main_address_no") or "") + (("-" + str(aa.get("sub_address_no"))) if aa.get("sub_address_no") else "")
+                jibun = str(aa.get("address_name") or "")
+                label = _rev_geo_label(dong, road, num, jno)
+                source = "kakao"
+        except Exception:
+            pass
+    if not label:
+        try:
+            q = urllib.parse.urlencode({
+                "format": "jsonv2", "zoom": 18, "addressdetails": 1, "accept-language": "ko",
+                "lat": f"{lat:.6f}", "lon": f"{lng:.6f}",
+            })
+            req = urllib.request.Request(
+                "https://nominatim.openstreetmap.org/reverse?" + q,
+                headers={"User-Agent": "PickRun/1.0 (reverse geocode; dev@pickrun.kr)"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as r:
+                nd = json.loads(r.read().decode("utf-8"))
+            ad = nd.get("address") or {}
+            dong = str(ad.get("quarter") or ad.get("suburb") or ad.get("neighbourhood") or ad.get("village") or ad.get("city_district") or ad.get("county") or "")
+            road = str(ad.get("road") or "")
+            num = str(ad.get("house_number") or "")
+            jibun = str(nd.get("display_name") or "")
+            label = _rev_geo_label(dong, road, num, "")
+            source = "osm"
+        except Exception:
+            pass
+    out = {
+        "ok": bool(label), "label": label, "dong": dong, "road": road,
+        "jibun": jibun, "lat": lat, "lng": lng, "source": source,
+    }
+    if not label:
+        out["error"] = "주소를 찾지 못했어요"
+    _REV_GEO_CACHE[key] = {"at": now, "ttl": _REV_GEO_TTL if label else 30, "v": out}
+    if len(_REV_GEO_CACHE) > 400:
+        for k in sorted(_REV_GEO_CACHE, key=lambda x: _REV_GEO_CACHE[x].get("at", 0))[:200]:
+            _REV_GEO_CACHE.pop(k, None)
+    return jsonify(**out), 200
 
 
 @app.get("/api/map/config")

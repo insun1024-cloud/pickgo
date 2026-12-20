@@ -18024,7 +18024,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
             <span id="kr-dd-radius-t">500m</span><svg class="ln-ic" aria-hidden="true"><use href="#ln-down"/></svg>
           </button>
           <button type="button" class="kr-switch" id="kr-route-only" role="switch" aria-checked="false" onclick="toggleRouteOnly()">
-            <span class="ks-track" aria-hidden="true"><i></i></span><span id="kr-route-only-t">내 주변 전체</span>
+            <span class="ks-track" aria-hidden="true"><i></i></span><span id="kr-route-only-t">도착지 무관</span>
           </button>
           <div class="kr-pop hidden" id="kr-pop" role="listbox" aria-label="필터 선택"></div>
         </div>
@@ -19900,7 +19900,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v90</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v92</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -19910,26 +19910,24 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
   <nav class="tabbar" role="tablist" aria-label="주요 메뉴">    <span class="tab-pill" id="tab-pill" aria-hidden="true"></span>
     <button type="button" class="tab-btn active" data-tab="calls" role="tab" aria-selected="true" id="tab-calls-btn"><span class="tab-hl" aria-hidden="true"></span>
-      <!-- v4.5.80 ② 픽 잡기 — 100배 확대에도 깨지지 않는 굵고 쨍한 기하학적 순수 SVG 시그니처 심볼 (굵은 P→ + 노란 속도선 · 이모지 0 · filter/shadow 0) -->
-      <svg class="tab-sig80 ico74" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">
-        <path d="M8.4 6.6h11"/><path d="M8.4 12h11"/><path d="M8.4 17.4h11"/><circle cx="4.6" cy="6.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.4" r="1.1" fill="currentColor" stroke="none"/>
+      <!-- v4.5.92 1) 픽 잡기 — 대칭 둥근 손잡이 시그니처 가방 + 노란 포인트(노란 아치 손잡이 · 노란 채움 라벨).
+           24그리드 순수 벡터 SVG · 선 2 · 둥근 끝/모서리. 1,000배 확대에도 안 깨짐(래스터·이미지·이모지 0) -->
+      <svg class="tab-sig80 ico74" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">
+        <path class="sig-grab-arch" d="M8.6 10C8.6 2.8 15.4 2.8 15.4 10" stroke="#FFC800" stroke-width="2.4"/>
+        <path d="M7.4 10h9.2a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H7.4a2.6 2.6 0 0 1-2.6-2.6v-5.6A2.6 2.6 0 0 1 7.4 10Z"/>
+        <rect class="sig-grab-tag" x="9.0" y="14.4" width="6" height="2.8" rx="1.4" fill="#FFC800" stroke="none"/>
       </svg><span>픽 잡기</span>
     </button>
     <button type="button" class="tab-btn" data-tab="map" role="tab" aria-selected="false" onclick="switchTab('map')"><span class="tab-hl" aria-hidden="true"></span>
       <svg class="duo ic" aria-hidden="true"><use href="#tn-map"/></svg><span>픽존 지도</span>
     </button>
     <button type="button" class="tab-btn center" id="tab-center74" data-tab="request" role="tab" aria-selected="false" aria-label="픽 올리기" onclick="fabLaunch74(this)"><span class="tab-hl" aria-hidden="true"></span>
-      <!-- v4.5.74 (9번) 흔한 + 대신 픽런 시그니처 로고(P+화살표) — 누르면 노란 원이 차콜로 채워지며
-           로고와 화살표가 오른쪽으로 슉 출발(0.25초)한 뒤 픽 올리기가 열립니다.
-           512px 원본 로고는 30px에서 뭉개져서, 같은 비율을 지킨 24그리드 정밀 라인 P+화살표로 다시 그렸습니다. -->
+      <!-- v4.5.74 (9번) 흔한 + 대신 픽런 시그니처 마크 — 누르면 노란 원이 차콜로 채워지고 픽 올리기 화면이 슉 올라옵니다. -->
       <span class="fab fab74 fab75">
-        <!-- v4.5.90 알파벳 P가 그대로 손잡이·덮개(플랩) 달린 배달 가방이 되는 픽런 시그니처 순수 SVG
-             — 24그리드 · 선 2 · 둥근 끝/모서리. 1,000배 확대에도 깨지지 않습니다. -->
-        <svg class="fab80-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">
-          <path d="M8.6 9.8C8.6 0.6 15.4 0.6 15.4 9.8"/>
-          <path d="M6.8 21.4V9.8h5.4a4.2 4.2 0 0 1 0 8.4H6.8"/>
-          <path d="M6.8 14h8.4"/>
-          <circle cx="12.1" cy="14" r="1" fill="currentColor" stroke="none"/>
+        <!-- v4.5.92 ② 픽 올리기 — 대기업 앱처럼 군더더기 없는 깔끔한 십자 +(둥근 끝 · 선 2.4) 네이비 #111827
+             — 24그리드 순수 벡터 SVG. 1,000배 확대에도 안 깨짐 -->
+        <svg class="fab80-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">
+          <path class="sig-plus" d="M12 5.4V18.6M5.4 12H18.6" stroke-width="2.4"/>
         </svg>
       </span><span class="fab74-t">올리기</span>
     </button>
@@ -22089,7 +22087,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (ro) ro.setAttribute("aria-checked", currentFilter === "route" ? "true" : "false");
     // v4.5.45(6) 켜짐 = 내 길 위만 / 꺼짐 = 내 주변 전체 — 1초에 읽히게 글자도 함께 바뀝니다.
     const rot = document.getElementById("kr-route-only-t");
-    if (rot) rot.textContent = currentFilter === "route" ? "내 길 위만" : "내 주변 전체";
+    if (rot) rot.textContent = currentFilter === "route" ? "내 길 위만" : "도착지 무관";
     renderCalls();
   }
 
@@ -33658,7 +33656,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.91 업데이트 · 내 정보 2열 완성 · 티맵식 주소검색(즐겨찾기·최근 삭제·네이비 확정 바) · 3,400원 사수 · 5분 금액 올리기 · 위치공유 안전 가드", d: "2026.12.20", n: true,
+    { t: "v4.5.92 업데이트 · 픽 잡기 시그니처 가방 · 올리기 +(십자) · 매칭 대기 리얼 360° 레이더 · 사업자 정보 푸터 하단 고정 · 전체 거리/도착지 무관 · 나침반 실제 주소", d: "2026.12.20", n: true,
+      b: "1) 하단 탭 시그니처를 새로 그렸습니다. [픽 잡기]는 좌우 대칭 둥근 손잡이 가방 + 노란 아치 손잡이·노란 라벨 포인트, 가운데 [올리기] 노란 원은 깔끔한 십자 +(둥근 끝·선 2.4)로 정돈해 두 아이콘이 24그리드 순수 벡터(1,000배 확대에도 안 깨짐)로 통일됐습니다. 2) 매칭 대기 화면을 실제 동네 지도(OSM/카카오 타일) 위에 출발 핀을 정중앙에 두고, 3단 동심원·십자 방위선·거리 눈금(순수 벡터 SVG) 위로 노란/네이비 부채꼴 레이더 스윕이 360도 부드럽게 회전하고 지나갈 때 탐색 블립 3개가 반짝이는 리얼 레이더로 개편했습니다. 3) 홈 목록이 0건인 빈 화면에서 [사업자 정보 ›] 푸터가 화면 중간에 떠 있던 것을 탭바 바로 위 바닥에 고정했습니다. 4) 반경 드롭다운의 마지막 항목을 [전체 거리], 오른쪽 토글을 [도착지 무관]으로 바꿔 같은 [내 주변 전체]가 두 번 나오던 중복을 없앴습니다. 5) 출발지 오른쪽 나침반을 누르면 GPS 좌표로 서버 역지오코딩(/api/reverse-geocode)을 거쳐 '장릉로 79' 같은 실제 도로명·동·지번 주소가 출발지 칸에 표시되고, 실패할 때만 [현재 위치]로 남습니다.", k: ["시그니처 가방", "리얼 레이더", "역지오코딩"] },
+    { t: "v4.5.91 업데이트 · 내 정보 2열 완성 · 티맵식 주소검색(즐겨찾기·최근 삭제·네이비 확정 바) · 3,400원 사수 · 5분 금액 올리기 · 위치공유 안전 가드", d: "2026.12.20", n: false,
       b: "1) 내 정보 탭을 화이트 + 네이비(#111827) + 노랑(#FFC800) 3색의 섹션 제목 + 2열 아이콘·텍스트 메뉴로 시원하게 정리하고, 가운데 노란 버튼 라벨을 '올리기' 3글자로 옆 탭들과 나란히 맞췄습니다. 2) 주소 검색창을 열면 상단에 [집]·[회사]·[즐겨찾기] 칩과 최근 기록(개별 삭제 버튼)이 바로 뜨고, 즐겨찾기는 별명(예: 부모님 댁·어린이집·거래처)으로 저장해 1탭으로 불러옵니다. 검색 결과를 고르면 화면 아래 진한 네이비 확정 바에서 [호수만 입력]·[길안내]를 적고 노란 [이 주소로 하기]로 1줄 완료해요. [픽 잡기] 주소창은 출발 네이비 점·도착 노랑 핀으로 색을 분리했습니다. 3) 픽존 지도 [내 위치]는 검색창 바로 아래 중앙의 작은 흰 알약으로 옮겼고, 시트 탭은 [내 주변 픽 | 가는 길 픽] 2칸으로 정리했으며 가격 핀은 흰 알약 + 노란 점으로 통일했습니다. 4) 삼형제·클로드·메타 AI 합의대로 0~500m(1km 미만) 최저 심부름비 3,400원을 지키고, 1km 이상 출퇴근·예약 픽만 500원 특가를 적용합니다. 빠른 금액 칩의 15,000원 걸림과 2,900원 특가 칩 정합성도 맞췄습니다. 5) 제3자 위치 공유는 픽러너가 동의한 픽에서만, 픽업 후~도착 전까지만 약 250m 반경·분 단위 도착 예정으로 보여 주고 완료·취소 즉시 닫힙니다. 6) 픽 올리기 뒤 대기 화면은 카카오T식 출발 핀 동심원 파동 + '주변 가는 길 픽러너에게 요청 중입니다...' + 우상단 [요청 취소]로 다듬고, 5분 동안 연결되지 않거나 픽러너가 수락을 취소하면 금액 올리기 제안(+500/+1,000/+2,000원 원터치)이 자동으로 뜹니다.", k: ["내 정보 2열", "주소검색", "5분 금액 올리기"] },
     { t: "v4.5.90 업데이트 · 알파벳 P 가방 시그니처 · 네이비 캡처 카드 · 내 정보 [초대] 이동 · 지뢰 4종 박멸", d: "2026.12.20", n: false,
       b: "1) 가운데 노란 [픽 올리기] 버튼 안을 이모지·상자 없이 24그리드 손그림 순수 벡터로 다시 그렸습니다 — 알파벳 P가 그대로 손잡이·덮개(플랩) 달린 배달 가방 모양이고, 버튼 아래에 '픽 올리기' 라벨이 보이며 44px 터치를 지킵니다. 2) [픽 올리기] 시작 시트의 사진 캡처로 올리기는 눈부신 전체 노랑 대신 진한 네이비 카드(#111827) + 흰 제목·14px 부제 + 노란 한 줄 [캡처 올리고 바로 확인하기 ›]로 바꾸고, 중복된 맨 아래 [닫기]를 없앴습니다. 3) 홈 맨 아래 큰 친구 초대 카드는 내 정보 탭 상단의 작은 [초대] 버튼으로 옮겼고, 초대 시트의 카카오톡·인스타 DM·문자·링크 복사 아이콘은 공식 모양 그대로 인라인 순수 벡터 SVG로 다시 넣었습니다. 4) 모달 위 토스트가 195×680px 검은 기둥으로 늘어나던 원인(v85-ai-open이 항상 붙음)을 고치고 토스트 자체에도 높이 자동 방어를 넣었습니다. 5) 빈 화면 [반경 넓혀 보기]가 홈 목록 반경도 실제로 넓혀 재조회하고, [자동 입력] 버튼은 홈에서 내렸습니다. 6) 지도 − 축소 버튼 잠김을 풀고, 하단 92px 회색 띠를 없애 지도 시트가 탭바까지 닿게 했으며, 지도 검색 시 목록·탭 숫자·핀·상단 건수를 한 소스로 맞추고 0건은 '검색 결과가 없어요'로 구분합니다. 7) 홈·지도 기본 반경을 500m 단일 기준으로 맞추고, GPS 기준 위치가 잡히면 홈 목록을 실제 반경으로 다시 거릅니다. 8) PC 1920에서 시작 시트와 1~3단계 CTA가 440px 기기 프레임 안에 머뭅니다. 9) 한 줄 입력도 최신 캡처 30종 파서를 함께 거치고, 요청자 화면(3단계·상세)에서 '픽러너 실수령'을 숨기며, 2단계 예약 특가 안내를 현재 최소 금액 기준으로 동적 표기하고 3단계에 2,900원 특가 칩을 더했습니다. 10) 약관 요약을 v1.26으로 통일하고 전화 상담 문구를 정리했으며 신뢰 점수는 50점 시작 기준으로 맞췄고, 풍무역 1번 출구 말줄임·3단계 노란 면 과다·결제 [변경] 중복·푸터 정렬·터치 44px을 다듬었습니다. 이용약관 v1.26·사업자 정보 6종·무음 100%·Pretendard·이모지 0%는 그대로입니다.", k: ["P가방", "네이비 캡처", "지뢰 박멸"] },
@@ -33794,7 +33794,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.91")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.92")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -37906,10 +37906,16 @@ try {
       };
       /* v4.5.64 (3) — 카드가 화면에 붙기 전에 그리면 컨테이너가 0×0이라 fitBounds가 축척을 못 정해
          핀이 화면 밖으로 밀려납니다(핀·경로선이 사라저 보이던 원인). 크기가 잡힌 뒤에 맞춥니다. */
+      /* v4.5.92 — 매칭 대기 리얼 레이더: 지도 시야를 '출발' 핀 정중앙(줌 16)에 고정해 레이더 중심과 지도 중심을 1:1로 맞춥니다. */
+      const waitView592 = !!o.waitRadar;
       const fitMini = function () {
         if (!el.isConnected || !el.clientWidth || !el.clientHeight) return false;
         try { map.invalidateSize(); } catch (e) {}
-        try { map.fitBounds(bounds, fitOpts); } catch (e) { return false; }
+        if (waitView592) {
+          try { map.setView([a.lat, a.lng], Math.max(13, Math.min(17, Number(o.waitZoom) || 16)), { animate: false }); } catch (e) { return false; }
+        } else {
+          try { map.fitBounds(bounds, fitOpts); } catch (e) { return false; }
+        }
         /* 0×0에서 그려진 경로선·핀이 옛 축척 그대로 남지 않게 한 번 다시 그립니다. */
         try {
           map.eachLayer(function (l) { if (l && typeof l.redraw === "function") l.redraw(); });
@@ -38647,6 +38653,10 @@ try {
         b2.extend(kLatLng(runner.lat, runner.lng));
       }
       // v4.5.50 카카오 setBounds(좌,상,우,하) 패딩 — 상태 칩·도착 핀이 잘리지 않게
+      /* v4.5.92 — 매칭 대기 리얼 레이더: 카카오 지도도 출발 핀을 정중앙(레벨 4)에 둡니다. */
+      if (o.waitRadar) {
+        try { map.setCenter(kLatLng(a.lat, a.lng)); map.setLevel(Math.max(3, Math.min(6, Number(o.waitLevel) || 4))); } catch (e) {}
+      } else {
       try { map.setBounds(b2, 26, 24, 26, 56); } catch (e) {}
       /* v4.5.64 (3) — 카카오 setBounds 패딩은 내용을 위에서 아래로 내려 주지 않아(실측: 출발 핀 y=37px)
          출발 핀이 지도 위 [전체경로·내 위치] 칩(위 46px) 뒤로 가렸습니다. 칩 아래(56px)에 오도록 한 번 밀어 줍니다. */
@@ -38655,6 +38665,7 @@ try {
         var ptA = map.getProjection().containerPointFromCoords(kLatLng(a.lat, a.lng));
         if (ptA && ptA.y < keepBelow) map.panBy(0, Math.round(ptA.y - keepBelow));
       } catch (e) {}
+      }
       el._prKMap = map;
       el._prBase = baseKey;
       return true;
@@ -39559,7 +39570,7 @@ try {
       ro.setAttribute("aria-checked", routeOn ? "true" : "false");
       // v4.5.45(6) 스위치 글자도 상태와 함께 바뀝니다 — 내 주변 전체 ↔ 내 길 위만
       var rot = document.getElementById("kr-route-only-t");
-      if (rot) rot.textContent = routeOn ? "내 길 위만" : "내 주변 전체";
+      if (rot) rot.textContent = routeOn ? "내 길 위만" : "도착지 무관";
     }
     // v4.5.45(18) 도착지 전 / 후 문구를 짧고 직관적으로 — 누르면 픽이 나온다는 게 1초에 읽힙니다.
     var go = document.getElementById("kr-go");
@@ -40419,7 +40430,7 @@ try {
       var cr = (typeof homeRadius !== "undefined") ? homeRadius : 500;
       /* v4.5.84 P1 — 마지막에 [내 주변 전체]를 넣어 3.4km 픽까지 볼 수 있게 */
       [200, 300, 500, 1000, 2000, 99999].forEach(function (m) {
-        rows += '<button type="button" role="option" data-v="' + m + '" class="' + (m === cr ? "on" : "") + '" aria-selected="' + (m === cr) + '" onclick="pickKrDD(\'radius\',' + m + ')">' + (m >= 99999 ? "내 주변 전체" : radiusText(m)) + CK + '</button>';
+        rows += '<button type="button" role="option" data-v="' + m + '" class="' + (m === cr ? "on" : "") + '" aria-selected="' + (m === cr) + '" onclick="pickKrDD(\'radius\',' + m + ')">' + (m >= 99999 ? "전체 거리" : radiusText(m)) + CK + '</button>';
       });
     }
     pop.innerHTML = rows;
@@ -40453,7 +40464,7 @@ try {
     try { setFilter(on ? "nearby" : "route"); } catch (e) {}
     if (el) el.setAttribute("aria-checked", on ? "false" : "true");
     var t = q("kr-route-only-t");
-    if (t) t.textContent = on ? "내 주변 전체" : "내 길 위만";
+    if (t) t.textContent = on ? "도착지 무관" : "내 길 위만";
     if (typeof buzz === "function") buzz(10);
   };
 
@@ -43357,10 +43368,38 @@ try {
       return;
     }
     var elapsed = Math.max(0, nowS - num(c.created_at || nowS));
+    /* v4.5.92 ② 리얼 360° 회전 레이더 — 실제 동네 지도 위, 출발 핀(네이비 중심점) 위로
+       정밀 SVG 눈금(동심원 3단 + 십자 방위선 + 거리 눈금) · 회전 스윕 빔 · 탐색 블립 3개. */
+    var dial592 = "";
+    (function () {
+      var cx = 120, cy = 120, i, a, r1, r2, x1, y1, x2, y2;
+      for (i = 0; i < 36; i++) {
+        a = i * 10 * Math.PI / 180;
+        r2 = 104; r1 = (i % 3 === 0) ? 93 : 98;
+        x1 = (cx + r1 * Math.sin(a)).toFixed(1); y1 = (cy - r1 * Math.cos(a)).toFixed(1);
+        x2 = (cx + r2 * Math.sin(a)).toFixed(1); y2 = (cy - r2 * Math.cos(a)).toFixed(1);
+        dial592 += '<path d="M' + x1 + " " + y1 + "L" + x2 + " " + y2 + '"/>';
+      }
+      [53, 87].forEach(function (r) {
+        var px = (cx + r).toFixed(0), mx = (cx - r).toFixed(0);
+        dial592 += '<path d="M' + px + ' 116.5v7M' + mx + ' 116.5v7M116.5 ' + px + 'h7M116.5 ' + mx + 'h7"/>';
+      });
+    })();
     area.innerHTML =
       '<div class="mission-card wait-card live">' +
-        '<div class="live-map-wrap v565-radar-wrap">' +
+        '<div class="live-map-wrap v565-radar-wrap v592-radar-wrap">' +
           '<div class="tm-map" id="trk-map"></div>' +
+          '<div class="v592-radar" aria-hidden="true">' +
+            '<svg class="v592-dial" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false" shape-rendering="geometricPrecision">' +
+              '<g class="v592-shade"><circle cx="120" cy="120" r="104"/><circle cx="120" cy="120" r="70"/><circle cx="120" cy="120" r="36"/><path d="M120 16V98M120 142V224M16 120H98M142 120H224"/></g>' +
+              '<g class="v592-rings"><circle cx="120" cy="120" r="104"/><circle cx="120" cy="120" r="70"/><circle cx="120" cy="120" r="36"/></g>' +
+              '<g class="v592-cross"><path d="M120 16V98M120 142V224M16 120H98M142 120H224"/></g>' +
+              '<g class="v592-ticks">' + dial592 + '</g>' +
+            '</svg>' +
+            '<div class="v592-beam"></div>' +
+            '<i class="v592-blip b1"></i><i class="v592-blip b2"></i><i class="v592-blip b3"></i>' +
+            '<span class="v592-core"><i></i></span>' +
+          '</div>' +
           '<div class="v565-radar" aria-hidden="true"><i></i><i></i><i></i></div>' +
         "</div>" +
         '<div class="v565-wait-line">' +
@@ -43375,7 +43414,21 @@ try {
         '<button type="button" class="v565-wait-cancel" onclick="v565CancelWaiting(\'' + esc(c.id) + '\')">취소하기</button>' +
         '<p class="v565-wait-tip">15분 안에 수락이 없으면 자동 취소되고, 그 전에 취소하면 청구되지 않아요</p>' +
       "</div>";
-    try { renderMiniMap($("trk-map"), c.from_loc, c.to_loc, { dash: true }); } catch (e) {}
+    /* v4.5.92 — 대기 지도는 실제 동네 지도(OSM/카카오)를 출발 핀 정중앙에 놓고, SDK가 늦게 떠도 다시 그립니다. */
+    try { if (window.prLoadMaps89) window.prLoadMaps89(false); } catch (e) {}
+    try { renderMiniMap($("trk-map"), c.from_loc, c.to_loc, { dash: true, waitRadar: true }); } catch (e) {}
+    try {
+      (function (cc) {
+        var n = 0;
+        var t = setInterval(function () {
+          if (++n > 16) { clearInterval(t); return; }
+          var el = document.getElementById("trk-map");
+          if (!el || !el.isConnected) { clearInterval(t); return; }
+          if (el._prMap || el._prKMap) { clearInterval(t); return; }
+          if (typeof window.v592WaitMapTick === "function") window.v592WaitMapTick(cc);
+        }, 420);
+      })(c);
+    } catch (e) {}
     setTimeout(tidyWait, 60);
     setTimeout(tidyWait, 360);
     startWaitTimer();
@@ -44105,7 +44158,6 @@ try {
     if (HERE.busy && HERE.key === k) { if (cb) HERE.wait.push(cb); return null; }
     var svc = null;
     try { svc = (typeof prKakaoServices68 === "function") ? prKakaoServices68() : null; } catch (e) { svc = null; }
-    if (!svc || !svc.Geocoder) { if (cb) cb(null); return null; }
     HERE.busy = true; HERE.key = k; HERE.wait = cb ? [cb] : [];
     var done = function (v) {
       HERE.busy = false;
@@ -44113,22 +44165,35 @@ try {
       var w = HERE.wait || []; HERE.wait = [];
       w.forEach(function (fn) { try { fn(v); } catch (e) {} });
     };
+    /* v4.5.92 — 카카오 Geocoder(JS 키)가 없거나 실패하면 서버 역지오코딩(/api/reverse-geocode)으로 실제 동·지번/도로명 주소를 받아옵니다. */
+    var server = function () {
+      try {
+        fetch("api/reverse-geocode?lat=" + encodeURIComponent(f.lat) + "&lng=" + encodeURIComponent(f.lng), { credentials: "same-origin" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.ok && d.label) done({ label: d.label, road: d.road || "", jibun: d.jibun || "" });
+            else done(null);
+          })
+          .catch(function () { done(null); });
+      } catch (e) { done(null); }
+    };
+    if (!svc || !svc.Geocoder) { server(); return null; }
     try {
       var geo = new svc.Geocoder();
       geo.coord2Address(Number(f.lng), Number(f.lat), function (res, status) {
         try {
           var ok = (window.kakao && kakao.maps && kakao.maps.services && kakao.maps.services.Status)
             ? kakao.maps.services.Status.OK : "OK";
-          if (status !== ok || !res || !res.length) { done(null); return; }
+          if (status !== ok || !res || !res.length) { server(); return; }
           var r = res[0] || {};
           var road = r.road_address ? String(r.road_address.address_name || "") : "";
           var bldg = r.road_address ? String(r.road_address.building_name || "") : "";
           var jibun = r.address ? String(r.address.address_name || "") : "";
           var label = road ? (bldg && road.indexOf(bldg) < 0 ? road + " " + bldg : road) : (jibun || "");
-          done(label ? { label: label, road: road, jibun: jibun } : null);
-        } catch (e) { done(null); }
+          if (label) done({ label: label, road: road, jibun: jibun }); else server();
+        } catch (e) { server(); }
       });
-    } catch (e) { done(null); }
+    } catch (e) { server(); }
     return null;
   }
   window.pr70HereAddr = hereAddr;
@@ -49587,7 +49652,7 @@ body.trk-view #near-banner { display: none !important; }
     }
     var rt = $("kr-route-only");
     if (rt) {
-      var lab = ($("kr-route-only-t") || {}).textContent || "내 주변 전체";
+      var lab = ($("kr-route-only-t") || {}).textContent || "도착지 무관";
       rt.setAttribute("aria-label", "내 길 위만 보기 · 지금 " + lab.trim());
       rt.setAttribute("title", lab.trim());
     }
@@ -59640,6 +59705,152 @@ body.req-on .req-bar .v87-paywhy b { color: #111827 !important; }
 })();
 </script>
 
+
+<!-- ══════════════════════════════════════════════════════════════════
+     v4.5.92 — 1) 픽 잡기 시그니처 가방(노란 아치·라벨) + 올리기 +(십자)
+               2) 매칭 대기 리얼 360° 회전 레이더
+               3) 홈 0건 빈 화면 사업자 정보 푸터 하단 고정
+     ══════════════════════════════════════════════════════════════════ -->
+<style id="v4592-css">
+/* ── 1) 하단 탭 시그니처 아이콘 — 두께·색 고정 ─────────────────────────── */
+.tabbar .tab-btn[data-tab="calls"] > svg.tab-sig80 .sig-grab-arch {
+  stroke: #FFC800 !important; stroke-width: 2.4px !important;
+}
+.tabbar .tab-btn[data-tab="calls"] > svg.tab-sig80 .sig-grab-tag {
+  fill: #FFC800 !important; stroke: none !important;
+}
+.tabbar .tab-btn[data-tab="calls"] > svg.tab-sig80 > path:not(.sig-grab-arch) {
+  stroke-width: 2.05px !important;
+}
+.tabbar .tab-btn.center .fab .fab80-mark path,
+.tabbar .tab-btn.center .fab .fab80-mark .sig-plus {
+  stroke-width: 2.4px !important;
+}
+
+/* ── 2) 매칭 대기 — 리얼 360° 회전 레이더 ─────────────────────────────── */
+.v592-radar-wrap { position: relative; }
+.v592-radar-wrap .v565-radar { display: none !important; }
+.v592-radar {
+  position: absolute; left: 50%; top: 50%;
+  width: 240px; height: 240px; margin: -120px 0 0 -120px;
+  z-index: 6; pointer-events: none;
+}
+.v592-dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.v592-dial .v592-shade { stroke: rgba(17, 24, 39, 0.42); stroke-width: 3.6; }
+.v592-dial .v592-rings { stroke: rgba(255, 255, 255, 0.96); stroke-width: 1.8; }
+.v592-dial .v592-cross { stroke: rgba(255, 255, 255, 0.9); stroke-width: 1.4; }
+.v592-dial .v592-ticks { stroke: rgba(17, 24, 39, 0.55); stroke-width: 1.5; }
+.v592-beam {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    conic-gradient(from 0deg, rgba(17, 24, 39, 0.30) 0deg, rgba(17, 24, 39, 0) 16deg, rgba(17, 24, 39, 0) 360deg),
+    conic-gradient(from 0deg, rgba(255, 200, 0, 0) 0deg, rgba(255, 200, 0, 0) 284deg, rgba(255, 200, 0, 0.10) 300deg, rgba(255, 200, 0, 0.26) 322deg, rgba(255, 200, 0, 0.48) 344deg, rgba(255, 200, 0, 0.74) 360deg);
+  animation: v592spin 4s linear infinite;
+  will-change: transform;
+}
+.v592-beam::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: 1.6px; height: 50%; margin-left: -0.8px;
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.85), rgba(17, 24, 39, 0.2));
+  border-radius: 2px;
+}
+@keyframes v592spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.v592-blip {
+  position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: #FFC800; border: 1.5px solid #FFFFFF;
+  box-shadow: 0 0 0 2.5px rgba(255, 200, 0, 0.42), 0 1px 4px rgba(17, 24, 39, 0.4);
+  opacity: 0; transform: scale(.35);
+  animation: v592blip 4s linear infinite;
+}
+.v592-blip.b1 { left: 71.2%; top: 35.2%; animation-delay: -3.39s; }
+.v592-blip.b2 { left: 64.4%; top: 81.0%; animation-delay: -2.28s; }
+.v592-blip.b3 { left: 30.1%; top: 48.3%; animation-delay: -0.94s; }
+@keyframes v592blip {
+  0% { opacity: 0; transform: scale(.35); }
+  1.5% { opacity: 1; transform: scale(1.25); }
+  4% { opacity: 1; transform: scale(1); }
+  12% { opacity: .85; transform: scale(.95); }
+  22% { opacity: 0; transform: scale(.7); }
+  100% { opacity: 0; transform: scale(.35); }
+}
+.v592-core {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #FFC800; box-shadow: 0 0 0 2.5px #FFFFFF, 0 3px 10px rgba(17, 24, 39, 0.35);
+}
+.v592-core i { width: 14px; height: 14px; border-radius: 50%; background: #111827; display: block; }
+.v592-core::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%; border: 2px solid rgba(255, 200, 0, 0.85);
+  animation: v592corePulse 2.4s ease-out infinite;
+}
+@keyframes v592corePulse {
+  0% { transform: scale(1); opacity: .8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.v592-radar-wrap .tm-map .pr-bub.from { transform: translate(-50%, calc(-100% - 22px)) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v592-beam, .v592-blip, .v592-core::before { animation: none !important; }
+  .v592-blip { opacity: .9; transform: none; }
+}
+
+/* ── 3) 홈 0건 빈 화면 — 사업자 정보 푸터를 탭바 바로 위 바닥에 고정 ─────── */
+body.v592-home-empty #app-main { padding-bottom: 8px !important; }
+body.v592-home-empty #tab-calls {
+  display: flex !important; flex-direction: column !important;
+  min-height: 100% !important; padding-bottom: 6px !important;
+}
+body.v592-home-empty #tab-calls > * { flex: 0 0 auto; }
+body.v592-home-empty #tab-calls > .home-biz-link {
+  margin-top: auto !important; margin-bottom: 4px !important;
+}
+</style>
+<script id="v4592-script">
+(function () {
+  "use strict";
+  function q(s, r) { return (r || document).querySelector(s); }
+
+  /* ── 1) 홈 0건 빈 화면 감지 — 사업자 정보 푸터를 탭바 바로 위에 고정 ── */
+  function homeEmptyCheck() {
+    try {
+      var list = q("#call-list");
+      var tc = q("#tab-calls");
+      var empty = !!(list && tc && !tc.classList.contains("hidden") && list.querySelector(":scope > .empty-sign"));
+      document.body.classList.toggle("v592-home-empty", empty);
+    } catch (e) {}
+  }
+  window.v592HomeEmptyCheck = homeEmptyCheck;
+  try {
+    var cl = q("#call-list");
+    if (cl && window.MutationObserver) new MutationObserver(function () { homeEmptyCheck(); }).observe(cl, { childList: true });
+  } catch (e) {}
+  try {
+    var tc0 = q("#tab-calls");
+    if (tc0 && window.MutationObserver) new MutationObserver(function () { homeEmptyCheck(); }).observe(tc0, { attributes: true, attributeFilter: ["class"] });
+  } catch (e) {}
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", homeEmptyCheck);
+  else homeEmptyCheck();
+  setTimeout(homeEmptyCheck, 400);
+  setTimeout(homeEmptyCheck, 1600);
+  setInterval(homeEmptyCheck, 1500);
+
+  /* ── 2) 매칭 대기 지도 재시도 — SDK(Leaflet/카카오)가 늦게 떠도 실제 지도 타일 위에 레이더를 다시 그립니다 ── */
+  window.v592WaitMapTick = function (c) {
+    try {
+      if (!c) return;
+      var el = document.getElementById("trk-map");
+      if (!el || !el.isConnected) return;
+      if (el._prMap) { try { el._prMap.invalidateSize(); } catch (e) {} return; }
+      if (el._prKMap) { try { el._prKMap.relayout(); } catch (e) {} return; }
+      var can = false;
+      try { can = (typeof leafletOn === "function" && leafletOn()) || (typeof kakaoOn === "function" && kakaoOn()); } catch (e) { can = false; }
+      if (can && typeof renderMiniMap === "function") {
+        renderMiniMap(el, c.from_loc, c.to_loc, { dash: true, waitRadar: true });
+      }
+    } catch (e) {}
+  };
+})();
+</script>
 
 <!-- v4579-end -->
 </body>
