@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.92"
+APP_VERSION = "4.5.93"
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -90,10 +90,10 @@ AI_HELP_QUESTION_MAX = 300
 AI_HELP_SYSTEM = (
     "너는 픽런(PickRun)의 24시간 AI 고객센터 상담원이다. 픽런은 동네 배달·심부름 매칭 앱이고,"
     " 앱 내 채팅·문자로 24시간 접수한다. 아래 확정 사실만 근거로 한국어로 간결하게 답한다.\n"
-    "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,400원(0~500m 기준, 5kg 초과 8,000원, 대형·2인 20,000원)이다. 거리가 늘면 500m~1km 3,500원·1~2km 4,000원·2~3km 5,000원·3km 이상 6,000원부터 500m마다 500원이 더해진다."
+    "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,400원(0~500m 기준)이다. 거리가 늘면 500m~1km 3,500원·1~2km 4,000원·2~3km 5,000원·3km 이상 6,000원부터 500m마다 500원이 더해진다."
     " 맡기는 분 안심이용료 500원, 픽러너 중개수수료는 심부름비의 11%(픽러너 89% 수령)다."
     " 결제금은 완료 전까지 에스크로에 보관되고, 맡기는 분이 [픽 받았어요]를 누르면 즉시 정산된다."
-    " 5kg 초과 8,000원, 대형·2인 20,000원이고 케이크·꽃은 '차량 수평 운반'으로 등록해 차량 픽러너만 잡는다(도보·자전거 불가)."
+    " 도보·자전거 한 손에 드는 5kg 이하만 접수하고 5kg 초과·대형·2인 운반은 중개하지 않는다(큰 짐은 용달·택배 안내). 케이크·꽃은 '차량 수평 운반'으로 등록해 차량 픽러너만 잡는다(도보·자전거 불가)."
     " 2시간 무응답이면 자동 확정, 분쟁·이의·신고가 있으면 확인이 끝날 때까지 정산이 보류된다."
     " 출금은 계좌 인증(1원 입금자명 4자리 확인)이 끝나야 된다.\n"
     "[취소·환불] 픽러너 수락 전·매칭 실패·출발 전 실수 취소는 전액 환불. 출발 후 취소는 제한되고,"
@@ -1702,7 +1702,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v92";
+const CACHE_NAME = "pickrun-shell-v93";
 const SHELL = [
   "/",
   "/terms",
@@ -4448,7 +4448,12 @@ def create_call():
         if reserve_flex and not flex_ok:
             _low_msg = "출퇴근길 특가는 1km 이상 픽부터 적용돼요. 이 거리 최소 심부름비는 3,400원이에요."
         elif flex_ok:
-            _low_msg = "출퇴근길 특가 최소 심부름비는 2,900원이에요. 2,900원 이상으로 올려 주세요."
+            try:
+                _fx_min = max(MIN_FEE, min_fee_for(weight_kg, large_item, two_person, distance_band, people_needed, distance_m))
+                _fx_min = commute_flex_min_fee(_fx_min, distance_m, distance_band)
+            except Exception:
+                _fx_min = floor_fee
+            _low_msg = f"출퇴근길 특가 최소 심부름비는 {_fx_min:,}원이에요. {_fx_min:,}원 이상으로 올려 주세요."
         else:
             _low_msg = "가벼운 일반 픽 최소 심부름비는 3,400원이에요. 3,400원 이상으로 올려 주세요."
         return jsonify(ok=False, min_fee=floor_fee, error=_low_msg), 400
@@ -6263,7 +6268,7 @@ def make_safe_link(cid):
         left_min = max(0, int((expires_at - now) / 60))
         return jsonify(ok=True, token=token, url=f"/safe/{token}",
                        expires_at=expires_at, expires_in_min=left_min,
-                       message="안심 링크를 만들었어요 · 받는 분은 앱 없이 사진·도착 예정·실시간 위치만 확인해요")
+                       message="안심 링크를 만들었어요 · 받는 분은 앱 없이 사진·도착 예정·약 250m 위치만 확인해요")
     finally:
         conn.close()
 
@@ -6519,7 +6524,7 @@ def safe_link_page(token):
             "m.setView([lat,lng],16);setTimeout(function(){m.invalidateSize();},120);})();</script>"
         )
     else:
-        map_block = "<div class='map ph'><span>픽러너가 출발하면 지도에 실시간 위치가 표시돼요</span></div>"
+        map_block = "<div class='map ph'><span>픽러너가 동의하고 출발하면 약 250m 위치와 도착 예정이 표시돼요</span></div>"
         map_script = ""
     expire_line = (f"<div class='expire'>이 링크는 {e(payload.get('expires_text') or '')}에 자동으로 만료돼요 · "
                    "픽이 끝나면 1시간 뒤, 취소되면 바로 위치 공유가 멈춰요</div>"
@@ -7445,7 +7450,7 @@ def parse_voice_pick(text):
     raw = re.sub(r"\s+", " ", raw0).strip()
     out = {"from_loc": "", "to_loc": "", "to_detail": "", "item": "", "receiver": "", "when": "",
            "reserve_flex": "", "mode": "", "level_carry": 0, "weight_kg": 0.0, "people": 1, "note": "", "price": 0,
-           "transcript": raw, "engine": "rule"}
+           "doorpick": False, "transcript": raw, "engine": "rule"}
     if not raw:
         return out
 
@@ -7518,7 +7523,53 @@ def parse_voice_pick(text):
                 tail = lp + " " + _voice_clean_item(lp)
                 # 물건은 왼쪽(lp)에서 찾습니다
                 out["item"] = _voice_clean_item(lp)
+                # v4.5.93 ⑧ ‘와주세요/갖다줘/맡겨줘’ 부탁 표현은 요청메모·도어픽으로
+                _tv = str(tpm.group(2) or "").strip()
+                _mv = re.search(r"(맡겨\s*줘|맡겨\s*주세요|맡겨|갖다\s*줘|갖다\s*주세요|갖다|와\s*주세요|와\s*주라|와\s*줘|놓아\s*줘|놓아\s*주세요|전해\s*줘|전달해\s*줘)", _tv)
+                if _mv:
+                    _spotm = re.search(r"(경비실|관리실|문\s*앞|문앞|택배함|후문|정문|현관|로비)", out["to_loc"])
+                    _nb = ([_spotm.group(1)] if _spotm else []) + [_mv.group(1)]
+                    if not out.get("note"):
+                        out["note"] = " ".join(_nb)[:80]
+                    if "맡겨" in _mv.group(1):
+                        out["doorpick"] = True
+                        out["mode"] = out["mode"] or "경비실·관리실 맡김"
                 rest = ""
+            else:
+                # v4.5.93 ⑧ ‘C에 맡겨줘 / C로 갖다줘 / C에 와주세요’ — ‘사서’ 뒤에서 물건을 끊고 부탁 표현은 메모·도어픽으로 분리
+                m_end = re.search(
+                    r"(?:맡겨\s*줘|맡겨\s*주세요|맡겨|갖다\s*줘|갖다\s*주세요|갖다드려\s*줘|갖다드려|갖다|"
+                    r"와\s*주세요|와\s*주라|와\s*줘|가\s*주세요|가\s*줘|놓아\s*줘|놓아\s*주세요|놔\s*줘|"
+                    r"두고\s*가|전해\s*줘|전해\s*주세요|전달해\s*줘|전달해\s*주세요|부탁해요|부탁해|주세요|줘)\s*$", rp)
+                tail_verb = ""
+                rp_place = rp
+                if m_end:
+                    tail_verb = rp[m_end.start():].strip()
+                    rp_place = rp[:m_end.start()].strip()
+                rp_place = re.sub(r"(?:까지|으로|로|에|쪽으로)\s*$", "", rp_place).strip()
+                tclean = _voice_clean_place(rp_place)
+                _place_ok = bool(tclean) and (
+                    any(h in tclean for h in SCAN_PLACE_HINTS)
+                    or tclean.endswith(("집", "회사", "학교", "가게", "점", "역", "소", "국", "실", "문", "앞"))
+                )
+                _left_item = _voice_clean_item(lp)
+                if _place_ok and _left_item:
+                    out["to_loc"] = tclean
+                    out["item"] = _left_item
+                    memo_bits = []
+                    m_spot = re.search(r"(경비실|관리실|문\s*앞|문앞|택배함|후문|정문|현관|로비|1층|지하)", rp_place)
+                    if m_spot:
+                        memo_bits.append(m_spot.group(1))
+                    if tail_verb:
+                        memo_bits.append(tail_verb)
+                    if memo_bits and not out.get("note"):
+                        out["note"] = " ".join(memo_bits)[:80]
+                    if re.search(r"(맡겨|놓아|놔|문\s*앞|문앞|경비실|택배함|후문|정문)", rp_place + " " + tail_verb):
+                        out["mode"] = out["mode"] or "경비실·관리실 맡김"
+                    if "맡겨" in (rp_place + " " + tail_verb):
+                        out["doorpick"] = True
+                    spivot = (tclean, lp, rp)
+                    rest = ""
 
     # 2) `B로/으로/까지` — 도착지와 나머지를 나눕니다.
     tm = None
@@ -8858,7 +8909,7 @@ FAQ_ITEMS = (
     },
     {
         "q": "신뢰 점수는 어떻게 오르고 회복되나요?",
-        "a": "신뢰 점수는 기록이 없는 가입 직후 50점에서 시작해, 고마움 후기 1건마다 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2점씩 오릅니다. 아쉬웠어요는 −0.5~−2.0점, 경고 1회는 −1.0점이고 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용됩니다. 최근 30일 무사고·성실 완료 시 점수가 회복되고, 95.0점 이상이면 우수 픽러너로 표시됩니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
+        "a": "신뢰 점수는 기록이 없는 가입 직후 50점에서 시작해, 고마움 후기 1건마다 최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2점씩 오릅니다. 아쉬웠어요는 −0.5~−2.0점, 경고 1회는 −1.0점이고 경고 5회 이상이면 3일, 제한 후 30일 안 재발하면 7일 일시 제한이 적용됩니다. 최근 30일 무사고·성실 완료 시 점수가 회복되고, 95.0점 이상이면 우수 픽러너로 표시됩니다. 30,000원 이상 고액 픽은 신뢰 점수 80점 이상 · 인증 계정만 잡을 수 있습니다. 사기·불법물품·무단 개봉·성희롱은 단계 없이 즉시 영구 정지입니다.",
     },
     {
         "q": "비·눈에 젖거나 파손되면 어떻게 하나요?",
@@ -8866,11 +8917,11 @@ FAQ_ITEMS = (
     },
     {
         "q": "결제는 어떻게 하나요?",
-        "a": "픽을 올릴 때 심부름비와 안심이용료 500원을 카드 결제창에서 한 번에 결제합니다. 결제금은 픽 완료 확인 전까지 결제대금예치(에스크로)로 보관되고, 매칭 전 취소·매칭 실패 시 결제한 수단으로 전액 자동 환불됩니다.",
+        "a": "결제 수단은 카드 결제 1종입니다. 픽을 올릴 때 심부름비와 안심이용료 500원을 카드 결제창에서 한 번에 결제합니다. PG 연동 전 현재는 카드 승인 없는 금액 확인 단계이고, 연동 후에는 결제금이 픽 완료 확인 전까지 결제대금예치(에스크로)로 보관됩니다. 매칭 전 취소·매칭 실패 시 전액 자동 환불됩니다.",
     },
     {
         "q": "사업자 정보와 신고 현황은 어디서 확인하나요?",
-        "a": "픽런은 이동·전달만 중개하는 통신판매중개자입니다. 상호 픽런 · 대표 신인선 · 사업자등록번호 654-05-03925 · 사업장 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌) · 대표 전화 010-2715-3499 · 이메일 pickrun.kr@gmail.com. 통신판매업 신고를 진행 중이며(2027년 1월 접수 예정), 위치기반서비스 사업 신고는 보완 진행 중입니다. 신고번호가 발급되면 내 정보의 [사업자정보확인]과 공지사항에 바로 표시합니다.",
+        "a": "픽런은 이동·전달만 중개하는 통신판매중개자입니다. 상호 픽런 · 대표 신인선 · 사업자등록번호 654-05-03925 · 사업장 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌) · 이메일 pickrun.kr@gmail.com. 통신판매업 신고를 진행 중이며(2027년 1월 접수 예정), 위치기반서비스 사업 신고는 보완 진행 중입니다. 신고번호가 발급되면 내 정보의 [사업자정보확인]과 공지사항에 바로 표시합니다.",
     },
 )
 INQUIRY_FIELDS = ("매칭", "정산·결제", "채팅", "안전·신고", "기타")
@@ -9741,10 +9792,10 @@ SCAN_ITEM_WORDS = (
     "옷", "책", "화분", "노트북", "모니터", "의자", "책상", "반찬", "식빵", "빵", "약", "우유", "커피",
     "아메리카노", "라떼", "음료", "장보기", "쇼핑백", "가방", "소형가전", "에어프라이어", "선풍기",
     "프린터", "박스", "차키", "키", "우산", "과일", "정육", "생수", "물티슈", "색연필", "스케치북",
-    "문구", "장난감", "공구", "밥", "도시락",
+    "문구", "장난감", "공구", "밥", "도시락", "연필", "지우개", "공책", "노트", "가위", "풀",
 )
 SCAN_VEHICLE_WORDS = ("케이크", "꽃", "유리", "액자", "TV", "모니터", "냉장고", "수평", "넘어지면")
-SCAN_DOOR_WORDS = ("문 앞", "문앞", "도어픽", "경비실", "택배함", "무인택배", "비대면", "놓아")
+SCAN_DOOR_WORDS = ("문 앞", "문앞", "도어픽", "경비실", "택배함", "무인택배", "비대면", "놓아", "맡겨", "후문", "정문", "관리실")
 SCAN_PLACE_HINTS = ("역", "출구", "동", "아파트", "단지", "마트", "편의점", "카페", "학교", "병원",
                     "사무실", "가게", "빌딩", "호", "로", "길", "광장", "터미널", "공원")
 
@@ -9773,10 +9824,10 @@ def _scan_flat(text):
     return re.sub(r"\s*([,.!?~·])\s*", r"\1", t)
 
 
-_SCAN_UNIT = r"(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분)"
-_SCAN_ITEM_UNIT = r"(?:잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트)"
+_SCAN_UNIT = r"(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분|자루|봉|모둠|묶음)"
+_SCAN_ITEM_UNIT = r"(?:잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|자루|봉|모둠)"
 _SCAN_UNIT_CHARS = ("번", "호", "동", "층", "잔", "벌", "개", "켤레", "컬레", "팩", "병", "봉지", "장",
-                    "권", "통", "조각", "인분", "세트", "박스", "줄", "시", "분")
+                    "권", "통", "조각", "인분", "세트", "박스", "줄", "시", "분", "자루", "봉", "모둠")
 
 
 def _scan_pretty(s):
@@ -9785,8 +9836,8 @@ def _scan_pretty(s):
     s = re.sub(r"^(?:주소|출발지|도착지|from|to)\s*[:：]?\s*", "", s, flags=re.I)
     s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
     s = re.sub(r"([가-힣])(\d)", r"\1 \2", s)
-    s = re.sub(r"(\d)(?!(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분))(?=[가-힣])", r"\1 ", s)
-    s = re.sub(r"(\d(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분))(?=[가-힣])", r"\1 ", s)
+    s = re.sub(r"(\d)(?!(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분|자루|봉|모둠))(?=[가-힣])", r"\1 ", s)
+    s = re.sub(r"(\d(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분|자루|봉|모둠))(?=[가-힣])", r"\1 ", s)
     s = re.sub(r"(출구|정문|후문|역|앞)(?=[가-힣])", r"\1 ", s)
     s = re.sub(r"(인천|김포)(서구|계양구|부평구|검단구|서해구)", r"\1 \2 ", s)
     s = re.sub(r"(김포시|인천시|인천광역시)(?=[가-힣]{2,})", r"\1 ", s)
@@ -10123,6 +10174,7 @@ _SCAN_MEMO_CUES = (
     "문고리", "관리실", "조심", "살살", "세워", "눕히", "얼지", "냉장", "챙겨", "확인 후",
     "전화", "연락", "문자", "도착하면", "도착 전", "계단", "엘리베이터",
     "어깨", "손잡이", "기대", "두고", "놓아", "놔주", "전해", "문 밖", "로비",
+    "맡겨", "갖다줘", "갖다", "와주세요", "와줘", "가주세요", "전해줘", "전달해줘", "후문", "정문",
 )
 
 
@@ -10324,6 +10376,20 @@ def parse_scan_text(text):
         if mm:
             out["item"] = mm.group(1)
             out["matched"].append("물건")
+    if piv:
+        # v4.5.93 ⑧ ‘…에서 [물건] 사서’ — 사전에 없는 물건도 이 구간을 물건으로 쓰고,
+        # 사전 낱말이 가게 이름(빵집→빵·문구점→문구)에서 잘못 잡혔으면 구간 값으로 바로잡습니다.
+        _pl = piv[0]
+        _mfs = list(re.finditer(r"(?:에서|부터)", _pl))
+        _seg = _pl[_mfs[-1].end():] if _mfs else ""
+        _seg = re.sub(r"(?:좀|을|를|이|가|은|는)$", "", _seg).strip()
+        _seg = re.sub(r"^\d+\s*학년\s*", "", _seg)
+        if _mfs and 1 <= len(_seg) <= 30 and not re.search(r"(?:까지|으로|로)\s*[가-힣]", _seg[:8]):
+            _seg_item = _scan_pretty(_seg)[:20]
+            if (not out["item"]) or (out["item"] not in _seg_item and _seg_item not in out["item"]):
+                out["item"] = _seg_item
+                if "물건" not in out["matched"]:
+                    out["matched"].append("물건")
 
     # 6) 차량 수평 · 도어픽
     if any(w in (flat + " " + out["item"]) for w in SCAN_VEHICLE_WORDS) or out["item"] in ("케이크", "꽃", "꽃다발"):
