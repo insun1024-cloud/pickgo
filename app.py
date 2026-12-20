@@ -49,7 +49,26 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.93"
+APP_VERSION = "4.5.94"
+
+# v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
+#   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
+REVIEW_ACCOUNTS = {
+    "owner": ("u_review_owner", "픽런심사요청", "19900101"),
+    "runner": ("u_review_runner", "픽런심사러너", "19900102"),
+}
+REVIEW_UIDS = {v[0] for v in REVIEW_ACCOUNTS.values()}
+
+# v4.5.94 사용자 신고 사유 — 픽 상세·채팅 공용
+REPORT_REASONS = (
+    "욕설·비하",
+    "노쇼·연락 두절",
+    "부적절한 요구·사진",
+    "직거래·계좌 유도",
+    "위협·불쾌감",
+    "허위 정보",
+    "기타",
+)
 
 # ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
@@ -1702,7 +1721,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v93";
+const CACHE_NAME = "pickrun-shell-v94";
 const SHELL = [
   "/",
   "/terms",
@@ -2774,6 +2793,22 @@ def get_db():
         )
         """
     )
+    # v4.5.94 사용자 간 신고 접수 — 픽 상세·채팅에서 사유를 골라 접수합니다.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS user_reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            reporter_id TEXT NOT NULL,
+            target_id TEXT NOT NULL DEFAULT '',
+            target_nick TEXT DEFAULT '',
+            call_id TEXT DEFAULT '',
+            reason TEXT NOT NULL DEFAULT '',
+            detail TEXT DEFAULT '',
+            status TEXT DEFAULT '접수',
+            created_at INTEGER NOT NULL
+        )
+        """
+    )
     # ── v4.5.53 거래 코어 ──────────────────────────────────────────────
     # 상태 이벤트 로그: 배정·출발·도착·전달·취소를 서버 시각으로 남깁니다.
     # 채팅 탭을 없앤 만큼 '무슨 일이 있었는지'를 이용 확인증 하나로 설명합니다.
@@ -3135,6 +3170,14 @@ def get_db():
     conn.execute(
         "DELETE FROM chats WHERE call_id LIKE 'demo_talk_%' AND sender_id NOT LIKE 'seed_%' AND sender_id <> 'me'"
     )
+    # v4.5.94 앱스토어·플레이스토어 심사용 테스트 계정 2개(요청자 1 · 픽러너 1)를 항상 준비합니다.
+    # 로그인은 닉네임 + 생년월일(8자리) 방식 그대로이며, 심사 계정은 예시 픽을 숨긴 실제 모드로 엽니다.
+    for _rid, _rnick, _rbirth in REVIEW_ACCOUNTS.values():
+        conn.execute(
+            "INSERT OR IGNORE INTO users (user_id, nickname, verified, auth_method, birthdate, adult_ok) "
+            "VALUES (?, ?, 0, 'review', ?, 1)",
+            (_rid, _rnick, _rbirth),
+        )
     conn.commit()
     return conn
 
@@ -3246,6 +3289,18 @@ def serialize_calls(conn, uid=None):
     chat_counts = {r["call_id"]: r["n"] for r in conn.execute(
         "SELECT call_id, COUNT(*) AS n FROM chats GROUP BY call_id").fetchall()}
     public_routes = _public_route_rows(conn)
+    # v4.5.94 차단한 사용자의 픽은 목록에서 숨깁니다(신규 픽·톡에서도 보이지 않음).
+    blocked_ids = set()
+    if uid:
+        blocked_ids = {r["target_id"] for r in conn.execute(
+            "SELECT target_id FROM blocks WHERE owner_id = ?", (uid,)).fetchall()}
+    # v4.5.94 완료 카드 실제 실적 — 하드코딩(VIP Lv.3 · 누적 18건 · 4.9) 대신 실제 DB 값만 씁니다.
+    done_owner = {r[0]: int(r[1] or 0) for r in conn.execute(
+        "SELECT owner_id, COUNT(*) FROM calls WHERE status = 'done' GROUP BY owner_id").fetchall()}
+    done_picker = {r[0]: int(r[1] or 0) for r in conn.execute(
+        "SELECT picker_id, COUNT(*) FROM calls WHERE status = 'done' AND picker_id IS NOT NULL AND picker_id != '' GROUP BY picker_id").fetchall()}
+    rating_map = {r[0]: (float(r[1] or 0), int(r[2] or 0)) for r in conn.execute(
+        "SELECT target_id, AVG(stars), COUNT(*) FROM reviews GROUP BY target_id").fetchall()}
     # v4.5.65 다건 1건 집중 — 서버가 '지금 할 1건'을 정합니다(코스 순번이 가장 앞선 진행 건).
     course_current = None
     course_best = None
@@ -3272,6 +3327,12 @@ def serialize_calls(conn, uid=None):
     for r in rows:
         d = dict(r)
         d.pop("contact", None)
+        # v4.5.94 내가 차단한 사용자의 공개 픽은 아예 내려보내지 않습니다.
+        if blocked_ids and d.get("status") == "open" and d.get("owner_id") in blocked_ids:
+            continue
+        # v4.5.94 심사 계정은 예시 픽(call_seed_*)을 빼고 실제 거래만 봅니다.
+        if uid in REVIEW_UIDS and str(d.get("id") or "").startswith("call_seed_"):
+            continue
         # 진행 중인 남의 픽은 위 쿼리에서 이미 빠지지만, 한 번 더 상태로 확인합니다.
         if d.get("status") != "open" and uid and d.get("owner_id") != uid and d.get("picker_id") != uid:
             continue
@@ -3362,6 +3423,17 @@ def serialize_calls(conn, uid=None):
             d["to_loc"] = mask_detail_addr(d.get("to_loc"))
             d["detail_from"] = ""
             d["detail_to"] = ""
+        # v4.5.94 실제 완료 건수·평점만 — 신규 계정은 0건(화면에서 숨김)
+        _oc = done_owner.get(d.get("owner_id") or "", 0)
+        _pc = done_picker.get(d.get("picker_id") or "", 0) if d.get("picker_id") else 0
+        _pr = rating_map.get(d.get("picker_id") or "", (0.0, 0))
+        _orr = rating_map.get(d.get("owner_id") or "", (0.0, 0))
+        d["owner_done_count"] = _oc
+        d["picker_done_count"] = _pc
+        d["picker_rating"] = round(_pr[0], 1) if _pr[1] else 0
+        d["picker_review_count"] = _pr[1]
+        d["owner_rating"] = round(_orr[0], 1) if _orr[1] else 0
+        d["owner_review_count"] = _orr[1]
         out.append(d)
     return out
 
@@ -3889,7 +3961,8 @@ def load():
     conn = get_db()
     try:
         calls = serialize_calls(conn, uid)
-        return jsonify(calls=calls, recent_done=RECENT_DONE, uid=uid)
+        return jsonify(calls=calls, recent_done=RECENT_DONE, uid=uid,
+                       review_mode=bool(uid in REVIEW_UIDS))
     finally:
         conn.close()
 
@@ -3927,7 +4000,8 @@ def me():
         user = dict(row) if row else None
         calls = serialize_calls(conn, uid)
         trust = battery_state((user or {}).get("warning_count", 0), (user or {}).get("praise_count", 0))
-        return jsonify(user=user, uid=uid, calls=calls, recent_done=RECENT_DONE, trust=trust)
+        return jsonify(user=user, uid=uid, calls=calls, recent_done=RECENT_DONE, trust=trust,
+                       review_mode=bool(uid in REVIEW_UIDS))
     finally:
         conn.close()
 
@@ -4275,7 +4349,8 @@ def auto_reopen_reserved(conn):
         conn.execute(
             "UPDATE calls SET status = 'open', step = 0, picker_id = NULL, picker_nick = NULL, "
             "reserved = 0, reserved_until = 0, started_at = 0, planned_done_at = 0, "
-            "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?", (r["id"],),
+            "reopened_at = ?, "
+            "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?", (now, r["id"]),
         )
         _log_event(conn, r["id"], "reserved_expired", "system",
                    "예약 시각까지 출발 미클릭 · 자동 재오픈")
@@ -4796,6 +4871,7 @@ def step_call(cid):
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     action = data.get("action", "next")
+    cancel_reason = str(data.get("reason") or "").strip()[:40]
     conn = get_db()
     try:
         row = conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
@@ -4814,7 +4890,7 @@ def step_call(cid):
                 _expire_safe_links(conn, cid, "canceled")
                 # v4.5.32 취소 즉시 픽러너 위치 좌표 파기 (LBS 신고 기준)
                 _purge_runner_location(conn, cid)
-                _log_event(conn, cid, "canceled", "owner", "매칭 전 취소 · 전액 환불")
+                _log_event(conn, cid, "canceled", "owner", "매칭 전 취소 · 전액 환불" + (" · " + cancel_reason if cancel_reason else ""))
                 conn.commit()
                 return jsonify(ok=True, refunded=True, calls=serialize_calls(conn, uid))
             if not (is_owner or is_picker):
@@ -4855,7 +4931,7 @@ def step_call(cid):
                 (1 if is_picker else 0, int(time.time()) if is_picker else 0, cid),
             )
             _revoke_track_links(conn, cid, int(time.time()))
-            _log_event(conn, cid, "canceled", "picker" if is_picker else "owner", "매칭 해제 · 무료")
+            _log_event(conn, cid, "canceled", "picker" if is_picker else "owner", "매칭 해제 · 무료" + (" · " + cancel_reason if cancel_reason else ""))
             # v4.5.32 매칭이 풀리면 픽러너 위치도 즉시 파기
             _purge_runner_location(conn, cid)
         else:
@@ -5404,11 +5480,21 @@ def get_chat(cid):
         if row and row["status"] in ("active", "done"):
             if uid not in (row["owner_id"], row["picker_id"]):
                 return jsonify(ok=False, error="이 픽의 당사자만 대화를 볼 수 있어요."), 403
+        blocked_others = {r["target_id"] for r in conn.execute(
+            "SELECT target_id FROM blocks WHERE owner_id = ?", (uid,)).fetchall()}
+        if row and blocked_others:
+            peer = row["picker_id"] if row["owner_id"] == uid else row["owner_id"]
+            if peer and peer in blocked_others:
+                return jsonify(ok=False, blocked=True,
+                               error="차단한 사용자예요 · 차단을 해제하면 다시 대화할 수 있어요."), 403
         rows = conn.execute(
             "SELECT id, sender_id, sender_nick, message, photo, masked, created_at FROM chats WHERE call_id = ? ORDER BY id ASC",
             (cid,),
         ).fetchall()
         msgs = [dict(r) for r in rows]
+        # v4.5.94 차단한 사용자가 보낸 메시지는 숨깁니다.
+        if blocked_others:
+            msgs = [m for m in msgs if m.get("sender_id") not in blocked_others]
         if is_demo_room(cid):
             # v4.5.50 데모 대화방은 예시(seed) 메시지만 — 방문자가 보낸 메시지는 다른 사람에게 보이지 않습니다.
             msgs = [m for m in msgs if str(m.get("sender_id") or "") in ("me",) or str(m.get("sender_id") or "").startswith("seed_")]
@@ -5436,6 +5522,13 @@ def post_chat(cid):
         if row and row["status"] in ("active", "done"):
             if uid not in (row["owner_id"], row["picker_id"]):
                 return jsonify(ok=False, error="이 픽의 당사자만 대화할 수 있어요."), 403
+        if row:
+            peer = row["picker_id"] if row["owner_id"] == uid else row["owner_id"]
+            if peer and conn.execute(
+                "SELECT 1 FROM blocks WHERE owner_id = ? AND target_id = ?", (uid, peer)
+            ).fetchone():
+                return jsonify(ok=False, blocked=True,
+                               error="차단한 사용자에게는 메시지를 보낼 수 없어요."), 403
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "김포 번개 픽러너"
         made = {"id": int(time.time() * 1000), "sender_id": uid, "sender_nick": nick,
@@ -5499,8 +5592,8 @@ MATCH_NUDGE_SEC = int(os.environ.get("MATCH_NUDGE_SEC") or 300)
 MATCH_RAISE_STEPS = (500, 1000, 2000)   # 칩 3개 · 기본 선택 없음 · +3,000 이상 없음
 MATCH_RAISE_MAX = 2                      # 같은 화면 반복 금지(증액 최대 2회)
 BOUNDARY_MIN_M, BOUNDARY_MAX_M = 200, 5000
-# v4.5.78 지도 기본 반경 300m — 0건이면 500m·가는 길 픽으로 자동 확장 (v4.5.82 300m 원복)
-BOUNDARY_DEFAULT_M = 500
+# v4.5.94 지도 기본 반경 = 홈(도보 300m)과 통일 — 0건이면 지도만 자동 확장
+BOUNDARY_DEFAULT_M = 300
 
 
 def _ensure_extra(conn, cid):
@@ -5790,6 +5883,51 @@ def quick_chat(cid):
             (cid,),
         ).fetchall()
         return jsonify(ok=True, key=key, message=msg, chat=[dict(r) for r in rows])
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/delay-notify")
+def delay_notify(cid):
+    """v4.5.94 픽러너 지연 알림 — 5·10·20분 원터치: 요청자에게 채팅과 푸시를 바로 보냅니다."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    try:
+        mins = int(data.get("minutes") or 0)
+    except (TypeError, ValueError):
+        mins = 0
+    if mins not in (5, 10, 20):
+        return jsonify(ok=False, error="5분·10분·20분 중에서 골라 주세요."), 400
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["picker_id"] != uid:
+            return jsonify(ok=False, error="이 픽을 맡은 픽러너만 지연 알림을 보낼 수 있어요."), 403
+        if row["status"] != "active":
+            return jsonify(ok=False, error="진행 중인 픽에서만 지연 알림을 보낼 수 있어요."), 400
+        nick = row["picker_nick"] or "픽러너"
+        msg = f"도착이 약 {mins}분 늦어질 것 같아요 · 양해 부탁드려요"
+        conn.execute(
+            "INSERT INTO chats (call_id, sender_id, sender_nick, message, masked, created_at) "
+            "VALUES (?, ?, ?, ?, 0, ?)",
+            (cid, uid, nick, "[지연 알림] " + msg, int(time.time())),
+        )
+        _log_event(conn, cid, "delay_notice", nick, f"{mins}분 지연 알림")
+        sent = 0
+        try:
+            sent = push_to_user(conn, row["owner_id"] or "", {
+                "title": f"픽러너 지연 알림 · 약 {mins}분",
+                "body": f"{nick}: 도착이 약 {mins}분 늦어질 것 같아요.",
+                "url": f"/?tab=my_picks&call={cid}",
+                "tag": f"pickrun-{cid}-delay",
+            })
+        except Exception:
+            sent = 0
+        conn.commit()
+        return jsonify(ok=True, minutes=mins, sent=sent,
+                       message=f"요청자에게 {mins}분 지연 알림을 보냈어요")
     finally:
         conn.close()
 
@@ -6782,61 +6920,159 @@ def _josa_ro(word):
     return "로"
 
 
+# -*- coding: utf-8 -*-
+# v4.5.94 /track 게스트 페이지 — 카카오맵(키 있으면) + P→ 공식 로고 + Pretendard + 약 250m 흐림 + 완료 410
+LOGO_PATHS_SVG = (
+    '<path fill="#032456" fill-rule="evenodd" d="M188.4 23.66 L343.66 41.96 C406.62 49.41 455.53 100.21 464.06 167.02 C472.59 233.83 438.72 300.87 380.69 332.04 L432.62 374.48 C433.94 375.55 434.66 377.19 434.56 378.88 C434.47 380.57 433.57 382.11 432.15 383.03 L308.82 462.97 C306.63 464.38 303.83 464.38 301.65 462.96 C299.47 461.54 298.33 458.97 298.74 456.4 L302.47 433.1 C302.75 431.38 302.2 429.63 300.99 428.37 C299.78 427.11 298.06 426.5 296.33 426.7 L183.35 440.07 C181.21 468.08 157.67 489.59 129.58 489.21 L78.89 488.53 C68.82 488.39 59.33 483.75 53.03 475.88 C46.74 468.01 44.3 457.73 46.38 447.87 L126.48 68.11 C132.51 39.51 159.37 20.23 188.4 23.66 Z M231.284 220.763 L239.346 182.606 C240.602 176.662 246.439 172.861 252.382 174.117 L281.734 180.318 C323.219 189.083 330.185 207.389 327.285 221.116 C324.385 234.843 310.609 248.766 269.125 240.001 L239.773 233.799 C233.829 232.544 230.028 226.707 231.284 220.763 Z"/>'
+    '<path fill="#FEBC0B" fill-rule="evenodd" d="M186.59 42.66 L341.16 60.79 C397.19 67.3 440.06 113.73 445.74 174.05 C451.42 234.38 418.48 293.59 365.41 318.48 L325.76 287.71 L317.43 336.51 L219.34 336.02 C208.37 335.97 198.75 343.34 195.94 353.94 L187.64 385.3 C186.45 389.79 183 393.34 178.54 394.65 L122.5 411.1 L187.77 410.41 C196.47 410.32 203.96 404.22 205.81 395.71 L213.01 362.64 C214 358.11 218.04 354.9 222.68 354.95 L332.57 356.3 L337.79 325.63 C338.22 323.09 337.26 320.52 335.27 318.88 L390.55 364.27 C399.86 371.92 413.06 372.64 423.14 366.04 L320.24 433.32 L324.54 404.21 L182.92 420.97 C175.69 421.83 169.52 426.61 166.89 433.4 L159.81 451.72 C155.53 462.78 144.89 470.05 133.04 470.02 L94.5 469.92 C86.31 469.9 78.56 466.19 73.42 459.82 C68.27 453.45 66.26 445.1 67.96 437.09 L145.14 72.46 C149.19 53.31 167.15 40.4 186.59 42.66 Z M212.695 216.836 L220.757 178.678 C224.182 162.467 240.099 152.102 256.310 155.527 L285.662 161.729 C342.018 173.636 350.581 202.765 345.874 225.043 C341.168 247.321 321.553 270.497 265.197 258.591 L235.845 252.389 C219.634 248.964 209.270 233.046 212.695 216.836 Z"/>'
+)
+
+TRACK_PAGE_CSS = """
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=4594') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
+.tk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 12px}
+.tk-brand{display:inline-flex;align-items:center;gap:7px;font-size:18px;font-weight:800;color:#032456}
+.tk-logo{display:block;flex:0 0 auto}
+.tk-pill{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E8EF;color:#334155;font-size:12px;font-weight:700}
+.tk-pill i{width:6px;height:6px;border-radius:50%;background:#FFC800}
+.tk-card{margin-top:2px;background:#FFFFFF;border:1px solid #E3E8EF;border-radius:20px;padding:18px 16px 14px;box-shadow:0 2px 10px rgba(15,30,60,.05)}
+.tk-eta{font-size:28px;font-weight:800;letter-spacing:-0.035em;color:#0F1E3C;line-height:1.2}
+.tk-sub{margin-top:4px;font-size:13.5px;font-weight:600;color:#5B6675}
+.tk-steps{display:flex;gap:5px;margin-top:14px}
+.tk-st{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#8B95A1}
+.tk-st i{display:block;width:100%;height:4px;border-radius:99px;background:#E6EAF0}
+.tk-st.done i{background:#0F1E3C}.tk-st.on i{background:#FFC800}
+.tk-st.on{color:#0F1E3C}.tk-st.done{color:#0F1E3C}
+.tk-map{margin-top:14px;height:240px;border-radius:16px;overflow:hidden;background:#EDF1F6;border:1px solid #E3E8EF;position:relative}
+.tk-map.tk-ph{display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;color:#7B8794;font-weight:700;font-size:12.5px}
+.tk-dot{width:16px;height:16px;border-radius:50%;background:#0F1E3C;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,30,60,.35),0 0 0 2px rgba(255,200,0,.55)}
+.tk-dot-ov{background:none;border:0}
+.tk-cap{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5B6675}
+.tk-cap i{width:8px;height:8px;border-radius:50%;background:#FFC800;box-shadow:0 0 0 3px rgba(255,200,0,.20)}
+.tk-rows{margin-top:10px}
+.tk-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1F5;font-size:13px;color:#5B6675;font-weight:600}
+.tk-row:last-child{border-bottom:0}.tk-row b{font-weight:800;color:#0F1E3C;text-align:right}
+.tk-refresh{margin-top:4px;font-size:12px;color:#8B95A1;font-weight:600}
+.tk-privacy{margin-top:12px;font-size:12px;color:#6B7684;line-height:1.55}
+.tk-privacy b{color:#334155;font-weight:800}
+.tk-cta-row{display:flex;gap:8px;margin-top:12px}
+.tk-cta{display:block;flex:1;text-align:center;text-decoration:none;padding:13px 10px;border-radius:13px;background:#0F1E3C;color:#FFFFFF;font-weight:800;font-size:13.5px}
+.tk-cta.ghost{background:#FFFFFF;color:#0F1E3C;border:1px solid #D7DEE8}
+.tk-foot{margin-top:16px;text-align:center;font-size:11px;color:#8B95A1;line-height:1.6}
+.tk-body.tk-center .tk-wrap{padding-top:calc(26px + env(safe-area-inset-top))}
+.tk-closed{padding:24px 16px 18px;text-align:center}
+.tk-closed-ic{width:64px;height:64px;margin:0 auto 12px;border-radius:18px;background:#F2F4F7;display:flex;align-items:center;justify-content:center}
+.tk-closed h1{font-size:19px;font-weight:800;margin:0 0 6px;color:#0F1E3C}
+.tk-closed p{margin:0 auto;max-width:320px;font-size:13px;font-weight:600;color:#5B6675}
+.tk-note-box{margin-top:16px;background:#F7F8FA;border:1px solid #E9EDF2;border-radius:14px;padding:14px;text-align:left;font-size:12.5px;color:#4E5968;line-height:1.6}
+.tk-note-box b{color:#0F1E3C}
+.tk-closed .tk-cta{margin-top:14px}
+"""
+
+
+def _track_logo_svg(size=30):
+    # v4.5.94 공식 P→ 로고(static/logo.svg와 같은 벡터)를 인라인으로 — 게스트 페이지 첫인상 통일.
+    return ('<svg class="tk-logo" viewBox="0 0 512 512" width="%d" height="%d" aria-hidden="true" focusable="false">'
+            % (size, size)) + LOGO_PATHS_SVG + '</svg>'
+
+
+def _track_head(title, refresh_sec=0):
+    e = html_lib.escape
+    refresh = ('<meta http-equiv="refresh" content="%d">' % int(refresh_sec)) if refresh_sec else ""
+    return (
+        '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n'
+        '<meta name="theme-color" content="#FFFFFF">\n'
+        '<meta name="robots" content="noindex, nofollow">\n'
+        '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=4594">\n'
+        '<title>' + e(title) + '</title>\n'
+        '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
+    )
+
+
 def _track_closed_html(title, line):
     e = html_lib.escape
-    return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="strict-origin">
-<title>픽런 위치 공유 · {e(title)}</title>
-<style>
-*{{box-sizing:border-box}}body{{margin:0;background:#F3F4F6;color:#191F28;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.025em;line-height:1.5}}
-.wrap{{max-width:430px;margin:0 auto;padding:56px 20px 40px;text-align:center}}
-.mark{{width:52px;height:52px;margin:0 auto 16px;border-radius:14px;background:#FFFFFF;border:1px solid #E5E8EB;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#111827}}
-h1{{font-size:18px;font-weight:800;margin:0 0 8px}}
-p{{margin:0 auto;max-width:330px;font-size:13px;font-weight:600;color:#6B7684}}
-.card{{margin-top:18px;background:#fff;border:1px solid #EEF0F3;border-radius:14px;padding:16px;text-align:left;font-size:12.5px;color:#4E5968;line-height:1.6}}
-.cta{{margin-top:16px;display:block;text-decoration:none;padding:13px 10px;border-radius:12px;background:#111827;color:#fff;font-weight:800;font-size:13.5px}}
-.foot{{margin-top:22px;font-size:11px;color:#AEB6C0;line-height:1.6}}
-</style></head><body><div class="wrap">
-<div class="mark">P</div>
-<h1>{e(title)}</h1>
-<p>{e(line)}</p>
-<div class="card"><b style="color:#191F28">안전하게 닫혔어요</b><br>위치 공유는 픽러너가 동의한 픽에서만, 픽업 후~도착 전까지만 열려요.<br>픽이 끝나거나 취소·중단되면 바로 닫히고 정확한 주소·전화번호·이름·물건·금액은 보여 주지 않아요.</div>
-<a class="cta" href="/">픽런 열기</a>
-<div class="foot">픽런(PickRun) · 대표 신인선 · 사업자등록번호 654-05-03925<br>인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)</div>
-</div></body></html>"""
+    return (_track_head("픽런 위치 공유 · " + title) + """
+<body class="tk-body tk-center">
+<div class="tk-wrap">
+  <header class="tk-head"><span class="tk-brand">""" + _track_logo_svg(32) + """<b>픽런</b></span><span class="tk-pill">위치 공유</span></header>
+  <div class="tk-card tk-closed">
+    <div class="tk-closed-ic">""" + _track_logo_svg(40) + """</div>
+    <h1>""" + e(title) + """</h1>
+    <p>""" + e(line) + """</p>
+    <div class="tk-note-box"><b>안전하게 닫혔어요</b><br>위치 공유는 픽러너가 동의한 픽에서만, 픽업 후~도착 전까지만 열려요.<br>픽이 끝나거나 취소·중단되면 바로 닫히고 정확한 주소·전화번호·이름·물건·금액은 보여 주지 않아요.</div>
+    <a class="tk-cta" href="/">픽런 열기</a>
+  </div>
+  <div class="tk-foot">픽런(PickRun) · 대표 신인선 · 사업자등록번호 654-05-03925<br>인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)</div>
+</div></body></html>""")
 
 
 def _track_waiting_html(p):
     e = html_lib.escape
-    return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="strict-origin">
-<meta http-equiv="refresh" content="15">
-<title>픽런 위치 공유 · 픽업 전</title>
-<style>
-*{{box-sizing:border-box}}body{{margin:0;background:#F2F4F6;color:#191F28;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45}}
-.wrap{{max-width:430px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 32px}}
-.brand{{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}}
-.brand i{{width:26px;height:26px;border-radius:9px;background:#FFC800;display:inline-block}}
-.card{{margin-top:14px;background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:22px 16px;text-align:center}}
-.ic{{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#FFF8DB;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#111827}}
-h1{{font-size:18px;font-weight:800;margin:0 0 6px}}
-.sub{{font-size:13px;font-weight:600;color:#6B7684}}
-.privacy{{margin-top:12px;font-size:12px;color:#70737C;line-height:1.55}}
-.foot{{margin-top:16px;text-align:center;font-size:11px;color:#8B95A1;line-height:1.6}}
-</style></head><body><div class="wrap">
-<div class="brand"><i></i>픽런</div>
-<div class="card">
-  <div class="ic">P</div>
-  <h1>아직 위치를 보여 줄 수 없어요</h1>
-  <div class="sub">{e(p.get('message') or '픽러너가 물건을 집은 뒤부터 위치가 보여요')}<br>픽업 후부터 도착 전까지만 동네 반경으로 보여요.</div>
-</div>
-<div class="privacy">이 화면은 픽업 후 ~ 도착 전까지만 열려요. 정확한 위치가 아닌 <b>약 250m 반경</b>과 <b>분 단위 도착 예정</b>만 보여 주고, 주소·전화번호·이름·물건·금액은 표시하지 않아요.</div>
-<div class="foot">픽런(PickRun) · 통신판매중개자 · 운송 심부름만 중개<br>15초마다 자동으로 새로고침돼요</div>
-</div></body></html>"""
+    return (_track_head("픽런 위치 공유 · 픽업 전", refresh_sec=15) + """
+<body class="tk-body tk-center">
+<div class="tk-wrap">
+  <header class="tk-head"><span class="tk-brand">""" + _track_logo_svg(32) + """<b>픽런</b></span><span class="tk-pill">위치 공유</span></header>
+  <div class="tk-card tk-closed">
+    <div class="tk-closed-ic">""" + _track_logo_svg(40) + """</div>
+    <h1>아직 위치를 보여 줄 수 없어요</h1>
+    <p class="tk-sub">""" + e(p.get('message') or '픽러너가 물건을 집은 뒤부터 위치가 보여요') + """<br>픽업 후부터 도착 전까지만 동네 반경으로 보여요.</p>
+  </div>
+  <div class="tk-privacy">이 화면은 픽업 후 ~ 도착 전까지만 열려요. 정확한 위치가 아닌 <b>약 250m 반경</b>과 <b>분 단위 도착 예정</b>만 보여 주고, 주소·전화번호·이름·물건·금액은 표시하지 않아요.</div>
+  <div class="tk-foot">픽런(PickRun) · 통신판매중개자 · 운송 심부름만 중개<br>15초마다 자동으로 새로고침돼요</div>
+</div></body></html>""")
+
+
+def _track_map_assets(lat, lng):
+    # v4.5.94 게스트 지도 — 본 앱과 같은 카카오맵(키가 있을 때) + 250m 반경 원 · 실패 시 OSM 폴백.
+    key = (KAKAO_MAP_KEY or "").replace('"', "").replace("'", "")
+    if key:
+        script = (
+            "<script src=\"https://dapi.kakao.com/v2/maps/sdk.js?appkey=" + key + "&autoload=false\" "
+            "onerror=\"window.__tkMapFail=1\"></script>"
+            "<script>(function(){"
+            "var el=document.getElementById('tk-map');if(!el)return;"
+            "var lat=" + repr(float(lat)) + ",lng=" + repr(float(lng)) + ";"
+            "function osmFallback(){if(window.__tkOsm)return;window.__tkOsm=1;"
+            "var lk=document.createElement('link');lk.rel='stylesheet';lk.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(lk);"
+            "var sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';"
+            "sc.onload=function(){try{var m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});"
+            "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true}).addTo(m);"
+            "L.circle([lat,lng],{radius:250,color:'#0F1E3C',weight:1.5,opacity:.55,fillColor:'#FFC800',fillOpacity:.22}).addTo(m);"
+            "L.circle([lat,lng],{radius:60,color:'#0F1E3C',weight:2,opacity:.9,fillColor:'#FFC800',fillOpacity:.35}).addTo(m);"
+            "L.marker([lat,lng],{icon:L.divIcon({className:'tk-dot-ov',html:'<div class=\"tk-dot\"></div>',iconSize:[0,0]})}).addTo(m);"
+            "m.setView([lat,lng],14);setTimeout(function(){m.invalidateSize();},120);}catch(e){}};"
+            "document.head.appendChild(sc);}"
+            "function draw(){if(window.__tkMapFail||!window.kakao||!kakao.maps||!kakao.maps.Map){osmFallback();return;}"
+            "try{var k=window.kakao.maps;var c=new k.LatLng(lat,lng);"
+            "var m=new k.Map(el,{center:c,level:4});"
+            "new k.Circle({center:c,radius:250,strokeWeight:1.5,strokeColor:'#0F1E3C',strokeOpacity:0.55,fillColor:'#FFC800',fillOpacity:0.22}).setMap(m);"
+            "new k.Circle({center:c,radius:60,strokeWeight:2,strokeColor:'#0F1E3C',strokeOpacity:0.9,fillColor:'#FFC800',fillOpacity:0.4}).setMap(m);"
+            "new k.CustomOverlay({position:c,content:'<div class=\"tk-dot\"></div>',xAnchor:0.5,yAnchor:0.5}).setMap(m);"
+            "setTimeout(function(){try{m.relayout();}catch(e){}},120);"
+            "}catch(e){osmFallback();}}"
+            "if(window.kakao&&kakao.maps&&typeof kakao.maps.load==='function'){kakao.maps.load(draw);}else{setTimeout(draw,60);}"
+            "})();</script>"
+        )
+        return script
+    # 키가 없는 환경 — OSM(Leaflet)로 같은 모양(250m 원)을 그립니다.
+    script = (
+        "<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'>"
+        "<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>"
+        "<script>(function(){var el=document.getElementById('tk-map');if(!el||!window.L)return;"
+        "var lat=" + repr(float(lat)) + ",lng=" + repr(float(lng)) + ";"
+        "var m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,"
+        "doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});"
+        "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true}).addTo(m);"
+        "L.circle([lat,lng],{radius:250,color:'#0F1E3C',weight:1.5,opacity:.55,fillColor:'#FFC800',fillOpacity:.22}).addTo(m);"
+        "L.circle([lat,lng],{radius:60,color:'#0F1E3C',weight:2,opacity:.9,fillColor:'#FFC800',fillOpacity:.35}).addTo(m);"
+        "L.marker([lat,lng],{icon:L.divIcon({className:'tk-dot-ov',html:'<div class=\"tk-dot\"></div>',iconSize:[0,0]})}).addTo(m);"
+        "m.setView([lat,lng],14);setTimeout(function(){m.invalidateSize();},120);})();</script>"
+    )
+    return script
 
 
 def _track_page_html(p):
@@ -6850,82 +7086,39 @@ def _track_page_html(p):
         head = p.get("eta_text") or "도착 예정 확인 중"
         sub = "%s%s 가는 중이에요" % (p.get("town") or "", _josa_ro(p.get("town")))
     steps = "".join(
-        "<span class='st%s'><i></i>%s</span>" % (
+        "<span class='tk-st%s'><i></i>%s</span>" % (
             " done" if i < p.get("step", 0) else (" on" if i == p.get("step", 0) else ""), n)
         for i, n in enumerate(("배정", "픽업", "배달 이동", "도착"))
     )
     if has_loc:
         lat = float(approx["lat"]); lng = float(approx["lng"])
-        map_block = ("<div class='map' id='tk-map' data-lat='%s' data-lng='%s'></div>"
-                     "<div class='map-cap'><i></i>대략 250m 반경 · 정확한 위치가 아니에요</div>" % (lat, lng))
-        map_script = ("<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'>"
-                      "<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>"
-                      "<script>(function(){var el=document.getElementById('tk-map');if(!el||!window.L)return;"
-                      "var lat=parseFloat(el.dataset.lat),lng=parseFloat(el.dataset.lng);"
-                      "var m=L.map(el,{zoomControl:false,attributionControl:true,dragging:false,scrollWheelZoom:false,"
-                      "doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});"
-                      "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,"
-                      "attribution:'&copy; OpenStreetMap contributors',crossOrigin:true}).addTo(m);"
-                      "L.circle([lat,lng],{radius:250,color:'#111827',weight:1.5,opacity:.55,fillColor:'#FFC800',fillOpacity:.22}).addTo(m);"
-                      "L.circle([lat,lng],{radius:70,color:'#FFC800',weight:2,opacity:.9,fillColor:'#FFC800',fillOpacity:.35}).addTo(m);"
-                      "m.setView([lat,lng],14);setTimeout(function(){m.invalidateSize();},120);})();</script>")
+        map_block = ("<div class='tk-map' id='tk-map' data-lat='%s' data-lng='%s'></div>"
+                     "<div class='tk-cap'><i></i>대략 250m 반경 · 정확한 위치가 아니에요</div>" % (lat, lng))
+        map_script = _track_map_assets(lat, lng)
     else:
-        map_block = "<div class='map ph'><span>픽러너 위치를 받는 중이에요</span></div>"
+        map_block = "<div class='tk-map tk-ph'><span>픽러너 위치를 받는 중이에요</span></div>"
         map_script = ""
-    html = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="strict-origin">
-<meta http-equiv="refresh" content="20">
-<title>픽런 · 가는 길</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#F2F4F6;color:#191F28;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45}
-.wrap{max-width:430px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 32px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
-.brand i{width:26px;height:26px;border-radius:9px;background:#FFC800;display:inline-block}
-.card{margin-top:14px;background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:16px}
-.eta{font-size:26px;font-weight:800;letter-spacing:-0.03em}
-.sub{margin-top:3px;font-size:13px;font-weight:600;color:#70737C}
-.steps{display:flex;gap:4px;margin-top:14px}
-.steps .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:#8B95A1}
-.steps .st i{display:block;width:100%;height:4px;border-radius:99px;background:#E8EBEE}
-.steps .st.done i{background:#111827}.steps .st.on i{background:#FFC800}.steps .st.on{color:#111827}.steps .st.done{color:#111827}
-.map{margin-top:14px;height:230px;border-radius:14px;overflow:hidden;background:#EFF2F5;border:1px solid #E5E8EB}
-.map.ph{display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;color:#8B95A1;font-weight:700;font-size:12.5px}
-.map-cap{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#6B7684}
-.map-cap i{width:8px;height:8px;border-radius:99px;background:#FFC800;box-shadow:0 0 0 3px rgba(255,200,0,.2)}
-.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #EEF0F3;font-size:13px}
-.row:last-child{border-bottom:0}.row b{font-weight:700}
-.privacy{margin-top:12px;font-size:12px;color:#70737C;line-height:1.55}
-.foot{margin-top:16px;text-align:center;font-size:11px;color:#8B95A1;line-height:1.6}
-.note{margin-top:10px;font-size:11.5px;color:#8B95A1;font-weight:600}
-</style></head><body><div class="wrap">
-<div class="brand"><i></i>픽런</div>
-<div class="card">
-  <div class="eta">@@HEAD@@</div>
-  <div class="sub">@@SUB@@</div>
-  <div class="steps">@@STEPS@@</div>
-  @@MAP@@
-  <div style="margin-top:12px">
-    <div class="row"><span>도착 지역</span><b>@@TOWN@@</b></div>
-    <div class="row"><span>도착 예정</span><b>@@ETA@@</b></div>
-    <div class="row"><span>현재 진행</span><b>@@STEP@@</b></div>
-    <div class="row"><span>위치 표시</span><b>약 250m 반경</b></div>
+    html = (_track_head("픽런 · 가는 길", refresh_sec=20) + """
+<body class="tk-body">
+<div class="tk-wrap">
+  <header class="tk-head"><span class="tk-brand">""" + _track_logo_svg(32) + """<b>픽런</b></span><span class="tk-pill"><i></i>위치 공유 중</span></header>
+  <div class="tk-card">
+    <div class="tk-eta">""" + e(head) + """</div>
+    <div class="tk-sub">""" + e(sub) + """</div>
+    <div class="tk-steps">""" + steps + """</div>
+    """ + map_block + """
+    <div class="tk-rows">
+      <div class="tk-row"><span>도착 지역</span><b>""" + e(p.get("town") or "") + """</b></div>
+      <div class="tk-row"><span>도착 예정</span><b>""" + e(p.get("eta_text") or "") + """</b></div>
+      <div class="tk-row"><span>현재 진행</span><b>""" + e(p.get("step_label") or "") + """</b></div>
+      <div class="tk-row"><span>위치 표시</span><b>약 250m 반경</b></div>
+    </div>
+    <div class="tk-refresh">20초마다 자동으로 새로고침돼요</div>
   </div>
-  <div class="note">20초마다 자동으로 새로고침돼요</div>
-</div>
-<div class="privacy">이 화면은 <b>대략 250m 반경 위치·진행 단계·분 단위 도착 예정</b>만 보여 줍니다. 상세 주소(동·호수), 전화번호, 이름, 물건 이름, 금액, 사진은 표시하지 않아요.</div>
-<div class="foot">픽런(PickRun) · 통신판매중개자 · 운송 심부름만 중개<br>픽이 끝나거나 취소되면 이 링크는 바로 닫혀요 · 최대 3시간.</div>
-</div>@@SCRIPT@@</body></html>"""
-    html = (html
-            .replace("@@HEAD@@", e(head))
-            .replace("@@SUB@@", e(sub))
-            .replace("@@STEPS@@", steps)
-            .replace("@@MAP@@", map_block)
-            .replace("@@TOWN@@", e(p.get("town") or ""))
-            .replace("@@ETA@@", e(p.get("eta_text") or ""))
-            .replace("@@STEP@@", e(p.get("step_label") or ""))
-            .replace("@@SCRIPT@@", map_script))
+  <div class="tk-privacy">이 화면은 <b>대략 250m 반경 위치·진행 단계·분 단위 도착 예정</b>만 보여 줍니다. 상세 주소(동·호수), 전화번호, 이름, 물건 이름, 금액, 사진은 표시하지 않아요.</div>
+  <div class="tk-cta-row"><a class="tk-cta" href="/?ref=track-owner">나도 동네 심부름 올리기</a><a class="tk-cta ghost" href="/?ref=track-runner">출퇴근길 용돈 벌기</a></div>
+  <div class="tk-foot">픽런(PickRun) · 통신판매중개자 · 운송 심부름만 중개<br>픽이 끝나거나 취소되면 이 링크는 바로 닫혀요 · 최대 3시간</div>
+</div>""" + map_script + """</body></html>""")
     return html
 
 
@@ -9036,6 +9229,44 @@ def unblock_user(target):
         conn.close()
 
 
+@app.post("/api/reports")
+def report_user():
+    """v4.5.94 사용자 간 신고 — 사유 선택·접수(+원하면 동시에 차단)."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    reason = str(data.get("reason") or "").strip()
+    if reason not in REPORT_REASONS:
+        return jsonify(ok=False, error="신고 사유를 골라 주세요.", reasons=list(REPORT_REASONS)), 400
+    target = str(data.get("target_id") or "").strip()[:64]
+    nick = str(data.get("target_nick") or "").strip()[:30]
+    call_id = str(data.get("call_id") or "").strip()[:48]
+    detail = str(data.get("detail") or "").strip()[:200]
+    if not target:
+        return jsonify(ok=False, error="신고할 상대를 찾지 못했어요."), 400
+    if target == uid:
+        return jsonify(ok=False, error="본인은 신고할 수 없어요."), 400
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO user_reports (reporter_id, target_id, target_nick, call_id, reason, detail, status, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, '접수', ?)",
+            (uid, target, nick, call_id, reason, detail, int(time.time())),
+        )
+        block = bool(data.get("block"))
+        if block:
+            conn.execute(
+                "INSERT OR REPLACE INTO blocks (owner_id, target_id, target_nick, created_at) VALUES (?, ?, ?, ?)",
+                (uid, target, nick, int(time.time())),
+            )
+        conn.commit()
+        msg = "신고가 접수됐어요 · 확인 뒤 앱 내 채팅으로 알려 드려요"
+        if block:
+            msg = "신고 접수와 함께 차단했어요 · 이제 이 사용자의 픽·톡이 보이지 않아요"
+        return jsonify(ok=True, reason=reason, blocked=block, message=msg)
+    finally:
+        conn.close()
+
+
 ME_PREF_KEY = "prefs:{uid}"
 
 
@@ -10062,12 +10293,17 @@ def _scan_mask_pii(text, state):
 
 
 def _scan_extract_gate(text):
-    """공동현관 비밀번호 문구를 찾아 원문에서 지웁니다. 값은 저장하지 않습니다."""
+    """v4.5.94 공동현관·아파트 입구 비밀번호를 찾아 (남은 글, 숫자 4~8자리)를 돌려줍니다.
+    예) '#1234' · '비번 1234*' · '현관 0909' · '공동현관 비밀번호 2580#' → '2580'
+    없으면 빈 문자열을 돌려줍니다."""
     s = str(text or "")
-    hit = bool(_SCAN_GATE_RE.search(s))
-    if hit:
-        s = _SCAN_GATE_RE.sub(" ", s)
-    return s, hit
+    m = _SCAN_GATE_RE.search(s)
+    if not m:
+        return s, ""
+    digits = re.search(r"\d{4,8}", m.group(0))
+    pw = digits.group(0) if digits else ""
+    s = s[:m.start()] + " " + s[m.end():]
+    return s, pw
 
 
 def _scan_extract_time(text):
@@ -10220,7 +10456,8 @@ def parse_scan_text(text):
     state = {"masked": False}
     raw0 = str(text or "")
     raw0 = _scan_strip_chat_ui(raw0)
-    raw0, gate_hit = _scan_extract_gate(raw0)
+    raw0, gate_pw = _scan_extract_gate(raw0)
+    gate_hit = bool(gate_pw)
     raw0_masked = _scan_mask_pii(raw0, state)
     # 차단 문구는 원문(마스킹 전)에서 확인합니다
     block_m = _SCAN_BLOCK_RE.search(raw0)
@@ -10241,6 +10478,7 @@ def parse_scan_text(text):
            "reserve_flex": flex_kind,
            "vehicle": False, "doorpick": False, "price": 0, "weight_kg": 0.0, "matched": [],
            "masked": bool(state["masked"]), "gate_detected": bool(gate_hit),
+           "gate_code": gate_pw,
            "blocked": blocked, "blocked_reason": blocked_reason, "unsure": []}
     if not flat:
         out["unsure"] = ["from_loc", "to_loc", "item", "want_time", "memo"]
