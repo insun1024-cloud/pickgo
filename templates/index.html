@@ -19902,7 +19902,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v95</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v96</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -27478,7 +27478,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         listEl.innerHTML = emptySignHtml({
           mascot: false,
           icon: "search",
-          title: "김포·검단 픽러너가 대기 중이에요",
+          title: "주변 픽러너가 대기 중이에요",
           sub: "먼저 올려 보세요 · 가는 길인 픽러너에게 바로 알려 드려요<br>반경을 넓히면 더 많은 픽을 볼 수 있어요",
           actions: [{ label: "반경 넓혀 보기", on: "widenBoundary()" }]
         });
@@ -27491,7 +27491,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         listEl.innerHTML = emptySignHtml({
           mascot: false,
           icon: "search",
-          title: routeEmpty ? "내가 가는 길 위에 지금은 픽이 없어요" : "김포·검단 픽러너가 대기 중이에요",
+          title: routeEmpty ? "내가 가는 길 위에 지금은 픽이 없어요" : "주변 픽러너가 대기 중이에요",
           sub: routeEmpty
             ? "반경을 넓히거나 전체 픽에서 골라 보세요<br>가는 길과 겹치는 픽이 뜨면 +N분으로 표시돼요"
             : "먼저 올려 보세요 · 가는 길인 픽러너가 바로 담아가요<br>반경을 넓히면 더 많은 픽을 볼 수 있어요",
@@ -27504,7 +27504,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       listEl.innerHTML = emptySignHtml({
         mascot: false,
         icon: "search",
-        title: "김포·검단 픽러너가 대기 중이에요",
+        title: "주변 픽러너가 대기 중이에요",
         sub: "먼저 올려 보세요 · 가는 길인 픽러너가 바로 담아가요<br>내 주변 반경을 넓히면 더 많은 픽을 볼 수 있어요",
         actions: [{ label: "반경 넓혀 보기", on: "widenBoundary()" }, { label: "반경 1km", on: "setHomeRadius(1000)", ghost: true }]
       });
@@ -33673,7 +33673,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.95 업데이트 · 최종 완성판 · 경쟁사 최소형 4종 · 법적 방어선 · 요금 3,400원 하한 · 실클릭 버그 15건 수정", d: "2026.12.20", n: true,
+    { t: "v4.5.96 업데이트 · 잘림·겹침 전수 점검 · 홈 주소카드 두 줄 온전히 · 오늘 실수령 줄 정리 · 빈 화면 문구", d: "2026.12.21", n: true,
+      b: "실기기 화면에서 짚어 주신 잘림·겹침만 정밀하게 고쳤습니다. 기능과 v4.5.95 확정 스펙은 그대로입니다. 1) 홈 주소카드 — 옛 고정 높이(88px)와 overflow 숨김 때문에 도착지 줄이 반토막 나던 것을 풀어, 390×844·360×800 모두 출발지·도착지 두 줄과 나침반·검색·전환(⇅) 버튼이 1px도 잘리지 않습니다. 2) 러너 홈 맨 위 '오늘 N건 · 실수령 N원' 줄 — 비로그인 상태에서는 숨기고, 로그인한 픽러너에게만 짧은 한 줄(화면상 합계 · 입금액과 다를 수 있음)로 보여 360px에서도 잘리지 않습니다. 3) 빈 화면 — 다른 동네(예: 부천 상동→임학동)에서도 '김포·검단 픽러너'로 고정돼 있던 제목을 '주변 픽러너가 대기 중이에요'로 바꿨고, 0건 빈 화면에서는 '도보로 가기엔 너무 먼 픽 N건은 뺐어요' 배너를 숨겼습니다. 4) 픽 잡기·픽존 지도·올리기 1~3단계·내 픽·내 정보 전 화면을 390×844·360×780 실브라우저로 자동+육안 전수 점검해 가로 넘침·잘림·겹침을 함께 정리했습니다.", k: ["잘림 수정", "주소카드 두 줄", "빈 화면 문구"] },
+    { t: "v4.5.95 업데이트 · 최종 완성판 · 경쟁사 최소형 4종 · 법적 방어선 · 요금 3,400원 하한 · 실클릭 버그 15건 수정", d: "2026.12.20", n: false,
       b: "디자인과 기능 추가를 동결하고 실거래 단계로 넘어가는 최종 완성판입니다. 1) 선차감 없음·완료 확정 후 정산 — 완료사진 2컷(문 앞 호수 포함 1컷 + 건물 입구 1컷)을 픽러너 본인도 다시 보고, [미수령 신고]가 접수되면 정산 보류 표시와 함께 2시간 자동 확정이 즉시 멈추고 24시간 소명 절차로 전환됩니다(약관·도움말·화면 3곳 같은 문구). 2) 현장 사유 취소(픽업지 문제 있어요) — 사유 4종 + 선택 사진 1컷 + '현장 추가금 요구받음' 하위 칩, 신뢰점수 변동 없음·자동 재매칭·전액 환불·중개 수수료 0원. 3) 픽 카드에 약 도보 N분·보행 거리, 무게·문 앞·엘리베이터 칩은 상세에만. 4) 핀 옆 '마지막 확인 N분 전' 상시 표기와 요청자 화면 3분 멈춤 안내 1회. 5) 채팅 자주 쓰는 문구 3개(편집은 설정), 가는 길 조건 알림, 방해금지 23:00~08:00·알림 하루 상한, 패스트런·급해요(+1,000원)와 5분 금액 올리기 중복 잠금, 쓱 담기 선점 시 자동 빠짐 안내, 최저 3,400원 하한 고정. 6) 안심이용료 500원은 보상·배상 표현 대신 이용료 일부 감면·쿠폰 환급(최대 500원)으로 바꾸고 결제 전 체크박스·내용 보기·동의 로그를 저장하며, 3자 사기·중고거래 면책 3중 고지·채팅 실시간 경고·의약품 금지 필터·비번 완료 즉시 삭제 로그를 넣었습니다. 7) 면책 안내 112 오작동, 반경 300m 스냅백, 지도 탭·시트 제목 잘림, 내 위치 핀 겹침, 핀 카드 말줄임, 주소카드 터치 겹침, 푸터 링크 터치, 탈퇴 취소 복귀, 로그인 모드 약관행, 헤더 닉네임 알약, 예시 건수·잔여 테스트 픽, 초대 버튼 중복, 지역 고정 카피, 자동입력 5,000원 추천값 표기까지 실클릭에서 찾은 15건을 모두 고쳤습니다.", k: ["최종 완성판", "현장 사유 취소", "법적 방어선"] },
     { t: "v4.5.94 업데이트 · 카카오T식 대기 카드 · 제안 카드 3줄 · 3단계 스텝퍼 · 지연 알림 · 신고·차단 · 캡처 공동현관 비번", d: "2026.12.20", n: false,
       b: "1) 매칭 대기 화면의 회전 레이더를 걷어내고 딥 네이비(#0F1E3C) 대기 카드로 바꿨습니다 — '최대 N분 거리의 픽러너에게 요청 중입니다...' + 출발→도착 세로 연결선 요약·금액, 지도에는 출발(네이비)·도착(레드 + N분 예상) 핀과 출발 핀의 잔잔한 파동 2겹, [전체경로] 잘림 수정. [요청 취소]를 누르면 환불 안내와 사유 선택 시트가 뜹니다. 2) 픽존 지도에도 이동수단 칩(도보 ↓)을 더해 픽 잡기와 선택 상태·기본 반경(도보 300m / 자전거·오토바이·대중교통 1km / 자동차 2km)이 1:1로 연동됩니다. 3) 홈 픽 카드를 좌측 정렬(제목·경로·거리) + 우측 가격·[쓱 담기] 구조로 정리하고 카드마다 붙던 [예시] 배지를 상단 '풍무동 근처 픽 예시 15건' 1회 표기로 모았습니다. 4) 홈 카드 테두리·필터 칩을 진한 네이비로 또렷하게 하고 빈 화면 [반경 넓혀 보기]를 네이비 채움 버튼으로 세웠습니다. 5) 픽 상세·채팅에서 상대를 신고(사유 선택·접수)하거나 차단할 수 있고, 차단하면 그 사용자의 픽과 채팅이 숨겨집니다. 6) 예시 15건을 실제 픽과 분리해 숨김 토글을 두고, 스토어 심사용 테스트 계정(요청자·픽러너)을 준비했습니다. 7) 위치·카메라 권한 안내 문구를 구체화하고 웹 푸시(VAPID)를 켰습니다. 8) 중복 수락·출발 전 취소·예약 노쇼 재오픈을 실전 검증했습니다. 9) 대화 캡처가 읽힌 항목만 정확히 채우고 빠진 칸은 바로 입력으로 이어지며, 공동현관 비밀번호(#1234·비번 1234*·현관 0909)도 자동으로 채웁니다. 10) 안전 카톡 위치 공유는 복사와 동시에 공유 시트를 바로 열고, /track 게스트 화면을 공식 P→ 로고·Pretendard·카카오맵·약 250m 원으로 본 앱과 똑같이 맞췄습니다. 11) 수령 확인 카드의 노란 박스·중복 문구·가짜 VIP 실적을 걷어내고 실제 완료 건수만 보여 주며, 390px KICC 결제창은 모바일 리다이렉트로 열립니다. 12) 진행 지도 픽러너 핀에 '약 N분 · NNNm' 말풍선, 픽러너 화면에 [네이버 지도로 길안내](이동수단별 nmap://)·5/10/20분 지연 알림·제안 카드 3줄 [거절/수락]·'가는 길 경유/목적지 직행' 배지·3단계 스텝퍼를 넣었습니다.", k: ["딥네이비 대기 카드", "제안 카드 3줄", "지연 알림"] },
@@ -33817,7 +33819,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.95")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.96")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -42605,7 +42607,7 @@ try {
               ev.preventDefault(); ev.stopPropagation();
               try { setMapSheetTab("route"); } catch (e) {}
               mapEmpty57("가는 길 위 픽을 보려면 출발·도착을 정해 주세요");
-              toast("지도 화면에서 경로를 넣으면 가는 길 위 픽을 보여 드려요", "depart", 2600);
+              toast("경로를 넣으면 가는 길 픽을 보여 드려요", "depart", 2600);
             } else {
               mapEmptyClear57();
             }
@@ -42933,7 +42935,9 @@ try {
       var hidden = (allCalls || []).filter(function (c) {
         return c && c.status === "open" && c.owner_id !== myUid && origWalkReady53 && origWalkReady53(c) && !distReady53(c);
       }).length;
-      paintDistNote(hidden);
+      // v4.5.96 — 목록이 0건(빈 화면)이면 '너무 먼 픽 N건은 뺐어요' 배너를 숨깁니다. 카드가 보일 때만 알립니다.
+      var visibleNow = document.querySelectorAll("#call-list .call-card.v2").length;
+      paintDistNote(visibleNow > 0 ? hidden : 0);
     } catch (e) {}
   });
   wrap("renderMap", function () { mapModeLabels(); radiusDefault(); });
@@ -44466,7 +44470,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.95") + " · 캐시 pickrun-shell-v95";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.96") + " · 캐시 pickrun-shell-v96";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -62084,6 +62088,43 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
 /* 공지/변경 안내 — v4.5.94 예시 배지 잔여 카드 회색 처리 */
 #call-list .call-card.v2.demo59 { background: #F4F5F7 !important; }
 </style>
+
+<style id="v4596-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.96 — 잘림·겹침·표시 오류만 정밀 수정 (기능·확정 스펙 변경 0)
+   ══════════════════════════════════════════════════════════════════ */
+/* 1) 홈 주소카드 — 옛 고정 88px·overflow:hidden을 풀어 50px 두 줄 + 여백이 온전히 보입니다 */
+#tab-calls .kr-top { height: auto !important; min-height: 0 !important; max-height: none !important; }
+#tab-calls .kr-head { height: auto !important; min-height: 0 !important; }
+#tab-calls .kr-one { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+#tab-calls .kr-one .kro-row { height: 50px !important; min-height: 50px !important; padding: 0 52px 0 0 !important; box-sizing: border-box !important; }
+#tab-calls .kr-one .kro-from,
+#tab-calls .kr-one .kro-to { height: 44px !important; min-height: 44px !important; }
+#tab-calls .kr-one .kro-ic { height: 44px !important; min-height: 44px !important; width: 44px !important; flex: 0 0 44px !important; }
+#tab-calls .kr-one .kro-swap { top: 50% !important; margin-top: -22px !important; }
+
+/* 2) 러너 홈 상단 2줄 박스 — 360px에서도 가로 넘침 없이 줄바꿈 */
+.v595-top-lines { box-sizing: border-box !important; max-width: calc(100% - 32px) !important; }
+.v595-top-lines .v595-route-line,
+.v595-top-lines .v595-today-line { white-space: normal !important; overflow-wrap: anywhere !important; word-break: keep-all !important; max-width: 100% !important; }
+
+/* 3) '도보로 가기엔 너무 먼 픽' 배너 — 좁은 화면 줄바꿈 허용 */
+#tab-calls .v53-dist-note, #v53-dist-note {
+  display: block !important; white-space: normal !important; overflow-wrap: anywhere !important; word-break: keep-all !important;
+  max-width: calc(100% - 32px) !important; box-sizing: border-box !important;
+}
+
+/* 4) 진행·대기 지도 [전체경로][내 위치] 칩 — 왼쪽 위 픽러너 말풍선(약 N분)과 겹치지 않게 오른쪽 위로 */
+#tab-talk .live-map-wrap .v53-mapctl { left: auto !important; right: 28px !important; align-items: flex-end !important; }
+
+/* 5) 360px 필터 1줄 — 마지막 [가까운순]까지 좌우 여백 안에 여유 있게 */
+@media (max-width: 380px) {
+  #tab-calls #kr-filters.one { gap: 4px !important; }
+  #tab-calls #kr-filters .lt-sort { padding: 0 8px !important; }
+  /* 360px 대기 카드 제목이 3px 모자라 말줄임되던 것 — 글자만 13px로 살짝 줄여 온전히 보이게 */
+  .v594-wn-title { font-size: 13px !important; }
+}
+</style>
 <script id="v4595-script">
 (function () {
   "use strict";
@@ -62970,8 +63011,11 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
       if (Number(x.done_at || 0) < t0) continue;
       cnt++; sum += Number(x.net != null ? x.net : Math.round((Number(x.price) || 0) * 0.89 / 10) * 10) || 0;
     }
-    var todayTxt = uid ? ("오늘 " + cnt + "건 · 실수령 " + fmt595(sum) + "원 (화면상 합계, 실제 입금액과 다를 수 있어요)") : "로그인하면 오늘 실수령을 보여드려요";
-    var html = '<div class="v595-route-line">' + routeTxt + '</div><div class="v595-today-line">' + esc595(todayTxt) + '</div>';
+    // v4.5.96 — 비로그인(myUser 없음)에는 오늘 실수령 줄을 숨기고(로그인한 러너에게만), 문구는 360px에서도 한 줄로 안 잘리게 줄였습니다.
+    var logged595 = false;
+    try { logged595 = !!(typeof myUser !== "undefined" && myUser && myUser.nickname); } catch (e) { logged595 = false; }
+    var todayTxt = logged595 ? ("오늘 " + cnt + "건 · 실수령 " + fmt595(sum) + "원 (화면상 합계 · 입금액과 다를 수 있음)") : "";
+    var html = '<div class="v595-route-line">' + routeTxt + '</div>' + (logged595 ? '<div class="v595-today-line">' + esc595(todayTxt) + '</div>' : '');
     if (box.getAttribute("data-v595") !== html) { box.innerHTML = html; box.setAttribute("data-v595", html); }
   }
 
