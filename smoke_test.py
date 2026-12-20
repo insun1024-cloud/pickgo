@@ -7010,7 +7010,8 @@ def client_checks():
           and '#auth-modal #auth-consent-row[style*="display: none"]' in v4595_css
           and '.app-header .login-pill[style*="display: none"]' in v4595_css
           and "body.my-tab59 .app-header #v593-invite" in v4595_css
-          and "syncExamples595" in v4595_js)
+          and "syncExamples595" in v4595_js and "v595-reco-note" in v4595_js and "추천값" in v4595_js
+          and "v595-reco-note.on" in v4595_css)
 
     _vb = {"from_loc": "김포 구래역", "to_loc": "인천 마전역 1번 출구", "prepaid_ok": True, "category": "box",
            "weight": "1kg 이하", "pack": "가방 필요", "weight_kg": 1, "high_value_ok": True, "price": 5000}

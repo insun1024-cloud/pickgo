@@ -62072,6 +62072,11 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
 .v595-qp-edit { display: flex; flex-direction: column; gap: 8px; margin: 10px 16px 0; }
 .v595-qp-edit input { width: 100%; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D5DBE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #0F1E3C; box-sizing: border-box; }
 
+/* A-13 한 줄 자동입력 추천값 표기 */
+.v595-reco-note { display: none; margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: #EEF2F8; color: #0F1E3C; font-size: 12px; font-weight: 700; line-height: 1.4; }
+.v595-reco-note.on { display: block; }
+.v595-reco-note b { font-weight: 800; }
+
 /* 사진 다시 보기 · 결과 안내 */
 .v595-photo-empty { margin: 16px 18px 0; padding: 20px 14px; border-radius: 14px; background: #F7F8FA; font-size: 12.5px; font-weight: 600; color: #6B7684; text-align: center; }
 .v595-tiny-note { margin: 8px 18px 0; font-size: 11.5px; font-weight: 600; color: #6B7684; line-height: 1.45; }
@@ -62992,6 +62997,52 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
       if (typeof _ra === "function") {
         window.renderActivity = function () { var r = _ra.apply(this, arguments); try { decorateActivity595(); } catch (e) {} return r; };
       }
+    } catch (e) {}
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════
+     A-13 한 줄 자동입력 5,000원 — '추천값' 표기 (말씀에 금액이 없을 때만)
+     ══════════════════════════════════════════════════════════════════ */
+  function clearRecoNote595() {
+    var n = $595("v595-reco-note"); if (n) n.classList.remove("on");
+    var card = document.querySelector("#tab-request .amount-card"); if (card) card.classList.remove("v595-reco");
+  }
+  function markRecoPrice595() {
+    var card = document.querySelector("#tab-request .amount-card"); if (!card) return;
+    var n = $595("v595-reco-note");
+    if (!n) {
+      n = document.createElement("div"); n.id = "v595-reco-note"; n.className = "v595-reco-note";
+      n.setAttribute("role", "status");
+      var hint = card.querySelector(".amount-hint");
+      if (hint && hint.parentNode) hint.parentNode.insertBefore(n, hint); else card.appendChild(n);
+    }
+    var price = ($595("req-price") || {}).value || "";
+    n.innerHTML = "추천값 <b>" + esc595(String(price).trim()) + "원</b>으로 채웠어요 · 말씀에 금액이 없어 예상 요금으로 넣었어요(바꿀 수 있어요)";
+    n.classList.add("on"); card.classList.add("v595-reco");
+  }
+  window.v595ClearReco = clearRecoNote595;
+  (function watchVoiceFill595() {
+    try {
+      var _fill = window.vpFillRequestForm;
+      if (typeof _fill === "function") {
+        window.vpFillRequestForm = function (p) {
+          var r = _fill.apply(this, arguments);
+          try {
+            var src = String(($595("pick-voice-input") || {}).value || "");
+            var hasNum = /[0-9]|[영일이삼사오육칠팔구십]\s*(천|만)\s*원/.test(src);
+            if (!hasNum) markRecoPrice595(); else clearRecoNote595();
+          } catch (e) {}
+          return r;
+        };
+      }
+      document.addEventListener("input", function (ev) {
+        if (ev.target && ev.target.id === "req-price") clearRecoNote595();
+      }, true);
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest(".amount-quick") || t.closest(".amount-reset") || t.closest("#reco-fee button")) clearRecoNote595();
+      }, true);
     } catch (e) {}
   })();
 
