@@ -58920,9 +58920,10 @@ body.req-on .req-bar .v87-paywhy b { color: #111827 !important; }
 
 /* ── 8) 진행 화면 위치 공유 동의 행 ── */
 .v591-tr-row {
-  display: flex; align-items: center; gap: 10px; margin: 8px 16px 0; padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px; margin: 10px 16px 8px; padding: 10px 12px;
   border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E8EB;
 }
+#tab-talk .trk-body .v591-tr-row { margin: 8px 0 10px; }
 .v591-tr-row .v591-tr-ico { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; background: #F2F4F6; display: inline-flex; align-items: center; justify-content: center; color: #111827; }
 .v591-tr-row .v591-tr-ico svg { width: 19px; height: 19px; }
 .v591-tr-row .v591-tr-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -59458,10 +59459,10 @@ body.req-on .req-bar .v87-paywhy b { color: #111827 !important; }
       if (!rowO) {
         rowO = document.createElement("div");
         rowO.id = "v591-tr-row"; rowO.className = "v591-tr-row owner";
-        var dock = q91(".trk-dock", card);
-        if (dock && dock.parentNode) dock.parentNode.insertBefore(rowO, dock);
-        else card.appendChild(rowO);
       }
+      var bodyO = q91(".trk-body", card);
+      if (bodyO) { if (bodyO.firstElementChild !== rowO) bodyO.insertBefore(rowO, bodyO.firstElementChild); }
+      else if (card.firstElementChild !== rowO) card.insertBefore(rowO, card.firstElementChild);
       var okO = Number(m.track_consent || 0) === 1;
       rowO.innerHTML = '<span class="v591-tr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2c4.4-4.6 6.7-7.9 6.7-10.8A6.7 6.7 0 0 0 5.3 10.4c0 2.9 2.3 6.2 6.7 10.8Z"/><circle cx="12" cy="10" r="2.3"/></svg></span>' +
         '<span class="v591-tr-b"><b>받는 분께 위치 공유</b><span>픽러너 동의 후 픽업~도착 전까지만 250m 반경으로 보여요</span></span>' +
@@ -59471,10 +59472,10 @@ body.req-on .req-bar .v87-paywhy b { color: #111827 !important; }
       if (!rowR) {
         rowR = document.createElement("div");
         rowR.id = "v591-tr-row"; rowR.className = "v591-tr-row runner";
-        var dock2 = q91(".trk-dock", card);
-        if (dock2 && dock2.parentNode) dock2.parentNode.insertBefore(rowR, dock2);
-        else card.appendChild(rowR);
       }
+      var bodyR = q91(".trk-body", card);
+      if (bodyR) { if (bodyR.firstElementChild !== rowR) bodyR.insertBefore(rowR, bodyR.firstElementChild); }
+      else if (card.firstElementChild !== rowR) card.insertBefore(rowR, card.firstElementChild);
       var okR = Number(m.track_consent || 0) === 1;
       var html = '<span class="v591-tr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2c4.4-4.6 6.7-7.9 6.7-10.8A6.7 6.7 0 0 0 5.3 10.4c0 2.9 2.3 6.2 6.7 10.8Z"/><circle cx="12" cy="10" r="2.3"/></svg></span>' +
         '<span class="v591-tr-b"><b>받는 분께 내 위치 공유</b><span>' + (okR ? "공유 중 · 픽업~도착 전까지만 250m 반경으로 보여요" : "동의하면 픽업 후~도착 전까지만 250m 반경으로 보여요") + '</span></span>' +
