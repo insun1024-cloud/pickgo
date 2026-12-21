@@ -17856,10 +17856,16 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         <button type="button" class="ai-btn76" id="ai-btn76" onclick="openVoiceHelper()" aria-label="AI 도우미 열기" title="AI 도우미">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pr76-ai"/></svg>
         </button>
-        <!-- v4.5.16 알림 종 + 읽지 않은 숫자 배지 → 알림함 바텀시트 -->
+        <!-- v4.5.16 알림 종 → 알림함 바텀시트 · v4.5.119 딥 네이비 시그니처 종 + 안 읽음일 때만 노란 점 배지 -->
         <button type="button" class="notif-btn" id="notif-btn" onclick="openNotifSheet()" aria-label="알림함 열기">
-          <svg class="duo" aria-hidden="true"><use href="#du-bell"/></svg>
-          <span class="notif-badge hidden" id="notif-badge" aria-hidden="true">0</span>
+          <svg class="v119-bell" id="v119-bell" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path d="M12 2.4c.66 0 1.2.54 1.2 1.2v.5c3 .6 5.2 3.2 5.2 6.4v3.3c0 1.35.5 2.4 1.25 3.05.45.38.18 1.05-.42 1.05H4.77c-.6 0-.87-.67-.42-1.05.75-.65 1.25-1.7 1.25-3.05v-3.3c0-3.2 2.2-5.8 5.2-6.4v-.5c0-.66.54-1.2 1.2-1.2Z" fill="#0F1E3C"/>
+            <path d="M6.5 16.5h11" fill="none" stroke="#FFC800" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M8.5 11.3c.1-1.7.95-3 2.3-3.65" fill="none" stroke="#FFC800" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M12 17.9v.9" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="20.3" r="1.55" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.6"/>
+          </svg>
+          <span class="notif-badge hidden" id="notif-badge" aria-hidden="true"></span>
         </button>
         <!-- v4.5.31 [3] 안심센터 글자를 방패 아이콘 1개로 압축 — [초대] 자리를 비웁니다(긴급/신고 기능은 그대로). -->
         <button type="button" class="sos-pill icon-only" id="sos-pill" onclick="openSosModal()" aria-label="안심센터 · 위급 상황 긴급 도움" title="안심센터">
@@ -19907,7 +19913,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v118</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v119</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20747,15 +20753,16 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   </div>
 </div>
 
-<!-- v4.5.16 알림함 — 읽지 않은 알림만큼 종 배지 숫자 표시 -->
+<!-- v4.5.16 알림함 — v4.5.119 시그니처 종·깔끔 알림함·선택 삭제 -->
 <div id="notif-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('notif-modal')">
-  <div class="modal-sheet">
+  <div class="modal-sheet v119-nsheet">
     <div class="sheet-grip"></div>
     <button type="button" class="sheet-x" id="notif-x" onclick="closeModal('notif-modal')" aria-label="알림함 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="notif-sheet-head">
-      <div class="sheet-title" style="margin:0;"><svg class="duo ic" aria-hidden="true"><use href="#du-bell"/></svg>알림함</div>
+      <div class="sheet-title v119-ntitle" style="margin:0;"><span class="v119-hbell" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.4c.66 0 1.2.54 1.2 1.2v.5c3 .6 5.2 3.2 5.2 6.4v3.3c0 1.35.5 2.4 1.25 3.05.45.38.18 1.05-.42 1.05H4.77c-.6 0-.87-.67-.42-1.05.75-.65 1.25-1.7 1.25-3.05v-3.3c0-3.2 2.2-5.8 5.2-6.4v-.5c0-.66.54-1.2 1.2-1.2Z" fill="#0F1E3C"/><path d="M6.5 16.5h11" fill="none" stroke="#FFC800" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 11.3c.1-1.7.95-3 2.3-3.65" fill="none" stroke="#FFC800" stroke-width="1.5" stroke-linecap="round"/><path d="M12 17.9v.9" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="20.3" r="1.55" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.6"/></svg></span>알림함</div>
       <div class="notif-head-tools">
         <button type="button" class="notif-readall" id="notif-readall" onclick="readAllNotifs()">모두 읽음</button>
+        <button type="button" class="v119-selbtn" id="notif-sel-btn" onclick="v119ToggleSelect()" aria-pressed="false">선택</button>
         <!-- v4.5.45(25) 바깥은 비우고, 설정 안은 꽉 채우기 -->
         <button type="button" class="notif-gear" id="notif-gear" onclick="openNotifSettingsModal()" aria-label="알림 설정 열기">
           <svg class="duo" aria-hidden="true"><use href="#du-gear"/></svg>
@@ -20763,8 +20770,12 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       </div>
     </div>
     <div class="sheet-sub" id="notif-sub">새 소식이 오면 여기에 차곡차곡 쌓여요</div>
-    <div class="sheet-body">
+    <div class="sheet-body v119-nbody">
       <div class="notif-list" id="notif-list" role="list"></div>
+    </div>
+    <div class="v119-selbar" id="notif-selbar" aria-hidden="true">
+      <span class="v119-selcount" id="notif-selcount">0개 선택</span>
+      <button type="button" class="v119-delbtn" id="notif-del-btn" onclick="v119DeleteSelected()" disabled>선택 삭제</button>
     </div>
   </div>
 </div>
@@ -33876,7 +33887,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.118 업데이트 · 차분한 연회색 알약 배지 + 앞쪽 작은 SVG 아이콘 종류 구분", d: "2026.12.21", n: true,
+    { t: "v4.5.119 업데이트 · 시그니처 종 · 깔끔 알림함 · 선택 삭제", d: "2026.12.21", n: true,
+      b: "상단 헤더의 종과 알림함만 정밀하게 새로 그렸습니다. 1) 상단 시그니처 종 — 딥 네이비(#0F1E3C) 선과 면으로 픽런 종을 그리고, 안 읽은 알림이 있을 때만 오른쪽 위에 노란 점(#FFC800 · 딥 네이비 1.5px 테두리) 하나로 조용히 알려 드립니다. 빨간 숫자 배지는 걷어냈습니다. 2) 깔끔한 알림함 — 매 줄마다 파란 [확인] 버튼을 걷어내고 군더더기 없는 조용한 목록으로 바꿨습니다. 왼쪽 작은 시그니처 아이콘(딥 네이비·노랑), 한 줄 제목과 오른쪽 회색 시간, 아래 1~2줄 본문, 안 읽은 알림에만 노란 점이 붙고 줄 전체를 누르면 읽음 처리와 함께 해당 픽·채팅으로 이어집니다. 3) 선택 삭제 — 상단 [선택]을 누르면 각 줄 왼쪽에 동그라미 체크가 나타나고, 고른 알림만 [선택 삭제]로 정리합니다. 삭제한 알림은 이 기기에 저장되어 새로고침해도 그대로이며, 모두 정리하면 깔끔한 빈 안내와 작은 [전체 복원]이 보입니다. [모두 읽음]과 알림 설정 톱니는 그대로입니다. 4) 알림함은 0.28초에 부드럽게 감속하며 스윽 열리고 0.22초에 내려 닫힙니다. 공지사항·업데이트 이력과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["시그니처 종·노란 점", "깔끔 알림함", "선택 삭제"] },
+    { t: "v4.5.118 업데이트 · 차분한 연회색 알약 배지 + 앞쪽 작은 SVG 아이콘 종류 구분", d: "2026.12.21", n: false,
       b: "픽 카드와 상세 시트의 물건 종류를 한눈에 가르는 작은 배지만 정밀하게 손봤습니다. 1) 배경은 전부 차분한 연회색(#F1F5F9) 알약 하나로 통일하고, 글씨는 짙은 슬레이트(#334155) 11.5px 굵은 라벨(서류·열쇠·장보기·선물·소형)로 적었습니다. 2) 알약 맨 앞에는 13px 정밀 SVG 아이콘 1개만 두어 종류를 구분합니다 — 서류는 딥 네이비(#0F1E3C), 열쇠는 앰버 골드(#B45309), 장보기는 차분한 블루(#0369A1), 선물·꽃은 차분한 로즈(#BE123C), 소형은 슬레이트(#475569)로 절제해 구분했습니다. 3) 홈 카드에서는 금액 반대편 하단 왼쪽에 카드당 1개만 놓았고, '가는 길 경유' 노란 배지가 있는 카드에는 겹치지 않게 넣지 않았습니다. 4) 픽 상세 시트를 열면 제목 위 작은 라벨로 같은 알약이 한 번 더 보여 어떤 종류의 픽인지 1초 만에 읽힙니다. 카드 높이·여백·제목과 금액 간격, v4.5.117 시작 시트·v4.5.116 스피너·v4.5.115 시트 모션·v4.5.114 로고는 한 줄도 바꾸지 않았습니다.", k: ["연회색 알약 1종", "13px SVG 아이콘", "카드당 1개·겹침 0"] },
     { t: "v4.5.117 업데이트 · + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형", d: "2026.12.21", n: false,
       b: "하단 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 두 카드 균형만 정밀하게 맞췄습니다. 1) 상단 '픽 올리기 · 요청자 전용' 파란 글씨를 차분한 슬레이트 색으로 낮췄습니다. 2) 화면 절반을 차지하던 딥 네이비 박스와 큰 노란 버튼을 걷어내고, '사진 캡처로 올리기'와 '직접 올리기'를 같은 높이·여백·구조(아이콘 + 제목·설명 + 화살표)의 카드 두 장으로 나란히 놓았습니다. 3) '사진 캡처로 올리기' 카드에만 딥 네이비 1.5px 테두리, 아주 연한 크림 바탕(#FFFDF4), 제목 옆 작은 노란 '빠름' 배지, 노란 아이콘 박스로 픽런 시그니처를 절제 있게 살렸고, '직접 올리기'는 깔끔한 흰 카드로 같은 무게감을 맞췄습니다. 4) 카드를 누르면 하던 대로 사진 캡처 화면과 직접 올리기 1단계로 바로 이어지며, v4.5.115의 아래에서 스윽 올라오는 시트 모션도 그대로입니다. 빠른 카테고리 4종과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["두 카드 균형", "크림·딥네이비 테두리", "노란 빠름 배지"] },
@@ -34068,7 +34081,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.118")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.119")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44832,7 +44845,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.118") + " · 캐시 pickrun-shell-v118";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.119") + " · 캐시 pickrun-shell-v119";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -57773,7 +57786,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.118 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.119 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
@@ -58837,7 +58850,7 @@ body.v589-lock { overflow: hidden !important; }
   .device .tabbar .tab-btn.center > span.fab74-t { font-size: 11.5px !important; }
 }
 
-/* ── 2) [픽 올리기] 시작 시트 — v4.5.118 사진 캡처·직접 올리기 균형 카드는 v4589-css 블록 참고 ── */
+/* ── 2) [픽 올리기] 시작 시트 — v4.5.119 사진 캡처·직접 올리기 균형 카드는 v4589-css 블록 참고 ── */
 .v589-sh { max-width: 440px !important; }
 .v589-x { flex: 0 0 44px !important; width: 44px !important; height: 44px !important; border-radius: 14px !important; }
 .v589-close { display: none !important; }
@@ -65414,6 +65427,319 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   setTimeout(hook118, 400);
   setTimeout(decoAll118, 1200);
   setTimeout(decoAll118, 2500);
+})();
+</script>
+<style id="v45119-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.119 — 상단 시그니처 종 + 깔끔 알림함 + 선택 삭제 + 0.28초 스윽 모션
+   딥 네이비(#0F1E3C) · 노랑(#FFC800) 2색 · 파랑 0 · 이모지 0
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 상단 시그니처 종 버튼 — 딥 네이비 선/면 + 안 읽음일 때만 노란 점(딥 네이비 1.5px 테두리) */
+#notif-btn .v119-bell { width: 22px; height: 22px; display: block; flex: 0 0 22px; }
+#notif-btn .notif-badge {
+  position: absolute; top: 5px; right: 6px;
+  width: 10px; height: 10px; min-width: 0; padding: 0;
+  border-radius: 50%; background: #FFC800; border: 1.5px solid #0F1E3C; box-sizing: border-box;
+  color: transparent; font-size: 0; line-height: 0; overflow: hidden; box-shadow: none;
+  display: inline-block;
+}
+#notif-btn .notif-badge.hidden { display: none; }
+
+/* 2) 알림함 시트 — 0.28초 스윽 열림 · 0.22초 내려 닫힘 (애플식 감속 커브) */
+#notif-modal { animation: v119NotifFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+#notif-modal .modal-sheet { animation: v119NotifUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important; will-change: transform, opacity; }
+#notif-modal.hidden.closing { animation: v119NotifFadeOut 0.22s ease forwards !important; }
+#notif-modal.hidden.closing .modal-sheet { animation: v119NotifDown 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important; }
+@keyframes v119NotifUp { from { transform: translate3d(0, 100%, 0); opacity: 0.96; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes v119NotifDown { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(0, 100%, 0); opacity: 0.6; } }
+@keyframes v119NotifFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v119NotifFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* 3) 알림함 머리 — 시그니처 종 + [모두 읽음] [선택] [톱니] */
+#notif-modal .notif-sheet-head { padding-right: 46px !important; align-items: center !important; }
+#notif-modal .v119-ntitle { gap: 7px; font-size: 18px; font-weight: 700; color: #0F1E3C; letter-spacing: -0.01em; }
+#notif-modal .v119-hbell { width: 22px; height: 22px; flex: 0 0 22px; display: inline-flex; align-items: center; justify-content: center; }
+#notif-modal .v119-hbell svg { width: 20px; height: 20px; display: block; }
+#notif-modal .notif-head-tools { gap: 4px; }
+#notif-modal .notif-readall { height: 30px; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: #6B7684; font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; }
+#notif-modal .notif-readall:active { background: #F2F4F6; }
+#notif-modal .v119-selbtn { height: 30px; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: #6B7684; font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; transition: background-color 0.16s ease, color 0.16s ease; }
+#notif-modal .v119-selbtn:active { background: #F2F4F6; }
+#notif-modal.v119-selmode .v119-selbtn { background: #F2F4F6; color: #0F1E3C; }
+#notif-modal.v119-selmode .notif-readall,
+#notif-modal.v119-selmode .notif-gear { display: none; }
+#notif-modal .sheet-sub { margin-top: 4px; font-size: 12.5px; font-weight: 500; color: #8A94A0; }
+#notif-modal .v119-nbody { margin-top: 10px; }
+
+/* 4) 깔끔한 알림 목록 — 파란 [확인] 버튼 0 · 아이콘 + 제목/시간 + 1~2줄 본문 + 노란 점 */
+#notif-modal .notif-list { margin-top: 0; gap: 2px; }
+#notif-modal .notif-item {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%;
+  padding: 12px 10px; border: 0; border-radius: 14px; background: transparent;
+  text-align: left; cursor: pointer; transition: background-color 0.16s ease;
+}
+#notif-modal .notif-item.v119-unread { background: #FFFDF4; }
+#notif-modal .notif-item:active { background: #F5F6F8; }
+#notif-modal .v119-check {
+  display: none; flex: 0 0 22px; width: 22px; height: 22px; margin-top: 8px;
+  align-items: center; justify-content: center; box-sizing: border-box;
+  border-radius: 50%; border: 1.5px solid #C9D0D8; background: #FFFFFF;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+#notif-modal .v119-check svg { display: block; width: 12px; height: 12px; opacity: 0; transform: scale(0.6); transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+#notif-modal.v119-selmode .v119-check { display: inline-flex; }
+#notif-modal .notif-item.v119-on { background: #FFF8E1; }
+#notif-modal .notif-item.v119-on .v119-check { background: #FFC800; border-color: #0F1E3C; }
+#notif-modal .notif-item.v119-on .v119-check svg { opacity: 1; transform: scale(1); }
+#notif-modal .v119-ico {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center; background: #F3F5F7;
+}
+#notif-modal .notif-item.v119-unread .v119-ico { background: #FFF1BF; }
+#notif-modal .v119-ico svg { width: 20px; height: 20px; display: block; overflow: visible; }
+#notif-modal .v119-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 1px; }
+#notif-modal .v119-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#notif-modal .v119-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #FFC800; border: 1px solid #0F1E3C; box-sizing: border-box; }
+#notif-modal .v119-dot.off { visibility: hidden; }
+#notif-modal .v119-title { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; color: #191F28; letter-spacing: -0.01em; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#notif-modal .notif-item:not(.v119-unread) .v119-title { font-weight: 600; color: #333D4B; }
+#notif-modal .v119-time { flex: 0 0 auto; font-size: 12px; font-weight: 500; color: #8A94A0; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+#notif-modal .v119-text {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 13px; font-weight: 500; color: #6B7684; line-height: 1.5; letter-spacing: -0.01em; overflow-wrap: anywhere;
+}
+#notif-modal .notif-item.v119-unread .v119-text { color: #4E5968; }
+
+/* 5) 빈 상태 + [전체 복원] 보조 링크 */
+#notif-modal .v119-nempty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 30px 12px 24px; text-align: center; }
+#notif-modal .v119-nempty-ico { width: 46px; height: 46px; border-radius: 50%; background: #FFF6D6; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 7px; }
+#notif-modal .v119-nempty-ico svg { width: 24px; height: 24px; display: block; }
+#notif-modal .v119-nempty b { font-size: 14px; font-weight: 700; color: #191F28; letter-spacing: -0.01em; }
+#notif-modal .v119-nempty-sub { font-size: 12.5px; font-weight: 500; color: #8A94A0; line-height: 1.5; }
+#notif-modal .v119-restore { margin-top: 10px; height: 32px; padding: 0 12px; border: 0; background: transparent; color: #6B7684; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#notif-modal .v119-restore:active { color: #0F1E3C; }
+
+/* 6) 선택 삭제 바 — [선택]을 누르면 아래에서 조용히 올라옴 */
+#notif-modal .v119-selbar { display: none; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 11px 2px 2px; border-top: 1px solid #F1F3F5; }
+#notif-modal.v119-selmode .v119-selbar { display: flex; animation: v119SelBarIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes v119SelBarIn { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+#notif-modal .v119-selcount { font-size: 13px; font-weight: 600; color: #6B7684; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+#notif-modal .v119-delbtn { flex: 0 0 auto; height: 42px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #0F1E3C; background: #0F1E3C; color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+#notif-modal .v119-delbtn:active:not(:disabled) { transform: scale(0.97); }
+#notif-modal .v119-delbtn:disabled { border-color: #E5E8EB; background: #F2F4F6; color: #9AA3AE; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  #notif-modal, #notif-modal .modal-sheet, #notif-modal.hidden.closing, #notif-modal.hidden.closing .modal-sheet { animation: none !important; }
+  #notif-modal .v119-selbar, #notif-modal .v119-check, #notif-modal .v119-check svg { animation: none !important; transition: none !important; }
+}
+</style>
+
+<script id="v45119-script">
+(function () {
+  "use strict";
+  /* v4.5.119 — 상단 시그니처 종 · 깔끔 알림함 · 선택 삭제 · 0.28초 스윽 모션
+     - 서버 알림(/api/notifications) 그대로 사용 + 삭제(숨김)는 localStorage에 저장해 새로고침에도 유지
+     - 파란 [확인] 버튼 0 · 이모지 0 · 딥 네이비(#0F1E3C) + 노랑(#FFC800) 2색 */
+  var DEL_KEY = "pickrun_notif_hidden_v119";
+  var selMode = false;
+  var selMap = {};
+  var BELL119 = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.4c.66 0 1.2.54 1.2 1.2v.5c3 .6 5.2 3.2 5.2 6.4v3.3c0 1.35.5 2.4 1.25 3.05.45.38.18 1.05-.42 1.05H4.77c-.6 0-.87-.67-.42-1.05.75-.65 1.25-1.7 1.25-3.05v-3.3c0-3.2 2.2-5.8 5.2-6.4v-.5c0-.66.54-1.2 1.2-1.2Z" fill="#0F1E3C"/><path d="M6.5 16.5h11" fill="none" stroke="#FFC800" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 11.3c.1-1.7.95-3 2.3-3.65" fill="none" stroke="#FFC800" stroke-width="1.5" stroke-linecap="round"/><path d="M12 17.9v.9" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="20.3" r="1.55" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.6"/></svg>';
+  var ICONS119 = {
+    chat: '<svg class="v119-isvg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4.4 6.6a2.5 2.5 0 0 1 2.5-2.5h10.2a2.5 2.5 0 0 1 2.5 2.5v7.2a2.5 2.5 0 0 1-2.5 2.5h-5.8l-4.2 3.2v-3.2h-.2a2.5 2.5 0 0 1-2.5-2.5V6.6Z" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="10.2" r="1.15" fill="#FFC800"/><circle cx="12" cy="10.2" r="1.15" fill="#FFC800"/><circle cx="15" cy="10.2" r="1.15" fill="#FFC800"/></svg>',
+    hand: '<svg class="v119-isvg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5.4 8.7h13.2l-1 10.1a1.7 1.7 0 0 1-1.7 1.5H8.1a1.7 1.7 0 0 1-1.7-1.5l-1-10.1Z" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linejoin="round"/><path d="M8.8 8.7V7.1a3.2 3.2 0 0 1 6.4 0v1.6" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="14.5" r="2.1" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.3"/></svg>',
+    arrive: '<svg class="v119-isvg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5.4 20.2V5.6a2 2 0 0 1 2-2h9.2a2 2 0 0 1 2 2v14.6" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.8 20.2h16.4" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="12.4" r="1.35" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.2"/></svg>',
+    wallet: '<svg class="v119-isvg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3.6" y="6.2" width="16.8" height="12.8" rx="2.4" fill="none" stroke="#0F1E3C" stroke-width="2"/><path d="M3.9 9.7h16.2" fill="none" stroke="#0F1E3C" stroke-width="1.8"/><circle cx="16.3" cy="14.2" r="1.7" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.3"/></svg>',
+    battery: '<svg class="v119-isvg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3.4" y="7.6" width="15.2" height="8.8" rx="2.2" fill="none" stroke="#0F1E3C" stroke-width="2"/><path d="M21 10.4v3.2" fill="none" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><rect x="6" y="10.2" width="4.4" height="3.6" rx="1" fill="#FFC800"/></svg>',
+    bolt: '<svg class="v119-isvg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M13.4 3.2 6.4 13.1h4.4l-1 7.7 7.8-10.4h-4.7l.5-7.2Z" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    bell: '<svg class="v119-isvg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.4c.66 0 1.2.54 1.2 1.2v.5c3 .6 5.2 3.2 5.2 6.4v3.3c0 1.35.5 2.4 1.25 3.05.45.38.18 1.05-.42 1.05H4.77c-.6 0-.87-.67-.42-1.05.75-.65 1.25-1.7 1.25-3.05v-3.3c0-3.2 2.2-5.8 5.2-6.4v-.5c0-.66.54-1.2 1.2-1.2Z" fill="none" stroke="#0F1E3C" stroke-width="2"/><circle cx="12" cy="20.2" r="1.5" fill="#FFC800" stroke="#0F1E3C" stroke-width="1.4"/></svg>'
+  };
+  function nd() { try { return (typeof notifData !== "undefined" && notifData) ? notifData : { unread: 0, items: [] }; } catch (e) { return { unread: 0, items: [] }; } }
+  function esc119(s) {
+    try {
+      if (typeof esc === "function") return esc(s);
+    } catch (e) {}
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function hidden119() { try { var a = JSON.parse(localStorage.getItem(DEL_KEY) || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+  function saveHidden119(a) { try { localStorage.setItem(DEL_KEY, JSON.stringify(a.slice(-200))); } catch (e) {} }
+  function visible119() { var h = hidden119(); var items = (nd().items || []); return items.filter(function (n) { return h.indexOf(String(n.id)) === -1; }); }
+  function unread119() {
+    var d = nd(); var items = d.items || []; var h = hidden119(); var loaded = 0, vis = 0;
+    items.forEach(function (n) { if (!n.read) { loaded++; if (h.indexOf(String(n.id)) === -1) vis++; } });
+    return vis + Math.max(0, Number(d.unread || 0) - loaded);
+  }
+  function icon119(name) {
+    var key = String(name || "bell");
+    if (key === "hand" || key === "match") key = "hand";
+    else if (key === "chat") key = "chat";
+    else if (key === "arrive" || key === "depart") key = "arrive";
+    else if (key === "wallet" || key === "settle" || key === "pay") key = "wallet";
+    else if (key === "battery") key = "battery";
+    else if (key === "bolt" || key === "flash") key = "bolt";
+    else key = "bell";
+    return ICONS119[key] || ICONS119.bell;
+  }
+  function time119(at) {
+    var t = Number(at || 0) * 1000; if (!t) return "";
+    var diff = Math.max(0, Date.now() - t); var m = Math.floor(diff / 60000);
+    if (m < 1) return "방금";
+    if (m < 60) return m + "분 전";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + "시간 전";
+    var d = Math.floor(h / 24);
+    if (d < 7) return d + "일 전";
+    var dt = new Date(t); return (dt.getMonth() + 1) + "." + dt.getDate();
+  }
+  function syncSel119() {
+    var m = document.getElementById("notif-modal");
+    if (!m) return;
+    var n = Object.keys(selMap).length;
+    m.classList.toggle("v119-selmode", !!selMode);
+    var sb = document.getElementById("notif-sel-btn");
+    if (sb) { sb.textContent = selMode ? "취소" : "선택"; sb.setAttribute("aria-pressed", selMode ? "true" : "false"); }
+    var bar = document.getElementById("notif-selbar");
+    if (bar) bar.setAttribute("aria-hidden", selMode ? "false" : "true");
+    var cnt = document.getElementById("notif-selcount");
+    if (cnt) cnt.textContent = n > 0 ? (n + "개 선택") : "알림을 골라 주세요";
+    var del = document.getElementById("notif-del-btn");
+    if (del) del.disabled = !(selMode && n > 0);
+  }
+  function renderList119() {
+    var el = document.getElementById("notif-list");
+    if (!el) return;
+    var all = (nd().items || []);
+    var h = hidden119();
+    var items = all.filter(function (n) { return h.indexOf(String(n.id)) === -1; });
+    if (!items.length) {
+      var hasHidden = h.length > 0;
+      var hidNote = hasHidden ? ("숨긴 알림 " + h.length + "건") : "새 소식이 오면 여기에 차곡차곡 모여요";
+      el.innerHTML = '<div class="v119-nempty">' +
+        '<span class="v119-nempty-ico" aria-hidden="true">' + BELL119 + '</span>' +
+        '<b>' + (hasHidden || all.length ? "알림을 모두 정리했어요" : "아직 받은 알림이 없어요") + '</b>' +
+        '<span class="v119-nempty-sub">' + hidNote + '</span>' +
+        (hasHidden ? '<button type="button" class="v119-restore" onclick="v119RestoreAll()">전체 복원' + (h.length > 1 ? " · " + h.length + "건" : "") + '</button>' : '') +
+        '</div>';
+      selMode = false; selMap = {};
+      syncSel119();
+      return;
+    }
+    el.innerHTML = items.map(function (n) {
+      var id = String(n.id || "");
+      var unread = !n.read;
+      var on = !!selMap[id];
+      return '<div class="notif-item v119-row' + (unread ? " v119-unread" : "") + (on ? " v119-on" : "") + '" role="listitem" tabindex="0" data-id="' + esc119(id) + '" onclick="v119RowTap(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();v119RowTap(this);}">' +
+        '<span class="v119-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M5.2 12.6 10 17.4 18.8 7.4" fill="none" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span class="v119-ico" aria-hidden="true">' + icon119(n.icon) + '</span>' +
+        '<span class="v119-main">' +
+          '<span class="v119-top"><span class="v119-dot' + (unread ? "" : " off") + '" aria-hidden="true"></span><span class="v119-title">' + esc119(n.title || "알림") + '</span><span class="v119-time">' + esc119(time119(n.at)) + '</span></span>' +
+          '<span class="v119-text">' + esc119(n.body || "") + '</span>' +
+        '</span>' +
+      '</div>';
+    }).join("");
+    syncSel119();
+  }
+  function renderBadge119() {
+    var n = unread119();
+    var badge = document.getElementById("notif-badge");
+    var btn = document.getElementById("notif-btn");
+    if (badge) { badge.classList.toggle("hidden", n <= 0); badge.textContent = ""; }
+    if (btn) {
+      btn.classList.toggle("has-unread", n > 0);
+      btn.setAttribute("aria-label", n > 0 ? ("알림함 열기 · 읽지 않은 알림 " + (n > 99 ? "99+" : n) + "건") : "알림함 열기");
+      btn.setAttribute("title", n > 0 ? ("안 읽은 알림 " + (n > 99 ? "99+" : n) + "건") : "알림함");
+    }
+    var sub = document.getElementById("notif-sub");
+    if (sub) {
+      var quiet = false;
+      try { quiet = !!(typeof notifSettings !== "undefined" && notifSettings && notifSettings.dnd && typeof notifQuietNow === "function" && notifQuietNow()); } catch (e) {}
+      sub.textContent = n > 0 ? ("읽지 않은 알림 " + n + "건" + (quiet ? " · 방해금지 시간이라 조용히 보관 중" : "")) : "새로운 알림이 오면 바로 알려드릴게요";
+    }
+    syncSel119();
+  }
+  window.renderNotifBadge = renderBadge119;
+  window.renderNotifList = renderList119;
+  window.v119RowTap = function (row) {
+    if (!row) return;
+    var id = row.getAttribute("data-id") || "";
+    if (selMode) { if (selMap[id]) delete selMap[id]; else selMap[id] = true; renderList119(); try { buzz(8); } catch (e) {} return; }
+    var it = null;
+    (nd().items || []).forEach(function (x) { if (String(x.id) === id) it = x; });
+    window.tapNotif(id, (it && it.tab) || "calls", (it && it.call_id) || "");
+  };
+  window.tapNotif = function (id, tab, cid) {
+    try {
+      (nd().items || []).forEach(function (x) { if (String(x.id) === String(id)) x.read = true; });
+      if (Number(nd().unread || 0) > 0) nd().unread = Math.max(0, Number(nd().unread || 0) - 1);
+    } catch (e) {}
+    try { renderBadge119(); } catch (e) {}
+    if (typeof closeModal === "function") closeModal("notif-modal");
+    var done = function () {
+      if (tab === "talk" && cid) { try { switchTab("talk"); openChat(cid); } catch (e) {} return; }
+      if (tab === "mypickgo") { try { switchTab("mypickgo"); } catch (e) {} return; }
+      try { switchTab("calls"); } catch (e) {}
+      if (cid) { try { openCallSheet(cid); } catch (e) {} }
+    };
+    fetch("api/notifications/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id }) })
+      .then(function (res) { return res.json(); })
+      .then(function (data) { if (data && data.ok) { try { if (typeof loadNotifications === "function") loadNotifications(true); } catch (e) {} } })
+      .catch(function () {})
+      .then(done);
+  };
+  window.readAllNotifs = function () {
+    var n = unread119();
+    if (n <= 0) { if (typeof showToast === "function") showToast("새 알림이 없어요 · 모두 읽음 상태예요", "fast"); return; }
+    fetch("api/notifications/read-all", { method: "POST" })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          (nd().items || []).forEach(function (x) { x.read = true; });
+          nd().unread = 0;
+          renderBadge119(); renderList119();
+          try { if (typeof loadNotifications === "function") loadNotifications(true); } catch (e) {}
+          if (typeof showToast === "function") showToast("알림을 모두 읽음 처리했어요", "honey");
+        }
+      })
+      .catch(function () { if (typeof showToast === "function") showToast("잠깐 끊겼어요. 다시 눌러 주세요.", "alert"); });
+  };
+  window.v119ToggleSelect = function () {
+    if (!selMode) {
+      if (!visible119().length) { if (typeof showToast === "function") showToast("숨길 알림이 없어요", "fast"); return; }
+      selMode = true; selMap = {};
+    } else { selMode = false; selMap = {}; }
+    renderList119();
+    try { buzz(8); } catch (e) {}
+  };
+  window.v119DeleteSelected = function () {
+    var ids = Object.keys(selMap);
+    if (!ids.length) return;
+    var h = hidden119();
+    ids.forEach(function (id) { if (h.indexOf(id) === -1) h.push(id); });
+    saveHidden119(h);
+    selMap = {};
+    if (!visible119().length) selMode = false;
+    renderList119(); renderBadge119();
+    if (typeof showToast === "function") showToast("선택한 알림 " + ids.length + "건을 삭제했어요", "depart");
+    try { buzz(12); } catch (e) {}
+  };
+  window.v119RestoreAll = function () {
+    saveHidden119([]);
+    renderList119(); renderBadge119();
+    if (typeof showToast === "function") showToast("숨긴 알림을 모두 되살렸어요", "honey");
+  };
+  window.openNotifSheet = function () {
+    selMode = false; selMap = {};
+    var m = document.getElementById("notif-modal");
+    if (m) { m.classList.remove("closing"); if (m._closeTimer) { clearTimeout(m._closeTimer); m._closeTimer = null; } m.classList.remove("hidden"); }
+    try { renderBadge119(); } catch (e) {}
+    try { renderList119(); } catch (e) {}
+    try { if (typeof loadNotifications === "function") loadNotifications(true); } catch (e) {}
+    try { buzz(6); } catch (e) {}
+  };
+  window.v119Notif = { hidden: hidden119, visible: visible119, unread: unread119, select: function () { return selMode; } };
+  try { renderBadge119(); renderList119(); } catch (e) {}
+  setTimeout(function () { try { renderBadge119(); renderList119(); } catch (e) {} }, 600);
+  setTimeout(function () { try { renderBadge119(); renderList119(); } catch (e) {} }, 2200);
 })();
 </script>
 </body>
