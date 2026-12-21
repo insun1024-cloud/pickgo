@@ -19913,7 +19913,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v119</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v120</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20422,6 +20422,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
 <!-- v4.5.40 [2] 티맵·카카오T식 주소 검색 — 뒤로(←) + 검색창 하나(× 지우기) + [현재 위치·집·회사] 1초 칩.
      아래는 자주 가는 곳 · 최근 검색, 검색하면 장소명(굵게) + 도로명/지번(연회색) 2줄·1px 구분선만. -->
+<!-- v4.5.120 — 주소 검색 풀스크린 뒤 배경 딤(열림 0.28s 페이드인 · 닫힘 0.22s 페이드아웃) -->
+<div id="addr-full-dim" class="addr-full-dim" aria-hidden="true"></div>
 <div id="addr-full" class="addr-full" role="dialog" aria-modal="true" aria-label="주소 검색">
   <div class="addr-full-top">
     <div class="addr-full-head">
@@ -28316,15 +28318,41 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     try { prRegion68(); } catch (e) {}
     const el = document.getElementById("addr-full");
     if (!el) return;
-    el.classList.add("open");
+    /* v4.5.120 — 0.28초 애플식 스윽 전환: hidden 해제 → 강제 리플로우 → rAF 2프레임 뒤 .open + 딤 페이드인 */
+    const alreadyOpen = el.classList.contains("open") && !el.__v120T;
+    if (el.__v120T) { clearTimeout(el.__v120T); el.__v120T = 0; }
+    if (el.__v120Raf) { cancelAnimationFrame(el.__v120Raf); el.__v120Raf = 0; }
+    if (el.__v120FocusT) { clearTimeout(el.__v120FocusT); el.__v120FocusT = 0; }
+    const seq = (el.__v120Seq = (el.__v120Seq || 0) + 1);
+    el.classList.remove("v120-hidden");
     el.setAttribute("aria-hidden", "false");
+    const dim = document.getElementById("addr-full-dim");
+    if (!alreadyOpen) {
+      el.classList.remove("open");
+      void el.offsetWidth; /* hidden 해제 직후 시작 위치(화면 아래 102%)를 먼저 확정 */
+      el.__v120Raf = requestAnimationFrame(() => {
+        el.__v120Raf = requestAnimationFrame(() => {
+          el.__v120Raf = 0;
+          if (el.__v120Seq !== seq) return;
+          el.classList.add("open");
+          if (dim) dim.classList.add("v120-on");
+        });
+      });
+    } else if (dim) {
+      dim.classList.add("v120-on");
+    }
     document.body.classList.add("addr-full-on");
     const nowChip = document.getElementById("aq-now");
     // v4.5.56 ④ [집·회사·저장·현위치·지도] 5칸 1줄 — 출발·도착 모두 현위치를 숨기지 않습니다(집·회사 저장 화면만 제외)
     if (nowChip) nowChip.classList.toggle("hidden", key === "pf");
     if (typeof buzz === "function") buzz(8);
-    // v4.5.66 검색창 포커스 260ms → 70ms — 키보드가 한 박자 늦게 올라오던 체감을 없앱니다.
-    setTimeout(() => { try { inp && inp.focus(); } catch (e) {} }, 70);
+    // v4.5.120 검색창 자동 포커스 — 스윽 올라오는 0.28초가 끝난 뒤 올려야 모바일 키보드가 올라오며 모션이 뚝 끊기지 않습니다.
+    const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    el.__v120FocusT = setTimeout(() => {
+      el.__v120FocusT = 0;
+      if (el.__v120Seq !== seq || !el.classList.contains("open")) return;
+      try { inp && inp.focus({ preventScroll: true }); } catch (e) { try { inp && inp.focus(); } catch (e2) {} }
+    }, reduced ? 0 : 300);
   }
 
   /* v4.5.78 [지금 있는 동네] 빠른 선택 — 누르면 그 동네로 바로 검색합니다. */
@@ -28340,7 +28368,28 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
   function closeAddrFull() {
     const el = document.getElementById("addr-full");
-    if (el) { el.classList.remove("open"); el.setAttribute("aria-hidden", "true"); }
+    const dim = document.getElementById("addr-full-dim");
+    if (el) {
+      if (el.__v120Raf) { cancelAnimationFrame(el.__v120Raf); el.__v120Raf = 0; }
+      if (el.__v120FocusT) { clearTimeout(el.__v120FocusT); el.__v120FocusT = 0; }
+      el.__v120Seq = (el.__v120Seq || 0) + 1;
+      el.setAttribute("aria-hidden", "true");
+      if (dim) dim.classList.remove("v120-on");
+      const hadOpen = el.classList.contains("open");
+      if (!hadOpen && el.__v120T) {
+        /* 이미 닫히는 중 — 남은 정리 타이머를 그대로 둡니다 */
+      } else if (hadOpen) {
+        el.classList.remove("open");
+        if (el.__v120T) clearTimeout(el.__v120T);
+        const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        el.__v120T = setTimeout(() => {
+          el.__v120T = 0;
+          if (!el.classList.contains("open")) el.classList.add("v120-hidden");
+        }, reduced ? 30 : 240);
+      } else {
+        el.classList.add("v120-hidden");
+      }
+    }
     document.body.classList.remove("addr-full-on");
     const inp = document.getElementById("addr-full-input");
     if (inp && inp.blur) { try { inp.blur(); } catch (e) {} }
@@ -33887,7 +33936,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.119 업데이트 · 시그니처 종 · 깔끔 알림함 · 선택 삭제", d: "2026.12.21", n: true,
+    { t: "v4.5.120 업데이트 · 주소 검색창 0.28초 애플식 스윽 전환", d: "2026.12.21", n: true,
+      b: "홈에서 출발지·도착지를 눌러 풀스크린 주소 검색 화면으로 넘어갈 때의 전환만 정밀하게 다듬었습니다. 1) 열릴 때 — 화면이 아래 100%에서 제자리까지 0.28초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 곡선(cubic-bezier 0.22, 1, 0.36, 1)으로 스윽 올라오고, 뒤 배경은 어두운 딤이 함께 부드럽게 짙어집니다. 2) 닫힐 때 — 오른쪽 위 X 버튼이나 주소를 고른 뒤에는 0.22초 동안 아래로 스윽 빠져나가고(cubic-bezier 0.4, 0, 1, 1) 완전히 닫힌 뒤 정리됩니다. 3) 닫는 도중 곧바로 다시 눌러도 타이머와 프레임이 꼬이지 않고 매끄럽게 다시 올라오며, 전환을 줄이도록 설정한 기기에서는 움직임을 최소화합니다. 집·회사·즐겨찾기·최근 기록·카카오 우편번호 검색·현재 위치 등 기존 주소 검색 동작과 v4.5.114~119의 다른 화면은 한 줄도 바꾸지 않았습니다.", k: ["0.28초 스윽 전환", "애플식 감속 곡선", "배경 딤 페이드"] },
+    { t: "v4.5.119 업데이트 · 시그니처 종 · 깔끔 알림함 · 선택 삭제", d: "2026.12.21", n: false,
       b: "상단 헤더의 종과 알림함만 정밀하게 새로 그렸습니다. 1) 상단 시그니처 종 — 딥 네이비(#0F1E3C) 선과 면으로 픽런 종을 그리고, 안 읽은 알림이 있을 때만 오른쪽 위에 노란 점(#FFC800 · 딥 네이비 1.5px 테두리) 하나로 조용히 알려 드립니다. 빨간 숫자 배지는 걷어냈습니다. 2) 깔끔한 알림함 — 매 줄마다 파란 [확인] 버튼을 걷어내고 군더더기 없는 조용한 목록으로 바꿨습니다. 왼쪽 작은 시그니처 아이콘(딥 네이비·노랑), 한 줄 제목과 오른쪽 회색 시간, 아래 1~2줄 본문, 안 읽은 알림에만 노란 점이 붙고 줄 전체를 누르면 읽음 처리와 함께 해당 픽·채팅으로 이어집니다. 3) 선택 삭제 — 상단 [선택]을 누르면 각 줄 왼쪽에 동그라미 체크가 나타나고, 고른 알림만 [선택 삭제]로 정리합니다. 삭제한 알림은 이 기기에 저장되어 새로고침해도 그대로이며, 모두 정리하면 깔끔한 빈 안내와 작은 [전체 복원]이 보입니다. [모두 읽음]과 알림 설정 톱니는 그대로입니다. 4) 알림함은 0.28초에 부드럽게 감속하며 스윽 열리고 0.22초에 내려 닫힙니다. 공지사항·업데이트 이력과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["시그니처 종·노란 점", "깔끔 알림함", "선택 삭제"] },
     { t: "v4.5.118 업데이트 · 차분한 연회색 알약 배지 + 앞쪽 작은 SVG 아이콘 종류 구분", d: "2026.12.21", n: false,
       b: "픽 카드와 상세 시트의 물건 종류를 한눈에 가르는 작은 배지만 정밀하게 손봤습니다. 1) 배경은 전부 차분한 연회색(#F1F5F9) 알약 하나로 통일하고, 글씨는 짙은 슬레이트(#334155) 11.5px 굵은 라벨(서류·열쇠·장보기·선물·소형)로 적었습니다. 2) 알약 맨 앞에는 13px 정밀 SVG 아이콘 1개만 두어 종류를 구분합니다 — 서류는 딥 네이비(#0F1E3C), 열쇠는 앰버 골드(#B45309), 장보기는 차분한 블루(#0369A1), 선물·꽃은 차분한 로즈(#BE123C), 소형은 슬레이트(#475569)로 절제해 구분했습니다. 3) 홈 카드에서는 금액 반대편 하단 왼쪽에 카드당 1개만 놓았고, '가는 길 경유' 노란 배지가 있는 카드에는 겹치지 않게 넣지 않았습니다. 4) 픽 상세 시트를 열면 제목 위 작은 라벨로 같은 알약이 한 번 더 보여 어떤 종류의 픽인지 1초 만에 읽힙니다. 카드 높이·여백·제목과 금액 간격, v4.5.117 시작 시트·v4.5.116 스피너·v4.5.115 시트 모션·v4.5.114 로고는 한 줄도 바꾸지 않았습니다.", k: ["연회색 알약 1종", "13px SVG 아이콘", "카드당 1개·겹침 0"] },
@@ -34081,7 +34132,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.119")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.120")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44845,7 +44896,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.119") + " · 캐시 pickrun-shell-v119";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.120") + " · 캐시 pickrun-shell-v120";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -47091,7 +47142,9 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
      v4.5.75 5) 주소 설정 5단계 (대표 배달앱 실화면 7장 구조 → 픽런 톤)
      1) 주소 관리 2) 주소 설정 상세 3) 지도 핀 조정 4) 핀·상세주소 불일치 확인
      ═══════════════════════════════════════════════════════════════════════════ -->
-<div id="af75" class="af75" role="dialog" aria-modal="true" aria-label="주소 설정" aria-hidden="true">
+<!-- v4.5.120 — 주소 검색 풀스크린 뒤 배경 딤(열림 0.28s 페이드인 · 닫힘 0.22s 페이드아웃) -->
+<div id="af75-dim" class="af75-dim" aria-hidden="true"></div>
+<div id="af75" class="af75 hidden" role="dialog" aria-modal="true" aria-label="주소 설정" aria-hidden="true">
 
   <!-- 1) 주소 관리 · 검색 -->
   <section class="af75-p" id="af75-s-home">
@@ -47424,7 +47477,28 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
     });
     var el = $75("af75");
     if (!el) { try { return window.__af75OldOpen && window.__af75OldOpen(which); } catch (e) { return; } }
-    el.classList.add("open"); el.setAttribute("aria-hidden", "false");
+    /* v4.5.120 — 0.28초 애플식 스윽 전환: hidden 해제 → 강제 리플로우 → rAF 2프레임 뒤 .open + 딤 페이드인 */
+    var alreadyOpen = el.classList.contains("open") && !el.__v120T;
+    if (el.__v120T) { clearTimeout(el.__v120T); el.__v120T = 0; }
+    if (el.__v120Raf) { cancelAnimationFrame(el.__v120Raf); el.__v120Raf = 0; }
+    var seq = (el.__v120Seq = (el.__v120Seq || 0) + 1);
+    el.classList.remove("hidden");
+    el.setAttribute("aria-hidden", "false");
+    var dim = document.getElementById("af75-dim");
+    if (!alreadyOpen) {
+      el.classList.remove("open");
+      void el.offsetWidth; /* hidden 해제 직후 시작 위치(화면 아래 100%)를 먼저 확정 */
+      el.__v120Raf = requestAnimationFrame(function () {
+        el.__v120Raf = requestAnimationFrame(function () {
+          el.__v120Raf = 0;
+          if (el.__v120Seq !== seq || el.classList.contains("hidden")) return;
+          el.classList.add("open");
+          if (dim) dim.classList.add("v120-on");
+        });
+      });
+    } else if (dim) {
+      dim.classList.add("v120-on");
+    }
     try { document.body.classList.add("addr-full-on"); } catch (e) {}
     af75Show("home");
     af75PaintHome();
@@ -47434,7 +47508,27 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
 
   function af75Close() {
     var el = $75("af75");
-    if (el) { el.classList.remove("open"); el.setAttribute("aria-hidden", "true"); }
+    var dim = document.getElementById("af75-dim");
+    if (el) {
+      if (el.__v120Raf) { cancelAnimationFrame(el.__v120Raf); el.__v120Raf = 0; }
+      el.__v120Seq = (el.__v120Seq || 0) + 1;
+      el.setAttribute("aria-hidden", "true");
+      if (dim) dim.classList.remove("v120-on");
+      var hadOpen = el.classList.contains("open");
+      if (!hadOpen && el.__v120T) {
+        /* 이미 닫히는 중 — 남은 정리 타이머를 그대로 둡니다 */
+      } else if (hadOpen) {
+        el.classList.remove("open");
+        if (el.__v120T) clearTimeout(el.__v120T);
+        var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        el.__v120T = setTimeout(function () {
+          el.__v120T = 0;
+          if (!el.classList.contains("open")) el.classList.add("hidden");
+        }, reduced ? 30 : 240);
+      } else if (!el.classList.contains("hidden")) {
+        el.classList.add("hidden"); /* 열리기 전 연속 클릭으로 닫힌 경우 — 보이는 움직임 없이 정리 */
+      }
+    }
     try { document.body.classList.remove("addr-full-on"); } catch (e) {}
     var d = $75("af75-dlg"); if (d) d.hidden = true;
     try { if (window.v591AddrReset) window.v591AddrReset(); } catch (e) {}
@@ -57786,7 +57880,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.119 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.120 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
@@ -65532,6 +65626,75 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
 @media (prefers-reduced-motion: reduce) {
   #notif-modal, #notif-modal .modal-sheet, #notif-modal.hidden.closing, #notif-modal.hidden.closing .modal-sheet { animation: none !important; }
   #notif-modal .v119-selbar, #notif-modal .v119-check, #notif-modal .v119-check svg { animation: none !important; transition: none !important; }
+}
+</style>
+
+<style id="v45120-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.120 — 출발지·도착지 주소 검색 풀스크린 0.28초 애플식 스윽 전환
+   열림 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 닫힘 0.22s cubic-bezier(0.4, 0, 1, 1)
+   · 배경 딤 페이드인 · prefers-reduced-motion 대응
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 실제 주소 검색 화면(#af75) — 아래 100%에서 제자리로 스윽, 닫힘은 0.22초 뒤 hidden 정리 */
+#af75 {
+  display: flex;
+  transform: translate3d(0, 100%, 0);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: none !important; /* 딤은 전용 레이어(#af75-dim)가 부드럽게 페이드인 */
+}
+#af75.open {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.af75-dim {
+  position: fixed; inset: 0; z-index: 1249;
+  background: rgba(15, 26, 42, 0.45);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.22s;
+  will-change: opacity;
+}
+.af75-dim.v120-on {
+  opacity: 1; visibility: visible;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+/* 2) 카카오 우편번호로 넘어갈 때 쓰는 풀스크린 검색(#addr-full)도 같은 리듬 */
+#addr-full {
+  transform: translate3d(0, 102%, 0);
+  visibility: hidden;
+  transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.22s;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+#addr-full.open {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+#addr-full.v120-hidden { visibility: hidden; }
+.addr-full-dim {
+  position: fixed; inset: 0; z-index: 229;
+  background: rgba(15, 30, 60, 0.36);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.22s;
+  will-change: opacity;
+}
+.addr-full-dim.v120-on {
+  opacity: 1; visibility: visible;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #af75, #af75.open, #addr-full, #addr-full.open,
+  .af75-dim, .af75-dim.v120-on, .addr-full-dim, .addr-full-dim.v120-on {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
 }
 </style>
 
