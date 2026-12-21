@@ -19902,7 +19902,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v98</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v99</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20897,6 +20897,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <div class="ai-head">
       <div class="sheet-title" style="margin:0;"><svg class="duo ic" aria-hidden="true"><use href="#du-spark"/></svg>AI 크기·무게 확인</div>
       <span class="ai-scope">크기·무게·거리·예상 시간만</span>
+      <!-- v4.5.99 A12 — 상세 시트 위에서 열리는 AI 모달 전용 X 닫기(44px). 이 버튼은 #ai-modal만 닫습니다. -->
+      <button type="button" id="ai-x" class="sheet-x ai-x99" aria-label="AI 크기·무게 확인 닫기" onclick="v599CloseAi(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="ai-item" id="ai-item-line"></div>
     <div class="ai-reply hidden" id="ai-reply"></div>
@@ -33708,7 +33710,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.98 업데이트 · 한 줄 자동 입력 금액 보존 · 거짓 추천값 안내 수정 · 최소 금액 정직 안내", d: "2026.12.21", n: true,
+    { t: "v4.5.99 업데이트 · 상세 시트 위 AI·신고/차단 모달 겹침 수정 · AI 확인 모달 × 닫기 버튼", d: "2026.12.21", n: true,
+      b: "픽 상세 시트를 열어 둔 채 [AI 크기·무게 확인]이나 [요청자 신고·차단]을 누르면 시트 뒤로 숨던 모달 겹침을 고쳤습니다. 이제 상세 시트(1200) 위에 AI 확인 모달(1300), 신고·차단 확인 모달(1400)이 항상 맨 앞에 보이고 그대로 누를 수 있습니다. AI 크기·무게 확인 모달 오른쪽 위에는 44px짜리 [×] 닫기 버튼을 새로 두었습니다. 누르면 AI 모달만 닫히고 뒤의 상세 시트는 그대로 남습니다. 기능과 요금, v4.5.97·v4.5.98 수정 내용은 그대로입니다." },
+    { t: "v4.5.98 업데이트 · 한 줄 자동 입력 금액 보존 · 거짓 추천값 안내 수정 · 최소 금액 정직 안내", d: "2026.12.21", n: false,
       b: "픽 올리기 한 줄 입력에 금액을 적었는데도 앱이 거리 최소요금으로 덮어쓰고 '금액이 없어 추천 금액으로 채웠어요'라고 잘못 안내하던 문제를 고쳤습니다. 이제 '마전동에서 풍무동 케이크 5천원'처럼 금액을 적으면 그 금액(5,000원)을 그대로 두고 입력 금액을 인식했음을 알려 줍니다. 이 구간 최소 심부름비(예: 9,500원)보다 낮으면 조용히 올리지 않고 노란 안내 박스와 [최소 9,500원으로 맞추기] 버튼으로 직접 확인하게 하며, 최소 금액·3,400원 하한 보호는 그대로입니다. 금액을 적지 않았을 때만 '말씀에 금액이 없어 추천 금액으로 채웠어요' 안내가 나옵니다.", k: ["금액 덮어쓰기 수정", "5,000원 유지", "최소 금액 안내"] },
     { t: "v4.5.97 업데이트 · 술·담배·의약품 2단계 통과 차단 · 의약품 금지어 동기화", d: "2026.12.21", n: false,
       b: "픽 올리기 2단계에서 술·담배·의약품 같은 금지 품목을 적으면 경고만 띄우고 3단계(금액·결제)로 넘어가던 구멍을 막았습니다. 이제 [다음]을 눌러도 3단계로 넘어가지 않고, 물건 칸 아래 인라인 경고와 토스트로 왜 맡길 수 없는지 바로 알려 드립니다. 클라이언트 금지어 목록을 서버 기준과 똑같이 맞춰 감기약·타이레놀·처방약·약국 약 같은 의약품 키워드도 입력하는 즉시 경고가 뜹니다. 생수·식빵·약국 물티슈 같은 일반 물건은 그대로 3단계로 넘어갑니다.", k: ["금지 품목 차단", "의약품 경고", "2단계 다음"] },
@@ -33858,7 +33862,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.98")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.99")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44543,7 +44547,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.98") + " · 캐시 pickrun-shell-v98";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.99") + " · 캐시 pickrun-shell-v99";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -63298,6 +63302,58 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
 })();
 </script>
 
+
+<style id="v4599-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.99 — A12: 상세 시트 위 2차 모달 겹침 수정 · AI 모달 X 닫기
+   계층: call-sheet(1200) < #ai-modal(1300) < 신고·차단 확인(1400)
+   ══════════════════════════════════════════════════════════════════ */
+#call-sheet { z-index: 1200 !important; }
+#ai-modal { z-index: 1300 !important; }
+#block-confirm-modal, #v594-report { z-index: 1400 !important; }
+#ai-modal .ai-head { min-height: 48px !important; padding: 6px 58px 8px 0 !important; }
+#ai-sheet .sheet-x.ai-x99 {
+  position: absolute !important;
+  top: 50% !important; right: 8px !important;
+  transform: translateY(-50%) !important;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  padding: 0 !important; border-radius: 50% !important;
+  border: 1px solid #E5E8EB !important;
+  background: #F2F4F6 !important; color: #111827 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  cursor: pointer !important; z-index: 6 !important;
+  -webkit-tap-highlight-color: transparent;
+}
+#ai-sheet .sheet-x.ai-x99 svg { width: 20px !important; height: 20px !important; }
+#ai-sheet .sheet-x.ai-x99:active { background: #E5E8EB !important; transform: translateY(-50%) scale(0.94) !important; }
+</style>
+
+<script id="v4599-script">
+(function () {
+  "use strict";
+  /* v4.5.99 A12 — AI 모달의 [×]는 #ai-modal만 닫습니다. 뒤의 상세 시트(call-sheet)는 건드리지 않습니다. */
+  window.v599CloseAi = function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ev && ev.preventDefault) ev.preventDefault();
+    try { closeModal("ai-modal"); } catch (e) {
+      var m = document.getElementById("ai-modal");
+      if (m) m.classList.add("hidden");
+    }
+  };
+  /* 부팅 시 자동 주입된 중복 X(.sheet-x.auto-x)가 있으면 걷어내고, 정적 #ai-x 하나만 남깁니다. */
+  function dedupeAiX99() {
+    var sheet = document.getElementById("ai-sheet");
+    if (!sheet) return;
+    var xs = sheet.querySelectorAll(".sheet-x");
+    for (var i = 0; i < xs.length; i++) {
+      if (xs[i].id !== "ai-x" && xs[i].parentNode) xs[i].parentNode.removeChild(xs[i]);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dedupeAiX99);
+  else dedupeAiX99();
+})();
+</script>
 
 <!-- v4579-end -->
 </body>
