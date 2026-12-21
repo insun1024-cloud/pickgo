@@ -37,15 +37,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4568">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=4568">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45114">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45114">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=4568">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45114">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -19905,7 +19905,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v113</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v114</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33872,7 +33872,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.113 업데이트 · 이 근처 픽 시트 최고가 포인트 · 상세 금액 노랑 하이라이트 바", d: "2026.12.21", n: true,
+    { t: "v4.5.114 업데이트 · P 로고·OG 이미지 1,000배 줌 무결점 칼날 리터칭", d: "2026.12.21", n: true,
+      b: "브랜드 얼굴인 P + → 로고를 순수 기하학(직선·원호·정확한 반타원)만으로 다시 깎았습니다. 1) 가운데 D자 구멍 — 위아래 변을 완전히 평행한 직선으로, 왼쪽 모서리는 정확한 원호, 오른쪽 곡선은 정확한 반타원으로 다시 그려 1,000배로 확대해도 선이 울지 않습니다. 2) 화살표 — 몸통 위아래를 나란한 직선으로, 화살촉은 위아래 완전 대칭으로 다듬었고 꼬리 절단선도 화살촉 변과 나란하게 맞췄습니다. 3) 기둥 좌우 선도 나란한 직선으로 통일하고, 외곽선 굵기를 모든 곳에서 똑같이 맞췄습니다. 4) 같은 벡터로 앱 아이콘·애플 터치 아이콘·카톡 미리보기(og:image) PNG까지 4096px 초고해상도로 다시 뽑았고, 카톡 캐시를 비우도록 미리보기 주소에 새 버전 번호를 붙였습니다. 로고 모양·기울기·색(딥 네이비 #032456 · 노랑 #FEBC0B)과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["로고 리터칭", "1,000배 줌 무결점", "OG 이미지 갱신"] },
+    { t: "v4.5.113 업데이트 · 이 근처 픽 시트 최고가 포인트 · 상세 금액 노랑 하이라이트 바", d: "2026.12.21", n: false,
       b: "이 근처 픽 N건 시트와 상세 시트의 금액 포인트만 정밀하게 손봤습니다. 1) 이 근처 픽 목록에서 가장 금액이 높은 카드 1개에 딥 네이비(#0F1E3C) 1.5px 테두리와 아주 연한 크림 바탕(#FFFDF4)을 주고, 그 카드의 금액 아래에만 홈 화면과 같은 은은한 노랑(#FFC800) 하이라이트 바를 깔아 눈이 먼저 꽂히게 했습니다(1건이거나 금액이 같으면 첫 카드 1개만). 2) 각 카드 금액은 18px 굵은 딥 네이비로 대비를 살렸고, 시트 제목의 건수 숫자는 딥 네이비 알약에 노랑 숫자 1곳으로 지도 묶음 핀과 통일했습니다. 3) 상세 시트를 열면 맨 위 실수령액(내가 맡긴 픽은 요청자 부담) 금액 아래에 홈과 동일한 8px 노랑(#FFC800) 하이라이트 바가 깔려 금액이 첫눈에 들어옵니다. 기존 버튼·AI 확인·신고·레이아웃과 v4.5.104~112의 모든 화면은 그대로입니다.", k: ["최고가 카드 포인트", "상세 금액 노랑 바", "시그니처 2색"] },
     { t: "v4.5.112 업데이트 · 출발지 나침반 묵직한 눌림 · 새 주소 '둥' 탄성 안착 손맛", d: "2026.12.21", n: false,
       b: "홈 출발지 나침반 버튼의 손맛만 정밀하게 다듬었습니다. 나침반을 누르면 0.86배로 묵직하게 쑥 들어가고, 위치를 찾는 동안 나침반 아이콘이 부드럽게 한 바퀴 돌아갑니다. 새 위치의 주소가 잡혀 출발지가 바뀌는 순간에는 주소 글자가 살짝 작아졌다가 둥~ 하고 제자리에 안착합니다. 진동이나 노란 번쩍임 없이 절제된 물리적 무게감만 담았고, 나침반 90초 캐시 우회와 실패 안내 토스트(v4.5.109), 하단 유리 탭바(v4.5.110), 이 근처 픽 묶음 시트(v4.5.111), 지도 핀·홈 카드 등 다른 화면은 그대로입니다.", k: ["나침반 눌림", "주소 안착 손맛", "절제된 무게감"] },
@@ -34054,7 +34056,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.113")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.114")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44818,7 +44820,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.113") + " · 캐시 pickrun-shell-v113";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.114") + " · 캐시 pickrun-shell-v114";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
