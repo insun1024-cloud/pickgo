@@ -19901,7 +19901,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v109</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v110</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33868,7 +33868,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.109 업데이트 · 나침반 90초 캐시 우회 · 112 확인 모달 · 방해금지 시간 피커 제목 · AI 요금 산수 일치", d: "2026.12.21", n: true,
+    { t: "v4.5.110 업데이트 · 하단 탭바 노란 알약이 아이콘·글씨를 한 번에 감싸도록 정렬", d: "2026.12.21", n: true,
+      b: "하단 탭바의 노란 유리 알약 크기와 위치만 정밀하게 손봤습니다. 알약이 탭 칸 높이에 맞게 위아래 5px 여백을 두고 아이콘은 물론 아래 글씨(픽 잡기·픽존 지도·내 픽·내 정보)까지 여유 있게 감싸며, 4개 탭 모두에서 알약 중심이 탭 정중앙과 0.5px 이내로 맞습니다(360px 좁은 화면 포함). 알약 모서리 둥글기도 탭바 둥글기(24px)와 어울리는 19px로 맞췄습니다. v4.5.107의 미끄러지다 톡 튕기는 스프링 손맛·좌우 슬라이드·반투명 유리 질감, 가운데 + 올리기, P가방, 내 픽 배지, v4.5.105 지도 탭바와 다른 모든 화면은 그대로입니다.", k: ["노란 알약 정렬", "아이콘+글씨 감싸기", "19px 둥글기"] },
+    { t: "v4.5.109 업데이트 · 나침반 90초 캐시 우회 · 112 확인 모달 · 방해금지 시간 피커 제목 · AI 요금 산수 일치", d: "2026.12.21", n: false,
       b: "4가지만 정밀하게 손봤습니다. 1) 홈·올리기 나침반을 직접 누르면 90초 캐시를 건너뛰고 항상 최신 GPS 좌표를 새로 받아 서버 주소 검색(/api/reverse-geocode)으로 이동한 동네 주소를 바로 보여 줍니다. 2) 112 통화 연결 버튼은 바로 전화를 걸지 않고 '112 긴급신고 전화를 걸까요?' 최종 확인([취소] / [112 전화 걸기])을 한 번 더 거칩니다. 3) 알림 설정의 방해금지 시작·종료 시간을 고를 때 시간 선택기 제목·안내·미리보기가 방해금지에 맞게 바뀌고 도착 마감용 빠른 선택은 숨깁니다. 4) AI 도우미의 요금·수수료·실수령 예시를 실제 정산 공식(최소 3,400원 + 안심이용료 500원, 11% 수수료, 10원 단위 반올림 3,030원)과 한 글자도 어긋나지 않게 맞췄습니다." },
     { t: "v4.5.108 업데이트 · 픽존 지도 가격 핀 딥 네이비 · 선택 1개만 노랑 · N건 묶음 핀 노랑 숫자", d: "2026.12.21", n: false,
       b: "픽존 지도 핀 시인성만 정밀하게 손봤습니다. 1) 기본 가격 핀을 딥 네이비(#0F1E3C) 바탕 + 순백(#FFFFFF) 굵은 글씨 + 1.5px 흰 외곽선 + 은은한 그림자로 바꿔 밝은 지도 위에서도 숫자가 1초 만에 꽂힙니다(카카오·리프렛 동일). 2) 눌러서 선택한 핀 1개만 쨍한 노랑(#FFC800) 바탕 + 딥 네이비(#0F1E3C) 굵은 글씨 + 2px 딥 네이비 테두리로 한눈에 튀게 커지고(scale 1.08) 맨 위로 떠오릅니다. 3) '7건'처럼 겹친 픽을 묶은 핀은 딥 네이비 원형 + 쨍한 노랑 숫자 + 2px 흰 테두리와 그림자로 일반 가격 핀과 한눈에 구분됩니다. 하단 유리 탭바(v4.5.107)·노란 경로선·내 위치 버튼·홈 카드·올리기 등 다른 영역은 그대로입니다.", k: ["딥 네이비 가격 핀", "노랑 선택 핀", "노랑 숫자 묶음 핀"] },
@@ -34042,7 +34044,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.109")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.110")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44791,7 +44793,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.109") + " · 캐시 pickrun-shell-v109";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.110") + " · 캐시 pickrun-shell-v110";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -64557,11 +64559,12 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   display: block !important;
   position: absolute !important;
   left: 0 !important;
-  top: 7px !important;
-  height: 44px !important;
+  /* v4.5.110 — 탭바(71px) 안에서 상하 5px씩 여백을 두고 아이콘+라벨 전체를 감쌉니다(59px) · 바 둥글기 24px과 어울리는 19px */
+  top: 5px !important;
+  height: calc(100% - 10px) !important;
   width: 62px;
   z-index: 0 !important;
-  border-radius: 16px !important;
+  border-radius: 19px !important;
   border: 1px solid rgba(255, 255, 255, 0.86) !important;
   background:
     radial-gradient(110% 160% at 24% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.32) 44%, rgba(255, 255, 255, 0) 70%),
@@ -64662,7 +64665,14 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   }
   function isCenter(btn) { return !!(btn && btn.classList.contains("center")); }
   function activeRegular() { return nav.querySelector(".tab-btn.active:not(.center)"); }
-  function targetFor(btn) { return { x: btn.offsetLeft + 4, w: Math.max(btn.offsetWidth - 8, 0) }; }
+  function targetFor(btn) {
+    /* v4.5.110 — 정수 offsetLeft/offsetWidth 반올림 탓에 360px(탭 62.5px)에서 0.75px씩 밀리던 것을
+       실제 rect의 소수점 그대로 써서 알약 중심 = 탭 중심(오차 0px)으로 맞춥니다. */
+    var nr = nav.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    var w = Math.max(br.width - 8, 0);
+    var x = (br.left - nr.left - nav.clientLeft) + (br.width - w) / 2;
+    return { x: x, w: w };
+  }
 
   function clearJelly() {
     clearTimeout(st.jellyTimer);
@@ -64692,6 +64702,10 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
     var same = st.initialized && Math.abs(tgt.x - st.x) < 0.5 && Math.abs(tgt.w - st.w) < 0.5;
     if (same && !opts.force) {
       // 같은 자리 재호출은 진행 중인 미끄러짐·톡 바운스를 건드리지 않습니다.
+      // v4.5.110 — 옛 updateTabPill이 정수 offsetWidth(63→55px)로 inline width를 덮어쓴 경우에도
+      // 실제 DOM 폭·위치가 목표와 다르면 반드시 다시 맞춥니다(360px 탭 62.5px에서 0.25px 밀림 방지).
+      var curW = parseFloat(pill.style.width), curX = parseFloat(pill.style.getPropertyValue("--v107-x"));
+      if (!(Math.abs(curW - tgt.w) <= 0.01 && Math.abs(curX - tgt.x) <= 0.01)) applyTarget(tgt);
       if (!pill.classList.contains("on")) pill.classList.add("on");
       if (opts.jelly) playJelly();
       return;
