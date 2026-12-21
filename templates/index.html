@@ -19901,7 +19901,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v103</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v104</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33796,7 +33796,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.103 업데이트 · 상단 파랑 숫자 제거 · 최고 실수령 13,350원 노랑 하이라이트 바 · 딥 네이비 1.5px 선택 띠", d: "2026.12.21", n: true,
+    { t: "v4.5.104 업데이트 · 홈 카드 미니맵 썸네일 제거 · 가는 길 경유 노랑 배지 1개 · 카드당 배지 최대 1개", d: "2026.12.21", n: true,
+      b: "디자인 2번(홈 픽 카드 정돈)만 정밀하게 반영했습니다. 1) 홈 카드 왼쪽의 작은 정사각 미니맵 썸네일을 걷어내 제목·경로·금액이 카드 전체 폭을 시원하게 씁니다(실사진 썸네일 규칙은 그대로). 2) 카드 오른쪽 파란 테두리·파란 글씨 '가는 길 경유' 배지를 걷어내고, 제목 위 왼쪽에 쨍한 노랑(#FFC800) 바탕 + 검정(#191F28) 굵은 글씨 알약 배지 1개로 옮겼습니다. 모든 카드에 반복되던 회색 '목적지 직행' 배지는 홈 카드에서 제거했습니다(동선 추천 요약에만 건수 표시). 3) 카드당 배지는 최대 1개로 고정했습니다 — 패스트런 배지가 있으면 '가는 길 경유' 배지와 겹치지 않게 패스트런만 보이고, 마감 칩도 배지와 겹치면 숨깁니다. 4) 카드 테두리는 깨끗한 1px #E5E7EB, 담긴 카드(.in-course)는 v4.5.103의 딥 네이비 #0F1E3C 1.5px 테두리 띠를 그대로 유지합니다. 5) 카드 정보는 배지 → 제목(1~2줄) → 거리/시간(약 도보 1분 · 100m, v4.5.100 기준 그대로) → 출발→도착 1줄 → 우측 하단 가격(8,010원, tabular-nums) 순으로 정돈했고, '내 길 +2분'은 우측 상단 보조 회색 텍스트로 유지했습니다. 상단 P 로고·하단 P가방·5개 탭·담기·v4.5.97~103 수정은 그대로입니다.", k: ["미니맵 제거", "노랑 배지 1개", "카드 정돈"] },
+    { t: "v4.5.103 업데이트 · 상단 파랑 숫자 제거 · 최고 실수령 13,350원 노랑 하이라이트 바 · 딥 네이비 1.5px 선택 띠", d: "2026.12.21", n: false,
       b: "디자인 1번만 정밀하게 반영했습니다. 1) 홈 맨 위 동선 추천 박스의 파란 숫자 5개(300m·13건·13,350원·0건·13건)를 모두 걷어내고, 왼쪽에는 동선 추천·지금 300m 안 13건 / 가는 길 경유 0건·목적지 직행 13건을 차콜·회색 2줄로 정리했습니다. 오른쪽에는 작은 회색 최고 실수령 라벨 아래 13,350원 숫자 하나만 24px 굵게 두고, 글씨 아래 8px 쨍한 노랑(#FFC800) 하이라이트 바를 깔았습니다. 예시 숨기기로 0건이면 0건만 깔끔히 보이고 0원 노랑 바는 뜨지 않습니다. 2) 목록 머리 예시 13건·실제 0건의 파란 글씨를 회색(#6B7280)으로 통일했습니다. 3) 홈 필터 칩(도보·300m·가까운순)과 선택된 메뉴 항목·담긴 카드에 딥 네이비(#0F1E3C) 1.5px 얇은 테두리 띠를 둘렀고, 글씨는 파랑 대신 검정·회색을 유지합니다. 도착지 무관을 내 길 위만으로 켜면 토글에도 같은 띠가 둘러지고, 정렬 메뉴를 열거나 다른 정렬을 고르면 가까운순 칩에 띠가 표시됩니다. 상단 노랑 P 로고·하단 P가방·5개 탭·담기 버튼과 v4.5.97~102 수정 내용은 그대로입니다.", k: ["파랑 제거", "노랑 하이라이트", "선택 테두리"] },
     { t: "v4.5.102 업데이트 · 결제·운반·환불 안내 통일 · 2명 큰 짐 제거 · 예시 숨기면 모든 건수 0건", d: "2026.12.21", n: false,
       b: "메일로 지적된 위험 요소 3가지만 정리했습니다. 1) 결제 안내를 하나로 통일 — 고객안내센터·의뢰 작성·결제창·FAQ·도움말·약관 요약·기본 안내가 모두 '지금은 포트원·KICC 테스트 결제창 연동 중이고, 정식 오픈 후에는 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요'로 모순 없이 이어집니다. 'PG 연동 전·금액만 확인' 같은 옛 문구는 걷어냈고, 에스크로 보관은 정식 PG 연동 후 적용 예정임을 약관에 밝혔습니다. 2) '2명 큰 짐' 선택지를 없애고 2명 이상 공동 운반·전문 이사는 중개하지 않는다는 안내를 의뢰 화면·FAQ·약관에 똑같이 적었습니다. 안심이용료 500원은 수락 전·출발 전 취소처럼 결제금을 전액 환불할 때 함께 환불되고, 60분 초과 지연으로 자동 재매칭·전액 환불된 경우에는 이용료 일부 감면·쿠폰 환급(최대 500원)으로 돌려드린다는 점도 약관과 화면에 맞췄습니다. 3) 예시 숨기기 — 예시 픽을 숨기면 홈 카드뿐 아니라 상단 건수·실시간 띠·동선 추천·도착지 1.5km 안 픽·지도 내 주변 픽과 지도 핀까지 모두 0건으로 일치하고, 예시 보기를 누르면 13건이 그대로 돌아옵니다. 다른 기능과 디자인은 바꾸지 않았습니다. 이용약관 v1.28.", k: ["결제 안내", "2인 운반", "예시 숨기기"] },
@@ -33956,7 +33958,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.103")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.104")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44657,7 +44659,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.103") + " · 캐시 pickrun-shell-v103";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.104") + " · 캐시 pickrun-shell-v104";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -63757,6 +63759,197 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
   setTimeout(syncSort103, 600);
   setTimeout(syncSort103, 1600);
   setInterval(syncSort103, 1500);
+})();
+</script>
+
+<style id="v45104-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.104 — 디자인 2번: 홈 픽 카드 정돈
+   미니맵 썸네일 제거 · 파란 '가는 길 경유' → 노랑 #FFC800 + #191F28 배지 1개
+   '목적지 직행' 반복 배지 제거 · 카드당 배지 최대 1개 · 1px #E5E7EB 테두리
+   (담긴 카드 .in-course 는 v4.5.103 딥 네이비 #0F1E3C 1.5px 띠 그대로)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 왼쪽 정사각 미니맵 썸네일 제거 — 텍스트가 카드 전체 폭 사용 ── */
+#tab-calls #call-list .call-card.v2 .v85-tile:not(:has(img)) { display: none !important; }
+
+/* ── 2) 카드 테두리 — 깨끗한 1px #E5E7EB · 여백 정돈 ── */
+#tab-calls #call-list .call-card.v2:not(.in-course),
+#tab-calls #call-list .call-card.v2.demo59:not(.in-course),
+#tab-calls #call-list .call-card.v2.near3:not(.in-course),
+#tab-calls #call-list .call-card.v2.mine:not(.in-course),
+#tab-calls #call-list .call-card.v2.flash:not(.in-course) {
+  border: 1px solid #E5E7EB !important;
+  box-shadow: none !important;
+  padding: 12px 14px 12px !important;
+}
+#tab-calls #call-list .call-card.v2 {
+  display: flex !important; align-items: stretch !important; gap: 0 !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-main {
+  position: relative !important; flex: 1 1 auto !important; width: 100% !important; min-width: 0 !important;
+  display: flex !important; flex-direction: column !important; gap: 4px !important; overflow: visible !important;
+}
+
+/* ── 3) 배지 정리 — 카드당 최대 1개 ── */
+/* '목적지 직행' 회색 반복 배지 제거(동선 추천 요약에만 건수 표시) */
+#tab-calls #call-list .call-card.v2 .v594-way.direct { display: none !important; }
+/* 파란 '가는 길' 칩·'예시' 칩은 홈 카드에서 숨김 */
+#tab-calls #call-list .call-card.v2 .cc-waychip77,
+#tab-calls #call-list .call-card.v2 .cc-exchip77 { display: none !important; }
+/* 패스트런 배지가 있으면 패스트런 우선 — '가는 길 경유' 배지·마감 칩과 겹치지 않게 1개만 */
+#tab-calls #call-list .call-card.v2:has(.v595-fastline) .v594-way.via,
+#tab-calls #call-list .call-card.v2:has(.v595-fastline) .cc-whenchip,
+#tab-calls #call-list .call-card.v2:has(.v594-way.via) .cc-whenchip { display: none !important; }
+/* 파란 테두리·파란 글씨 '가는 길 경유' 배지 → 노랑 #FFC800 + 검정 #191F28 알약 1개 */
+#tab-calls #call-list .call-card.v2 .v594-way.via {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  height: 22px !important; padding: 0 9px !important; margin: 0 !important;
+  border: 0 !important; border-radius: 999px !important;
+  background: #FFC800 !important; color: #191F28 !important;
+  font-size: 12px !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -0.01em !important;
+  white-space: nowrap !important; flex: 0 0 auto !important;
+}
+/* 카드 상단 줄 — 왼쪽 배지 1개 + 오른쪽 '내 길 +N분' 보조 회색 텍스트 */
+.v45104-top {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 8px !important; width: 100% !important; min-height: 22px !important; margin: 0 !important; flex: 0 0 auto !important;
+}
+.v45104-top .cc-tagtxt.route,
+#tab-calls #call-list .call-card.v2 .v45104-top .cc-tagtxt.route {
+  margin-left: auto !important; font-size: 12px !important; font-weight: 600 !important;
+  color: #6B7280 !important; line-height: 1.2 !important; white-space: nowrap !important;
+}
+.v45104-top .v595-fastline { order: 1 !important; margin-left: 0 !important; height: 22px !important; font-size: 12px !important; font-weight: 800 !important; }
+.v45104-top .v594-way.via { order: 1 !important; }
+.v45104-top .cc-tagtxt.route { order: 2 !important; }
+
+/* ── 4) 제목(1~2줄) · 거리/시간 · 출발→도착 1줄 · 우측 하단 가격 ── */
+#tab-calls #call-list .call-card.v2 .cc-l1 {
+  display: flex !important; align-items: flex-start !important; justify-content: flex-start !important;
+  gap: 6px !important; width: 100% !important; min-width: 0 !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-title {
+  flex: 1 1 auto !important; min-width: 0 !important;
+  font-size: 16px !important; font-weight: 700 !important; line-height: 22px !important; letter-spacing: -0.02em !important;
+  color: #191F28 !important; white-space: normal !important; overflow: hidden !important;
+  display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; text-overflow: ellipsis !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-l1 .cc-tagtxt.route {
+  flex: 0 0 auto !important; margin-left: auto !important; font-size: 12px !important; font-weight: 600 !important;
+  color: #6B7280 !important; line-height: 20px !important; white-space: nowrap !important;
+}
+/* 거리/시간 줄은 v4.5.100 단일 기준 그대로, 출발 → 도착은 한 줄로 정돈 */
+#tab-calls #call-list .call-card.v2 .v594-callhead {
+  display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important;
+  column-gap: 5px !important; row-gap: 2px !important; width: 100% !important; min-width: 0 !important; margin: 0 !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-ch1 { flex: 1 0 100% !important; width: 100% !important; min-width: 0 !important; }
+#tab-calls #call-list .call-card.v2 .v594-ch2 {
+  flex: 0 1 auto !important; min-width: 0 !important; display: inline-flex !important; align-items: center !important;
+  gap: 5px !important; overflow: hidden !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-ch2::after {
+  content: "→"; flex: 0 0 auto !important; margin-left: 2px !important; color: #A3AEBC !important; font-weight: 600 !important; font-size: 12px !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-ch3 {
+  flex: 1 1 auto !important; min-width: 0 !important; display: inline-flex !important; align-items: center !important;
+  gap: 5px !important; overflow: hidden !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-ch2 > span,
+#tab-calls #call-list .call-card.v2 .v594-ch3 > span {
+  min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-l3 {
+  display: flex !important; align-items: center !important; justify-content: flex-end !important;
+  gap: 8px !important; margin-top: 2px !important; width: 100% !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-net74 { margin-left: auto !important; display: flex !important; align-items: baseline !important; gap: 1px !important; }
+#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.num {
+  font-size: 20px !important; font-weight: 800 !important; line-height: 1.05 !important; letter-spacing: -0.03em !important;
+  color: #191F28 !important; font-variant-numeric: tabular-nums !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.won {
+  font-size: 13px !important; font-weight: 800 !important; color: #191F28 !important; margin-left: 1px !important;
+}
+</style>
+
+<script id="v45104-script">
+(function () {
+  "use strict";
+  /* v4.5.104 디자인 2번 — 홈 픽 카드 정돈.
+     - 기본 경로 미니맵 썸네일(.v85-tile) 제거(실사진 img 가 있으면 유지)
+     - '목적지 직행' 회색 배지 제거
+     - '가는 길 경유' 노랑 배지 1개 + '내 길 +N분' 보조 회색 텍스트를 카드 상단 한 줄로 정리
+     - 패스트런 등 다른 배지가 있으면 카드당 배지 1개만(패스트런 우선) */
+  var busy104 = false;
+  function decoCard104(card) {
+    if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
+    var list = card.parentNode;
+    while (list && list.id !== "call-list") list = list.parentNode;
+    if (!list) return;
+    /* 1) 기본 경로 미니맵 썸네일 제거 — 실사진 img 썸네일은 건드리지 않습니다 */
+    var tiles = card.querySelectorAll(".v85-tile");
+    for (var i = 0; i < tiles.length; i++) {
+      if (!tiles[i].querySelector("img") && tiles[i].parentNode) tiles[i].parentNode.removeChild(tiles[i]);
+    }
+    /* 2) '목적지 직행' 회색 반복 배지 제거 */
+    var directs = card.querySelectorAll(".v594-way.direct");
+    for (var j = 0; j < directs.length; j++) { if (directs[j].parentNode) directs[j].parentNode.removeChild(directs[j]); }
+    var main = card.querySelector(".cc-main"); if (!main) return;
+    /* 3) 카드당 배지 1개 — 패스트런 > 가는 길 경유 순 */
+    var fast = card.querySelector(".v595-fastline");
+    var via = card.querySelector(".v594-way.via");
+    var tag = card.querySelector(".cc-tagtxt.route");
+    var activeBadge = fast || via || null;
+    var top = null;
+    for (var k = 0; k < main.children.length; k++) { if (main.children[k].className === "v45104-top") { top = main.children[k]; break; } }
+    if (activeBadge || tag) {
+      if (!top) { top = document.createElement("div"); top.className = "v45104-top"; main.insertBefore(top, main.firstChild); }
+      if (activeBadge && activeBadge.parentNode !== top) top.appendChild(activeBadge);
+      if (tag && tag.parentNode !== top) top.appendChild(tag);
+    } else if (top) {
+      top.parentNode.removeChild(top);
+    }
+  }
+  function decoAll104() {
+    if (busy104) return;
+    busy104 = true;
+    try {
+      var list = document.getElementById("call-list"); if (!list) return;
+      var cards = list.querySelectorAll(".call-card.v2");
+      for (var i = 0; i < cards.length; i++) decoCard104(cards[i]);
+    } finally { busy104 = false; }
+  }
+  window.prDeco104 = decoAll104;
+  function hook104() {
+    try {
+      var list = document.getElementById("call-list");
+      if (list && !list.__v104Obs) {
+        list.__v104Obs = new MutationObserver(function () {
+          if (list.__v104T) clearTimeout(list.__v104T);
+          list.__v104T = setTimeout(decoAll104, 0);
+        });
+        list.__v104Obs.observe(list, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    decoAll104();
+  }
+  try {
+    var _rc104 = window.renderCalls;
+    if (typeof _rc104 === "function") {
+      window.renderCalls = function () {
+        var r = _rc104.apply(this, arguments);
+        setTimeout(decoAll104, 0); setTimeout(decoAll104, 80);
+        return r;
+      };
+    }
+  } catch (e) {}
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook104);
+  else hook104();
+  setTimeout(hook104, 400);
+  setTimeout(decoAll104, 1200);
+  setTimeout(decoAll104, 2500);
 })();
 </script>
 
