@@ -19907,7 +19907,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v116</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v117</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33876,7 +33876,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.116 업데이트 · 당겨서 새로고침을 아이폰 기본 방사형 스피너로", d: "2026.12.21", n: true,
+    { t: "v4.5.117 업데이트 · + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형", d: "2026.12.21", n: true,
+      b: "하단 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 두 카드 균형만 정밀하게 맞췄습니다. 1) 상단 '픽 올리기 · 요청자 전용' 파란 글씨를 차분한 슬레이트 색으로 낮췄습니다. 2) 화면 절반을 차지하던 딥 네이비 박스와 큰 노란 버튼을 걷어내고, '사진 캡처로 올리기'와 '직접 올리기'를 같은 높이·여백·구조(아이콘 + 제목·설명 + 화살표)의 카드 두 장으로 나란히 놓았습니다. 3) '사진 캡처로 올리기' 카드에만 딥 네이비 1.5px 테두리, 아주 연한 크림 바탕(#FFFDF4), 제목 옆 작은 노란 '빠름' 배지, 노란 아이콘 박스로 픽런 시그니처를 절제 있게 살렸고, '직접 올리기'는 깔끔한 흰 카드로 같은 무게감을 맞췄습니다. 4) 카드를 누르면 하던 대로 사진 캡처 화면과 직접 올리기 1단계로 바로 이어지며, v4.5.115의 아래에서 스윽 올라오는 시트 모션도 그대로입니다. 빠른 카테고리 4종과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["두 카드 균형", "크림·딥네이비 테두리", "노란 빠름 배지"] },
+    { t: "v4.5.116 업데이트 · 당겨서 새로고침을 아이폰 기본 방사형 스피너로", d: "2026.12.21", n: false,
       b: "픽 잡기 홈에서 화면을 아래로 당겨 새로고침할 때 뜨던 동그라미 속 점 2개 아이콘을 아이폰 기본 로딩 스피너와 같은 깔끔한 방사형 디자인으로 바꿨습니다. 1) 모양 — 12갈래의 둥근 끝 짧은 막대가 원형으로 놓인 24px 스피너로, 차분한 슬레이트(#64748B) 위에 딥 네이비(#0F1E3C)가 차오릅니다. 2) 당기는 동안 — 아래로 당긴 만큼 막대가 하나씩 짙어지고 은은하게 돌아가며, 56px를 넘기면 12갈래가 모두 켜지고 '놓으면 새 픽을 불러와요' 안내와 함께 가벼운 진동이 한 번 울립니다. 3) 놓은 뒤 — 12갈래가 한 칸씩 순차로 옅어지며 도는 아이폰식 로딩 스피너(0.9초 · 12단계)로 새로고침이 끝날 때까지 돌고, 완료되면 체크 표시와 '새 픽을 불러왔어요'로 바뀐 뒤 사라집니다. 픽존 지도에서 당겨서 새로고침이 막혀 있는 동작과 + 올리기 시작 시트 모션(v4.5.115), P 로고(v4.5.114) 등 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["아이폰 방사형 스피너", "12갈래 차오름", "당겨서 새로고침"] },
     { t: "v4.5.115 업데이트 · + 올리기 시작 시트가 아래에서 스윽 부드럽게 올라오는 애플식 모션", d: "2026.12.21", n: false,
       b: "하단 가운데 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 등장·퇴장 움직임만 정밀하게 다듬었습니다. 1) 열릴 때 — 어두운 배경은 투명에서 서서히 짙어지고(opacity 0→1), 흰 시트는 화면 아래 100% 지점에서 제자리(0)까지 0.34초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 곡선(cubic-bezier 0.22, 1, 0.36, 1)으로 스윽 올라옵니다. 2) 닫을 때 — 오른쪽 위 X 버튼이나 바깥 어두운 배경을 누르면 시트가 0.24초 동안 아래로 스윽 내려가고 배경도 함께 옅어지며(cubic-bezier 0.4, 0, 1, 1) 완전히 닫힌 뒤 정리됩니다. 3) 닫는 도중 곧바로 다시 눌러도 타이머가 꼬이지 않고 현재 위치에서 매끄럽게 다시 올라오며, 전환을 줄이도록 설정한 기기에서는 움직임을 최소화합니다. 시트 안의 사진 캡처·직접 올리기·빠른 카테고리와 1·2·3단계 등 다른 화면·동작은 한 줄도 바꾸지 않았습니다.", k: ["스윽 올라오는 시트", "애플식 감속 곡선", "0.34초 · 0.24초"] },
@@ -34064,7 +34066,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.116")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.117")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44828,7 +44830,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.116") + " · 캐시 pickrun-shell-v116";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.117") + " · 캐시 pickrun-shell-v117";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -57761,31 +57763,38 @@ body.v589-lock { overflow: hidden !important; }
 }
 .v589-grip { width: 40px; height: 4px; border-radius: 999px; background: #D1D6DB; margin: 2px auto 12px; }
 .v589-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.v589-head .v589-k { display: inline-block; font-size: 11.5px; font-weight: 700; color: #1B64DA; letter-spacing: -0.01em; margin-bottom: 3px; }
+.v589-head .v589-k { display: inline-block; font-size: 11.5px; font-weight: 700; color: #475569; letter-spacing: -0.01em; margin-bottom: 3px; }
 .v589-head h2 { margin: 0; font-size: 20px; font-weight: 700; color: #191F28; letter-spacing: -0.03em; }
 .v589-x {
   flex: 0 0 40px; width: 40px; height: 40px; border: 0; border-radius: 12px; background: #F2F4F6;
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
+/* v4.5.117 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
-  width: 100%; display: flex; align-items: center; gap: 11px; text-align: left;
-  padding: 13px 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E8EB;
+  width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
+  padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
   background: #FFFFFF; font-family: inherit; cursor: pointer;
 }
-.v589-big.v589-scan { background: #FFC800; border-color: #FFC800; }
+.v589-big.v589-scan { background: #FFFDF4; border: 1.5px solid #0F1E3C; }
 .v589-big:active { transform: scale(0.985); }
 .v589-ico {
   flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; background: #F2F4F6;
   display: inline-flex; align-items: center; justify-content: center; color: #191F28;
 }
-.v589-big.v589-scan .v589-ico { background: rgba(25, 31, 40, 0.12); }
+.v589-big.v589-scan .v589-ico { background: #FFC800; color: #0F1E3C; }
 .v589-ico svg { width: 22px; height: 22px; }
-.v589-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.v589-txt b { font-size: 15.5px; font-weight: 700; color: #191F28; letter-spacing: -0.02em; }
-.v589-txt span { font-size: 12.5px; font-weight: 500; color: #4E5968; line-height: 1.4; word-break: keep-all; }
-.v589-big.v589-scan .v589-txt span { color: rgba(25, 31, 40, 0.72); }
+.v589-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.v589-ttl { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.v589-txt b { font-size: 15.5px; font-weight: 700; color: #191F28; letter-spacing: -0.02em; line-height: 1.25; }
+.v589-fast {
+  flex: 0 0 auto; display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+  border-radius: 999px; background: #FFC800; color: #0F1E3C;
+  font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1;
+}
+.v589-txt .v589-sub { font-size: 12.5px; font-weight: 500; color: #4E5968; line-height: 1.4; word-break: keep-all; }
 .v589-go { flex: 0 0 auto; font-size: 22px; font-weight: 600; color: #191F28; opacity: 0.45; }
+.v589-big.v589-scan .v589-go { color: #0F1E3C; opacity: 0.7; }
 .v589-cats-label { margin: 10px 2px 6px; font-size: 12px; font-weight: 700; color: #6B7684; letter-spacing: -0.01em; }
 .v589-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .v589-cat {
@@ -58068,17 +58077,13 @@ body.v589-lock { overflow: hidden !important; }
           '<button type="button" class="v589-x" aria-label="닫기" onclick="window.closeStart89()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
         '</div>' +
         '<button type="button" class="v589-big v589-scan" onclick="window.v589StartScan()">' +
-          '<span class="v59n-card">' +
-            '<span class="v59n-head">' +
-              '<span class="v59n-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="1.6" fill="currentColor"/><path d="M4.5 17l4.2-4 3 2.6 2.8-2.4 5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>' +
-              '<span class="v59n-txt"><b>사진 캡처로 올리기</b><span>카톡·문자 캡처를 찍으면 출발·도착·물건을 자동으로 채워요</span></span>' +
-            '</span>' +
-            '<span class="v59n-cta">캡처 올리고 바로 확인하기<span class="v59n-go" aria-hidden="true">›</span></span>' +
-          '</span>' +
+          '<span class="v589-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="1.6" fill="currentColor"/><path d="M4.5 17l4.2-4 3 2.6 2.8-2.4 5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>' +
+          '<span class="v589-txt"><span class="v589-ttl"><b>사진 캡처로 올리기</b><em class="v589-fast">빠름</em></span><span class="v589-sub">카톡·문자 캡처를 찍으면 출발·도착·물건을 자동으로 채워요</span></span>' +
+          '<span class="v589-go" aria-hidden="true">›</span>' +
         '</button>' +
         '<button type="button" class="v589-big" onclick="window.v589StartManual()">' +
           '<span class="v589-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.2-1 10.4-10.4a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.8 7.4l2.8 2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>' +
-          '<span class="v589-txt"><b>직접 올리기</b><span>출발·도착·물건을 3단계로 차근차근</span></span>' +
+          '<span class="v589-txt"><b>직접 올리기</b><span class="v589-sub">출발·도착·물건을 3단계로 차근차근</span></span>' +
           '<span class="v589-go" aria-hidden="true">›</span>' +
         '</button>' +
         '<div class="v589-cats-label">빠른 카테고리</div>' +
@@ -58829,32 +58834,9 @@ body.v589-lock { overflow: hidden !important; }
   .device .tabbar .tab-btn.center > span.fab74-t { font-size: 11.5px !important; }
 }
 
-/* ── 2) [픽 올리기] 시작 시트 — 사진 캡처로 올리기: 진한 네이비 카드 + 노란 1줄 CTA ── */
+/* ── 2) [픽 올리기] 시작 시트 — v4.5.117 사진 캡처·직접 올리기 균형 카드는 v4589-css 블록 참고 ── */
 .v589-sh { max-width: 440px !important; }
 .v589-x { flex: 0 0 44px !important; width: 44px !important; height: 44px !important; border-radius: 14px !important; }
-.v589-big.v589-scan {
-  background: #111827 !important; border: 0 !important; padding: 0 !important;
-  border-radius: 18px !important; overflow: hidden; display: block !important;
-  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.22) !important;
-}
-.v589-big.v589-scan:active { transform: scale(0.985); }
-.v59n-card { display: flex; flex-direction: column; gap: 11px; width: 100%; padding: 14px 14px 12px; text-align: left; }
-.v59n-head { display: flex; align-items: center; gap: 11px; }
-.v59n-ico {
-  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12); color: #FFC800;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.v59n-ico svg { width: 22px; height: 22px; }
-.v59n-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.v59n-txt b { color: #FFFFFF !important; font-size: 17px !important; font-weight: 700 !important; letter-spacing: -0.02em; }
-.v59n-txt span { color: rgba(255, 255, 255, 0.88) !important; font-size: 14px !important; font-weight: 500 !important; line-height: 1.42; word-break: keep-all; }
-.v59n-cta {
-  display: flex; align-items: center; justify-content: center; gap: 4px;
-  width: 100%; height: 48px; border-radius: 13px; background: #FFC800; color: #111827;
-  font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
-}
-.v59n-go { font-size: 19px; font-weight: 700; line-height: 1; margin-top: -1px; }
 .v589-close { display: none !important; }
 .v589-head { margin-bottom: 10px; }
 .v589-cats-label { margin-top: 12px; }
