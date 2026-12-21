@@ -19905,7 +19905,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v111</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v112</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33872,7 +33872,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.111 업데이트 · 이 근처 픽 N건 시트 목록을 넉넉한 개별 카드형으로 정리", d: "2026.12.21", n: true,
+    { t: "v4.5.112 업데이트 · 출발지 나침반 묵직한 눌림 · 새 주소 '둥' 탄성 안착 손맛", d: "2026.12.21", n: true,
+      b: "홈 출발지 나침반 버튼의 손맛만 정밀하게 다듬었습니다. 나침반을 누르면 0.86배로 묵직하게 쑥 들어가고, 위치를 찾는 동안 나침반 아이콘이 부드럽게 한 바퀴 돌아갑니다. 새 위치의 주소가 잡혀 출발지가 바뀌는 순간에는 주소 글자가 살짝 작아졌다가 둥~ 하고 제자리에 안착합니다. 진동이나 노란 번쩍임 없이 절제된 물리적 무게감만 담았고, 나침반 90초 캐시 우회와 실패 안내 토스트(v4.5.109), 하단 유리 탭바(v4.5.110), 이 근처 픽 묶음 시트(v4.5.111), 지도 핀·홈 카드 등 다른 화면은 그대로입니다.", k: ["나침반 눌림", "주소 안착 손맛", "절제된 무게감"] },
+    { t: "v4.5.111 업데이트 · 이 근처 픽 N건 시트 목록을 넉넉한 개별 카드형으로 정리", d: "2026.12.21", n: false,
       b: "픽존 지도에서 N건 묶음 핀을 눌렀을 때 열리는 이 근처 픽 목록만 정밀하게 손봤습니다. 다닥다닥 붙어 있던 얇은 줄 대신 항목마다 여백 있는 개별 미니 카드(둥근 모서리 14px · 연한 회색 테두리 · 카드 사이 8px 간격)로 분리해 고르기 쉬워졌습니다. 긴 제목은 카드 안에서 최대 2줄까지 자연스럽게 줄바꿈되어 금액과 절대 겹치지 않고, 제목·거리/시간·금액(굵은 17px, 숫자 폭 고정)·실수령이 한눈에 읽히도록 크기와 간격을 정돈했습니다. 카드를 누르면 부드럽게 눌리는 손맛과 함께 해당 픽 상세 시트가 그대로 열립니다. 홈 카드·지도 핀·하단 유리 탭바(v4.5.110)·올리기 등 다른 영역은 그대로입니다.", k: ["개별 카드형 목록", "제목·금액 간격", "묶음 핀 시트"] },
     { t: "v4.5.110 업데이트 · 하단 탭바 노란 알약이 아이콘·글씨를 한 번에 감싸도록 정렬", d: "2026.12.21", n: false,
       b: "하단 탭바의 노란 유리 알약 크기와 위치만 정밀하게 손봤습니다. 알약이 탭 칸 높이에 맞게 위아래 5px 여백을 두고 아이콘은 물론 아래 글씨(픽 잡기·픽존 지도·내 픽·내 정보)까지 여유 있게 감싸며, 4개 탭 모두에서 알약 중심이 탭 정중앙과 0.5px 이내로 맞습니다(360px 좁은 화면 포함). 알약 모서리 둥글기도 탭바 둥글기(24px)와 어울리는 19px로 맞췄습니다. v4.5.107의 미끄러지다 톡 튕기는 스프링 손맛·좌우 슬라이드·반투명 유리 질감, 가운데 + 올리기, P가방, 내 픽 배지, v4.5.105 지도 탭바와 다른 모든 화면은 그대로입니다.", k: ["노란 알약 정렬", "아이콘+글씨 감싸기", "19px 둥글기"] },
@@ -34050,7 +34052,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.111")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.112")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44588,6 +44590,11 @@ try {
     if (btn && btn.classList) {
       btn.classList.add("is-ping");
       setTimeout(function () { btn.classList.remove("is-ping"); }, 460);
+      /* v4.5.112 — 누르는 동안은 .v112-aim-pressing(scale 0.86), GPS 조회 중에는 정밀 회전(.v112-aim-spin 0.65s) */
+      btn.classList.remove("v112-aim-spin");
+      void btn.offsetWidth;
+      btn.classList.add("v112-aim-spin");
+      setTimeout(function () { btn.classList.remove("v112-aim-spin"); }, 650);
     }
     ping(12);
     var fail = function (err) {
@@ -44607,7 +44614,11 @@ try {
       var fallback = function () {
         if (seq !== aimSeq70) return;
         var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "";
-        if (lab) aimPut70(w, lab);
+        if (lab) {
+          aimPut70(w, lab);
+          /* v4.5.112 — 새 좌표로 출발지 주소가 바뀐 순간 '둥~' 안착 */
+          try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
+        }
       };
       try {
         fetch("api/reverse-geocode?lat=" + encodeURIComponent(lat) + "&lng=" + encodeURIComponent(lng), { credentials: "same-origin" })
@@ -44622,6 +44633,8 @@ try {
               HERE.at = Date.now();
             } catch (e) {}
             aimPut70(w, d.label);
+            /* v4.5.112 — 새 주소가 출발지에 꽂히는 순간 '둥~' 탄성 안착(진동·노랑 번쩍임 0) */
+            try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
           })
           .catch(function () { fallback(); });
       } catch (e) { fallback(); }
@@ -44799,7 +44812,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.111") + " · 캐시 pickrun-shell-v111";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.112") + " · 캐시 pickrun-shell-v112";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -64987,5 +65000,112 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
 }
 #tab-map .pr-pin.pp-cluster .pp-dot { display: none !important; }
 </style>
+
+<style id="v45112-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.112 — 출발지 나침반: 애플식 묵직한 눌림 + GPS 조회 회전 + 새 주소 '둥' 탄성 안착
+   · 진동 없음 · 과한 노랑 번쩍임 없음 · prefers-reduced-motion 대응
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes v112AimSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes v112Land {
+  0% { transform: scale(0.982) translateY(2px); opacity: 0.6; }
+  55% { transform: scale(1.012) translateY(-1px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+/* 1) 나침반 눌림 — 묵직하게 쑥 들어가는 물리감(scale 0.86 · 0.12s cubic-bezier(0.2, 0, 0, 1)) */
+#tab-calls .kr-one .kro-aim66,
+#tab-request .rt66-aim {
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+#tab-calls .kr-one .kro-aim66:active,
+#tab-calls .kr-one .kro-aim66.v112-aim-pressing,
+#tab-request .rt66-aim:active,
+#tab-request .rt66-aim.v112-aim-pressing {
+  transform: scale(0.86) !important;
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1) !important;
+}
+/* 2) GPS 조회 중 부드럽고 정밀한 회전 — 나침반 아이콘만 0.65s 한 바퀴 */
+#tab-calls .kr-one .kro-aim66.v112-aim-spin .ico74,
+#tab-request .rt66-aim.v112-aim-spin .ico74,
+#tab-calls .kr-one .kro-aim66.v112-aim-spin svg,
+#tab-request .rt66-aim.v112-aim-spin svg {
+  animation: v112AimSpin 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) 1;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+/* 3) 새 주소가 꽂히는 순간 1회성 '둥~' 탄성 안착(0.34s cubic-bezier(0.22, 1.4, 0.36, 1)) */
+#kr-one-from.v112-aim-landed,
+#kr-edit-from.v112-aim-landed,
+#req-from.v112-aim-landed {
+  animation: v112Land 0.34s cubic-bezier(0.22, 1.4, 0.36, 1) 1;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-calls .kr-one .kro-aim66.v112-aim-spin .ico74,
+  #tab-request .rt66-aim.v112-aim-spin .ico74,
+  #tab-calls .kr-one .kro-aim66.v112-aim-spin svg,
+  #tab-request .rt66-aim.v112-aim-spin svg,
+  #kr-one-from.v112-aim-landed,
+  #kr-edit-from.v112-aim-landed,
+  #req-from.v112-aim-landed { animation: none !important; }
+  #tab-calls .kr-one .kro-aim66,
+  #tab-request .rt66-aim { transition: none !important; }
+  #tab-calls .kr-one .kro-aim66:active,
+  #tab-calls .kr-one .kro-aim66.v112-aim-pressing,
+  #tab-request .rt66-aim:active,
+  #tab-request .rt66-aim.v112-aim-pressing { transform: none !important; }
+}
+</style>
+
+<script id="v45112-script">
+/* v4.5.112 — 출발지 나침반: 눌림 상태(.v112-aim-pressing) + 새 주소 안착(.v112-aim-landed) 1회성 관리 */
+(function () {
+  "use strict";
+  var AIM_SEL = "#tab-calls .kr-one .kro-aim66, #tab-request .rt66-aim";
+  function aimBtn(t) {
+    try { return (t && t.closest) ? t.closest(AIM_SEL) : null; } catch (e) { return null; }
+  }
+  function pressOn(e) {
+    var b = aimBtn(e.target);
+    if (b) b.classList.add("v112-aim-pressing");
+  }
+  function pressOff(e) {
+    var b = aimBtn(e.target);
+    if (b) b.classList.remove("v112-aim-pressing");
+  }
+  document.addEventListener("pointerdown", pressOn, { passive: true });
+  document.addEventListener("pointerup", pressOff, { passive: true });
+  document.addEventListener("pointercancel", pressOff, { passive: true });
+  window.addEventListener("blur", function () {
+    try {
+      var list = document.querySelectorAll(".v112-aim-pressing");
+      for (var i = 0; i < list.length; i++) list[i].classList.remove("v112-aim-pressing");
+    } catch (e) {}
+  });
+
+  /* 새 주소가 출발지에 꽂히는 순간 — 주소 텍스트에 1회성 .v112-aim-landed 를 붙여 '둥~' 안착 */
+  window.v112AimLand = function (which) {
+    var w = String(which || "");
+    if (w !== "rfrom" && w !== "from") return;
+    var ids = w === "rfrom" ? ["kr-one-from", "kr-edit-from"] : ["req-from"];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || !el.classList) return;
+      el.classList.remove("v112-aim-landed");
+      try { void el.offsetWidth; } catch (e) {}
+      el.classList.add("v112-aim-landed");
+      try { clearTimeout(el.__v112LandT); } catch (e) {}
+      el.__v112LandT = setTimeout(function () {
+        try { el.classList.remove("v112-aim-landed"); } catch (e) {}
+      }, 380);
+    });
+  };
+})();
+</script>
 </body>
 </html>
