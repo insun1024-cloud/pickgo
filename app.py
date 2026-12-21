@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.97"
+APP_VERSION = "4.5.98"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1738,7 +1738,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v97";
+const CACHE_NAME = "pickrun-shell-v98";
 const SHELL = [
   "/",
   "/terms",
@@ -8192,6 +8192,10 @@ def voice_parse():
             parsed["scan_matched"] = list(scan.get("matched") or [])[:12]
         if scan.get("want_time") and not parsed.get("when"):
             parsed["when"] = str(scan.get("want_time"))[:60]
+    # v4.5.98 — 한 줄에 사용자가 직접 적은 금액인지 서버 응답에 표시합니다.
+    # 규칙 파서는 금액을 못 찾으면 0, 찾으면 그 금액을 돌려주고, scan은 price_from_text로 알려 줍니다.
+    _price_from_text = bool(parsed.get("price"))
+    _rule_price = parsed.get("price") if _price_from_text else 0
     ai = parse_voice_pick_ai(text)
     if ai:
         # AI가 뽑은 값이 비어 있으면 규칙 파서 값으로 채웁니다(둘 다 사람이 화면에서 고칠 수 있어요).
@@ -8204,7 +8208,11 @@ def voice_parse():
                   "doorpick", "vehicle", "gate_detected", "scan_matched", "want_hhmm"):
             if (not ai.get(k)) and parsed.get(k):
                 ai[k] = parsed[k]
+        # v4.5.98 — 사용자가 직접 적은 금액이 있으면 AI 추천 금액보다 우선합니다.
+        if _price_from_text and _rule_price:
+            ai["price"] = _rule_price
         parsed = ai
+    parsed["price_from_text"] = _price_from_text
     parsed.setdefault("engine", "rule")
     parsed["transcript"] = str(text or "")[:300]
     return jsonify(ok=True, parsed=parsed, engine=parsed.get("engine", "rule"),
