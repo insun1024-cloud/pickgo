@@ -24698,7 +24698,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       reservedReminded[key] = true;
       try { if (typeof playAlertTone === "function") playAlertTone(); } catch (e) {}
       buzz(12);
-      showToast(`예약하신 ${callParts(c).name}, 오늘 ${c.deadline}까지 전달 잊지 않으셨죠? 슬슬 출발할까요?`, "arrive");
+      showToast(`예약하신 ${callParts(c).name}, ${deadlinePhrase126(c.deadline, "오늘 안에")} 전달 잊지 않으셨죠? 슬슬 출발할까요?`, "arrive");
     });
   }
 
@@ -27021,6 +27021,26 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     return "";
   }
 
+  /* v4.5.126 — 마감 문구 정규화: '오늘 오늘 19:00까지까지'처럼 앞뒤가 겹치지 않게 한 번만.
+     · 이미 '오늘'로 시작하면 '오늘 '을 다시 붙이지 않습니다.
+     · 이미 '까지'로 끝나면 '까지'를 다시 붙이지 않습니다.
+     · '오늘 안에만'은 '오늘 안에', 빈 값은 '시간 협의'로 읽힙니다. */
+  function deadlinePhrase126(raw, fallback) {
+    let s = String(raw == null ? "" : raw).trim();
+    if (!s) s = String(fallback == null ? "" : fallback).trim();
+    if (!s) return "시간 협의";
+    s = s.replace(/\s+/g, " ");
+    if (s === "오늘 안에만") return "오늘 안에";
+    /* 혹시 앞뒤가 겹쳐 저장된 값이 있어도 한 번만 남깁니다. */
+    s = s.replace(/^(?:(?:오늘|내일)\s+)+(?=(?:오늘|내일)\s)/, "").replace(/(?:까지\s*){2,}$/, "까지");
+    if (/^오늘 안에만(?:까지)?$/.test(s)) return "오늘 안에";
+    /* 시각만 적힌 값(예: '19:00', '오후 7:00')엔 '오늘 '과 '까지'를 한 번씩만 붙입니다. */
+    if (/^(?:\d{1,2}:\d{2}|\d{1,2}시|오전\s*\d{1,2}:\d{2}|오후\s*\d{1,2}:\d{2})/.test(s)) s = "오늘 " + s;
+    if (!/까지$/.test(s) && /(?:\d{1,2}:\d{2}|\d{1,2}시(?:\s*\d{1,2}분)?)$/.test(s)) s = s + "까지";
+    return s;
+  }
+  try { window.deadlinePhrase126 = deadlinePhrase126; } catch (e) {}
+
   // 상세 시트 배지 — 500m 이내 · 필요 인원 · 오늘 안에 · 한 번에 입력
   function sheetBadgeHtml(c) {
     const items = [];
@@ -27038,7 +27058,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       if (nm2 > 0 && nm2 <= 500) items.push(`<span class="badge near"><svg class="duo mono gico" aria-hidden="true"><use href="#du-bolt"/></svg>500m 이내${nm2 ? " · " + nm2.toLocaleString() + "m" : ""}</span>`);
     }
     if (Number(c.people_needed) >= 2) items.push(`<span class="badge people">${Number(c.people_needed)}명 필요</span>`);
-    if (c.speed === "daylong") items.push(`<span class="badge reserved"><svg class="duo mono gico" aria-hidden="true"><use href="#du-clock"/></svg>예약 픽 · 오늘 ${esc(c.deadline || "시간 협의")}까지</span>`);
+    if (c.speed === "daylong") items.push(`<span class="badge reserved"><svg class="duo mono gico" aria-hidden="true"><use href="#du-clock"/></svg>예약 픽 · ${esc(deadlinePhrase126(c.deadline, "시간 협의"))}</span>`);
     if (Number(c.level_carry)) items.push('<span class="badge carry">차량 수평 운반</span>');
     else if (c.living_type) items.push(`<span class="badge living">${esc(c.living_type)}</span>`);
     return items.length ? `<div class="sh-badges">${items.join("")}</div>` : "";
@@ -33936,7 +33956,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.125 업데이트 · 홈 카드 출발 동그라미 노랑 채움 · 알약 1px 얇은 띠", d: "2026.12.21", n: true,
+    { t: "v4.5.126 업데이트 · 상세 시트 마감 문구 중복 정리", d: "2026.12.21", n: true,
+      b: "픽 상세 시트의 마감 시간 줄에서 '오늘 오늘 19:00까지까지'처럼 단어와 조사가 두 번 겹쳐 보이던 문구만 정밀하게 고쳤습니다. 1) '오늘 19:00까지'처럼 이미 날짜와 '까지'가 붙은 마감 문구는 그대로 한 번만 보여 주고, '19:00'처럼 시각만 있는 값에만 '오늘'과 '까지'를 한 번씩 붙입니다. 2) '시간 무관'·'내일 중'·'오늘 안에만' 같은 문구도 '시간 무관'·'내일 중'·'오늘 안에'로 자연스럽게 읽히도록 정리했습니다. 3) 예약 픽 30분 전 알림 문구에도 같은 정리 규칙을 적용했습니다. 홈 카드·상세 시트 디자인·모션과 v4.5.125까지의 모든 화면은 한 픽셀도 바꾸지 않았습니다.", k: ["마감 문구 겹침 제거", "오늘 19:00까지 한 번만", "디자인·모션 그대로"] },
+    { t: "v4.5.125 업데이트 · 홈 카드 출발 동그라미 노랑 채움 · 알약 1px 얇은 띠", d: "2026.12.21", n: false,
       b: "픽런 홈 카드의 두 포인트만 정밀하게 손봤습니다. 1) 출발지 앞 속 빈 동그라미를 시그니처 노랑(#FFC800)으로 꽉 채우고 딥 네이비(#0F1E3C) 1.5px 테두리를 둘러, 도착지 빨간 점(#C93B3B)과 0.1초 만에 구분되면서 상단 검색창의 출발·도착 점과 같은 픽런 톤으로 맞췄습니다. 2) '소형 · 3kg↓' 같은 연회색 알약 배지에는 은은한 딥 네이비 틴트의 아주 얇은 1px 테두리 띠를 둘러 한 번 더 눈에 들어오게 했습니다. 3) 알약의 높이 22px·여백·13px 아이콘·글씨 강약과 최고 실수령 1장 노랑 3px 띠, 카드 높이와 간격은 한 픽셀도 바꾸지 않았습니다.", k: ["출발 노랑 동그라미", "알약 1px 얇은 띠", "카드 톤 그대로"] },
     { t: "v4.5.124 업데이트 · 홈 카드 글씨 강약 위계 — 제목·금액만 진하게", d: "2026.12.21", n: false,
       b: "픽런 홈 카드의 글씨 강약만 정밀하게 정리했습니다. 1) 제목과 실수령 금액만 딥 네이비(#0F1E3C)에 700·800 굵기로 꽉 잡아 두고, 나머지 정보는 한 톤씩 힘을 뺐습니다. 2) 시간·거리 줄('약 도보 4분 · 250m')은 차분한 슬레이트(#64748B) 500 굵기, 출발지·도착지 줄은 한 단계 진한 슬레이트(#475569) 500 굵기로 낮춰 제목이 먼저 읽히게 했습니다. 출발·도착 원형 점 색과 화살표 방향 표시는 그대로 두었습니다. 3) 알약 배지의 종류 라벨은 #64748B 500 굵기, 무게는 #334155 600 굵기로 낮춰 기존 연회색 무테·13px 아이콘·높이 22px 그대로 두었습니다. 4) v4.5.123의 최고 실수령 1장 노랑 3px 띠와 알약 무게 결합, 카드 높이·간격·테두리는 한 픽셀도 바꾸지 않았습니다.", k: ["제목·금액만 진하게", "시간·거리·경로 한 톤 낮춤", "알약 배지 차분하게"] },
@@ -34142,7 +34164,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.125")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.126")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44912,7 +44934,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.125") + " · 캐시 pickrun-shell-v125";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.126") + " · 캐시 pickrun-shell-v126";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -57896,7 +57918,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.125 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.126 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
