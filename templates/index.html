@@ -19913,7 +19913,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v121</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v122</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -31318,7 +31318,7 @@ try {
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
-    return `<div class="act-row"${r.call_id ? ` role="button" tabindex="0" onclick="openActCall('${esc(r.call_id)}')" onkeydown="if(event.key==='Enter'){openActCall('${esc(r.call_id)}')}"` : ""}>
+    return `<div class="act-row" data-call="${esc(r.call_id || "")}"${r.call_id ? ` role="button" tabindex="0" onclick="openActCall('${esc(r.call_id)}')" onkeydown="if(event.key==='Enter'){openActCall('${esc(r.call_id)}')}"` : ""}>
       <span class="act-thumb">${thumb}</span>
       <span class="act-body">
         <span class="act-top">
@@ -33936,7 +33936,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.121 업데이트 · 오프닝 한글 '픽런' 로고 바로 밑에 바짝 정렬", d: "2026.12.21", n: true,
+    { t: "v4.5.122 업데이트 · 채팅방·목록 애플식 물리 스와이프 · 유리 바 · 완료 건 선택 삭제", d: "2026.12.21", n: true,
+      b: "채팅방과 지난 픽 목록의 움직임·질감만 정밀하게 다듬었습니다. 1) 채팅방 열기·닫기 — 화면이 오른쪽에서 0.28초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 곡선으로 스윽 들어오고, 뒤로가기나 오른쪽 스와이프로 닫을 때는 오른쪽으로 스윽 빠져나갑니다. 2) 손가락 물리 스와이프 — 채팅방을 오른쪽으로 밀면 손가락 이동량에 1:1로 찰싹 따라오고, 천천히 밀면 천천히, 빠르게 튕기면 속도에 맞춰 남은 시간이 짧아지며 빠릿하게 빠져나갑니다. 조금만 밀다 놓으면 탄성 있게 제자리로 돌아옵니다. 3) 반투명 유리 상하단 바 — 상단 프로필·거래 요약 바와 하단 입력 바를 반투명 유리(blur 18px·saturate 180%)로 바꿔 뒤로 지나가는 말풍선이 은은하게 비쳐 보입니다. 픽런 딥 네이비·노랑 시그니처 톤은 그대로입니다. 4) 완료·취소된 지난 픽 목록 정리 — 행을 왼쪽으로 밀면 오른쪽 둥근 삭제 버튼이 따라 나오고, 상단 [선택]을 눌러 여러 건을 체크한 뒤 [선택 삭제]로 한 번에 정리합니다. 진행 중인 픽과 이용 확인증은 실수로 지울 수 없게 보호했으며, 삭제한 기록은 이 기기에 저장되어 새로고침해도 유지되고 [전체 복원]으로 되살릴 수 있습니다. 픽존 지도와 다른 탭의 터치·제스처는 건드리지 않았습니다.", k: ["물리 속도 스와이프", "반투명 유리 상하단 바", "완료 건 선택 삭제"] },
+    { t: "v4.5.121 업데이트 · 오프닝 한글 '픽런' 로고 바로 밑에 바짝 정렬", d: "2026.12.21", n: false,
       b: "앱을 처음 켤 때 나오는 오프닝 화면의 로고와 이름 글씨만 정밀하게 다듬었습니다. 1) 한 줄에 나란히 있던 한글 '픽런'과 노란 영문 표기를 정리하고, 딥 네이비(#0F1E3C) 굵은 한글 '픽런' 하나만 남겨 흰 바탕에서도 또렷하게 읽히도록 했습니다. 2) P 로고와 '픽런' 글씨 사이 간격을 14px로 바짝 당겨 로고와 이름이 한 덩어리로 딱 붙어 보이게 정렬했습니다. 3) 기존 오프닝의 1.5초 스윽 모션과 터치 즉시 건너뛰기, 무음, 같은 세션 1회 규칙은 그대로이며 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["한글 '픽런'만", "로고 바로 밑 14px", "기존 스윽 모션 유지"] },
     { t: "v4.5.120 업데이트 · 주소 검색창 0.28초 애플식 스윽 전환", d: "2026.12.21", n: false,
       b: "홈에서 출발지·도착지를 눌러 풀스크린 주소 검색 화면으로 넘어갈 때의 전환만 정밀하게 다듬었습니다. 1) 열릴 때 — 화면이 아래 100%에서 제자리까지 0.28초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 곡선(cubic-bezier 0.22, 1, 0.36, 1)으로 스윽 올라오고, 뒤 배경은 어두운 딤이 함께 부드럽게 짙어집니다. 2) 닫힐 때 — 오른쪽 위 X 버튼이나 주소를 고른 뒤에는 0.22초 동안 아래로 스윽 빠져나가고(cubic-bezier 0.4, 0, 1, 1) 완전히 닫힌 뒤 정리됩니다. 3) 닫는 도중 곧바로 다시 눌러도 타이머와 프레임이 꼬이지 않고 매끄럽게 다시 올라오며, 전환을 줄이도록 설정한 기기에서는 움직임을 최소화합니다. 집·회사·즐겨찾기·최근 기록·카카오 우편번호 검색·현재 위치 등 기존 주소 검색 동작과 v4.5.114~119의 다른 화면은 한 줄도 바꾸지 않았습니다.", k: ["0.28초 스윽 전환", "애플식 감속 곡선", "배경 딤 페이드"] },
@@ -34134,7 +34136,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.121")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.122")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -41772,10 +41774,16 @@ try {
     var p = callParts(c);
     var done = c.status === "done";
     var when = c.receipt_at || c.done_at || c.created_at;
-    return '<button type="button" class="mp-past-row" onclick="mpOpenReceipt(\'' + esc2(c.id) + '\')">' +
+    var cid = esc2(c.id);
+    return '<div class="v122-swipe" data-call="' + cid + '" data-kind="' + (done ? "done" : "cancel") + '">' +
+      '<button type="button" class="v122-act" onclick="event.stopPropagation();v122DeleteOne(\'' + cid + '\')" aria-label="지난 픽 삭제">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 7h14M9.5 7V5.4h5V7M7.2 7l.8 11a1.7 1.7 0 0 0 1.7 1.6h4.6a1.7 1.7 0 0 0 1.7-1.6L16.8 7" fill="none" stroke="#FFC800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span>삭제</span></button>' +
+      '<button type="button" class="mp-past-row" data-call="' + cid + '" onclick="mpOpenReceipt(\'' + cid + '\')">' +
+      '<i class="v122-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M5.2 12.6 10 17.4 18.8 7.4" fill="none" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>' +
       '<span class="mp-pst"><b>' + esc2(p.name) + "</b><span>" + esc2(shortPlace(c.from_loc)) + " → " + esc2(shortPlace(c.to_loc)) +
       " · " + esc2(hhmm((when || 0) * 1000)) + "</span></span>" +
-      '<span class="mp-pamt">' + (done ? fmt(c.price) + "원" : "취소") + "</span></button>";
+      '<span class="mp-pamt">' + (done ? fmt(c.price) + "원" : "취소") + "</span></button></div>";
   }
 
   function paintMyPicks() {
@@ -44898,7 +44906,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.121") + " · 캐시 pickrun-shell-v121";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.122") + " · 캐시 pickrun-shell-v122";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -57882,7 +57890,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.121 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.122 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
@@ -65931,5 +65939,816 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   setTimeout(function () { try { renderBadge119(); renderList119(); } catch (e) {} }, 2200);
 })();
 </script>
+<style id="v45122-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.122 — 채팅방·목록 애플식 물리 스와이프 + 반투명 유리 상하단 바 + 완료 건 선택 삭제
+   · 채팅방 진입 오른쪽 100% → 0 · 0.28s cubic-bezier(0.22, 1, 0.36, 1)
+   · 오른쪽 스와이프 1:1 추종 · 놓을 때 속도(vx) 비례 0.14~0.26s 마감 / 덜 밀면 0.24s 복귀
+   · 상단 프로필·거래 요약 바 + 하단 입력 바 rgba(255,255,255,0.82) · blur(18px) saturate(180%)
+   · 완료·취소 지난 픽 목록만 스와이프 삭제 · [선택] 일괄 삭제(진행 중·확인증 보호)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1) 채팅방 — 화면 전체가 오른쪽에서 밀려 들어오고 오른쪽으로 빠져나감 */
+#chat-modal.chat-full {
+  background: rgba(15, 30, 60, var(--v122-dim, 0)) !important;
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  animation: none !important;
+}
+#chat-modal.chat-full.v122-open { --v122-dim: 0.18; }
+#chat-modal.chat-full.v122-dragging { transition: none !important; }
+#chat-modal.chat-full .chat-room {
+  --v122-top: 88px;
+  --v122-h1: 50px;
+  --v122-bot: 60px;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  touch-action: pan-y;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-duration: var(--v122-dur, 0.28s) !important;
+  animation: none !important;
+}
+#chat-modal.v122-enter .chat-room {
+  transform: translate3d(100%, 0, 0);
+  transition: none !important;
+}
+#chat-modal.v122-open .chat-room {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#chat-modal.v122-dragging .chat-room { transition: none !important; }
+
+/* 2) 유리 상하단 바 — 뒤로 지나가는 말풍선이 은은하게 비침 (딥 네이비 헤어라인 + 노랑 포인트 유지) */
+#chat-modal .chat-h1 {
+  position: absolute !important;
+  left: 0; right: 0; top: 0; z-index: 30 !important;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(15, 30, 60, 0.10) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+#chat-modal .chat-h2 {
+  position: absolute !important;
+  left: 0; right: 0; top: var(--v122-h1, 50px) !important; z-index: 29 !important;
+  height: 38px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(15, 30, 60, 0.10) !important;
+}
+#chat-modal .chat-bottom {
+  position: absolute !important;
+  left: 0; right: 0; bottom: 0 !important; z-index: 30 !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  border-top: 1px solid rgba(15, 30, 60, 0.10) !important;
+  box-shadow: 0 -6px 16px rgba(15, 30, 60, 0.06) !important;
+}
+#chat-modal .chat-scroll {
+  position: absolute !important;
+  left: 0; right: 0; top: 0; bottom: 0;
+  padding: calc(var(--v122-top, 88px) + 8px) 14px calc(var(--v122-bot, 60px) + 12px) !important;
+  touch-action: pan-y;
+}
+
+/* 3) 완료·종료된 지난 픽 목록 — 왼쪽 스와이프로 둥근 삭제 버튼이 따라 나오고 [선택] 일괄 삭제 */
+#mp-body .mp-past .v122-swipe,
+#act-list .v122-swipe {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  touch-action: pan-y;
+}
+#mp-body .mp-past .v122-swipe + .v122-swipe { border-top: 1px solid var(--v53-line); }
+#mp-body .mp-past .mp-past-row {
+  position: relative; z-index: 2; width: 100%; box-sizing: border-box;
+  background: #FFFFFF; border-bottom: 0 !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform; touch-action: pan-y;
+}
+#act-list .v122-swipe > .act-row {
+  position: relative; z-index: 2; box-sizing: border-box;
+  background: #FFFFFF;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform; touch-action: pan-y;
+}
+#mp-body .v122-act,
+#act-list .v122-act {
+  position: absolute; right: 0; top: 2px; bottom: 2px; width: 74px; z-index: 1;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 0; border: 0; border-radius: 12px;
+  background: #0F1E3C; color: #FFFFFF;
+  font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: -0.01em;
+  cursor: pointer;
+}
+#mp-body .v122-act:active,
+#act-list .v122-act:active { background: #1B3058; }
+#mp-body .v122-act svg,
+#act-list .v122-act svg { display: block; width: 16px; height: 16px; }
+#mp-body .v122-swipe.v122-hid,
+#act-list .v122-swipe.v122-hid { display: none !important; }
+
+/* 체크박스 — [선택] 모드에서만 왼쪽에 동그라미 체크 */
+#mp-body .v122-check,
+#act-list .v122-check {
+  display: none !important;
+  flex: 0 0 22px; width: 22px; height: 22px; margin: 0; padding: 0;
+  border-radius: 50%; border: 1.5px solid #C9D1D9; background: #FFFFFF;
+  box-sizing: border-box; align-items: center; justify-content: center;
+  order: -1; align-self: center; font-style: normal;
+}
+#mp-body.v122-selmode .v122-check,
+#act-list.v122-selmode .v122-check { display: inline-flex !important; }
+#mp-body .v122-swipe.v122-on .v122-check,
+#act-list .v122-swipe.v122-on .v122-check { background: #FFC800; border-color: #0F1E3C; }
+.v122-check svg { display: block; width: 12px; height: 12px; opacity: 0; transform: scale(0.6); transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+.v122-swipe.v122-on .v122-check svg { opacity: 1; transform: scale(1); }
+.v122-selmode .mp-past-row,
+.v122-selmode .act-row { transform: none !important; transition: none !important; }
+
+/* [선택] 버튼 · 선택 삭제 바 · 빈 안내 + 전체 복원 */
+.v122-selbtn {
+  flex: 0 0 auto; height: 28px; padding: 0 9px; border: 0; border-radius: 9px;
+  background: transparent; color: #6B7684;
+  font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em;
+  cursor: pointer; transition: background-color 0.16s ease, color 0.16s ease;
+}
+.v122-selbtn:active { background: #F2F4F6; }
+.v122-selmode .v122-selbtn { background: #F2F4F6; color: #0F1E3C; }
+#mp-body .mp-sec-t.v122-past-head { justify-content: flex-start !important; gap: 8px; }
+#mp-body .mp-sec-t.v122-past-head > .mp-cnt { margin-left: auto; }
+.act-tabs .v122-act-selbtn { margin-left: auto; }
+.v122-selbar {
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 2px 2px; border-top: 1px solid #F1F3F5;
+}
+.v122-selmode .v122-selbar {
+  display: flex;
+  animation: v122SelBarIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes v122SelBarIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.v122-selcount { font-size: 13px; font-weight: 600; color: #6B7684; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.v122-delbtn {
+  flex: 0 0 auto; height: 42px; padding: 0 18px; border-radius: 12px;
+  border: 1.5px solid #0F1E3C; background: #0F1E3C; color: #FFFFFF;
+  font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v122-delbtn:active:not(:disabled) { transform: scale(0.97); }
+.v122-delbtn:disabled { border-color: #E5E8EB; background: #F2F4F6; color: #9AA3AE; cursor: default; }
+.v122-empty { padding: 14px 4px 4px; text-align: center; font-size: 12.5px; font-weight: 600; color: #6B7684; line-height: 1.5; }
+.v122-restore {
+  margin-left: 6px; padding: 2px 2px; border: 0; background: none;
+  font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0F1E3C;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #chat-modal.chat-full,
+  #chat-modal.chat-full .chat-room,
+  #chat-modal.v122-open .chat-room,
+  #mp-body .mp-past .mp-past-row,
+  #act-list .v122-swipe > .act-row,
+  .v122-selbar,
+  .v122-check svg { transition: none !important; animation: none !important; }
+}
+</style>
+
+<script id="v45122-script">
+(function () {
+  "use strict";
+  /* v4.5.122 — 채팅방 애플식 푸시 전환 + 유리 바 계측 + 물리 스와이프 뒤로가기
+     + 완료·종료된 지난 픽/지난 내역 스와이프 삭제·[선택] 일괄 삭제(진행 중 보호)
+     · 모든 제스처는 #chat-modal · #mp-body .mp-past · #act-list 에만 한정합니다. */
+  var HIDE_KEY = "pickrun_past_hidden_v122";
+  var ACTION_W = 74;
+  var reduceMotion = false;
+  try { reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function toast(msg, kind) { try { if (typeof showToast === "function") showToast(msg, kind || "fast"); } catch (e) {} }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+
+  /* ══════════════ 1. 채팅방 푸시 전환 + 유리 바 계측 ══════════════ */
+  var chatModal = $("chat-modal");
+  function chatRoom() { return chatModal ? chatModal.querySelector(".chat-room") : null; }
+  function syncChatMetrics() {
+    if (!chatModal) return;
+    var rm = chatRoom(); if (!rm) return;
+    var h1 = chatModal.querySelector(".chat-h1");
+    var h2 = chatModal.querySelector(".chat-h2");
+    var bot = chatModal.querySelector(".chat-bottom");
+    var h1h = h1 ? h1.offsetHeight : 50;
+    var h2h = h2 ? h2.offsetHeight : 38;
+    rm.style.setProperty("--v122-h1", h1h + "px");
+    rm.style.setProperty("--v122-top", (h1h + h2h) + "px");
+    rm.style.setProperty("--v122-bot", (bot ? bot.offsetHeight : 60) + "px");
+  }
+  function chatOpened() {
+    if (!chatModal) return;
+    var rm = chatRoom();
+    chatModal._v122Closing = false;
+    if (chatModal._v122CloseTimer) { clearTimeout(chatModal._v122CloseTimer); chatModal._v122CloseTimer = null; }
+    var w0 = window.innerWidth || document.documentElement.clientWidth || 390;
+    if (rm) { rm.style.setProperty("--v122-dur", "0.28s"); rm.style.transition = "none"; rm.style.transform = "translate3d(" + w0 + "px, 0, 0)"; }
+    chatModal.style.removeProperty("--v122-dim");
+    chatModal.classList.remove("hidden", "closing", "v122-open", "v122-dragging");
+    chatModal.classList.add("v122-enter");
+  }
+  function chatEnterEnd() {
+    if (!chatModal || chatModal.classList.contains("hidden")) return;
+    syncChatMetrics();
+    var sc = $("chat-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
+    var rm = chatRoom();
+    chatModal.classList.remove("v122-enter");
+    chatModal.classList.add("v122-open");
+    if (rm) {
+      var curve = reduceMotion ? "none" : "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+      rm.style.setProperty("--v122-dur", reduceMotion ? "0.01s" : "0.28s");
+      rm.style.transition = curve;
+      void rm.offsetWidth;
+      rm.style.transform = "translate3d(0, 0, 0)";
+    }
+  }
+  function closeChatTo(dur, ease) {
+    if (!chatModal) return;
+    if (chatModal.classList.contains("hidden")) return;
+    if (chatModal._v122Closing) return;
+    chatModal._v122Closing = true;
+    var rm = chatRoom();
+    try { document.body.classList.remove("chat-on"); } catch (e) {}
+    chatModal.classList.remove("v122-enter", "v122-dragging", "v122-open");
+    chatModal.style.removeProperty("--v122-dim");
+    if (rm) {
+      var wc = window.innerWidth || document.documentElement.clientWidth || 390;
+      rm.style.setProperty("--v122-dur", dur + "s");
+      rm.style.transition = "transform " + dur + "s " + ease;
+      rm.style.transform = "translate3d(" + wc + "px, 0, 0)";
+    }
+    if (chatModal._v122CloseTimer) clearTimeout(chatModal._v122CloseTimer);
+    chatModal._v122CloseTimer = setTimeout(function () {
+      chatModal._v122CloseTimer = null;
+      chatModal.classList.add("hidden");
+      chatModal.classList.remove("closing", "v122-enter", "v122-open", "v122-dragging");
+      if (rm) { rm.style.transition = ""; rm.style.transform = ""; rm.style.setProperty("--v122-dur", "0.28s"); }
+      chatModal.style.removeProperty("--v122-dim");
+      chatModal._v122Closing = false;
+    }, Math.round(dur * 1000) + 50);
+  }
+
+  if (typeof window.openChat === "function" && !window.openChat.__v122) {
+    var __origOpenChat = window.openChat;
+    var __wOpenChat = function (cid) {
+      try { chatOpened(); } catch (e) {}
+      var ret = __origOpenChat.apply(this, arguments);
+      try {
+        syncChatMetrics();
+        var m = chatModal;
+        if (m) {
+          if (m._v122Raf) cancelAnimationFrame(m._v122Raf);
+          m._v122Raf = requestAnimationFrame(function () {
+            m._v122Raf = requestAnimationFrame(function () {
+              m._v122Raf = 0;
+              try { chatEnterEnd(); } catch (e) {}
+            });
+          });
+        }
+      } catch (e) {}
+      return ret;
+    };
+    __wOpenChat.__v122 = 1;
+    window.openChat = __wOpenChat;
+  }
+
+  if (typeof window.closeModal === "function" && !window.closeModal.__v122) {
+    var __origCloseModal122 = window.closeModal;
+    var __wCloseModal = function (id) {
+      if (id === "chat-modal" && chatModal && !chatModal.classList.contains("hidden")) {
+        if (!chatModal._v122Closing) closeChatTo(reduceMotion ? 0.01 : 0.24, "cubic-bezier(0.4, 0, 1, 1)");
+        return;
+      }
+      return __origCloseModal122.apply(this, arguments);
+    };
+    __wCloseModal.__v122 = 1;
+    window.closeModal = __wCloseModal;
+  }
+
+  /* ══════════════ 2. 채팅방 오른쪽 스와이프 (물리 속도 연동) ══════════════ */
+  var chatDrag = null;
+  var chatSuppressClick = 0;
+  window.v122ChatLast = null;
+
+  function chatPointerDown(e) {
+    if (!chatModal || chatModal.classList.contains("hidden") || chatModal._v122Closing) return;
+    if (chatDrag) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.isPrimary === false) return;
+    var t = e.target;
+    if (t && t.closest && t.closest("input, textarea, [contenteditable='true']")) return;
+    chatDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: 0, mode: "", active: false, samples: [{ x: e.clientX, t: nowMs() }] };
+  }
+  function chatPointerMove(e) {
+    var d = chatDrag;
+    if (!d || e.pointerId !== d.id) return;
+    var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.mode) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) { d.mode = "v"; return; }
+      if (dx <= 0) { d.mode = "x"; return; }
+      d.mode = "h"; d.active = true;
+      var rm0 = chatRoom();
+      if (rm0) rm0.style.transition = "none";
+      try { if (rm0 && rm0.setPointerCapture) rm0.setPointerCapture(e.pointerId); } catch (err) {}
+      chatModal.classList.add("v122-dragging");
+    }
+    if (d.mode !== "h") return;
+    try { e.preventDefault(); } catch (err) {}
+    var w = chatModal.clientWidth || window.innerWidth || 390;
+    d.dx = clamp(dx, 0, w);
+    d.samples.push({ x: e.clientX, t: nowMs() });
+    if (d.samples.length > 8) d.samples.shift();
+    var rm = chatRoom();
+    if (rm) rm.style.transform = "translate3d(" + d.dx.toFixed(1) + "px, 0, 0)";
+    var p = clamp(d.dx / w, 0, 1);
+    chatModal.style.setProperty("--v122-dim", (0.18 * (1 - p)).toFixed(3));
+  }
+  function gestureVelocity(samples) {
+    var s = samples, n = s.length;
+    if (n < 2) return 0;
+    var last = s[n - 1], first = s[0];
+    for (var i = n - 1; i >= 0; i--) {
+      if (last.t - s[i].t > 100) { first = s[i]; break; }
+      first = s[i];
+    }
+    var dt = last.t - first.t;
+    if (dt <= 0) return 0;
+    if (nowMs() - last.t > 80) return 0;
+    return (last.x - first.x) / dt;
+  }
+  function chatPointerEnd(e) {
+    var d = chatDrag;
+    if (!d || (e && d.id !== e.pointerId)) return;
+    chatDrag = null;
+    if (!chatModal || d.mode !== "h" || !d.active) return;
+    chatSuppressClick = nowMs() + 350;
+    chatModal.classList.remove("v122-dragging");
+    var rm = chatRoom();
+    try { if (rm && rm.releasePointerCapture) rm.releasePointerCapture(d.id); } catch (err) {}
+    var vx = gestureVelocity(d.samples);
+    var w = (rm ? rm.getBoundingClientRect().width : 0) || chatModal.clientWidth || window.innerWidth || 390;
+    var dx = d.dx || 0;
+    var cancelled = !!(e && e.type === "pointercancel");
+    var fling = !cancelled && (dx >= w * 0.32 || (vx >= 0.45 && dx >= 28));
+    if (fling) {
+      var remain = Math.max(0, w - dx);
+      var dur;
+      if (reduceMotion) dur = 0.01;
+      else if (vx > 0.05) dur = clamp((remain / vx) / 1000, 0.14, 0.26);
+      else dur = 0.24;
+      window.v122ChatLast = { dx: +dx.toFixed(1), vx: +vx.toFixed(3), dur: +dur.toFixed(3), fling: true };
+      closeChatTo(dur, "cubic-bezier(0.22, 1, 0.36, 1)");
+    } else {
+      if (rm) {
+        rm.style.setProperty("--v122-dur", reduceMotion ? "0.01s" : "0.24s");
+        rm.style.transition = reduceMotion ? "none" : "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+        rm.style.transform = "translate3d(0, 0, 0)";
+      }
+      chatModal.style.removeProperty("--v122-dim");
+      window.v122ChatLast = { dx: +dx.toFixed(1), vx: +vx.toFixed(3), dur: 0.24, fling: false };
+      setTimeout(function () {
+        if (!chatDrag && rm && !chatModal._v122Closing) { rm.style.transition = ""; rm.style.transform = ""; rm.style.setProperty("--v122-dur", "0.28s"); }
+      }, reduceMotion ? 20 : 270);
+    }
+  }
+  if (chatModal) {
+    var rmInit = chatRoom();
+    if (rmInit) {
+      rmInit.addEventListener("pointerdown", chatPointerDown);
+      rmInit.addEventListener("pointermove", chatPointerMove, { passive: false });
+      rmInit.addEventListener("pointerup", chatPointerEnd);
+      rmInit.addEventListener("pointercancel", chatPointerEnd);
+    }
+    chatModal.addEventListener("click", function (e) {
+      if (nowMs() < chatSuppressClick) {
+        e.preventDefault(); e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      }
+    }, true);
+  }
+  window.addEventListener("resize", function () {
+    if (chatModal && !chatModal.classList.contains("hidden")) syncChatMetrics();
+  });
+
+  /* ══════════════ 3. 완료·종료된 목록 스와이프 삭제 + [선택] 일괄 삭제 ══════════════ */
+  var selMode = false;
+  var selMap = {};
+  var openRow = null;
+  var rowDrag = null;
+  var suppressRowClick = 0;
+  var decorating = false;
+  var decoT = 0;
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M5.2 12.6 10 17.4 18.8 7.4" fill="none" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 7h14M9.5 7V5.4h5V7M7.2 7l.8 11a1.7 1.7 0 0 0 1.7 1.6h4.6a1.7 1.7 0 0 0 1.7-1.6L16.8 7" fill="none" stroke="#FFC800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function hiddenIds() {
+    try { var a = JSON.parse(localStorage.getItem(HIDE_KEY) || "[]"); return Array.isArray(a) ? a.map(String) : []; }
+    catch (e) { return []; }
+  }
+  function saveHiddenIds(a) { try { localStorage.setItem(HIDE_KEY, JSON.stringify(a.slice(-300))); } catch (e) {} }
+
+  function ensureWrap(el, isAct) {
+    if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("v122-swipe")) return el.parentNode;
+    var id = el.getAttribute("data-call") || "";
+    if (!id) {
+      var mm = (el.getAttribute("onclick") || "").match(/(?:mpOpenReceipt|openActCall)\('([^']+)'\)/);
+      if (mm) id = mm[1];
+    }
+    if (!id) return null;
+    var wrap = document.createElement("div");
+    wrap.className = "v122-swipe";
+    wrap.setAttribute("data-call", id);
+    el.parentNode.insertBefore(wrap, el);
+    var act = document.createElement("button");
+    act.type = "button"; act.className = "v122-act";
+    act.setAttribute("onclick", "event.stopPropagation();v122DeleteOne('" + id.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "')");
+    act.setAttribute("aria-label", isAct ? "지난 내역 삭제" : "지난 픽 삭제");
+    act.innerHTML = TRASH_SVG + "<span>삭제</span>";
+    if (!el.getAttribute("data-call")) el.setAttribute("data-call", id);
+    if (!el.querySelector(":scope > .v122-check")) {
+      var chk = document.createElement("i");
+      chk.className = "v122-check"; chk.setAttribute("aria-hidden", "true");
+      chk.innerHTML = CHECK_SVG;
+      el.insertBefore(chk, el.firstChild);
+    }
+    wrap.appendChild(act);
+    wrap.appendChild(el);
+    return wrap;
+  }
+
+  function decorateMp() {
+    var body = $("mp-body");
+    if (!body) return;
+    var card = body.querySelector(".mp-past");
+    if (!card) return;
+    var hid = {};
+    hiddenIds().forEach(function (id) { hid[String(id)] = 1; });
+    var rows = Array.prototype.slice.call(card.querySelectorAll(".mp-past-row"));
+    var wraps = [];
+    rows.forEach(function (r) {
+      var w = ensureWrap(r, false);
+      if (w && wraps.indexOf(w) < 0) wraps.push(w);
+      else if (!w && r.parentNode && r.parentNode.classList && r.parentNode.classList.contains("v122-swipe")) {
+        if (wraps.indexOf(r.parentNode) < 0) wraps.push(r.parentNode);
+      }
+    });
+    // mpPastRow 마크업이 이미 v122-swipe 로 감싸는 경우도 포함
+    Array.prototype.slice.call(card.querySelectorAll(":scope > .v122-swipe")).forEach(function (w) {
+      if (wraps.indexOf(w) < 0) wraps.push(w);
+    });
+    var visible = 0, hiddenCount = 0;
+    wraps.forEach(function (w) {
+      var id = w.getAttribute("data-call") || "";
+      if (id && hid[id]) {
+        w.classList.add("v122-hid"); w.classList.remove("v122-on", "v122-open");
+        if (selMap[id]) delete selMap[id];
+        hiddenCount++;
+      } else {
+        w.classList.remove("v122-hid");
+        w.classList.toggle("v122-on", !!selMap[id]);
+        if (id) visible++;
+      }
+    });
+    var sec = card.parentNode;
+    var head = sec ? sec.querySelector(".mp-sec-t") : null;
+    if (head) {
+      head.classList.add("v122-past-head");
+      var cnt = head.querySelector(":scope > span:not(.v122-selbtn)");
+      if (cnt) { cnt.classList.add("mp-cnt"); cnt.textContent = visible + "건"; }
+      var selBtn = head.querySelector(".v122-selbtn");
+      if (!selBtn) {
+        selBtn = document.createElement("button");
+        selBtn.type = "button"; selBtn.className = "v122-selbtn";
+        selBtn.setAttribute("onclick", "v122ToggleSelect()");
+        head.appendChild(selBtn);
+      }
+      selBtn.textContent = selMode ? "취소" : "선택";
+      selBtn.setAttribute("aria-pressed", selMode ? "true" : "false");
+      selBtn.style.display = visible > 0 ? "" : "none";
+    }
+    var bar = card.querySelector(":scope > .v122-selbar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "v122-selbar";
+      bar.innerHTML = '<span class="v122-selcount"></span><button type="button" class="v122-delbtn" onclick="v122DeleteSelected()" disabled>선택 삭제</button>';
+      card.appendChild(bar);
+    }
+    var empty = card.querySelector(":scope > .v122-empty");
+    if (!visible && hiddenCount > 0) {
+      if (!empty) { empty = document.createElement("div"); empty.className = "v122-empty"; card.appendChild(empty); }
+      empty.innerHTML = "숨긴 지난 픽 " + hiddenCount + '건 <button type="button" class="v122-restore" onclick="v122RestoreAll()">전체 복원</button>';
+    } else if (empty && empty.parentNode) { empty.parentNode.removeChild(empty); }
+    var showSel = !!(selMode && visible > 0);
+    body.classList.toggle("v122-selmode", showSel);
+    if (!showSel && selMode && visible === 0) { selMode = false; selMap = {}; }
+    var selN = Object.keys(selMap).length;
+    var barCnt = bar.querySelector(".v122-selcount");
+    if (barCnt) barCnt.textContent = selN > 0 ? selN + "개 선택" : "지난 픽을 골라 주세요";
+    var del = bar.querySelector(".v122-delbtn");
+    if (del) del.disabled = !(selMode && selN > 0);
+    bar.setAttribute("aria-hidden", showSel ? "false" : "true");
+    if (selMode) {
+      wraps.forEach(function (w) { w.classList.toggle("v122-on", !!selMap[w.getAttribute("data-call") || ""]); });
+    }
+  }
+
+  function decorateAct() {
+    var list = $("act-list");
+    if (!list) return;
+    var tab = document.querySelector(".act-tab.active");
+    var isPast = !tab || tab.getAttribute("data-act") === "past";
+    var hid = {};
+    hiddenIds().forEach(function (id) { hid[String(id)] = 1; });
+    var rows = Array.prototype.slice.call(list.querySelectorAll(":scope > .act-row, :scope > .v122-swipe > .act-row"));
+    var wraps = [];
+    if (isPast) {
+      rows.forEach(function (r) {
+        var id = r.getAttribute("data-call") || "";
+        if (!id) return;
+        var w = ensureWrap(r, true);
+        if (w && wraps.indexOf(w) < 0) wraps.push(w);
+      });
+    }
+    var visible = 0;
+    wraps.forEach(function (w) {
+      var id = w.getAttribute("data-call") || "";
+      if (hid[id]) { w.classList.add("v122-hid"); w.classList.remove("v122-on", "v122-open"); if (selMap[id]) delete selMap[id]; }
+      else { w.classList.remove("v122-hid"); w.classList.toggle("v122-on", !!selMap[id]); visible++; }
+    });
+    var tabs = document.querySelector(".act-tabs");
+    if (tabs) {
+      var selBtn = tabs.querySelector(".v122-act-selbtn");
+      if (!selBtn) {
+        selBtn = document.createElement("button");
+        selBtn.type = "button"; selBtn.className = "v122-selbtn v122-act-selbtn";
+        selBtn.setAttribute("onclick", "v122ToggleSelect()");
+        tabs.appendChild(selBtn);
+      }
+      selBtn.textContent = selMode ? "취소" : "선택";
+      selBtn.setAttribute("aria-pressed", selMode ? "true" : "false");
+      selBtn.style.display = (isPast && visible > 0) ? "" : "none";
+    }
+    var bar = list.querySelector(":scope > .v122-selbar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "v122-selbar";
+      bar.innerHTML = '<span class="v122-selcount"></span><button type="button" class="v122-delbtn" onclick="v122DeleteSelected()" disabled>선택 삭제</button>';
+      list.appendChild(bar);
+    }
+    var showSel = !!(isPast && selMode && visible > 0);
+    list.classList.toggle("v122-selmode", showSel);
+    var selN = 0;
+    Object.keys(selMap).forEach(function (id) { if (!hid[id]) selN++; });
+    var barCnt = bar.querySelector(".v122-selcount");
+    if (barCnt) barCnt.textContent = selN > 0 ? selN + "개 선택" : "지난 내역을 골라 주세요";
+    var del = bar.querySelector(".v122-delbtn");
+    if (del) del.disabled = !(showSel && selN > 0);
+    bar.setAttribute("aria-hidden", showSel ? "false" : "true");
+  }
+
+  function decorateAll() {
+    if (decorating) return;
+    decorating = true;
+    try { decorateMp(); } catch (e) {}
+    try { decorateAct(); } catch (e) {}
+    decorating = false;
+  }
+  function scheduleDecorate() {
+    if (decoT) return;
+    decoT = setTimeout(function () { decoT = 0; try { decorateAll(); } catch (e) {} }, 30);
+  }
+  window.v122Decorate = decorateAll;
+
+  function closeRowAnim(row, wrap) {
+    if (!row) return;
+    row.style.transition = reduceMotion ? "none" : "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+    row.style.transform = "translate3d(0, 0, 0)";
+    if (wrap) wrap.classList.remove("v122-open");
+    if (openRow && openRow.row === row) openRow = null;
+    setTimeout(function () {
+      if (!rowDrag || rowDrag.row !== row) { row.style.transition = ""; row.style.transform = ""; }
+    }, reduceMotion ? 20 : 260);
+  }
+  function closeOpenRow() {
+    if (openRow) { var o = openRow; openRow = null; closeRowAnim(o.row, o.wrap); }
+  }
+  function syncSelectionUI() {
+    try { decorateAll(); } catch (e) {}
+  }
+
+  window.v122ToggleSelect = function () {
+    if (!selMode) {
+      var anyVis = document.querySelectorAll("#mp-body .mp-past .v122-swipe:not(.v122-hid), #act-list .v122-swipe:not(.v122-hid)").length;
+      if (!anyVis) { toast("지난 기록이 없어요", "fast"); return; }
+      selMode = true; selMap = {};
+      closeOpenRow();
+    } else {
+      selMode = false; selMap = {};
+      closeOpenRow();
+    }
+    decorateAll();
+    buzz(8);
+  };
+
+  function hideIds(ids) {
+    if (!ids || !ids.length) return 0;
+    var h = hiddenIds();
+    var added = 0;
+    ids.forEach(function (id) {
+      id = String(id || "");
+      if (id && h.indexOf(id) < 0) { h.push(id); added++; }
+    });
+    saveHiddenIds(h);
+    selMap = {};
+    closeOpenRow();
+    decorateAll();
+    var remain = document.querySelectorAll("#mp-body .mp-past .v122-swipe:not(.v122-hid), #act-list .v122-swipe:not(.v122-hid)").length;
+    if (!remain) { selMode = false; decorateAll(); }
+    return added;
+  }
+  window.v122DeleteOne = function (id) {
+    id = String(id || "");
+    if (!id) return;
+    hideIds([id]);
+    toast("지난 픽 1건을 삭제했어요", "depart");
+    buzz(12);
+  };
+  window.v122DeleteSelected = function () {
+    var ids = Object.keys(selMap);
+    if (!ids.length) return;
+    var n = hideIds(ids);
+    toast("선택한 " + n + "건을 삭제했어요", "depart");
+    buzz(12);
+  };
+  window.v122RestoreAll = function () {
+    saveHiddenIds([]);
+    selMode = false; selMap = {};
+    decorateAll();
+    toast("숨긴 지난 픽을 모두 되살렸어요", "honey");
+  };
+  window.v122History = {
+    hidden: hiddenIds,
+    isSelect: function () { return selMode; },
+    selected: function () { return Object.keys(selMap); }
+  };
+
+  /* 클릭 가로채기 — 선택 모드 체크 · 열린 행 닫기 · 스와이프 직후 클릭 억제 */
+  document.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!target || !target.closest) return;
+    if (nowMs() < suppressRowClick) {
+      var r0 = target.closest(".mp-past-row, .act-row, .v122-act");
+      if (r0) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        return;
+      }
+    }
+    var row = target.closest(".mp-past-row, .act-row");
+    if (!row) {
+      if (openRow && !target.closest(".v122-swipe")) closeOpenRow();
+      return;
+    }
+    var wrap = row.closest(".v122-swipe");
+    if (!wrap) return;
+    if (selMode) {
+      if (target.closest(".v122-act")) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var id = wrap.getAttribute("data-call") || "";
+      if (!id) return;
+      if (selMap[id]) delete selMap[id]; else selMap[id] = true;
+      wrap.classList.toggle("v122-on", !!selMap[id]);
+      syncSelectionUI();
+      buzz(6);
+      return;
+    }
+    if (openRow && openRow.wrap === wrap) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      closeOpenRow();
+      return;
+    }
+    if (openRow) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      closeOpenRow();
+    }
+  }, true);
+
+  /* 목록 행 왼쪽 스와이프 — 손가락 1:1 추종 · 놓으면 속도 비례 스윽 열림/복귀 */
+  document.addEventListener("pointerdown", function (e) {
+    if (selMode) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.isPrimary === false) return;
+    var target = e.target;
+    if (!target || !target.closest) return;
+    if (target.closest(".v122-act, .v595-photos-btn, .v122-delbtn")) return;
+    var row = target.closest(".mp-past-row, .act-row");
+    if (!row) return;
+    var wrap = row.closest(".v122-swipe");
+    if (!wrap || wrap.classList.contains("v122-hid")) return;
+    if (rowDrag) return;
+    rowDrag = {
+      id: e.pointerId, row: row, wrap: wrap,
+      sx: e.clientX, sy: e.clientY,
+      base: (openRow && openRow.wrap === wrap) ? -ACTION_W : 0,
+      dx: 0, mode: "", active: false,
+      samples: [{ x: e.clientX, t: nowMs() }]
+    };
+  }, { passive: true });
+
+  document.addEventListener("pointermove", function (e) {
+    var d = rowDrag;
+    if (!d || e.pointerId !== d.id) return;
+    var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.mode) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) { d.mode = "v"; return; }
+      d.mode = "h"; d.active = true;
+      d.row.style.transition = "none";
+      try { if (d.wrap.setPointerCapture) d.wrap.setPointerCapture(e.pointerId); } catch (err) {}
+      if (openRow && openRow.wrap !== d.wrap) closeOpenRow();
+    }
+    if (d.mode !== "h") return;
+    try { e.preventDefault(); } catch (err) {}
+    var next = d.base + dx;
+    if (next > 0) next = next * 0.25;
+    if (next < -ACTION_W) next = -ACTION_W + (next + ACTION_W) * 0.25;
+    next = clamp(next, -ACTION_W - 18, 18);
+    d.dx = next;
+    d.row.style.transform = "translate3d(" + next.toFixed(1) + "px, 0, 0)";
+    d.samples.push({ x: e.clientX, t: nowMs() });
+    if (d.samples.length > 8) d.samples.shift();
+  }, { passive: false });
+
+  function rowPointerEnd(e) {
+    var d = rowDrag;
+    if (!d || (e && e.pointerId !== d.id)) return;
+    rowDrag = null;
+    if (d.mode !== "h" || !d.active) return;
+    try { if (d.wrap.releasePointerCapture) d.wrap.releasePointerCapture(d.id); } catch (err) {}
+    var vx = gestureVelocity(d.samples);
+    var cur = d.dx;
+    var cancelled = !!(e && e.type === "pointercancel");
+    var open = !cancelled && (cur <= -ACTION_W * 0.45 || (vx <= -0.45 && cur <= -16));
+    suppressRowClick = nowMs() + 320;
+    if (open && cur < -10) {
+      var remain = Math.abs(-ACTION_W - cur);
+      var dur = reduceMotion ? 0.01 : (Math.abs(vx) > 0.05 ? clamp((remain / Math.abs(vx)) / 1000, 0.14, 0.26) : 0.24);
+      d.row.style.transition = "transform " + dur + "s cubic-bezier(0.22, 1, 0.36, 1)";
+      d.row.style.transform = "translate3d(" + (-ACTION_W) + "px, 0, 0)";
+      openRow = { wrap: d.wrap, row: d.row, id: d.wrap.getAttribute("data-call") || "" };
+      d.wrap.classList.add("v122-open");
+      buzz(8);
+    } else {
+      closeRowAnim(d.row, d.wrap);
+    }
+  }
+  document.addEventListener("pointerup", rowPointerEnd);
+  document.addEventListener("pointercancel", rowPointerEnd);
+
+  /* 목록 변화 감시 — paintMyPicks · renderActivity 재렌더 때마다 다시 붙임 */
+  var mo = null;
+  try { mo = new MutationObserver(function () { if (!decorating) scheduleDecorate(); }); } catch (e) { mo = null; }
+  function observeList(id) {
+    var el = $(id);
+    if (!el || !mo) return;
+    try { mo.observe(el, { childList: true }); } catch (e) {}
+  }
+  observeList("mp-body");
+  observeList("act-list");
+  try {
+    var tabsEl = document.querySelector(".act-tabs");
+    if (tabsEl && mo) mo.observe(tabsEl, { childList: true });
+  } catch (e) {}
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { decorateAll(); } catch (e) {} });
+  else { try { decorateAll(); } catch (e) {} }
+  setTimeout(function () { try { decorateAll(); } catch (e) {} }, 600);
+  setTimeout(function () { try { decorateAll(); } catch (e) {} }, 1800);
+  setTimeout(function () { try { decorateAll(); } catch (e) {} }, 3200);
+})();
+</script>
+
 </body>
 </html>
