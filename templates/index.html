@@ -37,15 +37,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45114">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45114">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45129">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45129">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45114">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45129">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -17697,12 +17697,15 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 <!-- v4.5.69 시그니처 오프닝 스플래시 · 1.05초 각인 + 0.33초 `→` 빠짐 (터치 즉시 스킵 · 같은 세션 1회 · 무음) -->
 <div id="splash" role="status" aria-label="픽런 시작">
   <button type="button" id="splash-tap" onclick="skipSplash()" aria-label="오프닝 건너뛰기"></button>
-  <span class="splash-mark" aria-hidden="true">
-    <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.png) -->
-    <img src="/static/logo.svg?v=4568" alt="" width="96" height="96" decoding="sync" draggable="false">
-  </span>
-  <!-- v4.5.69 스플래시 '내 길 한 줄' 구슬 3개는 걷어냈습니다 — 로고와 한글 '픽런' 글씨만 또렷하게 각인(v4.5.121 — 로고 바로 밑에 바짝 정렬) -->
-  <span class="splash-word">픽런</span>
+  <!-- v4.5.129 — 로고와 '픽런' 글씨를 한 덩어리(같은 부모 .v129-splash-lockup)로 묶어 한 번의 페이드+미세 상승(0.36초)만. scale 출렁임·글자 크기 변화·재시작 0 -->
+  <div class="v129-splash-lockup" aria-hidden="true">
+    <span class="splash-mark">
+      <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.svg) -->
+      <img src="/static/logo.svg?v=4568" alt="" width="96" height="96" decoding="sync" draggable="false">
+    </span>
+    <!-- v4.5.69 스플래시 '내 길 한 줄' 구슬 3개는 걷어냈습니다 — 로고와 한글 '픽런' 글씨만 또렷하게 각인(v4.5.121 — 로고 바로 밑 14px 간격 유지) -->
+    <span class="splash-word">픽런</span>
+  </div>
 </div>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <symbol id="mascot-picker" viewBox="0 0 48 48">
@@ -33980,7 +33983,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.128 업데이트 · 패스트런 금액 내역·한 줄 자동입력·건수 통일·지도 반경·초안 유지 5건 수정", d: "2026.12.22", n: true,
+    { t: "v4.5.129 업데이트 · 날렵한 P 로고 복귀 · 오프닝 글씨 흔들림 제거 · 탭 전환 쑥", d: "2026.12.22", n: true,
+      b: "1) P 로고를 원래의 날렵한 화살표 모양으로 되돌렸습니다. 끝으로 갈수록 바늘처럼 가늘어지는 꼬리와 뾰족한 화살촉을 살리고, 곡선은 직선과 원호만으로 매끈하게 다시 그려 100배로 확대해도 선이 울지 않습니다. P 몸체·두께·색은 v4.5.128 그대로이며 앱 아이콘·애플 터치 아이콘·카톡 미리보기 이미지도 같은 벡터로 다시 뽑았습니다. 2) 앱을 켤 때 오프닝 화면에서 '픽런' 글씨가 커졌다 작아졌다 하던 흔들림을 없앴습니다. 로고와 '픽런' 글씨를 한 덩어리로 묶어 0.36초 동안 한 번만 부드럽게 떠오르고 멈춘 뒤, 함께 빠져나갑니다. 글씨 크기와 간격(14px)은 흔들림 없이 똑같습니다. 3) 아래 탭을 누를 때 위 화면이 툭 바뀌지 않고, 탭 순서에 맞는 방향으로 16px 미세하게 미끄러지며 0.22초 동안 부드럽게 나타납니다. 픽존 지도는 숨겨져 있어도 지도를 껐다 켜지 않아 깜빡이지 않고, + 올리기는 기존처럼 아래에서 스윽 올라옵니다. 픽 올리기 하단 [다음] 버튼의 안드로이드 3버튼 바 여백도 확인했습니다.", k: ["날렵한 P 로고 복귀", "오프닝 글씨 흔들림 제거", "탭 전환 쑥"] },
+    { t: "v4.5.128 업데이트 · 패스트런 금액 내역·한 줄 자동입력·건수 통일·지도 반경·초안 유지 5건 수정", d: "2026.12.22", n: false,
       b: "치명 버그 5건을 순서대로 고쳤습니다. 1) 패스트런(+1,000원)을 골라도 금액 요약에는 5,000원만 보이는데 합계는 6,500원으로 나오던 문제 — 이제 요약 내역에 패스트런 +1,000원 줄이 그대로 보이고 합계가 내역의 합과 정확히 맞습니다. 최소 심부름비도 3,400원 한 값으로 통일하고 1km 이상 출퇴근·예약 픽의 -500원은 '할인'으로 분명하게 적었습니다. 2) 한 줄 자동 입력에서 '오천원에', '5천원에'처럼 조사가 붙은 금액을 놓치거나 장소·물건 칸에 '부탁해요' 같은 말이 섞이던 문제 — 금액이 문장 앞·중간·뒤 어디에 있어도 분리하고 장소·물건을 깔끔하게 채웁니다. 3) 홈·픽존 지도·목록·동선 추천이 서로 다른 건수를 보여 주던 문제 — 헤더 건수·지도 핀·목록·동선 추천·도착지 줄까지 모두 같은 필터(경로·반경·이동수단·거절 제외) 결과 하나만 셉니다. 반경 밖 픽은 목록에서 빠지고, 경로를 정하면 안내 배너가 사라지며, 거절·이동수단 변경이 헤더 숫자에 바로 반영됩니다. 4) 픽존 지도 반경을 넓히면 지도가 일본·바다까지 축소되고 내 위치로도 돌아오지 않던 문제 — 줌 상·하한(minZoom/maxZoom)을 두고 반경 변경 시 현재 위치·경로를 중심으로 유지하며, [내 위치]를 누르면 원래 지역으로 반드시 돌아옵니다. 5) 픽 올리기를 쓰다 X로 닫으면 입력이 통째로 사라지던 문제 — 입력을 자동 임시저장해 다시 열 때 그대로 복원하고, 입력이 있는 상태에서 닫으면 '초안을 버릴까요? / 이어서 작성' 확인을 받습니다. 기존 디자인·다른 기능은 건드리지 않았습니다.", k: ["패스트런 내역·합계 일치", "한 줄 자동입력 금액·장소", "건수 단일 필터", "지도 줌 한계·내 위치", "초안 유지·확인"] },
     { t: "v4.5.127 업데이트 · 상세 시트 금액 노랑 형광펜 하이라이트 다듬기", d: "2026.12.22", n: false,
       b: "픽 상세 시트 맨 위 실수령 금액의 노랑 강조를 한 번 더 정밀하게 다듬었습니다. 1) '4,900원'처럼 금액 뒤에 얇게 깔리던 노란 밑줄을, 숫자 아랫부분(글자 높이의 약 40%)을 도톰하게 채우는 형광펜 하이라이트 바로 바꿨습니다. 2) 쉼표(,) 꼬리까지 노랑 바 안에 자연스럽게 감싸이고 글씨는 바 위로 또렷하게 올라와, 4,900원·8,010원·13,350원처럼 자릿수가 달라도 '금액을 강조하려는 의도'가 첫눈에 분명하게 읽힙니다. 3) 홈 맨 위 동선 추천 박스의 '13,350원' 노랑 바도 같은 비율·같은 색(밝은 노랑 #FFD84D에서 시그니처 노랑 #FFC800으로 이어지는 형광펜 톤)으로 맞춰 두 곳이 한 세트로 보입니다. v4.5.114~126의 다른 디자인·모션·홈 카드·문구는 한 줄도 바꾸지 않았습니다.", k: ["금액 형광펜 바", "쉼표 걸침 제거", "홈 13,350원 통일"] },
@@ -34192,7 +34197,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.128")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.129")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -45034,7 +45039,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.128") + " · 캐시 pickrun-shell-v128";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.129") + " · 캐시 pickrun-shell-v129";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -67889,6 +67894,186 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   setTimeout(boot128, 1500);
   setTimeout(boot128, 3000);
   setInterval(function () { try { prEnsureKakaoBounds128(); } catch (e) {} try { prSyncZoomButtons128(); } catch (e) {} }, 1200);
+})();
+</script>
+
+<style id="v45129-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.129 — ② 오프닝 스플래시 한 덩어리(로고+픽런) 한 번의 페이드+미세 상승
+   · 기존 .splash-mark(scale 0.94→1)·.splash-word 별도 시간차·!important 3중 덮어쓰기 제거
+   · 로고와 글씨가 같은 부모(.v129-splash-lockup) 안에서 동일한 타이밍으로만 움직입니다
+   · 0~24%(0.36초): opacity 0→1 + translateY 8px→0(감속 커브) → 78%까지 그대로 정지 → 78~100%: 한 덩어리로 '쓱'
+   · scale·글자 크기 변화·재시작(flicker) 0 · 간격 14px(v4.5.121 그대로) · var(--font-display) 고정
+   ══════════════════════════════════════════════════════════════════════════ */
+#splash .v129-splash-lockup {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px;
+  margin: 0; padding: 0; border: 0;
+  will-change: transform, opacity;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+}
+#splash .v129-splash-lockup.v129-go { animation: v129SplashLock 1.5s both; }
+@keyframes v129SplashLock {
+  0%   { opacity: 0; transform: translate3d(0, 8px, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  24%  { opacity: 1; transform: translate3d(0, 0, 0); animation-timing-function: linear; }
+  78%  { opacity: 1; transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35); }
+  100% { opacity: 0; transform: translate3d(62vw, 0, 0); }
+}
+#splash .v129-splash-lockup .splash-mark {
+  position: static !important; display: block !important;
+  gap: 0 !important; margin: 0 !important; padding: 0 !important;
+  transform: none !important; opacity: 1 !important;
+  animation: none !important; will-change: auto !important;
+}
+#splash .v129-splash-lockup .splash-mark img {
+  width: 96px; height: 96px; display: block; object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  -webkit-user-drag: none; user-select: none; pointer-events: none;
+}
+#splash .v129-splash-lockup .splash-word {
+  position: static !important; top: auto !important; left: auto !important;
+  transform: none !important; opacity: 1 !important;
+  margin: 0; padding: 0; display: block;
+  font-family: var(--font-display) !important;
+  font-size: 23px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
+  color: #0F1E3C; white-space: nowrap;
+  animation: none !important; will-change: auto !important;
+}
+#splash .v129-splash-lockup .splash-word em { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #splash .v129-splash-lockup { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ③ 하단 탭 전환 — 탭 순서(좌↔우) 방향대로 14px 미세 슬라이드 + 페이드 0.22초
+   · 기존 '팍' 즉시 교체 대체 · 과한 바운스 0 · 0.4초 이상 느린 전환 0 · 스크롤 점프 0
+   ══════════════════════════════════════════════════════════════════════════ */
+@keyframes v129TabR {
+  0%   { opacity: 0; transform: translate3d(16px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes v129TabL {
+  0%   { opacity: 0; transform: translate3d(-16px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.app-main > section.v129-tab-r { animation: v129TabR 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+.app-main > section.v129-tab-l { animation: v129TabL 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+/* 전환 중 0.22초 동안만 가로 넘침을 잘라 스크롤 영역이 옆으로 늘지 않게 (끝나면 원상복구) */
+.app-main.v129-switching { overflow-x: clip !important; }
+@media (prefers-reduced-motion: reduce) {
+  .app-main > section.v129-tab-r, .app-main > section.v129-tab-l { animation: none !important; }
+}
+
+/* 픽존 지도 탭 — display:none 재마운트 금지: 안 보일 때도 지도 캔버스·크기를 그대로 둔 채
+   visibility/opacity/pointer-events로만 숨겨 카카오·Leaflet 지도가 깨지거나 깜빡이지 않습니다.
+   (.hidden 클래스 자체는 그대로 유지 → :has(#tab-map:not(.hidden)) 등 기존 규칙 100% 동일) */
+#tab-map.map46.hidden {
+  display: flex !important;
+  position: absolute !important;
+  left: 0; right: 0; top: 0;
+  height: 100% !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+</style>
+
+<script id="v45129-script">
+/* v4.5.129 — ② 오프닝 스플래시(한 덩어리 페이드+미세 상승) · ③ 하단 탭 방향 미세 슬라이드+페이드 */
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+
+  /* ── ② 오프닝 스플래시 — 로고+픽런 한 덩어리, 폰트 준비된 뒤 한 번만 ── */
+  var prSplashStarted129 = false;
+  function prSplashGo129() {
+    if (prSplashStarted129) return;
+    prSplashStarted129 = true;
+    var lock = document.querySelector("#splash .v129-splash-lockup");
+    if (lock) lock.classList.add("v129-go");
+  }
+  function prSplashBoot129() {
+    var el = $("splash");
+    if (!el) return;
+    var lock = el.querySelector(".v129-splash-lockup");
+    if (!lock) return;
+    if (el.classList.contains("gone")) return;      /* 같은 세션 — 이미 본 오프닝 */
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+    if (reduce) { prSplashGo129(); return; }
+    try {
+      lock.addEventListener("animationend", function (ev) {
+        if (ev && ev.target !== lock) return;
+        try { if (typeof closeSplash === "function") closeSplash(true); } catch (e) {}
+      });
+    } catch (e) {}
+    /* 글꼴이 바뀌며 '픽런' 글씨 크기가 출렁이지 않도록 폰트 준비를 짧게(최대 0.12초) 기다린 뒤 한 번만 시작 */
+    var go = function () { prSplashGo129(); };
+    try {
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(go);
+        setTimeout(go, 120);
+      } else { go(); }
+    } catch (e) { go(); }
+    try {
+      if (typeof splashTimer !== "undefined") clearTimeout(splashTimer);
+      splashTimer = setTimeout(function () { try { if (typeof closeSplash === "function") closeSplash(true); } catch (e) {} }, 2200);
+    } catch (e) {}
+  }
+  if (typeof window.initSplash === "function" && !window.__v129SplashWrap) {
+    window.__v129SplashWrap = true;
+    var _initSplash129 = window.initSplash;
+    window.initSplash = function () {
+      var r;
+      try { r = _initSplash129.apply(this, arguments); } catch (e) {}
+      try { prSplashBoot129(); } catch (e) {}
+      return r;
+    };
+  }
+
+  /* ── ③ 하단 탭 전환 — 방향 미세 슬라이드(16px)+페이드 0.22초 ── */
+  var PR_TAB_ORDER129 = { calls: 0, map: 1, request: 2, talk: 3, mypickgo: 4 };
+  function prTabEnter129(prev, name) {
+    if (!name || name === prev) return;
+    if (!(name in PR_TAB_ORDER129)) return;
+    if (name === "request") return;                /* + 올리기 = v4.5.115 시트 모션 그대로 */
+    var el = $("tab-" + name);
+    if (!el) return;
+    var dir = "r";
+    if ((prev in PR_TAB_ORDER129) && PR_TAB_ORDER129[name] < PR_TAB_ORDER129[prev]) dir = "l";
+    el.classList.remove("v129-tab-r", "v129-tab-l");
+    void el.offsetWidth;
+    el.classList.add(dir === "l" ? "v129-tab-l" : "v129-tab-r");
+    var mainEl = el.parentNode;
+    if (mainEl && mainEl.classList) mainEl.classList.add("v129-switching");
+    var timer = null;
+    var onEnd = function (ev) {
+      if (ev && ev.target !== el) return;
+      done();
+    };
+    var done = function () {
+      el.classList.remove("v129-tab-r", "v129-tab-l");
+      if (mainEl && mainEl.classList) mainEl.classList.remove("v129-switching");
+      try { el.removeEventListener("animationend", onEnd); } catch (e) {}
+      if (timer) { clearTimeout(timer); timer = null; }
+    };
+    try { el.addEventListener("animationend", onEnd); } catch (e) {}
+    timer = setTimeout(done, 320);
+  }
+  if (typeof window.switchTab === "function" && !window.__v129TabWrap) {
+    window.__v129TabWrap = true;
+    var _switchTab129 = window.switchTab;
+    window.switchTab = function (name) {
+      var prev = (typeof window.__prPage === "string") ? window.__prPage : "";
+      var r = _switchTab129.apply(this, arguments);
+      try { prTabEnter129(prev, name); } catch (e) {}
+      return r;
+    };
+  }
 })();
 </script>
 
