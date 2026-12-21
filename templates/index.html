@@ -19901,7 +19901,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v108</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v109</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20229,10 +20229,24 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div id="sos-context" class="sheet-sub">현재 위치와 최근 활동 기록이 신고 시 함께 보호 저장됩니다.</div>
       <div class="sos-caution">오신고·장난 전화는 실제 출동을 늦추고, 경범죄처벌법에 따라 과태료가 부과될 수 있어요.</div>
       <div class="sheet-body">
-        <a href="tel:112" id="sos-dial-btn" class="btn btn-sos" onclick="sosDialNow()"><svg class="duo ic" aria-hidden="true"><use href="#du-phone"/></svg>112 통화 연결</a>
+        <button type="button" id="sos-dial-btn" class="btn btn-sos" onclick="sosDialNow()"><svg class="duo ic" aria-hidden="true"><use href="#du-phone"/></svg>112 통화 연결</button>
         <button type="button" class="btn btn-secondary" onclick="reportEmergency()"><svg class="duo ic" aria-hidden="true"><use href="#du-pin"/></svg>내 위치 · 진행 기록 안전센터로 전송</button>
         <button type="button" class="btn btn-outline" onclick="sosBackToStep1()">취소</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- v4.5.109 112 최종 확인 모달 — [112 통화 연결]을 눌러도 바로 걸리지 않고 한 번 더 확인합니다(오터치 방지) -->
+<div id="sos-dial-confirm" class="modal-backdrop hidden" onclick="if(event.target===this) closeSosDialConfirm()">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><svg class="duo" aria-hidden="true"><use href="#du-phone"/></svg>112 긴급신고</div>
+    <div class="sos-ask" style="margin-top:10px;">112 긴급신고 전화를 걸까요?</div>
+    <div class="sheet-sub">112 전화 걸기를 누르면 바로 통화로 연결돼요.</div>
+    <div class="sheet-body">
+      <a href="tel:112" id="sos-dial-go" class="btn btn-sos" onclick="sosDialGo()"><svg class="duo ic" aria-hidden="true"><use href="#du-phone"/></svg>112 전화 걸기</a>
+      <button type="button" class="btn btn-outline" onclick="closeSosDialConfirm()">취소</button>
     </div>
   </div>
 </div>
@@ -20831,8 +20845,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <button type="button" class="sheet-x" onclick="closeModal('tp-modal')" aria-label="시간 선택 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>언제까지 도착할까요?</div>
-    <div class="sheet-sub">빠른 선택을 누르거나 오전·오후 · 시 · 분으로 골라 주세요</div>
+    <div class="sheet-title" id="tp-title"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>언제까지 도착할까요?</div>
+    <div class="sheet-sub" id="tp-sub">빠른 선택을 누르거나 오전·오후 · 시 · 분으로 골라 주세요</div>
     <div class="sheet-body">
       <div class="tp-quick" id="tp-quick" role="group" aria-label="빠른 시간 선택">
         <button type="button" data-q="now" onclick="tpQuick('now')">지금 바로</button>
@@ -20848,7 +20862,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       </div>
       <div class="tp-row"><span>시</span><div class="tp-grid" id="tp-hour"></div></div>
       <div class="tp-row"><span>분</span><div class="tp-grid" id="tp-min"></div></div>
-      <div class="tp-preview">오늘 <b id="tp-preview">오후 7:00</b>까지</div>
+      <div class="tp-preview" id="tp-preview-wrap">오늘 <b id="tp-preview">오후 7:00</b>까지</div>
       <button type="button" class="btn btn-primary" onclick="confirmTimePick()">이 시간으로</button>
     </div>
   </div>
@@ -22697,6 +22711,28 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     const h24 = (tpState.ampm === "pm" ? (h12 % 12) + 12 : (h12 % 12));
     return `${String(h24).padStart(2, "0")}:${String(tpState.m).padStart(2, "0")}`;
   }
+  /* v4.5.109 — 시간 선택기 제목·부제·미리보기를 쓰임(도착 마감 / 방해금지 시작·종료)에 맞게 바꿉니다. */
+  function tpPretty109(h24) {
+    const m = String(h24 || "00:00").match(/(\d{1,2}):(\d{2})/);
+    if (!m) return String(h24 || "");
+    const H = Number(m[1]);
+    return `${H >= 12 ? "오후" : "오전"} ${H % 12 === 0 ? 12 : H % 12}:${m[2]}`;
+  }
+  function tpApplyMode109(mode) {
+    const m = (mode === "start" || mode === "end") ? mode : "deadline";
+    const titleEl = document.getElementById("tp-title");
+    const subEl = document.getElementById("tp-sub");
+    const quickEl = document.getElementById("tp-quick");
+    const wrap = document.getElementById("tp-preview-wrap");
+    const title = m === "start" ? "방해금지 시작 시간" : m === "end" ? "방해금지 종료 시간" : "언제까지 도착할까요?";
+    const sub = m === "start" ? "알림을 받지 않을 시작 시각을 골라 주세요"
+      : m === "end" ? "알림을 다시 받을 시각을 골라 주세요"
+      : "빠른 선택을 누르거나 오전·오후 · 시 · 분으로 골라 주세요";
+    if (titleEl) titleEl.innerHTML = '<svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>' + title;
+    if (subEl) subEl.textContent = sub;
+    if (quickEl) quickEl.classList.toggle("hidden", m !== "deadline");
+    if (wrap && m === "deadline") wrap.innerHTML = '오늘 <b id="tp-preview">' + `${tpState.ampm === "am" ? "오전" : "오후"} ${tpState.h}:${String(tpState.m).padStart(2, "0")}` + '</b>까지';
+  }
   function tpRender() {
     const hourEl = document.getElementById("tp-hour");
     if (hourEl) {
@@ -22709,10 +22745,18 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         .map(n => `<button type="button" data-v="${n}" class="${n === tpState.m ? "on" : ""}" onclick="tpPick('m',${n})">${String(n).padStart(2, "0")}</button>`).join("");
     }
     document.querySelectorAll("#tp-ampm button").forEach(b => b.classList.toggle("on", b.dataset.v === tpState.ampm));
-    setText("tp-preview", `${tpState.ampm === "am" ? "오전" : "오후"} ${tpState.h}:${String(tpState.m).padStart(2, "0")}`);
-    if (window.__tpMode === "deadline" || !window.__tpMode) {
+    const pretty = `${tpState.ampm === "am" ? "오전" : "오후"} ${tpState.h}:${String(tpState.m).padStart(2, "0")}`;
+    const mode = window.__tpMode || "deadline";
+    if (mode === "start" || mode === "end") {
+      /* 방해금지: '오늘 …까지' 대신 [시작 ~ 종료] 범위를 바로 보여 줍니다. */
+      const wrap = document.getElementById("tp-preview-wrap");
+      const s = mode === "start" ? pretty : tpPretty109((notifSettings && notifSettings.start) || "23:00");
+      const e = mode === "end" ? pretty : tpPretty109((notifSettings && notifSettings.end) || "08:00");
+      if (wrap) wrap.innerHTML = '방해금지 <b id="tp-preview">' + s + ' ~ ' + e + '</b> 에는 알림을 받지 않아요';
+    } else {
+      setText("tp-preview", pretty);
       const lbl = document.getElementById("dl-time-label");
-      if (lbl) lbl.textContent = `${tpState.ampm === "am" ? "오전" : "오후"} ${tpState.h}:${String(tpState.m).padStart(2, "0")}`;
+      if (lbl) lbl.textContent = pretty;
     }
   }
   function openTimePick(mode) {
@@ -22735,6 +22779,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       tpState.h = h24 % 12 === 0 ? 12 : h24 % 12;
       tpState.m = Math.min(50, Math.round(t.getMinutes() / 10) * 10);
     }
+    tpApplyMode109(window.__tpMode);
     tpRender();
     document.getElementById("tp-modal").classList.remove("hidden");
     buzz(8);
@@ -22747,6 +22792,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     buzz(6);
   }
   function tpQuick(minutes) {
+    if ((window.__tpMode || "deadline") !== "deadline") return;   // v4.5.109 — 방해금지 시간엔 도착 마감 빠른 선택을 쓰지 않습니다.
     document.querySelectorAll("#tp-quick button").forEach(b => b.classList.toggle("on", b.dataset.q === String(minutes)));
     const inp = document.getElementById("req-deadline-time");
     if (minutes === "now") {
@@ -22805,8 +22851,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       tpState.m = Math.min(50, Math.round(Number(m[2]) / 10) * 10);
     }
     window.__tpMode = which === "start" ? "start" : "end";
+    tpApplyMode109(window.__tpMode);
     tpRender();
-    setText("tp-preview", `${tpState.ampm === "am" ? "오전" : "오후"} ${tpState.h}:${String(tpState.m).padStart(2, "0")}`);
     document.getElementById("tp-modal").classList.remove("hidden");
     buzz(8);
   }
@@ -31528,7 +31574,7 @@ try {
     },
     {
       keys: ["수수료", "요금", "얼마", "가격", "비용", "이용료"],
-      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 3,400원부터(맡기는 분이 정한) + 안심이용료 500원 = 총 3,900원부터\n· 픽러너 중개수수료: 심부름비의 11%(예: 7,000원 픽 → 770원 차감, 6,230원 수령)\n지금은 포트원·KICC 테스트 결제창 연동 중이고, 정식 오픈 후 결제금은 픽 완료 확인 전까지 안전하게 보관된 뒤 정산돼요."
+      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 3,400원부터(맡기는 분이 정한) + 안심이용료 500원 = 총 3,900원부터\n· 거리 할증(심부름비): 500m~1km 3,500원 · 1~2km 4,000원 · 2~3km 5,000원 · 3km 이상 6,000원부터(500m마다 +500원)\n· 픽러너 중개수수료: 심부름비의 11%(10원 단위 반올림) — 3,400원 픽 → 수수료 374원 · 실수령 3,030원 / 예: 7,000원 픽 → 770원 차감, 6,230원 수령\n지금은 포트원·KICC 테스트 결제창 연동 중이고, 정식 오픈 후 결제금은 픽 완료 확인 전까지 안전하게 보관된 뒤 정산돼요."
     },
     {
       keys: ["정산", "입금", "출금", "받을", "돈 들어"],
@@ -31692,7 +31738,18 @@ try {
     closeModal("sos-modal");
     sosSetStep(1);
   }
+  /* v4.5.109 — 2단계 [112 통화 연결]은 바로 tel:112로 넘어가지 않고 최종 확인 모달을 한 번 더 거칩니다. */
   function sosDialNow() {
+    const c = document.getElementById("sos-dial-confirm");
+    if (c) c.classList.remove("hidden");
+    buzz(8);
+  }
+  function closeSosDialConfirm() {
+    const c = document.getElementById("sos-dial-confirm");
+    if (c) c.classList.add("hidden");
+  }
+  function sosDialGo() {
+    closeSosDialConfirm();
     closeSosModal();
     showToast("112 연결을 시작합니다. 통화 연결을 확인해 주세요.", "alert");
   }
@@ -33811,7 +33868,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.108 업데이트 · 픽존 지도 가격 핀 딥 네이비 · 선택 1개만 노랑 · N건 묶음 핀 노랑 숫자", d: "2026.12.21", n: true,
+    { t: "v4.5.109 업데이트 · 나침반 90초 캐시 우회 · 112 확인 모달 · 방해금지 시간 피커 제목 · AI 요금 산수 일치", d: "2026.12.21", n: true,
+      b: "4가지만 정밀하게 손봤습니다. 1) 홈·올리기 나침반을 직접 누르면 90초 캐시를 건너뛰고 항상 최신 GPS 좌표를 새로 받아 서버 주소 검색(/api/reverse-geocode)으로 이동한 동네 주소를 바로 보여 줍니다. 2) 112 통화 연결 버튼은 바로 전화를 걸지 않고 '112 긴급신고 전화를 걸까요?' 최종 확인([취소] / [112 전화 걸기])을 한 번 더 거칩니다. 3) 알림 설정의 방해금지 시작·종료 시간을 고를 때 시간 선택기 제목·안내·미리보기가 방해금지에 맞게 바뀌고 도착 마감용 빠른 선택은 숨깁니다. 4) AI 도우미의 요금·수수료·실수령 예시를 실제 정산 공식(최소 3,400원 + 안심이용료 500원, 11% 수수료, 10원 단위 반올림 3,030원)과 한 글자도 어긋나지 않게 맞췄습니다." },
+    { t: "v4.5.108 업데이트 · 픽존 지도 가격 핀 딥 네이비 · 선택 1개만 노랑 · N건 묶음 핀 노랑 숫자", d: "2026.12.21", n: false,
       b: "픽존 지도 핀 시인성만 정밀하게 손봤습니다. 1) 기본 가격 핀을 딥 네이비(#0F1E3C) 바탕 + 순백(#FFFFFF) 굵은 글씨 + 1.5px 흰 외곽선 + 은은한 그림자로 바꿔 밝은 지도 위에서도 숫자가 1초 만에 꽂힙니다(카카오·리프렛 동일). 2) 눌러서 선택한 핀 1개만 쨍한 노랑(#FFC800) 바탕 + 딥 네이비(#0F1E3C) 굵은 글씨 + 2px 딥 네이비 테두리로 한눈에 튀게 커지고(scale 1.08) 맨 위로 떠오릅니다. 3) '7건'처럼 겹친 픽을 묶은 핀은 딥 네이비 원형 + 쨍한 노랑 숫자 + 2px 흰 테두리와 그림자로 일반 가격 핀과 한눈에 구분됩니다. 하단 유리 탭바(v4.5.107)·노란 경로선·내 위치 버튼·홈 카드·올리기 등 다른 영역은 그대로입니다.", k: ["딥 네이비 가격 핀", "노랑 선택 핀", "노랑 숫자 묶음 핀"] },
     { t: "v4.5.107 업데이트 · 애플식 미끄러지는 유리 탭바 · 톡 튕기는 스프링 알약 · 좌우 슬라이드 손맛", d: "2026.12.21", n: false,
       b: "하단 5개 탭바만 정밀하게 손봤습니다. 1) 탭바를 반투명 액체 유리(blur 22px · saturate 185%)로 만들어 상단 1px 유리 하이라이트와 묵직한 플로팅 그림자를 넣었습니다. 2) 탭을 누르면 선택 알약이 이전 탭에서 새 탭까지 미끄러져 가다 살짝 넘어갔다가 젤리처럼 톡 튕기며 안착합니다. 3) 탭바 위를 손가락으로 좌우 슬라이드하면 알약이 손가락을 따라 움직이고 손을 뗀 자리의 탭으로 톡 튕겨 넘어갑니다(8px 이상 가로 이동부터 · 세로 스크롤과 충돌 없음). 가운데 + 올리기 버튼과 홈·지도·올리기·내 픽·내 정보의 다른 동작은 그대로입니다.",
@@ -33983,7 +34042,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.108")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.109")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44509,6 +44568,9 @@ try {
     }
     say(((which === "from" || which === "rfrom") ? "출발지" : "도착지") + "를 " + lab + "로 맞췄어요", "depart");
   }
+  /* v4.5.109 — 나침반을 직접 누르면 90초 캐시(hereCached)를 건너뛰고, 항상 새 좌표를
+     getCurrentPosition(최대 8초 · maximumAge 0)으로 받아 서버 역지오코딩(/api/reverse-geocode)으로
+     새 주소를 찾습니다. 권한 거부·타임아웃 실패 때만 안내 토스트를 띄웁니다. */
   window.prAim66Tap = function (which, btn) {
     var w = which;
     if (w !== "from" && w !== "to" && w !== "rfrom" && w !== "rto") {
@@ -44520,25 +44582,42 @@ try {
       setTimeout(function () { btn.classList.remove("is-ping"); }, 460);
     }
     ping(12);
-    var first = (typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치";
-    aimPut70(w, first);
-    var hit = hereCached();
-    if (hit) { aimPut70(w, hit.label); return; }
-    var apply = function (a) {
-      if (seq !== aimSeq70) return;
-      var lab = a && a.label ? a.label : first;
-      if (lab && lab !== first) aimPut70(w, lab);
+    var fail = function (err) {
+      if (seq !== aimSeq70) return;   // newer tap already handled
+      try {
+        if (typeof gpsFail === "function") gpsFail(err || { code: 2 }, { manual: true });
+        else if (typeof gpsManualGuide === "function") gpsManualGuide(err || { code: 2 });
+      } catch (e) {}
     };
-    if (!(navigator.geolocation && navigator.geolocation.getCurrentPosition)) { hereAddr(apply); return; }
+    if (!(navigator.geolocation && navigator.geolocation.getCurrentPosition)) { fail({ code: 0 }); return; }
     navigator.geolocation.getCurrentPosition(function (pos) {
       if (seq !== aimSeq70) return;
+      var lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
       try {
-        if (typeof gpsApplyFix === "function") {
-          gpsApplyFix(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
-        }
+        if (typeof gpsApplyFix === "function") gpsApplyFix(lat, lng, pos.coords.accuracy);
       } catch (e) {}
-      hereAddr(apply);
-    }, function () { hereAddr(apply); }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 });
+      var fallback = function () {
+        if (seq !== aimSeq70) return;
+        var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "";
+        if (lab) aimPut70(w, lab);
+      };
+      try {
+        fetch("api/reverse-geocode?lat=" + encodeURIComponent(lat) + "&lng=" + encodeURIComponent(lng), { credentials: "same-origin" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (seq !== aimSeq70) return;
+            if (!d || !d.ok || !d.label) { fallback(); return; }
+            /* 새 주소를 90초 캐시에도 바로 반영해 다른 화면이 옛 동네를 다시 보여 주지 않게 합니다. */
+            try {
+              HERE.label = d.label; HERE.road = d.road || ""; HERE.jibun = d.jibun || "";
+              HERE.key = lat.toFixed(4) + "," + lng.toFixed(4);
+              HERE.at = Date.now();
+            } catch (e) {}
+            aimPut70(w, d.label);
+          })
+          .catch(function () { fallback(); });
+      } catch (e) { fallback(); }
+    }, fail, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
   };
 
   /* 주소 검색창 최상단 [현재 내 위치 쓰기] */
@@ -44712,7 +44791,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.108") + " · 캐시 pickrun-shell-v108";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.109") + " · 캐시 pickrun-shell-v109";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
