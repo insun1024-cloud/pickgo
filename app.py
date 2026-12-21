@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.127"
+APP_VERSION = "4.5.128"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1777,7 +1777,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v127";
+const CACHE_NAME = "pickrun-shell-v128";
 const SHELL = [
   "/",
   "/terms",
@@ -7665,10 +7665,16 @@ def _voice_kr_amount(token):
 
 
 def _voice_extract_price(raw):
-    """문장에서 심부름비를 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다."""
+    """문장에서 심부름비를 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다.
+
+    v4.5.128 ② — 금액 표현이 문장 앞·중간·뒤 어디에 있어도 분리하고,
+    '5천원에'·'오천원에'처럼 뒤에 조사가 붙어도 금액으로 읽습니다.
+    """
     text = str(raw or "")
+    # 금액 뒤에 붙는 조사(에·에서·으로·쯤 …)는 금액과 함께 떼어 냅니다.
+    _PART = r"(?:\s*(?:이에용|이에요|입니다|예요|에요|이요|에서|으로|까지|부터|쯤|정도|에|로|도|만|요))?"
     # `1만 5천원` · `2만원` · `1만5천` — 숫자+만+천 조합을 먼저 읽습니다.
-    m = re.search(r"(\d+(?:\.\d+)?)\s*만(?:\s*(\d+(?:\.\d+)?)\s*천?)?\s*원?", text)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*만(?:\s*(\d+(?:\.\d+)?)\s*천?)?\s*원?" + _PART, text)
     if m:
         try:
             amount = int(float(m.group(1)) * 10000 + (float(m.group(2) or 0) * 1000))
@@ -7678,7 +7684,7 @@ def _voice_extract_price(raw):
             amount = max(0, min(500000, amount))
             return amount, (text[:m.start()] + " " + text[m.end():])
     pats = (
-        r"(?<![가-힣])((?:\d[\d,]*(?:\.\d+)?|[영공일이삼사오육칠팔구십백천만억])+)\s*원(?![가-힣])",
+        r"(?<![가-힣])((?:[\d,.]+|[영공일이삼사오육칠팔구십백천만억])+)\s*원" + _PART + r"(?![가-힣])",
     )
     for pat in pats:
         m = re.search(pat, text)
@@ -7694,7 +7700,7 @@ def _voice_extract_price(raw):
         amount = max(0, min(500000, int(amount)))
         return amount, (text[:m.start()] + " " + text[m.end():])
     # ‘5천원’처럼 숫자+천은 천 단위를 붙여 계산합니다.
-    m = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)\s*천\s*원(?![가-힣])", text)
+    m = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)\s*천\s*원" + _PART + r"(?![가-힣])", text)
     if m:
         try:
             amount = max(0, min(500000, int(float(m.group(1)) * 1000)))
@@ -7711,11 +7717,21 @@ def _voice_clean_place(value, limit=40):
     # v4.5.89 — 감탄사·웃음·울음 찌꺼기를 지명에서 뗍니다. ("야 풍무동", "마전역 ㅋㅋ")
     s = re.sub(r"^(?:야|아|어|음|저기|저기요|여보세요|안녕하세요|안녕)\s*[,.!~]?\s*", "", s).strip()
     s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
-    s = re.sub(r"(에서|부터|까지|으로|로|에)\s*$", "", s).strip()
+    # v4.5.128 ② — 지명 칸에 섞인 금액 표현·부탁 동사구를 걷어냅니다. ("케이크 오천원에 풍무역", "풍무중학교로부탁해요")
+    s = _voice_strip_amount(s)
+    s = re.sub(r"(?:부탁드립니다|부탁합니다|부탁드려요|부탁해요|부탁해|부탁|해주세요|주세요|고마워요|감사합니다)$", "", s).strip()
+    s = re.sub(r"\s*(에서|부터|까지|으로|로|에)\s*$", "", s).strip()
     s = re.sub(r"^(오늘|내일|지금|좀|그|저|제발|혹시|아무\s*때나|시간\s*무관)\s+", "", s).strip()
     s = re.sub(r"^(?:\d{1,2}\s*시\s*이후\s*)?(?:출근길|퇴근길)?\s*아무\s*때나\s*", "", s).strip()
     s = re.sub(r"\s+", " ", s).strip(" ,.·")
     return s[:limit]
+
+
+def _voice_strip_amount(s):
+    """v4.5.128 ② — 문구에서 금액 표현(5천원·오천원·5,000원…)을 조사째 걷어냅니다."""
+    out = str(s or "")
+    out = re.sub(r"(?:[\d,.]+|[영공일이삼사오육칠팔구십백천만억])+\s*원\s*(?:이에용|이에요|입니다|예요|에요|이요|에서|으로|까지|부터|쯤|정도|에|로|도|만|요)?", " ", out)
+    return re.sub(r"\s+", " ", out).strip(" ,.·")
 
 
 def _voice_is_place_token(tok):
@@ -7792,10 +7808,14 @@ def _voice_clean_item(text):
     s = re.sub(r"^\d+\s*학년\s*", "", s)   # v4.5.89 '2학년 교과서'의 학년은 물건 수량이 아닙니다
     s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
     for _ in range(3):
-        s2 = re.sub(r"(보내줘|보내|전달해줘|전달|갖다줘|갖다|가져다줘|가져다|배달해줘|배달|배송해줘|배송|운반해줘|운반|픽업해줘|픽업|수거해줘|수거|찾아줘|찾아|맡겨줘|맡겨|부탁해|부탁|해줘|해 줘|줘|와주세요|와주라|가주세요|가줘|주세요)$", "", s).strip()
+        s2 = re.sub(r"(보내줘|보내|전달해줘|전달|갖다줘|갖다|가져다줘|가져다|배달해줘|배달|배송해줘|배송|운반해줘|운반|픽업해줘|픽업|수거해줘|수거|찾아줘|찾아|맡겨줘|맡겨|부탁드립니다|부탁합니다|부탁드려요|부탁해요|부탁해|부탁|해주세요|해줘|해 줘|와주세요|와주라|가주세요|가줘|주세요|줘)$", "", s).strip()
         if s2 == s:
             break
         s = s2
+    # v4.5.128 ② — 물건 칸에 남는 금액 표현을 걷어내고, 동사구뿐이면 빈 값으로 둡니다.
+    s = _voice_strip_amount(s)
+    if re.fullmatch(r"(?:부탁드립니다|부탁합니다|부탁드려요|부탁해요|부탁해|부탁|해주세요|해줘|주세요|줘|요|에요|예요)", s):
+        return ""
     s = re.sub(r"^(좀|빨리|급히|오늘|내일|지금|야|아)\s+", "", s).strip()
     s = re.sub(r"\s+", " ", s).strip(" ,.·")
     return s[:60]
@@ -7882,6 +7902,16 @@ def _voice_split_from_place(raw_from):
     if re.search(r"(?:보내줘|보내|전달|갖다|부탁|찾아|픽업|사서|받아|배송|운반)\s*", s):
         s = re.split(r"(?:보내줘|보내|전달해줘|전달|갖다줘|갖다|부탁해|부탁|찾아서|찾아|픽업해|픽업|사서|받아서|배송|운반)\s*", s)[-1]
     s = re.sub(r"^\d+\s*(?:벌|개|권|팩|병|장|세트|묶음)\s*", "", s.strip())
+    # v4.5.128 ② — 앞·중간에 붙은 물건 낱말과 금액 표현을 뗍니다. ("케이크 오천원에 풍무역" → "풍무역")
+    s = _voice_strip_amount(s)
+    toks = s.split()
+    kept = []
+    for tk in toks:
+        if tk in VOICE_ITEM_WORDS or re.fullmatch(r"\d+\s*(?:벌|개|권|팩|병|장|세트|묶음|자루|묶음)", tk):
+            continue
+        kept.append(tk)
+    if kept:
+        s = " ".join(kept)
     return _voice_clean_place(s)
 
 
@@ -8027,12 +8057,35 @@ def parse_voice_pick(text):
     if addr_to or spivot:
         tail = rest
     else:
-        rest2 = re.split(r"[·ㆍ]", rest)[-1].strip()
+        rest2 = rest
+        other_tail = ""
+        # v4.5.128 ② — `·` 나열(“풍무역 1번 출구 → 풍무중학교 후문 · 케이크 · 5천원”)은
+        #   지명처럼 보이는 첫 조각을 도착지 후보로, 나머지 조각은 꼬리(물건)로 둡니다.
+        if re.search(r"[·ㆍ]", rest):
+            segs = [x.strip() for x in re.split(r"[·ㆍ]", rest) if x.strip()]
+            pick_i = -1
+            for i, sg in enumerate(segs):
+                sc0 = re.sub(r"^(?:오늘|내일|모레)\s*", "", sg).strip()
+                sc0 = re.sub(r"\s*(?:까지|으로|로|에|쪽으로)\s*$", "", sc0).strip()
+                if sc0 and (any(_voice_is_place_token(t) for t in sc0.split()) or any(h in sc0 for h in VOICE_PLACE_NAMES)):
+                    pick_i = i
+                    rest2 = sc0
+                    other_tail = " ".join(s for j, s in enumerate(segs) if j != i).strip()
+                    break
+            if pick_i < 0:
+                rest2 = segs[-1].strip()
         rest2 = re.sub(r"^(?:오늘|내일|모레)\s*", "", rest2)
         tm = re.search(r"^(.*?)\s*(?:까지|으로|로)(?=\s|$)\s*(.*)$", rest2)
         if tm and _voice_clean_place(tm.group(1)):
             out["to_loc"] = _voice_clean_place(tm.group(1))
-            tail = tm.group(2).strip()
+            tail = (tm.group(2).strip() + (" " + other_tail if other_tail else "")).strip()
+        elif other_tail:
+            cand_clean = _voice_clean_place(rest2)
+            if cand_clean and not _voice_find_item(cand_clean):
+                out["to_loc"] = cand_clean
+                tail = other_tail
+            else:
+                tail = (rest2 + " " + other_tail).strip()
         else:
             ms = re.match(r"^\s*([^/]+?)\s*/\s*(.*)$", rest2) if "/" in rest2 else None
             if ms and not _voice_find_item(ms.group(1)) and re.search(r"(동|역|구|리|로|길|사거리|앞|뒤|옆|입구|출구)\s*$", ms.group(1).strip()):
@@ -10488,6 +10541,8 @@ def _scan_from_window(window):
     if re.search(r"(보내줘|보내|갖다줘|갖다|전달해줘|전달|부탁해|부탁|찾아서|찾아|픽업해|픽업|사서|사줘)", s):
         s = re.split(r"(?:보내줘|보내|갖다줘|갖다|전달해줘|전달|부탁해|부탁|찾아서|찾아|픽업해|픽업|사서|사줘)\s*", s)[-1]
     s = re.sub(r"^(?:에서|부터|은|는|이|가|을|를)+", "", s)
+    # v4.5.128 ② — 출발 칸에 섞인 금액 표현(“오천원에”)을 먼저 걷어냅니다.
+    s = _voice_strip_amount(s)
     # v4.5.89 ‘수선 맡긴 바지 2벌 풍무동 세탁소’ — 앞에 붙은 물건·수량을 떼어 냅니다.
     try:
         found = _voice_find_item(s)
@@ -10497,6 +10552,11 @@ def _scan_from_window(window):
             aft = re.sub(r"^\s*\d+\s*(?:벌|개|권|팩|병|장|세트|묶음)\s*", "", aft)
             if len(aft.strip()) >= 2 and (any(h in aft for h in SCAN_PLACE_HINTS) or any(aft.endswith(x) for x in ("집", "가게", "점", "역", "소", "국"))):
                 s = aft.strip(" ,.·!?~")
+            else:
+                # 물건 낱말 토큰이나 금액이 앞에 붙은 경우에는 그것만 떼어 냄 (“케이크 오천원에 풍무역” → “풍무역”)
+                tok_kept = [t for t in _voice_strip_amount(s).split() if t not in VOICE_ITEM_WORDS]
+                if tok_kept:
+                    s = " ".join(tok_kept)
     except Exception:
         pass
     return s.strip(" ,.·!?~")
@@ -10506,10 +10566,23 @@ def _scan_trim_to(s):
     s = str(s or "").strip()
     # v4.5.89 화살표 뒤 목적지 — '/' 경계·동작어 앞까지만
     s = re.split(r"[/|]", s)[0]
-    s = re.sub(r"^.*(?:에서|부터|받아서|찾아서|사서|와서|가서|들고|챙겨서|픽업해서|픽업하고|픽업해와서|픽업해|가져와서|가져가서|받고|사고|찾고|·)", "", s)
+    # v4.5.128 ② — `·` 나열(“풍무중학교 후문·케이크·5천원”, “산 유아 의자·오늘 사우동…”)은
+    #   지명처럼 보이는 조각을 먼저 고르고, 없으면 첫 조각만 도착지로 봅니다.
+    if re.search(r"[·ㆍ]", s):
+        _segs = [x.strip() for x in re.split(r"[·ㆍ]", s) if x.strip()]
+        _pick = _segs[0] if _segs else ""
+        for _sg in _segs:
+            if any(h in _sg for h in SCAN_PLACE_HINTS) or _sg.endswith(("집", "학교", "가게", "점", "역", "소", "국", "앞", "뒤", "옆")):
+                _pick = _sg
+                break
+        s = _pick
+    s = re.sub(r"^.*(?:에서|부터|받아서|찾아서|사서|와서|가서|들고|챙겨서|픽업해서|픽업하고|픽업해와서|픽업해|가져와서|가져가서|받고|사고|찾고)", "", s)
     s = _scan_drop_lead(s)
+    # v4.5.128 ② — 도착지 칸에 붙은 금액 표현·부탁 동사구를 떼어 냅니다. (“풍무중학교로 5천원에 부탁해요” → “풍무중학교”)
+    s = _voice_strip_amount(s)
+    s = re.sub(r"(?:부탁드립니다|부탁합니다|부탁드려요|부탁해요|부탁해|부탁|해주세요|와주세요|주세요|줘)$", "", s.strip())
     # v4.5.86 도착지 뒤에 붙은 시간·금액·물건을 잘라냅니다("마전역까지케이크5,000원오늘오후6시" → "마전역")
-    s = re.split(r"(?:오늘|내일|모레|오전|오후|아침|점심|저녁|밤|\d{1,2}\s*시|\d{1,2}\s*:\s*\d{2}|[0-9][0-9,]{2,}\s*원|[0-9][0-9,]{2,}$|\d+\s*천|\d+\s*만)", s)[0]
+    s = re.split(r"(?:오늘|내일|모레|오전|오후|아침|점심|저녁|밤|\d{1,2}\s*시|\d{1,2}\s*:\s*\d{2}|[0-9][0-9,]{2,}\s*원|[0-9][0-9,]{2,}$|\d+\s*천|\d+\s*만|[영공일이삼사오육칠팔구십백천만억]+\s*원)", s)[0]
     for _w in SCAN_ITEM_WORDS:
         _i = s.find(_w)
         if _i > 1 and s[:_i].endswith(("까지", "로", "으로", "에")):
@@ -10795,7 +10868,7 @@ def _scan_extract_memo(text):
     s = re.sub(r"[ \t]+", " ", str(text or "")).strip()
     if not s:
         return ""
-    parts = [p.strip(" ,.·!?~") for p in re.split(r"[\n.!?]+", s) if p.strip(" ,.·!?~")]
+    parts = [p.strip(" ,.·!?~") for p in re.split(r"[\n.!?·ㆍ]+", s) if p.strip(" ,.·!?~")]
     picked = []
     for p in parts:
         hit_at = [p.find(c) for c in _SCAN_MEMO_CUES if c in p]
@@ -10803,6 +10876,8 @@ def _scan_extract_memo(text):
             # 요청 표현이 시작되는 곳부터만 메모로 남깁니다(앞의 지명·물건 문장은 잘라냄)
             q = p[min(hit_at):]
             q = re.sub(r"[0-9,]{3,}\s*원", " ", q)
+            # v4.5.128 ② — 한글 금액(오천원·5천원)과 조사도 메모에서 걷어냅니다.
+            q = _voice_strip_amount(q)
             # 시간 표현은 희망시간 칸으로 따로 뽑으므로 메모에서는 걷어냅니다
             q = re.sub(r"(오늘|내일|모레)?\s*(오전|오후|아침|점심|저녁|밤)?\s*\d{1,2}\s*(시|:\s*\d{2})(\s*\d{1,2}\s*분)?\s*(까지|안|중|쯤|에)?", " ", q)
             q = re.sub(r"\s+", " ", q).strip(" ,·")
@@ -11042,6 +11117,18 @@ def parse_scan_text(text):
                 price_found = True
             except ValueError:
                 out["price"] = 0
+    if not out["price"]:
+        # v4.5.128 ② — 한글 금액(“오천원에”·“삼천오백원”)도 숫자 금액과 같은 기준으로 읽습니다.
+        mk = re.search(r"([영공일이삼사오육칠팔구십백천만억]+)\s*원", flat)
+        if mk and any(k in mk.group(1) for k in ("천", "만", "백", "십")):
+            try:
+                kr_amt = int(_voice_kr_amount(mk.group(1)))
+                if kr_amt > 0:
+                    out["price"] = max(MIN_FEE, min(500000, kr_amt))
+                    out["matched"].append("금액")
+                    price_found = True
+            except ValueError:
+                pass
     if not out["price"]:
         base = 4000 if out["doorpick"] else 5000
         if out["vehicle"]:
