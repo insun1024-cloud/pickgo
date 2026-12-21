@@ -19905,7 +19905,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v112</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v113</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33872,7 +33872,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.112 업데이트 · 출발지 나침반 묵직한 눌림 · 새 주소 '둥' 탄성 안착 손맛", d: "2026.12.21", n: true,
+    { t: "v4.5.113 업데이트 · 이 근처 픽 시트 최고가 포인트 · 상세 금액 노랑 하이라이트 바", d: "2026.12.21", n: true,
+      b: "이 근처 픽 N건 시트와 상세 시트의 금액 포인트만 정밀하게 손봤습니다. 1) 이 근처 픽 목록에서 가장 금액이 높은 카드 1개에 딥 네이비(#0F1E3C) 1.5px 테두리와 아주 연한 크림 바탕(#FFFDF4)을 주고, 그 카드의 금액 아래에만 홈 화면과 같은 은은한 노랑(#FFC800) 하이라이트 바를 깔아 눈이 먼저 꽂히게 했습니다(1건이거나 금액이 같으면 첫 카드 1개만). 2) 각 카드 금액은 18px 굵은 딥 네이비로 대비를 살렸고, 시트 제목의 건수 숫자는 딥 네이비 알약에 노랑 숫자 1곳으로 지도 묶음 핀과 통일했습니다. 3) 상세 시트를 열면 맨 위 실수령액(내가 맡긴 픽은 요청자 부담) 금액 아래에 홈과 동일한 8px 노랑(#FFC800) 하이라이트 바가 깔려 금액이 첫눈에 들어옵니다. 기존 버튼·AI 확인·신고·레이아웃과 v4.5.104~112의 모든 화면은 그대로입니다.", k: ["최고가 카드 포인트", "상세 금액 노랑 바", "시그니처 2색"] },
+    { t: "v4.5.112 업데이트 · 출발지 나침반 묵직한 눌림 · 새 주소 '둥' 탄성 안착 손맛", d: "2026.12.21", n: false,
       b: "홈 출발지 나침반 버튼의 손맛만 정밀하게 다듬었습니다. 나침반을 누르면 0.86배로 묵직하게 쑥 들어가고, 위치를 찾는 동안 나침반 아이콘이 부드럽게 한 바퀴 돌아갑니다. 새 위치의 주소가 잡혀 출발지가 바뀌는 순간에는 주소 글자가 살짝 작아졌다가 둥~ 하고 제자리에 안착합니다. 진동이나 노란 번쩍임 없이 절제된 물리적 무게감만 담았고, 나침반 90초 캐시 우회와 실패 안내 토스트(v4.5.109), 하단 유리 탭바(v4.5.110), 이 근처 픽 묶음 시트(v4.5.111), 지도 핀·홈 카드 등 다른 화면은 그대로입니다.", k: ["나침반 눌림", "주소 안착 손맛", "절제된 무게감"] },
     { t: "v4.5.111 업데이트 · 이 근처 픽 N건 시트 목록을 넉넉한 개별 카드형으로 정리", d: "2026.12.21", n: false,
       b: "픽존 지도에서 N건 묶음 핀을 눌렀을 때 열리는 이 근처 픽 목록만 정밀하게 손봤습니다. 다닥다닥 붙어 있던 얇은 줄 대신 항목마다 여백 있는 개별 미니 카드(둥근 모서리 14px · 연한 회색 테두리 · 카드 사이 8px 간격)로 분리해 고르기 쉬워졌습니다. 긴 제목은 카드 안에서 최대 2줄까지 자연스럽게 줄바꿈되어 금액과 절대 겹치지 않고, 제목·거리/시간·금액(굵은 17px, 숫자 폭 고정)·실수령이 한눈에 읽히도록 크기와 간격을 정돈했습니다. 카드를 누르면 부드럽게 눌리는 손맛과 함께 해당 픽 상세 시트가 그대로 열립니다. 홈 카드·지도 핀·하단 유리 탭바(v4.5.110)·올리기 등 다른 영역은 그대로입니다.", k: ["개별 카드형 목록", "제목·금액 간격", "묶음 핀 시트"] },
@@ -34052,7 +34054,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.112")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.113")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -37862,13 +37864,17 @@ try {
     const box = document.getElementById("cluster-list");
     setText("cluster-n", list.length);
     if (box) {
-      box.innerHTML = list.map(c => {
+      /* v4.5.113 — 표시 금액이 가장 높은 카드 1개만 v113-top(딥 네이비 테두리·크림 바탕·노랑 금액 바). 1건이거나 금액이 같으면 첫 카드 1개만 */
+      const fs = list.map(c => fare59(c.price).client);
+      let topIdx = 0;
+      fs.forEach((v, i) => { if (Number(v) > Number(fs[topIdx])) topIdx = i; });
+      box.innerHTML = list.map((c, idx) => {
         let dist = 0;
         try { dist = (typeof prWalkM100 === "function" && prWalkM100(c)) ? prWalkM100(c) : ((typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c))); } catch (e) { dist = Number(c.near_m) || 0; }
         const distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : dist + "m") : "";
         const meta = [distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
         const f = fare59(c.price);
-        return `<button type="button" class="mcall" onclick="closeModal('cluster-modal');openFromMap('${c.id}')">
+        return `<button type="button" class="mcall${idx === topIdx ? " v113-top" : ""}" onclick="closeModal('cluster-modal');openFromMap('${c.id}')">
             <span class="mc-body">
               <span class="mc-l1"><b>${esc(c.item)}</b></span>
               <span class="mc-l2">${esc(meta)}</span>
@@ -44812,7 +44818,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.112") + " · 캐시 pickrun-shell-v112";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.113") + " · 캐시 pickrun-shell-v113";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -65107,5 +65113,53 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   };
 })();
 </script>
+
+<style id="v45113-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.113 — 이 근처 픽 N건 시트 포인트 + 상세 시트 금액 노랑 하이라이트 바
+   · 시그니처 2색(#FFC800 노랑 · #0F1E3C 딥 네이비)만 절제해 사용
+   ══════════════════════════════════════════════════════════════════ */
+/* 1) 시트 헤더 건수 1곳만 — 지도 'N건' 묶음 핀과 같은 딥 네이비 알약 + 노랑 숫자 */
+#cluster-modal .sheet-title #cluster-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 24px; padding: 0 7px; margin: 0 -3px 0 0 !important;
+  border-radius: 999px; background: #0F1E3C; color: #FFC800 !important;
+  font-size: 13px !important; font-weight: 800 !important; line-height: 1; letter-spacing: 0;
+  font-variant-numeric: tabular-nums; vertical-align: middle; box-sizing: border-box;
+}
+/* 2) 목록 카드 금액 — 굵기와 대비를 살려 18px · 800 · 딥 네이비 (과한 색 없음) */
+#cluster-list .mcall .m59-amt {
+  font-size: 18px !important; font-weight: 800 !important; letter-spacing: -0.01em !important;
+  line-height: 1.2 !important; color: #0F1E3C !important;
+}
+#cluster-list .mcall .m59-amt i { font-weight: 800 !important; }
+/* 3) 최고가 카드 1개 — 딥 네이비 1.5px 테두리 + 아주 연한 크림 바탕 */
+#cluster-list .mcall.v113-top {
+  border: 1.5px solid #0F1E3C !important;
+  background: #FFFDF4 !important;
+  box-shadow: 0 2px 8px rgba(15, 30, 60, 0.08) !important;
+}
+#cluster-list .mcall.v113-top:active {
+  background: #FFF8DE !important;
+  border-color: #0F1E3C !important;
+}
+/* 최고가 카드 금액에만 — 홈 13,350원과 같은 #FFC800 하이라이트 언더바 */
+#cluster-list .mcall.v113-top .m59-amt {
+  position: relative; display: inline-block; z-index: 0;
+  color: #191F28 !important; white-space: nowrap;
+}
+#cluster-list .mcall.v113-top .m59-amt::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: 1px;
+  height: 6px; border-radius: 3px; background: #FFC800; z-index: -1;
+}
+/* 4) 상세 시트(#call-sheet) 상단 금액 — 홈과 동일한 시그니처 노랑 8px 하이라이트 바 */
+#call-sheet-body .sheet-hero .sh-price .sh-won {
+  position: relative; display: inline-block; z-index: 0; white-space: nowrap;
+}
+#call-sheet-body .sheet-hero .sh-price .sh-won::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: 1px;
+  height: 8px; border-radius: 4px; background: #FFC800; z-index: -1;
+}
+</style>
 </body>
 </html>
