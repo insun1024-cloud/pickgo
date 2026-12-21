@@ -22752,7 +22752,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       const wrap = document.getElementById("tp-preview-wrap");
       const s = mode === "start" ? pretty : tpPretty109((notifSettings && notifSettings.start) || "23:00");
       const e = mode === "end" ? pretty : tpPretty109((notifSettings && notifSettings.end) || "08:00");
-      if (wrap) wrap.innerHTML = '방해금지 <b id="tp-preview">' + s + ' ~ ' + e + '</b> 에는 알림을 받지 않아요';
+      if (wrap) wrap.innerHTML = '<b id="tp-preview">' + s + ' ~ ' + e + '</b> 에는 알림을 받지 않아요';
     } else {
       setText("tp-preview", pretty);
       const lbl = document.getElementById("dl-time-label");

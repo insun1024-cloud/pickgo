@@ -7931,7 +7931,7 @@ def client_checks():
           and '"알림을 받지 않을 시작 시각을 골라 주세요"' in _tp109
           and '"알림을 다시 받을 시각을 골라 주세요"' in _tp109
           and "quickEl.classList.toggle(\"hidden\", m !== \"deadline\")" in _tp109
-          and "'방해금지 <b id=\"tp-preview\">' + s + ' ~ ' + e + '</b> 에는 알림을 받지 않아요'" in _tp109
+          and "'<b id=\"tp-preview\">' + s + ' ~ ' + e + '</b> 에는 알림을 받지 않아요'" in _tp109
           and '"언제까지 도착할까요?"' in _tp109
           and "tpApplyMode109(window.__tpMode);" in _dnd109
           and 'setText("tp-preview"' not in _dnd109
