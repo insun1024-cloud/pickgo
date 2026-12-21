@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.105"
+APP_VERSION = "4.5.106"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -286,7 +286,8 @@ MIN_FEE = BASE_FEE
 HIGH_VALUE_LIMIT = 300000
 # v4.5.50 대기 만료 — 15분 안에 수락이 없으면 자동 취소(조회 시점에 판정, 스케줄러 없음)
 OPEN_EXPIRE_SEC = 15 * 60
-HIGH_VALUE_KEYWORDS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표")
+# v4.5.106 — 단일 기준: 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 운반 불가
+HIGH_VALUE_KEYWORDS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표", "신분증")
 
 # ── v4.5.14 사업자등록증 실제 정보 (2026-12-08 스쿨님 전달) ──────────────
 BUSINESS_INFO = {
@@ -1556,7 +1557,7 @@ AI_RULE_TOPICS = (
     ("파손·분실·보상", ("파손", "하자", "고장", "깨", "불량", "분실", "사라졌", "사라", "잃어버", "잃어", "없어졌", "망실", "훼손", "보상", "배상", "최대 얼마", "얼마 보상", "얼마까지", "어디까지 보상", "손해"),
      "물건 분실·파손 손해배상은 거래 당사자 간에 해결해요(픽런은 통신판매중개자로 직접 배상하지 않아요).\n"
      "· 운송 중 파손·분실은 해당 픽러너 본인 책임이며, 영수증·구매내역으로 확인된 실제 손해액·권장 상한 1건당 최대 30만 원이에요\n"
-     "· 30만 원 이상 고가품은 '회사 배상 제외·본인 책임' 동의 후 이용할 수 있어요\n"
+     "· 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 운반할 수 없어요\n"
      "· 픽런은 이용자 간 거래 분쟁 중재로 정산 보류·증거 패키지 제공만 지원해요\n"
      "· 완료 기준: 픽업 사진 1장 + 문 앞 호수 포함 사진 1장(+건물 입구 1컷) · 이상이 보이면 채팅에 사진을 남기고 바로 신고해 주세요"),
     ("직거래·제재", ("직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지", "제재", "차단"),
@@ -1576,8 +1577,9 @@ AI_RULE_TOPICS = (
      "· [채팅만]을 고르면 통화 버튼이 비활성화되고 부재 시 대체 장소로 전환돼요\n"
      "· 상대에게 실제 번호는 보이지 않아요."),
     ("금지품목", ("금지", "고가품", "현금", "귀금속", "노트북", "tv", "위험물", "주류", "담배", "약"),
-     "현금·수표·유가증권, 금·귀금속, 위험물, 마약·불법물품, 살아있는 동물, 담배·주류·의약품(처방약 포함)은 접수할 수 없어요.\n"
-     "· TV·노트북 등 30만 원 이상 고가품은 '회사 배상 제외·본인 책임'에 동의하면 이용할 수 있어요\n"
+     "30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 운반(접수)할 수 없어요.\n"
+     "· 현금·수표·유가증권, 금·귀금속, 신분증, 의약품(처방약 포함), 주류·담배, 위험물, 마약·불법물품, 살아있는 동물은 접수 불가\n"
+     "· TV·노트북 등 일반 고가품도 30만 원 이하만 접수되고, 운송 중 파손·분실 배상은 픽러너 본인 책임·권장 상한 1건당 30만 원이에요\n"
      "· 금지품목이 확인되면 픽 취소 + 이용 정지, 필요 시 수사기관 통보"),
     ("픽 올리기", ("픽 올리기", "올리", "맡기", "접수", "등록", "어떻게 보내", "보내고 싶", "심부름 맡", "픽 올려"),
      "픽 올리기는 3단계로 1분이면 끝나요. 하단 가운데 [픽 올리기]를 누르세요.\n"
@@ -1773,7 +1775,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v105";
+const CACHE_NAME = "pickrun-shell-v106";
 const SHELL = [
   "/",
   "/terms",
@@ -4525,7 +4527,7 @@ def create_call():
     fast_run_req = 1 if (data.get("fast_run") or speed == "urgent") else 0
     if fast_run_req and speed != "urgent":
         speed = "urgent"
-    # v4.5.14 30만 원 초과 고가품·현금·귀금속 접수 제한 확인 체크
+    # v4.5.14 / v4.5.106 30만 원 초과 고가품·현금·귀금속·신분증 등 운반 불가 확인 체크
     high_value_ok = 1 if data.get("high_value_ok") else 0
     # v4.5.16 번개픽(+1,000원) · 연락 방식 · 젖음 방지 · 픽런페이 결제수단
     flash = 1 if data.get("flash") else 0
@@ -4542,7 +4544,7 @@ def create_call():
 
     if not from_loc or not to_loc or not item:
         return jsonify(ok=False, error="출발지, 도착지, 물건 내용을 모두 입력해주세요."), 400
-    # v4.5.14 고가품 차단 — 현금·귀금속·수표·300,000원 초과 물건은 접수하지 않습니다.
+    # v4.5.106 고가품 차단 — 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 접수하지 않습니다.
     hv_text = " ".join(str(x or "") for x in (item, note, pack, weight))
     hv_hits = [k for k in HIGH_VALUE_KEYWORDS if k in hv_text and not (k == "현금" and "현금영수증" in hv_text)]
     if hv_hits:
@@ -4551,7 +4553,7 @@ def create_call():
                 ok=False,
                 blocked="high_value",
                 keywords=hv_hits,
-                error="현금·귀금속·수표는 픽런으로 보낼 수 없어요. 일반 물건만 접수합니다.",
+                error="30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 픽런으로 보낼 수 없어요. 일반 물건만 접수합니다.",
             ),
             400,
         )
@@ -4560,7 +4562,7 @@ def create_call():
             jsonify(
                 ok=False,
                 blocked="high_value_check",
-                error="현금·귀금속·30만 원 초과 고가품이 아님을 확인해야 픽을 올릴 수 있어요.",
+                error="30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배가 아님을 확인해야 픽을 올릴 수 있어요.",
             ),
             400,
         )
@@ -4957,13 +4959,17 @@ def step_call(cid):
         if not row:
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
         if action == "cancel":
+            # v4.5.106 — 취소 사유 직접 입력(최소 2자)까지 서버에 저장합니다.
+            cancel_reason = " ".join(cancel_reason.split())
+            if cancel_reason and len(cancel_reason) < 2:
+                return jsonify(ok=False, error="취소 사유는 2자 이상 적어 주세요."), 400
             is_owner = row["owner_id"] == uid
             is_picker = row["picker_id"] == uid
             # 아직 매칭 전(open)이면 맡기는 분이 올린 픽을 바로 내릴 수 있습니다. (결제금 전액 환불)
             if row["status"] == "open":
                 if not is_owner:
                     return jsonify(ok=False, error="맡기는 분만 취소할 수 있어요."), 403
-                conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
+                conn.execute("UPDATE calls SET status = 'canceled', cancel_reason = ? WHERE id = ?", (cancel_reason, cid))
                 _refund_wallet(conn, cid)
                 # v4.5.27 취소 즉시 안심 링크 무효화 — 받는 분 화면에 위치·사진이 남지 않게.
                 _expire_safe_links(conn, cid, "canceled")
@@ -4977,7 +4983,8 @@ def step_call(cid):
             # v4.5.60 P0-4 — 약속 시각 +60분을 넘긴 픽은 맡기신 분이 언제든 수수료 없이 취소할 수 있어요.
             planned = int(row["planned_done_at"] or 0)
             if is_owner and planned and int(time.time()) >= planned + DELAY_GRACE_MIN * 60:
-                conn.execute("UPDATE calls SET status = 'canceled' WHERE id = ?", (cid,))
+                conn.execute("UPDATE calls SET status = 'canceled', cancel_reason = ? WHERE id = ?",
+                             (cancel_reason or "60분 초과 지연 취소", cid))
                 _refund_wallet(conn, cid)
                 _expire_safe_links(conn, cid, "canceled")
                 _purge_runner_location(conn, cid)
@@ -6186,9 +6193,13 @@ def site_cancel(cid):
     """
     uid = current_uid()
     data = request.get_json(silent=True) or {}
-    reason = str(data.get("reason") or "").strip()
+    reason = " ".join(str(data.get("reason") or "").split())
     sub = str(data.get("sub_reason") or "").strip()
-    if reason not in SITE_CANCEL_REASONS:
+    # v4.5.106 — 사유 목록 맨 밑 [직접 입력]: custom=True면 2~40자 직접 입력 사유를 허용·저장합니다.
+    if data.get("custom"):
+        if len(reason) < 2 or len(reason) > 40:
+            return jsonify(ok=False, error="현장 사유를 2자 이상 40자 이하로 적어 주세요."), 400
+    elif reason not in SITE_CANCEL_REASONS:
         return jsonify(ok=False, error="현장 사유를 골라 주세요.", reasons=list(SITE_CANCEL_REASONS)), 400
     if sub and sub not in SITE_CANCEL_SUBS:
         sub = ""

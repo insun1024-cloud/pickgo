@@ -18888,7 +18888,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 
       <!-- v4.5.65 기프트픽 '준비 중' 카드 삭제 — 되는 기능만 폼에 남깁니다. -->
 
-      <!-- v4.5.14 물건값 미관여·사전 정산 고지 1박스 + 30만 원 이상 고가품 체크 -->
+      <!-- v4.5.106 물건값 미관여·사전 정산 고지 1박스 + 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등 운반 불가 확인 -->
       <div class="pay-guard-one" role="note" aria-label="물건값 미관여·사전 정산·고가품 제한 안내">
         <svg class="duo" aria-hidden="true"><use href="#du-ledger"/></svg>
         <div class="pg1-body">
@@ -18896,7 +18896,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <span>운송 심부름만 중개합니다. 착불·대신 결제·현금 받아 오기·입금 대기 요청은 등록이 차단되고, 픽러너는 사전 정산이 끝난 물건만 전달해요.</span>
           <label class="hv-check" for="req-high-value">
             <input id="req-high-value" type="checkbox">
-            <span>현금·귀금속·수표·<b>30만 원 이상 고가품이 아님</b>을 확인했어요 (접수 제한)</span>
+            <span><b>30만 원 초과 고가품</b>·현금·귀금속·신분증·의약품·주류·담배가 아님을 확인했어요 (운반 불가)</span>
           </label>
         </div>
       </div>
@@ -19043,7 +19043,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="card form-card req-submit-card">
         <label class="check-box" id="req-consent-box">
           <input id="req-prepaid" type="checkbox" onchange="clearConsentError()">
-          <span><b>필수 동의</b> · 물품 대금 사전 정산 완료(현장 수금·입금 대기 없음)와 물건 상태·고가품 분실·환불에 대한 본인 책임에 동의합니다. (픽런은 이동·전달만 중개)</span>
+          <span><b>필수 동의</b> · 물품 대금 사전 정산 완료(현장 수금·입금 대기 없음)와 물건 상태·분실·환불에 대한 본인 책임에 동의합니다. (픽런은 이동·전달만 중개)</span>
         </label>
         <div id="req-consent-err" class="field-err hidden">필수 동의 항목이에요. 체크해야 픽을 올릴 수 있어요.</div>
         <div class="disclaimer-line">픽러너는 겉면 상태만 확인해 전달하며, 개봉·내부 물품 확인은 하지 않습니다.</div>
@@ -19901,7 +19901,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v105</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v106</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20242,7 +20242,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>픽런 이용약관 · 운영수칙 요약</div>
-    <div class="sheet-sub">시행일 2026년 12월 21일 · 문서 v1.28 · 전문은 맨 아래 버튼에서 확인</div>
+    <div class="sheet-sub">시행일 2026년 12월 21일 · 문서 v1.29 · 전문은 맨 아래 버튼에서 확인</div>
     <div class="terms-core" id="terms-core" data-lazy="terms_core.html">
       <!-- v4.5.89 지연 로드: /static/lazy/terms_core.html (약관 요약을 열 때 불러옴) -->
     </div>
@@ -23082,21 +23082,36 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     showToast("출발지와 도착지를 바꿨어요.", "depart");
   }
 
+  /* v4.5.106 — 금액 입력창에 숫자를 치거나 지우는 즉시(포커스 이동 없이) 합계를 1원 오차 없이 갱신합니다.
+     v4.5.98 하한 원칙 유지: 최소 심부름비보다 낮아도 조용히 덮어쓰지 않고 노란 안내 + [최소 N원으로 맞추기]로 보여 줍니다. */
   function setCustomPrice(el) {
+    if (!el) return;
     const raw = Number(String(el.value || "").replace(/[^0-9]/g, ""));
-    // v4.5.44 (1) 타이핑 중에는 토스트를 띄우지 않습니다 — 첫 글자 8에 "최소 3,400원"이 튀던 문제.
-    if (!raw) { el.classList.add("invalid"); return; }
     const min = currentMinFee();
-    if (raw < min || raw > 500000) {
+    // v4.5.44 (1) 타이핑 중에는 토스트를 띄우지 않습니다 — 첫 글자 8에 "최소 3,400원"이 튀던 문제.
+    if (!raw) {
       el.classList.add("invalid");
+      selectedPrice = 0;
+      updateFeeSummary();
+      updateFeeGuide();
+      try { if (typeof window.v598SyncFee === "function") window.v598SyncFee(); } catch (e) {}
       return;
     }
-    el.classList.remove("invalid");
+    if (raw > 500000) {
+      el.classList.add("invalid");
+      selectedPrice = raw;
+      updateFeeSummary();
+      updateFeeGuide();
+      try { if (typeof window.v598SyncFee === "function") window.v598SyncFee(); } catch (e) {}
+      return;
+    }
+    el.classList.toggle("invalid", raw < min);
     selectedPrice = raw;
     document.querySelectorAll("#price-presets .quick-amt").forEach(b => b.classList.remove("active"));
-    bumpAmount();
+    if (raw >= min) bumpAmount();
     updateFeeSummary();
     updateFeeGuide();
+    try { if (typeof window.v598SyncFee === "function") window.v598SyncFee(); } catch (e) {}
   }
 
   // v4.5.5 맡기는 분 결제금액 = 심부름비 + 안심이용료 500원 + (긴급 우선 노출 1,000원) + (번개픽 1,000원)
@@ -23603,7 +23618,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       return;
     }
     if (!document.getElementById("req-high-value") || !document.getElementById("req-high-value").checked) {
-      showToast("현금·귀금속·30만 원 이상 고가품이 아님을 확인해야 픽을 올릴 수 있어요.", "alert");
+      showToast("30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배가 아님을 확인해야 픽을 올릴 수 있어요.", "alert");
       const hv = document.getElementById("req-high-value");
       if (hv && hv.scrollIntoView) hv.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -31505,7 +31520,7 @@ try {
     },
     {
       keys: ["파손", "하자", "고장", "깨", "불량", "마음에 안", "환불 안", "물건"],
-      answer: "픽런은 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 물건 사진 1장 + 문 앞 호수 포함 사진 1장(+건물 입구 1컷)\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 [미수령 신고] 또는 신고 접수(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 맡기는 분 사이에서 해결\n· 30만 원 이상 고가품 → '회사 배상 제외' 동의 후 이용(손해배상은 거래 당사자 간 해결)"
+      answer: "픽런은 이동·전달만 중개하고, 물건의 진위·작동·하자·환불에는 개입하지 않아요.\n· 완료 기준: 물건 사진 1장 + 문 앞 호수 포함 사진 1장(+건물 입구 1컷)\n· 수령 확정 전 이상이 보이면 → 채팅에 사진을 남기고 [미수령 신고] 또는 신고 접수(분쟁 판단 기준)\n· 수령 확정 이후의 하자·환불 다툼 → 판매자와 맡기는 분 사이에서 해결\n· 운송 중 파손·분실은 픽러너 본인 책임(권장 상한 1건당 최대 30만 원) · 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 운반 불가"
     },
     {
       keys: ["직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지"],
@@ -31521,7 +31536,7 @@ try {
     },
     {
       keys: ["금지", "고가품", "현금", "귀금속", "tv", "노트북", "위험물"],
-      answer: "현금·수표·유가증권, 금·귀금속, 위험물, 마약·불법물품, 살아있는 동물은 접수할 수 없어요.\n· TV·노트북 등 30만 원 이상 일반 고가품은 '회사 배상 제외·본인 책임'에 동의(체크)하면 이용 가능\n· 금지품목이 확인되면 픽 취소 + 이용 정지, 필요 시 수사기관 통보"
+      answer: "현금·수표·유가증권, 금·귀금속, 신분증, 의약품(처방약 포함), 주류·담배, 위험물, 마약·불법물품, 살아있는 동물, 30만 원 초과 고가품은 접수·운반할 수 없어요.\n· TV·노트북 등 일반 고가품도 30만 원 이하만 접수되고, 운송 중 파손·분실 배상은 픽러너 본인 책임·권장 상한 1건당 30만 원이에요\n· 금지품목이 확인되면 픽 취소 + 이용 정지, 필요 시 수사기관 통보"
     },
     {
       keys: ["안전", "무서", "위협", "112", "신고", "따라와"],
@@ -33796,7 +33811,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.105 업데이트 · 지도 노란 경로선 · 흰 가격 핀 · 선택 1개만 노랑 · 내 위치 표시 · 탭바 유지", d: "2026.12.21", n: true,
+    { t: "v4.5.106 업데이트 · 30만 원 초과 고가품 기준 통일 · 금액 입력 실시간 합계 · 취소 사유 직접 입력", d: "2026.12.21", n: true,
+      b: "지적된 위험 요소·디테일 3가지만 정밀하게 반영했습니다. 1) 고가품 기준을 하나로 통일 — FAQ·도움말·픽 올리기 체크박스·약관 요약·약관에서 서로 달랐던 표기를 '30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등 운반 불가' 하나로 맞췄습니다. 픽러너의 고의·중과실로 운송 중 파손·분실된 물품은 권장 상한 1건당 30만 원 범위에서 픽러너 본인이 배상하며(회사 직접 배상 아님), '고가품은 회사 배상 제외 동의 후 이용' 문구는 걷어냈습니다. 2) 금액 입력 실시간 합계 — 올리기 3단계 금액 입력창에서 숫자를 치거나 지우는 즉시(포커스 이동 없이) 심부름비·안심이용료·요청자 부담 총액·픽러너 실수령이 1원 오차 없이 바로 바뀝니다. 최소 심부름비 3,400원 하한은 자동으로 덮어쓰지 않고 노란 안내와 [최소 N원으로 맞추기]로 그대로 유지하며, 패스트런·번개픽 +1,000원 계산도 그대로입니다. 3) 취소 사유 '직접 입력' — 요청자 취소 사유 시트와 픽러너 현장 사유 시트 맨 아래에 [직접 입력] 칸을 추가했습니다. 고르면 짧은 입력칸이 열리고 2자 이상 적어야 제출할 수 있으며, 입력한 사유가 서버에 저장됩니다. 상단 P 로고·하단 P가방·5개 탭·v4.5.97~105 수정은 그대로입니다.", k: ["고가품 기준 통일", "실시간 합계", "취소 사유 직접 입력"] },
+    { t: "v4.5.105 업데이트 · 지도 노란 경로선 · 흰 가격 핀 · 선택 1개만 노랑 · 내 위치 표시 · 탭바 유지", d: "2026.12.21", n: false,
       b: "디자인 3번(픽존 지도)과 지도 버그만 정밀하게 반영했습니다. 1) 지도 위 내 동선 경로선을 파랑에서 쨍한 시그니처 노랑(#FFC800)으로 바꿨습니다. 2) 가격 핀은 흰 바탕(#FFFFFF) + #191F28 굵은 글씨 + 1px #D1D5DB 테두리로 정돈하고, 눌러 선택한 핀 1개만 노랑(#FFC800) 바탕 + 딥 네이비(#0F1E3C) 1.5px 테두리로 강조합니다. 3) 검색창에 가려 보이지 않던 [내 위치] 버튼을 지도 왼쪽 아래 시트 위로 꺼내고, 핀·시트와 겹치면 비켜 서게 했습니다. 4) 없는 동네를 검색하거나 0건이어도 하단 5탭바(픽 잡기·픽존 지도·올리기·내 픽·내 정보)가 사라지지 않습니다. 5) 경로 없이 [가는 길 픽]을 누르면 안내와 [경로 넣기] 1개만 보여 주고, 예시 픽 요약 카드에는 무반응 [담기]를 남기지 않습니다. 6) 핀을 눌러도 지도를 통째로 다시 그리지 않고, GPS·경로 갱신 때도 카메라가 튕기지 않아 출발·도착 핀이 그대로 유지됩니다(홈 카드·올리기·FAQ·로그인 등 다른 영역은 그대로).",
     },
     { t: "v4.5.104 업데이트 · 홈 카드 미니맵 썸네일 제거 · 가는 길 경유 노랑 배지 1개 · 카드당 배지 최대 1개", d: "2026.12.21", n: false,
@@ -33856,7 +33873,7 @@ try {
     { t: "v4.5.77 업데이트 · 버튼 하나로 올리기 · 가리는 토스트 0 · 상태 4중 일치 · 위치 기준 숨김 없음", d: "2026.12.17", n: false,
       b: "대기업 앱과 같은 크기로 나란히 놓고 본 결과를 그대로 반영했습니다. 1) 픽 올리기 — 아래 버튼을 폭 358·높이 56의 노란 버튼 하나로 키우고, 문구가 단계에 따라 '도착지를 정해 주세요 → 무슨 물건인지 적어 주세요 → 3,900원 · 픽 올리기'로 바뀝니다. 화면을 떠나지 않도록 올리기 화면에서는 하단 탭을 내리고, 버튼만 남깁니다. 한 줄 입력칸은 56px 그대로 두었습니다. 2) 가리던 검은 토스트 — 화면 가운데를 덮던 것을 탭바 위 12px로 내리고, 반경 안내처럼 들어오자마자 뜨던 말은 세션에 한 번만 띄웁니다. 입력 중에는 큐에 두었다가 입력이 끝나면 보여 줍니다. 3) 내 픽 — 지도를 화면 폭 전체 390×264로 키우고 [전체경로][내 위치] 칩을 왼쪽 위 세로로 옮겨 도착 핀이 가려지지 않게 했습니다. 도착 예정 시각은 32px 굵게, 4단계는 완료=검정 체크·진행=파랑 펄스·대기=작은 회색 점으로 맞추고, 완료 단계 아래에 실제 시각을 적습니다. 오른쪽 위에는 단계마다 다른 픽런 캐릭터(수락·물건 챙김·달리기·전달 완료)가 살아 움직입니다. 4) 상태 4중 일치 — 단계·배지·제목·버튼이 한 표를 씁니다. '픽업 이동'인데 '물건 받았어요' 버튼이 뜨던 것을 없앴습니다. 5) 위치가 꺼져 있으면 가짜 거리를 쓰지 않고 상시 배너로 '풍무동 기준'임을 밝힙니다. 6) 홈 — 거리 오름차순으로 정렬하고, 실제 거래가 아닌 예시 픽에는 카드마다 '예시' 칩을 달아 담기 대신 정직하게 표시합니다. 목록은 64px 타일·두 줄 제목·파랑 거리·노란 담기 버튼으로 정리했습니다. 7) 픽존 지도 — 가격 핀을 28px로 키우고 겹치면 'N건'으로 묶습니다. 8) 용어 — '맡기기·맡겨요·채우기'를 '올리기·자동 입력'으로 통일했습니다. 9) 내 정보 — 비로그인 상단에 폭 전체 노란 [로그인하고 시작하기] 버튼을 두고, 메뉴는 1px 줄의 평면 목록으로, 사업자 정보는 왼쪽 정렬로 바꿨습니다. 10) 정산 표기 — 심부름비에만 11%를 적용하고 안심이용료 500원은 플랫폼 몫으로 분리해, 기본 건 요청자 3,900원·픽러너 실수령 3,030원으로 화면 전체를 맞췄습니다. 이용약관 v1.25·사업자 정보 6종·KICC 테스트 결제창·5초 취소 바·픽 가방 15px·로고 SVG·무음 0%·이모지 0%·Pretendard·12px 미만 0건은 그대로입니다.", k: ["픽 올리기", "내 픽", "정산"] },
     { t: "v4.5.76 업데이트 · 담기 튐 0 · 체크박스 하단바 유지 · 웰컴 로고 · 내 픽 도착 예정 범위·살아 있는 일러스트 · 실시간 픽러너 핀", d: "2026.12.17", n: false,
-      b: "심사 경로에서 막던 결함부터 잡았습니다. 1) 담기 — [+ 담기]를 누를 때 목록 전체를 다시 그려 스크롤이 튀고 카드가 툭 떨어지던 것을, 그 카드의 버튼([＋ 담기] ↔ [✓ 담김])·연노랑 바탕·모서리 노랑 순번 배지(1/2/3, 지도 시트 행도 같습니다)만 그 자리에서 바꾸도록 고쳤습니다(스크롤·레이아웃 이동 0px). 2) 체크박스 — [30만 원 이상 고가품 아님]·[필수 동의]를 눌렀을 때 글자 입력으로 오인해 [픽 올리기] 고정 바와 탭바가 통째로 사라지던 결함을 고쳤습니다(이제 사라지지 않습니다). 3) 첫 방문 환영 팝업 — 깨진 문자 P → 자리에 원본 logo.svg를 넣고, 두 번째 버튼을 실제 기능인 [카톡·문자 붙여넣기로 5초](붙여넣기 아이콘·누르면 클립보드 문장을 바로 채웁니다)로 맞췄습니다. 4) 픽 올리기 — 하단 고정 바가 사진·동의 칸을 가리지 않게 아래 여백을 넉넉히 잡고, 첫 화면은 [1. 어디서 → 어디로]·[2. 무엇을 맡기나요?]가 먼저 보이도록 무게·인원과 사진 대신 상황 칩은 1줄 접힘으로 정리했습니다(고가품 확인 → 필수 동의 → 픽 올리기 흐름은 그대로 한 번에). 5) 상단 — 왼쪽 로고는 홈(픽 잡기)으로 가고, AI 도우미는 오른쪽 전용 버튼(정밀 벡터 아이콘)으로 분리했습니다. 6) 홈 — [도보 ⌄][500m ⌄] 필터를 흰 둥근 알약(테두리·옅은 그림자·선택 강조)로 통일하고, 홈·지도의 예시 픽 배지를 같은 회색 칩으로 맞췄으며, 가격 안내(3,400원 + 안심이용료 500원 = 3,900원 · 수수료 11% · 약관 v1.25)를 전수 점검해 한 곳에 모았습니다. 하단에 있던 베타 버전 표기는 [내 정보] 맨 아래 사업자 정보 옆으로 옮겼습니다. 7) 내 픽 — 도착 예정을 10~15분 폭의 구간(예: 오후 6:15~6:30)으로 보여 주고, 4단계 스텝은 완료=검정 원+체크·진행 중=파랑 글씨+부드럽게 번지는 파랑 펄스 링으로 다듬었습니다. 오른쪽 위에는 단계마다 달라지는 픽런 전용 벡터 일러스트(수락 → 물건 챙김 → 노란 가방 멘 러너 달리기 → 전달 완료)가 transform·opacity만으로 60fps로 살아 움직입니다(단순 도형 아님·100배 확대에도 깨짐 0). 하단 버튼은 카드 폭에 꽉 차게, 지도에는 출발·도착 검정 말풍선 핀이 있습니다. 8) 실시간 픽러너 핀 — 픽러너가 켜 둔 동안 GPS 좌표를 서버로 올리고(5초·25m), 맡기는 분의 진행 지도에서 파란 물방울 핀이 미끄러지듯 이동합니다(좌표 보간 1.15초, 완료·취소 즉시 좌표 파기). 기존 승인 요소(주소 설정 5단계·가방 바 15px 비겹침·KICC 테스트 결제창·사업자 정보 6종·약관 v1.25·로고 SVG·쨍한 아이콘 6종·5초 취소 바·풍무동 테스트 픽 5건·무음 0%·유니코드 이모지 0%·Pretendard·12px 미만 0건)는 그대로입니다.", k: ["담기", "체크박스", "내 픽"] },
+      b: "심사 경로에서 막던 결함부터 잡았습니다. 1) 담기 — [+ 담기]를 누를 때 목록 전체를 다시 그려 스크롤이 튀고 카드가 툭 떨어지던 것을, 그 카드의 버튼([＋ 담기] ↔ [✓ 담김])·연노랑 바탕·모서리 노랑 순번 배지(1/2/3, 지도 시트 행도 같습니다)만 그 자리에서 바꾸도록 고쳤습니다(스크롤·레이아웃 이동 0px). 2) 체크박스 — [고가품 확인]·[필수 동의]를 눌렀을 때 글자 입력으로 오인해 [픽 올리기] 고정 바와 탭바가 통째로 사라지던 결함을 고쳤습니다(이제 사라지지 않습니다). 3) 첫 방문 환영 팝업 — 깨진 문자 P → 자리에 원본 logo.svg를 넣고, 두 번째 버튼을 실제 기능인 [카톡·문자 붙여넣기로 5초](붙여넣기 아이콘·누르면 클립보드 문장을 바로 채웁니다)로 맞췄습니다. 4) 픽 올리기 — 하단 고정 바가 사진·동의 칸을 가리지 않게 아래 여백을 넉넉히 잡고, 첫 화면은 [1. 어디서 → 어디로]·[2. 무엇을 맡기나요?]가 먼저 보이도록 무게·인원과 사진 대신 상황 칩은 1줄 접힘으로 정리했습니다(고가품 확인 → 필수 동의 → 픽 올리기 흐름은 그대로 한 번에). 5) 상단 — 왼쪽 로고는 홈(픽 잡기)으로 가고, AI 도우미는 오른쪽 전용 버튼(정밀 벡터 아이콘)으로 분리했습니다. 6) 홈 — [도보 ⌄][500m ⌄] 필터를 흰 둥근 알약(테두리·옅은 그림자·선택 강조)로 통일하고, 홈·지도의 예시 픽 배지를 같은 회색 칩으로 맞췄으며, 가격 안내(3,400원 + 안심이용료 500원 = 3,900원 · 수수료 11% · 약관 v1.25)를 전수 점검해 한 곳에 모았습니다. 하단에 있던 베타 버전 표기는 [내 정보] 맨 아래 사업자 정보 옆으로 옮겼습니다. 7) 내 픽 — 도착 예정을 10~15분 폭의 구간(예: 오후 6:15~6:30)으로 보여 주고, 4단계 스텝은 완료=검정 원+체크·진행 중=파랑 글씨+부드럽게 번지는 파랑 펄스 링으로 다듬었습니다. 오른쪽 위에는 단계마다 달라지는 픽런 전용 벡터 일러스트(수락 → 물건 챙김 → 노란 가방 멘 러너 달리기 → 전달 완료)가 transform·opacity만으로 60fps로 살아 움직입니다(단순 도형 아님·100배 확대에도 깨짐 0). 하단 버튼은 카드 폭에 꽉 차게, 지도에는 출발·도착 검정 말풍선 핀이 있습니다. 8) 실시간 픽러너 핀 — 픽러너가 켜 둔 동안 GPS 좌표를 서버로 올리고(5초·25m), 맡기는 분의 진행 지도에서 파란 물방울 핀이 미끄러지듯 이동합니다(좌표 보간 1.15초, 완료·취소 즉시 좌표 파기). 기존 승인 요소(주소 설정 5단계·가방 바 15px 비겹침·KICC 테스트 결제창·사업자 정보 6종·약관 v1.25·로고 SVG·쨍한 아이콘 6종·5초 취소 바·풍무동 테스트 픽 5건·무음 0%·유니코드 이모지 0%·Pretendard·12px 미만 0건)는 그대로입니다.", k: ["담기", "체크박스", "내 픽"] },
     { t: "v4.5.75 업데이트 · 가방 바 겹침 0 · 주소 설정 5단계 풀 플로우 · 시그니처 아이콘 · P화살표 출발 모션", d: "2026.12.17", n: false,
       b: "삼형제가 만장일치로 출시 차단(P0)으로 꼽은 [픽 가방] 바가 노란 [픽 올리기] 원을 가리던 결함부터 고쳤습니다. 1) 가방 바를 노란 원 위로 20px 띄워 단 1px도 가리지 않게 했고, [내 정보]·[픽 올리기] 화면에서는 바를 숨깁니다. 2) 홈·지도 목록 — 파란 [209m · 3분]을 2번째 줄(경로)에서 3번째 줄(픽러너 실수령 금액) 오른쪽으로 내려, 물건 이름과 출발→도착 경로가 잘리지 않고 한눈에 읽힙니다. 3) 픽 올리기 — 나침반 배경을 홈과 같은 투명으로 맞추고, 맨 위 한 줄 입력 예시를 카톡에 온 문장 그대로(예: 김포 풍무동에서 마전동 식빵 2개 4천원)으로 바꿨으며, 흐리던 안내·예시 글씨를 4.5:1 이상으로 올렸습니다. 4) [픽 올리기] — P와 화살표를 분리해 누르면 0.92로 쫀득하게 눌린 뒤 원이 차콜로 차오르고, 화살표만 원 오른쪽 끝까지 0.38초에 쓱 날아간 뒤 화면이 바뀝니다. 5) 주소 — 대표 배달앱 실화면 7장과 같은 5단계(주소 관리 → 검색 결과 → 주소 설정 상세 → 지도 핀 조정 → 핀·상세주소 불일치 확인)를 0원 카카오맵으로 만들었습니다. 상세주소·길 안내는 주소 설정 흐름 안에서 받고, 출발·도착 칸은 주소를 두 줄까지 끝까지 보여 줍니다. 6) 출발·도착·나침반·돋보기·교대·연필 아이콘을 픽런 P로고처럼 굵고 진한 차콜 외곽선 + 쨍한 포인트 채움(노랑·크림슨·파랑)의 정통 벡터로 새로 그렸습니다(100배 확대에도 깨짐 0). 7) 야외 시인성 — 5초 출발 취소 바를 차콜 바탕 + 굵은 노랑 게이지 + 노랑 [출발 취소] 버튼으로, 홈 상단 실시간 띠의 [N건 보기 ›]를 노랑 알약(차콜 글씨)으로 바꿨습니다. 사업자 정보 6종·약관 v1.25·KICC 테스트 결제창·풍무동 테스트 픽 5건·OSRM 실제 도로 경로·100% 무음·Pretendard·유니코드 이모지 0%는 그대로입니다.", k: ["주소 설정", "가방 바", "시그니처 아이콘"] },
     { t: "v4.5.74 업데이트 · 3줄 목록 · 담기/담김 대비 · 지도 500m · 정밀 아이콘 · P화살표 버튼", d: "2026.12.17", n: false,
@@ -33961,7 +33978,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.105")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.106")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -39697,7 +39714,7 @@ try {
         <li><b>결제</b><span>카드 결제 1종입니다. 지금은 포트원·KICC 테스트 결제창 연동 중이며, 정식 오픈 후 실결제부터 결제금은 픽 완료 확인 때까지 안전하게 보관 후 정산돼요. 테스트 결제 기간에는 실제 금액이 청구되지 않아요.</span></li>
         <li><b>본인 확인</b><span>닉네임·생년월일 입력과 만 19세 이상 확인으로 가입해요. 회사는 실명·연락처를 확인하지 않고, 만 19세 미만은 가입·픽러너 활동이 제한돼요.</span></li>
         <li><b>연락</b><span>050 안심번호는 연동 전이라 이용자끼리 연락은 앱 안 채팅으로만 해요.</span></li>
-        <li><b>제한</b><span>3만 원 이상 픽과 30만 원 이상 물품은 접수하지 않고, 전달은 도어픽(비대면)을 원칙으로 해요.</span></li>
+        <li><b>제한</b><span>30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 접수하지 않고, 전달은 도어픽(비대면)을 원칙으로 해요.</span></li>
         <li><b>예시 데이터</b><span>'예시' 표시가 있는 픽·실적·수익은 실제 거래가 아니에요.</span></li>
       </ul>
       <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>베타 서비스는 공지 후 중단·변경되거나 데이터가 초기화될 수 있어요. 베타 운영은 회사의 고의·중대한 과실 책임을 면하게 하지 않아요.</div>
@@ -44690,7 +44707,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.105") + " · 캐시 pickrun-shell-v105";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.106") + " · 캐시 pickrun-shell-v106";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -60591,6 +60608,13 @@ body.v592-home-empty #tab-calls > .home-biz-link {
 .v594-cs-go { width: 100%; height: 52px; border-radius: 14px; border: 0; background: #0F1E3C; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
 .v594-cs-go:disabled { background: #D5DBE3; color: #8B95A1; cursor: default; }
 .v594-cs-keep { width: 100%; height: 46px; border-radius: 14px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+/* v4.5.106 — 취소 사유 직접 입력 칸(최소 2자) */
+.v594-cs-custom { display: none; margin: 8px 16px 0; }
+.v594-cs-custom.on { display: block; }
+.v594-cs-custom input { width: 100%; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #D5DBE3; background: #FFFFFF; color: #0F1E3C; font-family: inherit; font-size: 14px; font-weight: 600; box-sizing: border-box; }
+.v594-cs-custom input:focus { outline: none; border-color: #0F1E3C; }
+.v594-cs-custom-err { margin: 5px 2px 0; font-size: 12px; font-weight: 700; color: #B42318; }
+.v594-cs-custom-err.hidden { display: none !important; }
 
 /* ── 2) 픽존 지도 이동수단 칩 ─────────────────────────────────── */
 #tab-map .m46-tabs .m46-mode, .m46-tabs .m46-mode {
@@ -60918,7 +60942,7 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
   }
 
   /* 요청 취소 — 환불 안내 · 사유 선택 시트 */
-  var cancelState94 = { id: "", reason: "" };
+  var cancelState94 = { id: "", reason: "", custom: false };
   function ensureCancel94() {
     if ($("v594-cancel")) return;
     var reasons = ["실수로 올렸어요", "시간이 맞지 않아요", "금액이 부담돼요", "다른 방법으로 보낼게요"];
@@ -60936,6 +60960,12 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
         '<div class="v594-cs-label">취소 사유를 하나 골라 주세요</div>' +
         '<div class="v594-cs-chips" role="group" aria-label="취소 사유">' +
           reasons.map(function (r) { return '<button type="button" class="v594-cs-chip" onclick="v594PickReason(this)">' + r + '</button>'; }).join("") +
+          '<button type="button" class="v594-cs-chip v594-cs-direct" id="v594-cs-direct" data-direct="1" onclick="v594PickReason(this)">직접 입력</button>' +
+        '</div>' +
+        /* v4.5.106 — 사유 목록 맨 밑 [직접 입력] → 짧은 입력칸(최소 2자) */
+        '<div class="v594-cs-custom" id="v594-cs-custom">' +
+          '<input type="text" id="v594-cs-custom-input" maxlength="40" autocomplete="off" placeholder="취소 사유를 2자 이상 적어 주세요" oninput="v594CustomInput(this)">' +
+          '<div class="v594-cs-custom-err hidden" id="v594-cs-custom-err">취소 사유를 2자 이상 적어 주세요</div>' +
         '</div>' +
         '<div class="v594-cs-acts">' +
           '<button type="button" class="v594-cs-go" id="v594-cs-go" disabled onclick="v594CancelGo()">요청 취소하기</button>' +
@@ -60946,10 +60976,13 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
   }
   window.v594OpenCancel = function (id) {
     ensureCancel94();
-    cancelState94 = { id: id || "", reason: "" };
+    cancelState94 = { id: id || "", reason: "", custom: false };
     var go = $("v594-cs-go");
     if (go) { go.disabled = true; go.textContent = "요청 취소하기"; }
     qa94("#v594-cancel .v594-cs-chip").forEach(function (b) { b.classList.remove("on"); });
+    var box = $("v594-cs-custom"); if (box) box.classList.remove("on");
+    var inp = $("v594-cs-custom-input"); if (inp) inp.value = "";
+    var err = $("v594-cs-custom-err"); if (err) err.classList.add("hidden");
     var m = $("v594-cancel");
     if (m) m.classList.remove("hidden");
     buzz94(8);
@@ -60957,14 +60990,36 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
   window.v594CloseCancel = function () { var m = $("v594-cancel"); if (m) m.classList.add("hidden"); };
   window.v594PickReason = function (btn) {
     if (!btn) return;
+    var isDirect = btn.getAttribute("data-direct") === "1";
     qa94("#v594-cancel .v594-cs-chip").forEach(function (b) { b.classList.toggle("on", b === btn); });
-    cancelState94.reason = String(btn.textContent || "").trim();
-    var go = $("v594-cs-go"); if (go) go.disabled = !cancelState94.reason;
+    var box = $("v594-cs-custom");
+    if (box) box.classList.toggle("on", isDirect);
+    cancelState94.custom = isDirect;
+    if (isDirect) {
+      cancelState94.reason = "";
+      var inp = $("v594-cs-custom-input");
+      var txt = inp ? String(inp.value || "").trim() : "";
+      if (txt.length >= 2) cancelState94.reason = txt.slice(0, 40);
+      var err = $("v594-cs-custom-err"); if (err) err.classList.add("hidden");
+      if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    } else {
+      cancelState94.reason = String(btn.textContent || "").trim();
+    }
+    var go = $("v594-cs-go"); if (go) go.disabled = cancelState94.reason.length < 2;
     buzz94(8);
+  };
+  /* v4.5.106 — 직접 입력 사유 실시간 검증(최소 2자) */
+  window.v594CustomInput = function (inp) {
+    if (!inp || !cancelState94.custom) return;
+    var txt = String(inp.value || "").trim();
+    cancelState94.reason = txt.length >= 2 ? txt.slice(0, 40) : "";
+    var go = $("v594-cs-go"); if (go) go.disabled = cancelState94.reason.length < 2;
+    var err = $("v594-cs-custom-err");
+    if (err) err.classList.toggle("hidden", txt.length !== 1);
   };
   window.v594CancelGo = async function () {
     var st = cancelState94;
-    if (!st.id || !st.reason) return;
+    if (!st.id || !st.reason || String(st.reason).trim().length < 2) return;
     var go = $("v594-cs-go");
     if (go) { go.disabled = true; go.textContent = "취소 중..."; }
     try {
@@ -62904,7 +62959,7 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
      현장 사유 취소 (픽업지 문제 있어요) — 신뢰점수 변동 없음 · 수수료 0원
      ══════════════════════════════════════════════════════════════════ */
   var SITE_REASONS595 = ["물건 없음/사진과 다름", "연락 두절/문 안 열림", "현장 취소 요청", "기타(날씨·안전)"];
-  var siteState595 = { id: "", reason: "", sub: "", photo: "" };
+  var siteState595 = { id: "", reason: "", sub: "", photo: "", custom: false };
   function ensureSite595() {
     if ($595("v595-site")) return;
     var d = document.createElement("div");
@@ -62917,7 +62972,12 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
         '<div class="sheet-title v595-pad">픽업지에 문제가 있나요?</div>' +
         '<div class="v595-site-refund"><b>신뢰점수 변동 없음 · 중개 수수료 0원</b><span>현장 사유로 거래가 취하되면 픽러너에게 불이익이 없고, 요청자 결제는 전액 환불되며 중개 수수료는 부과되지 않아요. 자동 재매칭으로 다른 픽러너에게 바로 이어집니다.</span></div>' +
         '<div class="v594-cs-label v595-pad">현장 사유를 하나 골라 주세요</div>' +
-        '<div class="v595-sc-chips" role="group" aria-label="현장 사유">' + SITE_REASONS595.map(function (r) { return '<button type="button" class="v595-sc-chip" onclick="v595PickSite(this)">' + r + '</button>'; }).join("") + '</div>' +
+        '<div class="v595-sc-chips" role="group" aria-label="현장 사유">' + SITE_REASONS595.map(function (r) { return '<button type="button" class="v595-sc-chip" onclick="v595PickSite(this)">' + r + '</button>'; }).join("") + '<button type="button" class="v595-sc-chip" id="v595-sc-direct" data-direct="1" onclick="v595PickSite(this)">직접 입력</button>' + '</div>' +
+        /* v4.5.106 — 현장 사유 목록 맨 밑 [직접 입력] → 짧은 입력칸(최소 2자) */
+        '<div class="v594-cs-custom" id="v595-sc-custom">' +
+          '<input type="text" id="v595-sc-custom-input" maxlength="40" autocomplete="off" placeholder="현장 사유를 2자 이상 적어 주세요" oninput="v595CustomInput(this)">' +
+          '<div class="v594-cs-custom-err hidden" id="v595-sc-custom-err">현장 사유를 2자 이상 적어 주세요</div>' +
+        '</div>' +
         '<div class="v595-sc-sub hidden" id="v595-sc-sub"><b>추가로 해당되나요?</b><button type="button" class="v595-sc-chip" id="v595-sc-addchip" onclick="v595PickSiteSub(this)">현장 추가금 요구받음</button></div>' +
         '<div class="v595-sc-photo"><input type="file" id="v595-sc-file" accept="image/*" capture="environment" onchange="v595SitePhoto(this)"><span class="v595-chip" id="v595-sc-photo-state">사진 1컷 · 선택</span></div>' +
         '<div class="v595-sc-hint">사진은 선택이에요(강제하지 않음) · 위험한 현장에 오래 머물지 말고 바로 앱으로 접수해 주세요. 위치·시각은 악용 방지 기록으로만 남아요.</div>' +
@@ -62930,9 +62990,12 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
   }
   window.v595OpenSite = function (id) {
     ensureSite595();
-    siteState595 = { id: id || "", reason: "", sub: "", photo: "" };
+    siteState595 = { id: id || "", reason: "", sub: "", photo: "", custom: false };
     qsa595("#v595-site .v595-sc-chip").forEach(function (b) { b.classList.remove("on"); });
     var sub = $595("v595-sc-sub"); if (sub) sub.classList.add("hidden");
+    var box = $595("v595-sc-custom"); if (box) box.classList.remove("on");
+    var cinp = $595("v595-sc-custom-input"); if (cinp) cinp.value = "";
+    var cerr = $595("v595-sc-custom-err"); if (cerr) cerr.classList.add("hidden");
     var go = $595("v595-sc-go"); if (go) { go.disabled = true; go.textContent = "현장 사유로 취하하기"; }
     var st = $595("v595-sc-photo-state"); if (st) st.textContent = "사진 1컷 · 선택";
     var m = $595("v595-site"); if (m) m.classList.remove("hidden");
@@ -62941,14 +63004,34 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
   window.v595CloseSite = function () { var m = $595("v595-site"); if (m) m.classList.add("hidden"); };
   window.v595PickSite = function (btn) {
     if (!btn) return;
+    var isDirect = btn.getAttribute("data-direct") === "1";
     var txt = String(btn.textContent || "").trim();
     qsa595("#v595-site .v595-sc-chips .v595-sc-chip").forEach(function (b) { b.classList.toggle("on", b === btn); });
-    siteState595.reason = txt; siteState595.sub = "";
-    var sub = $595("v595-sc-sub");
-    if (sub) sub.classList.toggle("hidden", txt !== "현장 취소 요청");
+    var box = $595("v595-sc-custom"); if (box) box.classList.toggle("on", isDirect);
+    siteState595.custom = isDirect; siteState595.reason = ""; siteState595.sub = "";
+    var sub = $595("v595-sc-sub"); if (sub) sub.classList.add("hidden");
     var ac = $595("v595-sc-addchip"); if (ac) ac.classList.remove("on");
-    var go = $595("v595-sc-go"); if (go) go.disabled = !siteState595.reason;
+    if (isDirect) {
+      var cinp = $595("v595-sc-custom-input");
+      var ctxt = cinp ? String(cinp.value || "").trim() : "";
+      if (ctxt.length >= 2) siteState595.reason = ctxt.slice(0, 40);
+      var cerr = $595("v595-sc-custom-err"); if (cerr) cerr.classList.add("hidden");
+      if (cinp) setTimeout(function () { try { cinp.focus(); } catch (e) {} }, 60);
+    } else {
+      siteState595.reason = txt;
+      if (sub) sub.classList.toggle("hidden", txt !== "현장 취소 요청");
+    }
+    var go = $595("v595-sc-go"); if (go) go.disabled = siteState595.reason.length < 2;
     buzz595(8);
+  };
+  /* v4.5.106 — 현장 사유 직접 입력 실시간 검증(최소 2자) */
+  window.v595CustomInput = function (inp) {
+    if (!inp || !siteState595.custom) return;
+    var txt = String(inp.value || "").trim();
+    siteState595.reason = txt.length >= 2 ? txt.slice(0, 40) : "";
+    var go = $595("v595-sc-go"); if (go) go.disabled = siteState595.reason.length < 2;
+    var err = $595("v595-sc-custom-err");
+    if (err) err.classList.toggle("hidden", txt.length !== 1);
   };
   window.v595PickSiteSub = function (btn) {
     if (!btn) return;
@@ -62971,6 +63054,7 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
     if (!st.id || !st.reason) return;
     var go = $595("v595-sc-go"); if (go) { go.disabled = true; go.textContent = "접수 중…"; }
     var body = { reason: st.reason, sub_reason: st.sub, photo: st.photo || undefined };
+    if (st.custom) body.custom = 1;
     try {
       if (typeof gpsFix === "function") { var g = gpsFix(); if (g && g.lat && g.lng) { body.lat = g.lat; body.lng = g.lng; } }
     } catch (e) {}
