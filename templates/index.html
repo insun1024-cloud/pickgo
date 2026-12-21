@@ -19907,7 +19907,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v117</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v118</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33876,7 +33876,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.117 업데이트 · + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형", d: "2026.12.21", n: true,
+    { t: "v4.5.118 업데이트 · 차분한 연회색 알약 배지 + 앞쪽 작은 SVG 아이콘 종류 구분", d: "2026.12.21", n: true,
+      b: "픽 카드와 상세 시트의 물건 종류를 한눈에 가르는 작은 배지만 정밀하게 손봤습니다. 1) 배경은 전부 차분한 연회색(#F1F5F9) 알약 하나로 통일하고, 글씨는 짙은 슬레이트(#334155) 11.5px 굵은 라벨(서류·열쇠·장보기·선물·소형)로 적었습니다. 2) 알약 맨 앞에는 13px 정밀 SVG 아이콘 1개만 두어 종류를 구분합니다 — 서류는 딥 네이비(#0F1E3C), 열쇠는 앰버 골드(#B45309), 장보기는 차분한 블루(#0369A1), 선물·꽃은 차분한 로즈(#BE123C), 소형은 슬레이트(#475569)로 절제해 구분했습니다. 3) 홈 카드에서는 금액 반대편 하단 왼쪽에 카드당 1개만 놓았고, '가는 길 경유' 노란 배지가 있는 카드에는 겹치지 않게 넣지 않았습니다. 4) 픽 상세 시트를 열면 제목 위 작은 라벨로 같은 알약이 한 번 더 보여 어떤 종류의 픽인지 1초 만에 읽힙니다. 카드 높이·여백·제목과 금액 간격, v4.5.117 시작 시트·v4.5.116 스피너·v4.5.115 시트 모션·v4.5.114 로고는 한 줄도 바꾸지 않았습니다.", k: ["연회색 알약 1종", "13px SVG 아이콘", "카드당 1개·겹침 0"] },
+    { t: "v4.5.117 업데이트 · + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형", d: "2026.12.21", n: false,
       b: "하단 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 두 카드 균형만 정밀하게 맞췄습니다. 1) 상단 '픽 올리기 · 요청자 전용' 파란 글씨를 차분한 슬레이트 색으로 낮췄습니다. 2) 화면 절반을 차지하던 딥 네이비 박스와 큰 노란 버튼을 걷어내고, '사진 캡처로 올리기'와 '직접 올리기'를 같은 높이·여백·구조(아이콘 + 제목·설명 + 화살표)의 카드 두 장으로 나란히 놓았습니다. 3) '사진 캡처로 올리기' 카드에만 딥 네이비 1.5px 테두리, 아주 연한 크림 바탕(#FFFDF4), 제목 옆 작은 노란 '빠름' 배지, 노란 아이콘 박스로 픽런 시그니처를 절제 있게 살렸고, '직접 올리기'는 깔끔한 흰 카드로 같은 무게감을 맞췄습니다. 4) 카드를 누르면 하던 대로 사진 캡처 화면과 직접 올리기 1단계로 바로 이어지며, v4.5.115의 아래에서 스윽 올라오는 시트 모션도 그대로입니다. 빠른 카테고리 4종과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["두 카드 균형", "크림·딥네이비 테두리", "노란 빠름 배지"] },
     { t: "v4.5.116 업데이트 · 당겨서 새로고침을 아이폰 기본 방사형 스피너로", d: "2026.12.21", n: false,
       b: "픽 잡기 홈에서 화면을 아래로 당겨 새로고침할 때 뜨던 동그라미 속 점 2개 아이콘을 아이폰 기본 로딩 스피너와 같은 깔끔한 방사형 디자인으로 바꿨습니다. 1) 모양 — 12갈래의 둥근 끝 짧은 막대가 원형으로 놓인 24px 스피너로, 차분한 슬레이트(#64748B) 위에 딥 네이비(#0F1E3C)가 차오릅니다. 2) 당기는 동안 — 아래로 당긴 만큼 막대가 하나씩 짙어지고 은은하게 돌아가며, 56px를 넘기면 12갈래가 모두 켜지고 '놓으면 새 픽을 불러와요' 안내와 함께 가벼운 진동이 한 번 울립니다. 3) 놓은 뒤 — 12갈래가 한 칸씩 순차로 옅어지며 도는 아이폰식 로딩 스피너(0.9초 · 12단계)로 새로고침이 끝날 때까지 돌고, 완료되면 체크 표시와 '새 픽을 불러왔어요'로 바뀐 뒤 사라집니다. 픽존 지도에서 당겨서 새로고침이 막혀 있는 동작과 + 올리기 시작 시트 모션(v4.5.115), P 로고(v4.5.114) 등 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["아이폰 방사형 스피너", "12갈래 차오름", "당겨서 새로고침"] },
@@ -34066,7 +34068,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.117")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.118")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44830,7 +44832,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.117") + " · 캐시 pickrun-shell-v117";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.118") + " · 캐시 pickrun-shell-v118";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -55643,6 +55645,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       for (var k = 0; k < n; k++) {
         var el = els[k];
         if (el.closest && el.closest("svg")) continue;
+        if (el.closest && el.closest(".v118-kind-pill")) continue; /* v4.5.118 — 연회색 알약 라벨 11.5px 보존 */
         if (el.children && el.children.length > 0 && el.textContent && el.textContent.length > 60) continue;
         var st = window.getComputedStyle(el);
         if (!st || st.display === "none" || st.visibility === "hidden") continue;
@@ -57770,7 +57773,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.117 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.118 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
@@ -58834,7 +58837,7 @@ body.v589-lock { overflow: hidden !important; }
   .device .tabbar .tab-btn.center > span.fab74-t { font-size: 11.5px !important; }
 }
 
-/* ── 2) [픽 올리기] 시작 시트 — v4.5.117 사진 캡처·직접 올리기 균형 카드는 v4589-css 블록 참고 ── */
+/* ── 2) [픽 올리기] 시작 시트 — v4.5.118 사진 캡처·직접 올리기 균형 카드는 v4589-css 블록 참고 ── */
 .v589-sh { max-width: 440px !important; }
 .v589-x { flex: 0 0 44px !important; width: 44px !important; height: 44px !important; border-radius: 14px !important; }
 .v589-close { display: none !important; }
@@ -65194,5 +65197,224 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   height: 8px; border-radius: 4px; background: #FFC800; z-index: -1;
 }
 </style>
+
+<style id="v45118-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.118 — 차분한 연회색 알약 배지 + 앞쪽 작은 13px SVG 아이콘 종류 구분
+   서류(#0F1E3C 딥네이비) · 열쇠(#B45309 앰버 골드) · 장보기(#0369A1 차분한 블루)
+   · 선물(#BE123C 차분한 로즈) · 소형(#475569 슬레이트)
+   ══════════════════════════════════════════════════════════════════════════ */
+.v118-kind-pill {
+  background: #F1F5F9;
+  color: #334155;
+  border-radius: 999px;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  font-family: inherit;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.v118-kind-pill .v118-ico {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  display: block;
+  overflow: visible;
+}
+.v118-kind-pill .v118-t { display: block; color: #334155; line-height: 1; }
+/* 앞쪽 작은 SVG 아이콘만 절제된 톤으로 종류 구분 */
+.v118-kind-pill[data-k="doc"] .v118-ico { color: #0F1E3C; }
+.v118-kind-pill[data-k="key"] .v118-ico { color: #B45309; }
+.v118-kind-pill[data-k="grocery"] .v118-ico { color: #0369A1; }
+.v118-kind-pill[data-k="gift"] .v118-ico { color: #BE123C; }
+.v118-kind-pill[data-k="small"] .v118-ico { color: #475569; }
+
+/* 홈 카드 — 금액 반대편 하단 메타 줄 왼쪽 1곳 · 카드당 1개 · 높이/여백 유지(세로 -1px 보정) */
+#tab-calls #call-list .call-card.v2 .cc-l3 > .v118-kind-pill {
+  flex: 0 0 auto !important;
+  margin: -1px 0 !important;
+  order: 0 !important;
+}
+/* 상세 시트(#call-sheet) — 제목 위 작은 상단 라벨 1곳 */
+#call-sheet-body .sheet-hero .sh-body > .v118-sheet-label {
+  display: flex;
+  align-items: center;
+  margin: 0 0 6px;
+  flex: 0 0 auto;
+}
+</style>
+
+<script id="v45118-script">
+(function () {
+  "use strict";
+  /* v4.5.118 — 차분한 연회색 알약 + 앞쪽 13px SVG 아이콘 종류 구분
+     - 제목/종류로 서류·열쇠·장보기·선물·소형 5종을 자동 분류
+     - 홈 카드: '가는 길 경유' 노란 배지(또는 패스트런 배지)가 없는 카드의 하단 메타 줄 왼쪽 1곳
+     - 상세 시트: #call-sheet 상단 라벨(제목 위) 1곳
+     - v4.5.104 카드 규칙·v4.5.117 시작 시트 등 기존 화면은 건드리지 않습니다. */
+  var KIND118 = {
+    doc: { label: "서류" },
+    key: { label: "열쇠" },
+    grocery: { label: "장보기" },
+    gift: { label: "선물" },
+    small: { label: "소형" }
+  };
+  var ICON118 = {
+    doc: '<svg class="v118-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M6.4 3.2h7.3l3.9 3.9v13.1a1.1 1.1 0 0 1-1.1 1.1H6.4a1.1 1.1 0 0 1-1.1-1.1V4.3a1.1 1.1 0 0 1 1.1-1.1Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M13.6 3.4v3.9h3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.3 11.4h7.4M8.3 15.1h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    key: '<svg class="v118-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="7.8" cy="8" r="4.3" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M11 11.2 19.8 20M16.1 16.3l2.3-2.3M13.5 13.7l2-2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+    grocery: '<svg class="v118-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M5.1 8.2h13.8l-1.1 10.7a1.7 1.7 0 0 1-1.7 1.5H7.9a1.7 1.7 0 0 1-1.7-1.5L5.1 8.2Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M8.7 8.2V6.8a3.3 3.3 0 0 1 6.6 0v1.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+    gift: '<svg class="v118-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="3.6" y="8.4" width="16.8" height="4.2" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.2 12.6h13.6v7a1.2 1.2 0 0 1-1.2 1.2H6.4a1.2 1.2 0 0 1-1.2-1.2v-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.4v12.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 8.4C10.9 5.4 7.4 5 7.4 6.9 7.4 8.1 9 8.4 12 8.4Zm0 0c1.1-3 4.6-3.4 4.6-1.5 0 1.2-1.6 1.5-4.6 1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    small: '<svg class="v118-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.1 7.8 12 3.6l7.9 4.2v8.4L12 20.4l-7.9-4.2V7.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M4.4 7.9 12 12l7.6-4.1M12 12v8.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>'
+  };
+  function kindOf118(c) {
+    if (!c) return "small";
+    var name = String(c.item || "");
+    try { if (typeof callParts === "function") { var p = callParts(c); if (p && p.name) name = p.name; } } catch (e) {}
+    var cat = String(c.category || "").toLowerCase();
+    var s = (name + " " + String(c.item || "") + " " + String(c.living_type || "")).toLowerCase();
+    if (/(열쇠|차키|집키|현관키|자동키|키카드|카드키|키스타드|스마트키)/.test(s)) return "key";
+    if (/(서류|등기|문서|계약서|계약|증명서|등본|초본|통장|도장|인감|우체국|편지|엽서|팡스|증서)/.test(s)) return "doc";
+    if (cat === "flower" || cat === "bakery") return "gift";
+    if (cat === "grocery" || cat === "mart") return "grocery";
+    if (/(꽃|꽃다발|꽃바구니|화분|선물|케이크|생크림|디저트|사탕|마카로|도넛|마들렜|쿠키|와플|타르트|베이커리|제과|베이글)/.test(s)) return "gift";
+    if (/(장보기|장봐|마트|편의점|슈퍼|시장|생수|생필품|기저귀|반찬|떡|우유|계란|달가|채소|야채|과일|쌀|고기|정육|수산|세제|물티슈|휴지|라면|식빵|빵|음료|주스)/.test(s)) return "grocery";
+    return "small";
+  }
+  function pillHtml118(kind) {
+    var k = KIND118[kind] ? kind : "small";
+    return '<span class="v118-kind-pill" data-k="' + k + '">' + ICON118[k] + '<span class="v118-t">' + KIND118[k].label + '</span></span>';
+  }
+  window.v118KindOf = kindOf118;
+  window.v118KindPill = pillHtml118;
+
+  function findCall118(id) {
+    if (!id) return null;
+    try {
+      if (typeof allCalls !== "undefined" && allCalls) {
+        for (var i = 0; i < allCalls.length; i++) if (allCalls[i] && allCalls[i].id === id) return allCalls[i];
+      }
+    } catch (e) {}
+    try { if (typeof findCall85 === "function") return findCall85(id); } catch (e) {}
+    return null;
+  }
+  function cardId118(card) {
+    var m = String((card && card.getAttribute("onclick")) || "").match(/openCallSheet\('([^']+)'\)/);
+    if (m) return m[1];
+    var el = card ? card.querySelector("[data-cid]") : null;
+    return el ? (el.getAttribute("data-cid") || "") : "";
+  }
+
+  var busy118 = false;
+  function decoCard118(card) {
+    var l3 = card.querySelector(".cc-l3");
+    var existing = card.querySelector(".v118-kind-pill");
+    if (!l3) { if (existing && existing.parentNode) existing.parentNode.removeChild(existing); return; }
+    var blocked = !!(card.querySelector(".v594-way.via") || card.querySelector(".v595-fastline"));
+    var c = blocked ? null : findCall118(cardId118(card));
+    if (!c) { if (existing && existing.parentNode) existing.parentNode.removeChild(existing); return; }
+    var kind = kindOf118(c);
+    if (existing && existing.parentNode === l3 && existing.getAttribute("data-k") === kind && l3.firstChild === existing) return;
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var tmp = document.createElement("span");
+    tmp.innerHTML = pillHtml118(kind);
+    var pill = tmp.firstChild;
+    if (pill) l3.insertBefore(pill, l3.firstChild);
+  }
+  function decoAll118() {
+    if (busy118) return;
+    busy118 = true;
+    try {
+      var list = document.getElementById("call-list"); if (!list) return;
+      var cards = list.querySelectorAll(".call-card.v2");
+      for (var i = 0; i < cards.length; i++) decoCard118(cards[i]);
+    } finally { busy118 = false; }
+  }
+
+  var sheetId118 = "";
+  function decoSheet118(id) {
+    if (id) sheetId118 = id;
+    var body = document.getElementById("call-sheet-body"); if (!body) return;
+    var hero = body.querySelector(".sheet-hero"); if (!hero) return;
+    var shb = hero.querySelector(".sh-body"); if (!shb) return;
+    var c = findCall118(id || sheetId118);
+    var old = shb.querySelector(".v118-sheet-label");
+    if (!c) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    var kind = kindOf118(c);
+    if (old && old.getAttribute("data-k") === kind && shb.firstChild === old) return;
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var lab = document.createElement("div");
+    lab.className = "v118-sheet-label";
+    lab.setAttribute("data-k", kind);
+    lab.innerHTML = pillHtml118(kind);
+    shb.insertBefore(lab, shb.firstChild);
+  }
+
+  function hook118() {
+    try {
+      var list = document.getElementById("call-list");
+      if (list && !list.__v118Obs) {
+        list.__v118Obs = new MutationObserver(function () {
+          if (list.__v118T) clearTimeout(list.__v118T);
+          list.__v118T = setTimeout(decoAll118, 0);
+        });
+        list.__v118Obs.observe(list, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    try {
+      var csb = document.getElementById("call-sheet-body");
+      if (csb && !csb.__v118Obs) {
+        csb.__v118Obs = new MutationObserver(function () {
+          if (csb.__v118T) clearTimeout(csb.__v118T);
+          csb.__v118T = setTimeout(function () { try { decoSheet118(sheetId118); } catch (e) {} }, 0);
+        });
+        csb.__v118Obs.observe(csb, { childList: true, subtree: false });
+      }
+    } catch (e) {}
+    try {
+      var prev = window.openCallSheet;
+      if (typeof prev === "function" && !prev.__v118) {
+        var w = function (id) {
+          sheetId118 = id || "";
+          var r = prev.apply(this, arguments);
+          try { decoSheet118(id); } catch (e) {}
+          setTimeout(function () { try { decoSheet118(id); } catch (e) {} }, 70);
+          return r;
+        };
+        w.__v118 = 1;
+        window.openCallSheet = w;
+      }
+    } catch (e) {}
+    try {
+      var rc = window.renderCalls;
+      if (typeof rc === "function" && !rc.__v118) {
+        var rw = function () {
+          var r = rc.apply(this, arguments);
+          setTimeout(decoAll118, 0); setTimeout(decoAll118, 80);
+          return r;
+        };
+        rw.__v118 = 1;
+        window.renderCalls = rw;
+      }
+    } catch (e) {}
+    decoAll118();
+  }
+  window.v118Deco = { home: decoAll118, sheet: decoSheet118, kindOf: kindOf118 };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook118);
+  else hook118();
+  setTimeout(hook118, 400);
+  setTimeout(decoAll118, 1200);
+  setTimeout(decoAll118, 2500);
+})();
+</script>
 </body>
 </html>
