@@ -19902,7 +19902,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v100</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v101</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20005,17 +20005,18 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <input id="auth-birth" type="text" inputmode="numeric" maxlength="10" placeholder="19900101" autocomplete="bday" onkeydown="if(event.key==='Enter'){event.preventDefault();authStartNick();}">
         </label>
         <div class="mini-note" id="auth-age-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>만 19세 이상만 가입할 수 있어요 · 픽러너 활동도 만 19세부터예요</div>
+        <!-- v4.5.101 A9 — 필수 약관 동의 체크박스를 [닉네임으로 시작] 버튼 위로 올림(입력 → 동의 → 시작 순서) -->
+        <!-- v4.5.83 약관 동의 — 눈에 보이는 체크박스 행(행 아무 곳이나 눌러 체크·해제) + [보기 ›] 약관 시트 열기 -->
+        <input id="auth-consent" type="checkbox" class="visually-hidden" onchange="authConsentPaint()">
+        <div class="auth-consent-row" id="auth-consent-row" role="checkbox" aria-checked="false" tabindex="0"
+             onclick="authConsentToggle(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();authConsentToggle(event);}">
+          <span class="auth-cb" id="auth-consent-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg></span>
+          <span class="acb-t" id="auth-consent-t"><em>필수</em>이용약관·개인정보 처리방침에 동의합니다</span>
+          <button type="button" class="acb-go" id="auth-consent-view" onclick="event.stopPropagation(); openConsentSheet();">보기 ›</button>
+        </div>
         <button type="button" class="auth-3s nick" id="auth-nick-start" onclick="authStartNick()">닉네임으로 시작</button>
         <!-- v4.5.57 L1 — 준비 중인 카카오·휴대폰·구글 버튼은 한 줄 안내로 정리(깨진 G 로고·배지 이탈 0) -->
         <div class="auth-soon-t" id="auth-soon-note">카카오·휴대폰·구글 로그인은 정식 오픈 예정이에요</div>
-      </div>
-      <!-- v4.5.83 약관 동의 — 눈에 보이는 체크박스 행(행 아무 곳이나 눌러 체크·해제) + [보기 ›] 약관 시트 열기 -->
-      <input id="auth-consent" type="checkbox" class="visually-hidden" onchange="authConsentPaint()">
-      <div class="auth-consent-row" id="auth-consent-row" role="checkbox" aria-checked="false" tabindex="0"
-           onclick="authConsentToggle(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();authConsentToggle(event);}">
-        <span class="auth-cb" id="auth-consent-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg></span>
-        <span class="acb-t" id="auth-consent-t"><em>필수</em>이용약관·개인정보 처리방침에 동의합니다</span>
-        <button type="button" class="acb-go" id="auth-consent-view" onclick="event.stopPropagation(); openConsentSheet();">보기 ›</button>
       </div>
       <button type="button" class="auth-browse" id="auth-skip-btn" onclick="authSkip()">둘러보기 (건너뛰기) ›</button>
       <div class="mini-note" style="margin-top:6px;">
@@ -21802,26 +21803,30 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       try { row.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
       try { row.focus({ preventScroll: true }); } catch (e) {}
     }
-    showToast("아래 약관 동의 체크박스를 먼저 눌러 주세요", "alert", 2600);
+    showToast("위 약관 동의 체크박스를 먼저 눌러 주세요", "alert", 2600);
   }
   function openConsentSheet() {
-    consentReset();
-    /* v4.5.81 — 약관 시트와 로그인 시트가 두 겹(X·핸들 2개)으로 보이던 결함 제거:
-       약관 시트를 여는 동안 로그인 시트는 잠시 숨기고, 닫거나 확인하면 원래 자리로 되돌립니다. */
+    /* v4.5.101 A9 — 약관 모달은 로그인 시트를 숨기지 않고 그 위(z-index)에 겹쳐 엽니다.
+       로그인 시트·입력해 둔 닉네임·체크 상태는 그대로 둔 채 약관만 보고 돌아옵니다. */
     var am = document.getElementById("auth-modal");
     window.__consentFromAuth = !!(am && !am.classList.contains("hidden"));
-    if (am && window.__consentFromAuth) am.classList.add("hidden");
+    if (window.__consentFromAuth) {
+      /* v4.5.101 A9 — 로그인 시트에서 체크해 둔 동의 상태를 그대로 이어서 보여 줍니다(열 때마다 초기화하지 않음). */
+      var chk = document.getElementById("auth-consent");
+      var on = !!(chk && chk.checked);
+      CONSENT78 = { age: on, terms: on, privacy: on, location: on };
+      consentPaint();
+    } else {
+      consentReset();
+    }
     var m = document.getElementById("consent-modal");
     if (m) m.classList.remove("hidden");
   }
   function closeConsentSheet() {
     var m = document.getElementById("consent-modal");
     if (m) m.classList.add("hidden");
-    var am = document.getElementById("auth-modal");
-    if (am && window.__consentFromAuth) {
-      window.__consentFromAuth = false;
-      am.classList.remove("hidden");
-    }
+    /* v4.5.101 A9 — 로그인 시트는 숨기지 않았으므로 그대로 유지됩니다(닉네임·체크 상태 보존). */
+    window.__consentFromAuth = false;
   }
   function consentToggle(k) {
     if (!(k in CONSENT78)) return;
@@ -33782,7 +33787,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.100 업데이트 · 거리·시간·건수 단일 기준 통일 · 300m 반경에 350m 카드 0건", d: "2026.12.21", n: true,
+    { t: "v4.5.101 업데이트 · 로그인 필수 약관 동의를 시작 버튼 위로 · 약관 보고 돌아와도 입력 유지", d: "2026.12.21", n: true,
+      b: "로그인·가입 시트에서 필수 이용약관·개인정보 처리방침 동의 체크박스를 [닉네임으로 시작]·[이미 가입했어요] 버튼 위로 올려 입력 → 동의 → 시작 순서로 바꿨습니다. [이미 가입했어요] 로그인 모드에서는 기존처럼 체크박스 행이 숨겨집니다. 약관 동의 시트는 로그인 시트를 닫지 않고 그 위에 겹쳐 열리며, 닉네임과 체크 상태는 약관을 보고 닫고 돌아와도 그대로 유지됩니다. v4.5.97~v4.5.100 수정 내용과 기존 기능은 그대로입니다.", k: ["필수 동의 상향", "약관 후 상태 유지", "로그인 시트"] },
+    { t: "v4.5.100 업데이트 · 거리·시간·건수 단일 기준 통일 · 300m 반경에 350m 카드 0건", d: "2026.12.21", n: false,
       b: "같은 픽인데 화면마다 달랐던 거리·시간·건수를 한 기준으로 통일했습니다. 이제 홈 카드·상세 상단·상세 중간 표·지도 목록·AI 크기·무게 확인이 모두 같은 보행 기준 거리(예: 100m)와 같은 도보 시간(약 1분)을 보여 줍니다. 반경 필터도 카드에 표시되는 같은 보행 거리로 거르기 때문에 300m를 고르면 350m 픽은 목록·지도·건수 어디에도 나오지 않습니다. 상세 하단의 경로 칩은 '경유 +N분'으로 역할을 분명히 하고, 홈 상단 동선 추천 건수·홈 카드 수·예시 건수 머리·지도 내 주변 픽 건수가 같은 목록 하나를 셉니다. 도착지 기준 1.5km 안 픽 줄은 '도착지 1.5km 안'이라고 기준을 라벨로 밝혔습니다. 로그인 동의 위치·지도 내 위치 버튼·디자인과 v4.5.97~99 수정 내용은 그대로입니다.", k: ["거리·시간 통일", "300m 반경", "건수 통일"] },
     { t: "v4.5.99 업데이트 · 상세 시트 위 AI·신고/차단 모달 겹침 수정 · AI 확인 모달 × 닫기 버튼", d: "2026.12.21", n: false,
       b: "픽 상세 시트를 열어 둔 채 [AI 크기·무게 확인]이나 [요청자 신고·차단]을 누르면 시트 뒤로 숨던 모달 겹침을 고쳤습니다. 이제 상세 시트(1200) 위에 AI 확인 모달(1300), 신고·차단 확인 모달(1400)이 항상 맨 앞에 보이고 그대로 누를 수 있습니다. AI 크기·무게 확인 모달 오른쪽 위에는 44px짜리 [×] 닫기 버튼을 새로 두었습니다. 누르면 AI 모달만 닫히고 뒤의 상세 시트는 그대로 남습니다. 기능과 요금, v4.5.97·v4.5.98 수정 내용은 그대로입니다." },
@@ -33936,7 +33943,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.100")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.101")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44623,7 +44630,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.100") + " · 캐시 pickrun-shell-v100";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.101") + " · 캐시 pickrun-shell-v101";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -63451,6 +63458,17 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
   else dedupeAiX99();
 })();
 </script>
+
+<style id="v45101-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.101 — A9: 로그인 필수 약관 동의 상향 · 약관 모달 z-index · 상태 유지
+   계층: #auth-modal(1200) < #consent-modal·#terms-modal(1250) < #ai-modal(1300) < #block-confirm-modal·#v594-report(1400)
+   ══════════════════════════════════════════════════════════════════ */
+#auth-modal { z-index: 1200 !important; }
+#consent-modal { z-index: 1250 !important; }
+#terms-modal { z-index: 1250 !important; }
+#auth-modal .auth-stack > .auth-consent-row { margin: 4px 0 0 !important; }
+</style>
 
 <!-- v4579-end -->
 </body>
