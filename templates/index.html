@@ -19901,7 +19901,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v102</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v103</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33796,7 +33796,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.102 업데이트 · 결제·운반·환불 안내 통일 · 2명 큰 짐 제거 · 예시 숨기면 모든 건수 0건", d: "2026.12.21", n: true,
+    { t: "v4.5.103 업데이트 · 상단 파랑 숫자 제거 · 최고 실수령 13,350원 노랑 하이라이트 바 · 딥 네이비 1.5px 선택 띠", d: "2026.12.21", n: true,
+      b: "디자인 1번만 정밀하게 반영했습니다. 1) 홈 맨 위 동선 추천 박스의 파란 숫자 5개(300m·13건·13,350원·0건·13건)를 모두 걷어내고, 왼쪽에는 동선 추천·지금 300m 안 13건 / 가는 길 경유 0건·목적지 직행 13건을 차콜·회색 2줄로 정리했습니다. 오른쪽에는 작은 회색 최고 실수령 라벨 아래 13,350원 숫자 하나만 24px 굵게 두고, 글씨 아래 8px 쨍한 노랑(#FFC800) 하이라이트 바를 깔았습니다. 예시 숨기기로 0건이면 0건만 깔끔히 보이고 0원 노랑 바는 뜨지 않습니다. 2) 목록 머리 예시 13건·실제 0건의 파란 글씨를 회색(#6B7280)으로 통일했습니다. 3) 홈 필터 칩(도보·300m·가까운순)과 선택된 메뉴 항목·담긴 카드에 딥 네이비(#0F1E3C) 1.5px 얇은 테두리 띠를 둘렀고, 글씨는 파랑 대신 검정·회색을 유지합니다. 도착지 무관을 내 길 위만으로 켜면 토글에도 같은 띠가 둘러지고, 정렬 메뉴를 열거나 다른 정렬을 고르면 가까운순 칩에 띠가 표시됩니다. 상단 노랑 P 로고·하단 P가방·5개 탭·담기 버튼과 v4.5.97~102 수정 내용은 그대로입니다.", k: ["파랑 제거", "노랑 하이라이트", "선택 테두리"] },
+    { t: "v4.5.102 업데이트 · 결제·운반·환불 안내 통일 · 2명 큰 짐 제거 · 예시 숨기면 모든 건수 0건", d: "2026.12.21", n: false,
       b: "메일로 지적된 위험 요소 3가지만 정리했습니다. 1) 결제 안내를 하나로 통일 — 고객안내센터·의뢰 작성·결제창·FAQ·도움말·약관 요약·기본 안내가 모두 '지금은 포트원·KICC 테스트 결제창 연동 중이고, 정식 오픈 후에는 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요'로 모순 없이 이어집니다. 'PG 연동 전·금액만 확인' 같은 옛 문구는 걷어냈고, 에스크로 보관은 정식 PG 연동 후 적용 예정임을 약관에 밝혔습니다. 2) '2명 큰 짐' 선택지를 없애고 2명 이상 공동 운반·전문 이사는 중개하지 않는다는 안내를 의뢰 화면·FAQ·약관에 똑같이 적었습니다. 안심이용료 500원은 수락 전·출발 전 취소처럼 결제금을 전액 환불할 때 함께 환불되고, 60분 초과 지연으로 자동 재매칭·전액 환불된 경우에는 이용료 일부 감면·쿠폰 환급(최대 500원)으로 돌려드린다는 점도 약관과 화면에 맞췄습니다. 3) 예시 숨기기 — 예시 픽을 숨기면 홈 카드뿐 아니라 상단 건수·실시간 띠·동선 추천·도착지 1.5km 안 픽·지도 내 주변 픽과 지도 핀까지 모두 0건으로 일치하고, 예시 보기를 누르면 13건이 그대로 돌아옵니다. 다른 기능과 디자인은 바꾸지 않았습니다. 이용약관 v1.28.", k: ["결제 안내", "2인 운반", "예시 숨기기"] },
     { t: "v4.5.101 업데이트 · 로그인 필수 약관 동의를 시작 버튼 위로 · 약관 보고 돌아와도 입력 유지", d: "2026.12.21", n: false,
       b: "로그인·가입 시트에서 필수 이용약관·개인정보 처리방침 동의 체크박스를 [닉네임으로 시작]·[이미 가입했어요] 버튼 위로 올려 입력 → 동의 → 시작 순서로 바꿨습니다. [이미 가입했어요] 로그인 모드에서는 기존처럼 체크박스 행이 숨겨집니다. 약관 동의 시트는 로그인 시트를 닫지 않고 그 위에 겹쳐 열리며, 닉네임과 체크 상태는 약관을 보고 닫고 돌아와도 그대로 유지됩니다. v4.5.97~v4.5.100 수정 내용과 기존 기능은 그대로입니다.", k: ["필수 동의 상향", "약관 후 상태 유지", "로그인 시트"] },
@@ -33954,7 +33956,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.102")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.103")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44655,7 +44657,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.102") + " · 캐시 pickrun-shell-v102";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.103") + " · 캐시 pickrun-shell-v103";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -62216,7 +62218,7 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
 /* 러너 홈 맨 위 동선 추천 1줄 + 오늘 실수령 1줄 */
 .v595-top-lines { margin: 6px 16px 0; padding: 9px 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E8EB; display: flex; flex-direction: column; gap: 3px; }
 .v595-route-line { font-size: 12.5px; font-weight: 800; color: #0F1E3C; letter-spacing: -0.01em; line-height: 1.35; }
-.v595-route-line b { color: #1B4B8F; font-weight: 800; }
+.v595-route-line b { color: #191F28; font-weight: 800; }
 .v595-today-line { font-size: 11.5px; font-weight: 600; color: #5B6675; line-height: 1.4; }
 
 /* 패스트런 가격 분리 표기 (카드 · 상세) */
@@ -63235,7 +63237,11 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
       try { onway = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
       if (onway) via++; else direct++;
     }
-    var routeTxt = "동선 추천 · 지금 <b>" + hrTxt + "</b> 안 <b>" + near + "건</b>" + (best ? " · 최고 실수령 <b>" + fmt595(best) + "원</b>" : "") + (near ? " · 가는 길 경유 <b>" + via + "건</b> · 목적지 직행 <b>" + direct + "건</b>" : "");
+    /* v4.5.103 디자인 1번 — 파랑 숫자 5개 제거. 좌측 2줄(차콜/회색) + 우측 '최고 실수령' 큰 숫자 1개 + 8px 노랑 하이라이트 바.
+       0건이면 왼쪽 '0건'만 깔끔히 두고 오른쪽 최고 실수령(0원·노랑 바)은 숨깁니다. */
+    var line1 = '<div class="v595-route-line"><span class="v595-tr-k">동선 추천</span> · 지금 <b>' + hrTxt + '</b> 안 <b>' + near + '건</b></div>';
+    var line2 = near ? '<div class="v595-top-sub">가는 길 경유 <b>' + via + '건</b> · 목적지 직행 <b>' + direct + '건</b></div>' : '';
+    var bestHtml = best ? '<div class="v595-top-best"><span class="v595-best-k">최고 실수령</span><b class="v595-best-v"><span class="v595-best-n">' + fmt595(best) + '</span><span class="v595-best-won">원</span></b></div>' : '';
     // 오늘 완료 건수·실수령 합계(화면상 합계)
     var today = new Date(); var y = today.getFullYear(), mo = today.getMonth(), da = today.getDate();
     var t0 = Math.floor(new Date(y, mo, da, 0, 0, 0).getTime() / 1000);
@@ -63249,7 +63255,7 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
     var logged595 = false;
     try { logged595 = !!(typeof myUser !== "undefined" && myUser && myUser.nickname); } catch (e) { logged595 = false; }
     var todayTxt = logged595 ? ("오늘 " + cnt + "건 · 실수령 " + fmt595(sum) + "원 (화면상 합계 · 입금액과 다를 수 있음)") : "";
-    var html = '<div class="v595-route-line">' + routeTxt + '</div>' + (logged595 ? '<div class="v595-today-line">' + esc595(todayTxt) + '</div>' : '');
+    var html = '<div class="v595-top-left">' + line1 + line2 + (logged595 ? '<div class="v595-today-line">' + esc595(todayTxt) + '</div>' : '') + '</div>' + bestHtml;
     if (box.getAttribute("data-v595") !== html) { box.innerHTML = html; box.setAttribute("data-v595", html); }
   }
 
@@ -63561,6 +63567,198 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
 #walk-limit-note.warn span { color: #B42318 !important; }
 #people-presets .preset-btn.active { border-color: #0F1E3C !important; background: #F2F4F6 !important; }
 </style>
+
+<style id="v45103-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.103 — 디자인 1번: 파랑 제거 · 13,350원 노랑 하이라이트 바 · 딥 네이비 1.5px 선택 띠
+   (상단 P 로고 · 하단 P가방 · 5탭 · 담기 · v4.5.97~102 수정은 그대로)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 동선 추천 박스 — 좌측 2줄(차콜/회색) + 우측 최고 실수령 큰 숫자 1개 + 8px 노랑 바 ── */
+#v595-top-lines.v595-top-lines {
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
+  gap: 10px !important; margin: 6px 16px 0 !important; padding: 10px 13px 11px !important;
+  border-radius: 14px !important; background: #FFFFFF !important; border: 1px solid #E5E8EB !important;
+  box-sizing: border-box !important; max-width: calc(100% - 32px) !important;
+}
+.v595-top-left { flex: 1 1 auto !important; min-width: 0 !important; display: flex; flex-direction: column; gap: 3px; }
+.v595-top-lines .v595-route-line {
+  font-size: 13px !important; font-weight: 700 !important; color: #191F28 !important;
+  line-height: 1.38 !important; letter-spacing: -0.02em !important;
+}
+.v595-top-lines .v595-route-line .v595-tr-k { font-weight: 800 !important; color: #191F28 !important; }
+.v595-top-lines .v595-route-line b { color: #191F28 !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+.v595-top-lines .v595-top-sub {
+  font-size: 12px !important; font-weight: 600 !important; color: #6B7280 !important;
+  line-height: 1.38 !important; letter-spacing: -0.01em !important;
+  white-space: normal !important; overflow-wrap: anywhere !important; word-break: keep-all !important; max-width: 100% !important;
+}
+.v595-top-lines .v595-top-sub b { color: #6B7280 !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
+.v595-top-lines .v595-today-line { font-size: 12px !important; font-weight: 600 !important; color: #6B7280 !important; line-height: 1.4 !important; }
+.v595-top-best { flex: 0 0 auto !important; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; margin-left: auto !important; }
+.v595-best-k { display: block; font-size: 12px; font-weight: 600; color: #6B7280; line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; }
+.v595-best-v {
+  position: relative; display: inline-block; z-index: 0; white-space: nowrap;
+  font-size: 24px; font-weight: 800; color: #191F28; line-height: 1.1; letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.v595-best-v::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: 2px; height: 8px;
+  border-radius: 4px; background: #FFC800; z-index: -1;
+}
+.v595-best-v .v595-best-won { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; margin-left: 1px; }
+@media (max-width: 379px) {
+  .v595-top-lines .v595-route-line { font-size: 12.5px !important; }
+  .v595-best-v { font-size: 22px; }
+  .v595-best-v .v595-best-won { font-size: 13px; }
+}
+
+/* ── 2) 머리 '예시 13건' 파랑 제거 — 회색(#6B7280) 통일 ── */
+#tab-calls .list-tools .lt-count .v85-counts,
+#tab-calls .list-tools .lt-count .v85-counts b,
+.v85-counts, .v85-counts b { color: #6B7280 !important; }
+#tab-calls .list-tools .lt-count .v85-counts b, .v85-counts b { font-weight: 800 !important; }
+
+/* ── 3) 홈 필터·선택 상태 — 글씨는 검정/회색, 선택·활성 항목에만 딥 네이비 #0F1E3C 1.5px 띠 ── */
+/* 도보 · 300m: 현재 고른 이동수단·반경 — 연파랑 바탕/남색 글씨를 걷고 흰 바탕 + 차콜 글씨 + 1.5px 딥네이비 띠 */
+#tab-calls #kr-filters .kr-dd,
+#tab-calls #kr-filters .kr-dd.is-set,
+#kr-filters.one .kr-dd,
+#kr-filters.one .kr-dd.is-set {
+  background: #FFFFFF !important;
+  border: 1.5px solid #0F1E3C !important;
+  color: #191F28 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease !important;
+}
+#tab-calls #kr-filters .kr-dd span,
+#kr-filters.one .kr-dd span { color: #191F28 !important; font-weight: 700 !important; }
+#tab-calls #kr-filters .kr-dd .ln-ic,
+#kr-filters.one .kr-dd .ln-ic { color: #4E5968 !important; }
+#tab-calls #kr-filters .kr-dd:active,
+#kr-filters.one .kr-dd:active { transform: scale(0.96) !important; background: #F2F4F6 !important; }
+#tab-calls #kr-filters .kr-dd[aria-expanded="true"],
+#kr-filters.one .kr-dd[aria-expanded="true"] {
+  background: #FFFFFF !important;
+  border-color: #0F1E3C !important;
+  box-shadow: 0 0 0 3px rgba(15, 30, 60, 0.10) !important;
+  transform: none !important;
+}
+
+/* 도착지 무관 → 내 길 위만 토글: 켜졌을 때만 1.5px 딥네이비 띠, 꺼짐은 회색 글씨 */
+#tab-calls #kr-filters .kr-switch,
+#kr-filters.one .kr-switch {
+  border: 1.5px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #6B7280 !important;
+  padding: 0 3px !important;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease !important;
+}
+#tab-calls #kr-filters .kr-switch:active,
+#kr-filters.one .kr-switch:active { transform: scale(0.96) !important; }
+#tab-calls #kr-filters .kr-switch[aria-checked="true"],
+#kr-filters.one .kr-switch[aria-checked="true"] {
+  border-color: #0F1E3C !important;
+  background: #FFFFFF !important;
+  color: #191F28 !important;
+}
+#tab-calls #kr-filters #kr-route-only-t,
+#kr-filters.one #kr-route-only-t { color: inherit !important; }
+
+/* 가까운순 정렬 칩: 평소 연회색 알약, 정렬 메뉴가 열렸거나 기본(가까운순)이 아닌 정렬을 고르면 1.5px 딥네이비 띠 */
+#tab-calls #kr-filters .lt-sort,
+#kr-filters.one .lt-sort {
+  border: 1.5px solid transparent !important;
+  background: #F4F5F7 !important;
+  color: #191F28 !important;
+  font-weight: 700 !important;
+  box-sizing: border-box !important;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease !important;
+}
+#tab-calls #kr-filters .lt-sort:active,
+#kr-filters.one .lt-sort:active { transform: scale(0.96) !important; background: #E9ECEF !important; }
+#tab-calls #kr-filters .lt-sort[aria-expanded="true"],
+#tab-calls #kr-filters .lt-sort.is-set,
+#kr-filters.one .lt-sort[aria-expanded="true"],
+#kr-filters.one .lt-sort.is-set {
+  border-color: #0F1E3C !important;
+  background: #FFFFFF !important;
+  color: #191F28 !important;
+}
+#tab-calls #kr-filters .lt-sort .ln-ic,
+#kr-filters.one .lt-sort .ln-ic { color: #4E5968 !important; }
+
+/* 드롭다운·정렬 메뉴의 선택된 항목 — 1.5px 딥네이비 띠가 고른 항목으로 이동 */
+#kr-filters .kr-pop button,
+#kr-filters .sort-pop button {
+  box-sizing: border-box !important;
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  color: #191F28 !important;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease !important;
+}
+#kr-filters .kr-pop button:active,
+#kr-filters .sort-pop button:active { transform: scale(0.98) !important; background: #F5F6F8 !important; }
+#kr-filters .kr-pop button.on,
+#kr-filters .sort-pop button.on {
+  border-color: #0F1E3C !important;
+  background: #FFFFFF !important;
+  color: #191F28 !important;
+  font-weight: 800 !important;
+}
+
+/* 담긴(선택된) 홈 카드 — 1.5px 딥네이비 띠 · 눌린 카드도 딥네이비 띠 */
+#tab-calls #call-list .call-card.v2.in-course,
+#tab-calls #call-list .call-card.v2.near3.in-course,
+#tab-calls #call-list .call-card.v2.mine.in-course,
+#tab-calls #call-list .call-card.v2.flash.in-course,
+#tab-calls #call-list .call-card.v2.demo59.in-course,
+#call-list .call-card.v2.in-course {
+  background: rgba(255, 200, 0, 0.06) !important;
+  border: 1.5px solid #0F1E3C !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+#tab-calls #call-list .call-card.v2:active,
+#tab-calls #call-list .call-card.v2.near3.in-course:active,
+#tab-calls #call-list .call-card.v2.mine.in-course:active,
+#tab-calls #call-list .call-card.v2.in-course:active { border-color: #0F1E3C !important; }
+</style>
+
+<script id="v45103-script">
+(function () {
+  "use strict";
+  /* v4.5.103 디자인 1번 — 정렬 칩(가까운순)도 기본이 아닌 정렬을 고르면 선택 띠(is-set)가 유지되게 맞춥니다. */
+  function syncSort103() {
+    try {
+      var b = document.getElementById("lt-sort"); if (!b) return;
+      var cur = window.__homeSort || "near";
+      b.classList.toggle("is-set", cur !== "near");
+    } catch (e) {}
+  }
+  window.prSyncSort103 = syncSort103;
+  try {
+    var _set = window.setHomeSort;
+    if (typeof _set === "function") {
+      window.setHomeSort = function (v) { var r = _set.apply(this, arguments); try { syncSort103(); } catch (e) {} return r; };
+    }
+  } catch (e) {}
+  try {
+    var _tog = window.toggleSortPop;
+    if (typeof _tog === "function") {
+      window.toggleSortPop = function () { var r = _tog.apply(this, arguments); try { syncSort103(); } catch (e) {} return r; };
+    }
+  } catch (e) {}
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncSort103);
+  else syncSort103();
+  setTimeout(syncSort103, 600);
+  setTimeout(syncSort103, 1600);
+  setInterval(syncSort103, 1500);
+})();
+</script>
 
 <!-- v4579-end -->
 </body>
