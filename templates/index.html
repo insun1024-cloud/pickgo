@@ -33956,7 +33956,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.126 업데이트 · 상세 시트 마감 문구 중복 정리", d: "2026.12.21", n: true,
+    { t: "v4.5.127 업데이트 · 상세 시트 금액 노랑 형광펜 하이라이트 다듬기", d: "2026.12.21", n: true,
+      b: "픽 상세 시트 맨 위 실수령 금액의 노랑 강조를 한 번 더 정밀하게 다듬었습니다. 1) '4,900원'처럼 금액 뒤에 얇게 깔리던 노란 밑줄을, 숫자 아랫부분(글자 높이의 약 40%)을 도톰하게 채우는 형광펜 하이라이트 바로 바꿨습니다. 2) 쉼표(,) 꼬리까지 노랑 바 안에 자연스럽게 감싸이고 글씨는 바 위로 또렷하게 올라와, 4,900원·8,010원·13,350원처럼 자릿수가 달라도 '금액을 강조하려는 의도'가 첫눈에 분명하게 읽힙니다. 3) 홈 맨 위 동선 추천 박스의 '13,350원' 노랑 바도 같은 비율·같은 색(밝은 노랑 #FFD84D에서 시그니처 노랑 #FFC800으로 이어지는 형광펜 톤)으로 맞춰 두 곳이 한 세트로 보입니다. v4.5.114~126의 다른 디자인·모션·홈 카드·문구는 한 줄도 바꾸지 않았습니다.", k: ["금액 형광펜 바", "쉼표 걸침 제거", "홈 13,350원 통일"] },
+    { t: "v4.5.126 업데이트 · 상세 시트 마감 문구 중복 정리", d: "2026.12.21", n: false,
       b: "픽 상세 시트의 마감 시간 줄에서 '오늘 오늘 19:00까지까지'처럼 단어와 조사가 두 번 겹쳐 보이던 문구만 정밀하게 고쳤습니다. 1) '오늘 19:00까지'처럼 이미 날짜와 '까지'가 붙은 마감 문구는 그대로 한 번만 보여 주고, '19:00'처럼 시각만 있는 값에만 '오늘'과 '까지'를 한 번씩 붙입니다. 2) '시간 무관'·'내일 중'·'오늘 안에만' 같은 문구도 '시간 무관'·'내일 중'·'오늘 안에'로 자연스럽게 읽히도록 정리했습니다. 3) 예약 픽 30분 전 알림 문구에도 같은 정리 규칙을 적용했습니다. 홈 카드·상세 시트 디자인·모션과 v4.5.125까지의 모든 화면은 한 픽셀도 바꾸지 않았습니다.", k: ["마감 문구 겹침 제거", "오늘 19:00까지 한 번만", "디자인·모션 그대로"] },
     { t: "v4.5.125 업데이트 · 홈 카드 출발 동그라미 노랑 채움 · 알약 1px 얇은 띠", d: "2026.12.21", n: false,
       b: "픽런 홈 카드의 두 포인트만 정밀하게 손봤습니다. 1) 출발지 앞 속 빈 동그라미를 시그니처 노랑(#FFC800)으로 꽉 채우고 딥 네이비(#0F1E3C) 1.5px 테두리를 둘러, 도착지 빨간 점(#C93B3B)과 0.1초 만에 구분되면서 상단 검색창의 출발·도착 점과 같은 픽런 톤으로 맞췄습니다. 2) '소형 · 3kg↓' 같은 연회색 알약 배지에는 은은한 딥 네이비 틴트의 아주 얇은 1px 테두리 띠를 둘러 한 번 더 눈에 들어오게 했습니다. 3) 알약의 높이 22px·여백·13px 아이콘·글씨 강약과 최고 실수령 1장 노랑 3px 띠, 카드 높이와 간격은 한 픽셀도 바꾸지 않았습니다.", k: ["출발 노랑 동그라미", "알약 1px 얇은 띠", "카드 톤 그대로"] },
@@ -34164,7 +34166,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.126")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.127")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44934,7 +44936,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.126") + " · 캐시 pickrun-shell-v126";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.127") + " · 캐시 pickrun-shell-v127";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -57918,7 +57920,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.126 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.127 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
@@ -67116,6 +67118,31 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   setTimeout(function () { try { runAll123(); } catch (e) {} }, 2800);
 })();
 </script>
+
+<style id="v45127-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.127 — 상세 시트 금액 노랑 형광펜 하이라이트 다듬기
+   · 숫자 아랫부분(글자 높이의 약 40%)을 도톰하게 채우는 형광펜 바
+   · 쉼표(,) 꼬리까지 노랑 바 안에 자연스럽게 감싸이고 글씨는 바 위로 선명하게
+   · 홈 상단 동선 추천 '13,350원' 바도 같은 비율·같은 톤으로 통일
+   ══════════════════════════════════════════════════════════════════ */
+/* 1) 상세 시트 금액 — 22px 숫자 기준 12px(약 40%) 높이 · 아래 4px 띄워 쉼표 꼬리까지 감쌈 */
+#call-sheet-body .sheet-hero .sh-price .sh-won::after {
+  content: ""; position: absolute; left: -3px; right: -3px; bottom: 4px;
+  height: 12px; border-radius: 5px; z-index: -1;
+  background: linear-gradient(180deg, #FFD84D 0%, #FFC800 70%);
+}
+/* 2) 홈 동선 추천 '13,350원' — 24px 숫자 기준 13px(약 40%) · 같은 비율·같은 톤 */
+#v595-top-lines .v595-best-v::after {
+  content: ""; position: absolute; left: -3px; right: -3px; bottom: -1px;
+  height: 13px; border-radius: 5px; z-index: -1;
+  background: linear-gradient(180deg, #FFD84D 0%, #FFC800 70%);
+}
+/* 좁은 화면(379px 이하) 22px 숫자 — 같은 비율이 되도록 12px로 맞춤 */
+@media (max-width: 379px) {
+  #v595-top-lines .v595-best-v::after { height: 12px; }
+}
+</style>
 
 </body>
 </html>
