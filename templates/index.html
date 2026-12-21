@@ -33936,7 +33936,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.123 업데이트 · 홈 카드 최고 실수령 1장 노랑 3px 띠 · 알약 무게 결합", d: "2026.12.21", n: true,
+    { t: "v4.5.124 업데이트 · 홈 카드 글씨 강약 위계 — 제목·금액만 진하게", d: "2026.12.21", n: true,
+      b: "픽런 홈 카드의 글씨 강약만 정밀하게 정리했습니다. 1) 제목과 실수령 금액만 딥 네이비(#0F1E3C)에 700·800 굵기로 꽉 잡아 두고, 나머지 정보는 한 톤씩 힘을 뺐습니다. 2) 시간·거리 줄('약 도보 4분 · 250m')은 차분한 슬레이트(#64748B) 500 굵기, 출발지·도착지 줄은 한 단계 진한 슬레이트(#475569) 500 굵기로 낮춰 제목이 먼저 읽히게 했습니다. 출발·도착 원형 점 색과 화살표 방향 표시는 그대로 두었습니다. 3) 알약 배지의 종류 라벨은 #64748B 500 굵기, 무게는 #334155 600 굵기로 낮춰 기존 연회색 무테·13px 아이콘·높이 22px 그대로 두었습니다. 4) v4.5.123의 최고 실수령 1장 노랑 3px 띠와 알약 무게 결합, 카드 높이·간격·테두리는 한 픽셀도 바꾸지 않았습니다.", k: ["제목·금액만 진하게", "시간·거리·경로 한 톤 낮춤", "알약 배지 차분하게"] },
+    { t: "v4.5.123 업데이트 · 홈 카드 최고 실수령 1장 노랑 3px 띠 · 알약 무게 결합", d: "2026.12.21", n: false,
       b: "픽런 홈 카드의 위계만 정밀하게 손봤습니다. 1) 물건 종류를 알려 주던 연회색 알약 배지 안에 무게를 함께 적었습니다 — '소형 · 1kg↓', '장보기 · 3kg↓'처럼 종류와 무게를 한 덩어리로 읽고, 무게 숫자만 딥 네이비(#0F1E3C) 굵은 글씨로 살짝 무게를 줬습니다. 새 줄을 늘리지 않아 카드 높이와 여백은 그대로이며, 무게 정보가 없는 픽은 기존처럼 종류만 보여 줍니다. 2) 현재 목록에서 실수령 금액이 가장 높은 카드 딱 1장에만 왼쪽 3px 노랑(#FFC800) 세로 띠를 둘렀습니다. 나머지 카드는 그대로 두어 '지금 제일 짭짤한 픽'이 첫눈에 꽂히고, 정렬을 바꾸거나 반경을 바꿔도 항상 가장 높은 카드 1장에만 띠가 따라갑니다. 알약은 기존 연회색 무테·13px 아이콘·높이 22px 그대로이고, 카드 테두리·간격·높이는 한 픽셀도 바꾸지 않았습니다.", k: ["알약 무게 결합", "최고가 카드 1장 노랑 띠", "카드 높이 그대로"] },
     { t: "v4.5.122 업데이트 · 채팅방·목록 애플식 물리 스와이프 · 유리 바 · 완료 건 선택 삭제", d: "2026.12.21", n: false,
       b: "채팅방과 지난 픽 목록의 움직임·질감만 정밀하게 다듬었습니다. 1) 채팅방 열기·닫기 — 화면이 오른쪽에서 0.28초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 곡선으로 스윽 들어오고, 뒤로가기나 오른쪽 스와이프로 닫을 때는 오른쪽으로 스윽 빠져나갑니다. 2) 손가락 물리 스와이프 — 채팅방을 오른쪽으로 밀면 손가락 이동량에 1:1로 찰싹 따라오고, 천천히 밀면 천천히, 빠르게 튕기면 속도에 맞춰 남은 시간이 짧아지며 빠릿하게 빠져나갑니다. 조금만 밀다 놓으면 탄성 있게 제자리로 돌아옵니다. 3) 반투명 유리 상하단 바 — 상단 프로필·거래 요약 바와 하단 입력 바를 반투명 유리(blur 18px·saturate 180%)로 바꿔 뒤로 지나가는 말풍선이 은은하게 비쳐 보입니다. 픽런 딥 네이비·노랑 시그니처 톤은 그대로입니다. 4) 완료·취소된 지난 픽 목록 정리 — 행을 왼쪽으로 밀면 오른쪽 둥근 삭제 버튼이 따라 나오고, 상단 [선택]을 눌러 여러 건을 체크한 뒤 [선택 삭제]로 한 번에 정리합니다. 진행 중인 픽과 이용 확인증은 실수로 지울 수 없게 보호했으며, 삭제한 기록은 이 기기에 저장되어 새로고침해도 유지되고 [전체 복원]으로 되살릴 수 있습니다. 픽존 지도와 다른 탭의 터치·제스처는 건드리지 않았습니다.", k: ["물리 속도 스와이프", "반투명 유리 상하단 바", "완료 건 선택 삭제"] },
@@ -34138,7 +34140,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.123")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.124")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44908,7 +44910,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.123") + " · 캐시 pickrun-shell-v123";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.124") + " · 캐시 pickrun-shell-v124";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -57892,7 +57894,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.123 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.124 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
@@ -66787,6 +66789,69 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   border-radius: 16px 0 0 16px;
   pointer-events: none;
   z-index: 2;
+}
+</style>
+
+<style id="v45124-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.124 — 홈 카드 글씨 강약 위계 3단 (제목·금액만 진하게)
+   · 1순위 제목 #0F1E3C/700 · 실수령 금액 #0F1E3C/800 (원은 기존대로 가볍게)
+   · 2순위 시간·거리 #64748B/500 (화살표·구분점 포함) · 출발→도착 장소 #475569/500
+     (출발·도착 원형 점 색상은 유지)
+   · 3순위 알약: 종류 #64748B/500 · 무게 #334155/600
+     (기존 #F1F5F9 배경·무테·높이·여백·13px SVG 아이콘 유지)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 1순위 — 제목·실수령 금액만 진한 딥 네이비 */
+#tab-calls #call-list .call-card.v2 .cc-l1 b.cc-title,
+#tab-calls #call-list .call-card.v2 .cc-title {
+  color: #0F1E3C !important;
+  font-weight: 700 !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.num,
+#tab-calls #call-list .call-card.v2 .cc-net74 b.num {
+  color: #0F1E3C !important;
+  font-weight: 800 !important;
+}
+#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.won,
+#tab-calls #call-list .call-card.v2 .cc-net74 b.won {
+  color: #0F1E3C !important;
+  font-weight: 800 !important;
+}
+/* 2순위 — 시간·거리 줄: 힘 빼고 한 톤 연하게 */
+#tab-calls #call-list .call-card.v2 .v594-ch1 {
+  color: #64748B !important;
+  font-weight: 500 !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-dist,
+#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-min {
+  color: #64748B !important;
+  font-weight: 500 !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-dotsep {
+  color: #64748B !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-dir svg {
+  stroke: #64748B !important;
+}
+/* 2순위 — 출발지 → 도착지: 장소 글씨는 #475569/500, 원형 점 색은 유지 */
+#tab-calls #call-list .call-card.v2 .v594-ch2,
+#tab-calls #call-list .call-card.v2 .v594-ch3 {
+  color: #475569 !important;
+  font-weight: 500 !important;
+}
+#tab-calls #call-list .call-card.v2 .v594-ch2 > span,
+#tab-calls #call-list .call-card.v2 .v594-ch3 > span {
+  color: #475569 !important;
+  font-weight: 500 !important;
+}
+/* 3순위 — 알약 배지: 종류 #64748B/500 · 무게 #334155/600 (배경·무테·높이·13px 아이콘 유지) */
+#tab-calls #call-list .call-card.v2 .v118-kind-pill .v118-t {
+  color: #64748B !important;
+  font-weight: 500 !important;
+}
+#tab-calls #call-list .call-card.v2 .v118-kind-pill .v123-wt {
+  color: #334155 !important;
+  font-weight: 600 !important;
 }
 </style>
 
