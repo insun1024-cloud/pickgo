@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.99"
+APP_VERSION = "4.5.100"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -758,22 +758,47 @@ def ai_weight_kg(row):
     return float(m.group(1)) if m else 0.0
 
 
-def ai_distance_m(row):
+def _jsround(x):
+    """JS Math.round 와 같게 반올림(양수 x.5 → 올림)."""
     try:
-        near = int(row["near_m"] or 0)
+        return int(math.floor(float(x) + 0.5))
     except (TypeError, ValueError):
-        near = 0
-    if near > 0:
-        return near
-    # v4.5.88 — DB의 near_m이 0(시드·고정 테스트 픽)이어도 serialize_calls와 같은 기준(기준점→출발 좌표)으로
-    # 거리를 계산해, 화면에 거리가 떠 있는데 AI가 '주소를 넣으면 계산'이라고 답하던 모순을 없앱니다.
+        return 0
+
+
+def _walk_dist_m(m):
+    """v4.5.100 단일 보행 거리 — 직선거리(반올림 m) × 1.28, 10m 단위. 화면 prDist100 과 같은 식."""
+    try:
+        d = int(_jsround(m))
+    except (TypeError, ValueError):
+        d = 0
+    if d <= 0:
+        return 0
+    return max(10, _jsround(d * 1.28 / 10.0) * 10)
+
+
+def _walk_min(m):
+    """v4.5.100 단일 도보 시간(분) — 보행 거리 ÷ 67m/분, 최소 1분."""
+    wm = _walk_dist_m(m)
+    if not wm:
+        return 0
+    return max(1, _jsround(wm / 67.0))
+
+
+def ai_distance_m(row):
+    # v4.5.100 A1 — 고정 픽(좌표 있음)은 화면 callDist59 와 같은 기준(기준점→출발 좌표, 반올림 m)으로 계산합니다.
+    # (예전에는 DB near_m(360/420)을 먼저 써서 카드 140m 인 픽을 AI 가 360m 라고 답했습니다.)
     try:
         cid = str(row["id"] or "")
         sg = SEED_GEO.get(cid) if "SEED_GEO" in globals() else None
         if sg and sg.get("from"):
-            return int(haversine_m(PR_ANCHOR_LAT, PR_ANCHOR_LNG, sg["from"][0], sg["from"][1]))
+            return _jsround(haversine_m(PR_ANCHOR_LAT, PR_ANCHOR_LNG, sg["from"][0], sg["from"][1]))
     except (KeyError, IndexError, TypeError, ValueError):
         pass
+    try:
+        near = int(row["near_m"] or 0)
+    except (TypeError, ValueError):
+        near = 0
     return near
 
 
@@ -844,8 +869,9 @@ def ai_analyze_call(row):
             who = "혼자 가능 · 한 손(가방·봉투 하나)으로 들 수 있는 픽이에요"
 
     # 3) 이동수단
-    if near:
-        dist = f"약 {near/1000:.1f}km" if near >= 1000 else f"약 {near}m"
+    disp = _dist_text(near)   # v4.5.100 — 표시 거리도 단일 기준(보행 보정 거리)
+    if disp:
+        dist = disp
     elif band:
         dist = f"약 {band * 0.6:.1f}km(추정)"
     else:
@@ -905,20 +931,23 @@ def ai_eta_answer(row):
         near = int(band * 600)
     if not near:
         return "출발·도착 주소를 넣으면 거리와 예상 시간을 계산해 드려요"
-    dist_txt = f"약 {near/1000:.1f}km" if near >= 1000 else f"약 {near}m"
+    dist_txt = _dist_text(near)   # v4.5.100 — 카드·상세와 같은 단일 보행 거리(예: 약 100m)
     mode_txt = str(row["transit"] or "")
     # v4.5.57 C1 — DB에는 코드(walk·bike·kick·transit·car)가 저장되므로 코드와 옛 한글 표기를 함께 읽습니다.
     if mode_txt == "car" or "차" in mode_txt:
-        speed, label = 400, "차량"
+        factor, label = 0.34, "차량"
     elif mode_txt == "transit" or "대중교통" in mode_txt:
-        speed, label = 260, "대중교통"
+        factor, label = 0.78, "대중교통"
+    elif mode_txt == "moto" or "오토바이" in mode_txt:
+        factor, label = 0.40, "오토바이"
     elif mode_txt in ("bike", "kick") or "자전거" in mode_txt or "킥" in mode_txt:
-        speed, label = 250 if mode_txt != "kick" else 220, ("자전거" if mode_txt != "kick" else "킥보드")
+        factor, label = (0.52, "자전거") if mode_txt != "kick" else (0.44, "킥보드")
     else:
-        speed, label = 70, "도보"
+        factor, label = 1.0, "도보"
     if int(row["level_carry"] or 0) or "케이크" in str(row["item"] or "") or "꽃" in str(row["item"] or ""):
-        speed, label = 400, "차량"
-    mins = max(1, int(round(near / speed)))
+        factor, label = 0.34, "차량"
+    wmin = _walk_min(near)   # v4.5.100 — 보행 거리 ÷ 67m/분, 최소 1분
+    mins = wmin if factor == 1.0 else max(1, _jsround(wmin * factor))
     tail = "(수평 고정)" if (int(row["level_carry"] or 0) or "케이크" in str(row["item"] or "") or "꽃" in str(row["item"] or "")) else ""
     return f"{dist_txt} · {label} 약 {mins}분{tail}"
 
@@ -974,15 +1003,19 @@ def ai_facts(row):
 
 
 def _dist_text(m):
-    if not m:
+    """v4.5.100 — 화면 카드·상세와 같은 단일 기준(보행 보정 거리) 표기. 예: 78m → 약 100m"""
+    wm = _walk_dist_m(m)
+    if not wm:
         return ""
-    return f"약 {m / 1000:.1f}km" if m >= 1000 else f"약 {m}m"
+    return f"약 {wm / 1000:.1f}km" if wm >= 1000 else f"약 {wm}m"
 
 
 def _walk_min_text(m):
-    if not m:
+    """v4.5.100 — 단일 도보 시간(보행 거리 ÷ 67m/분). 예: 78m → 걸어서 약 1분"""
+    wm = _walk_min(m)
+    if not wm:
         return ""
-    return f"걸어서 약 {max(1, round(m / 70))}분"  # 분속 70m 기준
+    return f"걸어서 약 {wm}분"
 
 
 def _josa(word, with_batchim, without_batchim):
@@ -1738,7 +1771,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v99";
+const CACHE_NAME = "pickrun-shell-v100";
 const SHELL = [
   "/",
   "/terms",

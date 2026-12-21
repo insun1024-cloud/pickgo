@@ -19902,7 +19902,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v99</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v100</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -26325,6 +26325,19 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     return String((c && c.eta) || "").includes("방금") ? "방금" : "우회 없음";
   }
 
+  /* v4.5.100 A1 — 상세 하단 경로 칩은 '픽 자체 거리·시간'이 아니라 내 경로를 거칠 때의
+     우회 추가 시간만 말합니다. 예: "도보 5분 · 내 경로 +2분" → "경유 +2분"
+     (픽 거리·도보 시간은 상세 상단·중간 표·AI 확인이 단일 기준(prDist100)으로 안내) */
+  function routeChip100(c) {
+    const raw = String((c && c.eta) || "").trim();
+    if (!raw) return "경유 정보 없음";
+    if (/내 경로\s*\+\s*\d+\s*분/.test(raw)) return "경유 " + etaChip(c);
+    if (raw.indexOf("방금") >= 0) return "방금 등록";
+    if (raw.indexOf("내 경로") >= 0) return "경유 추가 시간 없음";
+    return raw;   // "20분 내" 같은 마감·응대 안내는 그대로
+  }
+  window.routeChip100 = routeChip100;
+
   /* v4.5.88 — 주소 끝에 붙는 수식어(앞·문 앞·N동·N호·출구 등)를 떼어 낸 핵심 지명 */
   function prCorePlace88(text) {
     var s = String(text || "").replace(/[(){}\[\],·~!?]/g, " ").replace(/\s+/g, " ").trim();
@@ -26931,6 +26944,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (Number(c.close_pick)) {
       let nm2 = Number(c.near_m) || 0;
       try { if (typeof nearMetersOf === "function") nm2 = Math.round(nearMetersOf(c)); } catch (e) {}
+      /* v4.5.100 A1 — 배지 숫자도 카드·상세 표와 같은 단일 기준(보행 거리 m)으로 */
+      try { if (typeof prDist100 === "function" && prDist100(c).m) nm2 = prDist100(c).m; } catch (e) {}
       if (nm2 > 0 && nm2 <= 500) items.push(`<span class="badge near"><svg class="duo mono gico" aria-hidden="true"><use href="#du-bolt"/></svg>500m 이내${nm2 ? " · " + nm2.toLocaleString() + "m" : ""}</span>`);
     }
     if (Number(c.people_needed) >= 2) items.push(`<span class="badge people">${Number(c.people_needed)}명 필요</span>`);
@@ -27209,13 +27224,44 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     s = s.replace(/^구래동\s+/, "");
     return s || shortPlace(text);
   }
+  /* ══ v4.5.100 — 거리·시간 단일 기준(픽런 공식) ══════════════════════════════════
+     직선거리(callDist59, 반올림 m) × 1.28 보행 보정 → 10m 단위 '약 보행 거리'(m)
+     도보 시간 = 보행 거리 ÷ 67m/분 (최소 1분) · 다른 이동수단은 TRANSITS factor
+     홈 카드 · 상세 상단 · 상세 중간 표 · 지도 목록/요약 · AI 확인 · 반경 필터가 전부 이 함수 하나만 씁니다.
+     서버 app.py 의 _walk_dist_m · _walk_min 도 같은 식(반올림·1.28·67)입니다. */
+  function prDist100(c, center) {
+    let d = 0;
+    try { d = (typeof callDist59 === "function") ? Number(callDist59(c, center)) : (Number(c && c.near_m) || 0); } catch (e) { d = Number(c && c.near_m) || 0; }
+    let mode = "walk";
+    try { mode = String(transitMode || "walk"); } catch (e) { mode = "walk"; }
+    const t = (typeof TRANSITS !== "undefined" && TRANSITS[mode]) ? TRANSITS[mode] : { label: "도보", factor: 1 };
+    if (!(d > 0)) return { direct: 0, m: 0, walkMin: 0, min: 0, label: t.label, mTxt: "거리 계산 중", short: "거리 계산 중", txt: "거리 계산 중" };
+    const wm = Math.max(10, Math.round((d * 1.28) / 10) * 10);
+    const wmin = Math.max(1, Math.round(wm / 67));
+    const mins = (t.factor === 1) ? wmin : Math.max(1, Math.round(wmin * t.factor));
+    const mTxt = wm >= 1000 ? (wm / 1000).toFixed(1) + "km" : wm + "m";
+    return {
+      direct: d, m: wm, walkMin: wmin, min: mins, label: t.label, mTxt: mTxt,
+      short: "약 " + t.label + " " + mins + "분",
+      txt: mTxt + " · " + t.label + " 약 " + mins + "분"
+    };
+  }
+  window.prDist100 = prDist100;
+  /* 반경 비교용 — 카드에 표시되는 것과 같은 보행 거리(m)로 m 안 여부를 거릅니다. */
+  function prWalkM100(c, center) {
+    try { const i = prDist100(c, center); if (i && i.m) return i.m; } catch (e) {}
+    return 0;
+  }
+  window.prWalkM100 = prWalkM100;
   function walkMin59(c) {
+    // v4.5.100 — 도보 시간도 단일 기준(보행 거리 ÷ 67m/분, 최소 1분)만 씁니다.
+    try { const i = prDist100(c); if (i.m) return i.walkMin; } catch (e) {}
     const m = callDist59(c);
-    // 평균 도보 70m/분 + 신호·엘리베이터 대기 포함 — 100m 미만도 2분으로 적습니다.
-    return Math.max(2, Math.round(m / 70));
+    return Math.max(1, Math.round(m / 67));
   }
   /* v4.5.87 — 홈 필터에서 고른 이동수단(도보·자전거·자동차 등) 속도로 소요 시간을 계산합니다. */
   function modeMin59(c) {
+    try { const i = prDist100(c); if (i.m) return i.min; } catch (e) {}
     const base = walkMin59(c);
     const t = TRANSITS[transitMode] || TRANSITS.walk;
     if (!t || t.factor === 1) return base;
@@ -27383,8 +27429,11 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     if (pickMode59 !== "demo") calls = calls.filter(c => {
       /* v4.5.84 P1 — 테스트 픽 반경 예외 제거: 500m 필터면 3.4km 픽까지 걸러집니다.
          반경을 넓히거나 [내 주변 전체]를 고를 때만 먼 픽이 보입니다. */
-      let m = Number(c.near_m) || 0;
-      try { if (typeof callDist59 === "function") m = callDist59(c); } catch (e) {}
+      /* v4.5.100 A2 — 필터 비교 거리 = 카드에 표시되는 같은 보행 거리(prDist100.m).
+         그래서 300m 반경에서 카드에 350m가 찍히는 모순이 0건입니다. */
+      let m = 0;
+      try { m = prWalkM100(c); } catch (e) { m = 0; }
+      if (!m) { try { m = Number(c.near_m) || 0; } catch (e2) { m = 0; } }
       return !m || m <= hr;
     });
     // v4.5.50 반경 자동 확장 — 기본 500m에서 0건이면 1km → 2km로 한 번만 넓혀 보여 줍니다.
@@ -27395,7 +27444,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
         const base = allCalls.filter(c => c.status === "open");
         const wider = [1000, 2000].find(m => base.some(c => {
           let mm = 0;
-          try { mm = nearMetersOf(c); } catch (e) { mm = Number(c.near_m) || 0; }
+          try { mm = prWalkM100(c) || nearMetersOf(c); } catch (e) { mm = Number(c.near_m) || 0; }
           return mm && mm > hr && mm <= m;
         }));
         if (wider) {
@@ -27416,8 +27465,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       /* v4.5.78 A6 — 가까운 순이 화면 정렬과 실제로 같아야 합니다. 거리 오름차순, 같으면 최신.
          (거리 정보가 없는 카드는 맨 뒤 — 209m → 365m → 267m처럼 뒤섞이던 원인을 없앴습니다.) */
       const dist77 = (c) => {
-        let m = Number(c.near_m) || 0;
-        try { if (typeof callDist59 === "function") m = Number(callDist59(c)) || m; } catch (e) {}
+        let m = 0;
+        try { m = prWalkM100(c); } catch (e) { m = 0; }
+        if (!m) { try { m = Number(c.near_m) || 0; } catch (e2) { m = 0; } }
         return m;
       };
       /* v4.5.85 단일 배열 거리순 — 실제·예시를 한 배열로 두고 거리 오름차순으로만 정렬합니다.
@@ -27445,6 +27495,9 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     }
     setText("lt-n", calls.length);
     window.__shownCount = calls.length;   // v4.5.45(17) 토스트·새로고침이 같은 숫자를 씁니다
+    /* v4.5.100 A11 — 홈 카드에 실제로 그려지는 최종 배열(필터·반경·정렬 반영)을 그대로 보관해
+       동선 추천 요약 등이 같은 배열 하나만 셉니다. */
+    window.__v100HomeList = calls.slice();
     /* v4.5.88 — 상단·배너·목록 건수 통일: 지금 화면에 실제로 걸러진 calls 하나로 셉니다 */
     setText("golla-count", calls.length);
     if (pmRealN) pmRealN.textContent = String(calls.filter(c => !isDemo59(c)).length);
@@ -27583,7 +27636,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       // v4.5.45(26) 보조 정보 1줄 — 내 위치에서 360m · 5분 전 · 1kg 이하 (+ 내 길 +11분)
       // v4.5.50 카드 거리도 지도 핀·반경과 같은 좌표 기준 (서버 near_m은 예시 고정값)
       const nearNow = (function () {
-        try { return (typeof callDist59 === "function") ? callDist59(c) : (Number(c.near_m) || 0); }
+        try { const i = prDist100(c); if (i && i.m) return i.m; return (typeof callDist59 === "function") ? callDist59(c) : (Number(c.near_m) || 0); }
         catch (e) { return Number(c.near_m) || 0; }
       })();
       const distTxt = nearNow > 0
@@ -27715,7 +27768,20 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       const waitMs = Math.max(0, 500 - (Date.now() - aiT0));
       if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
       if (aiSeq !== window.__aiAskSeq) return;
-      const rows = (data.answers || []).map((a, i) =>
+      /* v4.5.100 A1 — AI 모달의 '이동 거리·예상 시간'도 카드·상세와 같은 단일 기준(prDist100)으로
+         표시합니다. 서버 답변 문구가 아니라 지금 화면의 픽 좌표로 계산한 같은 숫자입니다. */
+      let _aiAns100 = data.answers || [];
+      try {
+        const _c100 = allCalls.find(x => x.id === aiCallId) || c;
+        const _i100 = (_c100 && typeof prDist100 === "function") ? prDist100(_c100) : null;
+        if (_i100 && _i100.m) {
+          _aiAns100 = _aiAns100.map(function (a) {
+            if (a && a.key === "eta") return Object.assign({}, a, { value: "약 " + _i100.mTxt + " · " + _i100.label + " 약 " + _i100.min + "분" });
+            return a;
+          });
+        }
+      } catch (e) {}
+      const rows = (_aiAns100 || []).map((a, i) =>
         `<div class="ai-row${data.focus === a.key ? " hit" : ""}"><span class="ai-rank">${i + 1}</span><div><span class="ai-label">${esc(a.label)}</span><span class="ai-value">${esc(a.value)}</span></div></div>`
       ).join("");
       if (ans) ans.innerHTML = (q ? '<div class="ai-qecho"><b>Q.</b> ' + esc(q) + '</div>' : '') + rows;
@@ -27773,7 +27839,10 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     const flash59s = Number(c.flash) ? 800 : 0;
     const client59s = f59s.client + wait59s + (Number(c.flash) ? 1000 : 0);
     const net59s = f59s.runner + wait59s + flash59s;
-    const dist59s = callDist59(c);
+    const dist59s = (function () {
+      try { const i = (typeof prDist100 === "function") ? prDist100(c) : null; if (i && i.m) return i.m; } catch (e) {}
+      return callDist59(c);
+    })();
     const mins59s = walkMin59(c);
     const sur59s = surchargeLine59(c);
     const mine = c.owner_id === myUid;
@@ -27847,7 +27916,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       </div>
       <div class="sheet-sec">
         <div class="meta-row">
-          <span class="meta"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>${esc(c.eta || "내 경로 기준")}</span>
+          <span class="meta"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>${esc((typeof routeChip100 === "function") ? routeChip100(c) : (c.eta || "내 경로 기준"))}</span>
           ${spec.map(s => `<span class="meta">${esc(s)}</span>`).join("")}
           <span class="meta"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>선입금 확인</span>
           <span class="meta"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>안심 88%</span>
@@ -30110,10 +30179,13 @@ try {
     const allOpen = allCalls.filter(c => c.status === "open").filter(walkReady);
     // v4.5.31 (5) 반경 슬라이더·빠른 버튼과 지도 핀·숫자·목록을 실시간 연동 — 반경 안 픽만 남깁니다.
     const rs = mapRadiusState();
-    let open = allOpen.filter(c => nearMetersOf(c, rs.center) <= rs.radius);
+    /* v4.5.100 A2 — 지도 반경 필터도 카드에 표시되는 같은 보행 거리(prDist100.m)로 거릅니다.
+       그래서 300m 반경에서 350m 픽이 핀·목록·숫자에 섞이지 않습니다. */
+    const nearM100 = (c) => { const m = prWalkM100(c, rs.center); return m || nearMetersOf(c, rs.center); };
+    let open = allOpen.filter(c => nearM100(c) <= rs.radius);
     /* v4.5.78 지도 기본 300m — 300m 안에 0건이면 500m로 한 번만 자동 확장합니다(가는 길 픽은 아래에서 자동 전환). */
     if (!open.length && Number(boundaryRadius) === 300 && !window.__auto50078 && !mapCenterOverride) {
-      const wider = allOpen.filter(c => nearMetersOf(c, rs.center) <= 500);
+      const wider = allOpen.filter(c => nearM100(c) <= 500);
       if (wider.length) {
         window.__auto50078 = 1;
         boundaryRadius = 500;
@@ -30156,7 +30228,7 @@ try {
           if (isFinite(da) && isFinite(db2) && da !== db2) return da - db2;
         }
       }
-      return nearMetersOf(a, rs.center) - nearMetersOf(b, rs.center);
+      return nearM100(a) - nearM100(b);
     });
     if (selectedMapCall && !shown.some(c => c.id === selectedMapCall)) selectedMapCall = null;
 
@@ -30224,7 +30296,7 @@ try {
           const sel = c.id === selectedMapCall ? " focus" : "";
           const inC = courseBasket.includes(c.id);
           let dist = 0;
-          try { dist = (typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c)); } catch (e) { dist = Number(c.near_m) || 0; }
+          try { dist = prWalkM100(c) || ((typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c))); } catch (e) { dist = Number(c.near_m) || 0; }
           const distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : dist + "m") : "";
           // v4.5.59 행 60css — 거리·도보 소요시간 + 픽업처(동일 동네 반복 제거)
           const meta = [areaLab74(c.from_loc) + " → " + areaLab74(c.to_loc), distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
@@ -33710,7 +33782,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.99 업데이트 · 상세 시트 위 AI·신고/차단 모달 겹침 수정 · AI 확인 모달 × 닫기 버튼", d: "2026.12.21", n: true,
+    { t: "v4.5.100 업데이트 · 거리·시간·건수 단일 기준 통일 · 300m 반경에 350m 카드 0건", d: "2026.12.21", n: true,
+      b: "같은 픽인데 화면마다 달랐던 거리·시간·건수를 한 기준으로 통일했습니다. 이제 홈 카드·상세 상단·상세 중간 표·지도 목록·AI 크기·무게 확인이 모두 같은 보행 기준 거리(예: 100m)와 같은 도보 시간(약 1분)을 보여 줍니다. 반경 필터도 카드에 표시되는 같은 보행 거리로 거르기 때문에 300m를 고르면 350m 픽은 목록·지도·건수 어디에도 나오지 않습니다. 상세 하단의 경로 칩은 '경유 +N분'으로 역할을 분명히 하고, 홈 상단 동선 추천 건수·홈 카드 수·예시 건수 머리·지도 내 주변 픽 건수가 같은 목록 하나를 셉니다. 도착지 기준 1.5km 안 픽 줄은 '도착지 1.5km 안'이라고 기준을 라벨로 밝혔습니다. 로그인 동의 위치·지도 내 위치 버튼·디자인과 v4.5.97~99 수정 내용은 그대로입니다.", k: ["거리·시간 통일", "300m 반경", "건수 통일"] },
+    { t: "v4.5.99 업데이트 · 상세 시트 위 AI·신고/차단 모달 겹침 수정 · AI 확인 모달 × 닫기 버튼", d: "2026.12.21", n: false,
       b: "픽 상세 시트를 열어 둔 채 [AI 크기·무게 확인]이나 [요청자 신고·차단]을 누르면 시트 뒤로 숨던 모달 겹침을 고쳤습니다. 이제 상세 시트(1200) 위에 AI 확인 모달(1300), 신고·차단 확인 모달(1400)이 항상 맨 앞에 보이고 그대로 누를 수 있습니다. AI 크기·무게 확인 모달 오른쪽 위에는 44px짜리 [×] 닫기 버튼을 새로 두었습니다. 누르면 AI 모달만 닫히고 뒤의 상세 시트는 그대로 남습니다. 기능과 요금, v4.5.97·v4.5.98 수정 내용은 그대로입니다." },
     { t: "v4.5.98 업데이트 · 한 줄 자동 입력 금액 보존 · 거짓 추천값 안내 수정 · 최소 금액 정직 안내", d: "2026.12.21", n: false,
       b: "픽 올리기 한 줄 입력에 금액을 적었는데도 앱이 거리 최소요금으로 덮어쓰고 '금액이 없어 추천 금액으로 채웠어요'라고 잘못 안내하던 문제를 고쳤습니다. 이제 '마전동에서 풍무동 케이크 5천원'처럼 금액을 적으면 그 금액(5,000원)을 그대로 두고 입력 금액을 인식했음을 알려 줍니다. 이 구간 최소 심부름비(예: 9,500원)보다 낮으면 조용히 올리지 않고 노란 안내 박스와 [최소 9,500원으로 맞추기] 버튼으로 직접 확인하게 하며, 최소 금액·3,400원 하한 보호는 그대로입니다. 금액을 적지 않았을 때만 '말씀에 금액이 없어 추천 금액으로 채웠어요' 안내가 나옵니다.", k: ["금액 덮어쓰기 수정", "5,000원 유지", "최소 금액 안내"] },
@@ -33862,7 +33936,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.99")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.100")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -37674,7 +37748,7 @@ try {
     if (box) {
       box.innerHTML = list.map(c => {
         let dist = 0;
-        try { dist = (typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c)); } catch (e) { dist = Number(c.near_m) || 0; }
+        try { dist = (typeof prWalkM100 === "function" && prWalkM100(c)) ? prWalkM100(c) : ((typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c))); } catch (e) { dist = Number(c.near_m) || 0; }
         const distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : dist + "m") : "";
         const meta = [distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
         const f = fare59(c.price);
@@ -40981,7 +41055,7 @@ try {
     try {
       var open = allCalls.filter(function (c) { return c.status === "open"; }).filter(walkReady);
       var rs = mapRadiusState();
-      var near = open.filter(function (c) { return nearMetersOf(c, rs.center) <= rs.radius; });
+      var near = open.filter(function (c) { return (prWalkM100(c, rs.center) || nearMetersOf(c, rs.center)) <= rs.radius; });
       var route = near.filter(routeMatch);
       var n1 = document.getElementById("m46-near-n");
       var n2 = document.getElementById("m46-route-n");
@@ -41737,7 +41811,7 @@ try {
         if ((courseBasket || []).indexOf(c.id) >= 0 || c.id === justAdded) return false;
         if (!(typeof walkReady === "function" ? walkReady(c) : true)) return false;
         var d = 0;
-        try { d = nearMetersOf(c, center); } catch (e) { d = num(c.near_m); }
+        try { d = prWalkM100(c, center) || nearMetersOf(c, center); } catch (e) { d = num(c.near_m); }
         return d > 0 && d <= 200;
       }).slice(0, 3);
     } catch (e) { return []; }
@@ -44036,6 +44110,7 @@ try {
       var uid = (typeof myUid !== "undefined") ? myUid : "";
       (typeof allCalls !== "undefined" ? allCalls : []).forEach(function (c) {
         if (!c || c.status !== "open" || c.owner_id === uid) return;
+        try { if (typeof walkReady === "function" && !walkReady(c)) return; } catch (e) {}
         var g = null;
         try { g = (typeof callGeo59 === "function") ? callGeo59(c) : geoForPlace(c.to_loc); } catch (e) { g = null; }
         if (!g || !dest) return;
@@ -44045,8 +44120,9 @@ try {
       });
     } catch (e) {}
     if (!n) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+    /* v4.5.100 A11 — 기준이 다른 줄(도착지 1.5km)임을 라벨에 분명히 적어 홈 목록 건수와 혼동하지 않게 합니다. */
     box.innerHTML = '<svg class="duo" aria-hidden="true"><use href="#du-pin"/></svg>' +
-      '이 근처 픽 <b>' + n + '건</b>' + (isFinite(near) ? ' · ' + Math.round(near / 10) * 10 + 'm' : '');
+      '도착지 1.5km 안 픽 <b>' + n + '건</b>' + (isFinite(near) ? ' · 가장 가까운 ' + Math.round(near / 10) * 10 + 'm' : '');
     box.classList.remove("hidden");
   }
   window.paintNear66 = paintNear66;
@@ -44207,7 +44283,7 @@ try {
     try {
       var open = allCalls.filter(function (c) { return c.status === "open"; }).filter(walkReady);
       var rs = mapRadiusState();
-      var near = open.filter(function (c) { return nearMetersOf(c, rs.center) <= rs.radius; });
+      var near = open.filter(function (c) { return (prWalkM100(c, rs.center) || nearMetersOf(c, rs.center)) <= rs.radius; });
       var rp = (typeof pr70RoutePath === "function") ? pr70RoutePath() : null;
       var corridor = homeRadiusM();
       var route = rp ? open.filter(function (c) { return corridorHit(c, rp.path, corridor); }) : [];
@@ -44547,7 +44623,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.99") + " · 캐시 pickrun-shell-v99";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.100") + " · 캐시 pickrun-shell-v100";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -52568,7 +52644,7 @@ body.req-on .req-bar .rb-go {
       var center = boundaryCenterGeo();
       var open = allCalls.filter(function (c) { return c.status === "open"; });
       try { if (typeof walkReady === "function") open = open.filter(walkReady); } catch (e) {}
-      return open.filter(function (c) { return nearMetersOf(c, center) <= radius; }).length;
+      return open.filter(function (c) { return (prWalkM100(c, center) || nearMetersOf(c, center)) <= radius; }).length;
     } catch (e) { return 99; }
   }
   function paintRadiusUi81(m) {
@@ -54598,7 +54674,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
   }
   function distText85(c) {
     var d = 0, m = 2;
-    try { d = Number(typeof callDist59 === "function" ? callDist59(c) : (c && c.near_m)) || 0; } catch (e) { d = Number(c && c.near_m) || 0; }
+    try { d = (typeof prWalkM100 === "function" && prWalkM100(c)) ? prWalkM100(c) : (Number(typeof callDist59 === "function" ? callDist59(c) : (c && c.near_m)) || 0); } catch (e) { d = Number(c && c.near_m) || 0; }
     /* v4.5.87 — 홈 필터의 이동수단 속도로 소요 시간을 계산합니다(도보 고정 탈피) */
     try { m = Number(typeof modeMin59 === "function" ? modeMin59(c) : (typeof walkMin59 === "function" ? walkMin59(c) : Math.max(2, Math.round(d / 70)))) || 2; } catch (e) { m = Math.max(2, Math.round(d / 70)); }
     var dt = d > 0 ? (d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m") : "거리 계산 중";
@@ -55098,7 +55174,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       try { rad86 = (typeof boundaryRadius === "number" && boundaryRadius > 0) ? boundaryRadius : 300; } catch (e) { rad86 = 300; }
       var withD = list.map(function (c) {
         var d = 0;
-        try { d = Number(typeof callDist59 === "function" ? callDist59(c) : (c.near_m || 0)) || 0; } catch (e) { d = 0; }
+        try { d = (typeof prDist100 === "function" && prDist100(c).m) ? prDist100(c).m : (Number(typeof callDist59 === "function" ? callDist59(c) : (c.near_m || 0)) || 0); } catch (e) { d = 0; }
         return { c: c, d: d };
       }).filter(function (x) { return x.d > 0 && x.d <= rad86; }).sort(function (a, b) { return a.d - b.d; });
       if (!withD.length) { card.style.display = "none"; return; }
@@ -55107,7 +55183,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var id = c.id;
       var nm = (typeof shortPlace === "function" ? shortPlace(c.from_loc) : c.from_loc) || "출발";
       var nt = (typeof shortPlace === "function" ? shortPlace(c.to_loc) : c.to_loc) || "도착";
-      /* v4.5.93 ④ 지도 요약 카드도 현재 이동수단 기준 시간으로 통일 */
+      /* v4.5.93 ④ 지도 요약 카드도 현재 이동수단 기준 시간으로 통일 — v4.5.100 단일 기준(prDist100) */
       var mins = Math.max(2, Math.round(d / 70));
       var mLab86 = "도보", mFac86 = 1;
       try {
@@ -55116,6 +55192,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
           mLab86 = TRANSITS[transitMode].label || "도보";
         }
       } catch (e) {}
+      try { if (typeof prDist100 === "function" && prDist100(c).m) { var pi100 = prDist100(c); mins = pi100.min; mLab86 = pi100.label; } } catch (e) {}
       mins = (mFac86 === 1) ? mins : Math.max(1, Math.round(mins * mFac86));
       var dt = d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m";
       var price = Number(c.price) || 0;
@@ -60975,6 +61052,11 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
         var min = 0;
         try { min = (typeof modeMin59 === "function") ? modeMin59(c) : Math.max(2, Math.round(dist / 70)); } catch (e) { min = Math.max(2, Math.round(dist / 70)); }
         var distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : (dist >= 100 ? Math.round(dist / 10) * 10 + "m" : Math.round(dist) + "m")) : "거리 계산 중";
+        /* v4.5.100 A1 — 처음 그리는 카드 머리도 단일 기준(prDist100)으로: "약 도보 1분 · 100m" */
+        var di100 = null;
+        try { di100 = (typeof window.prDist100 === "function") ? window.prDist100(c) : null; } catch (e) { di100 = null; }
+        var headShort = (di100 && di100.m) ? di100.short : (distTxt + " · " + min + "분");
+        var headM = (di100 && di100.m) ? di100.mTxt : (min + "분");
         var bg = bearing94(c);
         var onWay = false;
         try { onWay = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
@@ -60991,7 +61073,7 @@ body.v594-hide-ex #tab-calls #call-list .call-card.v2.demo59 { display: none !im
         head.innerHTML =
           '<div class="v594-ch1">' +
             '<span class="v594-dir" aria-hidden="true">' + arrow + '</span>' +
-            '<b class="v594-dist">' + esc94(distTxt) + '</b><span class="v594-dotsep">·</span><b class="v594-min">' + esc94(min) + '분</b>' +
+            '<b class="v594-dist">' + esc94(headShort) + '</b><span class="v594-dotsep">·</span><b class="v594-min">' + esc94(headM) + '</b>' +
             wayBadge +
           '</div>' +
           '<div class="v594-ch2"><i class="v594-dot from" aria-hidden="true"></i><span>' + esc94(fromLab) + '</span></div>' +
@@ -62659,6 +62741,13 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
      ══════════════════════════════════════════════════════════════════ */
   function walkInfo595(c) {
     if (!c) return null;
+    /* v4.5.100 A1 — 거리·시간은 prDist100 하나만 씁니다(홈 카드·상세 상단·상세 중간·지도·AI 확인 공통). */
+    var i = null;
+    try { i = (typeof window.prDist100 === "function") ? window.prDist100(c) : null; } catch (e) { i = null; }
+    if (i && i.m) {
+      var _w = (i.label === "도보") ? ("약 도보 " + i.min + "분") : ("약 " + i.label + " " + i.min + "분");
+      return { m: i.m, min: i.min, walkMin: i.walkMin, label: i.label, short: _w, text: _w + " · " + i.mTxt };
+    }
     var d = 0;
     try { d = (typeof callDist59 === "function") ? Number(callDist59(c)) : Number(c.near_m) || 0; } catch (e) { d = Number(c.near_m) || 0; }
     if (!d || d <= 0) return null;
@@ -62666,7 +62755,7 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
     var wm = Math.max(10, Math.round((d * 1.28) / 10) * 10);
     var wmin = Math.max(1, Math.round(wm / 67));
     var mTxt = wm >= 1000 ? (wm / 1000).toFixed(1) + "km" : wm + "m";
-    return { m: wm, min: wmin, text: "약 도보 " + wmin + "분 · " + mTxt };
+    return { m: wm, min: wmin, walkMin: wmin, label: "도보", short: "약 도보 " + wmin + "분", text: "약 도보 " + wmin + "분 · " + mTxt };
   }
   window.walkInfo595 = walkInfo595;
   function decorateCards595() {
@@ -62679,11 +62768,12 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
       var c = findCall595(m[1]); if (!c) return;
       if (card.querySelector(".cc-exchip77") && !card.classList.contains("demo59")) card.classList.add("demo59");
       var ch1 = card.querySelector(".v594-ch1");
-      if (ch1 && mode === "walk") {
+      if (ch1) {
         var wk = walkInfo595(c);
         if (wk) {
           var distEl = ch1.querySelector(".v594-dist"), minEl = ch1.querySelector(".v594-min");
-          if (distEl && distEl.textContent !== ("약 도보 " + wk.min + "분")) distEl.textContent = "약 도보 " + wk.min + "분";
+          var wantTxt = wk.short || ((wk.label === "도보" || !wk.label) ? ("약 도보 " + wk.min + "분") : ("약 " + wk.label + " " + wk.min + "분"));
+          if (distEl && distEl.textContent !== wantTxt) distEl.textContent = wantTxt;
           if (minEl) { var mm = wk.m >= 1000 ? (wk.m / 1000).toFixed(1) + "km" : wk.m + "m"; if (minEl.textContent !== mm) minEl.textContent = mm; }
         }
       }
@@ -63085,11 +63175,18 @@ body.my-tab59 .app-header #v593-invite { display: none !important; }
     var hr = Number(window.homeRadius) || 300;
     var hrTxt = hr >= 99999 ? "전체" : (hr >= 1000 ? (hr / 1000) + "km" : hr + "m");
     var near = 0, best = 0, via = 0, direct = 0;
-    for (var i = 0; i < a.length; i++) {
-      var c = a[i]; if (!c || c.status !== "open") continue;
-      var d = Number(c.near_m) || 0;
-      try { if (typeof callDist59 === "function") d = Number(callDist59(c)) || d; } catch (e) {}
-      if (d && d > hr) continue;
+    /* v4.5.100 A11 — 동선 추천 건수는 홈 카드와 같은 배열(__v100HomeList: 필터·반경·정렬 반영) 하나만 셉니다.
+       그래서 "지금 300m 안 N건" = 실제 카드 수 = 실제+예시 머리 건수 = 지도 내 주변 픽 N과 같습니다. */
+    var list100 = (window.__v100HomeList && typeof window.__v100HomeList.length === "number") ? window.__v100HomeList : null;
+    var src100 = list100 || a;
+    for (var i = 0; i < src100.length; i++) {
+      var c = src100[i]; if (!c || c.status !== "open") continue;
+      if (!list100) {
+        var d = Number(c.near_m) || 0;
+        try { if (typeof window.prDist100 === "function") d = Number(window.prDist100(c).m) || d; } catch (e) {}
+        if (d && d > hr) continue;
+        try { if (typeof walkReady === "function" && !walkReady(c)) continue; } catch (e) {}
+      }
       near++;
       var net = Number(c.net != null ? c.net : Math.round((Number(c.price) || 0) * 0.89 / 10) * 10) || 0;
       if (net > best) best = net;
