@@ -19901,7 +19901,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v107</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v108</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33811,7 +33811,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.107 업데이트 · 애플식 미끄러지는 유리 탭바 · 톡 튕기는 스프링 알약 · 좌우 슬라이드 손맛", d: "2026.12.21", n: true,
+    { t: "v4.5.108 업데이트 · 픽존 지도 가격 핀 딥 네이비 · 선택 1개만 노랑 · N건 묶음 핀 노랑 숫자", d: "2026.12.21", n: true,
+      b: "픽존 지도 핀 시인성만 정밀하게 손봤습니다. 1) 기본 가격 핀을 딥 네이비(#0F1E3C) 바탕 + 순백(#FFFFFF) 굵은 글씨 + 1.5px 흰 외곽선 + 은은한 그림자로 바꿔 밝은 지도 위에서도 숫자가 1초 만에 꽂힙니다(카카오·리프렛 동일). 2) 눌러서 선택한 핀 1개만 쨍한 노랑(#FFC800) 바탕 + 딥 네이비(#0F1E3C) 굵은 글씨 + 2px 딥 네이비 테두리로 한눈에 튀게 커지고(scale 1.08) 맨 위로 떠오릅니다. 3) '7건'처럼 겹친 픽을 묶은 핀은 딥 네이비 원형 + 쨍한 노랑 숫자 + 2px 흰 테두리와 그림자로 일반 가격 핀과 한눈에 구분됩니다. 하단 유리 탭바(v4.5.107)·노란 경로선·내 위치 버튼·홈 카드·올리기 등 다른 영역은 그대로입니다.", k: ["딥 네이비 가격 핀", "노랑 선택 핀", "노랑 숫자 묶음 핀"] },
+    { t: "v4.5.107 업데이트 · 애플식 미끄러지는 유리 탭바 · 톡 튕기는 스프링 알약 · 좌우 슬라이드 손맛", d: "2026.12.21", n: false,
       b: "하단 5개 탭바만 정밀하게 손봤습니다. 1) 탭바를 반투명 액체 유리(blur 22px · saturate 185%)로 만들어 상단 1px 유리 하이라이트와 묵직한 플로팅 그림자를 넣었습니다. 2) 탭을 누르면 선택 알약이 이전 탭에서 새 탭까지 미끄러져 가다 살짝 넘어갔다가 젤리처럼 톡 튕기며 안착합니다. 3) 탭바 위를 손가락으로 좌우 슬라이드하면 알약이 손가락을 따라 움직이고 손을 뗀 자리의 탭으로 톡 튕겨 넘어갑니다(8px 이상 가로 이동부터 · 세로 스크롤과 충돌 없음). 가운데 + 올리기 버튼과 홈·지도·올리기·내 픽·내 정보의 다른 동작은 그대로입니다.",
     },
     { t: "v4.5.106 업데이트 · 30만 원 초과 고가품 기준 통일 · 금액 입력 실시간 합계 · 취소 사유 직접 입력", d: "2026.12.21", n: false,
@@ -33981,7 +33983,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.107")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.108")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44710,7 +44712,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.107") + " · 캐시 pickrun-shell-v107";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.108") + " · 캐시 pickrun-shell-v108";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -64800,5 +64802,91 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   try { window.updateTabPill(); } catch (e) {}
 })();
 </script>
+
+<!-- ══════════════════ v4.5.108 — 픽존 지도 가격 핀·묶음 핀 시인성 강화 (기본 딥네이비 / 선택 노랑 / 묶음 노랑 숫자) ══════════════════ -->
+<style id="v45108-css">
+/* 픽런 v4.5.108 — 오직 #tab-map 지도 핀(기본 가격 핀 · 선택 1개 핀 · N건 묶음 핀) 시인성만. 다른 영역 0줄 수정. */
+
+/* 1) 기본 가격 핀 — 딥 네이비 #0F1E3C 바탕 + 순백 #FFFFFF 굵은 글씨(800)
+      + 1.5px solid rgba(255,255,255,0.92) 외곽 + 은은한 그림자 (카카오·리프렛 동일) */
+#tab-map .kk-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body,
+#tab-map #leaflet-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body,
+#tab-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body {
+  background: #0F1E3C !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 8px rgba(15, 30, 60, 0.28) !important;
+}
+#tab-map .kk-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body b,
+#tab-map #leaflet-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body b,
+#tab-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body b {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+/* 폴백 벡터 지도(#map-zoom) 가격 핀 — 같은 딥 네이비 바탕 + 흰 글씨 */
+#tab-map #map-zoom .map-pin:not(.sel) .cap {
+  background: #0F1E3C !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 8px rgba(15, 30, 60, 0.28) !important;
+}
+#tab-map #map-zoom .map-pin:not(.sel) .cap::before { background: #FFC800 !important; box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.22) !important; }
+#tab-map #map-zoom .map-pin:not(.sel) .stem, #tab-map #map-zoom .map-pin:not(.sel) .foot { background: #0F1E3C !important; }
+
+/* 2) 선택된 딱 1개 핀(.sel) — 쨍한 노랑 #FFC800 바탕 + 딥 네이비 #0F1E3C 굵은 글씨
+      + 2px solid #0F1E3C 테두리 + scale(1.08) + 높은 z-index */
+#tab-map .kk-map .pr-pin.sel .pp-body,
+#tab-map #leaflet-map .pr-pin.sel .pp-body,
+#tab-map .pr-pin.sel .pp-body {
+  background: #FFC800 !important;
+  border: 2px solid #0F1E3C !important;
+  color: #0F1E3C !important;
+  box-shadow: 0 5px 14px rgba(15, 30, 60, 0.34), 0 0 0 2px rgba(255, 255, 255, 0.9) !important;
+  transform: translate(-50%, -115%) scale(1.08) !important;
+  transform-origin: 50% 100%;
+}
+#tab-map .kk-map .pr-pin.sel .pp-body b,
+#tab-map #leaflet-map .pr-pin.sel .pp-body b,
+#tab-map .pr-pin.sel .pp-body b {
+  color: #0F1E3C !important;
+  font-weight: 800 !important;
+}
+#tab-map .pr-pin.sel { z-index: 900 !important; }
+#tab-map #map-zoom .map-pin.sel { z-index: 9; }
+#tab-map #map-zoom .map-pin.sel .cap {
+  background: #FFC800 !important;
+  border: 2px solid #0F1E3C !important;
+  color: #0F1E3C !important;
+  font-weight: 800 !important;
+  box-shadow: 0 5px 14px rgba(15, 30, 60, 0.34), 0 0 0 2px rgba(255, 255, 255, 0.9) !important;
+  scale: 1.08 !important;
+  z-index: 9;
+}
+#tab-map #map-zoom .map-pin.sel .cap::before { background: #0F1E3C !important; box-shadow: none !important; }
+#tab-map #map-zoom .map-pin.sel .stem, #tab-map #map-zoom .map-pin.sel .foot { background: #0F1E3C !important; }
+
+/* 3) 'N건' 묶음 핀 — 딥 네이비 #0F1E3C 원형 + 쨍한 노랑 #FFC800 굵은 숫자 + 2px solid #FFFFFF 테두리 + 그림자 */
+#tab-map .kk-map .pr-pin.pp-cluster .pp-body,
+#tab-map #leaflet-map .pr-pin.pp-cluster .pp-body,
+#tab-map .pr-pin.pp-cluster .pp-body {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #0F1E3C !important;
+  border: 2px solid #FFFFFF !important;
+  color: #FFC800 !important;
+  box-shadow: 0 4px 10px rgba(15, 30, 60, 0.34), 0 0 0 1.5px rgba(15, 30, 60, 0.2) !important;
+}
+#tab-map .kk-map .pr-pin.pp-cluster .pp-body b,
+#tab-map #leaflet-map .pr-pin.pp-cluster .pp-body b,
+#tab-map .pr-pin.pp-cluster .pp-body b {
+  color: #FFC800 !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+}
+#tab-map .pr-pin.pp-cluster .pp-dot { display: none !important; }
+</style>
 </body>
 </html>
