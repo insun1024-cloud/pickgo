@@ -19913,7 +19913,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v122</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v123</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33936,7 +33936,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.122 업데이트 · 채팅방·목록 애플식 물리 스와이프 · 유리 바 · 완료 건 선택 삭제", d: "2026.12.21", n: true,
+    { t: "v4.5.123 업데이트 · 홈 카드 최고 실수령 1장 노랑 3px 띠 · 알약 무게 결합", d: "2026.12.21", n: true,
+      b: "픽런 홈 카드의 위계만 정밀하게 손봤습니다. 1) 물건 종류를 알려 주던 연회색 알약 배지 안에 무게를 함께 적었습니다 — '소형 · 1kg↓', '장보기 · 3kg↓'처럼 종류와 무게를 한 덩어리로 읽고, 무게 숫자만 딥 네이비(#0F1E3C) 굵은 글씨로 살짝 무게를 줬습니다. 새 줄을 늘리지 않아 카드 높이와 여백은 그대로이며, 무게 정보가 없는 픽은 기존처럼 종류만 보여 줍니다. 2) 현재 목록에서 실수령 금액이 가장 높은 카드 딱 1장에만 왼쪽 3px 노랑(#FFC800) 세로 띠를 둘렀습니다. 나머지 카드는 그대로 두어 '지금 제일 짭짤한 픽'이 첫눈에 꽂히고, 정렬을 바꾸거나 반경을 바꿔도 항상 가장 높은 카드 1장에만 띠가 따라갑니다. 알약은 기존 연회색 무테·13px 아이콘·높이 22px 그대로이고, 카드 테두리·간격·높이는 한 픽셀도 바꾸지 않았습니다.", k: ["알약 무게 결합", "최고가 카드 1장 노랑 띠", "카드 높이 그대로"] },
+    { t: "v4.5.122 업데이트 · 채팅방·목록 애플식 물리 스와이프 · 유리 바 · 완료 건 선택 삭제", d: "2026.12.21", n: false,
       b: "채팅방과 지난 픽 목록의 움직임·질감만 정밀하게 다듬었습니다. 1) 채팅방 열기·닫기 — 화면이 오른쪽에서 0.28초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 곡선으로 스윽 들어오고, 뒤로가기나 오른쪽 스와이프로 닫을 때는 오른쪽으로 스윽 빠져나갑니다. 2) 손가락 물리 스와이프 — 채팅방을 오른쪽으로 밀면 손가락 이동량에 1:1로 찰싹 따라오고, 천천히 밀면 천천히, 빠르게 튕기면 속도에 맞춰 남은 시간이 짧아지며 빠릿하게 빠져나갑니다. 조금만 밀다 놓으면 탄성 있게 제자리로 돌아옵니다. 3) 반투명 유리 상하단 바 — 상단 프로필·거래 요약 바와 하단 입력 바를 반투명 유리(blur 18px·saturate 180%)로 바꿔 뒤로 지나가는 말풍선이 은은하게 비쳐 보입니다. 픽런 딥 네이비·노랑 시그니처 톤은 그대로입니다. 4) 완료·취소된 지난 픽 목록 정리 — 행을 왼쪽으로 밀면 오른쪽 둥근 삭제 버튼이 따라 나오고, 상단 [선택]을 눌러 여러 건을 체크한 뒤 [선택 삭제]로 한 번에 정리합니다. 진행 중인 픽과 이용 확인증은 실수로 지울 수 없게 보호했으며, 삭제한 기록은 이 기기에 저장되어 새로고침해도 유지되고 [전체 복원]으로 되살릴 수 있습니다. 픽존 지도와 다른 탭의 터치·제스처는 건드리지 않았습니다.", k: ["물리 속도 스와이프", "반투명 유리 상하단 바", "완료 건 선택 삭제"] },
     { t: "v4.5.121 업데이트 · 오프닝 한글 '픽런' 로고 바로 밑에 바짝 정렬", d: "2026.12.21", n: false,
       b: "앱을 처음 켤 때 나오는 오프닝 화면의 로고와 이름 글씨만 정밀하게 다듬었습니다. 1) 한 줄에 나란히 있던 한글 '픽런'과 노란 영문 표기를 정리하고, 딥 네이비(#0F1E3C) 굵은 한글 '픽런' 하나만 남겨 흰 바탕에서도 또렷하게 읽히도록 했습니다. 2) P 로고와 '픽런' 글씨 사이 간격을 14px로 바짝 당겨 로고와 이름이 한 덩어리로 딱 붙어 보이게 정렬했습니다. 3) 기존 오프닝의 1.5초 스윽 모션과 터치 즉시 건너뛰기, 무음, 같은 세션 1회 규칙은 그대로이며 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["한글 '픽런'만", "로고 바로 밑 14px", "기존 스윽 모션 유지"] },
@@ -34136,7 +34138,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.122")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.123")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44906,7 +44908,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.122") + " · 캐시 pickrun-shell-v122";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.123") + " · 캐시 pickrun-shell-v123";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -57890,7 +57892,7 @@ body.v589-lock { overflow: hidden !important; }
   color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .v589-x svg { width: 20px; height: 20px; }
-/* v4.5.122 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
+/* v4.5.123 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형 (같은 높이·패딩·구조) */
 .v589-big {
   width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;
   padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;
@@ -66747,6 +66749,261 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   setTimeout(function () { try { decorateAll(); } catch (e) {} }, 600);
   setTimeout(function () { try { decorateAll(); } catch (e) {} }, 1800);
   setTimeout(function () { try { decorateAll(); } catch (e) {} }, 3200);
+})();
+</script>
+
+<style id="v45123-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.123 — 홈 카드 위계: 알약 안에 무게 결합 + 최고 실수령 카드 딱 1장 노랑 3px 띠
+   · 기존 .v118-kind-pill(연회색 무테 #F1F5F9 · 13px 아이콘 · h22 · 11.5px/700) 그대로
+   · 종류 · 무게 — 구분점 #94A3B8 · 무게만 #0F1E3C / 800 · 배지 테두리 0
+   · 최고 실수령 카드 1장(동가 시 첫 번째)에만 왼쪽 3px #FFC800 세로 띠
+   ══════════════════════════════════════════════════════════════════════════ */
+.v118-kind-pill .v123-sep {
+  color: #94A3B8;
+  font-weight: 700;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.v118-kind-pill .v123-wt {
+  color: #0F1E3C;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  flex: 0 0 auto;
+}
+/* 최고 실수령 카드 딱 1장 — 왼쪽 3px 노랑 띠 · 카드 둥금(16px)·overflow hidden 안쪽으로 깔끔히 클리핑 */
+#tab-calls #call-list .call-card.v2.v123-top-band {
+  position: relative;
+}
+#tab-calls #call-list .call-card.v2.v123-top-band::before {
+  content: "" !important;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #FFC800;
+  border-radius: 16px 0 0 16px;
+  pointer-events: none;
+  z-index: 2;
+}
+</style>
+
+<script id="v45123-script">
+(function () {
+  "use strict";
+  /* v4.5.123 — 홈 카드 최고 실수령 1장 노랑 3px 띠 + 알약 무게 결합
+     · v4.5.118 알약(.v118-kind-pill) 안에만 [종류] · [무게]를 덧붙입니다(새 줄·새 배지 0)
+     · 카드 높이·간격·1px 테두리 불변, 나머지 카드에는 띠 0개
+     · 정렬·반경·필터가 바뀌어 다시 그릴 때마다 가장 높은 카드 1장에만 띠를 옮깁니다. */
+  function $(id) { return document.getElementById(id); }
+  function list123() { return $("call-list"); }
+
+  /* ── 1) 무게 문자열 정규화 — "한 손(1kg↓)"→1kg↓ · "1kg 이하"→1kg↓ · "에코백(3kg↓)"→3kg↓ */
+  function weightParts123(c) {
+    if (!c) return [];
+    var parts = [];
+    var raw = String(c.weight || "").trim();
+    if (!raw) {
+      try { var p = (typeof callParts === "function") ? callParts(c) : null; if (p && p.weight) raw = String(p.weight).trim(); } catch (e) {}
+    }
+    var kg = Number(c.weight_kg) || 0;
+    var big = "";
+    if (raw) {
+      var mp = raw.match(/[\(（]\s*([^\)）]+)\s*[\)）]/);
+      var src = mp ? mp[1] : raw;
+      var m = src.match(/(\d+(?:\.\d+)?)\s*(kg|g)\s*(?:이하|미만|↓|까지|내외)?/i);
+      if (m) {
+        var num = m[1].replace(/\.0+$/, "");
+        var unit = m[2].toLowerCase() === "g" ? "g" : "kg";
+        big = num + unit + "↓";
+      } else if (/(대형|큰\s*짐|냉장고|TV|가구|세탁기)/i.test(raw)) {
+        big = "대형";
+      }
+    }
+    if (!big && kg > 0) {
+      big = String(kg).replace(/\.0+$/, "") + "kg↓";
+    }
+    if (big && big !== "대형") parts.push(big);
+    var peopleN = Math.max(0, Number(c.people_needed) || 0);
+    if (Number(c.two_person) && peopleN < 2) peopleN = 2;
+    if (!peopleN && raw) {
+      var mi = raw.match(/(^|\D)(\d+)\s*인/);
+      if (mi) peopleN = Number(mi[2]) || 0;
+    }
+    if (peopleN >= 2) parts.push(peopleN + "인");
+    if (Number(c.large_item) || big === "대형") {
+      if (parts.indexOf("대형") === -1) parts.push("대형");
+    }
+    return parts;
+  }
+  window.v123WeightParts = weightParts123;
+  window.v123WeightText = function (c) { return weightParts123(c).join(" · "); };
+
+  function findCall123(id) {
+    if (!id) return null;
+    try {
+      if (typeof allCalls !== "undefined" && allCalls) {
+        for (var i = 0; i < allCalls.length; i++) if (allCalls[i] && allCalls[i].id === id) return allCalls[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+  function cardId123(card) {
+    var m = String((card && card.getAttribute && card.getAttribute("onclick")) || "").match(/openCallSheet\('([^']+)'\)/);
+    if (m) return m[1];
+    var el = card ? card.querySelector("[data-cid]") : null;
+    return el ? (el.getAttribute("data-cid") || "") : "";
+  }
+
+  function paintPill123(pill, parts) {
+    if (!pill) return;
+    var key = parts.join(" · ");
+    if ((pill.getAttribute("data-wt") || "") === key) return;
+    /* 이전 v123 조각 정리 — 공백 텍스트 노드는 flex에서 렌더되지 않고 문장 읽기용으로만 남습니다 */
+    var kids = Array.prototype.slice.call(pill.childNodes);
+    for (var i = 0; i < kids.length; i++) {
+      var n = kids[i];
+      if (n.nodeType === 3) { pill.removeChild(n); continue; }
+      if (n.nodeType === 1 && n.classList && (n.classList.contains("v123-sep") || n.classList.contains("v123-wt"))) pill.removeChild(n);
+    }
+    if (parts.length) {
+      var frag = document.createDocumentFragment();
+      for (var j = 0; j < parts.length; j++) {
+        var sep = document.createElement("span");
+        sep.className = "v123-sep";
+        sep.textContent = "·";
+        sep.setAttribute("aria-hidden", "true");
+        var wt = document.createElement("b");
+        wt.className = "v123-wt";
+        wt.textContent = parts[j];
+        frag.appendChild(document.createTextNode(" "));
+        frag.appendChild(sep);
+        frag.appendChild(document.createTextNode(" "));
+        frag.appendChild(wt);
+      }
+      pill.appendChild(frag);
+    }
+    if (key) pill.setAttribute("data-wt", key); else pill.removeAttribute("data-wt");
+  }
+
+  function decoCard123(card) {
+    if (!card) return;
+    var pill = card.querySelector(".v118-kind-pill");
+    if (!pill) return;
+    var c = findCall123(cardId123(card));
+    paintPill123(pill, weightParts123(c));
+  }
+
+  /* ── 2) 최고 실수령 카드 딱 1장 왼쪽 3px 노랑 띠 (동가 시 첫 번째) ── */
+  function markTop123() {
+    var list = list123();
+    if (!list) return null;
+    var cards = list.querySelectorAll(".call-card.v2");
+    var best = null, bestNet = -1;
+    for (var i = 0; i < cards.length; i++) {
+      var num = cards[i].querySelector(".cc-net74 b.num");
+      var t = num ? String(num.textContent || "").replace(/[^0-9.]/g, "") : "";
+      var v = t ? parseFloat(t) : NaN;
+      if (!isFinite(v)) v = -1;
+      if (v > bestNet) { bestNet = v; best = cards[i]; }
+    }
+    for (var j = 0; j < cards.length; j++) {
+      var on = !!(best && cards[j] === best && bestNet >= 0);
+      if (on) cards[j].classList.add("v123-top-band");
+      else cards[j].classList.remove("v123-top-band");
+    }
+    window.__v123Top = best ? { id: cardId123(best), net: bestNet } : null;
+    return window.__v123Top;
+  }
+  window.v123MarkTop = markTop123;
+
+  var busy123 = false;
+  function runAll123() {
+    if (busy123) return;
+    busy123 = true;
+    try {
+      var list = list123();
+      if (list) {
+        var cards = list.querySelectorAll(".call-card.v2");
+        for (var i = 0; i < cards.length; i++) decoCard123(cards[i]);
+      }
+      markTop123();
+      decoSheet123();
+    } finally { busy123 = false; }
+  }
+  window.v123Decorate = runAll123;
+
+  /* ── 3) 상세 시트 알약에도 같은 무게 결합 ── */
+  var sheetId123 = "";
+  function decoSheet123() {
+    var body = $("call-sheet-body");
+    if (!body) return;
+    var lab = body.querySelector(".v118-sheet-label");
+    if (!lab) return;
+    var pill = lab.querySelector(".v118-kind-pill");
+    if (!pill) return;
+    var c = findCall123(sheetId123);
+    if (!c) return;
+    paintPill123(pill, weightParts123(c));
+  }
+
+  /* ── 4) 다시 그리기·정렬·반경·필터 변경을 모두 따라갑니다 ── */
+  var prevRender123 = window.renderCalls;
+  if (typeof prevRender123 === "function" && !prevRender123.__v123) {
+    var wrappedRC123 = function () {
+      var r = prevRender123.apply(this, arguments);
+      try { runAll123(); } catch (e) {}
+      setTimeout(function () { try { runAll123(); } catch (e) {} }, 0);
+      setTimeout(function () { try { runAll123(); } catch (e) {} }, 90);
+      setTimeout(function () { try { runAll123(); } catch (e) {} }, 260);
+      return r;
+    };
+    wrappedRC123.__v123 = 1;
+    window.renderCalls = wrappedRC123;
+  }
+  var prevOpen123 = window.openCallSheet;
+  if (typeof prevOpen123 === "function" && !prevOpen123.__v123) {
+    var wrappedOpen123 = function (id) {
+      sheetId123 = String(id || "");
+      var r = prevOpen123.apply(this, arguments);
+      setTimeout(function () { try { decoSheet123(); } catch (e) {} }, 60);
+      setTimeout(function () { try { decoSheet123(); } catch (e) {} }, 160);
+      return r;
+    };
+    wrappedOpen123.__v123 = 1;
+    window.openCallSheet = wrappedOpen123;
+  }
+
+  function hook123() {
+    try {
+      var list = list123();
+      if (list && !list.__v123Obs) {
+        list.__v123Obs = new MutationObserver(function () {
+          if (list.__v123T) clearTimeout(list.__v123T);
+          list.__v123T = setTimeout(function () { try { runAll123(); } catch (e) {} }, 0);
+        });
+        list.__v123Obs.observe(list, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    try {
+      var csb = $("call-sheet-body");
+      if (csb && !csb.__v123Obs) {
+        csb.__v123Obs = new MutationObserver(function () {
+          if (csb.__v123T) clearTimeout(csb.__v123T);
+          csb.__v123T = setTimeout(function () { try { decoSheet123(); } catch (e) {} }, 0);
+        });
+        csb.__v123Obs.observe(csb, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    try { runAll123(); } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook123);
+  else hook123();
+  setTimeout(function () { try { runAll123(); } catch (e) {} }, 500);
+  setTimeout(function () { try { runAll123(); } catch (e) {} }, 1400);
+  setTimeout(function () { try { runAll123(); } catch (e) {} }, 2800);
 })();
 </script>
 
