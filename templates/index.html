@@ -9315,14 +9315,18 @@
   .pr-pin.pp-cluster .pp-body b { color: #FFFFFF; font-size: 12px; }
   .pr-pin.pp-cluster .pp-dot { width: 5px; height: 5px; background: #FFC800 !important; }
   .pr-pin.pp-cluster .pp-body::after { display: none; }
-  #cluster-list .mcall { width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; background: #FFFFFF; border: 1px solid #EDEFF2; border-radius: 12px; }
-  #cluster-list .mcall .mc-body { flex: 1; min-width: 0; }
-  #cluster-list .mcall .mc-l1 b { display: block; font-size: 14px; font-weight: 600; color: #181A1F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #cluster-list .mcall .mc-l2 { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #70737C; }
-  #cluster-list .mcall .m53-price { flex: 0 0 auto; text-align: right; }
-  #cluster-list .mcall .m59-amt { display: block; font-size: 15px; font-weight: 700; color: #181A1F; }
-  #cluster-list .mcall .m59-amt i { font-style: normal; font-size: 12px; font-weight: 600; margin-left: 1px; }
-  #cluster-list .mcall .m59-net { display: block; margin-top: 1px; font-size: 12px; font-style: normal; font-weight: 500; color: #70737C; }
+  /* v4.5.111 — '이 근처 픽 N건' 시트 목록: 얇은 구분선 목록 → 넉넉한 개별 미니 카드(13px 14px · #E5E7EB · 14px 둥글기 · 8px 간격) + 제목↔금액 14px 여유 */
+  #cluster-list { display: flex; flex-direction: column; gap: 8px; }
+  #cluster-list .mcall { width: 100%; flex: 0 0 auto; display: flex; align-items: center !important; justify-content: space-between; gap: 0 !important; padding: 13px 14px !important; margin: 0 !important; text-align: left; background: #FFFFFF !important; border: 1px solid #E5E7EB !important; border-radius: 14px !important; box-shadow: none !important; transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
+  #cluster-list .mcall:active { transform: scale(0.985); background: #F7F8FA !important; border-color: #DDE2E8 !important; }
+  #cluster-list .mcall .mc-body { flex: 1 1 0%; min-width: 0; padding-right: 14px; }
+  #cluster-list .mcall .mc-l1 { display: block; min-width: 0; }
+  #cluster-list .mcall .mc-l1 b { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal !important; overflow: hidden !important; text-overflow: clip !important; overflow-wrap: anywhere; word-break: keep-all; text-wrap: pretty; font-size: 15px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; color: #191F28; }
+  #cluster-list .mcall .mc-l2 { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; line-height: 1.3; color: #6B7280; }
+  #cluster-list .mcall .m53-price { flex: 0 0 auto; flex-shrink: 0; text-align: right; }
+  #cluster-list .mcall .m59-amt { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; color: #191F28; font-variant-numeric: tabular-nums; }
+  #cluster-list .mcall .m59-amt i { font-style: normal; font-size: 13px; font-weight: 700; margin-left: 1px; }
+  #cluster-list .mcall .m59-net { display: block; margin-top: 2px; font-size: 12px; font-style: normal; font-weight: 500; color: #6B7280; white-space: nowrap; }
   /* v4.5.60 P0-4 — 지연 보상 차감: 수락 전 고지 · 진행 중 배너 · 규칙 시트 */
   .delay-note60 {
     display: flex; align-items: flex-start; gap: 7px; margin: 4px 0 8px;
@@ -19901,7 +19905,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v110</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v111</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -33868,7 +33872,9 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.110 업데이트 · 하단 탭바 노란 알약이 아이콘·글씨를 한 번에 감싸도록 정렬", d: "2026.12.21", n: true,
+    { t: "v4.5.111 업데이트 · 이 근처 픽 N건 시트 목록을 넉넉한 개별 카드형으로 정리", d: "2026.12.21", n: true,
+      b: "픽존 지도에서 N건 묶음 핀을 눌렀을 때 열리는 이 근처 픽 목록만 정밀하게 손봤습니다. 다닥다닥 붙어 있던 얇은 줄 대신 항목마다 여백 있는 개별 미니 카드(둥근 모서리 14px · 연한 회색 테두리 · 카드 사이 8px 간격)로 분리해 고르기 쉬워졌습니다. 긴 제목은 카드 안에서 최대 2줄까지 자연스럽게 줄바꿈되어 금액과 절대 겹치지 않고, 제목·거리/시간·금액(굵은 17px, 숫자 폭 고정)·실수령이 한눈에 읽히도록 크기와 간격을 정돈했습니다. 카드를 누르면 부드럽게 눌리는 손맛과 함께 해당 픽 상세 시트가 그대로 열립니다. 홈 카드·지도 핀·하단 유리 탭바(v4.5.110)·올리기 등 다른 영역은 그대로입니다.", k: ["개별 카드형 목록", "제목·금액 간격", "묶음 핀 시트"] },
+    { t: "v4.5.110 업데이트 · 하단 탭바 노란 알약이 아이콘·글씨를 한 번에 감싸도록 정렬", d: "2026.12.21", n: false,
       b: "하단 탭바의 노란 유리 알약 크기와 위치만 정밀하게 손봤습니다. 알약이 탭 칸 높이에 맞게 위아래 5px 여백을 두고 아이콘은 물론 아래 글씨(픽 잡기·픽존 지도·내 픽·내 정보)까지 여유 있게 감싸며, 4개 탭 모두에서 알약 중심이 탭 정중앙과 0.5px 이내로 맞습니다(360px 좁은 화면 포함). 알약 모서리 둥글기도 탭바 둥글기(24px)와 어울리는 19px로 맞췄습니다. v4.5.107의 미끄러지다 톡 튕기는 스프링 손맛·좌우 슬라이드·반투명 유리 질감, 가운데 + 올리기, P가방, 내 픽 배지, v4.5.105 지도 탭바와 다른 모든 화면은 그대로입니다.", k: ["노란 알약 정렬", "아이콘+글씨 감싸기", "19px 둥글기"] },
     { t: "v4.5.109 업데이트 · 나침반 90초 캐시 우회 · 112 확인 모달 · 방해금지 시간 피커 제목 · AI 요금 산수 일치", d: "2026.12.21", n: false,
       b: "4가지만 정밀하게 손봤습니다. 1) 홈·올리기 나침반을 직접 누르면 90초 캐시를 건너뛰고 항상 최신 GPS 좌표를 새로 받아 서버 주소 검색(/api/reverse-geocode)으로 이동한 동네 주소를 바로 보여 줍니다. 2) 112 통화 연결 버튼은 바로 전화를 걸지 않고 '112 긴급신고 전화를 걸까요?' 최종 확인([취소] / [112 전화 걸기])을 한 번 더 거칩니다. 3) 알림 설정의 방해금지 시작·종료 시간을 고를 때 시간 선택기 제목·안내·미리보기가 방해금지에 맞게 바뀌고 도착 마감용 빠른 선택은 숨깁니다. 4) AI 도우미의 요금·수수료·실수령 예시를 실제 정산 공식(최소 3,400원 + 안심이용료 500원, 11% 수수료, 10원 단위 반올림 3,030원)과 한 글자도 어긋나지 않게 맞췄습니다." },
@@ -34044,7 +34050,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.110")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.111")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44793,7 +44799,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.110") + " · 캐시 pickrun-shell-v110";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.111") + " · 캐시 pickrun-shell-v111";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
