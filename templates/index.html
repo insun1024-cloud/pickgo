@@ -19901,7 +19901,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v106</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v107</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -19909,7 +19909,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     </div>
   </div>
 
-  <nav class="tabbar" role="tablist" aria-label="주요 메뉴">    <span class="tab-pill" id="tab-pill" aria-hidden="true"></span>
+  <nav class="tabbar" role="tablist" aria-label="주요 메뉴">    <span class="tab-pill v107-tab-pill" id="tab-pill" aria-hidden="true"></span>
     <button type="button" class="tab-btn active" data-tab="calls" role="tab" aria-selected="true" id="tab-calls-btn"><span class="tab-hl" aria-hidden="true"></span>
       <!-- v4.5.92 1) 픽 잡기 — 대칭 둥근 손잡이 시그니처 가방 + 노란 포인트(노란 아치 손잡이 · 노란 채움 라벨).
            24그리드 순수 벡터 SVG · 선 2 · 둥근 끝/모서리. 1,000배 확대에도 안 깨짐(래스터·이미지·이모지 0) -->
@@ -33811,7 +33811,10 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.106 업데이트 · 30만 원 초과 고가품 기준 통일 · 금액 입력 실시간 합계 · 취소 사유 직접 입력", d: "2026.12.21", n: true,
+    { t: "v4.5.107 업데이트 · 애플식 미끄러지는 유리 탭바 · 톡 튕기는 스프링 알약 · 좌우 슬라이드 손맛", d: "2026.12.21", n: true,
+      b: "하단 5개 탭바만 정밀하게 손봤습니다. 1) 탭바를 반투명 액체 유리(blur 22px · saturate 185%)로 만들어 상단 1px 유리 하이라이트와 묵직한 플로팅 그림자를 넣었습니다. 2) 탭을 누르면 선택 알약이 이전 탭에서 새 탭까지 미끄러져 가다 살짝 넘어갔다가 젤리처럼 톡 튕기며 안착합니다. 3) 탭바 위를 손가락으로 좌우 슬라이드하면 알약이 손가락을 따라 움직이고 손을 뗀 자리의 탭으로 톡 튕겨 넘어갑니다(8px 이상 가로 이동부터 · 세로 스크롤과 충돌 없음). 가운데 + 올리기 버튼과 홈·지도·올리기·내 픽·내 정보의 다른 동작은 그대로입니다.",
+    },
+    { t: "v4.5.106 업데이트 · 30만 원 초과 고가품 기준 통일 · 금액 입력 실시간 합계 · 취소 사유 직접 입력", d: "2026.12.21", n: false,
       b: "지적된 위험 요소·디테일 3가지만 정밀하게 반영했습니다. 1) 고가품 기준을 하나로 통일 — FAQ·도움말·픽 올리기 체크박스·약관 요약·약관에서 서로 달랐던 표기를 '30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등 운반 불가' 하나로 맞췄습니다. 픽러너의 고의·중과실로 운송 중 파손·분실된 물품은 권장 상한 1건당 30만 원 범위에서 픽러너 본인이 배상하며(회사 직접 배상 아님), '고가품은 회사 배상 제외 동의 후 이용' 문구는 걷어냈습니다. 2) 금액 입력 실시간 합계 — 올리기 3단계 금액 입력창에서 숫자를 치거나 지우는 즉시(포커스 이동 없이) 심부름비·안심이용료·요청자 부담 총액·픽러너 실수령이 1원 오차 없이 바로 바뀝니다. 최소 심부름비 3,400원 하한은 자동으로 덮어쓰지 않고 노란 안내와 [최소 N원으로 맞추기]로 그대로 유지하며, 패스트런·번개픽 +1,000원 계산도 그대로입니다. 3) 취소 사유 '직접 입력' — 요청자 취소 사유 시트와 픽러너 현장 사유 시트 맨 아래에 [직접 입력] 칸을 추가했습니다. 고르면 짧은 입력칸이 열리고 2자 이상 적어야 제출할 수 있으며, 입력한 사유가 서버에 저장됩니다. 상단 P 로고·하단 P가방·5개 탭·v4.5.97~105 수정은 그대로입니다.", k: ["고가품 기준 통일", "실시간 합계", "취소 사유 직접 입력"] },
     { t: "v4.5.105 업데이트 · 지도 노란 경로선 · 흰 가격 핀 · 선택 1개만 노랑 · 내 위치 표시 · 탭바 유지", d: "2026.12.21", n: false,
       b: "디자인 3번(픽존 지도)과 지도 버그만 정밀하게 반영했습니다. 1) 지도 위 내 동선 경로선을 파랑에서 쨍한 시그니처 노랑(#FFC800)으로 바꿨습니다. 2) 가격 핀은 흰 바탕(#FFFFFF) + #191F28 굵은 글씨 + 1px #D1D5DB 테두리로 정돈하고, 눌러 선택한 핀 1개만 노랑(#FFC800) 바탕 + 딥 네이비(#0F1E3C) 1.5px 테두리로 강조합니다. 3) 검색창에 가려 보이지 않던 [내 위치] 버튼을 지도 왼쪽 아래 시트 위로 꺼내고, 핀·시트와 겹치면 비켜 서게 했습니다. 4) 없는 동네를 검색하거나 0건이어도 하단 5탭바(픽 잡기·픽존 지도·올리기·내 픽·내 정보)가 사라지지 않습니다. 5) 경로 없이 [가는 길 픽]을 누르면 안내와 [경로 넣기] 1개만 보여 주고, 예시 픽 요약 카드에는 무반응 [담기]를 남기지 않습니다. 6) 핀을 눌러도 지도를 통째로 다시 그리지 않고, GPS·경로 갱신 때도 카메라가 튕기지 않아 출발·도착 핀이 그대로 유지됩니다(홈 카드·올리기·FAQ·로그인 등 다른 영역은 그대로).",
@@ -33978,7 +33981,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.106")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.107")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44707,7 +44710,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.106") + " · 캐시 pickrun-shell-v106";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.107") + " · 캐시 pickrun-shell-v107";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -64439,5 +64442,363 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
 
 
 <!-- v4579-end -->
+
+<!-- ══════════════════ v4.5.107 — 하단 5탭 액체 유리 · 미끄러지는 스프링 알약 · 좌우 슬라이드 손맛 ══════════════════ -->
+<style id="v45107-css">
+/* 픽런 v4.5.107 — 오직 하단 5개 탭바(.tabbar) 유리 질감·스프링 알약·좌우 슬라이드만. 다른 영역 0줄 수정. */
+
+/* ── 1) 하단 플로팅 유리 알약 바 — 반투명 액체 유리(liquid glass) ─────────── */
+.device .tabbar,
+.tabbar {
+  background:
+    radial-gradient(120% 150% at 16% 0%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.42) 38%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.78) 46%, rgba(255, 255, 255, 0.74) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow:
+    0 0 0 0.5px rgba(15, 26, 42, 0.10),
+    0 18px 38px rgba(15, 26, 42, 0.16),
+    0 6px 14px rgba(15, 26, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -10px 18px rgba(15, 26, 42, 0.035) !important;
+  touch-action: pan-y !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* ── 2) 미끄러지다 끝에서 톡 튕기는 스프링 알약 캡슐 ──────────────────────── */
+.device .tabbar .tab-pill,
+.tabbar .tab-pill,
+.tabbar #tab-pill.v107-tab-pill,
+.tabbar #tab-pill.v107-tab-pill.on {
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 7px !important;
+  height: 44px !important;
+  width: 62px;
+  z-index: 0 !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  background:
+    radial-gradient(110% 160% at 24% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.32) 44%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.10) 42%, rgba(255, 200, 0, 0.14) 100%),
+    rgba(255, 200, 0, 0.16) !important;
+  box-shadow:
+    0 6px 16px rgba(255, 200, 0, 0.22),
+    0 2px 6px rgba(15, 26, 42, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 5px rgba(255, 200, 0, 0.12) !important;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width;
+  transform: translate3d(10px, 0, 0);
+  transform-origin: 50% 60%;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.18s ease !important;
+  overflow: hidden;
+}
+.tabbar #tab-pill.v107-tab-pill.on { opacity: 1 !important; }
+.tabbar #tab-pill.v107-tab-pill.v107-dragging {
+  transition: none !important;
+  box-shadow:
+    0 10px 22px rgba(255, 200, 0, 0.30),
+    0 4px 10px rgba(15, 26, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+.tabbar #tab-pill.v107-tab-pill.v107-snap { transition: none !important; }
+/* 먼 탭으로 건너갈 때는 오버슈트를 살짝만(최대 약 8px) — 알약이 바 밖으로 튀어나가지 않게 */
+.tabbar #tab-pill.v107-tab-pill.on.v107-long,
+.tabbar #tab-pill.v107-tab-pill.v107-long {
+  transition-timing-function:
+    cubic-bezier(0.34, 1.28, 0.64, 1),
+    cubic-bezier(0.34, 1.28, 0.64, 1),
+    ease !important;
+}
+
+@keyframes v107Jelly {
+  0%   { transform: translate3d(var(--v107-x, 10px), 0, 0) scale(1, 1); }
+  36%  { transform: translate3d(var(--v107-x, 10px), 0, 0) scaleX(1.08) scaleY(0.95); }
+  62%  { transform: translate3d(var(--v107-x, 10px), 0, 0) scaleX(0.975) scaleY(1.03); }
+  82%  { transform: translate3d(var(--v107-x, 10px), 0, 0) scaleX(1.015) scaleY(0.988); }
+  100% { transform: translate3d(var(--v107-x, 10px), 0, 0) scale(1, 1); }
+}
+.tabbar #tab-pill.v107-tab-pill.v107-jelly {
+  animation: v107Jelly 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* 손가락이 지나가는 탭 — 살짝 먼저 깨어나는 하이라이트 · 아이콘 스프링 */
+.tabbar .tab-btn.v107-hot > svg,
+.tabbar .tab-btn.v107-hot .ic,
+.tabbar .tab-btn.v107-hot .duo,
+.tabbar .tab-btn.v107-hot > span:last-child {
+  color: #191F28 !important;
+  --i1: #191F28 !important; --i2: #191F28 !important;
+}
+.tabbar .tab-btn { -webkit-tap-highlight-color: transparent; }
+.tabbar .tab-btn > svg, .tabbar .tab-btn .ic, .tabbar .tab-btn .duo,
+.tabbar .tab-btn > span:last-child {
+  transition: color 0.16s ease, opacity 0.16s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+/* ── 3) 모션 최소화 설정 대응 ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .tabbar #tab-pill.v107-tab-pill,
+  .tabbar #tab-pill.v107-tab-pill.on {
+    transition: none !important;
+    animation: none !important;
+  }
+  .tabbar .tab-btn > svg, .tabbar .tab-btn .ic, .tabbar .tab-btn .duo,
+  .tabbar .tab-btn > span:last-child { transition: none !important; }
+}
+</style>
+
+<script id="v45107-script">
+/* v4.5.107 — 하단 5탭 액체 유리 · 미끄러지다 톡 튕기는 스프링 알약 · 탭바 좌우 슬라이드 손맛 */
+(function () {
+  var nav = document.querySelector(".tabbar");
+  var pill = document.getElementById("tab-pill");
+  if (!nav || !pill) return;
+  pill.classList.add("v107-tab-pill");
+
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+
+  var st = {
+    x: -1, w: -1, initialized: false, dragging: false,
+    suppressClick: false, endTimer: 0, jellyTimer: 0, drag: null
+  };
+  var SLIDE_MS = 420;
+
+  function regularBtns() {
+    return Array.prototype.slice.call(nav.querySelectorAll(".tab-btn")).filter(function (b) {
+      return !b.classList.contains("center");
+    });
+  }
+  function isCenter(btn) { return !!(btn && btn.classList.contains("center")); }
+  function activeRegular() { return nav.querySelector(".tab-btn.active:not(.center)"); }
+  function targetFor(btn) { return { x: btn.offsetLeft + 4, w: Math.max(btn.offsetWidth - 8, 0) }; }
+
+  function clearJelly() {
+    clearTimeout(st.jellyTimer);
+    pill.classList.remove("v107-jelly");
+  }
+  function playJelly() {
+    if (reduce) return;
+    clearJelly();
+    void pill.offsetWidth;
+    pill.classList.add("v107-jelly");
+    st.jellyTimer = setTimeout(function () { pill.classList.remove("v107-jelly"); }, 460);
+  }
+  function applyTarget(tgt) {
+    st.x = tgt.x; st.w = tgt.w;
+    try { pill.style.removeProperty("left"); } catch (e) {}
+    pill.style.setProperty("--v107-x", tgt.x + "px");
+    pill.style.width = tgt.w + "px";
+    pill.style.transform = "translate3d(" + tgt.x + "px, 0, 0)";
+  }
+  function place(btn, opts) {
+    opts = opts || {};
+    if (!btn || isCenter(btn) || !btn.offsetWidth) {
+      pill.classList.remove("on");
+      return;
+    }
+    var tgt = targetFor(btn);
+    var same = st.initialized && Math.abs(tgt.x - st.x) < 0.5 && Math.abs(tgt.w - st.w) < 0.5;
+    if (same && !opts.force) {
+      // 같은 자리 재호출은 진행 중인 미끄러짐·톡 바운스를 건드리지 않습니다.
+      if (!pill.classList.contains("on")) pill.classList.add("on");
+      if (opts.jelly) playJelly();
+      return;
+    }
+    if (opts.snap || reduce || !st.initialized) {
+      clearTimeout(st.endTimer);
+      clearJelly();
+      pill.classList.remove("v107-long");
+      pill.classList.add("v107-snap");
+      pill.classList.add("on");
+      applyTarget(tgt);
+      void pill.offsetWidth;
+      pill.classList.remove("v107-snap");
+      st.initialized = true;
+      if (opts.jelly) playJelly();
+      return;
+    }
+    clearTimeout(st.endTimer);
+    clearJelly();
+    pill.classList.add("on");
+    pill.classList.toggle("v107-long", Math.abs(tgt.x - st.x) > 80);
+    applyTarget(tgt);           // CSS transition: 미끄러지다 살짝 오버슈트
+    st.initialized = true;
+    st.endTimer = setTimeout(function () {
+      pill.classList.remove("v107-long");
+      playJelly();
+    }, SLIDE_MS);
+  }
+
+  /* 기존 updateTabPill 자리를 그대로 이어받아 — 모든 탭 전환이 이 스프링 알약을 씁니다 */
+  window.updateTabPill = function () {
+    var btn = nav.querySelector(".tab-btn.active");
+    if (!btn || isCenter(btn) || !btn.offsetWidth) { pill.classList.remove("on"); return; }
+    var wasOn = pill.classList.contains("on");
+    place(btn, wasOn ? {} : { force: true });
+  };
+  window.v107PlaceTabPill = function () { window.updateTabPill(); };
+
+  /* 리사이즈·회전·폰트 로딩 뒤 자동 재정렬 */
+  function reposition() {
+    if (st.dragging) return;
+    var btn = activeRegular();
+    if (!btn) return;
+    if (!pill.classList.contains("on")) { place(btn, { force: true }); return; }
+    var tgt = targetFor(btn);
+    if (Math.abs(tgt.x - st.x) < 0.5 && Math.abs(tgt.w - st.w) < 0.5) return;
+    place(btn, { snap: true, force: true });
+  }
+  window.addEventListener("resize", function () { setTimeout(reposition, 80); });
+  window.addEventListener("orientationchange", function () { setTimeout(reposition, 260); });
+  if (window.ResizeObserver) {
+    try {
+      var ro = new ResizeObserver(function () { reposition(); });
+      ro.observe(nav);
+      regularBtns().forEach(function (b) { ro.observe(b); });
+    } catch (e) {}
+  }
+  [0, 300, 900, 1800].forEach(function (ms) {
+    setTimeout(function () { try { window.updateTabPill(); } catch (e) {} }, ms);
+  });
+
+  /* ── 터치·포인터 좌우 슬라이드 — .tabbar 안에서만, 8px 이상 가로 이동부터 ── */
+  function nearestRegular(clientX) {
+    var list = regularBtns(), best = null, bestD = 1e9;
+    list.forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      var c = r.left + r.width / 2;
+      var d = Math.abs(clientX - c);
+      if (d < bestD) { bestD = d; best = b; }
+    });
+    return best;
+  }
+  function clearHot() {
+    Array.prototype.forEach.call(nav.querySelectorAll(".tab-btn.v107-hot"), function (b) { b.classList.remove("v107-hot"); });
+  }
+  function markHot(btn) {
+    clearHot();
+    if (btn) btn.classList.add("v107-hot");
+  }
+
+  function onDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (st.drag) return;
+    st.drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lastX: e.clientX, active: false };
+  }
+  function onMove(e) {
+    var d = st.drag;
+    if (!d || e.pointerId !== d.id) return;
+    var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.active) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) { st.drag = null; return; }  // 세로 스크롤은 양보
+      if (Math.abs(dx) < 8) return;
+      d.active = true;
+      st.dragging = true;
+      clearTimeout(st.endTimer);
+      clearJelly();
+      pill.classList.add("v107-dragging");
+      try { if (nav.setPointerCapture) nav.setPointerCapture(d.id); } catch (err) {}
+    }
+    if (e.cancelable) e.preventDefault();
+    d.lastX = e.clientX;
+    var nr = nav.getBoundingClientRect();
+    var w = st.w > 0 ? st.w : 62;
+    var x = e.clientX - nr.left - nav.clientLeft - w / 2;
+    var list = regularBtns();
+    if (list.length) {
+      var minX = targetFor(list[0]).x, maxX = targetFor(list[list.length - 1]).x;
+      if (x < minX - 6) x = minX - 6;
+      if (x > maxX + 6) x = maxX + 6;
+    }
+    pill.style.transform = "translate3d(" + x + "px, 0, 0)";
+    markHot(nearestRegular(e.clientX));
+  }
+  function finishDrag(cancelled) {
+    var d = st.drag;
+    if (!d) return;
+    st.drag = null;
+    if (!d.active) return;
+    st.dragging = false;
+    try { if (nav.releasePointerCapture) nav.releasePointerCapture(d.id); } catch (err) {}
+    pill.classList.remove("v107-dragging");
+    clearHot();
+    st.suppressClick = true;
+    setTimeout(function () { st.suppressClick = false; }, 380);
+    void pill.offsetWidth;  // 손가락 위치에서 바로 스프링 출발
+    var cur, btn;
+    if (cancelled) {
+      cur = activeRegular();
+      if (cur) place(cur, { force: true });
+      return;
+    }
+    btn = nearestRegular(d.lastX);
+    if (!btn) {
+      cur = activeRegular();
+      if (cur) place(cur, { force: true });
+      return;
+    }
+    var name = btn.getAttribute("data-tab");
+    var now = nav.querySelector(".tab-btn.active");
+    if (now && now.getAttribute("data-tab") === name) {
+      place(btn, { force: true });
+      return;
+    }
+    try {
+      if (typeof window.switchTab === "function") window.switchTab(name);
+      else place(btn, { force: true });
+    } catch (err) { place(btn, { force: true }); }
+    var actNow = nav.querySelector(".tab-btn.active");
+    if (!actNow || actNow.getAttribute("data-tab") !== name) place(btn, { force: true });
+  }
+  function onUp(e) {
+    if (!st.drag || e.pointerId !== st.drag.id) return;
+    if (e.clientX != null && e.clientX > 0) st.drag.lastX = e.clientX;
+    finishDrag(false);
+  }
+  function onCancel(e) {
+    if (!st.drag || e.pointerId !== st.drag.id) return;
+    finishDrag(true);
+  }
+
+  nav.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointermove", onMove, { passive: false });
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
+  nav.addEventListener("click", function (e) {
+    if (!st.suppressClick) return;
+    st.suppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+  }, true);
+
+  /* 탭 전환 직후 한 번 더 동기화 — 올리기(req-on)처럼 탭바가 잠시 숨었다 돌아온 뒤에도 알약이 반드시 되살아납니다 */
+  var _sw107 = window.switchTab;
+  if (typeof _sw107 === "function" && !_sw107.__v107) {
+    var _w107 = function () {
+      var r = _sw107.apply(this, arguments);
+      setTimeout(function () { try { if (!st.dragging) window.updateTabPill(); } catch (e) {} }, 50);
+      return r;
+    };
+    _w107.__v107 = true;
+    window.switchTab = _w107;
+  }
+
+  /* 첫 배치 — 애니메이션 없이 현재 탭 자리에 딱 */
+  try { window.updateTabPill(); } catch (e) {}
+})();
+</script>
 </body>
 </html>
