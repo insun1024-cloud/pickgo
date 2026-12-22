@@ -64,15 +64,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45139">
+<link rel="manifest" href="/manifest.json?v=45140">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45139" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45139">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45139">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45139">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45140" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45140">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45140">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45140">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=45139" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45140" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -90,15 +90,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45139">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45139">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45140">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45140">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45139">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45140">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -112,21 +112,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45139") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45140") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45139") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45140") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=45139") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=45140") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -17677,7 +17677,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.svg) · 오프닝 단독 104px -->
-      <img src="/static/logo.svg?v=45139" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45140" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -17817,7 +17817,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="brand">
         <!-- v4.5.78 (5) 좌측 로고 = 홈 이동 하나. AI 도우미는 오른쪽 전용 버튼으로 분리했습니다. -->
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45139" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45140" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             <!-- v4.5.23 상단 `전국 오픈` 노란 배지 제거 — 로고·픽런만 깔끔하게 -->
@@ -18753,7 +18753,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <label>결제 수단</label>
           <!-- v4.5.130 결제 수단 — 카드 결제 1종(실제 결제창 지원 수단) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45139" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45140" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -19893,7 +19893,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v139</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v140</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -19980,7 +19980,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45139" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45140" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -20571,7 +20571,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45139" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45140" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -20939,8 +20939,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45139" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45139" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45140" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45140" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -21029,17 +21029,17 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     </div>
     <div class="sheet-body" id="invite-body">
       <!-- v4.5.44 (8) 중복 혜택 문구 3회 → 1회. 혜택은 세트 카드 하나로 -->
-      <div class="inv-set">
+      <div class="inv-set v140-set">
         <div class="inv-set-rows">
-          <div class="inv-perk">
+          <div class="inv-perk v140-perk-money">
             <span class="ip-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-ticket"/></svg></span>
-            <span class="ip-body"><b>안심이용료 500원 무료</b><span class="ip-sub">다음 픽 한 건에 그대로</span></span>
+            <span class="ip-body"><b class="v140-t1">안심이용료 <span class="v140-money">500원 무료</span></b><span class="ip-sub">다음 픽 한 건에 그대로</span></span>
             <span class="ip-ck" aria-hidden="true">✓</span>
           </div>
-          <div class="inv-plus" aria-hidden="true">+</div>
-          <div class="inv-perk">
+          <div class="inv-plus v140-plus" aria-hidden="true">+</div>
+          <div class="inv-perk v140-perk-fast">
             <span class="ip-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-bolt"/></svg></span>
-            <span class="ip-body"><b>2시간 우선 매칭권</b><span class="ip-sub">켜 두면 2시간 먼저 알림</span></span>
+            <span class="ip-body"><b class="v140-t2"><span class="v140-fast">2시간 우선</span> <span class="v140-rest">매칭권</span></b><span class="ip-sub">켜 두면 2시간 먼저 알림</span></span>
             <span class="ip-ck" aria-hidden="true">✓</span>
           </div>
         </div>
@@ -21052,13 +21052,13 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="inv-share-row" role="group" aria-label="초대 링크 공유">
         <button type="button" class="inv-share copy" onclick="copyInviteLink()"><i aria-hidden="true"><svg class="v59-share-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2.2-2.2a5 5 0 0 0-7.1-7.1l-1.3 1.3"/><path d="M14 11a5 5 0 0 0-7.1-.1L4.7 13.1a5 5 0 0 0 7.1 7.1l1.3-1.3"/></svg></i>링크 복사</button>
         <button type="button" class="inv-share kakao" onclick="shareInviteKakao()"><i aria-hidden="true">
-          <svg class="v59-share-svg" viewBox="0 0 256 256" width="46" height="46" aria-hidden="true" focusable="false"><path fill="#FFE812" d="M256 236c0 11.046-8.954 20-20 20H20c-11.046 0-20-8.954-20-20V20C0 8.954 8.954 0 20 0h216c11.046 0 20 8.954 20 20v216z"/><path fill="#191919" d="M128 36C70.562 36 24 72.713 24 118c0 29.279 19.466 54.97 48.748 69.477-1.593 5.494-10.237 35.344-10.581 37.689 0 0-.207 1.762.934 2.434s2.483.15 2.483.15c3.272-.457 37.943-24.811 43.944-29.04 5.995.849 12.168 1.29 18.472 1.29 57.438 0 104-36.712 104-82 0-45.287-46.562-82-104-82z"/><path fill="#FFE812" d="M70.5 146.625c-3.309 0-6-2.57-6-5.73V105.25h-9.362c-3.247 0-5.888-2.636-5.888-5.875s2.642-5.875 5.888-5.875h30.724c3.247 0 5.888 2.636 5.888 5.875s-2.642 5.875-5.888 5.875H76.5v35.645c0 3.16-2.691 5.73-6 5.73zM123.112 146.547c-2.502 0-4.416-1.016-4.993-2.65l-2.971-7.778-18.296-.001-2.973 7.783c-.575 1.631-2.488 2.646-4.99 2.646a9.155 9.155 0 0 1-3.814-.828c-1.654-.763-3.244-2.861-1.422-8.52l14.352-37.776c1.011-2.873 4.082-5.833 7.99-5.922 3.919.088 6.99 3.049 8.003 5.928l14.346 37.759c1.826 5.672.236 7.771-1.418 8.532a9.176 9.176 0 0 1-3.814.827zm-11.119-21.056L106 108.466l-5.993 17.025h11.986zM138 145.75c-3.171 0-5.75-2.468-5.75-5.5V99.5c0-3.309 2.748-6 6.125-6s6.125 2.691 6.125 6v35.25h12.75c3.171 0 5.75 2.468 5.75 5.5s-2.579 5.5-5.75 5.5H138zM171.334 146.547c-3.309 0-6-2.691-6-6V99.5c0-3.309 2.691-6 6-6s6 2.691 6 6v12.896l16.74-16.74c.861-.861 2.044-1.335 3.328-1.335 1.498 0 3.002.646 4.129 1.772 1.051 1.05 1.678 2.401 1.764 3.804.087 1.415-.384 2.712-1.324 3.653l-13.673 13.671 14.769 19.566a5.951 5.951 0 0 1 1.152 4.445 5.956 5.956 0 0 1-2.328 3.957 5.94 5.94 0 0 1-3.609 1.211 5.953 5.953 0 0 1-4.793-2.385l-14.071-18.644-2.082 2.082v13.091a6.01 6.01 0 0 1-6.002 6.003z"/></svg>
+          <svg class="v59-share-svg v140-brand-svg" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="11" fill="#FEE500"/><g transform="scale(0.1875)"><path fill="#391B1B" d="M128 36C70.562 36 24 72.713 24 118c0 29.279 19.466 54.97 48.748 69.477-1.593 5.494-10.237 35.344-10.581 37.689 0 0-.207 1.762.934 2.434s2.483.15 2.483.15c3.272-.457 37.943-24.811 43.944-29.04 5.995.849 12.168 1.29 18.472 1.29 57.438 0 104-36.712 104-82 0-45.287-46.562-82-104-82z"/><path fill="#FEE500" d="M70.5 146.625c-3.309 0-6-2.57-6-5.73V105.25h-9.362c-3.247 0-5.888-2.636-5.888-5.875s2.642-5.875 5.888-5.875h30.724c3.247 0 5.888 2.636 5.888 5.875s-2.642 5.875-5.888 5.875H76.5v35.645c0 3.16-2.691 5.73-6 5.73zM123.112 146.547c-2.502 0-4.416-1.016-4.993-2.65l-2.971-7.778-18.296-.001-2.973 7.783c-.575 1.631-2.488 2.646-4.99 2.646a9.155 9.155 0 0 1-3.814-.828c-1.654-.763-3.244-2.861-1.422-8.52l14.352-37.776c1.011-2.873 4.082-5.833 7.99-5.922 3.919.088 6.99 3.049 8.003 5.928l14.346 37.759c1.826 5.672.236 7.771-1.418 8.532a9.176 9.176 0 0 1-3.814.827zm-11.119-21.056L106 108.466l-5.993 17.025h11.986zM138 145.75c-3.171 0-5.75-2.468-5.75-5.5V99.5c0-3.309 2.748-6 6.125-6s6.125 2.691 6.125 6v35.25h12.75c3.171 0 5.75 2.468 5.75 5.5s-2.579 5.5-5.75 5.5H138zM171.334 146.547c-3.309 0-6-2.691-6-6V99.5c0-3.309 2.691-6 6-6s6 2.691 6 6v12.896l16.74-16.74c.861-.861 2.044-1.335 3.328-1.335 1.498 0 3.002.646 4.129 1.772 1.051 1.05 1.678 2.401 1.764 3.804.087 1.415-.384 2.712-1.324 3.653l-13.673 13.671 14.769 19.566a5.951 5.951 0 0 1 1.152 4.445 5.956 5.956 0 0 1-2.328 3.957 5.94 5.94 0 0 1-3.609 1.211 5.953 5.953 0 0 1-4.793-2.385l-14.071-18.644-2.082 2.082v13.091a6.01 6.01 0 0 1-6.002 6.003z"/></g></svg>
         </i>카카오톡</button>
         <button type="button" class="inv-share insta" onclick="shareInviteInsta()"><i aria-hidden="true">
-          <svg class="v59-share-svg" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true" focusable="false"><defs><linearGradient id="v590igA" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset="0.28" stop-color="#FA7E1E"/><stop offset="0.55" stop-color="#D62976"/><stop offset="0.8" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#v590igA)"/><g fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="11" width="26" height="26" rx="8"/><circle cx="24" cy="24" r="6.3"/><circle cx="32.2" cy="15.8" r="1.5" fill="#FFFFFF" stroke="none"/></g></svg>
+          <svg class="v59-share-svg v140-brand-svg" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false"><defs><linearGradient id="v140igBase" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset="0.28" stop-color="#FA7E1E"/><stop offset="0.55" stop-color="#D62976"/><stop offset="0.8" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient><radialGradient id="v140igSun" cx="0.25" cy="1" r="0.9"><stop offset="0" stop-color="#FFD600" stop-opacity="0.95"/><stop offset="0.45" stop-color="#FA7E1E" stop-opacity="0.55"/><stop offset="1" stop-color="#FA7E1E" stop-opacity="0"/></radialGradient><radialGradient id="v140igMag" cx="0.55" cy="0.45" r="0.65"><stop offset="0" stop-color="#D62976" stop-opacity="0.7"/><stop offset="0.6" stop-color="#962FBF" stop-opacity="0.35"/><stop offset="1" stop-color="#962FBF" stop-opacity="0"/></radialGradient><radialGradient id="v140igVio" cx="1" cy="0" r="0.9"><stop offset="0" stop-color="#4F5BD5" stop-opacity="0.9"/><stop offset="1" stop-color="#4F5BD5" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" rx="11" fill="url(#v140igBase)"/><rect width="48" height="48" rx="11" fill="url(#v140igSun)"/><rect width="48" height="48" rx="11" fill="url(#v140igMag)"/><rect width="48" height="48" rx="11" fill="url(#v140igVio)"/><g fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12.5" y="12.5" width="23" height="23" rx="6.6"/><circle cx="24" cy="24" r="5.7"/><circle cx="31" cy="16.6" r="1.45" fill="#FFFFFF" stroke="none"/></g></svg>
         </i>인스타 DM</button>
         <button type="button" class="inv-share sms" onclick="shareInviteSms()"><i aria-hidden="true">
-          <svg class="v59-share-svg" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="14" fill="#34C759"/><path transform="translate(11 10) scale(1.1)" fill="#FFFFFF" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          <svg class="v59-share-svg v140-brand-svg" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false"><defs><linearGradient id="v140smsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#16A34A"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#v140smsG)"/><path fill="#FFFFFF" d="M24 11.2c8 0 14.5 5.2 14.5 11.6S32 34.4 24 34.4c-2.1 0-4.1-.3-5.9-.9l-6.5 2.8c-.8.3-1.6-.4-1.3-1.2l1.7-4.7c-1.8-2.1-2.5-4.7-2.5-7.6 0-6.4 6.5-11.6 14.5-11.6z"/></svg>
         </i>문자</button>
         <button type="button" class="inv-share more" onclick="shareInviteMore()"><i aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="#4E5968"/><circle cx="12" cy="12" r="1.9" fill="#4E5968"/><circle cx="18" cy="12" r="1.9" fill="#4E5968"/></svg>
@@ -21191,7 +21191,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45139" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45140" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -29419,7 +29419,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45139" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45140" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -31333,7 +31333,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45139" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45140" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -33936,7 +33936,10 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.139 업데이트 · 전 화면 스르륵 모션 · 터치 손맛 · 내 픽 더보기", d: "2026.12.22", n: true,
+    { t: "v4.5.140 업데이트 · 초대 혜택 색 분리 · 공식 공유 아이콘", d: "2026.12.22", n: true,
+      b: "1) 친구에게 픽런 추천하기 시트의 두 혜택을 역할별 색으로 확실히 나눴습니다. 돈 혜택인 안심이용료 500원 무료는 로고 골드 앰버 아이콘 상자와 500원 무료 글자 아래 3.5px 날렵한 골드 밑줄로 강조하고, 속도 혜택인 2시간 우선 매칭권은 코발트 블루 번개 아이콘과 코발트 블루 2시간 우선 글씨로 구분했습니다. 2) 두 혜택 사이의 플러스 원은 미드나잇 딥네이비 바탕에 흰 플러스로 바꿔 노란색이 한 덩어리로 뭉쳐 보이지 않게 했습니다. 3) 두 혜택의 설명 문구는 선명한 회색으로 낮춰 제목과 돈 혜택이 먼저 눈에 들어오게 정리했습니다. 4) 초대 시트의 공유 아이콘 3종을 공식 브랜드 비율과 색 그대로의 정밀 순수 벡터 SVG로 새로 그렸습니다. 첫째는 노란 둥근 사각형과 정통 말풍선, 둘째는 보라에서 노랑까지 이어지는 그라데이션과 흰 카메라 윤곽선, 셋째는 초록 그라데이션 둥근 사각형과 흰 말풍선 꼬리입니다. 5) 다섯 개 공유 버튼은 48px로 크기를 맞추고 라운드와 라벨 간격을 칼같이 정렬했습니다. 6) 혜택 카드의 겉 테두리는 1px 연회색과 흰 바탕으로 숨 쉬게 정리했습니다.",
+      k: ["초대 혜택 색 분리", "공식 공유 아이콘", "48px 칼정렬", "미드나잇 플러스"] },
+    { t: "v4.5.139 업데이트 · 전 화면 스르륵 모션 · 터치 손맛 · 내 픽 더보기", d: "2026.12.22", n: false,
       b: "1) 앱 전체 모달과 시트가 스르륵 열리고 스르륵 닫힙니다. 바텀시트는 딤이 0.22초에 부드럽게 깔리며 시트가 아래에서 28px 슬라이드업하고, 확인·차단·경고·로그인 카드는 살짝 작게 시작해 묵직하게 커집니다. 화면을 줄이도록 설정한 기기에서는 움직임을 최소화합니다. 2) 홈과 픽존 지도의 이동수단·반경 드롭다운이 위 기준으로 스르륵 펼쳐지며 은은한 그림자로 떠 보입니다. 3) 모든 주요 버튼·카드·필터 칩·아이콘 버튼은 누르는 순간 0.08초 살짝 꾹 눌리고 떼면 0.18초 쫀득하게 돌아옵니다. 평소 터치 진동은 0%이고, 픽 수락 확정·매칭 확정·전달 완료의 핵심 3순간에만 짧은 성공 진동이 한 번 울립니다. 4) 픽 상세 더보기 시트가 0.26초 슬라이드업으로 열리고 손잡이를 쓸어내리면 닫힙니다. 내가 올린 열린 픽은 픽 수정·금액 올리기·잠깐 숨기기·삭제·닫기, 남의 픽은 이 사람 픽 보지 않기·신고하기·닫기가 나옵니다. 5) 픽 올리기 자동 입력 요약의 금액 노란 밑줄이 4,800원 글자 폭만큼만 감싸고, 상세 미니 지도에서 크게 보기 버튼과 출발 핀이 겹치지 않습니다. 6) 가운데 올리기 버튼은 1.5px 코발트 블루 띠와 흰 바탕, 코발트 플러스 아이콘으로 또렷해졌고, 당겨서 새로고침 완료 문구의 중복 체크 표시를 정리했습니다.",
       k: ["스르륵 모션", "터치 손맛", "내 픽 더보기", "드롭다운 펼침", "2px 마감"] },
     { t: "v4.5.138 업데이트 · 로고 골드 통일 · 3단 글씨 위계 · 살아 있는 3단계 · 4칸 요약 정리", d: "2026.12.22", n: false,
@@ -34180,7 +34183,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.139")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.140")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -45073,7 +45076,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.139") + " · 캐시 pickrun-shell-v139";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.140") + " · 캐시 pickrun-shell-v140";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -55389,7 +55392,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45139", "네이버페이": "/static/banks/naverpay.svg?v=45139", "토스페이": "/static/banks/tosspay.svg?v=45139" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45140", "네이버페이": "/static/banks/naverpay.svg?v=45140", "토스페이": "/static/banks/tosspay.svg?v=45140" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -55399,7 +55402,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45139";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45140";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -55871,9 +55874,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45139"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45139"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45139" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45140"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45140"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45140" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -55889,7 +55892,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45139") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45140") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -55901,8 +55904,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45139", "네이버페이": "/static/banks/naverpay.svg?v=45139", "토스페이": "/static/banks/tosspay.svg?v=45139" };
-      var src = map[nm] || "/static/logo.svg?v=45139";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45140", "네이버페이": "/static/banks/naverpay.svg?v=45140", "토스페이": "/static/banks/tosspay.svg?v=45140" };
+      var src = map[nm] || "/static/logo.svg?v=45140";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -58325,8 +58328,8 @@ body.v589-lock { overflow: hidden !important; }
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45139", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45139", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45140", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45140", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -70921,5 +70924,119 @@ button.v135-sim-row:active, .v135-sim-row:active {
 })();
 </script>
 
+<style id="v45140-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.140 — 초대 시트 혜택 2개 역할별 3색 분리(688) + 공식 공유 아이콘 정밀 SVG(687)
+   1) 돈 혜택(안심이용료 500원 무료) — 로고 골드 앰버(#FEBC0B) 아이콘 박스 + #032456 티켓
+      · 500원 무료 = 딥네이비 #032456 800 + 3.5px #FEBC0B 날렵한 밑줄
+   2) 가운데 + — 미드나잇 딥네이비(#032456) 원 + 흰 +
+   3) 속도 혜택(2시간 우선 매칭권) — 코발트 블루(#2563EB) 아이콘 박스 + 흰 번개
+      · 2시간 우선 = #2563EB 800 / 매칭권 = #032456 700
+   4) 부제 — 선명한 회색 #6B7280 400 opacity 1 (노란 설명 제거)
+      · 혜택 카드 겉 테두리 1px #E5E7EB + 흰 바탕
+   5) 공유 아이콘 3종 — 48×48 정밀 순수 SVG(공식 브랜드 비율·색) · 5버튼 크기·둥글기·라벨 간격 칼정렬
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 혜택 카드 겉 테두리 — 1px #E5E7EB + 흰 바탕으로 숨 쉬게 ── */
+#invite-modal .inv-set { border: 1px solid #E5E7EB !important; background: #FFFFFF !important; }
+#invite-modal .inv-set .inv-perk { border: 1px solid #E5E7EB !important; background: #FFFFFF !important; }
+
+/* ── 2) 혜택 아이콘 박스 — 30×30 둥근 사각형 · 아이콘 17px ── */
+#invite-modal .inv-set .inv-perk .ip-ico { width: 30px !important; height: 30px !important; border-radius: 10px !important; }
+#invite-modal .inv-set .inv-perk .ip-ico .duo { width: 17px !important; height: 17px !important; }
+
+/* ── 2-1) 혜택 1 (돈) — 골드 앰버 바탕 + 딥네이비 티켓 ── */
+#invite-modal .inv-set .inv-perk.v140-perk-money .ip-ico { background: #FEBC0B !important; color: #032456 !important; }
+#invite-modal .inv-set .inv-perk.v140-perk-money .ip-ico .duo { color: #032456 !important; --i1: #032456 !important; --i2: #032456 !important; }
+
+/* 제목 — 안심이용료 #032456 700 · 500원 무료 #032456 800 + 3.5px 골드 밑줄 */
+#invite-modal .inv-set .inv-perk b { color: #032456 !important; font-weight: 700 !important; line-height: 1.3 !important; }
+#invite-modal .inv-set .inv-perk .v140-money {
+  position: relative; display: inline-block; z-index: 0; white-space: nowrap;
+  color: #032456 !important; font-weight: 800 !important;
+}
+#invite-modal .inv-set .inv-perk .v140-money::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: 0;
+  height: 3.5px; border-radius: 99px; z-index: -1; background: #FEBC0B;
+}
+
+/* ── 3) 가운데 + — 미드나잇 딥네이비(#032456) 바탕 + 흰 + (노랑 덩어리 분리) ── */
+#invite-modal .inv-set .inv-plus {
+  background: #032456 !important; color: #FFFFFF !important;
+  font-weight: 800 !important; box-shadow: 0 2px 6px rgba(3, 36, 86, 0.28) !important;
+}
+
+/* ── 4) 혜택 2 (속도·우선) — 코발트 블루 바탕 + 흰 번개 · 2시간 우선 블루 800 + 매칭권 딥네이비 700 ── */
+#invite-modal .inv-set .inv-perk.v140-perk-fast .ip-ico { background: #2563EB !important; color: #FFFFFF !important; }
+#invite-modal .inv-set .inv-perk.v140-perk-fast .ip-ico .duo { color: #FFFFFF !important; --i1: #FFFFFF !important; --i2: #FFFFFF !important; }
+#invite-modal .inv-set .inv-perk .v140-fast { color: #2563EB !important; font-weight: 800 !important; }
+#invite-modal .inv-set .inv-perk .v140-rest { color: #032456 !important; font-weight: 700 !important; }
+
+/* ── 5) 부제 — 선명한 회색 #6B7280 400 opacity 1 (노란 설명 제거) ── */
+#invite-modal .inv-set .inv-perk .ip-sub {
+  color: #6B7280 !important; font-weight: 400 !important; opacity: 1 !important;
+  font-size: 12px !important; letter-spacing: -0.01em !important;
+}
+
+/* ── 6) 공유 아이콘 5버튼 — 48×48 칼정렬 · 둥글기 · 라벨 간격 통일 ── */
+#invite-modal .inv-share-row {
+  grid-template-columns: repeat(5, 1fr) !important; gap: 6px !important;
+  align-items: start !important; margin-top: 12px !important;
+}
+#invite-modal .inv-share {
+  gap: 7px !important; padding: 0 !important; margin: 0 !important;
+  font-size: 12px !important; font-weight: 600 !important; line-height: 1.2 !important;
+  color: #4E5968 !important; letter-spacing: -0.01em !important; white-space: nowrap !important;
+}
+#invite-modal .inv-share i {
+  width: 48px !important; height: 48px !important; box-sizing: border-box !important;
+  border-radius: 50% !important; border: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+#invite-modal .inv-share.copy i { background: #032456 !important; color: #FFFFFF !important; }
+#invite-modal .inv-share.copy i svg.v59-share-svg { width: 23px !important; height: 23px !important; color: #FFFFFF !important; stroke: #FFFFFF !important; }
+#invite-modal .inv-share.more i { background: #F2F4F6 !important; color: #4E5968 !important; }
+#invite-modal .inv-share.more i svg { width: 22px !important; height: 22px !important; display: block !important; }
+#invite-modal .inv-share.kakao i,
+#invite-modal .inv-share.insta i,
+#invite-modal .inv-share.sms i {
+  background: transparent !important; border-radius: 11px !important; overflow: hidden !important;
+}
+#invite-modal .inv-share i .v59-share-svg.v140-brand-svg {
+  width: 48px !important; height: 48px !important; display: block !important;
+}
+</style>
+
+<script id="v45140-script">
+/* v4.5.140 — 초대 시트 혜택 3색 분리 + 공식 공유 아이콘 정밀 SVG
+   동작 변경 없음 · 공유 버튼 5개의 접근성 라벨만 또렷하게 보강 */
+(function () {
+  function v140Apply() {
+    try {
+      var m = document.getElementById("invite-modal");
+      if (!m) return;
+      m.setAttribute("data-v140", "1");
+      var labels = {
+        copy: "초대 링크 복사",
+        kakao: "카카오톡으로 초대 링크 보내기",
+        insta: "인스타 DM으로 초대 링크 보내기",
+        sms: "문자로 초대 링크 보내기",
+        more: "다른 앱으로 공유하기"
+      };
+      Array.prototype.forEach.call(m.querySelectorAll(".inv-share"), function (b) {
+        var cls = " " + String(b.className || "") + " ";
+        Object.keys(labels).forEach(function (k) {
+          if (cls.indexOf(" " + k + " ") >= 0) b.setAttribute("aria-label", labels[k]);
+        });
+        var ic = b.querySelector("i");
+        if (ic) ic.setAttribute("aria-hidden", "true");
+      });
+      window.__v140InviteReady = true;
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", v140Apply);
+  else v140Apply();
+})();
+</script>
 </body>
 </html>
