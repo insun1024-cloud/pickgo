@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.143"
+APP_VERSION = "4.5.144"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1772,7 +1772,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v143";
+const CACHE_NAME = "pickrun-shell-v144";
 const SHELL = [
   "/",
   "/terms",
@@ -3691,6 +3691,25 @@ def _lock_response(resp):
     # v4.5.39 폰트는 주소에 버전(?v=4539)이 붙으므로 1년 캐시 — 두 번째 화면부터 0ms로 뜹니다.
     if request.path.startswith("/static/fonts/") and resp.status_code == 200:
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    # v4.5.144 텍스트 응답 gzip 압축 — 앱 화면 3.5MB → 약 0.8MB 전송(Render 대역폭·모바일 데이터 절감).
+    # 이미 압축된 응답(Content-Encoding) · 304 · HEAD · 파일 스트리밍(direct_passthrough)은 건드리지 않습니다.
+    try:
+        _gz_type = resp.mimetype in ("text/html", "text/css", "application/javascript",
+                                     "text/javascript", "application/json",
+                                     "application/manifest+json", "image/svg+xml", "text/plain")
+        if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
+                and not getattr(resp, "direct_passthrough", False)
+                and "Content-Encoding" not in resp.headers
+                and "gzip" in (request.headers.get("Accept-Encoding") or "").lower()):
+            _raw = resp.get_data()
+            if len(_raw) >= 1024:
+                _co = zlib.compressobj(6, zlib.DEFLATED, 16 + zlib.MAX_WBITS)
+                resp.set_data(_co.compress(_raw) + _co.flush())
+                resp.headers["Content-Encoding"] = "gzip"
+                if "Accept-Encoding" not in (resp.headers.get("Vary") or ""):
+                    resp.headers["Vary"] = "Accept-Encoding"
+    except Exception:
+        pass
     return resp
 
 
@@ -7282,7 +7301,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45143') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45144') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7341,7 +7360,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45143">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45144">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
