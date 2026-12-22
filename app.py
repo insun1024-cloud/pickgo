@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.141"
+APP_VERSION = "4.5.142"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1772,7 +1772,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v141";
+const CACHE_NAME = "pickrun-shell-v142";
 const SHELL = [
   "/",
   "/terms",
@@ -3793,6 +3793,74 @@ def api_reverse_geocode():
     if len(_REV_GEO_CACHE) > 400:
         for k in sorted(_REV_GEO_CACHE, key=lambda x: _REV_GEO_CACHE[x].get("at", 0))[:200]:
             _REV_GEO_CACHE.pop(k, None)
+    return jsonify(**out), 200
+
+
+# ── v4.5.142 장소·상호명 키워드 검색 — 기존 카카오 REST 키(KAKAO_REST_API_KEY)만 사용, 추가 비용 0 ──
+_PLACE_SEARCH_CACHE = {}
+_PLACE_SEARCH_TTL = 120
+
+
+@app.get("/api/place-search")
+def api_place_search():
+    """v4.5.142 상호명·장소 2글자 부분 검색 — 카카오 로컬 키워드 검색을 내 위치 가까운 순으로 돌려줍니다.
+    키가 없거나 실패하면 빈 목록으로 안전하게 내려가고, 화면은 카카오 지도 SDK·부분일치 보강으로 이어서 찾습니다."""
+    q = (request.args.get("q") or "").strip()[:40]
+    if len(q) < 2:
+        return jsonify(ok=True, q=q, items=[], source=""), 200
+    lat = lng = None
+    try:
+        if request.args.get("lat") not in (None, "") and request.args.get("lng") not in (None, ""):
+            lat = float(request.args.get("lat")); lng = float(request.args.get("lng"))
+            if not (-90 <= lat <= 90 and -180 <= lng <= 180) or (abs(lat) < 1e-6 and abs(lng) < 1e-6):
+                lat = lng = None
+    except Exception:
+        lat = lng = None
+    ck = ("%s|%.3f,%.3f" % (q, lat, lng)) if lat is not None else q
+    now = time.time()
+    hit = _PLACE_SEARCH_CACHE.get(ck)
+    if hit and now - hit.get("at", 0) < _PLACE_SEARCH_TTL:
+        return jsonify(**hit["v"]), 200
+    items, source = [], ""
+    rest_key = (os.environ.get("KAKAO_REST_API_KEY") or os.environ.get("KAKAO_REST_KEY") or "").strip()
+    if rest_key:
+        try:
+            params = {"query": q, "size": 10}
+            if lat is not None:
+                params.update({"x": "%.6f" % lng, "y": "%.6f" % lat, "radius": 20000, "sort": "distance"})
+            else:
+                params["sort"] = "accuracy"
+            req = urllib.request.Request(
+                "https://dapi.kakao.com/v2/local/search/keyword.json?" + urllib.parse.urlencode(params),
+                headers={"Authorization": "KakaoAK " + rest_key},
+            )
+            with urllib.request.urlopen(req, timeout=5) as r:
+                kd = json.loads(r.read().decode("utf-8"))
+            for d in (kd.get("documents") or []):
+                nm = str(d.get("place_name") or "").strip()
+                if not nm:
+                    continue
+                dv = d.get("distance")
+                try:
+                    dist = int(float(dv)) if dv not in (None, "") else None
+                except Exception:
+                    dist = None
+                items.append({
+                    "name": nm,
+                    "addr": str(d.get("road_address_name") or d.get("address_name") or "").strip(),
+                    "road": str(d.get("road_address_name") or "").strip(),
+                    "cat": str(d.get("category_group_name") or "").strip(),
+                    "lat": float(d.get("y") or 0), "lng": float(d.get("x") or 0),
+                    "dist": dist,
+                })
+            source = "kakao"
+        except Exception:
+            items, source = [], ""
+    out = {"ok": True, "q": q, "items": items, "source": source}
+    _PLACE_SEARCH_CACHE[ck] = {"at": now, "v": out}
+    if len(_PLACE_SEARCH_CACHE) > 300:
+        for k in sorted(_PLACE_SEARCH_CACHE, key=lambda x: _PLACE_SEARCH_CACHE[x].get("at", 0))[:150]:
+            _PLACE_SEARCH_CACHE.pop(k, None)
     return jsonify(**out), 200
 
 
@@ -7214,7 +7282,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45141') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45142') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7273,7 +7341,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45141">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45142">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )

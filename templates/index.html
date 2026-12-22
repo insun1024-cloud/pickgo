@@ -64,15 +64,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45141">
+<link rel="manifest" href="/manifest.json?v=45142">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45141" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45141">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45141">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45141">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45142" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45142">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45142">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45142">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=45141" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45142" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -90,15 +90,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45141">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45141">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45142">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45142">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45141">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45142">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -112,21 +112,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45141") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45142") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45141") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45142") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=45141") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=45142") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -17677,7 +17677,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.svg) · 오프닝 단독 104px -->
-      <img src="/static/logo.svg?v=45141" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45142" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -17817,7 +17817,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="brand">
         <!-- v4.5.78 (5) 좌측 로고 = 홈 이동 하나. AI 도우미는 오른쪽 전용 버튼으로 분리했습니다. -->
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45141" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45142" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             <!-- v4.5.23 상단 `전국 오픈` 노란 배지 제거 — 로고·픽런만 깔끔하게 -->
@@ -18753,7 +18753,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <label>결제 수단</label>
           <!-- v4.5.130 결제 수단 — 카드 결제 1종(실제 결제창 지원 수단) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45141" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45142" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -19893,7 +19893,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v141</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v142</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -19980,7 +19980,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45141" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45142" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -20571,7 +20571,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45141" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45142" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -20939,8 +20939,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45141" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45141" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45142" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45142" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -21191,7 +21191,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45141" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45142" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -29419,7 +29419,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45141" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45142" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -31333,7 +31333,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45141" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45142" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -33936,7 +33936,10 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.141 업데이트 · 필터 칩 띠 · 올리기 버튼 · 문자 아이콘", d: "2026.12.22", n: true,
+    { t: "v4.5.142 업데이트 · 지도 반경 줌 · 캡처 시트 모션 · 상호명 검색", d: "2026.12.22", n: true,
+      b: "1) 픽존 지도에서 반경을 바꾸면 그 반경 원이 지도 가시 영역에 딱 차도록 자동으로 확대·축소됩니다. 200m와 300m, 500m는 건물·공원·아파트·골목 이름까지 선명한 디테일 레벨로 당겨지고, 1km와 2km는 동네 전체 흐름을 한눈에 보는 조망 레벨로 맞춰집니다. 2) 반경 원 위쪽 테두리에는 현재 반경을 바로 읽을 수 있는 반경 라벨 칩을 두었고, 반경을 바꾸면 숫자가 즉시 바뀝니다. 반경 원은 은은한 점선과 옅은 채움으로 세련되게 다듬었으며 지도 탭 오른쪽 반경 칩도 홈과 같은 흰 바탕에 얇은 로고 골드 띠와 미드나잇 딥네이비 글씨로 통일했습니다. 3) 채팅·거래 캡처 올리기 시트는 아래에서 위로 0.26초 스르륵 올라오고 딤 페이드와 0.22초 닫힘 모션, 손잡이를 쓸어내려 닫기가 함께 동작합니다. 4) 로그인 카드에서 닉네임이나 생년월일 칸을 눌러도 키보드가 올라올 때 모션과 전환이 잠겨 화면이 튕기지 않고 제자리에 고정됩니다. 5) 주소·장소 검색에 상호명 부분 검색을 새로 연결했습니다. 이화처럼 두 글자만 쳐도 내 위치에서 가까운 순으로 주변 가게 이름과 거리, 도로명 주소가 함께 뜨고, 이름 일부만 입력해도 주변 가게 이름에서 부분일치를 찾아 보여드립니다. 6) 메인 P 로고와 기존 기능·약관은 그대로입니다.",
+      k: ["지도 반경 줌", "캡처 시트 모션", "로그인 키보드 고정", "상호명 검색"] },
+    { t: "v4.5.141 업데이트 · 필터 칩 띠 · 올리기 버튼 · 문자 아이콘", d: "2026.12.22", n: false,
       b: "1) 홈의 이동수단과 반경 필터 칩을 흰 바탕에 1px 얇은 색 띠로 감싸 누르는 버튼이라는 것이 한눈에 보이게 했습니다. 이동수단 칩은 코발트 블루 띠와 코발트 블루 화살표, 반경 칩은 로고 골드 띠와 진한 골드 화살표이며 글씨는 모두 미드나잇 딥네이비 굵은 글씨로 통일했습니다. 2) 도착지 무관 토글과 가까운순 정렬 칩은 기존 차분한 연회색 그대로 두어 강조가 넘치지 않게 했습니다. 3) 하단 가운데 올리기 버튼을 미드나잇 딥네이비로 꽉 채우고 로고 골드 플러스 아이콘과 은은한 딥네이비 그림자를 넣어 가장 무거운 버튼으로 올렸습니다. 아래 올리기 라벨도 미드나잇 딥네이비 굵은 글씨이며 누름과 튀어오름 손맛은 그대로입니다. 4) 초대 시트의 문자 공유 아이콘 말풍선을 가로로 살짝 넓고 세로로 슬림한 타원형으로 다듬고 좌하단 꼬리를 매끈한 곡선으로 다시 그렸습니다. 5) 친구 초대 공유 버튼 5개의 크기와 정렬은 그대로이며 P 로고는 바꾸지 않았습니다.",
       k: ["필터 칩 띠", "올리기 딥네이비", "문자 말풍선", "골드 플러스"] },
     { t: "v4.5.140 업데이트 · 초대 혜택 색 분리 · 공식 공유 아이콘", d: "2026.12.22", n: false,
@@ -34186,7 +34189,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.141")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.142")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -37897,8 +37900,8 @@ try {
     prMapLayers.boundary.clearLayers();
     prBoundaryCircle = L_.circle(center, {
       radius: Number(boundaryRadius) || 1000,
-      color: "#1B64DA", weight: 2, opacity: 0.95,
-      fillColor: "#1B64DA", fillOpacity: 0.07, interactive: false
+      color: "#2563EB", weight: 1.6, opacity: 0.9, dashArray: "5 5",
+      fillColor: "#2563EB", fillOpacity: 0.06, interactive: false
     }).addTo(prMapLayers.boundary);
     return prBoundaryCircle;
   }
@@ -38599,12 +38602,12 @@ try {
     prKCircle = new window.kakao.maps.Circle({
       center: kLatLng(c[0], c[1]),
       radius: Number(boundaryRadius) || 1000,
-      strokeWeight: 2,
-      strokeColor: "#1B64DA",
-      strokeOpacity: 0.95,
-      strokeStyle: "solid",
-      fillColor: "#1B64DA",
-      fillOpacity: 0.07
+      strokeWeight: 1.6,
+      strokeColor: "#2563EB",
+      strokeOpacity: 0.9,
+      strokeStyle: "dashed",
+      fillColor: "#2563EB",
+      fillOpacity: 0.06
     });
     prKCircle.setMap(prKMap);
     prBoundaryCircle = prKCircle;   // 슬라이더 0.18초 감속 애니메이션이 그대로 동작합니다.
@@ -45079,7 +45082,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.141") + " · 캐시 pickrun-shell-v141";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.142") + " · 캐시 pickrun-shell-v142";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -47915,6 +47918,8 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
         paint(null, false);
       };
       try {
+        /* v4.5.142 — 카카오 키워드(상호명) + 서버 폴백 + 부분일치 보강을 한 길로 */
+        if (typeof window.prPlaceSearch142 === "function") { window.prPlaceSearch142(q, done); return; }
         if (typeof prPlacesSearch68 !== "function") { done(null); return; }
         af75KakaoReady(function (ok) {
           if (!ok) { done(null); return; }
@@ -47967,7 +47972,7 @@ body.has-tray .qc62 { bottom: calc(var(--dock-bottom75) + 66px + env(safe-area-i
         '<button type="button" class="af75-zip" onclick="af75ZipSearch()">카카오 우편번호로 찾기</button>';
       return;
     }
-    var html = '<div class="af75-sec">검색 결과</div>' + AF.rows.map(function (c, i) {
+    var html = (AF.__v142Note ? '<div class="v142-pnote">' + esc75(AF.__v142Note) + '</div>' : '') + '<div class="af75-sec">검색 결과</div>' + AF.rows.map(function (c, i) {
       var road = String(c.road || c.addr || "");
       var isRoad = /(로|길)\s*\d|번길|대로\s*\d/.test(road);
       var kindTxt = String(c.kind || "").trim();
@@ -55395,7 +55400,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45141", "네이버페이": "/static/banks/naverpay.svg?v=45141", "토스페이": "/static/banks/tosspay.svg?v=45141" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45142", "네이버페이": "/static/banks/naverpay.svg?v=45142", "토스페이": "/static/banks/tosspay.svg?v=45142" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -55405,7 +55410,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45141";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45142";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -55877,9 +55882,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45141"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45141"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45141" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45142"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45142"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45142" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -55895,7 +55900,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45141") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45142") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -55907,8 +55912,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45141", "네이버페이": "/static/banks/naverpay.svg?v=45141", "토스페이": "/static/banks/tosspay.svg?v=45141" };
-      var src = map[nm] || "/static/logo.svg?v=45141";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45142", "네이버페이": "/static/banks/naverpay.svg?v=45142", "토스페이": "/static/banks/tosspay.svg?v=45142" };
+      var src = map[nm] || "/static/logo.svg?v=45142";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -58331,8 +58336,8 @@ body.v589-lock { overflow: hidden !important; }
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45141", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45141", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45142", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45142", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -71128,6 +71133,514 @@ button.v135-sim-row:active, .v135-sim-row:active {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", v141Mark);
   else v141Mark();
+})();
+</script>
+<style id="v45142-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   픽런 v4.5.142 — 1) 픽존 지도 반경 자동 줌 + 원 상단 반경 라벨 칩 + 반경 칩 골드 띠
+                   2) 채팅·거래 캡처 올리기 시트 애플식 스르륵 슬라이드업
+                   3) 로그인 시트 키보드 포커스 순간 모션·전환 잠금(타닥 0px)
+                   4) 장소·상호명 2글자 부분 검색 안내
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 반경 라벨 칩 — 원 상단 테두리에 흰 바탕 + 1px 코발트 띠 + 골드 점 + 딥네이비 700 ── */
+.v142-chip-ov { width: 0; height: 0; pointer-events: none; }
+.v142-radius-chip {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  background: #FFFFFF; border: 1px solid #2563EB;
+  color: #032456; font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+  white-space: nowrap; box-shadow: 0 2px 8px rgba(3, 36, 86, 0.16);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.v142-radius-chip i { width: 6px; height: 6px; border-radius: 50%; background: #FEBC0B; display: block; flex: 0 0 6px; }
+.v142-radius-chip b { color: #032456; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* 지도 탭 우측 반경 칩(#m46-radius) — 홈 반경 칩과 같은 흰 바탕 + 1px 로고 골드 띠 + 딥네이비 700 */
+#tab-map.map46 .m46-tabs .m46-radius,
+.m46-tabs .m46-radius,
+#tab-map.map46 .m46-radius {
+  background: #FFFFFF !important;
+  border: 1px solid #FEBC0B !important;
+  color: #032456 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 2px rgba(254, 188, 11, 0.14) !important;
+}
+#tab-map.map46 .m46-tabs .m46-radius span,
+.m46-tabs .m46-radius span { color: #032456 !important; font-weight: 700 !important; opacity: 1 !important; }
+#tab-map.map46 .m46-tabs .m46-radius:active,
+.m46-tabs .m46-radius:active { background: #FFFBEB !important; border-color: #FEBC0B !important; }
+
+/* ── 2) 채팅·거래 캡처 시트 — 아래→위 0.26s 스르륵 슬라이드업 + 0.22s 닫힘 ── */
+@keyframes v142ScanUp { from { transform: translate3d(0, 100%, 0); opacity: 0.55; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes v142ScanDown { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(0, 100%, 0); opacity: 0.55; } }
+#scan-modal { overflow: hidden !important; }
+#scan-modal:not(.hidden) { animation: v139DimIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+#scan-modal:not(.hidden) > .modal-sheet { animation: v142ScanUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important; will-change: transform, opacity; }
+#scan-modal:not(.hidden) > .modal-sheet.v142-scan-done,
+#scan-modal:not(.hidden) > .modal-sheet.v139-anim-done { animation: none !important; }
+#scan-modal.hidden.closing { display: flex !important; pointer-events: none; animation: v139DimOut 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+#scan-modal.hidden.closing > .modal-sheet,
+#scan-modal.hidden.closing > .modal-sheet.v139-anim-done,
+#scan-modal.hidden.closing > .modal-sheet.v142-scan-done { animation: v142ScanDown 0.22s cubic-bezier(0.4, 0, 1, 1) both !important; }
+#scan-modal > .modal-sheet.sheet-drag,
+#scan-modal > .modal-sheet.sheet-snap { animation: none !important; }
+
+/* ── 3) 로그인 시트 — 입력칸 포커스 순간 모션·전환 잠금 (타닥 0px) ─────────── */
+#auth-modal.kb-lock:not(.hidden) { animation: none !important; }
+#auth-modal.kb-lock:not(.hidden) > .modal-sheet,
+#auth-modal.kb-lock > .modal-sheet.v139-anim-done,
+#auth-modal.kb-lock > .modal-sheet.v142-auth-done {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+#auth-modal.kb-lock input,
+#auth-modal.kb-lock .modal-sheet { animation: none !important; transition: none !important; }
+
+/* ── 4) 장소·상호명 부분 검색 안내 ── */
+.v142-pnote {
+  margin: 2px 0 8px; padding: 8px 10px; border-radius: 10px;
+  background: #FFFFFF; border: 1px solid #FEBC0B;
+  color: #032456; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45;
+}
+</style>
+
+<script id="v45142-script">
+/* ══════════════════════════════════════════════════════════════════════════
+   픽런 v4.5.142 — 지도 반경 자동 줌 + 반경 라벨 칩 · 캡처 시트 스르륵 ·
+                   로그인 키보드 고정 · 장소·상호명 2글자 부분 검색
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  try { document.documentElement.setAttribute("data-v142", "1"); window.__v142Ready = true; } catch (e) {}
+
+  function $142(id) { return document.getElementById(id); }
+  function rLabel142(m) { var n = Number(m) || 0; return n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + "km" : n + "m"; }
+
+  /* ══ 1) 픽존 지도 — 반경 원 라벨 칩 + 가시 영역(검색바 아래~시트 위) 기준 자동 줌 ══ */
+  var _chipOv142 = null;
+  function chipHtml142() {
+    return '<div class="v142-radius-chip" id="v142-radius-chip" aria-live="polite">' +
+      '<i aria-hidden="true"></i>반경 <b>' + rLabel142(boundaryRadius) + '</b></div>';
+  }
+  function paintRadiusChip142() {
+    var r = Math.max(100, Number(boundaryRadius) || 200);
+    var c = null; try { c = boundaryCenterGeo(); } catch (e) { c = null; }
+    if (!c) return;
+    var lat = c[0] + r / 111320, lng = c[1];
+    try {
+      if (typeof prKMap !== "undefined" && prKMap && window.kakao && window.kakao.maps && window.kakao.maps.CustomOverlay) {
+        var existing = $142("v142-radius-chip");
+        if (_chipOv142 && existing) {
+          var bb = existing.querySelector("b"); if (bb) bb.textContent = rLabel142(r);
+          try { _chipOv142.setPosition(kLatLng(lat, lng)); } catch (e2) {}
+          return;
+        }
+        if (_chipOv142) { try { _chipOv142.setMap(null); } catch (e3) {} _chipOv142 = null; }
+        var box = document.createElement("div");
+        box.className = "pr-ov v142-chip-ov";
+        box.innerHTML = chipHtml142();
+        _chipOv142 = new window.kakao.maps.CustomOverlay({
+          position: kLatLng(lat, lng), content: box, xAnchor: 0, yAnchor: 0, zIndex: 8, clickable: false
+        });
+        _chipOv142.setMap(prKMap);
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (typeof prMap !== "undefined" && prMap && window.L && L.marker) {
+        if (window.__v142LfChip) { try { prMap.removeLayer(window.__v142LfChip); } catch (e) {} }
+        window.__v142LfChip = L.marker([lat, lng], { interactive: false, icon: L.divIcon({ className: "v142-chip-ov", html: chipHtml142(), iconSize: [0, 0] }) }).addTo(prMap);
+      }
+    } catch (e) {}
+  }
+  window.prPaintRadiusChip142 = paintRadiusChip142;
+
+  function mapVisible142() {
+    var el = document.getElementById("kakao-map") || document.getElementById("map-canvas");
+    var hb = el ? el.getBoundingClientRect() : null;
+    if (!hb || hb.width < 40 || hb.height < 40) return null;
+    var sb = $142("m46-sheet");
+    var sTop = sb ? sb.getBoundingClientRect().top : (hb.top + hb.height);
+    var sr = document.querySelector(".m46-search");
+    var sB = sr ? sr.getBoundingClientRect().bottom : hb.top;
+    var top = Math.max(hb.top, sB);
+    var bottom = Math.min(hb.top + hb.height, sTop);
+    return {
+      el: el, w: hb.width, h: hb.height,
+      padTop: Math.round(Math.max(8, top - hb.top + 8)),
+      padBottom: Math.round(Math.max(8, hb.top + hb.height - bottom + 8)),
+      padLR: 16, usableH: Math.round(Math.max(40, bottom - top))
+    };
+  }
+
+  var fitTimer142 = 0;
+  function prFitRadius142(anim) {
+    try {
+      if (typeof prKMap === "undefined" || !prKMap || !window.kakao || !window.kakao.maps || !window.kakao.maps.LatLngBounds) {
+        try { if (typeof window.__prFit142Old === "function") window.__prFit142Old(anim); } catch (e) {}
+        try { paintRadiusChip142(); } catch (e2) {}
+        return false;
+      }
+      var mv = mapVisible142();
+      if (!mv) return false;
+      var c = boundaryCenterGeo();
+      var r = Math.max(100, Number(boundaryRadius) || 500);
+      var dLat = r / 111320;
+      var dLng = r / (111320 * Math.cos(c[0] * Math.PI / 180) || 1);
+      var b = new window.kakao.maps.LatLngBounds();
+      b.extend(kLatLng(c[0] - dLat, c[1] - dLng));
+      b.extend(kLatLng(c[0] + dLat, c[1] + dLng));
+      var lim = (typeof prZoomLimits128 === "function") ? prZoomLimits128() : { minK: 2, maxK: 9 };
+      window.__v142Fit = { at: Date.now(), r: r, padTop: mv.padTop, padBottom: mv.padBottom, usableH: mv.usableH, mapH: Math.round(mv.h), w: Math.round(mv.w) };
+      prFitting = true;
+      prKMap.setBounds(b, mv.padTop, mv.padLR, mv.padBottom, mv.padLR);
+      setTimeout(function () {
+        try {
+          var lv = Number(prKMap.getLevel()) || 4;
+          if (lv > lim.maxK) { try { prKMap.setLevel(lim.maxK); } catch (e4) {} }
+          if (lv < lim.minK) { try { prKMap.setLevel(lim.minK); } catch (e5) {} }
+          paintRadiusChip142();
+          window.__v142FitDone = { at: Date.now(), lv: Number(prKMap.getLevel()), r: r, padTop: mv.padTop, padBottom: mv.padBottom, usableH: mv.usableH, mapH: Math.round(mv.h) };
+          if (typeof prSyncZoomButtons128 === "function") prSyncZoomButtons128();
+        } catch (e6) {}
+        setTimeout(function () { try { prFitting = false; } catch (e7) {} }, 220);
+      }, 320);
+      return true;
+    } catch (e) { try { prFitting = false; } catch (e2) {} return false; }
+  }
+  window.prFitRadius142 = prFitRadius142;
+  window.__prFit142Old = window.prFitRadius;
+  window.prFitRadius = function (anim) { try { return prFitRadius142(anim); } catch (e) {} };
+
+  try {
+    var _onB142 = window.onBoundarySlider;
+    if (typeof _onB142 === "function") {
+      window.onBoundarySlider = function (v) {
+        try { prUserMoved = false; } catch (e) {}
+        var r = _onB142.apply(this, arguments);
+        try { paintRadiusChip142(); } catch (e2) {}
+        if (fitTimer142) clearTimeout(fitTimer142);
+        fitTimer142 = setTimeout(function () {
+          fitTimer142 = 0;
+          try { prFitRadius142(true); } catch (e3) {}
+        }, 280);
+        return r;
+      };
+    }
+  } catch (e) {}
+
+  function styleCircle142() {
+    try {
+      if (typeof prKCircle !== "undefined" && prKCircle && prKCircle.setOptions) {
+        prKCircle.setOptions({ strokeWeight: 1.6, strokeColor: "#2563EB", strokeOpacity: 0.9, strokeStyle: "dashed", fillColor: "#2563EB", fillOpacity: 0.06 });
+      }
+    } catch (e) {}
+  }
+  try {
+    var _pkb142 = window.paintKakaoBoundary;
+    if (typeof _pkb142 === "function") {
+      window.paintKakaoBoundary = function () {
+        var r = _pkb142.apply(this, arguments);
+        styleCircle142();
+        try { paintRadiusChip142(); } catch (e) {}
+        return r;
+      };
+    }
+  } catch (e) {}
+
+  try {
+    var _enter142 = window.prMapEnter;
+    if (typeof _enter142 === "function") {
+      window.prMapEnter = function () {
+        var r = _enter142.apply(this, arguments);
+        setTimeout(function () { try { if (!prUserMoved) prFitRadius142(false); } catch (e) {} }, 260);
+        setTimeout(function () { try { paintRadiusChip142(); } catch (e2) {} }, 900);
+        return r;
+      };
+    }
+  } catch (e) {}
+  styleCircle142();
+
+  /* ══ 2) 채팅·거래 캡처 시트 — 스르륵 완료 표시 + 다시 열 때 1회만 새로 재생 ══ */
+  document.addEventListener("animationend", function (ev) {
+    var t = ev.target;
+    if (!t || !t.classList || !t.classList.contains("modal-sheet")) return;
+    var p = t.parentNode;
+    if (!p || p.id !== "scan-modal") return;
+    var nm = ev.animationName || "";
+    if (nm === "v142ScanUp") t.classList.add("v142-scan-done");
+    else if (nm === "v142ScanDown") { t.classList.remove("v142-scan-done"); t.classList.remove("v139-anim-done"); }
+  }, true);
+  try {
+    var _openScan142 = window.openScanPick;
+    if (typeof _openScan142 === "function") {
+      window.openScanPick = function () {
+        try {
+          var m = $142("scan-modal");
+          if (m) {
+            m.classList.remove("closing");
+            var sh = m.querySelector(".modal-sheet");
+            if (sh) { sh.classList.remove("v142-scan-done", "v139-anim-done", "sheet-drag", "sheet-snap", "sheet-out"); sh.style.transform = ""; }
+          }
+        } catch (e) {}
+        return _openScan142.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+
+  /* ══ 3) 로그인 시트 — 입력칸 포커스 순간 모션·전환 잠금 (타닥 0px) ═════════ */
+  function authLock142() {
+    try {
+      var m = $142("auth-modal");
+      if (m && !m.classList.contains("hidden")) m.classList.add("kb-lock", "kb-stable");
+      document.documentElement.style.setProperty("--kb-inset", "0px");
+      document.body.classList.remove("kb-open");
+    } catch (e) {}
+  }
+  document.addEventListener("focusin", function (ev) {
+    var t = ev && ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#auth-modal input, #auth-modal textarea")) authLock142();
+  }, true);
+  try {
+    var _openAuth142 = window.openAuthModal;
+    if (typeof _openAuth142 === "function") {
+      window.openAuthModal = function () {
+        try {
+          var m = $142("auth-modal");
+          if (m) {
+            m.classList.remove("kb-lock");
+            var sh = m.querySelector(".modal-sheet");
+            if (sh) sh.classList.remove("v139-anim-done", "v142-auth-done");
+          }
+        } catch (e) {}
+        return _openAuth142.apply(this, arguments);
+      };
+    }
+    var _closeModal142 = window.closeModal;
+    if (typeof _closeModal142 === "function") {
+      window.closeModal = function (id) {
+        try { if (id === "auth-modal") { var m = $142("auth-modal"); if (m) m.classList.remove("kb-lock"); } } catch (e) {}
+        return _closeModal142.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+
+  /* ══ 4) 장소·상호명 2글자 부분 검색 — 카카오 키워드 + 서버 + 부분일치 보강 ══ */
+  var PL_KEY = "pickrun_near_places_v142";
+  var PL_IDX = null;
+  var PL_CATS = ["FD6", "CE7", "CS2", "MT1", "HP8", "PM9", "AC5", "PS3", "BK9", "OL7", "AG2", "SC4", "PO3"];
+  var PL_CATS2 = { "FD6": 1, "CE7": 1, "CS2": 1, "MT1": 1, "HP8": 1, "PM9": 1, "AC5": 1, "PS3": 1 };  // 가게 밀집 업종은 2페이지까지(15개씩)
+  function norm142(s) { return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase(); }
+  function placeHere142() {
+    try {
+      if (typeof boundaryCenterGeo === "function") {
+        var c = boundaryCenterGeo();
+        if (c && c.length === 2 && c[0] && c[1]) return { lat: Number(c[0]), lng: Number(c[1]) };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function distLabel142(m) {
+    var n = Math.round(Number(m) || 0);
+    if (!n) return "";
+    return n < 1000 ? (Math.max(10, Math.round(n / 10) * 10) + "m") : ((n / 1000).toFixed(1) + "km");
+  }
+  function hasKakaoSvc142() {
+    try {
+      return !!(window.kakao && window.kakao.maps && window.kakao.maps.LatLng &&
+        window.kakao.maps.services && typeof window.kakao.maps.services.Places === "function");
+    } catch (e) { return false; }
+  }
+  function ensureKakao142(cb) {
+    var done = false;
+    function fin(ok) { if (done) return; done = true; cb(!!ok); }
+    if (hasKakaoSvc142()) { fin(true); return; }
+    try { if (typeof window.prLoadKakao89 === "function") window.prLoadKakao89(function () { if (hasKakaoSvc142()) fin(true); }); } catch (e) {}
+    var t0 = Date.now();
+    (function poll() {
+      if (hasKakaoSvc142()) { fin(true); return; }
+      try {
+        if (window.kakao && window.kakao.maps && typeof window.kakao.maps.load === "function" && !window.__v142KLoading) {
+          window.__v142KLoading = 1;
+          window.kakao.maps.load(function () { window.__v142KLoading = 0; if (hasKakaoSvc142()) fin(true); });
+        }
+      } catch (e2) {}
+      if (Date.now() - t0 > 5000) { fin(false); return; }
+      setTimeout(poll, 140);
+    })();
+  }
+  function serverSearch142(q, here, cb) {
+    var done = false;
+    function fin(v) { if (!done) { done = true; cb(v); } }
+    setTimeout(function () { fin(null); }, 4200);
+    try {
+      var url = "/api/place-search?q=" + encodeURIComponent(q) + (here ? ("&lat=" + here.lat.toFixed(5) + "&lng=" + here.lng.toFixed(5)) : "");
+      fetch(url, { headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok || !Array.isArray(d.items)) { fin(null); return; }
+          fin(d.items.map(function (p) {
+            return { name: p.name, addr: p.addr || "", road: p.road || p.addr || "", cat: p.cat || "", lat: Number(p.lat), lng: Number(p.lng), dist: Number(p.dist) || 0, dist_label: p.dist_label || distLabel142(p.dist) };
+          }));
+        })
+        .catch(function () { fin(null); });
+    } catch (e) { fin(null); }
+  }
+  function idxKey142(here) { return (Math.round(here.lat * 200) / 200) + "," + (Math.round(here.lng * 200) / 200); }
+  function loadNearIndex142(here) {
+    if (PL_IDX && PL_IDX.key === idxKey142(here) && Date.now() - PL_IDX.at < 12 * 3600 * 1000) return PL_IDX.items;
+    try {
+      var raw = localStorage.getItem(PL_KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && d.key === idxKey142(here) && Date.now() - d.at < 12 * 3600 * 1000 && Array.isArray(d.items)) { PL_IDX = d; return d.items; }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function saveNearIndex142(here, items) {
+    PL_IDX = { key: idxKey142(here), at: Date.now(), items: items };
+    try { localStorage.setItem(PL_KEY, JSON.stringify(PL_IDX)); } catch (e) {}
+  }
+  function buildNearIndex142(here, cb) {
+    var hit = loadNearIndex142(here);
+    if (hit) { cb(hit); return; }
+    if (!hasKakaoSvc142()) { cb(null); return; }
+    var svc = window.kakao.maps.services;
+    var ps = new svc.Places();
+    var out = [], seen = {}, jobs = [], done = false;
+    PL_CATS.forEach(function (code) { jobs.push([code, 1]); if (PL_CATS2[code]) jobs.push([code, 2]); });
+    var pending = jobs.length;
+    function fin() { if (done) return; done = true; saveNearIndex142(here, out); cb(out); }
+    setTimeout(fin, 6000);
+    jobs.forEach(function (job) {
+      try {
+        ps.categorySearch(job[0], function (data, status) {
+          try {
+            if (status === svc.Status.OK && Array.isArray(data)) {
+              data.forEach(function (p) {
+                var nm = String(p.place_name || "").trim();
+                if (!nm) return;
+                var key = norm142(nm) + "|" + String(p.address_name || "");
+                if (seen[key]) return; seen[key] = 1;
+                var lat = Number(p.y), lng = Number(p.x);
+                var d = Number(p.distance) || 0;
+                if (!d && typeof gpsDistanceM === "function") { try { d = gpsDistanceM(here.lat, here.lng, lat, lng); } catch (e2) {} }
+                out.push({ name: nm, addr: String(p.road_address_name || p.address_name || "").trim(), road: String(p.road_address_name || p.address_name || "").trim(), cat: String(p.category_group_name || "").trim(), lat: lat, lng: lng, dist: Math.round(d), dist_label: distLabel142(d) });
+              });
+            }
+          } catch (e3) {}
+          pending--; if (pending <= 0) fin();
+        }, { location: new window.kakao.maps.LatLng(here.lat, here.lng), radius: 3000, sort: svc.SortBy ? svc.SortBy.DISTANCE : undefined, size: 15, page: job[1] });
+      } catch (e4) { pending--; if (pending <= 0) fin(); }
+    });
+  }
+  function filterNear142(items, q) {
+    var nq = norm142(q);
+    if (!nq) return [];
+    var out = [], seen = {};
+    (items || []).forEach(function (p) {
+      if (!p || !p.name) return;
+      if (norm142(p.name).indexOf(nq) < 0) return;
+      var k = norm142(p.name) + "|" + p.addr;
+      if (seen[k]) return; seen[k] = 1;
+      out.push(p);
+    });
+    out.sort(function (a, b) { return (a.dist || 9e9) - (b.dist || 9e9); });
+    return out.slice(0, 8);
+  }
+  function placeSearch142(q, done) {
+    q = String(q || "").trim();
+    var finished = false, note = "";
+    var here = placeHere142();
+    function setNote(t) { note = t || ""; try { if (window.af75State) window.af75State.__v142Note = note; } catch (e) {} }
+    function fin(list) {
+      if (finished) return; finished = true;
+      setNote(note);
+      try { done(Array.isArray(list) ? list : []); } catch (e) {}
+    }
+    try { if (window.af75State) window.af75State.__v142Note = ""; } catch (e) {}
+    if (q.length < 2) { finished = true; try { done(null); } catch (e2) {} return; }
+
+    function viaKakao(qq, cb) {
+      try {
+        if (typeof prPlacesSearch68 !== "function") { cb(null); return; }
+        prPlacesSearch68(qq, cb);
+      } catch (e) { cb(null); }
+    }
+    function fromKakao(list) {
+      return (list || []).map(function (p) {
+        return { name: p.name, addr: p.addr || "", road: p.addr || "", cat: p.cat || "", lat: p.lat, lng: p.lng, dist: p.dist || 0, dist_label: p.dist_label || distLabel142(p.dist) };
+      });
+    }
+    function related2(qq) {
+      if (qq.length < 3) { fin([]); return; }
+      ensureKakao142(function (ok) {
+        if (finished) return;
+        if (!ok) { fin([]); return; }
+        viaKakao(qq.slice(0, 2), function (list) {
+          if (finished) return;
+          if (list && list.length) {
+            setNote("‘" + qq + "’ 부분일치가 주변에 없어 ‘" + qq.slice(0, 2) + "’ 관련 상호명을 보여드려요");
+            fin(fromKakao(list));
+            return;
+          }
+          fin([]);
+        });
+      });
+    }
+    function partial() {
+      if (q.length < 3) { fin([]); return; }
+      if (!here) { related2(q); return; }
+      buildNearIndex142(here, function (items) {
+        if (finished) return;
+        var hits = items ? filterNear142(items, q) : [];
+        if (hits.length) { setNote("‘" + q + "’ 이름 부분일치 상호명 · 내 위치 가까운 순"); fin(hits); return; }
+        related2(q);
+      });
+    }
+    function serverStep() {
+      serverSearch142(q, here, function (list) {
+        if (finished) return;
+        if (list && list.length) { fin(list); return; }
+        partial();
+      });
+    }
+    ensureKakao142(function (ok) {
+      if (finished) return;
+      if (!ok) { serverStep(); return; }
+      viaKakao(q, function (list) {
+        if (finished) return;
+        if (list && list.length) { fin(fromKakao(list)); return; }
+        if (list === null) { serverStep(); return; }
+        if (q.length >= 3) {
+          serverSearch142(q, here, function (sv) {
+            if (finished) return;
+            if (sv && sv.length) { fin(sv); return; }
+            partial();
+          });
+          return;
+        }
+        fin([]);
+      });
+    });
+  }
+  window.prPlaceSearch142 = placeSearch142;
+
+  try {
+    var _afIn142 = window.af75Input;
+    if (typeof _afIn142 === "function") {
+      window.af75Input = function (v) {
+        try { if (window.af75State) window.af75State.__v142Note = ""; } catch (e) {}
+        return _afIn142.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
