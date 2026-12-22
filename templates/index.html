@@ -64,15 +64,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45136">
+<link rel="manifest" href="/manifest.json?v=45137">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45136" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45136">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45136">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45136">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45137" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45137">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45137">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45137">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=45136" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45137" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -90,15 +90,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45136">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45136">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45137">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45137">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45136">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45137">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -112,21 +112,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45136") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45137") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45136") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45137") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=45136") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=45137") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -17677,7 +17677,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.svg) · 오프닝 단독 104px -->
-      <img src="/static/logo.svg?v=45136" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45137" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -17817,7 +17817,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="brand">
         <!-- v4.5.78 (5) 좌측 로고 = 홈 이동 하나. AI 도우미는 오른쪽 전용 버튼으로 분리했습니다. -->
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45136" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45137" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             <!-- v4.5.23 상단 `전국 오픈` 노란 배지 제거 — 로고·픽런만 깔끔하게 -->
@@ -18753,7 +18753,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <label>결제 수단</label>
           <!-- v4.5.130 결제 수단 — 카드 결제 1종(실제 결제창 지원 수단) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45136" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45137" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -19893,7 +19893,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v136</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v137</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -19980,7 +19980,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45136" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45137" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -20571,7 +20571,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45136" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45137" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -20939,8 +20939,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45136" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45136" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45137" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45137" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -21191,7 +21191,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45136" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45137" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -29411,7 +29411,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45136" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45137" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -31325,7 +31325,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45136" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45137" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -33928,7 +33928,10 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.136 업데이트 · 홈 4대 힘 빼기 · 내 위치 0.2초 가속", d: "2026.12.22", n: true,
+    { t: "v4.5.137 업데이트 · 상세 시트 하단 생기 · 중복 버튼 정리 · 나침반 0.2초 가속", d: "2026.12.22", n: true,
+      b: "1) 픽 상세 시트 하단의 픽러너 실수령 금액에 3.5px 날렵한 노랑 밑줄을 그었습니다. 2) 사진 2장 인증의 픽업 컷·문 앞 컷 아이콘 박스와 같이 잡기 좋은 픽 1번째 핀 아이콘에 은은한 노랑 포인트를 넣고, 이 근처 새 픽 알림 받기의 종 아이콘도 작은 노랑 점으로 생기를 줬습니다. 3) 맨 아래에서 겹치던 닫기·신고하기·차단하기 세 버튼을 정리해, 이 근처 새 픽 알림 받기 아래 바로 하단 고정 [쓱 담기]·[수락하기]로 끝납니다. 신고·차단·닫기는 맨 위 닫기 버튼과 더보기 시트에서 그대로 쓸 수 있습니다. 4) 홈 출발지 옆 나침반을 직접 누를 때도 빠른 위치를 0.2초 안에 먼저 찍고 뒤에서 정밀 위치로 조용히 보정해 위치가 훨씬 빨리 뜹니다. 5) P 로고는 1픽셀도 바꾸지 않았습니다.",
+      k: ["상세 하단 노랑 포인트", "중복 버튼 3개 정리", "나침반 직접 탭 0.2초 가속"] },
+    { t: "v4.5.136 업데이트 · 홈 4대 힘 빼기 · 내 위치 0.2초 가속", d: "2026.12.22", n: false,
       b: "1) 홈 화면에서 꼭 눈에 들어와야 할 제목과 실수령 금액만 진하고 굵게 두고 나머지는 힘을 뺐습니다. 필터 칩과 초대·로그인·예시 숨기기 버튼의 무거운 검은 테두리를 걷어내 연회색 면으로 부드럽게 바꿨습니다. 2) 홈 픽 카드를 감싸던 네모 테두리 박스를 걷어내고 얇은 1px 구분선 목록으로 정돈했습니다. 최고 실수령 1장에만 노란 띠와 노란 '가는 길 경유' 표시를 남겼습니다. 3) 나머지 카드의 '가는 길 경유' 표시는 연회색 칩으로 차분하게 낮추고, 동네·거리·시간·경로·'내 길 +2분' 같은 보조 글씨도 선명한 회색으로 한 톤 낮춰 제목과 금액이 1초 만에 읽힙니다. 4) 내 위치를 찾을 때 빠른 위치를 0.2초 안에 먼저 표시하고 뒤에서 정밀 위치로 조용히 보정해 지도와 내 위치가 훨씬 빨리 뜹니다. 5) 신뢰 점수 상세의 눈금 라벨을 막대 길이와 정확히 맞췄고, 알림함의 읽은 알림 제목 앞 빈칸을 정리했습니다. 6) P 로고는 1픽셀도 바꾸지 않았습니다.",
       k: ["홈 4대 힘 빼기", "내 위치 0.2초 가속", "신뢰 점수 눈금", "읽은 알림 빈칸 정리"] },
     { t: "v4.5.135 업데이트 · 픽 상세 시트 대기업급 업그레이드 6종", d: "2026.12.22", n: false,
@@ -34163,7 +34166,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.136")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.137")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44737,7 +44740,7 @@ try {
 
   /* 조준경(현위치) — 누르면 실제 도로명 주소로 채웁니다. */
   var aimSeq70 = 0;
-  function aimPut70(which, label) {
+  function aimPut70(which, label, silent) {
     var lab = String(label || "").trim() || "현재 위치";
     if (which === "rfrom" || which === "rto") {
       var cur = (typeof myRoute !== "undefined" && myRoute) ? myRoute : { from: "", to: "" };
@@ -44756,11 +44759,16 @@ try {
       try { updatePriceGuide(); } catch (e) {}
       try { if (window.syncDetailChips66) syncDetailChips66(); } catch (e) {}
     }
-    say(((which === "from" || which === "rfrom") ? "출발지" : "도착지") + "를 " + lab + "로 맞췄어요", "depart");
+    if (!silent) say(((which === "from" || which === "rfrom") ? "출발지" : "도착지") + "를 " + lab + "로 맞췄어요", "depart");
   }
-  /* v4.5.109 — 나침반을 직접 누르면 90초 캐시(hereCached)를 건너뛰고, 항상 새 좌표를
-     getCurrentPosition(최대 8초 · maximumAge 0)으로 받아 서버 역지오코딩(/api/reverse-geocode)으로
-     새 주소를 찾습니다. 권한 거부·타임아웃 실패 때만 안내 토스트를 띄웁니다. */
+  /* v4.5.109 — 나침반을 직접 누르면 90초 캐시를 건너뛰고 항상 새 좌표를 받습니다.
+     v4.5.137 — 직접 탭 0.2초 2단 가속.
+     1단계: 빠른 위치(enableHighAccuracy:false · timeout 2500 · maximumAge 60000)로 즉시 역지오코딩해 주소를 찍고,
+     2단계: 뒤에서 고정밀(enableHighAccuracy:true · timeout 8000 · maximumAge 0)을 한 번 조용히 시도해
+             정확도가 좋아졌을 때만 갱신합니다(중복 토스트 0). 빠른 위치가 실패(권한 거부 제외)하면 고정밀 폴백 1회.
+     90초 캐시는 건너뛰고 항상 새 좌표를 받으며, 권한 거부·최종 실패 때만 안내 토스트를 띄웁니다. */
+  var FAST_OPTS137 = { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 };
+  var HIGH_OPTS137 = { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 };
   window.prAim66Tap = function (which, btn) {
     var w = which;
     if (w !== "from" && w !== "to" && w !== "rfrom" && w !== "rto") {
@@ -44785,40 +44793,99 @@ try {
       } catch (e) {}
     };
     if (!(navigator.geolocation && navigator.geolocation.getCurrentPosition)) { fail({ code: 0 }); return; }
-    navigator.geolocation.getCurrentPosition(function (pos) {
+
+    window.__v137Aim = { seq: seq, which: w, at: Date.now() };
+    var gotFix = false, lastAcc = null, refining = false, shownLabel = "";
+    function putLabel(lab, silent) {
       if (seq !== aimSeq70) return;
-      var lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
-      try {
-        if (typeof gpsApplyFix === "function") gpsApplyFix(lat, lng, pos.coords.accuracy);
-      } catch (e) {}
-      var fallback = function () {
-        if (seq !== aimSeq70) return;
-        var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "";
-        if (lab) {
-          aimPut70(w, lab);
-          /* v4.5.112 — 새 좌표로 출발지 주소가 바뀐 순간 '둥~' 안착 */
-          try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
-        }
-      };
+      lab = String(lab || "").trim();
+      if (!lab) return;
+      if (silent && lab === shownLabel) return;   /* 같은 주소면 조용히 끝 — 중복 토스트 0 */
+      shownLabel = lab;
+      aimPut70(w, lab, !!silent);                 /* 보정 단계는 토스트를 다시 띄우지 않음 */
+      if (!silent) {
+        /* v4.5.112 — 새 주소가 출발지에 꽂히는 순간 '둥~' 탄성 안착(진동·노랑 번쩍임 0) */
+        try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
+      }
+    }
+    function fallback() {
+      if (seq !== aimSeq70) return;
+      var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "";
+      if (lab) putLabel(lab, false);
+    }
+    function resolve(lat, lng, silent) {
       try {
         fetch("api/reverse-geocode?lat=" + encodeURIComponent(lat) + "&lng=" + encodeURIComponent(lng), { credentials: "same-origin" })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (seq !== aimSeq70) return;
-            if (!d || !d.ok || !d.label) { fallback(); return; }
+            if (!d || !d.ok || !d.label) { if (!silent) fallback(); return; }
             /* 새 주소를 90초 캐시에도 바로 반영해 다른 화면이 옛 동네를 다시 보여 주지 않게 합니다. */
             try {
               HERE.label = d.label; HERE.road = d.road || ""; HERE.jibun = d.jibun || "";
               HERE.key = lat.toFixed(4) + "," + lng.toFixed(4);
               HERE.at = Date.now();
             } catch (e) {}
-            aimPut70(w, d.label);
-            /* v4.5.112 — 새 주소가 출발지에 꽂히는 순간 '둥~' 탄성 안착(진동·노랑 번쩍임 0) */
-            try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
+            putLabel(d.label, silent);
           })
-          .catch(function () { fallback(); });
-      } catch (e) { fallback(); }
-    }, fail, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+          .catch(function () { if (!silent) fallback(); });
+      } catch (e) { if (!silent) fallback(); }
+    }
+    function take(pos, silent) {
+      if (seq !== aimSeq70) return false;
+      var lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
+      if (!isFinite(lat) || !isFinite(lng)) return false;
+      lastAcc = (pos.coords.accuracy == null) ? null : Number(pos.coords.accuracy);
+      try {
+        if (typeof gpsApplyFix === "function") gpsApplyFix(lat, lng, pos.coords.accuracy);
+      } catch (e) {}
+      resolve(lat, lng, silent);
+      return true;
+    }
+    function refine() {
+      if (refining) return;
+      refining = true;
+      try {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          refining = false;
+          if (seq !== aimSeq70) return;
+          var c = pos.coords;
+          var acc = (c.accuracy == null) ? null : Number(c.accuracy);
+          /* 정확도가 좋아졌을 때만 조용히 갱신 — 이미 받은 빠른 위치는 유지 */
+          if (acc != null && (lastAcc == null || acc < lastAcc)) {
+            var lat = Number(c.latitude), lng = Number(c.longitude);
+            if (isFinite(lat) && isFinite(lng)) {
+              lastAcc = acc;
+              try {
+                if (typeof gpsApplyFix === "function") gpsApplyFix(lat, lng, c.accuracy);
+              } catch (e) {}
+              resolve(lat, lng, true);
+            }
+          }
+        }, function () { refining = false; }, HIGH_OPTS137);
+      } catch (e) { refining = false; }
+    }
+    /* 1단계 — 빠른 위치로 즉시 찍고 */
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (seq !== aimSeq70) return;
+        if (!take(pos, false)) { refine(); return; }
+        gotFix = true;
+        refine();                                   /* 2단계 — 뒤에서 고정밀 1회 조용히 보정 */
+      }, function (err) {
+        if (seq !== aimSeq70) return;
+        if (err && err.code === 1) { fail(err); return; }       /* 권한 거부는 바로 안내 */
+        if (gotFix) return;
+        /* 빠른 위치 실패(타임아웃 등) → 고정밀로 한 번 더 시도한 뒤에만 안내 */
+        try {
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            if (seq !== aimSeq70 || gotFix) return;
+            if (!take(pos, false)) { fail(err || { code: 2 }); return; }
+            gotFix = true;
+          }, function (err2) { if (seq === aimSeq70 && !gotFix) fail(err2 || err || { code: 2 }); }, HIGH_OPTS137);
+        } catch (e2) { fail(err || { code: 2 }); }
+      }, FAST_OPTS137);
+    } catch (e) { fail({ code: 2 }); }
   };
 
   /* 주소 검색창 최상단 [현재 내 위치 쓰기] */
@@ -44992,7 +45059,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.136") + " · 캐시 pickrun-shell-v136";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.137") + " · 캐시 pickrun-shell-v137";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -55308,7 +55375,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45136", "네이버페이": "/static/banks/naverpay.svg?v=45136", "토스페이": "/static/banks/tosspay.svg?v=45136" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45137", "네이버페이": "/static/banks/naverpay.svg?v=45137", "토스페이": "/static/banks/tosspay.svg?v=45137" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -55318,7 +55385,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45136";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45137";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -55790,9 +55857,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45136"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45136"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45136" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45137"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45137"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45137" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -55808,7 +55875,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45136") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45137") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -55820,8 +55887,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45136", "네이버페이": "/static/banks/naverpay.svg?v=45136", "토스페이": "/static/banks/tosspay.svg?v=45136" };
-      var src = map[nm] || "/static/logo.svg?v=45136";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45137", "네이버페이": "/static/banks/naverpay.svg?v=45137", "토스페이": "/static/banks/tosspay.svg?v=45137" };
+      var src = map[nm] || "/static/logo.svg?v=45137";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -58244,8 +58311,8 @@ body.v589-lock { overflow: hidden !important; }
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45136", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45136", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45137", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45137", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -69659,6 +69726,123 @@ body.v592-home-empty #tab-calls > .home-biz-link { margin-bottom: 8px !important
   requestGps136.__v136 = 1;
   window.requestGps = requestGps136;
   window.__v136Gps = { fast: FAST_OPTS136, high: HIGH_OPTS136 };
+})();
+</script>
+
+<style id="v45137-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.137 — 픽 상세 시트 하단 생기(노랑 포인트 한 방울) + 중복 버튼 3개 정리
+   1) 하단 요금 요약 '픽러너 실수령' 금액 — v4.5.134와 같은 3.5px 날렵한 노랑 밑줄(#FFC800)
+   2) 사진 2장 인증 [픽업 컷]·[문 앞 컷] 아이콘 박스 — 은은한 노랑 틴트 #FFF8DB
+   3) 같이 잡기 좋은 픽 1번째 핀 아이콘 박스 — 은은한 노랑 틴트 #FFF8DB · 아이콘 #0F1E3C
+   4) 이 근처 새 픽 알림 받기 종 아이콘 — #FFF8DB 칩 + 작은 노랑 점 1방울
+   5) 맨 아래 중복 [닫기] · [신고하기] · [차단하기] 3개 버튼 숨김 (⋮ 시트·상단 닫기 버튼으로 통일)
+   철칙: opacity로 글씨를 죽이지 않음 · 이모지 0 · 로고·다른 화면 불변
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 하단 '픽러너 실수령' 금액 — 3.5px 날렵한 노랑 밑줄 (쉼표 꼬리 아래로) ── */
+#call-sheet-body .fc59-row.net .fc59-v .v137-net-amt {
+  position: relative; display: inline-block; z-index: 0; white-space: nowrap;
+}
+#call-sheet-body .fc59-row.net .fc59-v .v137-net-amt::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: 1px;
+  height: 3.5px; border-radius: 99px; z-index: -1;
+  background: #FFC800;
+}
+
+/* ── 2) 사진 2장 인증 — 픽업 컷·문 앞 컷 아이콘 박스에 은은한 노랑 틴트 ── */
+#call-sheet-body .proof-card .proof-frames .pf .pf-ico {
+  background: #FFF8DB !important;
+  color: #0F1E3C !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 0, 0.26) !important;
+}
+#call-sheet-body .proof-card .proof-frames .pf .pf-ico .duo {
+  --i1: #0F1E3C !important;
+  --i2: #0F1E3C !important;
+}
+
+/* ── 3) 같이 잡기 좋은 픽 1번째 — 핀 아이콘 박스만 은은한 노랑 ───────── */
+#call-sheet-body .v135-sim .v135-sim-list .v135-sim-row:first-child .v135-sim-ico {
+  background: #FFF8DB !important;
+  color: #0F1E3C !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 0, 0.26) !important;
+}
+
+/* ── 4) 이 근처 새 픽 알림 받기 — 종 아이콘에 노랑 칩 + 작은 노랑 점 ── */
+#call-sheet-body .v135-notif .v135-notif-ic {
+  position: relative;
+  flex: 0 0 30px; width: 30px; height: 30px; border-radius: 10px;
+  background: #FFF8DB; color: #0F1E3C;
+  align-items: center; justify-content: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 0, 0.26);
+}
+#call-sheet-body .v135-notif .v135-notif-ic::after {
+  content: ""; position: absolute; right: 5px; top: 4px;
+  width: 5px; height: 5px; border-radius: 50%; background: #FFC800;
+  box-shadow: 0 0 0 1.5px #FFF8DB;
+}
+#call-sheet-body .v135-notif.is-on .v135-notif-ic { background: #FFC800; box-shadow: none; }
+#call-sheet-body .v135-notif.is-on .v135-notif-ic::after { background: #0F1E3C; box-shadow: 0 0 0 1.5px #FFC800; }
+
+/* ── 5) 맨 아래 중복 [닫기]·[신고하기]·[차단하기] 정리 (⋮ 시트·상단 닫기 버튼으로 통일) ── */
+#call-sheet-body > button.btn.btn-outline[onclick*="closeModal('call-sheet')"],
+#call-sheet-body > .sheet-report-divider,
+#call-sheet-body > .sheet-report-link,
+#call-sheet-body .v594-sheet-safety { display: none !important; }
+#call-sheet-body .v135-bottom { margin-bottom: 0 !important; }
+</style>
+
+<script id="v45137-script">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.137 — 상세 시트 하단 '픽러너 실수령' 금액에 3.5px 노랑 밑줄을 씌웁니다.
+   금액 숫자(예: 4,270원)만 감싸 수수료 안내 문구 <em>에는 밑줄이 번지지 않게 합니다.
+   v4.5.135 향상(enhance135) 뒤 언제 열려도 한 번만 감싸도록 openCallSheet를 감쌉니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  function wrapNet137() {
+    try {
+      var body = document.getElementById("call-sheet-body");
+      if (!body) return false;
+      var v = body.querySelector(".fc59-row.net .fc59-v");
+      if (!v) return false;
+      if (v.querySelector(".v137-net-amt")) return true;
+      for (var i = 0; i < v.childNodes.length; i++) {
+        var n = v.childNodes[i];
+        if (n.nodeType !== 3) continue;
+        var m = String(n.nodeValue || "").match(/^(\s*)([\d,]+\s*원)([\s\S]*)$/);
+        if (!m) continue;
+        var sp = document.createElement("span");
+        sp.className = "v137-net-amt";
+        sp.textContent = m[2];
+        n.nodeValue = m[1];
+        try { v.insertBefore(sp, n.nextSibling); } catch (e) { v.appendChild(sp); }
+        if (m[3]) {
+          var after = document.createTextNode(m[3]);
+          try { v.insertBefore(after, sp.nextSibling); } catch (e) {}
+        }
+        window.__v137NetAmt = m[2];
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  window.v137WrapNet = wrapNet137;
+  (function hookOpen137() {
+    var prev = window.openCallSheet;
+    if (typeof prev !== "function" || prev.__v137) return;
+    var w = function (id) {
+      var r = prev.apply(this, arguments);
+      try { wrapNet137(); } catch (e) {}
+      setTimeout(function () { try { wrapNet137(); } catch (e) {} }, 60);
+      setTimeout(function () { try { wrapNet137(); } catch (e) {} }, 200);
+      setTimeout(function () { try { wrapNet137(); } catch (e) {} }, 420);
+      return r;
+    };
+    w.__v137 = 1;
+    window.openCallSheet = w;
+  })();
+  setTimeout(function () { try { wrapNet137(); } catch (e) {} }, 600);
 })();
 </script>
 
