@@ -3,6 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<style id="v45131-splash-css">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.131 — 오프닝 스플래시 전용 스타일 · <head> 최상단(첫 프레임부터 완성)
+   · v4.5.129까지 파일 맨 끝에 있던 스플래시 규칙이 첫 페인트에 옛 스타일로 튀던
+     '타닥' 깜빡임의 원인 → 스플래시에 필요한 모든 규칙을 여기로 옮겨 첫 프레임부터 흔들림 0
+   · 로고(P /static/logo.svg 96px) + 전용 벡터 워드마크(/static/wordmark.svg) 한 덩어리(.v129-splash-lockup)
+   · scale 0 · 1회 페이드인(0.36초 · 8px 미세 상승) → 78%까지 정지 → 78~100% 한 덩어리 '쓱'
+   ══════════════════════════════════════════════════════════════════════════ */
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  background: #FFFFFF; overflow: hidden;
+  transition: opacity 0.14s linear;
+}
+#splash { pointer-events: auto; }
+#splash.out { opacity: 0; pointer-events: none; }
+#splash.gone { display: none; }
+#splash-tap {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 3; border: 0; background: transparent; cursor: pointer;
+}
+#splash-tap:focus-visible { outline: 0; }
+#splash .v129-splash-lockup {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 13px;
+  margin: 0; padding: 0; border: 0;
+  will-change: transform, opacity;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+}
+#splash .v129-splash-lockup.v129-go { animation: v129SplashLock 1.5s both; }
+@keyframes v129SplashLock {
+  0%   { opacity: 0; transform: translate3d(0, 8px, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  24%  { opacity: 1; transform: translate3d(0, 0, 0); animation-timing-function: linear; }
+  78%  { opacity: 1; transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35); }
+  100% { opacity: 0; transform: translate3d(62vw, 0, 0); }
+}
+#splash .v129-splash-lockup .splash-mark {
+  position: static !important; display: block !important;
+  gap: 0 !important; margin: 0 !important; padding: 0 !important;
+  transform: none !important; opacity: 1 !important;
+  animation: none !important; will-change: auto !important;
+}
+#splash .v129-splash-lockup .splash-mark img {
+  width: 96px; height: 96px; display: block; object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  -webkit-user-drag: none; user-select: none; pointer-events: none;
+}
+/* v4.5.131 — 전용 벡터 워드마크 '픽런' (글꼴 의존 0 · 시각 높이 약 20px · 로고 아래 13px 간격) */
+#splash .v129-splash-lockup .splash-word {
+  position: static !important; top: auto !important; left: auto !important;
+  transform: none !important; opacity: 1 !important;
+  margin: 0; padding: 0; border: 0; display: block;
+  width: auto; height: 20.5px;
+  background: transparent;
+  animation: none !important; will-change: auto !important;
+  image-rendering: -webkit-optimize-contrast;
+  -webkit-user-drag: none; user-select: none; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #splash .v129-splash-lockup { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+</style>
 <meta name="description" content="가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽런(PickRun). 픽하고 바로 달려, 기본 3,400원부터.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="light">
@@ -11,15 +76,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45130">
+<link rel="manifest" href="/manifest.json?v=45131">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45130" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45130">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45130">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45130">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45131" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45131">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45131">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45131">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=45130" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45131" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/wordmark.svg?v=45131" type="image/svg+xml">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -37,15 +103,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45130">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45130">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45131">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45131">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45130">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45131">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -59,21 +125,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45130") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45131") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45130") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45131") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=45130") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=45131") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -6522,56 +6588,7 @@
      1) 오프닝 스플래시 2) 정보 배지 앞 주황 점 제거 3) 픽런페이
      (4) 번개픽 · (5) 뒤집기 · 채팅·거래 캡처 올리기 · 5초 영상 · 050 · 젖음 방지 */
 
-  /* ── 1) 시그니처 오프닝 스플래시 (0.8초 또렷이 → 0.25초 `→` 빠짐) ───────── */
-  #splash {
-    position: fixed; inset: 0; z-index: 9999;
-    display: flex; align-items: center; justify-content: center;
-    background: #FFFFFF; overflow: hidden;
-    transition: opacity 0.14s linear;
-  }
-  #splash.out { opacity: 0; pointer-events: none; }
-  #splash.gone { display: none; }
-  #splash-tap {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    border: 0; background: transparent; cursor: pointer;
-  }
-  .splash-mark {
-    position: relative; display: flex; align-items: center; gap: 8px;
-    will-change: transform, opacity;
-    animation: splashDash 1.5s both;
-  }
-  .splash-mark img {
-    width: 96px; height: 96px; display: block;
-    object-fit: contain;
-    image-rendering: -webkit-optimize-contrast;
-    -webkit-user-drag: none; user-select: none; pointer-events: none;
-  }
-  .splash-word {
-    position: absolute; left: 50%; top: calc(50% + 58px); transform: translateX(-50%);
-    font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
-    color: #191F28; white-space: nowrap;
-    animation: splashWord 1.5s both;
-  }
-  .splash-word em { font-style: normal; color: #FFC800; margin-left: 4px; font-size: 12px; letter-spacing: 0.04em; }
-  /* v4.5.69 — 0.12초 또렷이 나타나 1.05초 가운데 각인, 0.33초 동안 오른쪽으로 '쓱' 빠집니다(총 1.5초 · JS animationend와 일치) */
-  @keyframes splashDash {
-    0%   { transform: scale(0.94); opacity: 0; animation-timing-function: cubic-bezier(0.16, 0.84, 0.32, 1); }
-    8%   { transform: scale(1); opacity: 1; animation-timing-function: linear; }
-    78%  { transform: translateX(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35); }
-    100% { transform: translateX(62vw) scale(0.96); opacity: 0; }
-  }
-  @keyframes splashWord {
-    0%   { opacity: 0; transform: translate(-50%, 5px); }
-    8%   { opacity: 1; transform: translate(-50%, 0); }
-    78%  { opacity: 1; transform: translate(-50%, 0); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35); }
-    88%  { opacity: 0; transform: translate(calc(-50% + 40vw), 0); }
-    100% { opacity: 0; transform: translate(calc(-50% + 40vw), 0); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .splash-mark { animation: splashFade 0.3s linear both; }
-    .splash-word { animation: splashFade 0.3s linear both; }
-    @keyframes splashFade { from { opacity: 0 } to { opacity: 1 } }
-  }
+  /* ── 1) 시그니처 오프닝 스플래시 — v4.5.131부터 <head> 최상단 <style id="v45131-splash-css">로 이동 ── */
 
   /* ── 2) 정보 배지 앞 주황 점 제거 (시선은 →·금액·픽 출발!로) ── */
   .brand-tag .demo-badge::before,
@@ -14487,25 +14504,7 @@ body.inapp-kakao #chat-modal .chat-h1 { padding-top: 26px !important; }
     letter-spacing: -0.01em; line-height: 1.4; word-break: keep-all;
   }
   .as-oneline-sub { margin-top: 5px; font-size: 11.5px; font-weight: 500; color: #5E6875; letter-spacing: -0.01em; }
-  /* ── v4.5.69 오프닝 스플래시 — 100% 무음 · 1.05초 각인 + 0.33초 쓱 · 터치 즉시 스킵 복구 ──
-     (예전에는 #splash pointer-events:none + #splash-tap display:none 으로 스킵이 꺼져 있었습니다.
-      이제 스플래시가 보이는 동안 화면을 덮어 고스트 탭을 막고, 한 번 누르면 바로 사라집니다.) */
-  #splash { pointer-events: auto; }
-  #splash-tap { display: block; position: absolute; inset: 0; z-index: 3; }
-  /* v4.5.57 O1 — 로고는 0.55초 머물다 0.25초 오른쪽으로 '쓱' 빠집니다(짧은 페이드로 끝나던 문제 수정) */
-  .splash-mark { animation: splashDash 1.5s both !important; }
-  @keyframes prSplashIn {
-    from { transform: scale(0.94); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-  .splash-word { top: calc(50% + 80px) !important; animation: splashWord 1.5s both !important; }
-  @keyframes prSplashWord {
-    from { opacity: 0; transform: translate(-50%, 5px); }
-    to { opacity: 1; transform: translate(-50%, 0); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .splash-mark, .splash-word { animation: none !important; }
-  }
+  /* ── v4.5.69 오프닝 스플래시 — v4.5.131부터 <head> 최상단 <style id="v45131-splash-css">로 이동(옛 !important 키프레임 중복 제거) ── */
 
   /* ══════════════════════════════════════════════════════════════════════
      v4.5.51 · 8대 시그니처 통합 — 3색 역할 분담 · 첫 카드 37~44% · 16px 통일
@@ -17467,17 +17466,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     --i1: #1B64DA; --i2: #1B64DA; color: #1B64DA;
   }
 
-  /* ── 1) 오프닝 스플래시 — 터치 즉시 스킵이 실제로 눌리게(전면 버튼을 맨 위로) ── */
-  #splash-tap {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important; height: 100% !important;
-    z-index: 3 !important;
-    border: 0 !important;
-    background: transparent !important;
-    cursor: pointer;
-  }
-  #splash-tap:focus-visible { outline: 0 !important; }
+  /* ── 1) 오프닝 스플래시 터치 스킵(#splash-tap) — v4.5.131부터 <head> 최상단 v45131-splash-css ── */
 </style>
 
 <style id="v4577-pre">
@@ -17697,14 +17686,14 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
 <!-- v4.5.69 시그니처 오프닝 스플래시 · 1.05초 각인 + 0.33초 `→` 빠짐 (터치 즉시 스킵 · 같은 세션 1회 · 무음) -->
 <div id="splash" role="status" aria-label="픽런 시작">
   <button type="button" id="splash-tap" onclick="skipSplash()" aria-label="오프닝 건너뛰기"></button>
-  <!-- v4.5.129 — 로고와 '픽런' 글씨를 한 덩어리(같은 부모 .v129-splash-lockup)로 묶어 한 번의 페이드+미세 상승(0.36초)만. scale 출렁임·글자 크기 변화·재시작 0 -->
+  <!-- v4.5.131 — 로고(P)와 전용 벡터 워드마크(/static/wordmark.svg)를 한 덩어리(.v129-splash-lockup)로 묶어 한 번의 페이드+미세 상승(0.36초)만. scale 출렁임·글씨 크기 변화·재시작 0 -->
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.svg) -->
-      <img src="/static/logo.svg?v=45130" alt="" width="96" height="96" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45131" alt="" width="96" height="96" decoding="sync" draggable="false">
     </span>
-    <!-- v4.5.69 스플래시 '내 길 한 줄' 구슬 3개는 걷어냈습니다 — 로고와 한글 '픽런' 글씨만 또렷하게 각인(v4.5.121 — 로고 바로 밑 14px 간격 유지) -->
-    <span class="splash-word">픽런</span>
+    <!-- v4.5.131 전용 '픽런' 워드마크 — 글꼴 의존 0 · 순수 벡터 path · 로고 아래 13px -->
+    <img class="splash-word" src="/static/wordmark.svg?v=45131" alt="픽런" width="1912" height="1052" decoding="sync" draggable="false">
   </div>
 </div>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -17843,7 +17832,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="brand">
         <!-- v4.5.78 (5) 좌측 로고 = 홈 이동 하나. AI 도우미는 오른쪽 전용 버튼으로 분리했습니다. -->
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45130" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45131" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             <!-- v4.5.23 상단 `전국 오픈` 노란 배지 제거 — 로고·픽런만 깔끔하게 -->
@@ -18779,7 +18768,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <label>결제 수단</label>
           <!-- v4.5.130 결제 수단 — 카드 결제 1종(실제 결제창 지원 수단) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45130" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45131" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -19919,7 +19908,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v130</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v131</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -20006,7 +19995,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45130" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45131" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -20597,7 +20586,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45130" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45131" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -20965,8 +20954,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45130" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45130" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45131" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45131" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -21217,7 +21206,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45130" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45131" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -29437,7 +29426,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45130" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45131" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -31351,7 +31340,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45130" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45131" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -33954,7 +33943,10 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.130 업데이트 · 문구·안전·접근성 정리 · 원래 P 로고 복원", d: "2026.12.22", n: true,
+    { t: "v4.5.131 업데이트 · 오프닝 전용 워드마크 · 깜빡임 없는 첫 화면", d: "2026.12.22", n: true,
+      b: "1) 오프닝(첫 화면)의 '픽런' 글씨를 P 로고와 한 세트인 전용 글자 그림으로 새로 만들었습니다. 로고와 같은 딥 네이비 톤의 매끈한 기하 글씨로, 크기가 출렁이지 않고 잔잔하게 한 번 나타난 뒤 로고와 함께 매끄럽게 넘어갑니다. 2) 화면이 처음 뜨는 순간 로고와 글씨가 잠깐 튀거나 흔들리던 깜빡임을 없앴습니다. 3) P 로고는 1픽셀도 바꾸지 않았습니다.",
+      k: ["오프닝 전용 워드마크", "첫 화면 깜빡임 0", "P 로고 그대로"] },
+    { t: "v4.5.130 업데이트 · 문구·안전·접근성 정리 · 원래 P 로고 복원", d: "2026.12.22", n: false,
       b: "1) 브랜드 로고를 원래의 날렵한 P→ 모양 그대로 되돌려 고정했습니다. 앱 머리·오프닝·앱 아이콘·카카오톡 미리보기까지 모두 같은 로고입니다. 2) 공지사항과 화면에 남아 있던 개발용 문구·색상 코드·개발용 결제 표현을 걷어내고 누구나 읽기 자연스러운 안내로 바꿨습니다. 3) 결제 수단 안내를 실제 결제창과 똑같이 \"카드 결제 1종(신용·체크카드)\"으로 맞췄습니다. 4) 약관 표기는 v1.29, 가입 연령은 만 19세, 신뢰 점수는 50점 시작으로 통일했고 맞춤 알림의 겹친 이름과 잘못된 안내 문구를 고쳤습니다. 5) 픽 올리기에서는 1.5km처럼 먼 거리로 처음 들어가도 최소 금액보다 낮은 경고가 바로 뜨지 않게 맞추고, 출퇴근·예약 픽 카드에 (선택) 표시와 한 줄 안내로 정리했습니다. 6) 로그인 화면의 숨은 체크박스를 걷어내고, 신고할 때 함께 차단은 기본으로 꺼 두며, 차단 확인 버튼은 [취소]를 가볍게 [차단]을 분명하게 바꿨습니다. 7) 채팅 빠른 답장이 잘리지 않게 줄바꿈하고, 안심 보호 112 버튼의 전화기 아이콘을 흰색으로 바꿨으며, 내 정보 하단 여백과 계정 버튼 모양을 정돈했습니다.",
       k: ["원래 P 로고 고정", "문구·안전·접근성 정리", "카드 결제 1종"] },
     { t: "v4.5.129 업데이트 · 날렵한 P 로고 복귀 · 오프닝 글씨 흔들림 제거 · 탭 전환 쑥", d: "2026.12.22", n: false,
@@ -34171,7 +34163,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.130")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.131")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -45000,7 +44992,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.130") + " · 캐시 pickrun-shell-v130";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.131") + " · 캐시 pickrun-shell-v131";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -55316,7 +55308,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45130", "네이버페이": "/static/banks/naverpay.svg?v=45130", "토스페이": "/static/banks/tosspay.svg?v=45130" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45131", "네이버페이": "/static/banks/naverpay.svg?v=45131", "토스페이": "/static/banks/tosspay.svg?v=45131" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -55326,7 +55318,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45130";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45131";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -55798,9 +55790,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45130"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45130"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45130" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45131"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45131"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45131" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -55816,7 +55808,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45130") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45131") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -55828,8 +55820,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45130", "네이버페이": "/static/banks/naverpay.svg?v=45130", "토스페이": "/static/banks/tosspay.svg?v=45130" };
-      var src = map[nm] || "/static/logo.svg?v=45130";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45131", "네이버페이": "/static/banks/naverpay.svg?v=45131", "토스페이": "/static/banks/tosspay.svg?v=45131" };
+      var src = map[nm] || "/static/logo.svg?v=45131";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -58240,8 +58232,8 @@ body.v589-lock { overflow: hidden !important; }
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45130", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45130", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45131", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45131", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -65818,29 +65810,7 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
 }
 </style>
 
-<style id="v45121-css">
-/* ══════════════════════════════════════════════════════════════════════════
-   v4.5.121 — 오프닝 스플래시: 영문 표기 빼고 한글 '픽런'만 로고 바로 밑에 바짝 정렬
-   · 딥 네이비 #0F1E3C · 고정 폰트(var(--font-display)) 800 · 23px · 자간 -0.02em · 줄높이 1
-   · 로고(96px, 세로 가운데 → 아래 끝 50% + 48px) 밑 글자 윗변 50% + 62px = 14px 간격
-   · 기존 splashDash / splashWord 1.5초 쓱 모션은 그대로
-   ══════════════════════════════════════════════════════════════════════════ */
-#splash .splash-word {
-  top: calc(50% + 62px) !important;
-  font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: #0F1E3C;
-  white-space: nowrap;
-  animation: splashWord 1.5s both !important;
-}
-#splash .splash-word em { display: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  #splash .splash-word { animation: none !important; }
-}
-</style>
+<!-- v4.5.131 — 옛 v4.5.121 '픽런' 글꼴 워드마크 스타일은 전용 벡터 워드마크(/static/wordmark.svg)로 대체 · <head> 최상단 v45131-splash-css -->
 
 <script id="v45119-script">
 (function () {
@@ -67871,53 +67841,8 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
 
 <style id="v45129-css">
 /* ══════════════════════════════════════════════════════════════════════════
-   v4.5.129 — ② 오프닝 스플래시 한 덩어리(로고+픽런) 한 번의 페이드+미세 상승
-   · 기존 .splash-mark(scale 0.94→1)·.splash-word 별도 시간차·!important 3중 덮어쓰기 제거
-   · 로고와 글씨가 같은 부모(.v129-splash-lockup) 안에서 동일한 타이밍으로만 움직입니다
-   · 0~24%(0.36초): opacity 0→1 + translateY 8px→0(감속 커브) → 78%까지 그대로 정지 → 78~100%: 한 덩어리로 '쓱'
-   · scale·글자 크기 변화·재시작(flicker) 0 · 간격 14px(v4.5.121 그대로) · var(--font-display) 고정
+   v4.5.129 — ② 오프닝 스플래시(스타일은 v4.5.131부터 <head> 최상단 v45131-splash-css) · ③ 하단 탭 전환
    ══════════════════════════════════════════════════════════════════════════ */
-#splash .v129-splash-lockup {
-  position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px;
-  margin: 0; padding: 0; border: 0;
-  will-change: transform, opacity;
-  opacity: 0;
-  transform: translate3d(0, 0, 0);
-  pointer-events: none;
-}
-#splash .v129-splash-lockup.v129-go { animation: v129SplashLock 1.5s both; }
-@keyframes v129SplashLock {
-  0%   { opacity: 0; transform: translate3d(0, 8px, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  24%  { opacity: 1; transform: translate3d(0, 0, 0); animation-timing-function: linear; }
-  78%  { opacity: 1; transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35); }
-  100% { opacity: 0; transform: translate3d(62vw, 0, 0); }
-}
-#splash .v129-splash-lockup .splash-mark {
-  position: static !important; display: block !important;
-  gap: 0 !important; margin: 0 !important; padding: 0 !important;
-  transform: none !important; opacity: 1 !important;
-  animation: none !important; will-change: auto !important;
-}
-#splash .v129-splash-lockup .splash-mark img {
-  width: 96px; height: 96px; display: block; object-fit: contain;
-  image-rendering: -webkit-optimize-contrast;
-  -webkit-user-drag: none; user-select: none; pointer-events: none;
-}
-#splash .v129-splash-lockup .splash-word {
-  position: static !important; top: auto !important; left: auto !important;
-  transform: none !important; opacity: 1 !important;
-  margin: 0; padding: 0; display: block;
-  font-family: var(--font-display) !important;
-  font-size: 23px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
-  color: #0F1E3C; white-space: nowrap;
-  animation: none !important; will-change: auto !important;
-}
-#splash .v129-splash-lockup .splash-word em { display: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  #splash .v129-splash-lockup { animation: none !important; opacity: 1 !important; transform: none !important; }
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
    ③ 하단 탭 전환 — 탭 순서(좌↔우) 방향대로 14px 미세 슬라이드 + 페이드 0.22초
@@ -67960,7 +67885,7 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   "use strict";
   function $(id) { return document.getElementById(id); }
 
-  /* ── ② 오프닝 스플래시 — 로고+픽런 한 덩어리, 폰트 준비된 뒤 한 번만 ── */
+  /* ── ② 오프닝 스플래시 — 로고+전용 워드마크 한 덩어리, v4.5.131부터 폰트 기다림 없이 즉시 한 번만 ── */
   var prSplashStarted129 = false;
   function prSplashGo129() {
     if (prSplashStarted129) return;
@@ -67983,14 +67908,8 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
         try { if (typeof closeSplash === "function") closeSplash(true); } catch (e) {}
       });
     } catch (e) {}
-    /* 글꼴이 바뀌며 '픽런' 글씨 크기가 출렁이지 않도록 폰트 준비를 짧게(최대 0.12초) 기다린 뒤 한 번만 시작 */
-    var go = function () { prSplashGo129(); };
-    try {
-      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-        document.fonts.ready.then(go);
-        setTimeout(go, 120);
-      } else { go(); }
-    } catch (e) { go(); }
+    /* v4.5.131 — 워드마크가 글꼴과 무관한 전용 SVG라 글꼴 준비를 기다리지 않고 즉시 한 번만 시작 */
+    prSplashGo129();
     try {
       if (typeof splashTimer !== "undefined") clearTimeout(splashTimer);
       splashTimer = setTimeout(function () { try { if (typeof closeSplash === "function") closeSplash(true); } catch (e) {} }, 2200);
