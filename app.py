@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.137"
+APP_VERSION = "4.5.138"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1772,7 +1772,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v137";
+const CACHE_NAME = "pickrun-shell-v138";
 const SHELL = [
   "/",
   "/terms",
@@ -6921,7 +6921,7 @@ def safe_link_page(token):
 .card{{margin-top:14px;background:#fff;border:1px solid #EEF0F3;border-radius:18px;padding:16px;box-shadow:0 2px 8px rgba(25,31,40,.05)}}
 .tag{{display:inline-block;height:24px;line-height:24px;padding:0 9px;border-radius:99px;background:#FFF7EA;color:#8A5100;font-size:12.5px;font-weight:800}}
 .tag.done{{background:#E9F8F1;color:#0B7A4B}}.tag.active{{background:#EEF4FF;color:#1D4ED8}}
-.tag.soon{{background:#FFC800;color:#191F28;margin-left:6px;animation:soonPulse 1.2s ease-in-out infinite}}
+.tag.soon{{background:#FEBC0B;color:#191F28;margin-left:6px;animation:soonPulse 1.2s ease-in-out infinite}}
 @keyframes soonPulse{{0%,100%{{opacity:1}}50%{{opacity:.55}}}}
 h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-weight:600}}
 .pic{{margin-top:12px;border-radius:14px;overflow:hidden;background:#F7F8FA;border:1px solid #EEF0F3}}
@@ -6939,13 +6939,13 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
 .steps .st.done i{{background:#191F28}}.steps .st.on i{{background:#FF8A00}}.steps .st.on{{color:#A15C00}}.steps .st.done{{color:#191F28}}
 .cap{{padding:8px 12px;font-size:11.5px;font-weight:700;color:#8B95A1;background:#fff;border-top:1px solid #EEF0F3}}
 .now{{margin-top:10px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#191F28}}
-.now .live-dot{{width:7px;height:7px;border-radius:99px;background:#FFC800;animation:nowPulse 1.5s ease-out infinite}}
-@keyframes nowPulse{{0%{{box-shadow:0 0 0 0 rgba(255,200,0,.62)}}62%{{box-shadow:0 0 0 8px rgba(255,200,0,0)}}100%{{box-shadow:0 0 0 0 rgba(255,200,0,0)}}}}
+.now .live-dot{{width:7px;height:7px;border-radius:99px;background:#FEBC0B;animation:nowPulse 1.5s ease-out infinite}}
+@keyframes nowPulse{{0%{{box-shadow:0 0 0 0 rgba(254,188,11,.62)}}62%{{box-shadow:0 0 0 8px rgba(254,188,11,0)}}100%{{box-shadow:0 0 0 0 rgba(254,188,11,0)}}}}
 .now .live-tag{{display:inline-flex;align-items:center;gap:3px;height:16px;padding:0 6px 0 5px;border-radius:99px;background:#FFF4CC;color:#8F6200;border:1px solid #FFE08A;font-size:8.8px;font-weight:900;letter-spacing:-.02em}}
-.now .live-tag::before{{content:"";width:4.5px;height:4.5px;border-radius:50%;background:#FFC800;box-shadow:0 0 0 2px rgba(255,200,0,.18);animation:nowBlink 1.1s ease-in-out infinite}}
+.now .live-tag::before{{content:"";width:4.5px;height:4.5px;border-radius:50%;background:#FEBC0B;box-shadow:0 0 0 2px rgba(254,188,11,.18);animation:nowBlink 1.1s ease-in-out infinite}}
 @keyframes nowBlink{{0%,100%{{opacity:1}}50%{{opacity:.25}}}}
 .now .live-flow{{display:inline-flex;align-items:center}}
-.now .live-flow i{{font-style:normal;font-size:11px;font-weight:900;line-height:1;color:#FFC800;opacity:.2;animation:nowGo 1.15s linear infinite}}
+.now .live-flow i{{font-style:normal;font-size:11px;font-weight:900;line-height:1;color:#FEBC0B;opacity:.2;animation:nowGo 1.15s linear infinite}}
 .now .live-flow i:nth-child(2){{animation-delay:.16s}}.now .live-flow i:nth-child(3){{animation-delay:.32s}}
 @keyframes nowGo{{0%{{opacity:.16;transform:translateX(-1px)}}38%{{opacity:1}}100%{{opacity:.16;transform:translateX(2px)}}}}
 .map{{margin-top:10px;height:158px;border-radius:14px;overflow:hidden;background:#F4F5F7;border:1px solid #EEF0F3}}
@@ -7178,7 +7178,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45137') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45138') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7186,21 +7186,21 @@ body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,Bli
 .tk-brand{display:inline-flex;align-items:center;gap:7px;font-size:18px;font-weight:800;color:#032456}
 .tk-logo{display:block;flex:0 0 auto}
 .tk-pill{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E8EF;color:#334155;font-size:12px;font-weight:700}
-.tk-pill i{width:6px;height:6px;border-radius:50%;background:#FFC800}
+.tk-pill i{width:6px;height:6px;border-radius:50%;background:#FEBC0B}
 .tk-card{margin-top:2px;background:#FFFFFF;border:1px solid #E3E8EF;border-radius:20px;padding:18px 16px 14px;box-shadow:0 2px 10px rgba(15,30,60,.05)}
 .tk-eta{font-size:28px;font-weight:800;letter-spacing:-0.035em;color:#0F1E3C;line-height:1.2}
 .tk-sub{margin-top:4px;font-size:13.5px;font-weight:600;color:#5B6675}
 .tk-steps{display:flex;gap:5px;margin-top:14px}
 .tk-st{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#8B95A1}
 .tk-st i{display:block;width:100%;height:4px;border-radius:99px;background:#E6EAF0}
-.tk-st.done i{background:#0F1E3C}.tk-st.on i{background:#FFC800}
+.tk-st.done i{background:#0F1E3C}.tk-st.on i{background:#FEBC0B}
 .tk-st.on{color:#0F1E3C}.tk-st.done{color:#0F1E3C}
 .tk-map{margin-top:14px;height:240px;border-radius:16px;overflow:hidden;background:#EDF1F6;border:1px solid #E3E8EF;position:relative}
 .tk-map.tk-ph{display:flex;align-items:center;justify-content:center;padding:0 18px;text-align:center;color:#7B8794;font-weight:700;font-size:12.5px}
-.tk-dot{width:16px;height:16px;border-radius:50%;background:#0F1E3C;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,30,60,.35),0 0 0 2px rgba(255,200,0,.55)}
+.tk-dot{width:16px;height:16px;border-radius:50%;background:#0F1E3C;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,30,60,.35),0 0 0 2px rgba(254,188,11,.55)}
 .tk-dot-ov{background:none;border:0}
 .tk-cap{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5B6675}
-.tk-cap i{width:8px;height:8px;border-radius:50%;background:#FFC800;box-shadow:0 0 0 3px rgba(255,200,0,.20)}
+.tk-cap i{width:8px;height:8px;border-radius:50%;background:#FEBC0B;box-shadow:0 0 0 3px rgba(254,188,11,.20)}
 .tk-rows{margin-top:10px}
 .tk-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1F5;font-size:13px;color:#5B6675;font-weight:600}
 .tk-row:last-child{border-bottom:0}.tk-row b{font-weight:800;color:#0F1E3C;text-align:right}
@@ -7237,7 +7237,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45137">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45138">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -7291,16 +7291,16 @@ def _track_map_assets(lat, lng):
             "var sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';"
             "sc.onload=function(){try{var m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});"
             "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true}).addTo(m);"
-            "L.circle([lat,lng],{radius:250,color:'#0F1E3C',weight:1.5,opacity:.55,fillColor:'#FFC800',fillOpacity:.22}).addTo(m);"
-            "L.circle([lat,lng],{radius:60,color:'#0F1E3C',weight:2,opacity:.9,fillColor:'#FFC800',fillOpacity:.35}).addTo(m);"
+            "L.circle([lat,lng],{radius:250,color:'#0F1E3C',weight:1.5,opacity:.55,fillColor:'#FEBC0B',fillOpacity:.22}).addTo(m);"
+            "L.circle([lat,lng],{radius:60,color:'#0F1E3C',weight:2,opacity:.9,fillColor:'#FEBC0B',fillOpacity:.35}).addTo(m);"
             "L.marker([lat,lng],{icon:L.divIcon({className:'tk-dot-ov',html:'<div class=\"tk-dot\"></div>',iconSize:[0,0]})}).addTo(m);"
             "m.setView([lat,lng],14);setTimeout(function(){m.invalidateSize();},120);}catch(e){}};"
             "document.head.appendChild(sc);}"
             "function draw(){if(window.__tkMapFail||!window.kakao||!kakao.maps||!kakao.maps.Map){osmFallback();return;}"
             "try{var k=window.kakao.maps;var c=new k.LatLng(lat,lng);"
             "var m=new k.Map(el,{center:c,level:4});"
-            "new k.Circle({center:c,radius:250,strokeWeight:1.5,strokeColor:'#0F1E3C',strokeOpacity:0.55,fillColor:'#FFC800',fillOpacity:0.22}).setMap(m);"
-            "new k.Circle({center:c,radius:60,strokeWeight:2,strokeColor:'#0F1E3C',strokeOpacity:0.9,fillColor:'#FFC800',fillOpacity:0.4}).setMap(m);"
+            "new k.Circle({center:c,radius:250,strokeWeight:1.5,strokeColor:'#0F1E3C',strokeOpacity:0.55,fillColor:'#FEBC0B',fillOpacity:0.22}).setMap(m);"
+            "new k.Circle({center:c,radius:60,strokeWeight:2,strokeColor:'#0F1E3C',strokeOpacity:0.9,fillColor:'#FEBC0B',fillOpacity:0.4}).setMap(m);"
             "new k.CustomOverlay({position:c,content:'<div class=\"tk-dot\"></div>',xAnchor:0.5,yAnchor:0.5}).setMap(m);"
             "setTimeout(function(){try{m.relayout();}catch(e){}},120);"
             "}catch(e){osmFallback();}}"
@@ -7317,8 +7317,8 @@ def _track_map_assets(lat, lng):
         "var m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,"
         "doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false});"
         "L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true}).addTo(m);"
-        "L.circle([lat,lng],{radius:250,color:'#0F1E3C',weight:1.5,opacity:.55,fillColor:'#FFC800',fillOpacity:.22}).addTo(m);"
-        "L.circle([lat,lng],{radius:60,color:'#0F1E3C',weight:2,opacity:.9,fillColor:'#FFC800',fillOpacity:.35}).addTo(m);"
+        "L.circle([lat,lng],{radius:250,color:'#0F1E3C',weight:1.5,opacity:.55,fillColor:'#FEBC0B',fillOpacity:.22}).addTo(m);"
+        "L.circle([lat,lng],{radius:60,color:'#0F1E3C',weight:2,opacity:.9,fillColor:'#FEBC0B',fillOpacity:.35}).addTo(m);"
         "L.marker([lat,lng],{icon:L.divIcon({className:'tk-dot-ov',html:'<div class=\"tk-dot\"></div>',iconSize:[0,0]})}).addTo(m);"
         "m.setView([lat,lng],14);setTimeout(function(){m.invalidateSize();},120);})();</script>"
     )
@@ -9758,7 +9758,7 @@ def account_delete_page():
     extra = ('<div style="margin:18px 0 6px"><a href="mailto:pickrun.kr@gmail.com'
              '?subject=%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD" '
              'style="display:inline-flex;align-items:center;justify-content:center;width:100%;'
-             'min-height:48px;padding:12px 16px;border-radius:12px;background:#FFC800;color:#191F28;'
+             'min-height:48px;padding:12px 16px;border-radius:12px;background:#FEBC0B;color:#191F28;'
              'font-weight:900;text-decoration:none;font-size:14px">삭제 요청 메일 보내기</a></div>')
     return render_template("terms.html", body_html=body_html + extra, app_version=APP_VERSION,
                            business=BUSINESS_INFO, doc_title="계정 삭제 안내", doc_kind="account-delete")
