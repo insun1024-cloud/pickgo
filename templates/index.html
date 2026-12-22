@@ -64,15 +64,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45135">
+<link rel="manifest" href="/manifest.json?v=45136">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45135" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45135">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45135">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45135">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45136" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45136">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45136">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45136">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=45135" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45136" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -90,15 +90,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45135">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45135">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45136">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45136">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45135">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45136">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -112,21 +112,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45135") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45136") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45135") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45136") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=45135") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=45136") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -17677,7 +17677,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.svg) · 오프닝 단독 104px -->
-      <img src="/static/logo.svg?v=45135" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45136" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -17817,7 +17817,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="brand">
         <!-- v4.5.78 (5) 좌측 로고 = 홈 이동 하나. AI 도우미는 오른쪽 전용 버튼으로 분리했습니다. -->
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45135" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45136" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             <!-- v4.5.23 상단 `전국 오픈` 노란 배지 제거 — 로고·픽런만 깔끔하게 -->
@@ -18753,7 +18753,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <label>결제 수단</label>
           <!-- v4.5.130 결제 수단 — 카드 결제 1종(실제 결제창 지원 수단) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45135" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45136" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -19893,7 +19893,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v135</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v136</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -19980,7 +19980,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45135" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45136" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -20571,7 +20571,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45135" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45136" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -20939,8 +20939,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45135" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45135" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45136" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45136" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -21191,7 +21191,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45135" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45136" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -29411,7 +29411,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45135" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45136" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -31325,7 +31325,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45135" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45136" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -33928,7 +33928,10 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.135 업데이트 · 픽 상세 시트 대기업급 업그레이드 6종", d: "2026.12.22", n: true,
+    { t: "v4.5.136 업데이트 · 홈 4대 힘 빼기 · 내 위치 0.2초 가속", d: "2026.12.22", n: true,
+      b: "1) 홈 화면에서 꼭 눈에 들어와야 할 제목과 실수령 금액만 진하고 굵게 두고 나머지는 힘을 뺐습니다. 필터 칩과 초대·로그인·예시 숨기기 버튼의 무거운 검은 테두리를 걷어내 연회색 면으로 부드럽게 바꿨습니다. 2) 홈 픽 카드를 감싸던 네모 테두리 박스를 걷어내고 얇은 1px 구분선 목록으로 정돈했습니다. 최고 실수령 1장에만 노란 띠와 노란 '가는 길 경유' 표시를 남겼습니다. 3) 나머지 카드의 '가는 길 경유' 표시는 연회색 칩으로 차분하게 낮추고, 동네·거리·시간·경로·'내 길 +2분' 같은 보조 글씨도 선명한 회색으로 한 톤 낮춰 제목과 금액이 1초 만에 읽힙니다. 4) 내 위치를 찾을 때 빠른 위치를 0.2초 안에 먼저 표시하고 뒤에서 정밀 위치로 조용히 보정해 지도와 내 위치가 훨씬 빨리 뜹니다. 5) 신뢰 점수 상세의 눈금 라벨을 막대 길이와 정확히 맞췄고, 알림함의 읽은 알림 제목 앞 빈칸을 정리했습니다. 6) P 로고는 1픽셀도 바꾸지 않았습니다.",
+      k: ["홈 4대 힘 빼기", "내 위치 0.2초 가속", "신뢰 점수 눈금", "읽은 알림 빈칸 정리"] },
+    { t: "v4.5.135 업데이트 · 픽 상세 시트 대기업급 업그레이드 6종", d: "2026.12.22", n: false,
       b: "1) 픽 상세 시트 맨 위에 미니 지도와 '내 위치에서 출발지까지 약 ○○m · 도보 ○분' 거리 한 줄, '정확한 동·호수는 수락 후 공개돼요' 안내를 넣었습니다. 2) 시트 하단에 [쓱 담기]와 [수락하기] 두 버튼을 비율에 맞춰 고정해 본문을 스크롤해도 늘 손가락 아래에 있습니다. 쓱 담기 안내는 화면 맨 위 딥네이비 토스트로 떠서 버튼을 가리지 않습니다. 3) 미니 지도나 픽업처·도착지 주소 > 를 누르면 내 위치 점·출발/도착 말풍선 핀·선명한 경로 선이 있는 전체 화면 경로 지도가 열립니다. 4) 이 픽과 같이 잡기 좋은 가까운 픽을 최대 2건 보여 주고 누르면 바로 그 픽 상세로 이동합니다. 5) 이 근처 새 픽 알림 받기 띠를 한 번에 켜고 끌 수 있습니다. 6) 우상단 공유로 픽 링크를 복사하고, 더보기(⋮) 둥근 시트에서 이 사람 픽 보지 않기·신고하기·닫기를 쓸 수 있습니다. 7) P 로고는 1픽셀도 바꾸지 않았습니다.",
       k: ["미니 지도·내 위치 거리", "쓱 담기·수락하기 듀얼 도크", "전체 화면 경로 지도", "같이 잡기 좋은 픽 2건", "원터치 근처 픽 알림", "공유·더보기 액션 시트"] },
     { t: "v4.5.134 업데이트 · 금액 노랑 밑줄 슬림화 · 3색 밑줄 위계", d: "2026.12.22", n: false,
@@ -34160,7 +34163,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.135")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.136")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44989,7 +44992,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.135") + " · 캐시 pickrun-shell-v135";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.136") + " · 캐시 pickrun-shell-v136";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -55305,7 +55308,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45135", "네이버페이": "/static/banks/naverpay.svg?v=45135", "토스페이": "/static/banks/tosspay.svg?v=45135" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45136", "네이버페이": "/static/banks/naverpay.svg?v=45136", "토스페이": "/static/banks/tosspay.svg?v=45136" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -55315,7 +55318,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45135";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45136";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -55787,9 +55790,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45135"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45135"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45135" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45136"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45136"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45136" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -55805,7 +55808,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45135") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45136") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -55817,8 +55820,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45135", "네이버페이": "/static/banks/naverpay.svg?v=45135", "토스페이": "/static/banks/tosspay.svg?v=45135" };
-      var src = map[nm] || "/static/logo.svg?v=45135";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45136", "네이버페이": "/static/banks/naverpay.svg?v=45136", "토스페이": "/static/banks/tosspay.svg?v=45136" };
+      var src = map[nm] || "/static/logo.svg?v=45136";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -58241,8 +58244,8 @@ body.v589-lock { overflow: hidden !important; }
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45135", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45135", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45136", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45136", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -69225,6 +69228,437 @@ body.v592-home-empty #tab-calls > .home-biz-link { margin-bottom: 8px !important
   else boot135();
   setTimeout(boot135, 500);
   setTimeout(boot135, 1500);
+})();
+</script>
+
+<style id="v45136-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.136 — 홈 4대 힘 빼기 ("90%는 조용하게, 제목 + 금액 10%만 세게")
+   + 84번 신뢰 점수 눈금 일치 + 74번 읽은 알림 빈칸 정리
+   1)  필터 칩·보조 버튼 — 검은 테두리 0 · 연회색 면 #F3F4F6
+   2)  홈 픽 카드 — 네모 박스 → 1px 구분선 #EEF0F3 리스트
+   3)  '가는 길 경유' 노랑 뱃지 — 최고 실수령 1장만 노랑, 나머지는 연회색 칩
+   4)  보조 글씨 — 선명한 회색 #6B7280 · opacity 1 · 보통 굵기 500
+   철칙: opacity로 글씨를 죽이지 않음 · 이모지 0 · 로고·다른 화면 불변
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1)  필터 칩·보조 버튼 — 무거운 검은 테두리 제거 → 연회색 면 ───────── */
+#tab-calls #kr-filters .kr-dd,
+#tab-calls #kr-filters .kr-dd.is-set,
+#kr-filters.one .kr-dd,
+#kr-filters.one .kr-dd.is-set {
+  background: #F3F4F6 !important;
+  border: 0 !important;
+  color: #4B5563 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+#tab-calls #kr-filters .kr-dd span,
+#kr-filters.one .kr-dd span { color: #4B5563 !important; font-weight: 700 !important; opacity: 1 !important; }
+#tab-calls #kr-filters .kr-dd .ln-ic,
+#kr-filters.one .kr-dd .ln-ic { color: #6B7280 !important; }
+#tab-calls #kr-filters .kr-dd:active,
+#kr-filters.one .kr-dd:active { background: #E5E7EB !important; }
+#tab-calls #kr-filters .kr-dd[aria-expanded="true"],
+#kr-filters.one .kr-dd[aria-expanded="true"] {
+  background: #E5E7EB !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#tab-calls #kr-filters .lt-sort,
+#kr-filters.one .lt-sort {
+  background: #F3F4F6 !important;
+  border: 0 !important;
+  color: #4B5563 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+#tab-calls #kr-filters .lt-sort .ln-ic,
+#kr-filters.one .lt-sort .ln-ic { color: #6B7280 !important; }
+#tab-calls #kr-filters .lt-sort:active,
+#kr-filters.one .lt-sort:active { background: #E5E7EB !important; }
+#tab-calls #kr-filters .lt-sort[aria-expanded="true"],
+#tab-calls #kr-filters .lt-sort.is-set,
+#kr-filters.one .lt-sort[aria-expanded="true"],
+#kr-filters.one .lt-sort.is-set {
+  background: #E5E7EB !important;
+  border: 0 !important;
+  color: #0F1E3C !important;
+}
+#tab-calls #kr-filters .kr-switch[aria-checked="true"],
+#kr-filters.one .kr-switch[aria-checked="true"] {
+  border-color: transparent !important;
+  background: #F3F4F6 !important;
+  color: #0F1E3C !important;
+}
+/* 헤더 [초대] · [로그인] — 흰 테두리 박스 → 연회색 면 */
+.app-header .header-actions .v593-invite,
+.app-header .v593-invite,
+#v593-invite {
+  background: #F3F4F6 !important;
+  border: 0 !important;
+  color: #4B5563 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.app-header .header-actions .v593-invite:active { background: #E5E7EB !important; }
+.app-header .header-actions #user-pill.login-pill,
+.app-header .header-actions .user-pill.login-pill,
+.app-header .header-actions #user-pill,
+.app-header .login-pill,
+.app-header .user-pill.login-pill,
+#user-pill.login-pill {
+  background: #F3F4F6 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #0F1E3C !important;
+}
+.app-header .header-actions #user-pill.login-pill:active,
+.app-header .login-pill:active { background: #E5E7EB !important; }
+.app-header .login-pill .duo { --i1: #4B5563 !important; --i2: #4B5563 !important; }
+/* [예시 숨기기] — 테두리 없이 연회색 칩 */
+#tab-calls .list-tools .v594-exhide,
+#tab-calls .v594-exhide,
+.v594-exhide {
+  background: #F3F4F6 !important;
+  border: 0 !important;
+  color: #4B5563 !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+#tab-calls .v594-exhide:active { background: #E5E7EB !important; }
+
+/* ── 2)  홈 픽 카드 — 네모 박스 → 얇은 1px 구분선(#EEF0F3) 리스트 ─────── */
+#tab-calls#tab-calls #call-list .call-card.v2:not(.in-course) {
+  border: 0 !important;
+  border-bottom: 1px solid #EEF0F3 !important;
+  border-radius: 0 !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 14px 2px 15px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2:not(.in-course):last-child { border-bottom: 0 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2:not(.in-course):active { background: #F9FAFB !important; }
+/* 최고 실수령 1장 — 왼쪽 3px 노랑 은은한 띠 (v136-top) */
+#tab-calls#tab-calls #call-list .call-card.v2.v136-top:not(.in-course) {
+  position: relative !important;
+  padding-left: 14px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v136-top:not(.in-course)::before {
+  content: "" !important;
+  position: absolute !important; left: 0; top: 15px; bottom: 16px; width: 3px;
+  border-radius: 99px; background: #FFC800; pointer-events: none; z-index: 2;
+}
+/* 옛 v123 띠는 끔 — 실제로 보이는 최고 실수령 1장에만 v136-top으로 부여 */
+#tab-calls#tab-calls #call-list .call-card.v2.v123-top-band::before { content: none !important; }
+/* 동선 추천 요약 박스 테두리는 한 톤 옅게 */
+#tab-calls .v595-top-lines { border-color: #EEF0F3 !important; }
+
+/* ── ③ '가는 길 경유' 노랑 뱃지 — 최고 실수령 1장(v136-top)만 노랑 ─── */
+#tab-calls#tab-calls #call-list .call-card.v2:not(.v136-top) .v594-way.via {
+  display: inline-flex !important;
+  align-items: center !important; justify-content: center !important;
+  height: 22px !important; padding: 0 9px !important; margin: 0 !important;
+  border: 0 !important; border-radius: 999px !important;
+  background: #F3F4F6 !important; color: #4B5563 !important;
+  font-size: 12px !important; font-weight: 600 !important; line-height: 1 !important;
+  letter-spacing: -0.01em !important; white-space: nowrap !important; flex: 0 0 auto !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v136-top:not(.in-course) .v594-way.via {
+  background: #FFC800 !important; color: #191F28 !important; font-weight: 800 !important;
+}
+/* 나머지 카드의 다른 배지(패스트런·마감 칩)도 연회색으로 차분하게 */
+#tab-calls#tab-calls #call-list .call-card.v2:not(.v136-top) .v595-fastline {
+  background: #F3F4F6 !important; color: #4B5563 !important; font-weight: 600 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2:not(.v136-top) .cc-whenchip {
+  background: #F3F4F6 !important; color: #4B5563 !important; font-weight: 600 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2:not(.v136-top) .v595-fastprice { color: #6B7280 !important; font-weight: 600 !important; }
+
+/* ── 4)  보조 글씨 힘 빼기 — 선명한 회색 #6B7280 · opacity 1 · 500 ─────── */
+/* 거리·시간 줄 (약 도보 1분 · 100m) */
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch1,
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-dist,
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-min {
+  color: #6B7280 !important; font-weight: 500 !important; opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-dotsep { color: #6B7280 !important; opacity: 1 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-dir svg { stroke: #6B7280 !important; }
+/* 출발지 → 도착지 경로 */
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch2,
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch3,
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch2 > span,
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch3 > span {
+  color: #6B7280 !important; font-weight: 500 !important; opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2 .v594-ch2::after { color: #9CA3AF !important; }
+/* 우측 '내 길 +N분' */
+#tab-calls#tab-calls #call-list .call-card.v2 .cc-tagtxt.route,
+#tab-calls#tab-calls #call-list .call-card.v2 .v45104-top .cc-tagtxt.route {
+  color: #6B7280 !important; font-weight: 500 !important; opacity: 1 !important;
+}
+/* 종류·무게 알약 — 테두리 없이 연회색 면 · 회색 글씨 */
+#tab-calls#tab-calls #call-list .call-card.v2 .v118-kind-pill {
+  background: #F3F4F6 !important;
+  border: 0 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2 .v118-kind-pill .v118-t {
+  color: #6B7280 !important; font-weight: 500 !important; opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2 .v118-kind-pill .v123-sep { color: #9CA3AF !important; }
+#tab-calls#tab-calls #call-list .call-card.v2 .v118-kind-pill .v123-wt {
+  color: #4B5563 !important; font-weight: 600 !important; opacity: 1 !important;
+}
+/* 상단 보조 줄들 — 동선 추천 부제 · 반경 안내 한 줄 · 먼 픽 안내 · 예시 건수 */
+#tab-calls .v595-top-lines .v595-top-sub,
+#tab-calls .v595-top-lines .v595-today-line { color: #6B7280 !important; font-weight: 500 !important; opacity: 1 !important; }
+#tab-calls #kro-near66 { color: #6B7280 !important; font-weight: 500 !important; opacity: 1 !important; }
+#tab-calls .v53-dist-note, #v53-dist-note {
+  border-color: #EEF0F3 !important;
+  color: #6B7280 !important;
+  font-weight: 500 !important;
+  opacity: 1 !important;
+}
+#tab-calls .list-tools .lt-count .v85-counts,
+#tab-calls .list-tools .lt-count .v85-counts b,
+.v85-counts, .v85-counts b { color: #6B7280 !important; font-weight: 600 !important; opacity: 1 !important; }
+
+/* ── 84번: 신뢰 점수 막대 눈금 — 라벨을 실제 위치(0 · 50 · 95 · 100%)에 맞춤 ── */
+#sub-trust .t49-scale { overflow: visible !important; margin-top: 28px !important; }
+#sub-trust .t49-scale-l {
+  position: relative !important;
+  display: block !important;
+  height: 18px !important;
+  margin-top: 5px !important;
+}
+#sub-trust .t49-scale-l span {
+  position: absolute !important;
+  top: 0;
+  white-space: nowrap;
+  line-height: 1.2;
+  color: #5E6875;
+  opacity: 1;
+}
+#sub-trust .t49-scale-l span:nth-child(1) { left: 0; }
+#sub-trust .t49-scale-l span:nth-child(2) { left: 50%; transform: translateX(-50%); }
+#sub-trust .t49-scale-l span:nth-child(3) { left: 95%; transform: translateX(-50%); top: -46px; }
+#sub-trust .t49-scale-l span:nth-child(4) { right: 0; }
+
+/* ── 74번: 읽은 알림 빈칸 정리 — 숨김 점 자리를 없애 제목을 아이콘 옆에 ── */
+#notif-modal .v119-dot.off { display: none !important; }
+</style>
+
+<script id="v45136-script">
+/* ══════════════════════════════════════════════════════════════════════════
+   v4.5.136 — 홈 4대 힘 빼기 · 내 위치 0.2초 가속 · 신뢰 점수 눈금 · 읽은 알림 빈칸
+   1) 홈 픽 카드 '최고 실수령 1장'에만 v136-top (노랑 3px 띠 + 노랑 '가는 길 경유' 배지)
+      · 실제로 화면에 보이는 카드만 셉니다 (숨긴 카드·거절 카드 제외 · 동가면 첫 번째)
+   2) requestGps — 빠른 위치(enableHighAccuracy:false · timeout 2500 · maximumAge 60000)를 먼저 받아
+      바로 화면에 찍고, 뒤에서 고정밀(enableHighAccuracy:true · timeout 8000 · maximumAge 0)로
+      한 번 조용히 보정합니다. 보정 실패는 조용히 무시(이미 받은 빠른 위치 유지 · 중복 토스트 0).
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  /* ── 1) 최고 실수령 1장 표시 (보이는 카드만) ───────────────────────── */
+  function v136List() { return document.getElementById("call-list"); }
+  function v136Visible(card) {
+    if (!card || !card.isConnected) return false;
+    if (card.classList.contains("v594-rejected")) return false;
+    try {
+      var cs = getComputedStyle(card);
+      if (cs.display === "none" || cs.visibility === "hidden") return false;
+      var r = card.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    } catch (e) { return false; }
+  }
+  function v136Net(card) {
+    var num = card.querySelector(".cc-net74 b.num, .cc-net74 .num");
+    var t = num ? String(num.textContent || "").replace(/[^0-9.]/g, "") : "";
+    var v = t ? parseFloat(t) : NaN;
+    return isFinite(v) ? v : -1;
+  }
+  function v136MarkTop() {
+    var list = v136List();
+    if (!list) return null;
+    var cards = list.querySelectorAll(".call-card.v2");
+    var best = null, bestNet = -Infinity;
+    for (var i = 0; i < cards.length; i++) {
+      if (!v136Visible(cards[i])) continue;
+      var v = v136Net(cards[i]);
+      if (!best || v > bestNet) { best = cards[i]; bestNet = v; }
+    }
+    for (var j = 0; j < cards.length; j++) {
+      var on = !!(best && cards[j] === best);
+      if (on) cards[j].classList.add("v136-top");
+      else if (cards[j].classList.contains("v136-top")) cards[j].classList.remove("v136-top");
+    }
+    window.__v136Top = best ? { net: bestNet, cls: String(best.className || "").slice(0, 120) } : null;
+    return window.__v136Top;
+  }
+  window.v136MarkTop = v136MarkTop;
+
+  var busy136 = false;
+  function run136() {
+    if (busy136) return;
+    busy136 = true;
+    try { v136MarkTop(); } catch (e) {}
+    finally { busy136 = false; }
+  }
+
+  /* 다시 그리기·정렬·반경·필터·예시 숨기기 변경을 모두 따라갑니다 */
+  try {
+    var _rc136 = window.renderCalls;
+    if (typeof _rc136 === "function" && !_rc136.__v136) {
+      var wrapped136 = function () {
+        var r = _rc136.apply(this, arguments);
+        try { run136(); } catch (e) {}
+        setTimeout(run136, 0); setTimeout(run136, 90); setTimeout(run136, 260);
+        return r;
+      };
+      wrapped136.__v136 = 1;
+      window.renderCalls = wrapped136;
+    }
+  } catch (e) {}
+
+  function hook136() {
+    try {
+      var list = v136List();
+      if (list && !list.__v136Obs) {
+        list.__v136Obs = new MutationObserver(function () {
+          if (list.__v136T) clearTimeout(list.__v136T);
+          list.__v136T = setTimeout(run136, 0);
+        });
+        list.__v136Obs.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+      }
+    } catch (e) {}
+    try { run136(); } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook136);
+  else hook136();
+  setTimeout(run136, 400);
+  setTimeout(run136, 1200);
+  setTimeout(run136, 2400);
+  setTimeout(run136, 3600);
+
+  /* ── 2) 내 위치 0.2초 가속 — 빠른 위치 먼저 → 고정밀 조용히 보정 ────── */
+  var FAST_OPTS136 = { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 };
+  var HIGH_OPTS136 = { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 };
+  function fn136(name) { try { return (typeof window[name] === "function") ? window[name] : null; } catch (e) { return null; } }
+
+  function requestGps136(opts) {
+    var o = opts || {};
+    var gpsSupported136 = fn136("gpsSupported");
+    var gpsFix136 = fn136("gpsFix");
+    var gpsAgeSec136 = fn136("gpsAgeSec");
+    var gpsWatch136 = fn136("gpsWatch");
+    var gpsApplyFix136 = fn136("gpsApplyFix");
+    var gpsFail136 = fn136("gpsFail");
+    var gpsPaintUi136 = fn136("gpsPaintUi");
+    var gpsTell136 = fn136("gpsTell");
+    var gpsManualGuide136 = fn136("gpsManualGuide");
+    var P = window.PR_GPS;
+    if (!P || !gpsSupported136 || !gpsSupported136()) {
+      if (P) P.state = "unsupported";
+      if (gpsPaintUi136) gpsPaintUi136();
+      if (!o.silent) {
+        if (o.manual && gpsManualGuide136) gpsManualGuide136({ code: 0 });
+        else if (gpsTell136) gpsTell136("이 브라우저는 위치 기능을 지원하지 않아 기본 위치로 보여 드려요");
+      }
+      return;
+    }
+    if (P.state === "asking") return;
+    if (gpsFix136 && gpsFix136() && gpsAgeSec136 && gpsAgeSec136() != null && gpsAgeSec136() < 60) {
+      if (gpsWatch136) gpsWatch136();
+      if (typeof o.then === "function") o.then(gpsFix136());
+      return;
+    }
+    P.state = "asking";
+    P.askAt = Date.now();
+    if (gpsPaintUi136) gpsPaintUi136();
+
+    var thenDone = false, gotFix = false, lastAcc = null, refining = false;
+    function callThen() {
+      if (thenDone) return;
+      thenDone = true;
+      if (typeof o.then === "function") { try { o.then(gpsFix136 ? gpsFix136() : null); } catch (e) {} }
+    }
+    function callFail(err) {
+      if (gotFix) return;           /* 이미 빠른 위치를 받았다 — 실패 토스트 금지 */
+      if (gpsFail136) gpsFail136(err || { code: 2 }, o);
+      if (typeof o.fail === "function") { try { o.fail(err || { code: 2 }); } catch (e) {} }
+    }
+    function apply(pos) {
+      if (!pos || !pos.coords) return false;
+      var c = pos.coords;
+      var lat = Number(c.latitude), lng = Number(c.longitude);
+      if (!isFinite(lat) || !isFinite(lng)) return false;
+      gotFix = true;
+      lastAcc = (c.accuracy == null) ? null : Number(c.accuracy);
+      if (gpsApplyFix136) gpsApplyFix136(lat, lng, c.accuracy);
+      return true;
+    }
+    function refine() {
+      if (refining) return;
+      refining = true;
+      try {
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            refining = false;
+            if (!pos || !pos.coords) return;
+            var c = pos.coords;
+            var acc = (c.accuracy == null) ? null : Number(c.accuracy);
+            /* 더 정확해졌을 때만 조용히 갱신 — 이미 받은 빠른 위치는 유지 */
+            if (acc != null && (lastAcc == null || acc < lastAcc)) {
+              lastAcc = acc;
+              if (gpsApplyFix136) gpsApplyFix136(Number(c.latitude), Number(c.longitude), c.accuracy);
+            }
+            if (gpsWatch136) gpsWatch136();
+          },
+          function () { refining = false; },   /* 보정 실패는 조용히 무시 (중복 토스트 금지) */
+          HIGH_OPTS136
+        );
+      } catch (e) { refining = false; }
+    }
+    /* 빠른 위치가 실패(타임아웃 등)하면 고정밀로 한 번 더 시도한 뒤에만 안내 */
+    function failFallback(err) {
+      if (gotFix) return;
+      try {
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            if (gotFix) return;
+            if (!apply(pos)) { callFail(err); return; }
+            if (gpsWatch136) gpsWatch136();
+            callThen();
+          },
+          function (err2) { if (!gotFix) callFail(err2 || err); },
+          HIGH_OPTS136
+        );
+      } catch (e2) { callFail(err); }
+    }
+
+    try {
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          if (!apply(pos)) { failFallback({ code: 2 }); return; }
+          if (gpsWatch136) gpsWatch136();
+          callThen();
+          refine();
+        },
+        function (err) {
+          if (gotFix) return;
+          if (err && err.code === 1) { callFail(err); return; }   /* 권한 거부는 바로 안내 */
+          failFallback(err || { code: 2 });
+        },
+        FAST_OPTS136
+      );
+    } catch (e) { callFail({ code: 2 }); }
+  }
+  requestGps136.__v136 = 1;
+  window.requestGps = requestGps136;
+  window.__v136Gps = { fast: FAST_OPTS136, high: HIGH_OPTS136 };
 })();
 </script>
 
