@@ -64,15 +64,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45133">
+<link rel="manifest" href="/manifest.json?v=45134">
 <!-- v4.5.39 폰트 = 외부 CDN 없이 우리 서버(/static/fonts)에서 직접 — 카톡 인앱·아이폰 사파리에서도
      Pretendard가 기본 뭉툭한 시스템 폰트로 떨어지지 않습니다. 첫 화면에 쓰는 본문 폰트만 미리 받습니다. -->
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45133" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45133">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45133">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45133">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45134" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45134">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45134">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45134">
 <!-- 오프닝 스플래시 = 헤더와 같은 메인 로고 → 첫 프레임에 바로 뜨도록 미리 받아 둠 -->
-<link rel="preload" as="image" href="/static/logo.svg?v=45133" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45134" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -90,15 +90,15 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45133">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45133">
+<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45134">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/icons/icon-512.png?v=45134">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="픽런 P + → 아이콘">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45133">
+<meta name="twitter:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45134">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -112,21 +112,21 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45133") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45134") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45133") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45134") format("woff2");
   }
   @font-face {
     font-family: "Pretendard Extra";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardExtra.woff2?v=45133") format("woff2");
+    src: url("/static/fonts/PretendardExtra.woff2?v=45134") format("woff2");
   }
   /* ── v4.5.42 디스플레이 서체 제거 — 전 화면 Pretendard + 아이폰 Apple SD Gothic Neo
        400 Regular · 500 Medium · 600 SemiBold 중심, 700~900은 억제. ── */
@@ -17677,7 +17677,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       <!-- 헤더 브랜드 로고와 완전히 동일한 메인 로고 이미지 (/static/logo.svg) · 오프닝 단독 104px -->
-      <img src="/static/logo.svg?v=45133" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45134" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -17817,7 +17817,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <div class="brand">
         <!-- v4.5.78 (5) 좌측 로고 = 홈 이동 하나. AI 도우미는 오른쪽 전용 버튼으로 분리했습니다. -->
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45133" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45134" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             <!-- v4.5.23 상단 `전국 오픈` 노란 배지 제거 — 로고·픽런만 깔끔하게 -->
@@ -18753,7 +18753,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <label>결제 수단</label>
           <!-- v4.5.130 결제 수단 — 카드 결제 1종(실제 결제창 지원 수단) -->
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45133" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45134" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -19893,7 +19893,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
           <button type="button" class="dev61-sw" id="dev61-demo" role="switch" aria-checked="false" onclick="toggleDemo61()"><i></i></button>
         </div>
         <div class="dev61-row">
-          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v133</em></span>
+          <span class="dev61-b"><b>화면 버전</b><em>v{{ app_version }} · 캐시 pickrun-shell-v134</em></span>
         </div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>예시 데이터를 켜면 홈 위에 '운영자 테스트' 띠가 고정으로 보입니다.</div>
         <button type="button" class="btn btn-outline" onclick="closeModal('dev-modal')">닫기</button>
@@ -19980,7 +19980,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45133" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45134" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       <!-- v4.5.50 로그인은 정직하게 — 정식 오픈 전에는 닉네임으로 바로 시작하고,
@@ -20571,7 +20571,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45133" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45134" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -20939,8 +20939,8 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
       <!-- v4.5.23 1초 복사 + 카톡·문자·더보기 공유 -->
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45133" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45133" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45134" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45134" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -21191,7 +21191,7 @@ body.vp-inline61 #vpill-wrap { display: none !important; }
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45133" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45134" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -29411,7 +29411,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45133" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45134" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -31325,7 +31325,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45133" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45134" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -33928,7 +33928,10 @@ try {
 
   /* ── 공지사항 · 약관·정책 ────────────────────────────── */
   const NOTICE_ITEMS = [
-    { t: "v4.5.133 업데이트 · + 올리기 시트 손가락으로 쓸어내려 닫기", d: "2026.12.22", n: true,
+    { t: "v4.5.134 업데이트 · 금액 노랑 밑줄 슬림화 · 3색 밑줄 위계", d: "2026.12.22", n: true,
+      b: "1) 홈 최고 실수령 13,350원과 상세 시트 금액 4,900원 아래 두꺼운 노랑 형광펜 바를 숫자와 쉼표 꼬리를 먹지 않는 3.5px 날렵한 노랑 밑줄로 정리했습니다. 2) 누를 수 있는 글자 링크에 3색 밑줄 위계를 두었습니다 — 핵심 행동 링크는 딥네이비 글씨에 2px 노랑 밑줄, 이용약관·면책 안내·신고·자세히 같은 보조 설명 링크는 선명한 회색 글씨에 1px 연회색 밑줄입니다. 3) 일반 본문·거리·시간에는 밑줄을 쓰지 않았고, 링크를 흐리게 죽이는 opacity는 쓰지 않았습니다. 4) P 로고는 1픽셀도 바꾸지 않았습니다.",
+      k: ["3.5px 날렵한 노랑 밑줄", "3색 밑줄 위계", "흐림 없는 선명한 회색"] },
+    { t: "v4.5.133 업데이트 · + 올리기 시트 손가락으로 쓸어내려 닫기", d: "2026.12.22", n: false,
       b: "1) + 올리기(무엇을 맡길까요?) 시트를 손가락으로 아래로 쓸어내려 닫을 수 있습니다. 가운데 회색 손잡이 막대나 제목 줄을 잡고 아래로 끌면 시트가 손가락을 그대로 따라 내려오고, 뒤 배경도 함께 옅어집니다. 2) 70px 넘게 내려서 놓거나 짧게라도 빠르게 쓱 내리면 스윽 닫히고, 조금만 내렸다 놓으면 제자리로 부드럽게 돌아옵니다. 위로 살짝 당길 때는 묵직하게 저항합니다. 3) 위쪽 어두운 배경을 누르거나 오른쪽 위 X 버튼을 누르는 기존 닫기와 카드·카테고리 탭은 그대로입니다. 4) P 로고는 1픽셀도 바꾸지 않았습니다.",
       k: ["시트 쓸어내려 닫기", "손가락 0ms 추적", "X·배경 탭 그대로"] },
     { t: "v4.5.132 업데이트 · 오프닝 P 로고 단독으로 깔끔하게", d: "2026.12.22", n: false,
@@ -34154,7 +34157,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.133")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.134")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -44983,7 +44986,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.133") + " · 캐시 pickrun-shell-v133";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.134") + " · 캐시 pickrun-shell-v134";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -55299,7 +55302,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45133", "네이버페이": "/static/banks/naverpay.svg?v=45133", "토스페이": "/static/banks/tosspay.svg?v=45133" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45134", "네이버페이": "/static/banks/naverpay.svg?v=45134", "토스페이": "/static/banks/tosspay.svg?v=45134" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -55309,7 +55312,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45133";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45134";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -55781,9 +55784,9 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45133"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45133"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45133" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45134"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45134"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45134" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -55799,7 +55802,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45133") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45134") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -55811,8 +55814,8 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45133", "네이버페이": "/static/banks/naverpay.svg?v=45133", "토스페이": "/static/banks/tosspay.svg?v=45133" };
-      var src = map[nm] || "/static/logo.svg?v=45133";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45134", "네이버페이": "/static/banks/naverpay.svg?v=45134", "토스페이": "/static/banks/tosspay.svg?v=45134" };
+      var src = map[nm] || "/static/logo.svg?v=45134";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -58235,8 +58238,8 @@ body.v589-lock { overflow: hidden !important; }
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45133", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45133", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45134", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45134", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -68164,5 +68167,77 @@ body.v592-home-empty #tab-calls > .home-biz-link { margin-bottom: 8px !important
 })();
 </script>
 
+<style id="v45134-css">
+/* ══════════════════════════════════════════════════════════════════
+   v4.5.134 — 밑줄 위계 정리 (날렵한 노랑 밑줄 + 3색 밑줄 위계)
+   1) 금액 노랑 형광펜(v4.5.127 두꺼운 12~13px 바) → 3.5px 날렵한 노랑 밑줄
+      · 숫자·쉼표(,) 꼬리 아래 바깥에 두어 글자를 절대 먹지 않음
+      · 시그니처 노랑 #FFC800 · 양끝 둥글게 border-radius 99px
+   2) 픽런 3색 밑줄 위계 (진짜 누를 수 있는 링크에만 · 일반 정보는 밑줄 없음)
+      · 1순위 핵심 행동 링크 — 딥네이비 #0F1E3C 글씨 + 2px 노랑 #FFC800 밑줄 (4px 띄움)
+      · 2순위 보조 설명·분류 링크 — 선명한 회색 #6B7280 글씨 + 1px 연회색 #CBD5E1 밑줄 (3px 띄움)
+      · 3순위 단순 정보(일반 본문·거리·시간) — 밑줄 없음
+      · opacity로 글씨를 흐리게 죽이지 않음 (항상 opacity: 1 · 선명한 글자색으로 읽힘)
+   ══════════════════════════════════════════════════════════════════ */
+/* ── 1) 금액 노랑 밑줄 — 상세 시트 22px 금액 (줄 높이 33px · 기준선 23px · 쉼표 꼬리 27.3px) ── */
+#call-sheet-body .sheet-hero .sh-price .sh-won::after {
+  content: ""; position: absolute; left: -3px; right: -3px; bottom: 1px;
+  height: 3.5px; border-radius: 99px; z-index: -1;
+  background: #FFC800;
+}
+/* ── 홈 최고 실수령 13,350원 (24px · 390 이상 / 22px · 379 이하) — 쉼표 꼬리 아래로 4px 내려 ── */
+#v595-top-lines .v595-best-v::after {
+  content: ""; position: absolute; left: -3px; right: -3px; bottom: -4px;
+  height: 3.5px; border-radius: 99px; z-index: -1;
+  background: #FFC800;
+}
+@media (max-width: 379px) {
+  #v595-top-lines .v595-best-v::after { bottom: -4px; height: 3.5px; }
+}
+
+/* ── 2-1) 1순위 핵심 행동 링크 — 딥네이비 + 2px 노랑 밑줄 (offset 4px) ── */
+.v134-act-link,
+.living-head .living-edit,
+#tab-request #photo-clear.photo-clear,
+.my-wallet .ms-ledger,
+.my-sum-card .ms-ledger,
+.v122-restore,
+#v591-nudge .v591-nd-wait {
+  color: #0F1E3C !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  text-decoration-line: underline !important;
+  text-decoration-color: #FFC800 !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 4px !important;
+  text-decoration-skip-ink: none !important;
+}
+
+/* ── 2-2) 2순위 보조 설명·분류 링크 — 선명한 회색 + 1px 연회색 밑줄 (offset 3px) ── */
+.v134-sub-link,
+.app-footer .footer-links.compact .footer-link,
+.footer-link,
+#tab-calls .home-biz-link,
+#tab-calls .home-biz-link .hb-go,
+.home-biz-link,
+.sheet-report-link,
+#req-consent-box .v85-consent-more,
+.ft59-link,
+.delay-note60 button,
+.delay-banner60 button,
+#auth-modal .auth-consent-row .acb-go,
+#auth-modal .auth-browse,
+#consent-modal .cs-view,
+#notif-modal .v119-restore,
+.vpm-ai button {
+  color: #6B7280 !important;
+  opacity: 1 !important;
+  text-decoration-line: underline !important;
+  text-decoration-color: #CBD5E1 !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px !important;
+  text-decoration-skip-ink: none !important;
+}
+</style>
 </body>
 </html>
