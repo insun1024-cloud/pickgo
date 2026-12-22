@@ -70532,7 +70532,8 @@ button.v135-sim-row:active, .v135-sim-row:active {
             var m = muts[i];
             if (m.type === "attributes") {
               var t = m.target;
-              if (t && t.classList && t.classList.contains("modal-backdrop") && !t.classList.contains("hidden")) clearDone(t);
+              /* 열릴 때(hidden 해제)도, 직접 닫힐 때(hidden 추가)도 완료 표시를 지워 다음 열림이 항상 새로 재생되게 */
+              if (t && t.classList && t.classList.contains("modal-backdrop")) clearDone(t);
             } else if (m.type === "childList") {
               for (var j = 0; j < m.addedNodes.length; j++) {
                 var n = m.addedNodes[j];

@@ -10132,7 +10132,8 @@ def client_checks():
           and "arr[i].classList.add(\"v139-anim-done\");" in _js139
           and "function v139OpenWatch()" in _js139
           and "var arr = b.querySelectorAll(\".v139-anim-done\");" in _js139
-          and "mo.observe(document.body, { childList: true, subtree: true });" in _js139)
+          and "mo.observe(document.body, { childList: true, subtree: true });" in _js139
+          and "if (t && t.classList && t.classList.contains(\"modal-backdrop\")) clearDone(t);" in _js139)
     check("v4.5.139 (9) 4-1) 픽 올리기 금액 밑줄 — 4칸 요약 금액 b 가 flex 시작선 정렬 + width auto + nowrap 로 글자 폭만큼만 감쌈(칸 전체 금지)",
           "#req-fill-note .rs-c:nth-child(4) b {\n  align-self: flex-start !important;\n  width: auto !important;\n  max-width: 100% !important;\n  white-space: nowrap !important;\n}" in _css139
           and "#req-fill-note .rs-c:nth-child(4) b::after {" in body)
