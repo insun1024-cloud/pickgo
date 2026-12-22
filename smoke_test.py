@@ -9384,6 +9384,7 @@ def client_checks():
           and "1km 이상 출퇴근·예약 픽만 <b>심부름비 500원 할인</b> · 최소 심부름비는 3,400원" not in body
           and "3,400원 사수" not in body.split("const NOTICE_ITEMS")[0]
           and "심부름비 500원 할인 적용 중" in body
+          and 'if (head) head.textContent = "시간 여유 있으면 심부름비 500원 할인";' in body
           and "출퇴근길 할인 적용 · 최소 심부름비" not in body)
     check("v4.5.130 (7) 1.5km 초기 진입 — 3단계 첫 진입 때 기본가가 최소 금액보다 낮으면 조용히 최소 금액으로 맞춤(경고 즉시 노출 0)",
           "var prevStep130 = Number(window.__w79Step) || 1;" in body
