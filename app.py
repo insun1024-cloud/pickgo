@@ -49,7 +49,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.138"
+APP_VERSION = "4.5.139"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1772,7 +1772,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v138";
+const CACHE_NAME = "pickrun-shell-v139";
 const SHELL = [
   "/",
   "/terms",
@@ -6177,6 +6177,42 @@ def boost_reoffer(cid):
         conn.close()
 
 
+@app.post("/api/calls/<cid>/edit")
+def edit_call(cid):
+    """v4.5.139 내 픽 더보기 [픽 수정] — 맡기는 분이 매칭 전(open) 픽의 물건 이름·요청 메모·심부름비를 고칩니다."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    item = " ".join(str(data.get("item") or "").split())[:80]
+    note = " ".join(str(data.get("note") or "").split())[:120]
+    try:
+        price_in = data.get("price")
+        price = int(price_in) if price_in not in (None, "") else 0
+    except (TypeError, ValueError):
+        price = 0
+    if not item:
+        return jsonify(ok=False, error="물건 이름을 1자 이상 적어 주세요."), 400
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["owner_id"] != uid:
+            return jsonify(ok=False, error="맡기는 분만 픽을 수정할 수 있어요."), 403
+        if row["status"] != "open":
+            return jsonify(ok=False, error="픽러너가 잡기 전에만 수정할 수 있어요."), 409
+        if price and price < MIN_FEE:
+            return jsonify(ok=False, error=f"심부름비는 최소 {MIN_FEE:,}원부터예요."), 400
+        if price > 500000:
+            return jsonify(ok=False, error="심부름비는 최대 500,000원까지예요."), 400
+        new_price = price or int(row["price"] or 0)
+        conn.execute("UPDATE calls SET item = ?, note = ?, price = ? WHERE id = ?", (item, note, new_price, cid))
+        _log_event(conn, cid, "edited", "owner", f"픽 수정 · {item} · {new_price:,}원")
+        conn.commit()
+        return jsonify(ok=True, message="픽을 수정했어요", calls=serialize_calls(conn, uid))
+    finally:
+        conn.close()
+
+
 SITE_CANCEL_REASONS = ("물건 없음/사진과 다름", "연락 두절/문 안 열림", "현장 취소 요청", "기타(날씨·안전)")
 SITE_CANCEL_SUBS = ("현장 추가금 요구받음",)
 
@@ -7178,7 +7214,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45138') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45139') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7237,7 +7273,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45138">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45139">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
