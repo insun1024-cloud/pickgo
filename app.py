@@ -50,7 +50,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.147"
+APP_VERSION = "4.5.148"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -728,6 +728,29 @@ AI_ITEM_PRICE_PATTERN = re.compile(
     r"(물건값|물건 가격|물건가격|시세|중고가|가성비|값어치|정품|짝퉁|진품|품질|"
     r"이 물건 얼마|얼마에 팔|얼마에 사|사도 돼|살까|팔까|추천해|믿을 만|믿을만)"
 )
+# v4.5.148 — "아이폰 얼마야?" · "노트북 가격 얼마야?"처럼 물건의 가격·값을 묻는 '얼마' 질문 가드.
+#   '얼마' 한 단어가 요금 규칙으로 이어지던 빈틈을 막습니다. 픽런 이용료를 묻는 질문
+#   (수수료·배달비·심부름비·요금·안심이용료 등)은 이용료 낱말이 함께 있어 그대로 요금 규칙이 답합니다.
+AI_PRICE_ASK_PATTERN = re.compile(
+    r"(얼마|가격|값|시세|시가|단가|호가|매매|비싸|비싼|싸게|싼가|팔면|팔아|사면|구입|매입|중고가)"
+)
+AI_FEE_CONTEXT_PATTERN = re.compile(
+    r"(수수료|요금|이용료|심부름비|배달비|비용|정산|환불|취소|출금|결제|할증|팁|번개픽|긴급|실수령|"
+    r"보상|배상|지연|보관|픽러너|픽존|픽 가방|픽가방|쿠폰|초대|신뢰|적립|수익|"
+    r"픽|심부름|배달|보내|전달|올리|맡기|수거|거리|무게|인원|사람|까지|출발|도착|왕복|편도)"
+)
+
+
+def ai_is_item_price_question(question):
+    """v4.5.148 이용료가 아니라 물건·자산의 가격·값·시세를 묻는 질문인지 판별."""
+    s = re.sub(r"\s+", " ", str(question or "")).strip()
+    if not s:
+        return False
+    if not AI_PRICE_ASK_PATTERN.search(s):
+        return False
+    return not AI_FEE_CONTEXT_PATTERN.search(s)
+
+
 AI_REFUSE_PATTERN = re.compile(
     r"(물건값|값어치|가격|비용|요금|얼마(?!나)|싼|비싼|싸게|비싸|이득|남는|남겨|할만|할 만|"
     r"품질|진품|정품|짝퉁|유통기한|맛|시세|가치|추천|사도|살까|팔까|중고가|가성비|"
@@ -1452,11 +1475,15 @@ def ai_help_answer(question):
 #  실행 버튼([픽 올리기])도 띄우지 않습니다.
 AI_CHIT_CHAT_RE = re.compile(
     r"(밥|식사|점심|저녁|아침|야식|배고파|커피|안녕|하이|반가|잘 ?지내|뭐 ?해|뭐하|심심|사랑|예뻐|멋있"
-    r"|고마워|고맙|수고|힘내|놀자|날씨|기분|졸려|생일|칭찬|잘했|대단|최고|누구야|누구세요|몇 ?살|로봇|사람이야|이름이)")
+    r"|고마워|고맙|수고|힘내|놀자|기분|졸려|생일|칭찬|잘했|대단|최고|누구야|누구세요|몇 ?살|로봇|사람이야|이름이)")
 AI_SERVICE_RE = re.compile(
     r"(픽|심부름|배달|보내|전달|가져다|수거|올리|맡기|수수료|요금|정산|환불|취소|안전|신고|계좌|출금|가입|로그인"
     r"|앱|픽런|가는 ?길|경로|동선|출발|도착|물건|무게|크기|차량|도보|자전거|픽존|매칭|픽러너|결제|영수증|약관"
     r"|문의|고객센터|이용|주문|반품|교환)")
+# v4.5.148 — 날씨·환율·주가·일정처럼 픽런 밖의 사실을 묻는 말은 인사·안부가 아닙니다(→ AI_UNKNOWN_ANSWER).
+AI_OUT_OF_SCOPE_RE = re.compile(
+    r"(날씨|미세먼지|기온|대기질|환율|주가|주식|비트코인|코인|로또|운세|뉴스|티켓|예매|맛집|여행|숙소|항공"
+    r"|시간표|번역|숙제|계산해)")
 
 
 def ai_is_chit_chat(question):
@@ -1465,6 +1492,8 @@ def ai_is_chit_chat(question):
     if not s or len(s) > 40:
         return False
     if AI_SERVICE_RE.search(s):
+        return False
+    if AI_OUT_OF_SCOPE_RE.search(s):
         return False
     return bool(AI_CHIT_CHAT_RE.search(s))
 
@@ -1773,7 +1802,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v147";
+const CACHE_NAME = "pickrun-shell-v148";
 const SHELL = [
   "/",
   "/terms",
@@ -3716,7 +3745,7 @@ def _lock_response(resp):
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     # v4.5.39 폰트는 주소에 버전(?v=4539)이 붙으므로 1년 캐시 — 두 번째 화면부터 0ms로 뜹니다.
-    # v4.5.147 — 버전이 박힌 분리 CSS/JS(app.v45147.css|js)와 주소 인덱스(?v=45147)도 1년 immutable.
+    # v4.5.147 — 버전이 박힌 분리 CSS/JS(app.v45148.css|js)와 주소 인덱스(?v=45148)도 1년 immutable.
     #   브라우저·Cloudflare 엣지가 한 번만 받고 다시 묻지 않아 Render 대역폭이 0에 가깝습니다.
     if resp.status_code in (200, 304) and (
         request.path.startswith("/static/fonts/")
@@ -3731,9 +3760,9 @@ def _lock_response(resp):
         _gz_type = resp.mimetype in ("text/html", "text/css", "application/javascript",
                                      "text/javascript", "application/json",
                                      "application/manifest+json", "image/svg+xml", "text/plain")
-        # v4.5.147 — 분리 자산(app.v45147.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
+        # v4.5.147 — 분리 자산(app.v45148.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45147.css", "/static/app.v45147.js",
+        _gz_bundle = request.path in ("/static/app.v45148.css", "/static/app.v45148.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -5560,7 +5589,8 @@ def ai_help():
     try:
         actions = ai_help_actions(question)
         # v4.5.35 책임 경계 — 물건의 가격·가치·품질·추천은 AI가 답하지 않습니다.
-        if AI_ITEM_PRICE_PATTERN.search(question):
+        # v4.5.148 — "아이폰 얼마야?" 같은 물건 가격 질문도 요금 규칙보다 먼저 차단합니다.
+        if AI_ITEM_PRICE_PATTERN.search(question) or ai_is_item_price_question(question):
             return jsonify(ok=True, engine="guard", fallback=False, blocked=True,
                           answer=("크기·무게·거리·예상 시간 외의 질문은 안내해 드릴 수 없어요. "
                                   "물건의 가격·가치·품질·추천 여부는 픽런이 판단하지 않아요."),
@@ -7374,7 +7404,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45147') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45148') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7433,7 +7463,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45147">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45148">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )

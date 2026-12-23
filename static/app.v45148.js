@@ -41,7 +41,7 @@
     return Math.round((p - Math.round(p * 0.11)) / 10) * 10;
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.147");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.148");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7575,7 +7575,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45147", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45148", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8164,7 +8164,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45147" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45148" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10058,7 +10058,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45147" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45148" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -10362,7 +10362,7 @@ try {
   }
 
   
-  const BOT_GREETING = "안녕하세요, 픽런 AI 안내입니다.\n여기서 바로 답해 드리고, 사람 확인이 필요하면 앱 내 채팅으로 접수돼요. 아래 버튼을 누르거나 궁금한 점을 적어 주세요.";
+  const BOT_GREETING = "안녕하세요, 픽런 AI 안내입니다. 여기서 바로 답해 드리고, 사람 확인이 필요하면 앱 내 채팅으로 접수돼요. 아래 버튼을 누르거나 궁금한 점을 적어 주세요.";
 
   const BOT_RULES = [
     {
@@ -12672,7 +12672,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.147 업데이트 · 앱 로딩 초경량화", d: "2026.12.23", n: true,
+    { t: "v4.5.148 업데이트 · 필터 색 통일 · AI 안내 3건", d: "2026.12.23", n: true,
+      b: "1) 홈 필터의 반경 칩(300m)을 이동수단 칩(도보·대중교통)과 같은 코발트 블루 1px 띠와 화살표로 통일했습니다. 가까운순 정렬 칩은 차분한 연회색 그대로입니다. 2) AI 도우미가 아이폰·노트북 가격이나 중고차 시세처럼 물건의 가격·가치를 묻는 질문에는 답하지 않고 안내 범위를 알려 드립니다. 수수료·배달비·심부름비·요금·안심이용료 질문은 예전처럼 요금 규칙으로 답합니다. 3) 오늘 날씨처럼 픽런과 상관없는 질문은 잘 모르겠어요 안내와 요청 올리기 버튼으로 바뀌었고, 안녕·고마워 같은 인사는 그대로 따뜻하게 받아 줍니다. 4) AI 안내 첫 인사말의 빠진 띄어쓰기를 바로잡았습니다.",
+      k: ["필터 색 통일", "가격 질문 차단", "날씨 질문 안내", "인사 띄어쓰기"] },
+    { t: "v4.5.147 업데이트 · 앱 로딩 초경량화", d: "2026.12.23", n: false,
       b: "1) 앱을 이루던 스타일과 스크립트를 각각 하나의 파일로 나누어, 처음 한 번만 받고 오래 보관하는 방식으로 바꿨습니다. 2) 첫 화면 문서가 3.6메가바이트에서 약 310킬로바이트로 가벼워지고, 압축 전송 기준으로도 80만 바이트에서 6만 6천 바이트 수준으로 줄어 로딩이 훨씬 빨라집니다. 3) 다시 들어올 때는 문서가 바뀌지 않았는지만 확인하고 새로 받지 않아, 서버 전송량이 거의 0에 가깝습니다. 4) 화면에 쓰이지 않던 큰 글꼴 두 종류를 덜어냈고, 메인 피 로고와 기존 기능·약관·결제 화면은 그대로입니다.",
       k: ["앱 로딩 초경량화", "코드 분리", "장기 캐시", "전송량 절감"] },
     { t: "v4.5.146 업데이트 · 픽존 지도 첫 진입 튕김 제거", d: "2026.12.23", n: false,
@@ -12940,7 +12943,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.147")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.148")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -23471,7 +23474,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.147") + " · 캐시 pickrun-shell-v147";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.148") + " · 캐시 pickrun-shell-v148";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -27828,7 +27831,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45147", "네이버페이": "/static/banks/naverpay.svg?v=45147", "토스페이": "/static/banks/tosspay.svg?v=45147" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45148", "네이버페이": "/static/banks/naverpay.svg?v=45148", "토스페이": "/static/banks/tosspay.svg?v=45148" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -27838,7 +27841,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45147";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45148";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28298,9 +28301,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45147"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45147"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45147" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45148"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45148"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45148" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28316,7 +28319,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45147") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45148") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28328,8 +28331,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45147", "네이버페이": "/static/banks/naverpay.svg?v=45147", "토스페이": "/static/banks/tosspay.svg?v=45147" };
-      var src = map[nm] || "/static/logo.svg?v=45147";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45148", "네이버페이": "/static/banks/naverpay.svg?v=45148", "토스페이": "/static/banks/tosspay.svg?v=45148" };
+      var src = map[nm] || "/static/logo.svg?v=45148";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30088,8 +30091,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45147", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45147", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45148", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45148", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
