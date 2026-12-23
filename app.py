@@ -11,6 +11,7 @@
 
 import base64
 import datetime
+import hashlib
 import html as html_lib
 import json
 import math
@@ -49,7 +50,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.146"
+APP_VERSION = "4.5.147"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1772,7 +1773,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v146";
+const CACHE_NAME = "pickrun-shell-v147";
 const SHELL = [
   "/",
   "/terms",
@@ -3661,14 +3662,40 @@ def md_to_html(md):
     return "\n".join(out)
 
 
+def _etag_hit(etag):
+    """v4.5.147 — If-None-Match(여러 태그·약한 ETag W/"..." 포함)와 현재 ETag 비교."""
+    try:
+        inm = request.headers.get("If-None-Match") or ""
+        for tok in inm.split(","):
+            tok = tok.strip()
+            if not tok:
+                continue
+            if tok == "*" or tok == etag or tok == "W/" + etag:
+                return True
+    except Exception:
+        pass
+    return False
+
+
 @app.get("/")
 def index():
     # v4.5.22 친구추천 링크(?invite=코드) 자동 인식 — 로그인 화면 배지까지 서버가 그려 줍니다.
     invite_code = str(request.args.get("invite") or "").strip().upper()[:16]
-    resp = make_response(render_template("index.html", app_version=APP_VERSION, business=BUSINESS_INFO,
-                                         invite_code=invite_code, kakao_map_key=KAKAO_MAP_KEY,
-                                         kakao_map_sdk=KAKAO_MAP_SDK, ecoupon_on=ECOUPON_FLAG,
-                                         delay_rule_text=DELAY_RULE_TEXT))
+    _html = render_template("index.html", app_version=APP_VERSION, business=BUSINESS_INFO,
+                            invite_code=invite_code, kakao_map_key=KAKAO_MAP_KEY,
+                            kakao_map_sdk=KAKAO_MAP_SDK, ecoupon_on=ECOUPON_FLAG,
+                            delay_rule_text=DELAY_RULE_TEXT)
+    # v4.5.147 — 분리 경량화 2단계: 문서 본문 해시 + 버전 기반 ETag.
+    # 같은 문서(초대 코드·카카오 키 설정이 같을 때)면 304(본문 0바이트)로 답해 Render 대역폭을 아낀다.
+    _etag = '"v' + APP_VERSION.replace(".", "") + '-' + hashlib.sha1(_html.encode("utf-8")).hexdigest()[:20] + '"'
+    if _etag_hit(_etag):
+        resp = make_response("", 304)
+        resp.headers["ETag"] = _etag
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+    resp = make_response(_html)
+    resp.headers["ETag"] = _etag
+    resp.headers["Cache-Control"] = "no-cache"
     if not request.cookies.get("pickgo_uid"):
         resp.set_cookie(
             "pickgo_uid",
@@ -3689,7 +3716,14 @@ def _lock_response(resp):
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     # v4.5.39 폰트는 주소에 버전(?v=4539)이 붙으므로 1년 캐시 — 두 번째 화면부터 0ms로 뜹니다.
-    if request.path.startswith("/static/fonts/") and resp.status_code == 200:
+    # v4.5.147 — 버전이 박힌 분리 CSS/JS(app.v45147.css|js)와 주소 인덱스(?v=45147)도 1년 immutable.
+    #   브라우저·Cloudflare 엣지가 한 번만 받고 다시 묻지 않아 Render 대역폭이 0에 가깝습니다.
+    if resp.status_code in (200, 304) and (
+        request.path.startswith("/static/fonts/")
+        or request.path in ("/static/addr_index.json",)
+        or (request.path.startswith("/static/app.v")
+            and (request.path.endswith(".css") or request.path.endswith(".js")))
+    ):
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     # v4.5.144 텍스트 응답 gzip 압축 — 앱 화면 3.5MB → 약 0.8MB 전송(Render 대역폭·모바일 데이터 절감).
     # 이미 압축된 응답(Content-Encoding) · 304 · HEAD · 파일 스트리밍(direct_passthrough)은 건드리지 않습니다.
@@ -3697,11 +3731,25 @@ def _lock_response(resp):
         _gz_type = resp.mimetype in ("text/html", "text/css", "application/javascript",
                                      "text/javascript", "application/json",
                                      "application/manifest+json", "image/svg+xml", "text/plain")
+        # v4.5.147 — 분리 자산(app.v45147.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
+        # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
+        _gz_bundle = request.path in ("/static/app.v45147.css", "/static/app.v45147.js",
+                                      "/static/addr_index.json")
+        _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
-                and not getattr(resp, "direct_passthrough", False)
                 and "Content-Encoding" not in resp.headers
-                and "gzip" in (request.headers.get("Accept-Encoding") or "").lower()):
-            _raw = resp.get_data()
+                and "gzip" in (request.headers.get("Accept-Encoding") or "").lower()
+                and ((not _gz_direct) or (_gz_bundle and "Range" not in request.headers))):
+            if _gz_direct:
+                _raw = b"".join(resp.response)
+                resp.direct_passthrough = False
+                resp.set_data(_raw)
+                try:
+                    resp.headers.pop("Accept-Ranges", None)
+                except Exception:
+                    pass
+            else:
+                _raw = resp.get_data()
             if len(_raw) >= 1024:
                 _co = zlib.compressobj(6, zlib.DEFLATED, 16 + zlib.MAX_WBITS)
                 resp.set_data(_co.compress(_raw) + _co.flush())
@@ -4117,10 +4165,35 @@ def load():
     conn = get_db()
     try:
         calls = serialize_calls(conn, uid)
-        return jsonify(calls=calls, recent_done=RECENT_DONE, uid=uid,
-                       review_mode=bool(uid in REVIEW_UIDS))
+        _payload = dict(calls=calls, recent_done=RECENT_DONE, uid=uid,
+                        review_mode=bool(uid in REVIEW_UIDS))
     finally:
         conn.close()
+    resp = jsonify(**_payload)
+    # v4.5.147 — 응답 형식(JSON·키·값)은 그대로. ETag만 붙이고 If-None-Match가 일치할 때만 304(본문 없음).
+    # ETag 계산에서는 화면이 무시하는 시계 의존 값 4개(waited_sec·runner_loc_age·runner_loc_updated_at·server_now)만
+    # 빼고 해시합니다 — 그래야 10초 폴링 때마다 해시가 달라지지 않아 304가 실제로 맞습니다.
+    try:
+        _canon = json.loads(json.dumps(_payload, ensure_ascii=False, default=str))
+        _vol = ("waited_sec", "runner_loc_age", "runner_loc_updated_at", "server_now")
+        for _k in _vol:
+            _canon.pop(_k, None)
+        for _c in (_canon.get("calls") or []):
+            if isinstance(_c, dict):
+                for _k in _vol:
+                    _c.pop(_k, None)
+        _etag = '"l' + APP_VERSION.replace(".", "") + '-' + hashlib.sha1(
+            json.dumps(_canon, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()[:20] + '"'
+        resp.headers["ETag"] = _etag
+        if _etag_hit(_etag):
+            _r304 = make_response("", 304)
+            _r304.headers["ETag"] = _etag
+            _r304.headers["Cache-Control"] = "no-cache"
+            return _r304
+        resp.headers["Cache-Control"] = "no-cache"
+    except Exception:
+        pass
+    return resp
 
 
 @app.get("/api/my-picks")
@@ -7301,7 +7374,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45146') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45147') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7360,7 +7433,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45146">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45147">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
