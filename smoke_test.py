@@ -67,9 +67,9 @@ def _rehydrate147(html, client):
         return "<%s%s>%s</%s>" % (tag, attrs, content, tag)
 
     v = re.sub(r"<!--p147:(\d+)-->", _sub, html)
-    v = v.replace('<link rel="stylesheet" href="/static/app.v45155.css?v=45155">\n', "")
-    v = v.replace('<link rel="preload" as="script" href="/static/app.v45155.js?v=45155">\n', "")
-    v = v.replace('<script src="/static/app.v45155.js?v=45155"></script>\n', "")
+    v = v.replace('<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">\n', "")
+    v = v.replace('<link rel="preload" as="script" href="/static/app.v45155.js?v=45155b">\n', "")
+    v = v.replace('<script src="/static/app.v45155.js?v=45155b"></script>\n', "")
     return v
 
 
@@ -10763,9 +10763,9 @@ def client_checks():
           and "?v=45146" not in body and "?v=45155" in body and "?v=45146" not in app_src,
           str(pickrun.APP_VERSION))
     check("v4.5.155 신규 (2) 인라인 CSS/JS 외부 분리 — app.v45155.css(75블록) · app.v45155.js(66블록) · 링크/프리로드/스크립트 태그 · 실제 HTML에 인라인 style 0 · script는 카카오 키 2줄 + 번들 1개",
-          '<link rel="stylesheet" href="/static/app.v45155.css?v=45155">' in body_real
-          and '<link rel="preload" as="script" href="/static/app.v45155.js?v=45155">' in body_real
-          and '<script src="/static/app.v45155.js?v=45155"></script>' in body_real
+          '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<link rel="preload" as="script" href="/static/app.v45155.js?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real
           and "<style" not in body_real
           and body_real.count("<script") == 2 and "PR_KAKAO_KEY" in body_real
           and _raw_css147.count("/*@@PR147:STYLE:") == 75
@@ -10984,9 +10984,9 @@ def client_checks():
           and '{ t: "v4.5.148 업데이트 · 필터 색 통일 · AI 안내 3건", d: "2026.12.23", n: false,' in body
           and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.155 업데이트')[1][:220]
           and 'k: ["나침반 부드러운 전환", "링크 미리보기 1200x630", "직접 올리기 전환", "주소 두 번 깜빡임 0"]' in body
-          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155">' in body_real
-          and '<link rel="preload" as="script" href="/static/app.v45155.js?v=45155">' in body_real
-          and '<script src="/static/app.v45155.js?v=45155"></script>' in body_real
+          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<link rel="preload" as="script" href="/static/app.v45155.js?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.css"))
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.js"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45148.css"))
@@ -11123,8 +11123,8 @@ def client_checks():
           and '{ t: "v4.5.150 업데이트 · 올리기 화면 정리 · 빠른 카테고리 표시 · 5분 안내 시트 · 한 줄 토스트", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: false,' in body
           and 'k: ["올리기 화면 정리", "빠른 카테고리 표시", "5분 안내 시트", "한 줄 토스트"]' in body
-          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155">' in body_real
-          and '<script src="/static/app.v45155.js?v=45155"></script>' in body_real
+          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.css"))
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.js"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45149.css"))
@@ -11230,8 +11230,8 @@ def client_checks():
           and '{ t: "v4.5.150 업데이트 · 올리기 화면 정리 · 빠른 카테고리 표시 · 5분 안내 시트 · 한 줄 토스트", d: "2026.12.23", n: false,' in body
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.css")) and os.path.exists(os.path.join(HERE, "static", "app.v45155.js"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45150.css")) and not os.path.exists(os.path.join(HERE, "static", "app.v45150.js"))
-          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155">' in body_real
-          and '<script src="/static/app.v45155.js?v=45155"></script>' in body_real
+          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real
           and 'https://pickrun.kr/static/og-image.png?v=45155' in body_real
           and "?v=45150" not in body and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.155"},
           str(pickrun.APP_VERSION))
@@ -11342,8 +11342,8 @@ def client_checks():
           and 'k: ["4장 이용 가이드", "위치 권한 안내", "2단계 정리", "빠른 물건 버튼"]' in body
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.css")) and os.path.exists(os.path.join(HERE, "static", "app.v45155.js"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45151.css")) and not os.path.exists(os.path.join(HERE, "static", "app.v45151.js"))
-          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155">' in body_real
-          and '<script src="/static/app.v45155.js?v=45155"></script>' in body_real
+          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real
           and 'https://pickrun.kr/static/og-image.png?v=45155' in body_real
           and "?v=45151" not in body and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.155"}
           and "4.5.155" in (c.get("/healthz").get_data(as_text=True) or ""),
@@ -11579,8 +11579,8 @@ def client_checks():
           and 'APP_VERSION = "4.5.155"' in app_src
           and '{ t: "v4.5.155 업데이트 · 대기업 디테일 마감 · 색 규칙 통일", d: "2026.12.23", n: true,' in body
           and '{ t: "v4.5.153 업데이트 · 이용 가이드 4장 시그니처 마감", d: "2026.12.23", n: false,' in body
-          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155">' in body_real
-          and '<script src="/static/app.v45155.js?v=45155"></script>' in body_real
+          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real
           and "https://pickrun.kr/static/og-image.png?v=45155" in body_real
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.css"))
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.js"))
@@ -11686,8 +11686,8 @@ def client_checks():
           and 'APP_VERSION = "4.5.155"' in app_src
           and '{ t: "v4.5.155 업데이트 · 대기업 디테일 마감 · 색 규칙 통일", d: "2026.12.23", n: true,' in body
           and '{ t: "v4.5.154 업데이트 · 공식 색 통일 · 지도 겹침 수정", d: "2026.12.23", n: false,' in body
-          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155">' in body_real
-          and '<script src="/static/app.v45155.js?v=45155"></script>' in body_real
+          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.css"))
           and os.path.exists(os.path.join(HERE, "static", "app.v45155.js"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45154.css"))
@@ -11765,7 +11765,9 @@ def client_checks():
           and "transform: translateX(-50%) translateY(0) !important;" in _css155
           and "function syncMapToastTop155()" in _js155 and "window.prToastTop155 = syncMapToastTop155;" in _js155
           and 'root.style.setProperty("--v155-map-toast-top", Math.round(r.bottom + 8) + "px")' in _js155
-          and "body.v85-sheet-open #toast.toast, body.v85-sheet-open .toast," in _raw_css147,
+          and "body.v85-sheet-open #toast.toast, body.v85-sheet-open .toast," in _raw_css147
+          and '<link rel="stylesheet" href="/static/app.v45155.css?v=45155b">' in body_real
+          and '<script src="/static/app.v45155.js?v=45155b"></script>' in body_real,
           "")
     check("v4.5.155 (10) 로그인 CTA 전역 일치 — 내 픽 [로그인하기] · 내 정보 [로그인하고 시작하기] 모두 #032456 + 흰 글씨 (my71-login 골드 퇴출)",
           "#tab-mypickgo .my71-prof .my71-login,\n#my-guest-card53 .my71-login {\n  background: var(--pr-navy) !important;\n  border: 0 !important;\n  color: #FFFFFF !important;\n  box-shadow: none !important;\n}" in _css155
