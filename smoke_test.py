@@ -11759,10 +11759,12 @@ def client_checks():
           and 'id="addr-full-input" type="text" maxlength="40"' not in body
           and 'id="af75-q" type="text" maxlength="40"' not in body,
           "")
-    check("v4.5.155 (9) 픽존 지도 토스트 ↔ 빈 카드 버튼 비겹침 — 지도 탭에서는 토스트가 검색창 아래 상단 중앙(top +122px · bottom auto) · v85 시트/모달 열림 때는 기존 상단 규칙 유지",
-          "body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast.toast {\n  top: calc(env(safe-area-inset-top, 0px) + 122px) !important;\n  bottom: auto !important;" in _css155
+    check("v4.5.155 (9) 픽존 지도 토스트 ↔ 빈 카드 버튼 비겹침 — 지도 탭에서는 토스트가 검색창(위치 꺼짐 안내 배너가 있으면 그 아래 검색창) 바로 아래 8px 실측 고정(--v155-map-toast-top · 기본 +122px · bottom auto) · v85 시트/모달 열림 때는 기존 상단 규칙 유지",
+          "body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast.toast {\n  top: var(--v155-map-toast-top, calc(env(safe-area-inset-top, 0px) + 122px)) !important;\n  bottom: auto !important;" in _css155
           and "body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast.toast.show {" in _css155
           and "transform: translateX(-50%) translateY(0) !important;" in _css155
+          and "function syncMapToastTop155()" in _js155 and "window.prToastTop155 = syncMapToastTop155;" in _js155
+          and 'root.style.setProperty("--v155-map-toast-top", Math.round(r.bottom + 8) + "px")' in _js155
           and "body.v85-sheet-open #toast.toast, body.v85-sheet-open .toast," in _raw_css147,
           "")
     check("v4.5.155 (10) 로그인 CTA 전역 일치 — 내 픽 [로그인하기] · 내 정보 [로그인하고 시작하기] 모두 #032456 + 흰 글씨 (my71-login 골드 퇴출)",

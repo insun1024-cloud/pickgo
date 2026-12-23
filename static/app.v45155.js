@@ -41130,6 +41130,33 @@ try {
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-color-unity", "155"); } catch (e) {}
+  /* 픽존 지도 탭 토스트 — 검색창(위치 꺼짐 안내 배너가 있으면 그 아래로 내려간 검색창) 바로 아래 8px에 실측 고정 */
+  function syncMapToastTop155() {
+    try {
+      var root = document.documentElement;
+      var map = document.getElementById("tab-map");
+      if (!root) return;
+      if (map && !map.classList.contains("hidden")) {
+        var pill = document.querySelector("#tab-map .m46-search .ms46-pill") || document.querySelector("#tab-map .m46-search");
+        if (pill && pill.getBoundingClientRect) {
+          var r = pill.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) root.style.setProperty("--v155-map-toast-top", Math.round(r.bottom + 8) + "px");
+        }
+      } else {
+        root.style.removeProperty("--v155-map-toast-top");
+      }
+    } catch (e) {}
+  }
+  window.prToastTop155 = syncMapToastTop155;
+  try {
+    syncMapToastTop155();
+    setInterval(syncMapToastTop155, 300);
+    window.addEventListener("resize", syncMapToastTop155);
+    var _te = document.getElementById("toast");
+    if (_te && window.MutationObserver) new MutationObserver(syncMapToastTop155).observe(_te, { attributes: true, attributeFilter: ["class"] });
+    var _me = document.getElementById("tab-map");
+    if (_me && window.MutationObserver) new MutationObserver(syncMapToastTop155).observe(_me, { attributes: true, attributeFilter: ["class"] });
+  } catch (e) {}
   window.PR_COLOR_TOKENS_155 = window.PR_COLOR_TOKENS_154 || {
     navy: "#032456", gold: "#FEBC0B", goldSoft: "#FFF4D6", goldInk: "#8A5A00",
     cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",

@@ -27081,7 +27081,7 @@ button.il-copy, .il-copy,
 
 /* ═══════ 5) 픽존 지도 토스트 — 검색창 아래 상단 중앙에 떠서 빈 카드 [주변 전체 보기] · [반경 넓히기] 버튼과 절대 겹치지 않음 ═══════ */
 body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast.toast {
-  top: calc(env(safe-area-inset-top, 0px) + 122px) !important;
+  top: var(--v155-map-toast-top, calc(env(safe-area-inset-top, 0px) + 122px)) !important;
   bottom: auto !important;
   transform: translateX(-50%) translateY(-8px) !important;
 }
