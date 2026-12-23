@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45148") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45149") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45148") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45149") format("woff2");
   }
   
 
@@ -26104,3 +26104,49 @@ body.rate145-on #toast.toast { bottom: calc(176px + env(safe-area-inset-bottom))
 #tab-map.map46 .m46-map #leaflet-map { transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 #tab-map.map46 .m46-search { transform: translateZ(0); }
 
+
+/* v4.5.149 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
+@keyframes v149AimSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes v149AddrIn { 0% { opacity: 0.28; transform: translate3d(0, 2px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes v149ManualIn { 0% { opacity: 0; transform: translate3d(0, 12px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
+#tab-calls .kr-one .kro-aim66.v112-aim-spin .ico74,
+#tab-request .rt66-aim.v112-aim-spin .ico74,
+#tab-calls .kr-one .kro-aim66.v112-aim-spin svg,
+#tab-request .rt66-aim.v112-aim-spin svg { animation: none; }
+#tab-calls .kr-one .kro-aim66.v149-aim-busy .ico74,
+#tab-request .rt66-aim.v149-aim-busy .ico74,
+#tab-calls .kr-one .kro-aim66.v149-aim-busy svg,
+#tab-request .rt66-aim.v149-aim-busy svg {
+  animation: v149AimSpin 1.05s linear infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+#kr-one-from.v112-aim-landed, #kr-edit-from.v112-aim-landed, #req-from.v112-aim-landed { animation: none !important; }
+#kr-one-from.v149-addr-fade, #kr-edit-from.v149-addr-fade, #kr-from.v149-addr-fade,
+#kr-one-to.v149-addr-fade, #kr-to.v149-addr-fade, #req-from.v149-addr-fade, #req-to.v149-addr-fade {
+  animation: v149AddrIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+  will-change: transform, opacity;
+}
+#v589-start.v149-manual-out .v589-sh {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+#v589-start.v149-manual-out::before {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
+.w79-panel.v149-manual-in {
+  animation: v149ManualIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-calls .kr-one .kro-aim66.v149-aim-busy .ico74,
+  #tab-request .rt66-aim.v149-aim-busy .ico74,
+  #tab-calls .kr-one .kro-aim66.v149-aim-busy svg,
+  #tab-request .rt66-aim.v149-aim-busy svg,
+  #kr-one-from.v149-addr-fade, #kr-edit-from.v149-addr-fade, #kr-from.v149-addr-fade,
+  #kr-one-to.v149-addr-fade, #kr-to.v149-addr-fade, #req-from.v149-addr-fade, #req-to.v149-addr-fade,
+  .w79-panel.v149-manual-in { animation: none !important; }
+  #v589-start.v149-manual-out .v589-sh,
+  #v589-start.v149-manual-out::before { transition-duration: 0.01s !important; }
+}

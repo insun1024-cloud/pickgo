@@ -41,7 +41,7 @@
     return Math.round((p - Math.round(p * 0.11)) / 10) * 10;
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.148");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.149");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7575,7 +7575,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45148", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45149", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8164,7 +8164,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45148" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45149" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10058,7 +10058,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45148" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45149" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12672,7 +12672,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.148 업데이트 · 필터 색 통일 · AI 안내 3건", d: "2026.12.23", n: true,
+    { t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: true,
+      b: "1) 출발지 나침반을 누르면 위치를 찾는 동안 바늘이 부드럽게 계속 돌고, 주소는 글자가 튀거나 두 번 깜빡이지 않고 한 번만 스르륵 바뀝니다. 고정밀 위치가 같은 주소나 30m 안의 자리면 다시 쓰지 않아요. 2) 메신저·문자로 픽런 링크를 보낼 때 뜨는 미리보기 그림을 정식 가로형 1200x630으로 새로 만들었습니다. 로고가 잘리거나 찌그러지지 않고 또렷해요. 3) 무엇을 맡길까요? 시트에서 직접 올리기를 누르면 시트가 스르륵 내려가고 게시 화면이 한 번에 부드럽게 나타납니다.",
+      k: ["나침반 부드러운 전환", "링크 미리보기 1200x630", "직접 올리기 전환", "주소 두 번 깜빡임 0"] },
+    { t: "v4.5.148 업데이트 · 필터 색 통일 · AI 안내 3건", d: "2026.12.23", n: false,
       b: "1) 홈 필터의 반경 칩(300m)을 이동수단 칩(도보·대중교통)과 같은 코발트 블루 1px 띠와 화살표로 통일했습니다. 가까운순 정렬 칩은 차분한 연회색 그대로입니다. 2) AI 도우미가 아이폰·노트북 가격이나 중고차 시세처럼 물건의 가격·가치를 묻는 질문에는 답하지 않고 안내 범위를 알려 드립니다. 수수료·배달비·심부름비·요금·안심이용료 질문은 예전처럼 요금 규칙으로 답합니다. 3) 오늘 날씨처럼 픽런과 상관없는 질문은 잘 모르겠어요 안내와 요청 올리기 버튼으로 바뀌었고, 안녕·고마워 같은 인사는 그대로 따뜻하게 받아 줍니다. 4) AI 안내 첫 인사말의 빠진 띄어쓰기를 바로잡았습니다.",
       k: ["필터 색 통일", "가격 질문 차단", "날씨 질문 안내", "인사 띄어쓰기"] },
     { t: "v4.5.147 업데이트 · 앱 로딩 초경량화", d: "2026.12.23", n: false,
@@ -12943,7 +12946,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.148")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.149")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -23182,6 +23185,21 @@ try {
      2단계: 뒤에서 고정밀(enableHighAccuracy:true · timeout 8000 · maximumAge 0)을 한 번 조용히 시도해
              정확도가 좋아졌을 때만 갱신합니다(중복 토스트 0). 빠른 위치가 실패(권한 거부 제외)하면 고정밀 폴백 1회.
      90초 캐시는 건너뛰고 항상 새 좌표를 받으며, 권한 거부·최종 실패 때만 안내 토스트를 띄웁니다. */
+  /* v4.5.149 — 위치를 찾는 동안 나침반 바늘이 부드럽게 계속 회전하고, 주소 글씨는 글자 폭·빈칸 깜빡임 없이 제자리에서 한 번만 스르륵 바뀝니다. */
+  var aimBusyBtn149 = null, aimBusyT149 = 0;
+  function aimBusySet149(btn) {
+    if (aimBusyT149) { clearTimeout(aimBusyT149); aimBusyT149 = 0; }
+    if (aimBusyBtn149 && aimBusyBtn149.classList) aimBusyBtn149.classList.remove("v149-aim-busy");
+    aimBusyBtn149 = (btn && btn.classList) ? btn : null;
+    if (!aimBusyBtn149) return;
+    aimBusyBtn149.classList.add("v149-aim-busy");
+    aimBusyT149 = setTimeout(function () { aimBusyStop149(); }, 9200);
+  }
+  function aimBusyStop149() {
+    if (aimBusyT149) { clearTimeout(aimBusyT149); aimBusyT149 = 0; }
+    if (aimBusyBtn149 && aimBusyBtn149.classList) aimBusyBtn149.classList.remove("v149-aim-busy");
+    aimBusyBtn149 = null;
+  }
   var FAST_OPTS137 = { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 };
   var HIGH_OPTS137 = { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 };
   window.prAim66Tap = function (which, btn) {
@@ -23198,10 +23216,12 @@ try {
       void btn.offsetWidth;
       btn.classList.add("v112-aim-spin");
       setTimeout(function () { btn.classList.remove("v112-aim-spin"); }, 650);
+      aimBusySet149(btn);
     }
     ping(12);
     var fail = function (err) {
       if (seq !== aimSeq70) return;   
+      aimBusyStop149();
       try {
         if (typeof gpsFail === "function") gpsFail(err || { code: 2 }, { manual: true });
         else if (typeof gpsManualGuide === "function") gpsManualGuide(err || { code: 2 });
@@ -23211,20 +23231,42 @@ try {
 
     window.__v137Aim = { seq: seq, which: w, at: Date.now() };
     var gotFix = false, lastAcc = null, refining = false, shownLabel = "";
+    var shownNorm149 = "", shownLat149 = null, shownLng149 = null, nextLat149 = null, nextLng149 = null, toast149 = false;
+    function norm149(v) { return String(v || "").replace(/\s+/g, "").trim(); }
     function putLabel(lab, silent) {
       if (seq !== aimSeq70) return;
       lab = String(lab || "").trim();
       if (!lab) return;
-      if (silent && lab === shownLabel) return;   
-      shownLabel = lab;
-      aimPut70(w, lab, !!silent);                 
-      if (!silent) {
-        
-        try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
+      var nl149 = norm149(lab);
+      /* v4.5.149 — 고정밀 보정이 같은 주소이거나 이미 보여 준 자리에서 30m 안이면 글자·토스트를 다시 건드리지 않습니다(투둑 0). */
+      if (silent) {
+        if (shownNorm149 && nl149 === shownNorm149) return;
+        if (shownLat149 != null && shownLng149 != null && nextLat149 != null && nextLng149 != null) {
+          var near149 = null;
+          try { near149 = (typeof gpsDistanceM === "function") ? gpsDistanceM(shownLat149, shownLng149, nextLat149, nextLng149) : null; } catch (e) { near149 = null; }
+          if (near149 != null && near149 <= 30) return;
+        }
       }
+      var changed149 = (!shownNorm149) || nl149 !== shownNorm149;
+      if (!silent) { if (toast149) silent = true; else toast149 = true; }
+      shownLabel = lab;
+      shownNorm149 = nl149;
+      if (nextLat149 != null && nextLng149 != null) { shownLat149 = nextLat149; shownLng149 = nextLng149; }
+      if (changed149) {
+        aimPut70(w, lab, !!silent);                 
+        try { if (typeof window.v149AimFade === "function") window.v149AimFade(w); } catch (e) {}
+        if (!silent) {
+          
+          try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
+        }
+      } else if (!silent) {
+        say(((w === "from" || w === "rfrom") ? "출발지" : "도착지") + "를 " + lab + "로 맞췄어요", "depart");
+      }
+      aimBusyStop149();
     }
     function fallback() {
       if (seq !== aimSeq70) return;
+      nextLat149 = null; nextLng149 = null;
       var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "";
       if (lab) putLabel(lab, false);
     }
@@ -23241,6 +23283,7 @@ try {
               HERE.key = lat.toFixed(4) + "," + lng.toFixed(4);
               HERE.at = Date.now();
             } catch (e) {}
+            try { nextLat149 = Number(lat); nextLng149 = Number(lng); } catch (e) {}
             putLabel(d.label, silent);
           })
           .catch(function () { if (!silent) fallback(); });
@@ -23271,6 +23314,12 @@ try {
             var lat = Number(c.latitude), lng = Number(c.longitude);
             if (isFinite(lat) && isFinite(lng)) {
               lastAcc = acc;
+              /* v4.5.149 — 이미 보여 준 자리에서 30m 안이면 같은 주소로 보고 지도·글씨를 다시 그리지 않습니다(투둑 0). */
+              var nearFix149 = false;
+              if (shownLat149 != null && shownLng149 != null) {
+                try { nearFix149 = (typeof gpsDistanceM === "function") && gpsDistanceM(shownLat149, shownLng149, lat, lng) <= 30; } catch (e) { nearFix149 = false; }
+              }
+              if (nearFix149) return;
               try {
                 if (typeof gpsApplyFix === "function") gpsApplyFix(lat, lng, c.accuracy);
               } catch (e) {}
@@ -23474,7 +23523,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.148") + " · 캐시 pickrun-shell-v148";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.149") + " · 캐시 pickrun-shell-v149";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -27831,7 +27880,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45148", "네이버페이": "/static/banks/naverpay.svg?v=45148", "토스페이": "/static/banks/tosspay.svg?v=45148" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45149", "네이버페이": "/static/banks/naverpay.svg?v=45149", "토스페이": "/static/banks/tosspay.svg?v=45149" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -27841,7 +27890,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45148";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45149";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28301,9 +28350,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45148"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45148"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45148" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45149"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45149"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45149" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28319,7 +28368,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45148") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45149") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28331,8 +28380,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45148", "네이버페이": "/static/banks/naverpay.svg?v=45148", "토스페이": "/static/banks/tosspay.svg?v=45148" };
-      var src = map[nm] || "/static/logo.svg?v=45148";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45149", "네이버페이": "/static/banks/naverpay.svg?v=45149", "토스페이": "/static/banks/tosspay.svg?v=45149" };
+      var src = map[nm] || "/static/logo.svg?v=45149";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30091,8 +30140,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45148", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45148", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45149", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45149", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -40093,3 +40142,94 @@ try {
   };
 })();
 
+
+/* v4.5.149 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
+(function () {
+  "use strict";
+
+  /* v4.5.149 — 옛 '둥~' 탄성 바운스(v112AimLand)는 이 전환에서 쓰지 않습니다. 주소는 v149AddrIn 페이드 한 번으로만 바뀝니다. */
+  window.v112AimLand = function () {};
+
+  window.v149AimFade = function (which) {
+    var w = String(which || "");
+    var ids = (w === "rfrom") ? ["kr-one-from", "kr-edit-from", "kr-from"]
+            : (w === "rto") ? ["kr-one-to", "kr-to"]
+            : (w === "from") ? ["req-from"] : ["req-to"];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || !el.classList) return;
+      el.classList.remove("v149-addr-fade");
+      try { void el.offsetWidth; } catch (e) {}
+      el.classList.add("v149-addr-fade");
+      try { clearTimeout(el.__v149FadeT); } catch (e) {}
+      el.__v149FadeT = setTimeout(function () { try { el.classList.remove("v149-addr-fade"); } catch (e) {} }, 240);
+    });
+  };
+
+  var MANUAL_PANEL_T149 = 0, MANUAL_OUT_T149 = 0, MANUAL_TOAST_T149 = 0;
+  function byId149(id) { return document.getElementById(id); }
+
+  /* 무엇을 맡길까요? 시트에서 직접 올리기:
+     시트가 아직 화면을 덮고 있는 동안 초안 복원·탭 전환·1단계를 전부 동기로 끝내고(전환 중 레이아웃 흔들림 0),
+     시트 닫힘과 게시 화면 1단계 등장을 같은 0.24s cubic-bezier(0.22, 1, 0.36, 1) GPU 전환 한 번으로 묶습니다. */
+  window.v589StartManual = function () {
+    var m = byId149("v589-start");
+    var body = document.body;
+    try { body.classList.add("v149-manual-enter"); } catch (e) {}
+
+    var d = null;
+    try { d = (typeof window.prDraftRead128 === "function") ? window.prDraftRead128() : null; } catch (e) { d = null; }
+    if (d) {
+      try {
+        window.__v128Restoring = 1;
+        try { if (typeof window.prDraftApply128 === "function") window.prDraftApply128(d); } catch (e) {}
+        window.__v128Restoring = 0;
+      } catch (e2) { try { window.__v128Restoring = 0; } catch (e3) {} }
+      try { switchTab("request"); } catch (e) {}
+    } else {
+      try { if (typeof window.resetDraft89 === "function") window.resetDraft89(); } catch (e) {}
+      try { switchTab("request"); } catch (e) {}
+      try { if (typeof window.w79GoStep === "function") window.w79GoStep(1); } catch (e) {}
+    }
+    /* switchTab 뒤 60ms·80ms에 예약되는 보정을 지금 미리 한 번 돌려 둡니다. */
+    try { if (typeof reqBarSync === "function") reqBarSync(); } catch (e) {}
+    try { if (typeof window.v85PaintWizard === "function") window.v85PaintWizard(); } catch (e) {}
+    try { if (typeof window.paintWizard79 === "function") window.paintWizard79(); } catch (e) {}
+
+    /* goStep79가 다시 붙인 w79-in(두 번째 w79In)은 떼고, 지금 단계 패널에 딱 한 번의 v149ManualIn만 겁니다. */
+    var stepN149 = Math.max(1, Math.min(3, Number(window.__w79Step) || 1));
+    var panel149 = null;
+    try {
+      for (var i = 1; i <= 3; i++) {
+        var p = byId149("w79-step" + i);
+        if (p) p.classList.remove("w79-in", "v149-manual-in");
+      }
+      panel149 = byId149("w79-step" + stepN149);
+      if (panel149) {
+        void panel149.offsetWidth;
+        panel149.classList.add("v149-manual-in");
+        clearTimeout(MANUAL_PANEL_T149);
+        MANUAL_PANEL_T149 = setTimeout(function () { try { panel149.classList.remove("v149-manual-in"); } catch (e) {} }, 290);
+      }
+    } catch (e) {}
+    try { body.classList.remove("v149-manual-enter"); } catch (e) {}
+    /* 준비 과정·클릭 버블(document click → brandPulse)로 로고가 팝하지 않도록 tap를 바로 걷어 냅니다. */
+    try { var brand149 = document.getElementById("brand-btn"); if (brand149 && brand149.classList) brand149.classList.remove("tap"); } catch (e) {}
+    setTimeout(function () { try { var brand149b = document.getElementById("brand-btn"); if (brand149b && brand149b.classList) brand149b.classList.remove("tap"); } catch (e) {} }, 0);
+
+    try {
+      if (m) m.classList.add("v149-manual-out");
+      window.closeStart89();
+      clearTimeout(MANUAL_OUT_T149);
+      MANUAL_OUT_T149 = setTimeout(function () { try { if (m) m.classList.remove("v149-manual-out"); } catch (e) {} }, 300);
+    } catch (e) {}
+
+    /* 초안 안내는 전환이 끝난 뒤 한 번만 띄웁니다(전환 중 토스트가 튀어나오지 않게). */
+    if (d) {
+      clearTimeout(MANUAL_TOAST_T149);
+      MANUAL_TOAST_T149 = setTimeout(function () {
+        try { showToast("작성하던 초안을 이어서 채웠어요", "honey", 2200); } catch (e) {}
+      }, 250);
+    }
+  };
+})();
