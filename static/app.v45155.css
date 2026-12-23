@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45154") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45155") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45154") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45155") format("woff2");
   }
   
 
@@ -26105,7 +26105,7 @@ body.rate145-on #toast.toast { bottom: calc(176px + env(safe-area-inset-bottom))
 #tab-map.map46 .m46-search { transform: translateZ(0); }
 
 
-/* v4.5.154 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.155 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
 @keyframes v149AimSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes v149AddrIn { 0% { opacity: 0.28; transform: translate3d(0, 2px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes v149ManualIn { 0% { opacity: 0; transform: translate3d(0, 12px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -26151,7 +26151,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
   #v589-start.v149-manual-out::before { transition-duration: 0.01s !important; }
 }
 
-/* v4.5.154 — 올리기 화면 5건 정리 */
+/* v4.5.155 — 올리기 화면 5건 정리 */
 /* 1) 픽 올리기 1단계 — 3단계 안내 바가 스크롤해도 위 머리글 아래 또렷하게 머무름 */
 #w79-progress {
   position: sticky !important;
@@ -26293,7 +26293,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
 }
 
 /*@@PR147:STYLE:137:IGlkPSJ2NDUxNTEtY3NzIg==@@*/
-/* v4.5.154 — 초슬림 2줄 픽 카드 (한 화면 4~5건) : 군더더기 없는 미니멀 목록처럼 제목·금액 1줄 + 거리·경로 1줄 */
+/* v4.5.155 — 초슬림 2줄 픽 카드 (한 화면 4~5건) : 군더더기 없는 미니멀 목록처럼 제목·금액 1줄 + 거리·경로 1줄 */
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim {
   display: block !important;
   position: relative !important;
@@ -26454,7 +26454,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v85-tile { display: none !important; }
 
 /*@@PR147:STYLE:139:IGlkPSJ2NDUxNTQtY3NzIg==@@*/
-/* v4.5.154 — ① 친절한 4장 이용 가이드(온보딩) ② 위치 권한 사전 안내 시트 ③ 올리기 2단계 정리 ④ 토스트 구분점 복구 ⑤ 내 정보 이용 가이드 다시 보기 */
+/* v4.5.155 — ① 친절한 4장 이용 가이드(온보딩) ② 위치 권한 사전 안내 시트 ③ 올리기 2단계 정리 ④ 토스트 구분점 복구 ⑤ 내 정보 이용 가이드 다시 보기 */
 
 /* ④ 하단 토스트 두 문장 사이 ' · ' 구분점 복구 */
 #toast.toast .toast-msg .tm-sep { display: inline !important; margin: 0 !important; white-space: pre !important; font-weight: 700 !important; }
@@ -26555,7 +26555,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
   #v152-ob-track, #v152-ob-dots i, .v152-ob-next { transition: none !important; }
 }
 
-/* 이용 가이드 미니 목업 (HTML · CSS · SVG only · 사진/이모지 0) — v4.5.154 시그니처 마감 */
+/* 이용 가이드 미니 목업 (HTML · CSS · SVG only · 사진/이모지 0) — v4.5.155 시그니처 마감 */
 .v152-art {
   position: relative; width: 100%; max-width: 344px; padding: 30px 18px;
   border-radius: 32px; border: 1px solid #E6ECF4;
@@ -26764,7 +26764,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
 
 body.v152-ob-on { overflow: hidden !important; }
 
-/* v4.5.154 — 1) 공식 색 토큰(:root) 2) 진한 채움 100% 미드나잇 네이비 #032456 통일 3) 지도 겹침 수정·도착 골드 핀·네이비 경로선 4) 중복 200m 칩·누런 탭 발광·굵은 테두리 제거 */
+/* v4.5.155 — 1) 공식 색 토큰(:root) 2) 진한 채움 100% 미드나잇 네이비 #032456 통일 3) 지도 겹침 수정·도착 골드 핀·네이비 경로선 4) 중복 200m 칩·누런 탭 발광·굵은 테두리 제거 */
 
 /* 1) 공식 색 토큰 — 단일 진실 원천 (AGENTS.md 규칙 5) */
 :root {
@@ -26936,3 +26936,166 @@ body.v152-ob-on { overflow: hidden !important; }
 /* 지도 위 반경 라벨 칩 — 코발트 테두리 → 옅은 회색 선 · 차콜 글씨 · 골드 점 유지 */
 .v142-radius-chip { border: 1px solid var(--pr-line) !important; color: var(--pr-ink) !important; }
 .v142-radius-chip b { color: var(--pr-ink) !important; }
+
+/* v4.5.155 — 대기업 디테일 마감 · 색 규칙 완성
+   1) 남은 순검정 채움 제거(초안 [이어서 작성] 등 팝업 CTA → #032456 + 흰 글씨)
+   2) 홈 + 올리기 1단계 출발/도착 색 규칙 통일(출발 #032456 · 도착 #FEBC0B + #032456 1.5px 외곽선 · 경로선 #032456)
+   3) 골드 절제 + 코발트 남용 정리(동네 칩 · 필터 칩 · 사진 캡처 카드)
+   4) 비선택 하단 탭 가독성(#64748B)  5) 픽존 지도 토스트 ↔ 빈 카드 버튼 비겹침  6) 내 정보 로그인 CTA #032456 통일 */
+
+/* ═══════ 1) 팝업 순검정 채움 제거 — 초안/종료 팝업 [이어서 작성] 등 팝업 CTA 전부 공식 네이비 #032456 + 흰 글씨 ═══════ */
+.btn-primary,
+#v128-draft-keep,
+#gp68-go.btn-primary,
+.course-panel .cp-start, .cp-start,
+.pc-go, .cc-go,
+.mbc-btn.yes:not([disabled]),
+.inv-share.copy,
+.talk-receipt-btn {
+  background: var(--pr-navy) !important;
+  border: 1px solid var(--pr-navy) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+.btn-primary:active, #v128-draft-keep:active, #gp68-go.btn-primary:active,
+.course-panel .cp-start:active, .cp-start:active { background: #082F6B !important; }
+.btn-primary .duo, .btn-primary .gico, .btn-primary .ln-ic { --i1: #FFFFFF !important; --i2: #FFFFFF !important; color: #FFFFFF !important; }
+
+/* 팝업 안에 남아 있던 차콜(#191F28) 채움 버튼도 같은 네이비로 — 약관 확인 · 알림 설정 · 기프트픽 · 취소 확인 · 복사 */
+#consent-modal #cs-confirm, #consent-modal .cs-confirm,
+#notif-settings-modal .kw-add,
+#notif-settings-modal .preset-btn.on, #notif-settings-modal .preset-btn.active,
+#giftpick-modal .gp68-chip.on,
+#v580-cancel-modal .v580-cc-yes,
+button.il-copy, .il-copy,
+.inv-share.copy i {
+  background: var(--pr-navy) !important;
+  border-color: var(--pr-navy) !important;
+  color: #FFFFFF !important;
+}
+
+/* ═══════ 2) 홈 + 올리기 1단계 출발/도착 색 규칙 통일 (지도 규칙과 일치) ═══════ */
+/* 홈 상단 바 — 출발 점 #032456 · 도착 점 #FEBC0B + #032456 1.5px 외곽선 (검정·빨강 점 퇴출) */
+.krd.from, #tab-calls .kr-one .krd.from { background: var(--pr-navy) !important; box-shadow: none !important; }
+.krd.to, #tab-calls .kr-one .krd.to {
+  background: var(--pr-gold) !important;
+  border: 1.5px solid var(--pr-navy) !important;
+  box-shadow: none !important;
+}
+
+/* 올리기 1단계 레일 — 출발 #032456 점 · 도착 #FEBC0B 핀 + 1.5px #032456 외곽선 · 연결선 #032456 (빨강 점 퇴출) */
+#tab-request .rt66-rail .rt66-dot.from { background: var(--pr-navy) !important; border: 0 !important; box-shadow: none !important; }
+#tab-request .rt66-rail .rt66-pin.to,
+#tab-request .rt66-pin {
+  background: var(--pr-gold) !important;
+  border: 1.5px solid var(--pr-navy) !important;
+  box-shadow: none !important;
+}
+#tab-request .rt66-rail .rt66-line { background: var(--pr-navy) !important; }
+#tab-request .rt-stop.from .rt-dot, .rt-stop.from .rt-dot { background: var(--pr-navy) !important; }
+#tab-request .rt-stop.to .rt-dot, .rt-stop.to .rt-dot {
+  background: var(--pr-gold) !important;
+  border: 1.5px solid var(--pr-navy) !important;
+  box-shadow: none !important;
+}
+#tab-request .rt66-card .rt-stop.to .rt-field .rt-ico { --i1: var(--pr-navy) !important; --i2: var(--pr-navy) !important; }
+#tab-request .rt66-card .rt-stop.from .rt-field .rt-ico { --i1: var(--pr-navy) !important; --i2: var(--pr-navy) !important; }
+
+/* 자동 입력 4칸 요약 · 주소 검색 결과 · 출발 확인 시트 · 주문 카드 · 대기 카드의 출발/도착 점도 같은 규칙 */
+#req-fill-note .rs-c:nth-child(1) i::before { background: var(--pr-navy) !important; }
+#req-fill-note .rs-c:nth-child(2) i::before {
+  background: var(--pr-gold) !important;
+  border: 1.5px solid var(--pr-navy) !important;
+  box-sizing: border-box !important;
+}
+.af-role.from { background: var(--pr-navy) !important; }
+.af-role.to { background: var(--pr-gold) !important; border: 1.5px solid var(--pr-navy) !important; box-sizing: border-box !important; }
+.dpc-dot.from, .dp-rows .dp-row .dp-dot.from, .v594-dot.from { background: var(--pr-navy) !important; }
+.dpc-dot.to, .dp-rows .dp-row .dp-dot.to, .dp-route .dp-dot.to, .v594-dot.to {
+  background: var(--pr-gold) !important;
+  border: 1.5px solid var(--pr-navy) !important;
+  box-sizing: border-box !important;
+}
+.v594-wait-map .pr-bub.from { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+
+/* 지도 도착 핀 — 골드 #FEBC0B + #032456 굵은 글씨 + 1.5px solid #032456 외곽선 (밝은 지도 대비 보강) */
+.pr-bub.to, .v594-wait-map .pr-bub.to {
+  background: var(--pr-gold) !important;
+  color: var(--pr-navy) !important;
+  border: 1.5px solid var(--pr-navy) !important;
+}
+.pr-bub.to b, .v594-wait-map .pr-bub.to b { color: var(--pr-navy) !important; }
+
+/* ═══════ 3) 골드 절제 + 코발트 남용 정리 ═══════ */
+/* 홈 출발지 '동네' 칩 — 노랑 배경/테두리 제거 → #F2F4F6 연회색 면 + #032456 글씨 */
+#pr-dong-btn {
+  background: var(--pr-surface-2) !important;
+  border: 0 !important;
+  color: var(--pr-navy) !important;
+  box-shadow: none !important;
+}
+#pr-dong-btn:active { background: #E5E8EB !important; }
+
+/* 홈 필터 칩 [도보/자동차 ↓] · [300m ↓] — 코발트 테두리 제거 → #F8FAFC 바탕 + 선명한 1px solid #CBD5E1 + #032456 글씨·화살표 */
+#kr-filters.one #kr-dd-mode,
+#kr-filters.one #kr-dd-mode.is-set,
+#kr-filters.one #kr-dd-radius,
+#kr-filters.one #kr-dd-radius.is-set {
+  background: var(--pr-surface-3) !important;
+  border: 1px solid #CBD5E1 !important;
+  color: var(--pr-navy) !important;
+  box-shadow: none !important;
+}
+#kr-filters.one #kr-dd-mode span,
+#kr-filters.one #kr-dd-radius span { color: var(--pr-navy) !important; font-weight: 700 !important; opacity: 1 !important; }
+#kr-filters.one #kr-dd-mode .ln-ic,
+#kr-filters.one #kr-dd-radius .ln-ic { color: var(--pr-navy) !important; }
+#kr-filters.one #kr-dd-mode:active,
+#kr-filters.one #kr-dd-radius:active { background: #F1F5F9 !important; border-color: #CBD5E1 !important; }
+#kr-filters.one #kr-dd-mode[aria-expanded="true"],
+#kr-filters.one #kr-dd-radius[aria-expanded="true"] {
+  background: #FFFFFF !important;
+  border-color: var(--pr-navy) !important;
+  box-shadow: 0 0 0 3px rgba(3, 36, 86, 0.10) !important;
+}
+
+/* 픽 올리기 시작 시트 '사진 캡처로 올리기' 카드 — 코발트 1.5px 테두리·옅은 파랑 바탕 → 흰 바탕 + --pr-line 중립 1px · 배지·화살표는 차분한 네이비 */
+.v589-big.v589-scan { background: #FFFFFF !important; border: 1px solid var(--pr-line) !important; }
+.v589-big.v589-scan .v589-ico { background: var(--pr-surface-2) !important; color: var(--pr-navy) !important; }
+.v589-fast { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+.v589-big.v589-scan .v589-go { color: var(--pr-navy) !important; }
+
+/* '선택한 물건' 배지 — 코발트 테두리 → --pr-line 중립 1px + #F2F4F6 면 */
+.v150-item-badge { background: var(--pr-surface-2) !important; border: 1px solid var(--pr-line) !important; box-shadow: none !important; }
+.v150-item-badge:active { background: #E5E8EB !important; }
+
+/* ═══════ 4) 비선택 하단 탭 가독성 — #64748B 한 단계 진하게 (야외 대비 보강) ═══════ */
+.tabbar .tab-btn > svg, .tabbar .tab-btn .ic, .tabbar .tab-btn .duo {
+  color: #64748B !important;
+  --i1: #64748B !important; --i2: #64748B !important;
+}
+.tabbar .tab-btn[data-tab="calls"] > svg.tab-sig80 { color: #64748B !important; }
+.tabbar .tab-btn > span:not(.tab-hl):not(.fab):not(.fab74-t) { color: #64748B !important; }
+.tabbar .tab-btn:not(.center) > span:not(.tab-hl) { color: #64748B !important; }
+.tabbar .tab-btn.v107-hot > span:last-child { color: var(--pr-navy) !important; }
+
+/* ═══════ 5) 픽존 지도 토스트 — 검색창 아래 상단 중앙에 떠서 빈 카드 [주변 전체 보기] · [반경 넓히기] 버튼과 절대 겹치지 않음 ═══════ */
+body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast.toast {
+  top: calc(env(safe-area-inset-top, 0px) + 122px) !important;
+  bottom: auto !important;
+  transform: translateX(-50%) translateY(-8px) !important;
+}
+body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast.toast.show {
+  transform: translateX(-50%) translateY(0) !important;
+}
+
+/* ═══════ 6) 내 정보 탭 [로그인하고 시작하기] — 골드 → 내 픽 [로그인하기]와 같은 #032456 + 흰 글씨 ═══════ */
+#tab-mypickgo .my71-prof .my71-login,
+#my-guest-card53 .my71-login {
+  background: var(--pr-navy) !important;
+  border: 0 !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+#tab-mypickgo .my71-prof .my71-login:active,
+#my-guest-card53 .my71-login:active { background: #082F6B !important; }

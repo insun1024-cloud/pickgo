@@ -41,7 +41,7 @@
     return Math.round((p - Math.round(p * 0.11)) / 10) * 10;
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.154");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.155");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7576,7 +7576,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45154", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45155", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8165,7 +8165,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45154" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45155" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10059,7 +10059,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45154" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45155" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12674,7 +12674,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.154 업데이트 · 공식 색 통일 · 지도 겹침 수정", d: "2026.12.23", n: true,
+    { t: "v4.5.155 업데이트 · 대기업 디테일 마감 · 색 규칙 통일", d: "2026.12.23", n: true,
+      b: "1) 픽 올리기를 쓰다 닫을 때 나오는 초안 확인 팝업의 [이어서 작성] 버튼 등 남아 있던 검은색 버튼을 공식 미드나잇 네이비와 흰 글씨로 통일해 다른 화면과 하나로 맞췄습니다. 2) 홈과 픽 올리기 1단계의 출발 표시는 짙은 네이비 점, 도착 표시는 골드 핀에 네이비 테두리를 둘러 지도 규칙과 똑같이 맞췄습니다. 빨간 도착 점과 회색 출발 점은 없앴습니다. 3) 홈의 동네 칩과 이동수단·반경 필터 칩에서 노랑·파랑 테두리를 걷어 차분한 연회색 바탕에 선명한 회색 테두리, 짙은 네이비 글씨로 다듬었습니다. 4) 사진 캡처로 올리기 카드의 파란 테두리를 차분한 회색 선으로 바꿨습니다. 5) 하단 탭의 선택되지 않은 아이콘과 글씨를 한 단계 진하게 올려 밝은 야외에서도 더 잘 읽히게 했고, 내 정보 탭의 로그인 버튼도 미드나잇 네이비로 맞췄습니다. 6) 픽존 지도에서 새로고침 안내가 빈 화면의 버튼을 가리던 문제를 고쳐 지도 위쪽에 뜨게 했고, 주소 검색창은 긴 주소를 붙여 넣어도 끝이 잘리지 않게 입력 길이를 넉넉하게 늘렸습니다.",
+      k: ["초안 버튼 색 통일", "출발·도착 색 규칙", "동네·필터 칩 정리", "탭 글씨 가독성", "지도 토스트 겹침 수정"] },
+    { t: "v4.5.154 업데이트 · 공식 색 통일 · 지도 겹침 수정", d: "2026.12.23", n: false,
       b: "1) 앱 전체의 진한 버튼·활성 탭·배지·말풍선을 공식 미드나잇 네이비 한 색으로 통일해 화면마다 눈에 먼저 들어오는 색이 하나로 맞춰졌습니다. 글씨는 눈이 편한 차콜을 그대로 두고, 골드와 코발트는 꼭 필요한 곳에만 아껴 씁니다. 2) 픽존 지도에서 내 위치 파란 점이 출발 말풍선을 가리던 겹침을 없애 출발 표시를 점 위로 12px 띄웠고, 빨간 도착 배지는 골드 핀에 네이비 글씨로 바꿨습니다. 3) 내가 가는 길 경로선은 밝은 지도에서도 또렷한 네이비 5px 선에 흰 외곽을 둘러 가독성을 높였습니다. 4) 자동차 옆에 겹쳐 있던 동그란 반경 칩을 정리하고, 아래 5칸 반경 막대 하나로 반경을 보고 바꿉니다. 5) 하단 탭바의 누런 발광 배경을 걷어 깨끗한 연회색 알약 위 네이비 아이콘·글씨로 바꾸고, 자동차 칩·초대·로그인·빈 목록 카드의 굵은 테두리를 없애 버튼 규격을 하나로 맞췄습니다.",
       k: ["공식 색 통일", "지도 겹침 수정", "도착 골드 핀", "네이비 경로선", "시각 소음 제거"] },
     { t: "v4.5.153 업데이트 · 이용 가이드 4장 시그니처 마감", d: "2026.12.23", n: false,
@@ -12963,7 +12966,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.154")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.155")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -23567,7 +23570,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.154") + " · 캐시 pickrun-shell-v154";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.155") + " · 캐시 pickrun-shell-v155";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -27816,10 +27819,10 @@ try {
       '<rect width="360" height="86" fill="#EDF3F9"/>' +
       '<rect x="14" y="10" width="84" height="26" rx="7" fill="#DCEBD8"/><rect x="262" y="50" width="84" height="26" rx="7" fill="#DCEBD8"/><rect x="262" y="8" width="58" height="24" rx="7" fill="#D9E6F7"/>' +
       '<path d="M0 58 L360 44" stroke="#FFFFFF" stroke-width="8"/><path d="M64 0 L86 86" stroke="#FFFFFF" stroke-width="6"/><path d="M248 0 L228 86" stroke="#FFFFFF" stroke-width="6"/>' +
-      '<path d="M48 58 C 112 58, 128 30, 190 30 S 268 34, 312 26" fill="none" stroke="' + NAVY + '" stroke-width="8" stroke-linecap="round" opacity=".14"/>' +
-      '<path d="M48 58 C 112 58, 128 30, 190 30 S 268 34, 312 26" fill="none" stroke="' + YEL + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M48 58 C 112 58, 128 30, 190 30 S 268 34, 312 26" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.96"/>' +
+      '<path d="M48 58 C 112 58, 128 30, 190 30 S 268 34, 312 26" fill="none" stroke="' + NAVY + '" stroke-width="4.5" stroke-linecap="round"/>' +
       '<circle cx="48" cy="58" r="9" fill="#FFFFFF"/><circle cx="48" cy="58" r="5" fill="' + NAVY + '"/>' +
-      '<path d="M312 12c6 7.2 9 12 9 15.8a9 9 0 1 1-18 0c0-3.8 3-8.6 9-15.8Z" fill="' + NAVY + '"/><circle cx="312" cy="28.2" r="3.2" fill="' + YEL + '"/>' +
+      '<path d="M312 12c6 7.2 9 12 9 15.8a9 9 0 1 1-18 0c0-3.8 3-8.6 9-15.8Z" fill="' + YEL + '" stroke="' + NAVY + '" stroke-width="1.5" stroke-linejoin="round"/><circle cx="312" cy="28.2" r="3.2" fill="' + NAVY + '"/>' +
       '</svg>';
   }
   function ensureRouteMap85() {
@@ -27930,7 +27933,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45154", "네이버페이": "/static/banks/naverpay.svg?v=45154", "토스페이": "/static/banks/tosspay.svg?v=45154" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45155", "네이버페이": "/static/banks/naverpay.svg?v=45155", "토스페이": "/static/banks/tosspay.svg?v=45155" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -27940,7 +27943,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45154";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45155";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28400,9 +28403,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45154"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45154"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45154" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45155"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45155"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45155" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28418,7 +28421,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45154") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45155") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28430,8 +28433,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45154", "네이버페이": "/static/banks/naverpay.svg?v=45154", "토스페이": "/static/banks/tosspay.svg?v=45154" };
-      var src = map[nm] || "/static/logo.svg?v=45154";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45155", "네이버페이": "/static/banks/naverpay.svg?v=45155", "토스페이": "/static/banks/tosspay.svg?v=45155" };
+      var src = map[nm] || "/static/logo.svg?v=45155";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30191,8 +30194,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45154", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45154", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45155", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45155", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -37682,9 +37685,10 @@ try {
     var txtFill = kind === "from" ? "#FFFFFF" : "#032456";
     var ty = below ? by : by + hgt;
     var tip = below ? ty - 6 : ty + 6;
+    var bStr = kind === "from" ? ' stroke="none" stroke-width="0"' : ' stroke="#032456" stroke-width="1.5"';
     var s = '<g class="v138-bub ' + (kind === "from" ? "v138-bub-from" : "v138-bub-to") + '">';
-    s += '<path d="M' + (cx - 5).toFixed(1) + ',' + ty.toFixed(1) + ' L' + cx.toFixed(1) + ',' + tip.toFixed(1) + ' L' + (cx + 5).toFixed(1) + ',' + ty.toFixed(1) + ' Z" fill="' + fill + '" stroke="none" stroke-width="0" stroke-linejoin="round"/>';
-    s += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hgt + '" rx="' + (hgt / 2) + '" fill="' + fill + '" stroke="none" stroke-width="0"/>';
+    s += '<path d="M' + (cx - 5).toFixed(1) + ',' + ty.toFixed(1) + ' L' + cx.toFixed(1) + ',' + tip.toFixed(1) + ' L' + (cx + 5).toFixed(1) + ',' + ty.toFixed(1) + ' Z" fill="' + fill + '"' + bStr + ' stroke-linejoin="round"/>';
+    s += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hgt + '" rx="' + (hgt / 2) + '" fill="' + fill + '"' + bStr + '/>';
     s += '<text x="' + cx.toFixed(1) + '" y="' + (by + hgt / 2 + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + txtFill + '" letter-spacing="-0.2">' + esc135(clip135(text, 24)) + '</text></g>';
     return s;
   }
@@ -40195,7 +40199,7 @@ try {
 })();
 
 
-/* v4.5.154 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.155 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
 (function () {
   "use strict";
 
@@ -40286,7 +40290,7 @@ try {
   };
 })();
 
-/* v4.5.154 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
+/* v4.5.155 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
 (function () {
   "use strict";
   function $150(id) { return document.getElementById(id); }
@@ -40322,7 +40326,7 @@ try {
       b.addEventListener("click", function () { window.v150BadgeClear(); });
       p1.insertBefore(b, p1.firstChild);
     }
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#2563EB"/><path d="M7.4 12.4l3.1 3.1 6.1-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#032456"/><path d="M7.4 12.4l3.1 3.1 6.1-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<span>선택한 물건: <b>' + String(cur150.label) + '</b></span>' +
       '<span class="v150-ix" aria-hidden="true">누르면 지워요</span>';
     b.classList.remove("hidden");
@@ -40447,7 +40451,7 @@ try {
 })();
 
 /*@@PR147:SCRIPT:138:IGlkPSJ2NDUxNTEtc2NyaXB0Ig==@@*/
-/* v4.5.154 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
+/* v4.5.155 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
 (function () {
   "use strict";
   window.__v151Slim = true;
@@ -40649,7 +40653,7 @@ try {
 })();
 
 /*@@PR147:SCRIPT:140:IGlkPSJ2NDUxNTQtc2NyaXB0Ig==@@*/
-/* v4.5.154 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
+/* v4.5.155 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
    ② 위치 권한 사전 안내 시트(시작하기·첫 나침반 탭 전 1회) ③ 올리기 2단계 정리(무엇을 보낼까요? 제목 · 입력칸 아래 빠른 버튼 · 사진 추가(선택) · 자세히 설정 1줄 접기 · 조용한 경고) */
 (function () {
   "use strict";
@@ -41102,7 +41106,7 @@ try {
   } catch (e) {}
 })();
 
-/* v4.5.154 — 공식 색 토큰 단일 진실 원천 + 지도 겹침/경로선/도착 핀 통일
+/* v4.5.155 — 공식 색 토큰 단일 진실 원천 + 지도 겹침/경로선/도착 핀 통일
    1) 색 토큰을 window.PR_COLOR_TOKENS_154로 노출 2) 숨긴 중복 반경 칩(m46-radius) 접근성 정리
    3) 지도 경로선 색은 prRouteColor()가 #032456 한 곳에서 내려줍니다(4곳 모두 weight 5 + 흰 외곽 2px). */
 (function () {
@@ -41117,4 +41121,18 @@ try {
     if (rad) { rad.setAttribute("aria-hidden", "true"); rad.setAttribute("tabindex", "-1"); }
   } catch (e) {}
   try { document.documentElement.setAttribute("data-color-unity", "154"); } catch (e) {}
+})();
+
+/* v4.5.155 — 대기업 디테일 마감 · 색 규칙 완성
+   1) 홈·올리기 1단계 출발/도착 색 규칙 통일 — 미리보기 지도 경로선 #032456 + 흰 외곽 · 도착 핀 골드 + 네이비 1.5px 외곽선
+   2) 상세 미니 지도(v135 SVG) 도착 말풍선 1.5px #032456 외곽선  3) 선택한 물건 배지 점 #032456
+   4) 픽존 지도에서는 새로고침 토스트가 상단(검색창 아래)에 떠서 빈 카드 버튼과 겹치지 않음 */
+(function () {
+  "use strict";
+  try { document.documentElement.setAttribute("data-color-unity", "155"); } catch (e) {}
+  window.PR_COLOR_TOKENS_155 = window.PR_COLOR_TOKENS_154 || {
+    navy: "#032456", gold: "#FEBC0B", goldSoft: "#FFF4D6", goldInk: "#8A5A00",
+    cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
+    surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
+  };
 })();
