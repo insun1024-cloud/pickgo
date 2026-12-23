@@ -41,7 +41,7 @@
     return Math.round((p - Math.round(p * 0.11)) / 10) * 10;
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.155");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.156");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -426,7 +426,7 @@
     switchTab("calls");
     const main = document.getElementById("app-main");
     if (main && main.scrollTo) { try { main.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { main.scrollTop = 0; } }
-    setTimeout(() => showToast("새 픽을 둘러보세요 · 지금 뜬 픽에서 바로 잡을 수 있어요", "honey"), 260);
+    setTimeout(() => showToast("새 픽을 둘러보세요 · 바로 잡을 수 있어요", "honey"), 260);
     refreshCallsQuiet();
   }
 
@@ -680,7 +680,7 @@
   async function authProvider(name, btn) {
     buzz(8);
     const label = { kakao: "카카오", phone: "휴대폰 인증", google: "구글" }[name] || "이";
-    showToast(`${label} 로그인은 정식 오픈 예정이에요 · 지금은 위 [닉네임으로 시작]으로 바로 쓸 수 있어요`, "fast", 2800);
+    showToast(`${label} 로그인은 오픈 예정 · 닉네임으로 시작해요`, "fast", 2800);
     const wrap = document.getElementById("auth-nick-visible");
     if (wrap) { try { wrap.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -713,7 +713,7 @@
     closeModal("auth-modal");
     try { localStorage.setItem("pickrun_guest", "1"); } catch (e) {}
     buzz(8);
-    showToast("둘러보기로 시작했어요 · 픽 잡기·픽존 지도는 로그인 없이도 볼 수 있어요", "fast", 2800);
+    showToast("로그인 없이 둘러보는 중이에요", "fast", 2800);
   }
 
   async function saveAuth() {
@@ -1418,9 +1418,9 @@
       try { pickContact("채팅만"); } catch (e) {}
     }
     updateFeeSummary();
-    if (speedMode === "urgent") showToast("패스트런 · 급해요를 켰어요. +1,000원 · 지금 뜬 픽 맨 위에 먼저 보여드려요.", "fast");
-    else if (speedMode === "daylong") showToast("오늘 중이면 시간 무관·장거리도 돼요. 몇 시까지인지도 정할 수 있어요.", "honey");
-    else if (speedMode === "tomorrow") showToast("내일 중 미리 올리기 — 출퇴근길에 쓱 픽할 픽러너에게 보여요.", "honey");
+    if (speedMode === "urgent") showToast("패스트런 켰어요 · +1,000원 · 맨 위로 올려요", "fast");
+    else if (speedMode === "daylong") showToast("오늘 중이면 시간 무관·장거리도 돼요", "honey");
+    else if (speedMode === "tomorrow") showToast("내일 중 미리 올리기 · 출퇴근길에 보여요", "honey");
     brandPulse();
   }
 
@@ -1706,7 +1706,7 @@
     const note = document.getElementById("carry-note");
     if (note) note.classList.toggle("hidden", !selectedLevelCarry);
     if (!(opts && opts.silent)) {
-      if (selectedLevelCarry) showToast("차량 수평 운반 픽이에요 · 차량 픽러너만 잡을 수 있어요.", "car");
+      if (selectedLevelCarry) showToast("차량 수평 운반 픽 · 차량 픽러너만 잡아요", "car");
       else showToast("차량 수평 운반을 껐어요.", "depart");
     }
     brandPulse();
@@ -1835,7 +1835,7 @@
               : "물품·전달 방식·요청사항을 채웠어요 · 출발·도착지만 넣으면 돼요";
       note.innerHTML = `<b>${esc(t.label)}</b> · ${esc(tail)}`;
     }
-    showToast(`${t.label} · 물품·전달 방식·요청사항을 한 번에 채웠어요.`, "depart");
+    showToast(`${t.label} · 물품·전달·요청을 한 번에 채웠어요.`, "depart");
     brandPulse();
   }
 
@@ -1855,7 +1855,7 @@
       const inp = document.getElementById("item-etc");
       if (inp && inp.focus) inp.focus();
       document.querySelectorAll(".tpl-chip").forEach(c => c.classList.toggle("active", c === el));
-      showToast("옮길 물건을 직접 적어 주세요. 금액·무게는 아래에서 정해요.", "depart");
+      showToast("옮길 물건을 직접 적어 주세요", "depart");
       brandPulse();
       return;
     }
@@ -1881,7 +1881,7 @@
     document.querySelectorAll(".tpl-chip").forEach(c => c.classList.toggle("active", c === el));
     updateFeeSummary();
     updateFeeGuide();
-    showToast(`${t.note} 템플릿을 채웠어요. 출발·도착지만 넣으면 돼요.`, "depart");
+    showToast(`${t.note} 템플릿 채움 · 출발·도착만 넣으면 돼요`, "depart");
     brandPulse();
   }
 
@@ -2015,7 +2015,7 @@
       updateFeeSummary();
       renderPayAmounts();
       closeModal("coupon-modal");
-      showToast("안심이용료 500원 쿠폰이 적용됐어요 · 결제할 때 500원이 빠져요", "depart");
+      showToast("500원 쿠폰 적용 · 결제할 때 500원 빠져요", "depart");
       buzz(10);
       return true;
     } catch (e) {
@@ -2032,7 +2032,7 @@
     renderCouponModal();
     updateFeeSummary();
     renderPayAmounts();
-    showToast("쿠폰 적용을 취소했어요 · 결제금액이 원래대로 돌아갔어요", "info");
+    showToast("쿠폰 적용 취소 · 결제금액 원래대로 돌아갔어요", "info");
   }
   function renderCouponModal() {
     const box = document.getElementById("coupon-list");
@@ -2090,7 +2090,7 @@
     await loadCoupons(true);
     const usable = (couponList || []).find(c => c.state === "available" || c.state === "applied");
     if (!usable) {
-      showToast("쓸 수 있는 쿠폰이 없어요 · 픽을 하루에 처음 완료하면 500원 쿠폰이 적립돼요", "info", 2600);
+      showToast("쿠폰 없음 · 첫 픽 완료 시 500원 쿠폰 적립", "info", 2600);
       return;
     }
     if ((Number(selectedPrice) || 0) < COUPON_MIN_PRICE) {
@@ -2160,7 +2160,7 @@
   function toggleUrgent(el) {
     selectedUrgent = !!(el && el.checked);
     updateFeeSummary();
-    if (selectedUrgent) showToast("패스트런 · 급해요를 켰어요. +1,000원 · 지금 뜬 픽 맨 위에 먼저 보여드려요.", "fast");
+    if (selectedUrgent) showToast("패스트런 켰어요 · +1,000원 · 맨 위로 올려요", "fast");
   }
 
   function clearConsentError() {
@@ -2223,7 +2223,7 @@
           box.classList.remove("hidden");
           box.innerHTML = '<svg class="duo ic" aria-hidden="true"><use href="#du-spark"/></svg>사진 올림 · 크기·포장 상태를 픽러너가 미리 확인해요';
         }
-        showToast("물건 사진을 올렸어요. 픽러너가 크기를 보고 더 빨리 잡아요!", "depart");
+        showToast("물건 사진 올림 · 픽러너가 보고 더 빨리 잡아요", "depart");
       };
       img.src = String(reader.result || "");
     };
@@ -2433,36 +2433,36 @@
     
     const hit = checkPayKeywords();
     if (hit) {
-      showToast(`물건값 수금·대납 표현("${hit}")은 등록할 수 없어요 · 픽런은 운송 심부름만 중개해요.`, "alert");
+      showToast(`"${hit}" 수금·대납 표현은 등록할 수 없어요`, "alert");
       return;
     }
     
     const guard = checkPurposeGuard();
     if (guard.length) {
-      showToast(`${guard.join(" · ")} 내용은 등록할 수 없어요 · 픽런은 앱 안에서만 진행하는 운송 심부름만 중개해요.`, "alert");
+      showToast(`${guard.join(" · ")} 내용은 등록 불가 · 운송 심부름만 중개해요`, "alert");
       const bad = document.getElementById("purpose-guard-err");
       if (bad && bad.scrollIntoView) bad.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     
     if (String(selectedMode).indexOf("직접 대면") >= 0 && !String(selectedSafeZone || "").trim()) {
-      showToast("안심 픽존은 CCTV가 확보된 정확한 지점명을 적어 주세요.", "alert");
+      showToast("안심 픽존은 CCTV 있는 지점명을 적어 주세요", "alert");
       const inp = document.getElementById("req-safezone");
       if (inp && inp.focus) inp.focus();
       return;
     }
     if (String(selectedMode).indexOf("기타") >= 0 && !String(selectedModeEtc || "").trim()) {
-      showToast("기타 전달 방식은 CCTV가 확보된 정확한 지점명을 적어 주세요.", "alert");
+      showToast("기타 전달은 CCTV 있는 지점명을 적어 주세요", "alert");
       const inp = document.getElementById("req-mode-etc");
       if (inp && inp.focus) inp.focus();
       return;
     }
     if (selectedPrice < currentMinFee()) {
-      showToast(`이 거리 최소 심부름비는 ${currentMinFee().toLocaleString()}원이에요. 금액을 올려 주세요.`, "alert");
+      showToast(`최소 심부름비 ${currentMinFee().toLocaleString()}원이에요`, "alert");
       return;
     }
     if (!document.getElementById("req-high-value") || !document.getElementById("req-high-value").checked) {
-      showToast("30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배가 아님을 확인해야 픽을 올릴 수 있어요.", "alert");
+      showToast("고가품·현금·주류·담배가 아님을 확인해 주세요", "alert");
       const hv = document.getElementById("req-high-value");
       if (hv && hv.scrollIntoView) hv.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -2474,7 +2474,7 @@
     const minFee = minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, currentDistanceBand());
     if (selectedPrice < minFee) {
       updateFeeGuide();
-      showToast(`이 무게·거리·운반 조건은 최소 ${minFee.toLocaleString()}원부터예요. 금액을 올려 주세요.`, "alert");
+      showToast(`최소 ${minFee.toLocaleString()}원부터예요 · 금액을 올려 주세요`, "alert");
       const guard = document.getElementById("fee-guard");
       if (guard && guard.scrollIntoView) guard.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -2595,7 +2595,7 @@
     if (!cfg || !cfg.configured) return true;
     const okSdk = await prLoadPortoneSdk();
     if (!okSdk) {
-      showToast("결제 모듈을 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요", "alert");
+      showToast("결제 모듈 오류 · 잠시 뒤 다시 눌러 주세요", "alert");
       return false;
     }
     const paymentId = "pickrun-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
@@ -2633,7 +2633,7 @@
       }
       return true;
     } catch (e) {
-      showToast("결제 확인 연결이 끊겼어요 · 잠시 뒤 다시 눌러 주세요", "alert");
+      showToast("결제 확인 연결 끊김 · 잠시 뒤 다시 눌러 주세요", "alert");
       return false;
     }
   }
@@ -2642,7 +2642,7 @@
     
     const terms = document.getElementById("confirm-pay-terms");
     if (terms && !terms.checked) {
-      showToast("상품정보 및 결제 대행 서비스 이용약관에 동의해야 결제할 수 있어요.", "alert");
+      showToast("결제 약관에 동의해야 결제할 수 있어요", "alert");
       return;
     }
     if (!busyStart("confirm-request")) return;
@@ -2668,7 +2668,7 @@
   
   function cancelConfirmRequest() {
     closeModal("confirm-modal");
-    showToast("픽 요청을 멈췄어요. 작성한 내용은 그대로 남아 있어요.");
+    showToast("픽 요청을 멈췄어요 · 작성한 내용은 그대로 남아요");
   }
 
   async function postRequest(dryRun) {
@@ -3135,13 +3135,13 @@
     renderActiveMission();
     renderCalls();
     speakPickrun("도착 호출을 보냈어요. 5분만 기다려 주세요.");
-    showToast("도착 호출을 보냈어요 · 요청자 화면에 벨소리가 울려요", "arrive");
+    showToast("도착 호출 보냄 · 요청자 화면에 벨소리", "arrive");
   }
 
   function simulateArrivalWait(id) {
     arrivalSimulator[id] = ARRIVAL_WAIT_SEC;
     renderActiveMission();
-    showToast("5분이 지난 상황을 미리 봐요 · 대체 전달을 고를 수 있어요");
+    showToast("5분 지난 상황 미리 보기 · 대체 전달을 골라요");
   }
 
   async function resolveArrival(id, action) {
@@ -3473,7 +3473,7 @@
       reservedReminded[key] = true;
       try { if (typeof playAlertTone === "function") playAlertTone(); } catch (e) {}
       buzz(12);
-      showToast(`예약하신 ${callParts(c).name}, ${deadlinePhrase126(c.deadline, "오늘 안에")} 전달 잊지 않으셨죠? 슬슬 출발할까요?`, "arrive");
+      showToast(`예약하신 ${callParts(c).name}, ${deadlinePhrase126(c.deadline, "오늘 안에")} 전달, 슬슬 출발할까요?`, "arrive");
     });
   }
 
@@ -4028,7 +4028,7 @@
     if (getMyActiveCall()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
     const target = allCalls.find(x => x.id === id);
     if (target && target.owner_id === myUid) {
-      showToast("본인이 맡긴 픽은 직접 잡을 수 없어요. 다른 픽러너에게 맡겨 주세요.", "alert");
+      showToast("본인이 맡긴 픽은 직접 잡을 수 없어요", "alert");
       return;
     }
     if (target && guardHighValue(target)) return;
@@ -4052,7 +4052,7 @@
     if (hadCourse) {
       courseBasket = [];
       renderCoursePanel();
-      showToast("코스는 비우고 이 픽만 잡았어요. 여러 건은 [픽 출발!]을 이용해 주세요.");
+      showToast("이 픽만 잡았어요 · 여러 건은 [픽 출발!]로");
     }
     renderActiveMission();
     renderCalls();
@@ -4061,7 +4061,7 @@
     closeModal("call-sheet");
     speakPickrun("픽을 잡았어요. 픽업지에서 사진 한 장만 남겨 주세요.");
     celebrate("나이스! 오늘도 가볍게 한 건 출발!");
-    showToast("픽 출발! 결제금은 픽 완료 확인 때까지 안전하게 보관돼요.", "depart");
+    showToast("픽 출발! 결제금은 완료 확인 때까지 안전 보관돼요", "depart");
     /* v4.5.139 2) 핵심 3순간 — 픽 수락·매칭 확정 토스트: 짧은 "탁!" 진동 1번 */
     try { if (window.prTapConfirmHaptic) window.prTapConfirmHaptic(); } catch (e) {}
     brandPulse();
@@ -4112,7 +4112,7 @@
           picks: donePicks,
           holdMs: 2600
         });
-        showToast(`${pos}번째 전달 완료 · 남은 픽 ${courseLeft.length}건 (다음은 ${callParts(nextC).name})`, "depart");
+        showToast(`${pos}번째 전달 완료 · 남은 픽 ${courseLeft.length}건`, "depart");
       } else if (updated && updated.status === "done" && courseId && courseDone.length > 1) {
         const netSum = courseDone.reduce((s, c) => s + v565Net(Number(c.price || 0)), 0);
         speakPickrun(`코스 ${courseDone.length}건을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.`);
@@ -4330,7 +4330,7 @@
     buzz(10);
     loadNotifications(true);
     if (pic) showToast("사진을 보냈어요 · 채팅 기록에 함께 남았어요", "honey");
-    if (data.masked) showToast("연락처·계좌 입력이 감지되어 가려졌습니다. 반복 시 이용이 제한될 수 있어요.", "alert");
+    if (data.masked) showToast("연락처·계좌가 감지돼 가렸어요 · 반복 시 이용 제한", "alert");
   }
 
   
@@ -4407,7 +4407,7 @@
       input.value = "문 앞에 잘 놓았습니다! 사진 확인해 주세요.";
       if (input.focus) input.focus();
     }
-    showToast("이 브라우저는 말로 쓰기를 지원하지 않아요 · 예시 문장을 넣어 두었어요", "alert");
+    showToast("말로 쓰기 미지원 · 예시 문장을 넣어 뒀어요", "alert");
     buzz(10);
   }
 
@@ -4661,11 +4661,11 @@
     const c = allCalls.find(x => x.id === id);
     if (!c) return;
     if (c.owner_id === myUid) {
-      showToast("본인이 맡긴 픽은 코스에 담을 수 없어요. 다른 픽러너에게 맡겨 주세요.", "alert");
+      showToast("본인이 맡긴 픽은 코스에 담을 수 없어요", "alert");
       return;
     }
     if (courseBasket.includes(id)) {
-      showToast("이미 코스에 담긴 픽이에요. 순서는 내 코스에서 ↑↓로 바꿀 수 있어요.");
+      showToast("이미 코스에 담긴 픽이에요 · 순서는 내 코스에서");
       return;
     }
     if (courseBasket.length >= COURSE_MAX) {
@@ -4678,7 +4678,7 @@
       return;
     }
     if (Number(c.price) >= 30000 && !highValueTrustState().ok) {
-      showToast("30,000원 이상 고액 픽은 신뢰 점수 80점 이상 · 인증 계정만 담을 수 있어요.", "alert");
+      showToast("고액 픽은 신뢰 80점·인증 계정만 담아요", "alert");
       return;
     }
     const wasEmpty = courseBasket.length === 0;
@@ -4711,12 +4711,12 @@
     if (courseBasket.includes(id)) { removeFromCourse(id); return; }
     if (courseBasket.length >= COURSE_MAX) { courseFullTip(ev); return; }
     if (Number(c.price) >= 30000 && !highValueTrustState().ok) {
-      showToast("30,000원 이상 고액 픽은 신뢰 점수 80점 이상 · 인증 계정만 담을 수 있어요.", "alert");
+      showToast("고액 픽은 신뢰 80점·인증 계정만 담아요", "alert");
       return;
     }
     setTransit("car");
     addToCourse(id);
-    showToast("케이크·꽃 수평 운반이라 차량으로 바꿔 담았어요 · 출발도 차량으로만", "depart");
+    showToast("케이크·꽃은 수평 운반 · 차량으로 바꿔 담았어요", "depart");
   }
 
   
@@ -4809,7 +4809,7 @@
     try { if (window.syncBag78) window.syncBag78(0); } catch (e) {}
     buzz(12);
     syncCarModeWithBasket();
-    showToast("코스를 비웠어요. 다시 담아도 순서는 자유롭게 정할 수 있어요.");
+    showToast("코스를 비웠어요 · 다시 담아도 순서는 자유롭게");
   }
 
   
@@ -4824,7 +4824,7 @@
       removeFromCourse(id);
 
       buzz(10);
-      showToast("코스에서 뺐어요 · 다시 담아도 순서는 자유롭게 정할 수 있어요");
+      showToast("코스에서 뺐어요 · 다시 담아도 순서는 자유로워요");
       return;
     }
     const srcBtn = ev && ev.currentTarget ? ev.currentTarget : null;
@@ -4952,7 +4952,7 @@
     }
     const list = courseCalls();
     if (list.length < 2) {
-      showToast("2건 이상 담으면 AI가 동선에 맞춰 순서를 정리해 드려요.");
+      showToast("2건 이상 담으면 AI가 순서를 정리해 드려요");
       return;
     }
     const before = courseMinutes(transitMode, list);
@@ -4967,7 +4967,7 @@
     if (!changed) {
       playTalkDing();
       buzz(10);
-      showToast(`지금 순서가 이미 가장 짧은 동선이에요 · ${transitLabel()} 약 ${before}분`);
+      showToast(`이미 가장 짧은 동선이에요 · ${transitLabel()} 약 ${before}분`);
       return;
     }
     courseBasket = nextIds;
@@ -4977,12 +4977,12 @@
     playPickDing();
     buzz(10);
     const save = before - after;
-    showToast(`AI가 동선에 맞춰 1→2→3 순서를 정리했어요 · ${transitLabel()} 약 ${after}분${save > 0 ? ` (${save}분 빠름)` : ""}`, "depart");
+    showToast(`AI가 순서 정리 · 약 ${after}분${save > 0 ? ` (${save}분 빠름)` : ""}`, "depart");
   }
 
   function moveCourse(id, dir) {
     if (courseLocked()) {
-      showToast("픽 출발! 이후에는 코스 순서를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      showToast("픽 출발 후에는 코스 순서를 바꿀 수 없어요", "alert");
       return;
     }
     const i = courseBasket.indexOf(id);
@@ -5103,7 +5103,7 @@
   async function startCourse() {
     const list = courseCalls();
     if (!list.length) {
-      showToast("코스에 담은 픽이 없어요. 마음에 드는 픽을 + 같이 담기로 담아 주세요.", "alert");
+      showToast("코스에 담은 픽이 없어요 · + 같이 담기로 담아요", "alert");
       return;
     }
     if (getMyActiveCall()) {
@@ -5112,7 +5112,7 @@
     }
     const high = list.find(c => Number(c.price) >= 30000);
     if (high && !highValueTrustState().ok) {
-      showToast("30,000원 이상 고액 픽은 신뢰 점수 80점 이상 · 인증 계정만 코스에 담을 수 있어요.", "alert");
+      showToast("고액 픽은 신뢰 80점·인증 계정만 담아요", "alert");
       return;
     }
     const ids = list.map(c => c.id);
@@ -5151,7 +5151,7 @@
       celebrate(`${ids.length}건 코스 출발! 순서대로 안전하게!`);
       buzz(20);
       setTimeout(() => { try { buzz(16); } catch (e) {} }, 110);
-      showToast(`${ids.length}건 코스를 출발했어요. 진행 중에는 경로·순서·새 픽이 잠깁니다 — 정시 도착 보호.`, "depart");
+      showToast(`${ids.length}건 코스 출발 · 진행 중엔 경로·순서가 잠겨요`, "depart");
       /* v4.5.139 2) 핵심 3순간 — 코스 배차·매칭 확정 토스트: 짧은 "탁!" 진동 1번 */
       try { if (window.prTapConfirmHaptic) window.prTapConfirmHaptic(); } catch (e) {}
       brandPulse();
@@ -5510,7 +5510,7 @@
     const p = favPlaces[i];
     if (!p) return;
     if (typeof courseLocked === "function" && courseLocked()) {
-      showToast("픽 출발! 이후에는 경로를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return;
     }
     myRoute = { from: String(myRoute.from || "현재 위치").trim() || "현재 위치", to: p.addr };
@@ -5542,7 +5542,7 @@
   function quickPlaceOrRegister(kind) {
     const p = savedPlaceOf(kind);
     if (p) return p;
-    showToast(`저장된 ${kind === "home" ? "집" : "회사"} 주소가 없어요 · 주소를 먼저 저장해 주세요`, "alert");
+    showToast(`저장된 ${kind === "home" ? "집" : "회사"} 주소가 없어요 · 먼저 저장해 주세요`, "alert");
     openPlacesModal();
     return null;
   }
@@ -5562,7 +5562,7 @@
   
   function routeQuickPlace(kind) {
     if (typeof courseLocked === "function" && courseLocked()) {
-      showToast("픽 출발! 이후에는 경로를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return;
     }
     const p = quickPlaceOrRegister(kind);
@@ -5643,7 +5643,7 @@
   async function pickReceiverFromContacts() {
     const inp = document.getElementById("req-recv");
     if (!(navigator.contacts && typeof navigator.contacts.select === "function")) {
-      showToast("주소록은 안드로이드 크롬에서 바로 열려요 · 호칭을 직접 적어 주세요", "alert");
+      showToast("주소록은 크롬에서 열려요 · 호칭을 적어 주세요", "alert");
       if (inp) inp.focus();
       return;
     }
@@ -5657,7 +5657,7 @@
     const name = String(picked[0].name[0] || "").slice(0, 16);
     if (inp) inp.value = name;
     try { localStorage.setItem("pickrun_recv_label", name); } catch (e) {}
-    showToast(`받는 분을 [${name}](으)로 적었어요 · 전화번호는 저장하지 않아요`, "honey");
+    showToast(`받는 분 [${name}] · 전화번호는 저장하지 않아요`, "honey");
     buzz(8);
   }
 
@@ -5701,7 +5701,7 @@
   function openRouteSheet(which) {
     
     if (courseLocked()) {
-      showToast("픽 출발! 이후에는 경로를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return;
     }
     routeTarget = which || "from";
@@ -5745,7 +5745,7 @@
 
   function saveRoute() {
     if (courseLocked()) {
-      showToast("픽 출발! 이후에는 경로를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return;
     }
     const fEl = document.getElementById("route-in-from");
@@ -6830,7 +6830,7 @@
 
   function addToCourseFromSheet(id) {
     if (courseBasket.includes(id)) {
-      showToast("이미 내 코스에 담긴 픽이에요. 순서는 내 코스에서 ↑↓로 바꿀 수 있어요.");
+      showToast("이미 내 코스에 담긴 픽이에요 · 순서는 내 코스에서");
       return;
     }
     const before = courseBasket.length;
@@ -7028,7 +7028,7 @@
     else if (c.kind === "전국") {  }
     if (which === "from" || which === "to") updatePriceGuide();
     rememberAddr(c.name);
-    showToast(`${c.name} 주소를 확정했어요 · 상세 주소를 더하면 더 정확해요`, "arrive");
+    showToast(`${c.name} 주소 확정 · 상세 주소를 더하면 더 정확해요`, "arrive");
     brandPulse();
   }
 
@@ -7078,7 +7078,7 @@
   function openAddrFull(which) {
     const key = ADDR_TARGETS[which] ? which : "rfrom";
     if (addrFullIsRoute(key) && courseLocked()) {
-      showToast("픽 출발! 이후에는 경로를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return;
     }
     addrFullTarget = key;
@@ -7576,7 +7576,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45155", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45156", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8065,7 +8065,7 @@ try {
     const wrap = t && document.getElementById(t.wrap);
     if (wrap) wrap.classList.remove("hidden");
     updatePriceGuide();
-    if (!window.__af75Quiet) showToast(`${val} 주소를 넣었어요 · 상세 주소(동·호수)만 더해 주세요`, "arrive");
+    if (!window.__af75Quiet) showToast(`${val} 주소 넣음 · 상세 주소(동·호수)만 더해요`, "arrive");
     brandPulse();
   }
 
@@ -8165,7 +8165,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45155" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45156" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -8206,7 +8206,7 @@ try {
     heavyHaptic();
     const code = document.getElementById("bank-code-input");
     setTimeout(() => { try { code && code.focus(); } catch (e) {} }, 160);
-    showToast(`${bankPick} 계좌로 1원을 보냈어요 · 입금자명 뒤 4자리를 확인해 주세요`, "arrive");
+    showToast(`${bankPick} 계좌 1원 송금 · 입금자명 4자리 확인해요`, "arrive");
   }
 
   function onBankCodeInput(el) {
@@ -8232,7 +8232,7 @@ try {
       const f = document.getElementById("bank-code-field");
       if (f) f.classList.add("bad");
       if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
-      showToast("입금자명이 달라요 · 통장에 찍힌 4자리를 다시 확인해 주세요", "alert");
+      showToast("입금자명이 달라요 · 통장에 찍힌 4자리를 확인해요", "alert");
       return;
     }
     const acc = document.getElementById("bank-account");
@@ -8256,7 +8256,7 @@ try {
     closeBankLink();
     heavyHaptic();
     playLuxDing();
-    showToast(`${bankPick} · •••• ${last4} 연결 완료 · 이제 바로 출금할 수 있어요`, "honey");
+    showToast(`${bankPick} · •••• ${last4} 연결 · 바로 출금할 수 있어요`, "honey");
     setTimeout(() => requestPayout(bankPendingInstant), 420);
   }
 
@@ -9745,9 +9745,9 @@ try {
 
   async function activatePriorityPass() {
     const left = passLeftMs();
-    if (left > 0) { showToast(`이미 2시간 우선 매칭권이 켜져 있어요 · 남은 시간 ${fmtPassLeft(left)}`, "honey"); return false; }
+    if (left > 0) { showToast(`2시간 우선 매칭권 켜짐 · 남은 시간 ${fmtPassLeft(left)}`, "honey"); return false; }
     if (!benefitState.eligible) {
-      showToast("스탬프 5회를 채우면 2시간 우선 매칭권을 켤 수 있어요.", "alert");
+      showToast("스탬프 5회를 채우면 2시간 우선 매칭권을 켜요", "alert");
       return false;
     }
     playPickDing(); buzz(10);
@@ -9759,13 +9759,13 @@ try {
       benefitState.eligible = true;
       tickPriorityPass();
       updateBenefitCards();
-      showToast("2시간 집중 우선 매칭권을 켰어요 · 남은 시간 01:59:59", "honey");
+      showToast("2시간 우선 매칭권 켬 · 남은 시간 01:59:59", "honey");
       return true;
     } catch (e) {
       
       benefitState.passUntil = Date.now() + 2 * 3600 * 1000;
       tickPriorityPass(); updateBenefitCards();
-      showToast("2시간 집중 우선 매칭권을 켰어요 · 남은 시간 01:59:59", "honey");
+      showToast("2시간 우선 매칭권 켬 · 남은 시간 01:59:59", "honey");
       return true;
     }
   }
@@ -10059,7 +10059,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45155" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45156" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -10144,7 +10144,7 @@ try {
   }
   function actOpen(id) {
     if (id && (allCalls || []).some(function (c) { return c.id === id; })) { openCallSheet(id); return; }
-    showToast("아직 매칭 중이에요 · 픽러너가 잡으면 진행 상황이 바로 열려요", "fast");
+    showToast("아직 매칭 중 · 픽러너가 잡으면 바로 열려요", "fast");
   }
 
   function renderActMaps(cards) {
@@ -10256,7 +10256,7 @@ try {
   function requestPayout(instant) {
     const isInstant = instant === true;
     const bal = Number(String((document.getElementById("pw-balance") || {}).textContent || "0").replace(/[^0-9]/g, "")) || 0;
-    if (bal <= 0) { showToast("출금할 수익이 아직 없어요. 픽을 마치면 바로 쌓여요.", "alert"); return; }
+    if (bal <= 0) { showToast("출금할 수익이 아직 없어요 · 픽을 마치면 쌓여요", "alert"); return; }
     
     if (!payoutAccountReady()) { openBankLink(isInstant); return; }
     const fee = isInstant ? 500 : 0;
@@ -10559,7 +10559,7 @@ try {
   function sosDialGo() {
     closeSosDialConfirm();
     closeSosModal();
-    showToast("112 연결을 시작합니다. 통화 연결을 확인해 주세요.", "alert");
+    showToast("112 연결을 시작해요 · 통화 연결을 확인해 주세요", "alert");
   }
   // v4.5.18 대기업식 종료 모션 — hidden은 바로 붙이고, 화면은 0.22초 내려간 뒤 사라집니다.
   function closeModal(id) {
@@ -10781,7 +10781,7 @@ try {
       if (navigator.share) { navigator.share({ title: "픽런 · 이웃에게 심부름 부탁", text }).catch(() => {}); return; }
     } catch (e) {}
     try { copyText(text); showToast("카톡에 붙여넣을 문구를 복사했어요", "honey"); }
-    catch (e) { showToast("공유할 수 없는 브라우저예요 · 채팅으로 알려 주세요", "alert"); }
+    catch (e) { showToast("공유가 안 돼요 · 채팅으로 알려 주세요", "alert"); }
   }
   window.prAskKakao = prAskKakao;
 
@@ -10931,7 +10931,7 @@ try {
   
   function openHelpRequest(id) {
     const c = allCalls.find(x => x.id === id);
-    showToast("사진·타임라인을 자동으로 묶어 접수했어요 · 정산이 잠시 보류돼요", "alert");
+    showToast("사진·타임라인 자동 접수 · 정산은 잠시 보류돼요", "alert");
     speakPickrun("도움 요청을 접수했어요. 상담원이 바로 확인할 거예요.");
   }
 
@@ -11152,7 +11152,7 @@ try {
       && raw.slice(cut + 3).length >= 6 && raw.slice(cut + 3).indexOf(" · ") < 0;
     if (txt) {
       if (two) {
-        /* v4.5.152 — 한 줄 슬림 토스트에서도 두 문장 사이 ' · ' 구분점이 사라지지 않게 별도 span으로 넣는다(담기는 예약이 아니에요 · 먼저 수락한 픽러너가 가져가요). */
+        /* v4.5.152 — 한 줄 슬림 토스트에서도 두 문장 사이 ' · ' 구분점이 사라지지 않게 별도 span으로 넣는다(담기는 예약 아님 · 먼저 수락한 픽러너가 가져가요). */
         txt.innerHTML = `<b class="tm-1">${esc(raw.slice(0, cut))}</b><span class="tm-sep"> · </span><span class="tm-2">${esc(raw.slice(cut + 3))}</span>`;
       } else {
         txt.textContent = raw;
@@ -11293,7 +11293,7 @@ try {
   
   function flipCommute() {
     if (typeof courseLocked === "function" && courseLocked()) {
-      showToast("픽 출발! 이후에는 경로를 바꿀 수 없어요 — 정시 도착 보호", "alert");
+      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return false;
     }
     
@@ -11357,7 +11357,7 @@ try {
     const split = document.getElementById("flash-split");
     if (split) split.classList.toggle("hidden", !flashPick);
     updateFeeSummary();
-    if (flashPick) showToast("번개픽을 켰어요 · +1,000원 (픽러너 +800원 추가 지급)", "fast");
+    if (flashPick) showToast("번개픽 켬 · +1,000원 (픽러너 +800원)", "fast");
     return flashPick;
   }
 
@@ -11371,7 +11371,7 @@ try {
     if (waterproofPick) { wetWeatherMode = true; wetWeatherAuto = true; }
     else if (wetWeatherAuto) { wetWeatherMode = false; wetWeatherAuto = false; }
     renderWetTip();
-    if (waterproofPick) showToast("방수·비닐 포장 픽으로 등록돼요 · 픽러너에게 젖음 주의 안내", "depart");
+    if (waterproofPick) showToast("방수·비닐 포장 픽 등록 · 픽러너에게 젖음 주의", "depart");
     return waterproofPick;
   }
 
@@ -11448,7 +11448,7 @@ try {
     wetWeatherMode = typeof force === "boolean" ? force : !wetWeatherMode;
     wetWeatherAuto = false;
     renderWetTip();
-    if (wetWeatherMode) showToast("오늘 비·눈 소식 · 젖기 쉬운 물건은 방수·비닐 포장과 차량 픽을 권해요", "depart");
+    if (wetWeatherMode) showToast("오늘 비·눈 · 방수·비닐 포장과 차량 픽을 권해요", "depart");
     return wetWeatherMode;
   }
 
@@ -11675,7 +11675,7 @@ try {
   function applyPayMethod() {
     const t = document.getElementById("pay-terms");
     if (t && !t.checked) {
-      showToast("상품정보 및 결제 대행 서비스 이용약관에 동의해야 결제할 수 있어요.", "alert");
+      showToast("결제 약관에 동의해야 결제할 수 있어요", "alert");
       return;
     }
     selectedPay = payPending;
@@ -11710,7 +11710,7 @@ try {
     }[key] || "";
     const ta = document.getElementById("scan-text");
     if (ta) ta.value = text;
-    showToast("예시 글을 불러왔어요 · [0.5초 만에 자동 입력]를 눌러 주세요", "depart");
+    showToast("예시 글을 불러왔어요 · [0.5초 만에 자동 입력]", "depart");
   }
   function scanFromImage(inp) {
     const f = inp && inp.files && inp.files[0];
@@ -11723,7 +11723,7 @@ try {
       reader.readAsDataURL(f);
     }
     if (!scanSample) scanSample = "kakao";
-    showToast("캡처 사진을 골랐어요 · [0.5초 만에 자동 입력]를 눌러 주세요", "depart");
+    showToast("캡처 사진을 골랐어요 · [0.5초 만에 자동 입력]", "depart");
   }
   async function runScanPick() {
     const ta = document.getElementById("scan-text");
@@ -11767,7 +11767,7 @@ try {
       pv.classList.remove("hidden");
     }
     closeModal("scan-modal");
-    showToast("채팅·거래 캡처에서 채웠어요 · 출발·도착·물건·금액을 확인하고 [픽 올리기]만 누르면 돼요", "depart");
+    showToast("캡처에서 채웠어요 · [픽 올리기]만 누르면 돼요", "depart");
     speakPickrun("채팅·거래 캡처로 픽을 채웠어요.");
   }
   
@@ -11839,7 +11839,7 @@ try {
       closeModal("scan-modal");
       switchTab("request");
       setTimeout(function () { try { flashPickFields(); } catch (e) {} }, 120);
-      showToast("캡처 이미지에서 채웠어요 · 틀린 곳만 눌러 고치세요", "depart");
+      showToast("캡처에서 채웠어요 · 틀린 곳만 눌러 고치세요", "depart");
     };
     reader.readAsDataURL(file);
   }
@@ -11913,7 +11913,7 @@ try {
       renderChatMessages(data.chat || []);
       renderVideoCheck({ sent_at: data.sent_at, confirm: "" });
       playTalkDing();
-      showToast("5초 영상 확인을 보냈어요 · 요청자가 1탭으로 확정해요", "depart");
+      showToast("5초 영상 확인 보냄 · 요청자가 1탭으로 확정해요", "depart");
       loadNotifications(true);
     } catch (e) { showToast("전송이 잠깐 끊겼어요.", "alert"); }
   }
@@ -11959,7 +11959,7 @@ try {
       });
       const data = await res.json();
       if (!data.ok) { showToast(data.error || "전환하지 못했어요.", "alert"); return; }
-      showToast(`P pay로 전환했어요 · +${data.bonus.toLocaleString()}원 보너스 (${data.rate}%)`, "honey");
+      showToast(`P pay 전환 · +${data.bonus.toLocaleString()}원 보너스 (${data.rate}%)`, "honey");
       announcePick(`P pay로 바꿨어요. 보너스 ${Number(data.bonus || 0).toLocaleString()}원까지 들어갔습니다.`);
     } catch (e) { showToast("전환이 잠깐 끊겼어요.", "alert"); }
   }
@@ -12470,7 +12470,7 @@ try {
         setTimeout(() => save.classList.remove("auth-flash"), 2600);
       }, 70);
     }
-    showToast(`${name}로 시작할 준비가 됐어요 · 아래 [동의하고 입장하기]를 눌러 주세요`, "honey");
+    showToast(`${name} 준비 완료 · [동의하고 입장하기]를 눌러요`, "honey");
   }
 
   function startWithKakao(btn) {
@@ -12578,7 +12578,7 @@ try {
     try { if (typeof paintMyPicks === "function") paintMyPicks(); } catch (e) {}
     closeModal("account-modal");
     try { if (req80 && req80.then) await req80; } catch (e) {}
-    showToast("로그아웃했어요 · 로그인하면 다시 픽을 잡거나 올릴 수 있어요", "depart");
+    showToast("로그아웃됨 · 다시 로그인하면 픽을 잡거나 올려요", "depart");
   }
   function askDeleteAccount() {
     closeModal("account-modal");
@@ -12601,7 +12601,7 @@ try {
       const data = await res.json();
       if (!data.ok) { showToast(data.error || "탈퇴 처리하지 못했어요.", "alert"); return; }
       closeModal("delete-modal");
-      showToast("계정을 삭제했어요 · 그동안 함께 달려 주셔서 고마워요", "alert");
+      showToast("계정을 삭제했어요 · 함께 달려 주셔서 고마워요", "alert");
     } catch (e) { showToast("탈퇴 처리가 잠깐 끊겼어요.", "alert"); }
   }
 
@@ -12674,7 +12674,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.155 업데이트 · 대기업 디테일 마감 · 색 규칙 통일", d: "2026.12.23", n: true,
+    { t: "v4.5.156 업데이트 · 핀포인트 마감 4건", d: "2026.12.23", n: true,
+      b: "1) 픽존 지도에서 선택한 픽 가격 핀 딱 1개만 골드 말풍선과 짙은 네이비 글씨, 1.5px 네이비 외곽선으로 또렷하게 강조하고 다른 핀 뒤로 숨지 않도록 맨 위에 올렸습니다. 2) 지도 아래 선택 카드의 [상세 보기] 버튼을 딥네이비 바탕과 흰 글씨로 바꿔 가장 또렷한 버튼으로 만들었습니다. 3) 무엇을 맡길까요? 시트의 [빠름] 배지를 골드로 바꿔 그 시트의 포인트를 딱 한 곳으로 모았습니다. 4) 둘러보기로 시작할 때 뜨던 긴 안내 토스트가 좁은 화면에서 잘리던 문제를 짧고 친절한 문구로 다듬었고, 다른 긴 안내 토스트도 한 줄에 맞게 정리했습니다.",
+      k: ["지도 선택 핀 골드", "상세 보기 네이비", "빠름 배지 골드", "둘러보기 토스트 정리"] },
+    { t: "v4.5.155 업데이트 · 대기업 디테일 마감 · 색 규칙 통일", d: "2026.12.23", n: false,
       b: "1) 픽 올리기를 쓰다 닫을 때 나오는 초안 확인 팝업의 [이어서 작성] 버튼 등 남아 있던 검은색 버튼을 공식 미드나잇 네이비와 흰 글씨로 통일해 다른 화면과 하나로 맞췄습니다. 2) 홈과 픽 올리기 1단계의 출발 표시는 짙은 네이비 점, 도착 표시는 골드 핀에 네이비 테두리를 둘러 지도 규칙과 똑같이 맞췄습니다. 빨간 도착 점과 회색 출발 점은 없앴습니다. 3) 홈의 동네 칩과 이동수단·반경 필터 칩에서 노랑·파랑 테두리를 걷어 차분한 연회색 바탕에 선명한 회색 테두리, 짙은 네이비 글씨로 다듬었습니다. 4) 사진 캡처로 올리기 카드의 파란 테두리를 차분한 회색 선으로 바꿨습니다. 5) 하단 탭의 선택되지 않은 아이콘과 글씨를 한 단계 진하게 올려 밝은 야외에서도 더 잘 읽히게 했고, 내 정보 탭의 로그인 버튼도 미드나잇 네이비로 맞췄습니다. 6) 픽존 지도에서 새로고침 안내가 빈 화면의 버튼을 가리던 문제를 고쳐 지도 위쪽에 뜨게 했고, 주소 검색창은 긴 주소를 붙여 넣어도 끝이 잘리지 않게 입력 길이를 넉넉하게 늘렸습니다.",
       k: ["초안 버튼 색 통일", "출발·도착 색 규칙", "동네·필터 칩 정리", "탭 글씨 가독성", "지도 토스트 겹침 수정"] },
     { t: "v4.5.154 업데이트 · 공식 색 통일 · 지도 겹침 수정", d: "2026.12.23", n: false,
@@ -12966,7 +12969,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.155")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.156")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -13077,7 +13080,7 @@ try {
   function setDepartTransit(mode) {
     if (!departPending || !TRANSITS[mode]) return;
     if (departCarryLock && mode !== "car") {
-      showToast("차량 수평 운반 픽이에요 · 차량으로만 출발할 수 있어요.", "car");
+      showToast("차량 수평 운반 픽 · 차량으로만 출발할 수 있어요", "car");
       return;
     }
     if (mode === transitMode) return;
@@ -13135,7 +13138,7 @@ try {
     const c = allCalls.find(x => x.id === id);
     if (!c) return;
     if (getMyActiveCall()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
-    if (c.owner_id === myUid) { showToast("본인이 맡긴 픽은 직접 잡을 수 없어요. 다른 픽러너에게 맡겨 주세요.", "alert"); return; }
+    if (c.owner_id === myUid) { showToast("본인이 맡긴 픽은 직접 잡을 수 없어요", "alert"); return; }
     if (guardHighValue(c)) return;
     const p = callParts(c);
     const carry = Number(c.level_carry) === 1;
@@ -13154,11 +13157,11 @@ try {
 
   function askDepartCourse() {
     const list = courseCalls();
-    if (!list.length) { showToast("코스에 담은 픽이 없어요. 마음에 드는 픽을 + 같이 담기로 담아 주세요.", "alert"); return; }
+    if (!list.length) { showToast("코스에 담은 픽이 없어요 · + 같이 담기로 담아요", "alert"); return; }
     if (getMyActiveCall()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
     const high = list.find(c => Number(c.price) >= 30000);
     if (high && !highValueTrustState().ok) {
-      showToast("30,000원 이상 고액 픽은 신뢰 점수 80점 이상 · 인증 계정만 코스에 담을 수 있어요.", "alert");
+      showToast("고액 픽은 신뢰 80점·인증 계정만 담아요", "alert");
       return;
     }
     const t = courseTotals(list);
@@ -13241,7 +13244,7 @@ try {
   function cancelMoney() {
     moneyPending = null;
     closeModal("money-modal");
-    showToast("금액을 옮기지 않고 멈췄어요. 언제든 다시 신청할 수 있어요.");
+    showToast("금액 없이 멈췄어요 · 언제든 다시 신청해요");
   }
 
   function confirmMoney() {
@@ -13264,7 +13267,7 @@ try {
       const d = await res.json();
       items = (d && d.items) || [];
     } catch (e) { items = []; }
-    if (!items.length) { showToast("다시 맡길 지난 픽이 없어요. 이번에 한 번 맡겨 두면 다음부터 1초예요.", "alert"); return; }
+    if (!items.length) { showToast("다시 맡길 지난 픽이 없어요 · 맡기면 다음부터 1초", "alert"); return; }
     recentPicks = items.slice(0, 5);
     const box = document.getElementById("recent-pick-list");
     if (box) {
@@ -13326,7 +13329,7 @@ try {
   function focusRepeatFields() {
     const el = document.getElementById("req-from");
     try { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); } catch (e) {}
-    showToast("출발지·도착지·물품을 고칠 수 있어요. 고친 뒤 [픽 올리기]를 눌러 주세요.");
+    showToast("출발지·도착지·물품을 고치고 [픽 올리기]를 눌러요");
   }
 
   
@@ -13449,7 +13452,7 @@ try {
     setText("repeat-confirm-text", `${p.from} → ${p.to} · 물건을 더해 주세요`);
     playPickDing();
     buzz(10);
-    showToast(`${p.depart ? "오늘 " + p.depart + " " : ""}가는 픽러너 동선으로 출발·도착을 채웠어요 · 물건과 상세 주소만 더해 주세요`, "depart");
+    showToast(`${p.depart ? "오늘 " + p.depart + " " : ""}동선으로 출발·도착 채움 · 주소만 더해요`, "depart");
   }
 
   
@@ -13580,7 +13583,7 @@ try {
   }
   function reapplyLastPick() {
     const p = getLastPick();
-    if (!p) { showToast("다시 맡길 지난 픽이 없어요. 이번에 한 번 맡겨 두면 다음부터 1초예요.", "alert"); return; }
+    if (!p) { showToast("다시 맡길 지난 픽이 없어요 · 맡기면 다음부터 1초", "alert"); return; }
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
     set("req-from", p.from); set("req-to", p.to); set("req-item", p.item);
     set("req-from-detail", p.detail_from); set("req-to-detail", p.detail_to);
@@ -13594,7 +13597,7 @@ try {
     switchTab("request");
     showRepeatConfirm({ from_loc: p.from, to_loc: p.to, item: p.item, price: p.price });
     buzz(10);
-    showToast("최근 보낸 픽을 그대로 넣었어요 · 금액·시간만 확인하고 올리면 돼요", "depart");
+    showToast("최근 보낸 픽을 넣었어요 · 금액·시간만 확인해요", "depart");
   }
 
   
@@ -13960,7 +13963,7 @@ try {
     }
     try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
     if (el.focus) { try { el.focus({ preventScroll: true }); } catch (e) {} }
-    showToast(`${label} 픽 올리기로 왔어요 · 출발·도착만 넣으면 돼요`, "fast");
+    showToast(`${label} 픽 올리기 · 출발·도착만 넣으면 돼요`, "fast");
   }
 
   function askVoice(q) {
@@ -14089,13 +14092,13 @@ try {
       const cancelled = aiRecCancel;
       aiRecCleanup();
       if (!cancelled && blob.size > 1200) sendAiRecording(blob);
-      else { aiFace("idle"); showToast("녹음이 너무 짧았어요 · [마이크]를 누르고 말해 주세요", "alert"); }
+      else { aiFace("idle"); showToast("녹음이 너무 짧았어요 · [마이크]를 누르고 말해요", "alert"); }
     };
     try { aiRec.start(); } catch (e) { aiRecCleanup(); aiNoMic(); return; }
     aiMicPaint(true);
     aiFace("listen");
     buzz(8);
-    showToast("듣고 있어요 · 말을 마치면 [마이크]를 다시 눌러 주세요", "talk");
+    showToast("듣고 있어요 · 말을 마치면 [마이크]를 다시 눌러요", "talk");
     aiRecTimer = setTimeout(() => { if (aiRec) stopAiRecording(); }, 12000);
   }
 
@@ -14177,7 +14180,7 @@ try {
       showToast((d && d.error) || "말을 듣지 못했어요 · 다시 눌러 주세요", "alert");
     } catch (e) {
       aiFace("idle");
-      showToast("연결이 잠깐 끊겼어요 · 입력칸에 글로 적어 주시면 바로 답해 드려요", "alert");
+      showToast("연결이 잠깐 끊겼어요 · 글로 적어 주시면 답해요", "alert");
     }
   }
 
@@ -14212,7 +14215,7 @@ try {
           startAiRecording();
           return;
         }
-        showToast("말을 듣지 못했어요 · [마이크]를 다시 누르거나 글로 적어 주세요", "alert");
+        showToast("말을 못 들었어요 · [마이크]나 글로 적어 주세요", "alert");
       };
       rec.onend = () => { if (!document.body.classList.contains("ai-think")) aiFace("idle"); };
       showToast("듣고 있어요 · 픽런에게 말해 주세요", "talk");
@@ -15000,7 +15003,7 @@ try {
       }
       if (!text) {
         closeVoicePill(false);
-        showToast("말을 듣지 못했어요 · [말로 픽]을 다시 눌러 한 번 더 말해 주세요", "alert", 2800);
+        showToast("말을 듣지 못했어요 · [말로 픽]을 다시 눌러 주세요", "alert", 2800);
         return;
       }
       ok = true;
@@ -15038,7 +15041,7 @@ try {
     const from = String((p && p.from_loc) || "").trim();
     if (!to) {
       
-      showToast("도착지를 못 알아들었어요 · 한 번 더 말하거나 직접 골라 주세요", "alert", 2600);
+      showToast("도착지를 못 알아들었어요 · 직접 골라 주세요", "alert", 2600);
       try { openAddrFull("rto"); } catch (e) {}
       return;
     }
@@ -15074,7 +15077,7 @@ try {
     setTimeout(function () { try { flashPickFields(); } catch (e) {} }, 140);
     brandPulse();
     
-    showToast("출발·도착·물건을 채웠어요 · 확인하고 [픽 올리기]만 누르면 돼요", "honey", 3000);
+    showToast("출발·도착·물건 채움 · [픽 올리기]만 누르면 돼요", "honey", 3000);
   }
 
   
@@ -15245,7 +15248,7 @@ try {
     if (!vpParsed) { showToast("먼저 한 마디 말해 주세요", "alert"); return; }
     const p = vpParsed;
     if (!p.from_loc || !p.to_loc) {
-      showToast("출발지와 도착지를 못 알아들었어요 · [다시 말하기]로 한 번 더 말해 주세요", "alert");
+      showToast("출발지·도착지를 못 알아들었어요 · [다시 말하기]", "alert");
       return;
     }
     vpFillRequestForm(p);
@@ -15269,7 +15272,7 @@ try {
       const card = document.getElementById("req-fill-note");
       if (card) { try { card.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
     }, 260);
-    showToast("말로 채웠어요 · 요약 4칸을 확인하고 [픽 올리기]만 누르면 돼요", "honey", 3200);
+    showToast("말로 채웠어요 · [픽 올리기]만 누르면 돼요", "honey", 3200);
   }
 
   
@@ -15387,7 +15390,7 @@ try {
       setText("safe-link-preview", "받는 분은 앱 설치 없이 물건 사진 · 도착 예정 · 문 앞 사진만 확인해요. 이름·연락처·상세 주소는 수집하지 않아요.");
       copyText(safeLinkUrl);
       buzz(12);
-      showToast("안심 링크 복사됐어요 · 카톡·문자에 바로 붙여넣기 하세요!", "arrive");
+      showToast("안심 링크 복사됨 · 카톡·문자에 붙여넣어 보내세요", "arrive");
       document.getElementById("safe-link-modal").classList.remove("hidden");
     } catch (e) { showToast("안심 링크를 만들지 못했어요.", "alert"); }
   }
@@ -15404,7 +15407,7 @@ try {
       safeLinkCallId = cid;
       try { copyText(url); } catch (e) {}
       buzz(12);
-      showToast("위치 공유 링크를 복사했어요 · 받는 분은 앱 없이 지도로 봐요", "arrive", 2800);
+      showToast("위치 링크 복사됨 · 받는 분은 앱 없이 지도로 봐요", "arrive", 2800);
       const m = document.getElementById("safe-link-modal");
       if (m) {
         setText("safe-link-url", d.url);
@@ -15434,7 +15437,7 @@ try {
 
   function copySafeLink() {
     if (!safeLinkUrl) { showToast("먼저 안심 링크를 만들어 주세요.", "alert"); return; }
-    const done = () => showToast("안심 링크 복사됐어요 · 카톡·문자에 바로 붙여넣기 하세요!", "arrive");
+    const done = () => showToast("안심 링크 복사됨 · 카톡·문자에 붙여넣어 보내세요", "arrive");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(safeLinkUrl).then(done).catch(() => { showToast(safeLinkUrl); });
     } else { showToast(safeLinkUrl); }
@@ -15875,7 +15878,7 @@ try {
     if (!inviteLink) { createInvite(); return; }
     if (!(navigator.contacts && typeof navigator.contacts.select === "function")) {
       setText("invite-status", "이 브라우저는 주소록을 바로 열 수 없어요 · 문자 보내기로 이어가요");
-      showToast("주소록은 안드로이드 크롬에서 바로 열려요 · 문자로 보낼게요", "alert");
+      showToast("주소록은 크롬에서 열려요 · 문자로 보낼게요", "alert");
       shareInviteSms();
       return;
     }
@@ -16015,18 +16018,18 @@ try {
     const calls = (myData && myData.earnings && myData.earnings.calls) || 0;
     const text = `내가 가는 길 ${calls}건 픽으로 이번 달 ${Number(m).toLocaleString()}원 벌었어요 · 픽런(PickRun) — 가는 길에 동네 심부름, 수수료 11%`;
     if (navigator.share) { navigator.share({ title: "가는 길 수익", text }).catch(() => {}); }
-    else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => showToast("수익 자랑 카드를 복사했어요 · 메신저·맘카페에 붙여넣기", "honey")).catch(() => showToast(text)); }
+    else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => showToast("수익 자랑 카드 복사됨 · 메신저·맘카페에 붙여넣기", "honey")).catch(() => showToast(text)); }
     else showToast(text);
   }
 
   function showNeighborBadge() {
     const el = document.getElementById("neighbor-badge");
     if (el) el.style.outline = "2px solid #191F28";
-    showToast("김포·검단 진짜 이웃 인증 배지 · 프로필과 픽 카드에 표시돼요", "honey");
+    showToast("진짜 이웃 인증 배지 · 프로필과 픽 카드에 표시돼요", "honey");
   }
 
   function shareSafeLinkHint() {
-    showToast("안심 링크 하단 [나도 동네 심부름 올리기] 버튼으로 받는 분이 바로 유입돼요", "fast");
+    showToast("하단 [나도 동네 심부름 올리기]로 바로 유입돼요", "fast");
   }
 
   function openQrPoster() {
@@ -16386,7 +16389,7 @@ try {
       input.dispatchEvent(new Event("input", { bubbles: true }));
       const wrap = document.getElementById("route-in-from-detail-wrap");
       if (wrap) wrap.classList.remove("hidden");
-      showToast(`출발지를 지금 내 위치로 잡았어요 · 정확도 ±${Math.round(f.acc || 30)}m`, "honey");
+      showToast(`출발지를 내 위치로 · 정확도 ±${Math.round(f.acc || 30)}m`, "honey");
       if (typeof onAddrInput === "function") { try { onAddrInput("rfrom", "현재 위치"); } catch (e) {} }
     };
     if (gpsFix() && gpsAgeSec() != null && gpsAgeSec() < 120) { apply(); return; }
@@ -18200,7 +18203,7 @@ try {
     closeModal("addr-modal");
     updatePriceGuide();
     rememberAddr(road);
-    showToast(`${which === "from" ? "출발지" : "도착지"} 주소를 확정했어요 · 상세 주소(동·호수)만 더해 주세요`, "arrive");
+    showToast(`${which === "from" ? "출발지" : "도착지"} 주소 확정 · 상세 주소(동·호수)만 더해요`, "arrive");
     brandPulse();
   }
 
@@ -18264,7 +18267,7 @@ try {
     closeModal("addr-modal");
     updatePriceGuide();
     rememberAddr(name);
-    showToast(`${which === "from" ? "출발지" : "도착지"} 주소를 확정했어요 · 상세 주소(동·호수)만 더해 주세요`, "arrive");
+    showToast(`${which === "from" ? "출발지" : "도착지"} 주소 확정 · 상세 주소(동·호수)만 더해요`, "arrive");
     brandPulse();
   }
 
@@ -18848,7 +18851,7 @@ try {
   function courseFullTip(ev) {
     if (ev) { ev.stopPropagation(); ev.preventDefault(); }
     buzz(16);
-    showToast("한 번에 3건까지 담을 수 있어요 · 하나를 빼고 담아 주세요", "alert", 2600, true);
+    showToast("한 번에 3건까지 · 하나를 빼고 담아 주세요", "alert", 2600, true);
   }
 
   
@@ -18972,7 +18975,7 @@ try {
     const h = (typeof savedPlaceOf === "function") ? savedPlaceOf("home") : null;
     const w = (typeof savedPlaceOf === "function") ? savedPlaceOf("work") : null;
     if (!h || !w) {
-      showToast("집·회사 주소를 한 번만 저장해 두면 1탭으로 출발해요", "fast");
+      showToast("집·회사 주소를 저장해 두면 1탭으로 출발해요", "fast");
       try { openPlacesModal(); } catch (e) {}
       return;
     }
@@ -19019,12 +19022,12 @@ try {
           if (typeof goMyRoutePicks === "function") { try { goMyRoutePicks(); } catch (e) {} }
         }, 260);
       } else {
-        showToast("출발·도착을 못 알아들었어요 · 도착지를 직접 골라 주세요", "alert");
+        showToast("출발·도착을 못 알아들었어요 · 도착지를 골라요", "alert");
         openAddrFull("rto");
       }
     };
     if (!SR) {
-      showToast("이 브라우저는 말로 찾기를 지원하지 않아요 · 도착지를 직접 골라 주세요", "alert");
+      showToast("말로 찾기 미지원 · 도착지를 직접 골라요", "alert");
       openAddrFull("rto");
       return;
     }
@@ -19112,7 +19115,7 @@ try {
   function optimizeDepartOrder() {
     optimizeCourseOrder();
     syncDepartCourseUi();
-    showToast("가장 빠른 순서로 정리했어요 · 첫 출발지와 도착 시간이 바뀌었어요", "depart");
+    showToast("가장 빠른 순서로 정리 · 첫 출발지가 바뀌었어요", "depart");
   }
 
   
@@ -19886,7 +19889,7 @@ try {
     var id = window.activeChatCallId || activeChatCallId;
     closeChatMore();
     if (id && typeof openHelpRequest === "function") { try { openHelpRequest(id); } catch (e) {} }
-    else showToast("신고 접수를 준비했어요 · 고객센터에서 이어서 도와드려요", "alert");
+    else showToast("신고 접수 준비됨 · 고객센터에서 이어서 도와요", "alert");
   }
   window.chatMoreReportConfirm = chatMoreReportConfirm;
 
@@ -20728,9 +20731,9 @@ try {
     var el = $("auth-birth");
     var d8 = birthDigits(el && el.value);
     var age = ageOfYmd(d8);
-    if (age < 0) { toast("생년월일 8자리를 정확히 입력해 주세요 · 예: 19900101", "alert", 2600); if (el) el.focus(); return false; }
+    if (age < 0) { toast("생년월일 8자리를 정확히 입력해 주세요", "alert", 2600); if (el) el.focus(); return false; }
     if (age < 19) {
-      toast("만 19세 미만은 픽런에 가입할 수 없어요 · 픽러너 활동도 만 19세부터예요", "alert", 3200);
+      toast("만 19세 미만은 가입·활동할 수 없어요", "alert", 3200);
       try { if (navigator.vibrate) navigator.vibrate([12, 40, 12]); } catch (e) {}
       return false;
     }
@@ -20838,7 +20841,7 @@ try {
       if (r.data.calls) allCalls = r.data.calls;
       try { renderCalls(); renderMap(); renderActiveMission(); loadMyPickgo(); } catch (e) {}
       try { if (typeof loadMyPicks === "function") loadMyPicks(true); } catch (e) {}
-      toast("출발을 취소했어요 · 감점 없이 원래 픽으로 돌려놨어요", "arrive", 2800);
+      toast("출발 취소 · 감점 없이 원래 픽으로 돌려놨어요", "arrive", 2800);
     }).catch(function () { toast("출발을 되돌리지 못했어요 · 잠시 뒤 다시", "alert"); });
   };
 
@@ -20877,7 +20880,7 @@ try {
     if (form && form.classList.contains("rec")) { try { voicePillSend(); } catch (e) {} return; }
     var inp = $("line53-input");
     var text = String((inp && inp.value) || "").trim();
-    if (text.length < 4) { toast("한 줄로 적어 주세요 · 예: 마전동에서 풍무동 케이크 5천원", "alert"); if (inp) inp.focus(); return; }
+    if (text.length < 4) { toast("한 줄로 적어 주세요 · 예: 마전동→풍무동 5천원", "alert"); if (inp) inp.focus(); return; }
     try { window.__pickVoiceUsed = true; } catch (e) {}
     var btn = $("line53-form") && $("line53-form").querySelector(".l53-go");
     if (btn) { btn.textContent = "채우는 중"; btn.disabled = true; }
@@ -21790,12 +21793,12 @@ try {
   }
   window.v53EnablePush = function () {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      toast("이 브라우저는 알림을 지원하지 않아요 · 크롬·사파리에서 열어 주세요", "alert", 3000);
+      toast("알림 미지원 · 크롬·사파리에서 열어 주세요", "alert", 3000);
       return;
     }
     getJSON("api/push/config").then(function (cfg) {
       if (!cfg || !cfg.enabled || !cfg.public_key) {
-        toast("알림은 서버 준비가 끝나면 켜져요 · 구독 정보는 이 기기에만 있어요", "alert", 3000);
+        toast("알림은 준비되면 켜져요 · 구독 정보는 이 기기에만", "alert", 3000);
         return;
       }
       Notification.requestPermission().then(function (perm) {
@@ -21895,7 +21898,7 @@ try {
       var from = String((($("req-from") || {}).value) || "").trim();
       var to = String((($("req-to") || {}).value) || "").trim();
       if (!from || !to) {
-        toast("주소를 입력해 주세요 · 출발과 도착을 먼저 골라 주세요", "alert", 2400);
+        toast("주소를 입력해 주세요 · 출발과 도착을 먼저 골라요", "alert", 2400);
         try { openAddrFull(!from ? "from" : "to"); } catch (e) {}
         return;
       }
@@ -22609,7 +22612,7 @@ try {
       if (box) box.classList.add("hidden");
       document.body.classList.remove("v565-done-on");
       try { renderActiveMission(); renderCalls(); renderMap(); } catch (e) {}
-      toast("취소 완료 · 수수료 0원, 결제 전이면 청구되지 않아요", "alert");
+      toast("취소 완료 · 수수료 0원 · 결제 전이면 청구 없어요", "alert");
     }).catch(function () { if (btn) btn.disabled = false; toast("취소하지 못했어요 · 잠시 뒤 다시 눌러 주세요", "alert"); });
   };
 
@@ -23570,7 +23573,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.155") + " · 캐시 pickrun-shell-v155";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.156") + " · 캐시 pickrun-shell-v156";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -24492,7 +24495,7 @@ try {
   function af75Here() {
     var go = function (fix) {
       if (!fix || fix.lat == null) {
-        toast75("위치를 확인하는 중이에요 · 잠시 뒤 다시 눌러 주세요", "alert");
+        toast75("위치 확인 중 · 잠시 뒤 다시 눌러 주세요", "alert");
         return;
       }
       var lat = Number(fix.lat), lng = Number(fix.lng);
@@ -24661,7 +24664,7 @@ try {
         if (other.addr) AF.road = other.addr;
         if (other.name) AF.placeName = other.name;
       } else {
-        toast75("고른 주소를 그대로 두었어요 · 상세주소는 주소 칸에 적어 주세요", "arrive");
+        toast75("고른 주소 유지 · 상세주소는 주소 칸에 적어 주세요", "arrive");
       }
     }
     af75Apply(AF.detailText || "", String(($75("af75-guide") || {}).value || "").trim());
@@ -24869,7 +24872,7 @@ try {
         }
       } catch (e) {}
       setTimeout(function () {
-        if (!pasted) toast76("카톡·문자를 복사한 뒤 칸을 길게 눌러 붙여넣으면 5초에 채워져요", "fast");
+        if (!pasted) toast76("카톡·문자를 칸에 길게 눌러 붙여넣으면 채워져요", "fast");
       }, 700);
     }, 280);
   };
@@ -26645,8 +26648,8 @@ try {
       if (!val("req-from")) { toast79("출발지를 먼저 골라 주세요", "alert"); try { openAddrFull("from"); } catch (e) {} return; }
       if (!val("req-to")) { toast79("도착지를 골라 주세요", "alert"); try { openAddrFull("to"); } catch (e) {} return; }
       if (typeof window.prOutArea88 === "function" && (window.prOutArea88(val("req-from")) || window.prOutArea88(val("req-to")))) {
-        toast79("현재 서비스 지역(김포·검단) 밖이에요 · 김포·검단(인천 서구)에서만 이용할 수 있어요", "alert");
-        try { showToast("현재 서비스 지역(김포·검단) 밖이에요 · 김포·검단(인천 서구)에서만 이용할 수 있어요", "alert", 3200); } catch (e) {}
+        toast79("김포·검단(인천 서구)에서만 이용할 수 있어요", "alert");
+        try { showToast("김포·검단(인천 서구)에서만 이용할 수 있어요", "alert", 3200); } catch (e) {}
         return;
       }
       goStep79(2);
@@ -27321,7 +27324,7 @@ try {
         msg = "사진 읽기 준비가 잠깐 막혔어요 · 아래에 대화 내용을 붙여넣으면 바로 채워요.";
       }
       scanErr(msg);
-      try { if (typeof showToast === "function") showToast("사진 속 글자를 읽지 못했어요 · 대화 내용을 붙여넣어 주세요.", "alert"); } catch (er) {}
+      try { if (typeof showToast === "function") showToast("사진 글자를 못 읽었어요 · 대화를 붙여넣어 주세요", "alert"); } catch (er) {}
     } finally {
       
       scanProgress(false);
@@ -27933,7 +27936,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45155", "네이버페이": "/static/banks/naverpay.svg?v=45155", "토스페이": "/static/banks/tosspay.svg?v=45155" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45156", "네이버페이": "/static/banks/naverpay.svg?v=45156", "토스페이": "/static/banks/tosspay.svg?v=45156" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -27943,7 +27946,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45155";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45156";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28322,7 +28325,7 @@ try {
       var nick = String((($("auth-nick-visible") || {}).value) || "").trim();
       var birth = String((($("auth-birth") || {}).value) || "").replace(/\D/g, "");
       if (!nick) { toast85("닉네임을 적어 주세요", "alert"); try { $("auth-nick-visible").focus(); } catch (e) {} return; }
-      if (birth.length !== 8) { toast85("생년월일 8자리를 정확히 적어 주세요 · 예: 19900101", "alert"); try { $("auth-birth").focus(); } catch (e) {} return; }
+      if (birth.length !== 8) { toast85("생년월일 8자리를 정확히 적어 주세요", "alert"); try { $("auth-birth").focus(); } catch (e) {} return; }
       try {
         var res = await fetch("api/auth/login", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -28403,9 +28406,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45155"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45155"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45155" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45156"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45156"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45156" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28421,7 +28424,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45155") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45156") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28433,8 +28436,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45155", "네이버페이": "/static/banks/naverpay.svg?v=45155", "토스페이": "/static/banks/tosspay.svg?v=45155" };
-      var src = map[nm] || "/static/logo.svg?v=45155";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45156", "네이버페이": "/static/banks/naverpay.svg?v=45156", "토스페이": "/static/banks/tosspay.svg?v=45156" };
+      var src = map[nm] || "/static/logo.svg?v=45156";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -28555,7 +28558,7 @@ try {
         if (st === 3) {
           var cb = $("req-prepaid");
           if (cb && !cb.checked) {
-            toast85("아래 [위 내용을 확인했어요]에 체크해야 결제할 수 있어요", "alert");
+            toast85("아래 [위 내용을 확인했어요]에 체크해 주세요", "alert");
             try { cb.scrollIntoView({ block: "center", behavior: "smooth" }); cb.focus({ preventScroll: true }); } catch (e) {}
             return;
           }
@@ -29596,7 +29599,7 @@ try {
     if (f.blocked) { toast(f.blocked_reason || "착오·대신 결제·입금 요청은 등록할 수 없어요", "alert"); return; }
     
     if (CF.res.from.status === "outside" || CF.res.to.status === "outside") {
-      toast("현재 서비스 지역(김포·검단) 밖이에요 · 김포·검단(인천 서구)에서만 이용할 수 있어요", "alert", 3200);
+      toast("김포·검단(인천 서구)에서만 이용할 수 있어요", "alert", 3200);
       return;
     }
     var a = CF.chosen.from, b = CF.chosen.to;
@@ -30194,8 +30197,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45155", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45155", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45156", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45156", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -30878,7 +30881,7 @@ try {
       try { if (typeof window.renderActiveMission === "function") window.renderActiveMission(); } catch (e) {}
       paintReserved89(true);
     } catch (e) {
-      toast("예약 픽을 잡지 못했어요 · 잠시 뒤 다시 시도해 주세요", "alert", 2800);
+      toast("예약 픽을 잡지 못했어요 · 잠시 뒤 다시 시도해요", "alert", 2800);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = "예약 픽으로 잡아두기"; }
     }
@@ -31036,7 +31039,7 @@ try {
       try { if (typeof window.renderActiveMission === "function") window.renderActiveMission(); } catch (e) {}
       paintReserved89(true);
     } catch (e) {
-      toast("출발을 알리지 못했어요 · 잠시 뒤 다시 시도해 주세요", "alert", 2800);
+      toast("출발을 알리지 못했어요 · 잠시 뒤 다시 시도해요", "alert", 2800);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = "출발 · 요청자에게 알리기"; }
       etaPreview89();
@@ -31763,7 +31766,7 @@ try {
       if (!res.ok || !d.ok) {
         toast91((d && d.error) || "위치 공유 링크를 만들지 못했어요", "alert", 3000);
         if (d && d.blocked === "runner_consent") {
-          toast91("픽러너가 진행 화면에서 [공유 허용]을 누르면 보낼 수 있어요", "honey", 3200);
+          toast91("픽러너가 [공유 허용]을 누르면 보낼 수 있어요", "honey", 3200);
         }
         return;
       }
@@ -31779,7 +31782,7 @@ try {
         try { await navigator.share({ title: "픽런 위치 공유", text: text }); } catch (e) {}
       }
       buzz91(12);
-      toast91("위치 공유 링크를 만들었어요 · 카톡·문자에 붙여넣어 보내세요", "arrive", 2800);
+      toast91("위치 링크 만듦 · 카톡·문자에 붙여넣어 보내요", "arrive", 2800);
       window.__v591ShareUrl = url;
       var m = $91("safe-link-modal");
       if (m) {
@@ -31819,7 +31822,7 @@ try {
       try { navigator.share({ title: "픽런 위치 공유", text: text }).catch(function () {}); return; } catch (e) {}
     }
     copyText91(url);
-    toast91("위치 공유 링크를 복사했어요 · 카톡·문자에 붙여넣어 주세요", "honey", 2400);
+    toast91("위치 링크 복사됨 · 카톡·문자에 붙여넣어 주세요", "honey", 2400);
   };
   function restoreSafeModal91() {
     window.__v591ShareUrl = "";
@@ -33529,7 +33532,7 @@ try {
     if (!cfg || !cfg.configured) return true;
     var okSdk = false;
     try { okSdk = (typeof prLoadPortoneSdk === "function") ? await prLoadPortoneSdk() : false; } catch (e) {}
-    if (!okSdk) { toast94("결제 모듈을 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요", "alert"); return false; }
+    if (!okSdk) { toast94("결제 모듈 오류 · 잠시 뒤 다시 눌러 주세요", "alert"); return false; }
     var paymentId = "pickrun-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
     var req = {
       storeId: cfg.store_id,
@@ -33576,7 +33579,7 @@ try {
       }
       return true;
     } catch (e) {
-      toast94("결제 확인 연결이 끊겼어요 · 잠시 뒤 다시 눌러 주세요", "alert");
+      toast94("결제 확인 연결 끊김 · 잠시 뒤 다시 눌러 주세요", "alert");
       return false;
     }
   };
@@ -33997,7 +34000,7 @@ try {
     prefs595.route_alert = { on: true, from: f ? String(f.value || "").trim() : "", to: t ? String(t.value || "").trim() : "", radius_m: rr ? Number(rr.value) || 1000 : 1000 };
     savePrefs595({ route_alert: prefs595.route_alert }).then(function () {
       paintCond595();
-      toast595("가는 길 조건을 저장했어요 · 조건에 맞는 픽이 올라오면 알려드려요", "honey", 2200);
+      toast595("가는 길 조건 저장 · 맞는 픽이 올라오면 알려드려요", "honey", 2200);
     });
   };
   window.v595PickCap = function (n, btn) {
@@ -34107,7 +34110,7 @@ try {
           try {
             if (localStorage.getItem("prBagNotice595") !== "1") {
               localStorage.setItem("prBagNotice595", "1");
-              setTimeout(function () { toast595("담기는 예약이 아니에요 · 먼저 수락한 픽러너가 가져가요", "fast", 2600); }, 120);
+              setTimeout(function () { toast595("담기는 예약 아님 · 먼저 수락한 픽러너가 가져가요", "fast", 2600); }, 120);
             }
           } catch (e) {}
           return r;
@@ -34535,14 +34538,14 @@ try {
       var _apply = window.applyPayMethod;
       if (typeof _apply === "function") {
         window.applyPayMethod = function () {
-          if (!feeConsented595()) { toast595("안심이용료 안내 확인에 체크해 주세요 · [내용 보기]로 확인할 수 있어요", "alert", 2600); return; }
+          if (!feeConsented595()) { toast595("안심이용료 확인에 체크해 주세요 · [내용 보기]", "alert", 2600); return; }
           return _apply.apply(this, arguments);
         };
       }
       var _confirm = window.confirmRequest;
       if (typeof _confirm === "function") {
         window.confirmRequest = function () {
-          if (!feeConsented595()) { toast595("안심이용료 안내 확인에 체크해 주세요 · [내용 보기]로 확인할 수 있어요", "alert", 2600); return; }
+          if (!feeConsented595()) { toast595("안심이용료 확인에 체크해 주세요 · [내용 보기]", "alert", 2600); return; }
           return _confirm.apply(this, arguments);
         };
       }
@@ -37578,7 +37581,7 @@ try {
     copy135(url, function (ok) {
       window.__v135CopyOk = !!ok;
       if (ok) toast135("픽 링크를 복사했어요");
-      else toast135("링크를 복사하지 못했어요 · 주소를 길게 눌러 복사해 주세요", "warn");
+      else toast135("링크 복사 실패 · 주소를 길게 눌러 주세요", "warn");
     });
     buzz135(8);
   };
@@ -37939,7 +37942,7 @@ try {
     var c = findCall135(curId); if (!c) return;
     var me = meUid135();
     if (c.owner_id === me) { toast135("본인이 맡긴 픽은 직접 잡을 수 없어요", "warn"); return; }
-    if (isSeed135(c)) { toast135("예시 픽은 잡을 수 없어요 · 실제 픽에서만 수락할 수 있어요", "warn"); return; }
+    if (isSeed135(c)) { toast135("예시 픽은 잡을 수 없어요 · 실제 픽에서만 수락해요", "warn"); return; }
     window.v135CloseMap(); window.v135CloseMore();
     var reserve = false;
     try { reserve = (typeof isReserveCall89 === "function") && !!isReserveCall89(c); } catch (e) {}
@@ -37954,7 +37957,7 @@ try {
     var inBag = false, before = 0;
     try { inBag = (typeof courseBasket !== "undefined" && courseBasket && courseBasket.indexOf(c.id) >= 0); before = (typeof courseBasket !== "undefined" && courseBasket) ? courseBasket.length : 0; } catch (e) {}
     dbg.inBag = inBag; dbg.before = before;
-    if (inBag) { toast135("이미 픽 가방에 담긴 픽이에요 · 가는 길에 한 번에 출발해요"); buzz135(8); return; }
+    if (inBag) { toast135("이미 픽 가방에 담긴 픽이에요"); buzz135(8); return; }
     try { if (typeof addToCourse === "function") addToCourse(c.id); else dbg.noAdd = true; } catch (e) { dbg.err = String(e && e.message || e); }
     var after = before;
     try { after = (typeof courseBasket !== "undefined" && courseBasket) ? courseBasket.length : before; } catch (e) {}
@@ -38999,7 +39002,7 @@ try {
         if (typeof window.cancelMinePick === "function") { window.cancelMinePick(c.id); return; }
       } catch (e) {}
       if (typeof window.askCancelMission80 === "function") { try { window.askCancelMission80(c.id); return; } catch (e2) {} }
-      toast139("삭제 확인 창을 열지 못했어요 · 잠시 뒤 다시 시도해 주세요", "alert");
+      toast139("삭제 확인 창을 못 열었어요 · 잠시 뒤 다시 시도해요", "alert");
     }, 300);
   };
 
@@ -39958,7 +39961,7 @@ try {
     var bar = $145("pr-chat-reply-bar"); if (bar) bar.hidden = false;
     window.prChatReactClose145();
     setTimeout(function () { var inp = $145("chat-input"); if (inp && inp.focus) { try { inp.focus(); } catch (e) {} } }, 240);
-    toast145("입력창 위에 인용 바를 띄웠어요 · 답장을 적어 주세요", "honey", 1800);
+    toast145("인용 바를 띄웠어요 · 답장을 적어 주세요", "honey", 1800);
   };
   window.prChatReplyClear145 = function () { window.__pcrReply145 = null; var bar = $145("pr-chat-reply-bar"); if (bar) bar.hidden = true; };
   window.prChatReactMap145 = function () {
@@ -40199,7 +40202,7 @@ try {
 })();
 
 
-/* v4.5.155 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.156 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
 (function () {
   "use strict";
 
@@ -40290,7 +40293,7 @@ try {
   };
 })();
 
-/* v4.5.155 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
+/* v4.5.156 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
 (function () {
   "use strict";
   function $150(id) { return document.getElementById(id); }
@@ -40378,7 +40381,7 @@ try {
     try { if (typeof window.updateFeeGuide === "function") window.updateFeeGuide(); } catch (e) {}
     try { if (typeof window.reqBarSync === "function") window.reqBarSync(); } catch (e) {}
     try { if (typeof window.paintWizard79 === "function") window.paintWizard79(); } catch (e) {}
-    try { if (typeof window.showToast === "function") window.showToast("선택한 물건을 비웠어요 · 직접 적거나 다시 골라 주세요", "honey", 1800); } catch (e) {}
+    try { if (typeof window.showToast === "function") window.showToast("선택한 물건을 비웠어요 · 직접 적거나 다시 골라요", "honey", 1800); } catch (e) {}
   };
 
   /* 직접 적어 물건 이름이 달라지면 배지는 조용히 사라진다. */
@@ -40451,7 +40454,7 @@ try {
 })();
 
 /*@@PR147:SCRIPT:138:IGlkPSJ2NDUxNTEtc2NyaXB0Ig==@@*/
-/* v4.5.155 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
+/* v4.5.156 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
 (function () {
   "use strict";
   window.__v151Slim = true;
@@ -40653,7 +40656,7 @@ try {
 })();
 
 /*@@PR147:SCRIPT:140:IGlkPSJ2NDUxNTQtc2NyaXB0Ig==@@*/
-/* v4.5.155 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
+/* v4.5.156 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
    ② 위치 권한 사전 안내 시트(시작하기·첫 나침반 탭 전 1회) ③ 올리기 2단계 정리(무엇을 보낼까요? 제목 · 입력칸 아래 빠른 버튼 · 사진 추가(선택) · 자세히 설정 1줄 접기 · 조용한 경고) */
 (function () {
   "use strict";
@@ -41106,7 +41109,7 @@ try {
   } catch (e) {}
 })();
 
-/* v4.5.155 — 공식 색 토큰 단일 진실 원천 + 지도 겹침/경로선/도착 핀 통일
+/* v4.5.156 — 공식 색 토큰 단일 진실 원천 + 지도 겹침/경로선/도착 핀 통일
    1) 색 토큰을 window.PR_COLOR_TOKENS_154로 노출 2) 숨긴 중복 반경 칩(m46-radius) 접근성 정리
    3) 지도 경로선 색은 prRouteColor()가 #032456 한 곳에서 내려줍니다(4곳 모두 weight 5 + 흰 외곽 2px). */
 (function () {
@@ -41123,7 +41126,7 @@ try {
   try { document.documentElement.setAttribute("data-color-unity", "154"); } catch (e) {}
 })();
 
-/* v4.5.155 — 대기업 디테일 마감 · 색 규칙 완성
+/* v4.5.156 — 대기업 디테일 마감 · 색 규칙 완성
    1) 홈·올리기 1단계 출발/도착 색 규칙 통일 — 미리보기 지도 경로선 #032456 + 흰 외곽 · 도착 핀 골드 + 네이비 1.5px 외곽선
    2) 상세 미니 지도(v135 SVG) 도착 말풍선 1.5px #032456 외곽선  3) 선택한 물건 배지 점 #032456
    4) 픽존 지도에서는 새로고침 토스트가 상단(검색창 아래)에 떠서 빈 카드 버튼과 겹치지 않음 */
@@ -41158,6 +41161,21 @@ try {
     if (_me && window.MutationObserver) new MutationObserver(syncMapToastTop155).observe(_me, { attributes: true, attributeFilter: ["class"] });
   } catch (e) {}
   window.PR_COLOR_TOKENS_155 = window.PR_COLOR_TOKENS_154 || {
+    navy: "#032456", gold: "#FEBC0B", goldSoft: "#FFF4D6", goldInk: "#8A5A00",
+    cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
+    surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
+  };
+})();
+
+
+/* v4.5.156 — 핀포인트 마감 4건
+   1) 픽존 지도 선택 핀 딱 1개만 골드 말풍선 강조 (클릭·전환 때 sel 1개 유지)
+   2) 하단 선택 카드 [상세 보기] 딥네이비 바탕 + 흰 글씨  3) [빠름] 배지 골드 강조
+   4) 둘러보기 토스트 문구를 한 줄에 맞게 정리 */
+(function () {
+  "use strict";
+  try { document.documentElement.setAttribute("data-color-unity", "156"); } catch (e) {}
+  window.PR_COLOR_TOKENS_156 = window.PR_COLOR_TOKENS_155 || {
     navy: "#032456", gold: "#FEBC0B", goldSoft: "#FFF4D6", goldInk: "#8A5A00",
     cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
     surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
