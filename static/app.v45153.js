@@ -41,7 +41,7 @@
     return Math.round((p - Math.round(p * 0.11)) / 10) * 10;
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.152");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.153");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7576,7 +7576,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45152", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45153", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8165,7 +8165,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45152" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45153" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10059,7 +10059,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45152" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45153" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12674,7 +12674,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.152 업데이트 · 친절한 4장 이용 가이드 · 위치 권한 안내 · 올리기 2단계 정리", d: "2026.12.23", n: true,
+    { t: "v4.5.153 업데이트 · 이용 가이드 4장 시그니처 마감", d: "2026.12.23", n: true,
+      b: "1) 처음 보이는 4장 이용 가이드를 픽런만의 시그니처 화면으로 다듬었습니다. 맨 위 왼쪽에 픽런 로고와 이름, 지금 몇 번째 장인지 알려 주는 조용한 번호 표시를 두고 오른쪽에 건너뛰기를 나란히 놓았습니다. 2) 위쪽에 어색하게 비어 있던 공간을 줄여 미니 화면을 시선이 먼저 닿는 위쪽 가운데로 올리고, 뒤 바탕에는 아주 옅은 네이비와 골드 빛 번짐, 얇은 테두리와 부드러운 그림자를 더했습니다. 3) 4장의 미니 화면을 조금 더 크게 키워 버튼·금액·사진 확인 카드가 한눈에 들어오도록 다듬었습니다. 문구와 다음·시작하기·건너뛰기·스와이프 동작은 그대로입니다.",
+      k: ["이용 가이드 마감", "픽런 로고 헤더", "1 / 4 번호", "미니 화면 확대"] },
+    { t: "v4.5.152 업데이트 · 친절한 4장 이용 가이드 · 위치 권한 안내 · 올리기 2단계 정리", d: "2026.12.23", n: false,
       b: "1) 처음 오신 분께 픽런 쓰는 법을 4장으로 차근차근 알려 드리는 이용 가이드를 띄웁니다. 출발지·도착지 입력, 물건 고르기, 투명한 요금, 실시간 진행 확인 순서이고, 오른쪽 위 건너뛰기와 내 정보의 이용 가이드 다시 보기로 언제든 넘기거나 다시 볼 수 있습니다. 2) 위치를 처음 요청하기 전에 왜 위치가 필요한지 먼저 부드럽게 안내하는 시트를 띄웁니다. 다음을 누르면 평소처럼 위치를 받고, 나중에 할게요를 누르면 강요하지 않습니다. 3) 픽 올리기 2단계는 무엇을 보낼까요? 제목과 자주 쓰는 물건 버튼(서류·열쇠·작은 물건·장보기)을 입력칸 바로 아래에 두어 스크롤 없이 누를 수 있게 정리했습니다. 물건을 채우기 전에 먼저 뜨던 경고는 다음을 누를 때만 보이고, 무게·인원·속도·예약 할인은 자세히 설정 하나로 접어 두었습니다. 4) 하단 안내 문구에서 빠진 구분점을 바로잡았습니다.",
       k: ["4장 이용 가이드", "위치 권한 안내", "2단계 정리", "빠른 물건 버튼"] },
     { t: "v4.5.151 업데이트 · 초슬림 2줄 픽 카드 · 한 화면 4~5건 · 반경 막대 즉시 표시", d: "2026.12.23", n: false,
@@ -12957,7 +12960,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.152")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.153")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -23561,7 +23564,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.152") + " · 캐시 pickrun-shell-v152";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.153") + " · 캐시 pickrun-shell-v153";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -27924,7 +27927,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45152", "네이버페이": "/static/banks/naverpay.svg?v=45152", "토스페이": "/static/banks/tosspay.svg?v=45152" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45153", "네이버페이": "/static/banks/naverpay.svg?v=45153", "토스페이": "/static/banks/tosspay.svg?v=45153" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -27934,7 +27937,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45152";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45153";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28394,9 +28397,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45152"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45152"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45152" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45153"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45153"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45153" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28412,7 +28415,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45152") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45153") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28424,8 +28427,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45152", "네이버페이": "/static/banks/naverpay.svg?v=45152", "토스페이": "/static/banks/tosspay.svg?v=45152" };
-      var src = map[nm] || "/static/logo.svg?v=45152";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45153", "네이버페이": "/static/banks/naverpay.svg?v=45153", "토스페이": "/static/banks/tosspay.svg?v=45153" };
+      var src = map[nm] || "/static/logo.svg?v=45153";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30185,8 +30188,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45152", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45152", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45153", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45153", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -40189,7 +40192,7 @@ try {
 })();
 
 
-/* v4.5.152 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.153 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
 (function () {
   "use strict";
 
@@ -40280,7 +40283,7 @@ try {
   };
 })();
 
-/* v4.5.152 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
+/* v4.5.153 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
 (function () {
   "use strict";
   function $150(id) { return document.getElementById(id); }
@@ -40441,7 +40444,7 @@ try {
 })();
 
 /*@@PR147:SCRIPT:138:IGlkPSJ2NDUxNTEtc2NyaXB0Ig==@@*/
-/* v4.5.152 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
+/* v4.5.153 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
 (function () {
   "use strict";
   window.__v151Slim = true;
@@ -40642,8 +40645,8 @@ try {
   setInterval(syncRadius151, 500);
 })();
 
-/*@@PR147:SCRIPT:140:IGlkPSJ2NDUxNTItc2NyaXB0Ig==@@*/
-/* v4.5.152 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
+/*@@PR147:SCRIPT:140:IGlkPSJ2NDUxNTMtc2NyaXB0Ig==@@*/
+/* v4.5.153 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
    ② 위치 권한 사전 안내 시트(시작하기·첫 나침반 탭 전 1회) ③ 올리기 2단계 정리(무엇을 보낼까요? 제목 · 입력칸 아래 빠른 버튼 · 사진 추가(선택) · 자세히 설정 1줄 접기 · 조용한 경고) */
 (function () {
   "use strict";
@@ -40668,6 +40671,8 @@ try {
     var btn = $("v152-ob-next");
     if (track) track.style.transform = "translate3d(" + (-25 * obIdx) + "%, 0, 0)";
     dots.forEach(function (d, i) { d.classList.toggle("on", i === obIdx); });
+    var step = $("v152-ob-step");
+    if (step) step.textContent = (obIdx + 1) + " / " + SLIDES;
     if (nextT) nextT.textContent = obIdx === SLIDES - 1 ? "시작하기" : "다음";
     if (btn) btn.setAttribute("aria-label", obIdx === SLIDES - 1 ? "픽런 시작하기" : "다음 장 보기");
     qa("#v152-ob-track > .v152-ob-slide").forEach(function (sec, i) {
