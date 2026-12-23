@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45149") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45150") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45149") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45150") format("woff2");
   }
   
 
@@ -24694,8 +24694,7 @@ body.v592-home-empty #tab-calls > .home-biz-link { margin-bottom: 8px !important
 #tab-request #photo-clear.photo-clear,
 .my-wallet .ms-ledger,
 .my-sum-card .ms-ledger,
-.v122-restore,
-#v591-nudge .v591-nd-wait {
+.v122-restore {
   color: #0F1E3C !important;
   font-weight: 700 !important;
   opacity: 1 !important;
@@ -24722,7 +24721,8 @@ body.v592-home-empty #tab-calls > .home-biz-link { margin-bottom: 8px !important
 #auth-modal .auth-browse,
 #consent-modal .cs-view,
 #notif-modal .v119-restore,
-.vpm-ai button {
+.vpm-ai button,
+#v591-nudge .v591-nd-wait {
   color: #6B7280 !important;
   opacity: 1 !important;
   text-decoration-line: underline !important;
@@ -26105,7 +26105,7 @@ body.rate145-on #toast.toast { bottom: calc(176px + env(safe-area-inset-bottom))
 #tab-map.map46 .m46-search { transform: translateZ(0); }
 
 
-/* v4.5.149 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.150 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
 @keyframes v149AimSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes v149AddrIn { 0% { opacity: 0.28; transform: translate3d(0, 2px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes v149ManualIn { 0% { opacity: 0; transform: translate3d(0, 12px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -26149,4 +26149,145 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
   .w79-panel.v149-manual-in { animation: none !important; }
   #v589-start.v149-manual-out .v589-sh,
   #v589-start.v149-manual-out::before { transition-duration: 0.01s !important; }
+}
+
+/* v4.5.150 — 올리기 화면 5건 정리 */
+/* 1) 픽 올리기 1단계 — 3단계 안내 바가 스크롤해도 위 머리글 아래 또렷하게 머무름 */
+#w79-progress {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 22 !important;
+  margin: 0 0 6px !important;
+  padding: 10px 16px 12px !important;
+  background: #F4F5F7 !important;
+  border-radius: 0 !important;
+}
+#w79-wizard > #v567-req-warn { margin: 8px 16px 0 !important; }
+.v150-item-badge {
+  display: flex !important; align-items: center; gap: 6px;
+  width: fit-content !important; max-width: calc(100% - 32px);
+  margin: 8px 16px 6px !important; padding: 8px 12px 8px 10px !important;
+  border-radius: 999px !important; border: 1px solid #2563EB !important;
+  background: #F3F7FF !important; color: #032456 !important;
+  font-family: inherit !important; font-size: 13px !important; font-weight: 700 !important;
+  letter-spacing: -0.01em; line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.14) !important;
+  cursor: pointer; text-align: left;
+}
+.v150-item-badge:active { transform: scale(0.97); background: #E8F0FF !important; }
+.v150-item-badge.hidden { display: none !important; }
+.v150-item-badge svg { width: 16px !important; height: 16px !important; flex: 0 0 16px !important; display: block; }
+.v150-item-badge b { color: #032456 !important; font-weight: 800 !important; }
+.v150-item-badge .v150-ix { margin-left: 2px; font-size: 11.5px !important; font-weight: 600 !important; color: #6B7280 !important; }
+
+/* 3) 5분 연결 안내 시트 — 더 기다릴게요는 차분한 2순위 회색 링크 · 중복 닫기 제거 · 총액 3px 골드 밑줄 · 추천 인상 버튼 네이비 1px */
+#v591-nudge .v591-nd-wait {
+  color: #6B7280 !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+  text-decoration-line: underline !important;
+  text-decoration-color: #CBD5E1 !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px !important;
+  text-decoration-skip-ink: none !important;
+}
+#v591-nudge .v591-nd-cancel { display: none !important; }
+#v591-nudge .v591-nd-amt b.v591-nd-total {
+  position: relative !important; display: inline-block !important;
+  color: #111827 !important; font-weight: 800 !important; padding-bottom: 2px;
+  z-index: 0;
+}
+#v591-nudge .v591-nd-amt b.v591-nd-total::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px;
+  border-radius: 2px; background: #FEBC0B; z-index: -1;
+}
+#v591-nudge .v591-nd-chip[data-delta="1000"] {
+  border: 1px solid #032456 !important;
+  color: #032456 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgba(3, 36, 86, 0.10) !important;
+}
+#v591-nudge .v591-nd-chip[data-delta="1000"]:active { background: #F3F7FF !important; border-color: #032456 !important; }
+
+/* 4) 하단 토스트 — 딥 네이비 한 줄 슬림 알약 · 골드 체크 (회색 원 제거) */
+#toast.toast, .toast {
+  border-radius: 9999px !important;
+  background: #032456 !important;
+  min-height: 42px !important; height: auto !important;
+  padding: 0 16px 0 13px !important;
+  gap: 8px !important;
+  max-width: calc(100vw - 32px) !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  box-shadow: 0 8px 20px rgba(3, 36, 86, 0.26) !important;
+}
+#toast.toast .toast-msg {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  -webkit-line-clamp: unset !important;
+  min-width: 0;
+}
+#toast.toast .toast-msg, #toast.toast .toast-msg b, #toast.toast .toast-msg span {
+  color: #FFFFFF !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+#toast.toast .toast-msg .tm-1,
+#toast.toast .toast-msg .tm-2 { display: inline !important; margin: 0 !important; font-weight: 700 !important; }
+#toast.toast .toast-msg .tm-2 { color: #FFFFFF !important; }
+#toast.toast .toast-badge {
+  background: transparent !important;
+  width: 20px !important; height: 20px !important; flex: 0 0 20px !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+#toast.toast .toast-badge svg, #toast.toast .toast-badge .duo, #toast.toast .toast-badge img {
+  width: 19px !important; height: 19px !important;
+  --i1: #FEBC0B !important; --i2: #FEBC0B !important; color: #FEBC0B !important;
+}
+
+/* 5) 픽존 지도 반경 막대 — 회색 둥근 트랙(12px·4px 여백) 위에 5칸이 꽉 차게 · 300m 칩은 홈 필터와 같은 코발트 블루 1px */
+#tab-map .bp-presets,
+#boundary-panel.slim.radius-open .bp-presets {
+  display: flex !important; align-items: center !important; gap: 3px !important;
+  width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+  margin: 6px 0 0 !important;
+  padding: 4px !important;
+  background: #F2F4F6 !important;
+  border-radius: 12px !important;
+}
+#tab-map .bp-presets button,
+#boundary-panel.slim .bp-presets button {
+  flex: 1 1 0 !important; min-width: 0 !important; width: auto !important;
+  height: 32px !important; margin: 0 !important; padding: 0 !important;
+  border-radius: 9px !important; border: 1px solid transparent !important;
+  background: #FFFFFF !important; color: #4E5968 !important;
+  font-family: inherit !important; font-size: 12.5px !important; font-weight: 700 !important;
+  box-shadow: none !important;
+}
+#tab-map .bp-presets button.active,
+#boundary-panel.slim .bp-presets button.active {
+  background: #032456 !important; border-color: #032456 !important; color: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(3, 36, 86, 0.26) !important;
+}
+#tab-map.map46 .m46-tabs .m46-radius,
+.m46-tabs .m46-radius,
+#tab-map.map46 .m46-radius {
+  background: #FFFFFF !important;
+  border: 1px solid #2563EB !important;
+  color: #032456 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08) !important;
+}
+#tab-map.map46 .m46-tabs .m46-radius span,
+.m46-tabs .m46-radius span { color: #032456 !important; font-weight: 700 !important; opacity: 1 !important; }
+#tab-map.map46 .m46-tabs .m46-radius:active,
+.m46-tabs .m46-radius:active { background: #F3F7FF !important; border-color: #2563EB !important; }
+#tab-map.map46 .m46-tabs .m46-radius[aria-expanded="true"] {
+  background: #FFFFFF !important; border-color: #2563EB !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }

@@ -35,7 +35,7 @@ BRAND_FILES = ("kakaotalk.svg", "instagram-dm.svg", "sms.svg", "kakao-bubble.svg
 
 
 def _rehydrate147(html, client):
-    """v4.5.149 — 분리된 /static/app.v45149.css · app.v45149.js 를 원래 인라인 블록 자리로 되돌린 '검사용 사본'.
+    """v4.5.150 — 분리된 /static/app.v45150.css · app.v45150.js 를 원래 인라인 블록 자리로 되돌린 '검사용 사본'.
 
     실제 전송 HTML 은 인라인 <style>/<script> 없이 312KB(마커 <!--p147:n--> 자리)만 남습니다.
     기존 검사 1,894건은 인라인 블록(<style id="...">/<script id="...">)을 전제로 하므로,
@@ -43,8 +43,8 @@ def _rehydrate147(html, client):
     """
     import base64 as _b64
     try:
-        assets = {"STYLE": client.get("/static/app.v45149.css").get_data(as_text=True),
-                  "SCRIPT": client.get("/static/app.v45149.js").get_data(as_text=True)}
+        assets = {"STYLE": client.get("/static/app.v45150.css").get_data(as_text=True),
+                  "SCRIPT": client.get("/static/app.v45150.js").get_data(as_text=True)}
     except Exception:
         return html
     blocks = {}
@@ -67,9 +67,9 @@ def _rehydrate147(html, client):
         return "<%s%s>%s</%s>" % (tag, attrs, content, tag)
 
     v = re.sub(r"<!--p147:(\d+)-->", _sub, html)
-    v = v.replace('<link rel="stylesheet" href="/static/app.v45149.css?v=45149">\n', "")
-    v = v.replace('<link rel="preload" as="script" href="/static/app.v45149.js?v=45149">\n', "")
-    v = v.replace('<script src="/static/app.v45149.js?v=45149"></script>\n', "")
+    v = v.replace('<link rel="stylesheet" href="/static/app.v45150.css?v=45150">\n', "")
+    v = v.replace('<link rel="preload" as="script" href="/static/app.v45150.js?v=45150">\n', "")
+    v = v.replace('<script src="/static/app.v45150.js?v=45150"></script>\n', "")
     return v
 
 
@@ -133,19 +133,19 @@ def client_checks():
 
     r = c.get("/")
     body = r.get_data(as_text=True)
-    body_real = body  # v4.5.149 실제 전송 HTML(인라인 CSS/JS 없음 · 312KB · 마커 포함)
+    body_real = body  # v4.5.150 실제 전송 HTML(인라인 CSS/JS 없음 · 312KB · 마커 포함)
     body = _rehydrate147(body, c)  # 분리 전 인라인 블록을 되살린 검사용 사본(기존 검사 유지)
     check("GET / → 200", r.status_code == 200, f"{r.status_code}")
     check("메인 화면에 브랜드 표기", "픽런" in body and "PickRun" in body)
     check("로고 경로 /static/logo.svg", '/static/logo.svg' in body and '/static/logo.png' not in body)
-    check("PWA manifest 연결", '<link rel="manifest" href="/manifest.json?v=45149">' in body
+    check("PWA manifest 연결", '<link rel="manifest" href="/manifest.json?v=45150">' in body
           and '/static/manifest.json' in c.get('/sw.js').get_data(as_text=True))
     check("apple-mobile-web-app-capable 메타", "apple-mobile-web-app-capable" in body)
 
     # ── v4.4.0 픽런(PickRun) 리브랜딩 · SNS·메신저 링크 미리보기 ──
     head = body.split("</head>", 1)[0]
-    OG_IMG = "https://pickrun.kr/static/og-image.png?v=45149"
-    check("OG: og:image = og-image.png?v=45149 (1200×630 가로형)",
+    OG_IMG = "https://pickrun.kr/static/og-image.png?v=45150"
+    check("OG: og:image = og-image.png?v=45150 (1200×630 가로형)",
           f'<meta property="og:image" content="{OG_IMG}">' in head, OG_IMG)
     check("OG: og:image:alt = 픽런(PickRun) · 동네 가는 길 심부름",
           '<meta property="og:image:alt" content="픽런(PickRun) · 동네 가는 길 심부름">' in head)
@@ -762,7 +762,7 @@ def client_checks():
     check("연동 준비 API: PG·지도·PASS·050 4종(키 없으면 미연동)",
           r.status_code == 200 and set(items) == {"portone", "kakao_map", "pass_auth", "safe_number"}
           and all(v.get("configured") is False for v in items.values()), str(items))
-    check("앱 버전 4.5.149", (c.get("/healthz").get_json() or {}).get("version") == "4.5.149",
+    check("앱 버전 4.5.150", (c.get("/healthz").get_json() or {}).get("version") == "4.5.150",
           str((c.get("/healthz").get_json() or {}).get("version")))
 
     r = c.get("/api/calls/demo_talk_1/chat")
@@ -1515,8 +1515,8 @@ def client_checks():
           and "border-radius: 9px" in css_block(".rct-pin")
           and "height: 22px" in css_block(".rct-chip"))
     check("v4.5.59 캐시 키 갱신(버전·서비스워커·og 이미지)",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and "/static/icons/icon-512.png?v=45149" in body)
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and "/static/icons/icon-512.png?v=45150" in body)
     _ppl102 = body.split('id="people-presets"')[1].split("</div>")[0] if 'id="people-presets"' in body else ""
     check("v4.5.9 2) 필요 인원 UI — v4.5.109 1명만 선택(2명 큰 짐·기타 제거) · 2명 이상 공동 운반·전문 이사 불가 안내",
           'id="people-presets"' in body and "1명" in _ppl102 and "2명" not in _ppl102 and "기타" not in _ppl102
@@ -1585,7 +1585,7 @@ def client_checks():
 
     r = c.get("/sw.js")
     sw_body = r.get_data(as_text=True)
-    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v149" in sw_body,
+    check("/sw.js 본문 = app.py 내장 SW_JS (v46)", sw_body == pickrun.SW_JS and "pickrun-shell-v150" in sw_body,
           f"{len(sw_body)}자")
     check("서비스워커 캐시에 실물 사진 포함",
           all(f"/static/{n}.jpg" in sw_body for n in ("item_chair", "item_cake", "item_appliance")))
@@ -1596,11 +1596,11 @@ def client_checks():
         for f in files:
             if os.path.splitext(f)[1].lower() in (".js", ".sh", ".bat", ".exe", ".cmd", ".msi", ".vbs", ".scr"):
                 _rel = os.path.relpath(os.path.join(root, f), HERE)
-                # v4.5.149 — 분리된 앱 자산 static/app.v45149.js 하나만 허용(나머지 차단 확장자 0 유지)
-                if _rel.replace(os.sep, "/") == "static/app.v45149.js":
+                # v4.5.150 — 분리된 앱 자산 static/app.v45150.js 하나만 허용(나머지 차단 확장자 0 유지)
+                if _rel.replace(os.sep, "/") == "static/app.v45150.js":
                     continue
                 blocked.append(_rel)
-    check("패키지에 .js/.sh/.exe 등 차단 확장자 없음 (v4.5.149 분리 자산 static/app.v45149.js 1개만 예외)", not blocked, ", ".join(blocked) or "없음")
+    check("패키지에 .js/.sh/.exe 등 차단 확장자 없음 (v4.5.150 분리 자산 static/app.v45150.js 1개만 예외)", not blocked, ", ".join(blocked) or "없음")
 
     # ══════════ v4.5.14 완벽본 전수 검사 ══════════
     check("v4.5.14 수수료 11% · 수령 89% 상수", pickrun.COMMISSION_RATE == 0.11
@@ -1748,20 +1748,20 @@ def client_checks():
           and "animation: v129SplashLock 1.5s both;" in body)
     splash_slice = body.split('<div id="splash"', 1)[-1].split("</div>", 1)[0]
     check("v4.5.37 오프닝 로고 = 헤더와 같은 SVG 벡터 로고(10배 확대에도 선명)",
-          '<span class="logo-badge"><img src="/static/logo.svg?v=45149"' in body
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104"' in splash_slice
-          and '<link rel="preload" as="image" href="/static/logo.svg?v=45149"' in body)
+          '<span class="logo-badge"><img src="/static/logo.svg?v=45150"' in body
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104"' in splash_slice
+          and '<link rel="preload" as="image" href="/static/logo.svg?v=45150"' in body)
     check("v4.5.16 정보 배지 앞 주황 점 제거(김포·검단 오픈·건수·경로 추천·+5분)",
           "display: none !important; content: none !important" in body
           and ".badge.route::before, .badge.golla::before" in body
           and ".count-pill::before," in body and ".cc-time.match::before" in body)
-    check("v4.5.16 브랜드 · 결제 카드 · 에스크로 1줄 (v4.5.149 카드 결제 1종·결제 연동 준비 중)",
+    check("v4.5.16 브랜드 · 결제 카드 · 에스크로 1줄 (v4.5.150 카드 결제 1종·결제 연동 준비 중)",
           'id="pp-card"' in body and 'class="pp-badge"' in body
           and "정식 오픈 후 결제금은 픽 완료 확인 때까지 안전하게 보관 후 정산해요" in body
           and "function openPaySheet" in body and "카드 결제 1종" in body)
     check("v4.5.59 충전 강제 없음 · 과장 문구 없음", "선불 충전을 강제하지 않" in terms
           and "픽런페이" in body and "1초 결제" not in body)
-    check("v4.5.149 결제 수단 카드 결제 1종 리스트 — payMethods()가 신용·체크카드 하나만 · 간편결제 원터치 칩 미노출",
+    check("v4.5.150 결제 수단 카드 결제 1종 리스트 — payMethods()가 신용·체크카드 하나만 · 간편결제 원터치 칩 미노출",
           'return [{ key: "card", name: "신용·체크카드" }];' in body
           and "function renderPayList" in body and 'id="pp-list"' in body
           and "function payMethods" in body and "PAY_ICON" in body
@@ -1854,7 +1854,7 @@ def client_checks():
 
     # ── v4.5.16 API ────────────────────────────────────────
     pay = (c.get("/api/pay").get_json() or {})
-    check("v4.5.149 /api/pay 카드 결제 1종 · 에스크로 · 번개픽 배분",
+    check("v4.5.150 /api/pay 카드 결제 1종 · 에스크로 · 번개픽 배분",
           pay.get("brand") == "픽런페이" and len(pay.get("methods", [])) == 1
           and pay["methods"][0].get("name") == "신용·체크카드"
           and pay.get("flash") == {"extra": 1000, "picker_bonus": 800, "platform": 200}
@@ -1965,7 +1965,7 @@ def client_checks():
           and "놓으면 새 픽을 불러와요" in body and "놓으면 새로고침" in body and "navigator.vibrate(9)" in body
           and "[14, 44, 18]" not in body
           and "overscroll-behavior-y: contain" in body)
-    check("v4.5.149 ③ 당겨서 새로고침 = 골드 원형 프로그레스 링(SVG stroke-dashoffset 59.06) + 얇은 골드 체크 1개(pathLength=1 스르륵) · 옛 12갈래·점 2개 0",
+    check("v4.5.150 ③ 당겨서 새로고침 = 골드 원형 프로그레스 링(SVG stroke-dashoffset 59.06) + 얇은 골드 체크 1개(pathLength=1 스르륵) · 옛 12갈래·점 2개 0",
           'class="ptr-spin" id="ptr-spin"' in body and 'viewBox="0 0 24 24"' in body
           and 'class="ptr-ring" id="ptr-ring"' in body and 'stroke-dasharray="59.06" stroke-dashoffset="59.06"' in body
           and 'class="ptr-check" aria-hidden="true"><svg class="ptr-check-svg"' in body
@@ -2113,7 +2113,7 @@ def client_checks():
           and pub2.get("mine") is None)
 
     # ══ v4.5.16 대기업 기본 라인 — 로그인·계정·차단·공지·정책·문의 ══
-    check("v4.5.57 로그인 시트 = 지금 되는 [닉네임으로 시작]만 선명 · 카카오·휴대폰·구글은 한 줄 안내 (v4.5.149 숨은 체크박스 3개 삭제 · 만 19세·필수동의 유지)",
+    check("v4.5.57 로그인 시트 = 지금 되는 [닉네임으로 시작]만 선명 · 카카오·휴대폰·구글은 한 줄 안내 (v4.5.150 숨은 체크박스 3개 삭제 · 만 19세·필수동의 유지)",
           'id="auth-area-grid"' not in body and 'id="auth-nick-start"' in body
           and "카카오·휴대폰·구글 로그인은 정식 오픈 예정" in body
           and "정식 오픈 때 열려요" not in body and "카카오로 3초 시작" not in body
@@ -2209,8 +2209,8 @@ def client_checks():
           and 'keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"]' in body
           and "내가 가는 길만" in body and "내가 가는 길 경로 입력하기" in body)
     check("v4.5.59 공지사항 최신 = v4.5.59 · 푸터·서비스워커 버전 일치",
-          "앱 업데이트 안내" in body and "pickrun-shell-v149" in pickrun.SW_JS
-          and pickrun.APP_VERSION == "4.5.149" and 't: "v4.5.80 업데이트' in body)
+          "앱 업데이트 안내" in body and "pickrun-shell-v150" in pickrun.SW_JS
+          and pickrun.APP_VERSION == "4.5.150" and 't: "v4.5.80 업데이트' in body)
 
     check("v4.5.16 내 계정 관리(로그아웃 · 회원 탈퇴 확인 모달 · 수신/위치 동의 토글)",
           'id="account-modal"' in body and "function logoutAccount" in body
@@ -2827,7 +2827,7 @@ def client_checks():
           "픽런 | 사업자정보확인" in body and "(주)픽런" not in body
           and "654-05-03925" in body and 'ev.key !== "Escape"' in body)
     check("v4.5.59 버전 통일 · 전 버튼 검증 배선",
-          pickrun.APP_VERSION == "4.5.149" and "pickgo-shell" not in body
+          pickrun.APP_VERSION == "4.5.150" and "pickgo-shell" not in body
           and "function renderCourseFloat" in body and "function geoForPlace" in body)
 
     # ══════════════════════════════════════════════════════════
@@ -3097,10 +3097,10 @@ def client_checks():
           "function busyStart" in body and "function busyEnd" in body
           and "function busyBtn" in body and "busyStart(\"confirm-request\")" in body
           and "busyStart(\"advance:\" + id)" in body and ".is-busy" in body)
-    check("v4.5.59 버전 통일 = APP_VERSION · ?v=45149 · shell-v63",
-          f"PickRun v{pickrun.APP_VERSION} · 김포·검단구·서해구 서비스" in body and "?v=45149" in body
+    check("v4.5.59 버전 통일 = APP_VERSION · ?v=45150 · shell-v63",
+          f"PickRun v{pickrun.APP_VERSION} · 김포·검단구·서해구 서비스" in body and "?v=45150" in body
           and "?v=4534" not in body and "앱 업데이트 안내" in body
-          and "pickrun-shell-v149" in pickrun.SW_JS)
+          and "pickrun-shell-v150" in pickrun.SW_JS)
 
     # ══════════ v4.5.29 슈퍼 울트라 — 2층 구조 · 큰 경로 입력 · 2열 픽 카드 ══════════
     zone_mine_block = body.split('<div class="zone-mine"', 1)[-1].split('class="zone-live"', 1)[0]
@@ -3187,7 +3187,7 @@ def client_checks():
     check("v4.5.51 [8] 핵심 행동 진동 — 이동수단·담기·출발·완료 + 새로고침 임계 8~10ms 1회",
           "if (mode !== transitMode) buzz(16);" in body and "buzz(18);" in body
           and "if (armed) { buzz(9); }" in body and "[14, 44, 18]" not in body)
-    check("v4.5.51 [9] 당겨서 새로고침 56px · 76px 고무줄 · 0.36s 스프링 복귀 · v4.5.149 골드 링 회전·체크 그려짐",
+    check("v4.5.51 [9] 당겨서 새로고침 56px · 76px 고무줄 · 0.36s 스프링 복귀 · v4.5.150 골드 링 회전·체크 그려짐",
           "const TRIGGER = 56" in body and "const MAX_PULL = 76" in body
           and "overscroll-behavior-y: contain" in body
           and "cubic-bezier(0.22, 1.2, 0.36, 1)" in body
@@ -3211,7 +3211,7 @@ def client_checks():
           and "동의하고 입장하기" in body and "auth-flash" in body)
     check("v4.5.32 ③ 은행 10곳 = 공식 CI 파일 내장(/static/banks/*.svg)",
           "const PAYOUT_BANKS" in body
-          and body.count("/static/banks/${b.f}?v=45149") == 1
+          and body.count("/static/banks/${b.f}?v=45150") == 1
           and 'class="bt-logo" aria-hidden="true"' in body
           and ".bank-tile .bt-logo img { width: 30px" in body
           and "svg: `<svg viewBox" not in body.split("const PAYOUT_BANKS")[1].split("];")[0])
@@ -3344,10 +3344,10 @@ def client_checks():
           and '"켜짐 · 맑은 띠딩~ 소리와 10ms 톡"' not in body
           and 'id="sound-sub">최종 완료·중요 알림 소리와 진동을 켜요</span>' in body
           and '"픽·톡 알림음 `띠딩~` 과 가벼운 진동을 켜요"' not in body)
-    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=45149 · 최신 공지 1건(n:true)",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and "?v=45149" in body and "?v=4534" not in body
-          and 'window.APP_VERSION || "4.5.149"' in body
+    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=45150 · 최신 공지 1건(n:true)",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and "?v=45150" in body and "?v=4534" not in body
+          and 'window.APP_VERSION || "4.5.150"' in body
           and '{ t: "v4.5.34 업데이트 · 실시간 GPS · Gemini AI · 포트원 V2 · PWA 아이콘", d: "2026.12.10", n: false,' in body
           and '{ t: "v4.5.37 업데이트' in body)
 
@@ -3544,11 +3544,11 @@ def client_checks():
           and all("static/icons/" in (p or "") for p in icon_paths))
     head_html = body.split("</head>", 1)[0]
     check("v4.5.37 ④ head: manifest·icon·apple-touch-icon → /manifest.json · static/icons",
-          '<link rel="manifest" href="/manifest.json?v=45149">' in head_html
-          and 'href="/static/icons/icon-192.png?v=45149"' in head_html
-          and 'href="/static/icons/apple-touch-icon-180.png?v=45149"' in head_html)
+          '<link rel="manifest" href="/manifest.json?v=45150">' in head_html
+          and 'href="/static/icons/icon-192.png?v=45150"' in head_html
+          and 'href="/static/icons/apple-touch-icon-180.png?v=45150"' in head_html)
     check("v4.5.37 ④ OG 카드 = 픽런 아이콘 512 · og:url=pickrun.kr/제목/설명",
-          'content="https://pickrun.kr/static/og-image.png?v=45149"' in head_html
+          'content="https://pickrun.kr/static/og-image.png?v=45150"' in head_html
           and '<meta property="og:url" content="https://pickrun.kr/">' in head_html
           and '<meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">' in head_html
           and "og:description" in head_html)
@@ -3559,8 +3559,8 @@ def client_checks():
     check("v4.5.39 ① Pretendard 로컬 서빙 = @font-face + preload (외부 CDN 0건)",
           '@font-face' in head_html
           and "font-family: \"Pretendard Variable\"" in head_html
-          and "src: url(\"/static/fonts/PretendardVariable.woff2?v=45149\")" in head_html
-          and 'rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45149"' in head_html
+          and "src: url(\"/static/fonts/PretendardVariable.woff2?v=45150\")" in head_html
+          and 'rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45150"' in head_html
           and "jsdelivr.net/gh/orioncactus/pretendard" not in body
           and "Paperlogy" not in head_html
           and "Pretendard Extra" not in body and "PretendardExtra" not in body)
@@ -3576,10 +3576,10 @@ def client_checks():
               and (resp.headers.get("Content-Type") or "").startswith("font/woff2")
               and "immutable" in (resp.headers.get("Cache-Control") or ""),
               f"{resp.status_code} {len(resp.data)}B {resp.headers.get('Content-Type')}")
-    # v4.5.149 — 글꼴 스택에서 빠진 죽은 폰트 3종(PretendardExtra·Paperlogy 2종)은 파일째 제거
+    # v4.5.150 — 글꼴 스택에서 빠진 죽은 폰트 3종(PretendardExtra·Paperlogy 2종)은 파일째 제거
     for f in ("PretendardExtra.woff2", "Paperlogy-6SemiBold.woff2", "Paperlogy-7Bold.woff2"):
         resp = c.get("/static/fonts/" + f)
-        check(f"v4.5.149 폰트 정리 — 죽은 폰트 {f} 제거(404 · 파일 없음)",
+        check(f"v4.5.150 폰트 정리 — 죽은 폰트 {f} 제거(404 · 파일 없음)",
               resp.status_code == 404 and not os.path.exists(os.path.join(HERE, "static", "fonts", f)),
               f"{resp.status_code}")
     check("v4.5.74 (3번) 상세 시트 = 픽업처·도착지·거리·전달 방식·픽러너 실수령 (요청자 부담 0)",
@@ -3786,7 +3786,7 @@ def client_checks():
           "[일상 대화]" in app_src and "저는 심부름 먹고 힘내요" in app_src
           and "ai_is_chit_chat" in app_src and "AI_CHIT_CHAT_RE" in app_src)
     check("v4.5.41 ⑤ v4.5.40 좋은 기능 보존 = Pretendard·담기·Gemini (Paperlogy는 v4.5.42에 제거)",
-          "PretendardVariable.woff2?v=45149" in body
+          "PretendardVariable.woff2?v=45150" in body
           and "Paperlogy" not in head_html
           and "추가 담기" in body and "/api/ai/diag" in app_src)
     # ══════════════════════════════════════════════════════════════════
@@ -3850,9 +3850,9 @@ def client_checks():
           "transform: scale(0.97)" in body and 'pick: { sweep: 0.15' in body
           and "function useHomeWorkRoute" in body
           and "카카오·휴대폰·구글 로그인은 정식 오픈 예정" in body and "function authProvider" in body)
-    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=45149 · 공지 최신 v4.5.59",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and "?v=45149" in body and "앱 업데이트 안내" in body)
+    check("v4.5.59 버전 = APP_VERSION · shell-v63 · ?v=45150 · 공지 최신 v4.5.59",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and "?v=45150" in body and "앱 업데이트 안내" in body)
 
     # ══ v4.5.45 11대 보완 — 음성 실연동 · 공식로고 · 스와이프 · 60fps ══════════
     vp_src = body.split("function vpRecStart", 1)[-1].split("function vpCardHtml", 1)[0]
@@ -4099,13 +4099,13 @@ def client_checks():
     emo46 = sorted({m.group(0) for m in EMOJI_PAT.finditer(body)} - {"✓"})
     check("v4.5.47 (0) 앱 화면 유니코드 이모지 0개 — 전부 순수 곡선 SVG", not emo46, str(emo46))
     logo47 = open(os.path.join(HERE, "static", "logo.svg"), encoding="utf-8").read()
-    # v4.5.149 (a) P 로고를 순수 기하(직선 L + 원호/반타원 A)만으로 다시 깎았습니다 — 1,000배 줌에도 안 울리는 칼날 윤곽.
+    # v4.5.150 (a) P 로고를 순수 기하(직선 L + 원호/반타원 A)만으로 다시 깎았습니다 — 1,000배 줌에도 안 울리는 칼날 윤곽.
     #   · 네이비 윤곽[evenodd: 바깥 윤곽 + 흰 D 구멍] · 노랑 P[evenodd: 노랑 실루엣 + D 구멍] · 화살표 네이비 림 · 화살표 노랑
     #   · 베지어(C/Q) 0개. D자 구멍 위·아래 평행 직선, 좌측 원호(r11/30), 우측 반타원(rx53/72 · ry30.5/49.5 · 12도)
     _paths = re.findall(r'<path[^>]*d="([^"]+)"', logo47)
     _subs = [[sp for sp in re.findall(r"M[^M]+", _p)] for _p in _paths]
     _cnt = [_subs[0][1], _subs[1][1]] if len(_subs) > 3 and len(_subs[0]) > 1 and len(_subs[1]) > 1 else []
-    check("v4.5.149 (a) 로고 영구 고정 = v4.5.113 원본 그대로(sha256 d01bdf78… · 2171바이트) · 2패스 · 직선+베지어 실루엣 · /track 인라인 동일",
+    check("v4.5.150 (a) 로고 영구 고정 = v4.5.113 원본 그대로(sha256 d01bdf78… · 2171바이트) · 2패스 · 직선+베지어 실루엣 · /track 인라인 동일",
           __import__("hashlib").sha256(logo47.encode("utf-8")).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and len(logo47.encode("utf-8")) == 2171
           and 'viewBox="0 0 512 512"' in logo47 and "#032456" in logo47 and "#FEBC0B" in logo47
@@ -4117,12 +4117,12 @@ def client_checks():
           and __import__("PIL.Image").Image.open(os.path.join(HERE, "static", "logo-192.png")).size == (192, 192)
           and __import__("PIL.Image").Image.open(os.path.join(HERE, "static", "apple-touch-icon.png")).size == (180, 180)
           and __import__("PIL.Image").Image.open(os.path.join(HERE, "static", "favicon.png")).size == (64, 64))
-    check("v4.5.47 (1) 로고·아이콘·매니페스트·og:image 전부 ?v=45149",
-          body.count("/static/logo.svg?v=45149") >= 5
-          and "/static/icons/icon-512.png?v=45149" in body
-          and "/static/icons/icon-192.png?v=45149" in body
-          and "/static/icons/apple-touch-icon-180.png?v=45149" in body
-          and "/manifest.json?v=45149" in body
+    check("v4.5.47 (1) 로고·아이콘·매니페스트·og:image 전부 ?v=45150",
+          body.count("/static/logo.svg?v=45150") >= 5
+          and "/static/icons/icon-512.png?v=45150" in body
+          and "/static/icons/icon-192.png?v=45150" in body
+          and "/static/icons/apple-touch-icon-180.png?v=45150" in body
+          and "/manifest.json?v=45150" in body
           and "/static/icons/icon-512.png?v=4546" not in body)
     icon46 = os.path.join(HERE, "static", "icons", "icon-512.png")
     check("v4.5.47 (7) 아이콘 PNG 재생성 (icon-512 · apple-touch · favicon 실물)",
@@ -4304,7 +4304,7 @@ def client_checks():
           "050 안심통화는 아직 연동 전이에요" in body and "정식 연동 준비 중" not in body)
     check("v4.5.47 (8) 근거 없는 보장 문구 0 (평균 3분 컷·분쟁 0%·24시간 AI)",
           "평균 3분" not in body and "분쟁 0%" not in body and "24시간 AI" not in body)
-    check("v4.5.149 (구 v4.5.47 8) PG·에스크로 = 실제 상태 표기 — 결제 연동 준비 중 · 정식 오픈 후 보관 후 정산",
+    check("v4.5.150 (구 v4.5.47 8) PG·에스크로 = 실제 상태 표기 — 결제 연동 준비 중 · 정식 오픈 후 보관 후 정산",
           "정식 오픈 후 결제금은 픽 완료 확인 때까지 안전하게 보관 후 정산해요" in body
           and "결제 연동 준비 중" in body
           and "포트원·KICC 테스트 결제창" not in body and "KICC 테스트 결제창" not in body
@@ -4315,9 +4315,9 @@ def client_checks():
     check("v4.5.47 (8) 차량번호판 = 배달 중 한정 노출 · 완료 즉시 서버 삭제 (localStorage 표기 0)",
           "번호판은 배정된 픽러너에게 배달 중에만 보이고, 전달 완료 즉시 서버에서 자동 삭제" in body
           and "localStorage)에만 저장" not in body)
-    check("v4.5.59 (0) 버전 = APP_VERSION 4.5.59 · SW pickrun-shell-v68 · ?v=45149",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and "?v=45149" in body and "?v=4548" not in body)
+    check("v4.5.59 (0) 버전 = APP_VERSION 4.5.59 · SW pickrun-shell-v68 · ?v=45150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and "?v=45150" in body and "?v=4548" not in body)
 
     check("v4.5.47 실서버 healthz·SW 버전 일치", True)
 
@@ -4384,9 +4384,9 @@ def client_checks():
     # ══════════════════════════════════════════════════════════════════════
     # v4.5.51 · 8대 시그니처 통합 — 소리·PTR·말로 파서·3색·탁 모션·1초·지도·4종
     # ══════════════════════════════════════════════════════════════════════
-    check("v4.5.59 버전 = APP_VERSION 4.5.59 · SW v63 · ?v=45149",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and "?v=45149" in body and 'window.APP_VERSION || "4.5.149"' in body)
+    check("v4.5.59 버전 = APP_VERSION 4.5.59 · SW v63 · ?v=45150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and "?v=45150" in body and 'window.APP_VERSION || "4.5.150"' in body)
     check("v4.5.57 ① 스플래시 = 무음(노이즈·띵 0) · CSS 쓱 키프레임만",
           "function splashSwish()" not in body and "1568.0" not in body
           and "@keyframes v129SplashLock" in body and "translate3d(62vw, 0, 0)" in body)
@@ -4443,7 +4443,7 @@ def client_checks():
           and not any("중고 직거래" in str(x.get("item", "")) + str(x.get("from_loc", "")) for x in calls_seed))
     check("v4.5.51 ▲ 절대 원칙 — terms.md 8facee5 원문 유지 · 로고·11%·최소 3,000원",
           "중개수수료 11%" in terms and "3,000원 단일 기준" in terms and "v4.5.51 기준" not in terms
-          and "logo-badge" in body and "/static/logo.svg?v=45149" in body)
+          and "logo-badge" in body and "/static/logo.svg?v=45150" in body)
 
     # ══════════════════════════════════════════════════════════════════════
     # v4.5.53 · 90점대 도약 — P0 3건 + P1 11건 + 동네 자모 주소검색
@@ -4839,7 +4839,7 @@ def client_checks():
           'aria-label="현재 위치로 맞추기"' in body and "@media (prefers-reduced-motion: reduce)" in body
           and "animation: prAim66 0.42s ease-out 1;" in body)
     # 3) 검색창 속도 + 최근 내역 [출발]
-    check("v4.5.149 (3) 주소 검색창 열림 모션 0.28초 · 자동 포커스는 모션 뒤 300ms (v4.5.66 70ms 대체)",
+    check("v4.5.150 (3) 주소 검색창 열림 모션 0.28초 · 자동 포커스는 모션 뒤 300ms (v4.5.66 70ms 대체)",
           ".addr-full.open { transition: transform 0.2s var(--pr-ease); }" in body
           and 'el.__v120FocusT = setTimeout(() => {' in body
           and "}, reduced ? 0 : 300);" in body
@@ -4849,7 +4849,7 @@ def client_checks():
           "function addrRowRecent66" in body and 'class=\"af-dep66\"' in body
           and "function addrOneTap66" in body)
     # 4) 이 근처 픽 1줄 + 띠 문구
-    check("v4.5.66 (4) 홈 카드 아래 1줄 — v4.5.149부터 홈 목록과 같은 단일 필터(prFeed128) 결과의 건수 · 가장 가까운 거리",
+    check("v4.5.66 (4) 홈 카드 아래 1줄 — v4.5.150부터 홈 목록과 같은 단일 필터(prFeed128) 결과의 건수 · 가장 가까운 거리",
           'id="kro-near66"' in body and "function paintNear66" in body
           and "window.prFeed128({ routeOnly: (typeof currentFilter !== \"undefined\" && currentFilter === \"route\") })" in body
           and '"반경 " + hrTxt66 + " 안 픽"' in body)
@@ -5287,7 +5287,7 @@ def client_checks():
           'id="prTrack"' in body and "픽 가방" in body and "COURSE_MAX = 3" in body
           and "function paintBagTrack()" in body)
     check("v4.5.69-12) 버전 = 4.5.74 (app.py · 서비스워커 캐시 v74)",
-          'APP_VERSION = "4.5.149"' in app_src and 'pickrun-shell-v149' in app_src)
+          'APP_VERSION = "4.5.150"' in app_src and 'pickrun-shell-v150' in app_src)
 
     # ══ v4.5.70 — 실도로 경로 · 색 위계 · 결함 12건 회귀 단언 ═════════════
     # (1) 진녹색 퇴출 + 3단 색 위계
@@ -5339,7 +5339,7 @@ def client_checks():
           "window.routeMatch = function (c)" in body and "corridorHit(c, rp.path, radius)" in body
           and "return 200;" in body and "if (window.__prRadiusUserSet) {" in body
           and "if (dd <= radius && pd <= Math.max(600, radius)) return true;" in body)
-    check("v4.5.70-4) m46SyncCounts — v4.5.149 단일 필터(prFeed128)로 [내 주변]·[가는 길] 숫자 통일 · 경로띠 폴백 유지",
+    check("v4.5.70-4) m46SyncCounts — v4.5.150 단일 필터(prFeed128)로 [내 주변]·[가는 길] 숫자 통일 · 경로띠 폴백 유지",
           "window.m46SyncCounts = function ()" in body and "corridorHit(c, rp0.path, corridor0)" in body
           and "near = window.prFeed128({ routeOnly: false });" in body
           and "route = window.prFeed128({ routeOnly: true });" in body
@@ -5593,8 +5593,8 @@ def client_checks():
           and ".tabbar .tab-btn > svg, .tabbar .tab-btn .ic, .tabbar .tab-btn .duo {\n  width: 23px !important; height: 23px !important; stroke-width: 1.55 !important;" in v571
           and ".tabbar .tab-btn.active > span:last-child {\n  color: #191F28 !important; font-weight: 800 !important;" in v571)
     check("v4.5.80 버전 = APP_VERSION 4.5.80 · pickrun-shell-v82 · 최신 공지 v4.5.74",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 't: "v4.5.74 업데이트' in body and 'window.APP_VERSION || "4.5.149"' in body)
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 't: "v4.5.74 업데이트' in body and 'window.APP_VERSION || "4.5.150"' in body)
 
     # ══════════ v4.5.80 — 필터 겹침 0 · 쓱 담기 통일 · 밀도 · 시그니처 캐릭터 · 3단계 픽 올리기 · 거리 비례 ══════════
     check("v4.5.80 1) 홈 필터 겹침 해소 — kr-top 고정 높이 해제 + near/filters/list-tools 분리",
@@ -5760,8 +5760,8 @@ def client_checks():
             continue
         for fn in files:
             if fn.lower().endswith((".svg", ".json", ".css", ".html", ".js", ".txt")):
-                if fn in ("app.v45149.css", "app.v45149.js"):
-                    continue  # v4.5.149 — 템플릿에서 나눠진 앱 코드(로고·아이콘 SVG 아님)
+                if fn in ("app.v45150.css", "app.v45150.js"):
+                    continue  # v4.5.150 — 템플릿에서 나눠진 앱 코드(로고·아이콘 SVG 아님)
                 fp = os.path.join(root, fn)
                 try:
                     txt = open(fp, encoding="utf-8", errors="ignore").read()
@@ -5799,8 +5799,8 @@ def client_checks():
           and "위 약관 동의 체크박스를 먼저 눌러 주세요" in body
           and ".auth-consent-row.is-need" in body and "authNeed83" in body)
     check("v4.5.109 최신 공지 v4.5.109 (n:true) · v4.5.98·v4.5.97·v4.5.96·v4.5.95·v4.5.93·v4.5.92 공지는 지난 소식",
-          't: "v4.5.149 업데이트' in body and 't: "v4.5.98 업데이트' in body and 't: "v4.5.97 업데이트' in body and 't: "v4.5.96 업데이트' in body and 't: "v4.5.95 업데이트' in body and 't: "v4.5.93 업데이트' in body and 't: "v4.5.92 업데이트' in body and 't: "v4.5.90 업데이트' in body and 't: "v4.5.89 업데이트' in body
-          and '{ t: "v4.5.149 업데이트' in body and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          't: "v4.5.150 업데이트' in body and 't: "v4.5.98 업데이트' in body and 't: "v4.5.97 업데이트' in body and 't: "v4.5.96 업데이트' in body and 't: "v4.5.95 업데이트' in body and 't: "v4.5.93 업데이트' in body and 't: "v4.5.92 업데이트' in body and 't: "v4.5.90 업데이트' in body and 't: "v4.5.89 업데이트' in body
+          and '{ t: "v4.5.150 업데이트' in body and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and '{ t: "v4.5.99 업데이트' in body and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.99 업데이트')[1][:220]
           and '{ t: "v4.5.98 업데이트' in body and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.98 업데이트')[1][:220]
           and '{ t: "v4.5.97 업데이트' in body and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.97 업데이트')[1][:220]
@@ -6093,7 +6093,7 @@ def client_checks():
           and "svgIc(" in v4586_js and "<img" not in v4586_css and "Pretendard" not in v4586_css)
     check("v4.5.87 17) 최신 공지 v4.5.87 · v4.5.86 공지 유지 · 앱 버전·서비스워커 일치",
           't: "v4.5.87 업데이트' in body and 't: "v4.5.86 업데이트 · 차분한 톤 안정화' in body
-          and pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS)
+          and pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS)
 
     # ══════════ v4.5.87 — 실클릭 P0·13건 개선 ══════════
     v4587_css = body.split('<style id="v4587-css">')[1].split("</style>")[0] if '<style id="v4587-css">' in body else ""
@@ -6228,8 +6228,8 @@ def client_checks():
     # ══════════════ v4.5.89 — 역할분리 · 출퇴근예약 · 파서30종 · 폼/금액/지도/무게 ══════════════
     v4589_css = body.split('<style id="v4589-css">')[1].split("</style>")[0] if '<style id="v4589-css">' in body else ""
     v4589_js = body.split('<script id="v4589-script">')[1].split("</script>")[0] if '<script id="v4589-script">' in body else ""
-    check("v4.5.89 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4589_css and v4589_js)
+    check("v4.5.89 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4589_css and v4589_js)
     _lazy_terms = open(os.path.join(HERE, "static", "lazy", "terms_core.html"), encoding="utf-8").read()
     _lazy_faq = open(os.path.join(HERE, "static", "lazy", "faq_cs.html"), encoding="utf-8").read()
     check("v4.5.89 2) 약관·FAQ 지연 분리 — 정적 파일 + data-lazy",
@@ -6382,14 +6382,14 @@ def client_checks():
     # ══════════════ v4.5.90 — P가방 SVG · 네이비 캡처 · 지뢰 4종 박멸 · 상세 마감 ══════════════
     v4590_css = body.split('<style id="v4590-css">')[1].split("</style>")[0] if '<style id="v4590-css">' in body else ""
     v4590_js = body.split('<script id="v4590-script">')[1].split("</script>")[0] if '<script id="v4590-script">' in body else ""
-    check("v4.5.90 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4590 블록",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4590_css and v4590_js)
+    check("v4.5.90 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4590 블록",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4590_css and v4590_js)
     check("v4.5.90 2) 가운데 [올리기] 시그니처 SVG(24그리드) + [올리기] 라벨 노출 — v4.5.92 십자 +로 개편",
           'viewBox="0 0 24 24"' in body and 'class="fab80-mark"' in body
           and "M12 5.4V18.6M5.4 12H18.6" in body and "M16 4.2 21.8 10.8H10.2Z" not in body
           and 'class="fab74-t">올리기</span>' in body
           and ".tab-btn.center > span.fab74-t" in v4590_css)
-    check("v4.5.90 3) 시작 시트 — v4.5.149 두 카드 균형 개편(사진 캡처: 딥 네이비 1.5px 테두리·#FFFDF4 크림·노랑 빠름 배지 / 직접: #E5E7EB 흰 카드) · 닫기 제거 · X 44",
+    check("v4.5.90 3) 시작 시트 — v4.5.150 두 카드 균형 개편(사진 캡처: 딥 네이비 1.5px 테두리·#FFFDF4 크림·노랑 빠름 배지 / 직접: #E5E7EB 흰 카드) · 닫기 제거 · X 44",
           "v4.5.128 — + 올리기 시작 시트: 사진 캡처·직접 올리기 카드 균형" in v4589_css
           and ".v589-big.v589-scan { background: #F5F8FF; border: 1.5px solid #2563EB; }" in v4589_css
           and ".v589-fast" in v4589_css and ".v589-ttl" in body
@@ -6439,8 +6439,8 @@ def client_checks():
     # ══════════════ v4.5.92 — 내 정보 2열 · 티맵식 주소 · 3,400원 사수 · 5분 금액 올리기 · 위치공유 안전 가드 ══════════════
     v4591_css = body.split('<style id="v4591-css">')[1].split("</style>")[0] if '<style id="v4591-css">' in body else ""
     v4591_js = body.split('<script id="v4591-script">')[1].split("</script>")[0] if '<script id="v4591-script">' in body else ""
-    check("v4.5.92 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4591 블록",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4591_css and v4591_js)
+    check("v4.5.92 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4591 블록",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4591_css and v4591_js)
     check("v4.5.92 2) 내 정보 2열 — 화이트+네이비+노랑 3색 · 섹션 제목(내 활동/이용 · 설정) · 2열 메뉴",
           'class="my46-grid v591-grid"' in body and '.v591-sec' in v4591_css
           and "내 활동" in body and "이용 · 설정" in body
@@ -6594,8 +6594,8 @@ def client_checks():
     # ══════════════ v4.5.92 — 픽 잡기 시그니처 가방 · 올리기 +(십자) · 리얼 360° 레이더 · 빈 화면 푸터 · 필터 용어 · 역지오코딩 ══════════════
     v4592_css = body.split('<style id="v4592-css">')[1].split("</style>")[0] if '<style id="v4592-css">' in body else ""
     v4592_js = body.split('<script id="v4592-script">')[1].split("</script>")[0] if '<script id="v4592-script">' in body else ""
-    check("v4.5.92 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4592 블록",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4592_css and v4592_js)
+    check("v4.5.92 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4592 블록",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4592_css and v4592_js)
     _gsnip = body[body.find('class="tab-sig80 ico74"'):body.find('class="tab-sig80 ico74"') + 620] if 'class="tab-sig80 ico74"' in body else ""
     check("v4.5.92 2) 픽 잡기 시그니처 — 대칭 둥근 손잡이 가방 + 노란 아치(#FEBC0B)·노란 라벨 포인트(순수 벡터 · 점/화살표 0)",
           'class="sig-grab-arch"' in _gsnip and 'stroke="#FEBC0B"' in _gsnip and 'class="sig-grab-tag"' in _gsnip
@@ -6647,8 +6647,8 @@ def client_checks():
     # ══════════════ v4.5.95 — 도보·반경 남색 포인트 · 도보 300m · 내 픽 주문서 · 헤더 [초대] · 올리기 무채색 · 파서 · 상태버그 6종 · 약관 ══════════════
     v4593_css = body.split('<style id="v4593-css">')[1].split("</style>")[0] if '<style id="v4593-css">' in body else ""
     v4593_js = body.split('<script id="v4593-script">')[1].split("</script>")[0] if '<script id="v4593-script">' in body else ""
-    check("v4.5.95 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4593 블록",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4593_css and v4593_js)
+    check("v4.5.95 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4593 블록",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4593_css and v4593_js)
     check("v4.5.95 2) 도보 ↓ · 반경 ↓ — 연한 남색 바탕(#EEF2F8) + 1.5px #0F1E3C 테두리 + 굵은 남색 글씨",
           "#tab-calls #kr-filters .kr-dd" in v4593_css and "background: #EEF2F8 !important;" in v4593_css
           and "border: 1.5px solid #0F1E3C !important;" in v4593_css and "font-weight: 800 !important;" in v4593_css
@@ -6735,7 +6735,7 @@ def client_checks():
           and 'id="af75-title">출발지 검색</h2>' in body
           and '(_wk93 === "rto" || _wk93 === "to") ? "도착지 검색"' in body
           and 'v4.5.90 · 캐시 pickrun-shell-v90' not in body
-          and '"v" + (window.APP_VERSION || "4.5.149") + " · 캐시 pickrun-shell-v149"' in body
+          and '"v" + (window.APP_VERSION || "4.5.150") + " · 캐시 pickrun-shell-v150"' in body
           and 'aria-label="내 정보으로 돌아가기"' not in body and 'aria-label="내 정보로 돌아가기"' in body)
     _terms93 = c.get("/terms").get_data(as_text=True)
     check("v4.5.95 19) 약관 — 전화·개인 메일·(v4.5.78 기준) 제거 · 공식 pickrun.kr@gmail.com만",
@@ -6767,10 +6767,10 @@ def client_checks():
     # ══════════════ v4.5.95 — 14건 + 유튜브 핵심 4종 (대기 카드·지도 칩·카드 3줄·스텝퍼·지연 알림·신고/차단·캡처 비번·KICC 리다이렉트·핀 말풍선·nmap) ══════════════
     v4594_css = body.split('<style id="v4594-css">')[1].split("</style>")[0] if '<style id="v4594-css">' in body else ""
     v4594_js = body.split('<script id="v4594-script">')[1].split("</script>")[0] if '<script id="v4594-script">' in body else ""
-    check("v4.5.95 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4594 블록 · 최신 공지 n:true 1건",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.95 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4594 블록 · 최신 공지 n:true 1건",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and v4594_css and v4594_js
-          and 't: "v4.5.149 업데이트' in body and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 't: "v4.5.150 업데이트' in body and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 't: "v4.5.99 업데이트' in body and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.99 업데이트')[1][:220]
           and 't: "v4.5.98 업데이트' in body and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.98 업데이트')[1][:220]
           and 't: "v4.5.97 업데이트' in body and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.97 업데이트')[1][:220]
@@ -7065,11 +7065,11 @@ def client_checks():
     v4595_css = body.split('<style id="v4595-css">')[1].split("</style>")[0] if '<style id="v4595-css">' in body else ""
     v4595_js = body.split('<script id="v4595-script">')[1].split("</script>")[0] if '<script id="v4595-script">' in body else ""
     _terms59 = open(os.path.join(HERE, "terms.md"), encoding="utf-8").read()
-    check("v4.5.95 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4595 CSS·JS 블록",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4595_css and v4595_js)
+    check("v4.5.95 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4595 CSS·JS 블록",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4595_css and v4595_js)
     check("v4.5.109 2) 최신 공지 v4.5.109(n:true) · v4.5.98·v4.5.97·v4.5.96·v4.5.95는 지난 소식(n:false)",
-          '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:200]
+          '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:200]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.99 업데이트')[1][:200]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.98 업데이트')[1][:200]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.97 업데이트')[1][:200]
@@ -7272,8 +7272,8 @@ def client_checks():
     v4598_css = body.split('<style id="v4598-css">')[1].split("</style>")[0] if '<style id="v4598-css">' in body else ""
     v4598_js = body.split('<script id="v4598-script">')[1].split("</script>")[0] if '<script id="v4598-script">' in body else ""
     _fs98 = sorted(set(v for v in re.findall(r"font-size:\s*(\d+(?:\.\d+)?)px", v4598_css) if float(v) < 11.5))
-    check("v4.5.98 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4598 블록 · 품질 철칙",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4598_css and v4598_js
+    check("v4.5.98 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4598 블록 · 품질 철칙",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4598_css and v4598_js
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v4598_css + v4598_js)
           and "<img" not in v4598_css and "Pretendard" not in v4598_css
           and "font-weight: 900" not in v4598_css and "font-weight:900" not in v4598_css and not _fs98)
@@ -7311,8 +7311,8 @@ def client_checks():
     v4599_css = body.split('<style id="v4599-css">')[1].split("</style>")[0] if '<style id="v4599-css">' in body else ""
     v4599_js = body.split('<script id="v4599-script">')[1].split("</script>")[0] if '<script id="v4599-script">' in body else ""
     _fs99 = sorted(set(v for v in re.findall(r"font-size:\s*(\d+(?:\.\d+)?)px", v4599_css) if float(v) < 11.5))
-    check("v4.5.109 A12 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v4599 블록 · 품질 철칙",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v4599_css and v4599_js
+    check("v4.5.109 A12 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v4599 블록 · 품질 철칙",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v4599_css and v4599_js
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v4599_css + v4599_js)
           and "<img" not in v4599_css and "Pretendard" not in v4599_css
           and "font-weight: 900" not in v4599_css and "font-weight:900" not in v4599_css and not _fs99,
@@ -7340,7 +7340,7 @@ def client_checks():
 
     # ══════════════════ v4.5.109 — A1·A2·A11 거리·시간·건수 단일 기준 통일 ══════════════════
     check("v4.5.109 1) 단일 거리·시간 공식 — 직선(반올림 m)×1.28 10m 단위 · ÷67m/분 최소 1분 (서버)",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and pickrun._walk_dist_m(78) == 100 and pickrun._walk_min(78) == 1
           and pickrun._walk_dist_m(238) == 300 and pickrun._walk_min(238) == 4
           and pickrun._walk_dist_m(270) == 350 and pickrun._walk_min(270) == 5
@@ -7373,7 +7373,7 @@ def client_checks():
           and "const wider = allOpen.filter(c => nearM100(c) <= 500);" in body
           and "return nearM100(a) - nearM100(b);" in body
           and "var near = open.filter(function (c) { return (prWalkM100(c, rs.center) || nearMetersOf(c, rs.center)) <= rs.radius; });" in body)
-    check("v4.5.109 5) A11 — 동선 추천·머리 건수·지도 내 주변 픽이 같은 목록 하나를 셈 (v4.5.149: 도착지 줄도 prFeed128 단일 필터)",
+    check("v4.5.109 5) A11 — 동선 추천·머리 건수·지도 내 주변 픽이 같은 목록 하나를 셈 (v4.5.150: 도착지 줄도 prFeed128 단일 필터)",
           "window.__v100HomeList = calls.slice();" in body
           and "var list100 = (window.__v100HomeList && typeof window.__v100HomeList.length === \"number\") ? window.__v100HomeList : null;" in body
           and "var src100 = list100 || a;" in body
@@ -7429,8 +7429,8 @@ def client_checks():
     _stack101 = _auth101.split('class="auth-stack"')[1].split('id="auth-skip-btn"')[0] if 'class="auth-stack"' in _auth101 else ""
     _consent101 = _stack101.find('id="auth-consent-row"')
     _start101 = _stack101.find('id="auth-nick-start"')
-    check("v4.5.109 A9 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v45101 블록 · 품질 철칙",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v45101_css
+    check("v4.5.109 A9 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v45101 블록 · 품질 철칙",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v45101_css
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v45101_css)
           and "<img" not in v45101_css and "Pretendard" not in v45101_css
           and "font-weight: 900" not in v45101_css and "font-weight:900" not in v45101_css and not _fs101,
@@ -7478,15 +7478,15 @@ def client_checks():
     _ppl102 = body.split('id="people-presets"')[1].split("</div>")[0] if 'id="people-presets"' in body else ""
     _walk102 = body.split('id="walk-limit-note"')[1].split("</div>")[0] if 'id="walk-limit-note"' in body else ""
     _beta102 = body.split('<div id="beta-modal"')[1].split("</div>\n</div>")[0] if '<div id="beta-modal"' in body else ""
-    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v45102 블록 · 품질 철칙",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v45102_js and v45102_css
-          and 't: "v4.5.149 업데이트' in body and 't: "v4.5.101 업데이트' in body
+    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v45102 블록 · 품질 철칙",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v45102_js and v45102_css
+          and 't: "v4.5.150 업데이트' in body and 't: "v4.5.101 업데이트' in body
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.101 업데이트')[1][:220]
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v45102_css + v45102_js)
           and not re.search(r"font-size:\s*(?:[0-9]|10|11)(?:\.[0-9]+)?px", v45102_css)
           and "<img" not in v45102_css and "Pretendard" not in v45102_css,
           f"ver={pickrun.APP_VERSION}")
-    check("v4.5.109 2) 결제 문구 통일 — 의뢰·결제창·고객센터·FAQ·도움말·약관 요약 모두 '결제 연동 준비 중 · 정식 오픈 후 안전 보관 후 정산' (v4.5.149 테스트 결제창 표현 0)",
+    check("v4.5.109 2) 결제 문구 통일 — 의뢰·결제창·고객센터·FAQ·도움말·약관 요약 모두 '결제 연동 준비 중 · 정식 오픈 후 안전 보관 후 정산' (v4.5.150 테스트 결제창 표현 0)",
           body.count(_paynote102) >= 2 and _stage102 in body and "PR_PAY_NOTE102" in body
           and "escs[i].textContent = PR_PAY_NOTE102;" in body
           and "지금은 결제 연동을 준비 중이며, 정식 오픈 후에는 실제 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 픽러너에게 정산됩니다." in _faq102
@@ -7564,10 +7564,10 @@ def client_checks():
     v45103_js = body.split('<script id="v45103-script">')[1].split("</script>")[0] if '<script id="v45103-script">' in body else ""
     _top103 = body.split("function paintTopLines595() {")[1].split("function decorateActivity595()")[0] if "function paintTopLines595() {" in body else ""
     _fs103 = sorted(set(v for v in re.findall(r"font-size:\s*(\d+(?:\.\d+)?)px", v45103_css) if float(v) < 12))
-    check("v4.5.109 디자인1 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v45103 CSS·JS · 최신 공지 n:true · 품질 철칙",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v45103_css and v45103_js
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:240]
+    check("v4.5.109 디자인1 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v45103 CSS·JS · 최신 공지 n:true · 품질 철칙",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v45103_css and v45103_js
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:240]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.102 업데이트')[1][:240]
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v45103_css + v45103_js)
           and "<img" not in v45103_css and "Pretendard" not in v45103_css
@@ -7618,16 +7618,16 @@ def client_checks():
           and 'data-tab="calls"' in body and 'data-tab="map"' in body and 'data-tab="mypickgo"' in body
           and "cc-add2" in body and 'v594-exhide' in body
           and "window.prFilterCalls102" in body and "window.syncA5102" in body
-          and "pickrun-shell-v149" in pickrun.SW_JS)
+          and "pickrun-shell-v150" in pickrun.SW_JS)
 
     # ══════════════════ v4.5.109 — 디자인 2번 (홈 카드 미니맵 제거 · 노랑 배지 1개 · 카드 정돈) ══════════════════
     v45104_css = body.split('<style id="v45104-css">')[1].split("</style>")[0] if '<style id="v45104-css">' in body else ""
     v45104_js = body.split('<script id="v45104-script">')[1].split("</script>")[0] if '<script id="v45104-script">' in body else ""
     _fs104 = sorted(set(v for v in re.findall(r"font-size:\s*(\d+(?:\.\d+)?)px", v45104_css) if float(v) < 12))
-    check("v4.5.109 디자인2 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v45104 CSS·JS · 최신 공지 n:true · 품질 철칙",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v45104_css and v45104_js
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:240]
+    check("v4.5.109 디자인2 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v45104 CSS·JS · 최신 공지 n:true · 품질 철칙",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v45104_css and v45104_js
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:240]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.103 업데이트')[1][:260]
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v45104_css + v45104_js)
           and "<img" not in v45104_css and "Pretendard" not in v45104_css
@@ -7671,16 +7671,16 @@ def client_checks():
           and "window.prDeco104 = decoAll104;" in v45104_js and "MutationObserver" in v45104_js
           and v45103_css and v45103_js and "v595-best-v" in v45103_css and "v595-top-lines" in body
           and "window.prFilterCalls102" in body and "window.syncA5102" in body
-          and "pickrun-shell-v149" in pickrun.SW_JS)
+          and "pickrun-shell-v150" in pickrun.SW_JS)
 
     # ══════════════════ v4.5.109 — 디자인 3번(노란 경로선 · 흰 가격 핀 · 선택 1개만 노랑) + 픽존 지도 버그 ══════════════════
     v45105_css = body.split('<style id="v45105-css">')[1].split("</style>")[0] if '<style id="v45105-css">' in body else ""
     v45105_js = body.split('<script id="v45105-script">')[1].split("</script>")[0] if '<script id="v45105-script">' in body else ""
     _fs105 = sorted(set(v for v in re.findall(r"font-size:\s*(\d+(?:\.\d+)?)px", v45105_css) if float(v) < 12))
-    check("v4.5.109 디자인3 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v45105 CSS·JS · 최신 공지 n:true · 품질 철칙",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v45105_css and v45105_js
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:240]
+    check("v4.5.109 디자인3 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v45105 CSS·JS · 최신 공지 n:true · 품질 철칙",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v45105_css and v45105_js
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:240]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.104 업데이트')[1][:260]
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in v45105_css + v45105_js)
           and "<img" not in v45105_css and "Pretendard" not in v45105_css
@@ -7743,7 +7743,7 @@ def client_checks():
           and v45104_css and "window.prDeco104 = decoAll104;" in body
           and v45103_css and "v595-best-v" in v45103_css and "v595-top-lines" in body
           and "window.prFilterCalls102" in body
-          and "pickrun-shell-v149" in pickrun.SW_JS)
+          and "pickrun-shell-v150" in pickrun.SW_JS)
 
     # ══════════════════ v4.5.109 — 위험요소·디테일 3종 (30만 원 기준 통일 · 금액 실시간 합계 · 취소 사유 직접 입력) ══════════════════
     _t106 = open(os.path.join(HERE, "terms.md"), encoding="utf-8").read()
@@ -7874,10 +7874,10 @@ def client_checks():
     # ══════════════════ v4.5.109 — 하단 5탭 액체 유리 · 미끄러지는 스프링 알약 · 좌우 슬라이드 손맛 ══════════════════
     v45107_css = body.split('<style id="v45107-css">')[1].split("</style>")[0] if '<style id="v45107-css">' in body else ""
     v45107_js = body.split('<script id="v45107-script">')[1].split("</script>")[0] if '<script id="v45107-script">' in body else ""
-    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v45107 CSS·JS 블록 · 최신 공지 n:true",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v45107_css and v45107_js
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:260]
+    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v45107 CSS·JS 블록 · 최신 공지 n:true",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v45107_css and v45107_js
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:260]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.106 업데이트')[1][:200])
     check("v4.5.109 2) 하단 플로팅 유리 알약 바 — blur(22px) saturate(185%) · -webkit- · rgba(255,255,255,0.78) · 상단 유리 하이라이트 rgba(255,255,255,0.9) · 묵직한 플로팅 그림자",
           "backdrop-filter: blur(22px) saturate(185%) !important" in v45107_css
@@ -7933,10 +7933,10 @@ def client_checks():
 
     # ══════════════════ v4.5.109 — 픽존 지도 가격 핀·묶음 핀 시인성 강화 ══════════════════
     v45108_css = body.split('<style id="v45108-css">')[1].split("</style>")[0] if '<style id="v45108-css">' in body else ""
-    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · v45108 CSS 블록 · 최신 공지 n:true",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS and v45108_css
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:260]
+    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · v45108 CSS 블록 · 최신 공지 n:true",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS and v45108_css
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:260]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.107 업데이트')[1][:200])
     check("v4.5.109 2) 기본 가격 핀 — 딥 네이비 #0F1E3C 바탕 · 순백 #FFFFFF 글씨(font-weight 800) · 1.5px solid rgba(255,255,255,0.92) · 그림자 0 3px 8px rgba(15,30,60,0.28) (카카오·리프렛·폴백 동일)",
           ".kk-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body" in v45108_css
@@ -7975,12 +7975,12 @@ def client_checks():
           str(_fs108))
 
     # ══════════════════ v4.5.109 — 나침반 캐시 우회 · 112 확인 모달 · 방해금지 피커 제목 · AI 산수 일치 ══════════════════
-    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v149 · 최신 공지 n:true(이전 v4.5.108 n:false)",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:260]
+    check("v4.5.109 1) 버전·서비스워커 = 4.5.109 · pickrun-shell-v150 · 최신 공지 n:true(이전 v4.5.108 n:false)",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:260]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.108 업데이트')[1][:260]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
 
     _aim109 = body.split("v4.5.109 — 나침반을 직접 누르면", 1)[-1].split("/* 주소 검색창 최상단", 1)[0]
     check("v4.5.109 2) 나침반(prAim66Tap) 90초 캐시 우회 — hereCached 건너뛰고 항상 getCurrentPosition({highAccuracy, timeout 8000, maximumAge 0}) → /api/reverse-geocode",
@@ -8065,7 +8065,7 @@ def client_checks():
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _sos109 + _tp109 + _fee_ans109)
           and "<img" not in _sos109 and "font-weight: 900" not in _sos109)
 
-    # ══════════════════ v4.5.149 — 하단 탭바 노란 유리 알약 정중앙 감싸기 정렬 ══════════════════
+    # ══════════════════ v4.5.150 — 하단 탭바 노란 유리 알약 정중앙 감싸기 정렬 ══════════════════
     _v110_css = body.split('<style id="v45107-css">')[1].split("</style>")[0] if '<style id="v45107-css">' in body else ""
     _v110_js = body.split('<script id="v45107-script">')[1].split("</script>")[0] if '<script id="v45107-script">' in body else ""
     _pill110 = _v110_css.split(".tabbar #tab-pill.v107-tab-pill.on {", 1)[1].split("}", 1)[0] if ".tabbar #tab-pill.v107-tab-pill.on {" in _v110_css else ""
@@ -8075,24 +8075,24 @@ def client_checks():
     _pill_h110 = (71 - 2) - _m_inset110
     _icon_top110 = 1 + 3 + (63 - 4 - 43)   # 테두리 1 + 탭바 padding-top 3 + 버튼 flex-end 여유 16 = +20px
     _label_bottom110 = 1 + 3 + 63 - 4      # 테두리 1 + padding-top 3 + 버튼 63 - padding-bottom 4 = +63px
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.109 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.109 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.109 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
-    check("v4.5.149 2) 노란 유리 알약 세로 — top 5px · height calc(100% - 10px)(=59px) · border-radius 19px (이전 7px/44px/16px 0) — 아이콘+라벨 전체를 여유 있게 감쌈",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
+    check("v4.5.150 2) 노란 유리 알약 세로 — top 5px · height calc(100% - 10px)(=59px) · border-radius 19px (이전 7px/44px/16px 0) — 아이콘+라벨 전체를 여유 있게 감쌈",
           "top: 5px !important;" in _pill110 and "height: calc(100% - 10px) !important;" in _pill110
           and "border-radius: 19px !important;" in _pill110
           and "top: 7px !important;" not in _v110_css and "height: 44px !important;" not in _v110_css
           and "border-radius: 16px !important;" not in _pill110,
           _pill110[:400].replace("\n", " "))
-    check("v4.5.149 2-b) 알약 정렬 검산 — 71px 탭바에서 알약 +6~+65 vs 아이콘 +20~+44·라벨 ~+63 → 포함(위 14px·아래 2px 여유) · 탭바 상하 여백 6px/6px 균일 · 모서리 18~20px",
+    check("v4.5.150 2-b) 알약 정렬 검산 — 71px 탭바에서 알약 +6~+65 vs 아이콘 +20~+44·라벨 ~+63 → 포함(위 14px·아래 2px 여유) · 탭바 상하 여백 6px/6px 균일 · 모서리 18~20px",
           _m_top110 == 5 and _m_inset110 == 10 and 18 <= _m_rad110 <= 20 and _pill_h110 == 59
           and (1 + _m_top110) <= _icon_top110 and (1 + _m_top110 + _pill_h110) >= _label_bottom110
           and (1 + _m_top110) == (71 - (1 + _m_top110 + _pill_h110)),
           f"top={_m_top110} inset={_m_inset110} pillH={_pill_h110} rad={_m_rad110} pill={1+_m_top110}..{1+_m_top110+_pill_h110} iconTop={_icon_top110} labelBottom={_label_bottom110}")
-    check("v4.5.149 3) 알약 가로 정렬 JS — targetFor가 실제 getBoundingClientRect 소수점 + nav.clientLeft로 중심을 맞춰 390(탭 70px)·360(탭 62.5px) 모두 중심 오차 0px",
+    check("v4.5.150 3) 알약 가로 정렬 JS — targetFor가 실제 getBoundingClientRect 소수점 + nav.clientLeft로 중심을 맞춰 390(탭 70px)·360(탭 62.5px) 모두 중심 오차 0px",
           "function targetFor(btn)" in _v110_js
           and "nav.getBoundingClientRect(), br = btn.getBoundingClientRect()" in _v110_js
           and "var w = Math.max(br.width - 8, 0);" in _v110_js
@@ -8102,7 +8102,7 @@ def client_checks():
           and "var curW = parseFloat(pill.style.width)" in _v110_js
           and "Math.abs(curW - tgt.w) <= 0.01" in _v110_js,
           _v110_js.split("function targetFor(btn)")[1][:260].replace("\n", " ") if "function targetFor(btn)" in _v110_js else "targetFor 없음")
-    check("v4.5.149 4) 절대 유지 — v4.5.107 미끄러지는 스프링(translate3d·cubic-bezier(0.34,1.56,0.64,1)·v107Jelly)·좌우 슬라이드(8px·pointer 이벤트)·유리 질감(blur 22px saturate 185%·rgba(254,188,11,0.16))·가운데 + 가림 0 · P가방 · 내 픽 배지 · v4.5.105 지도 탭바 그대로",
+    check("v4.5.150 4) 절대 유지 — v4.5.107 미끄러지는 스프링(translate3d·cubic-bezier(0.34,1.56,0.64,1)·v107Jelly)·좌우 슬라이드(8px·pointer 이벤트)·유리 질감(blur 22px saturate 185%·rgba(254,188,11,0.16))·가운데 + 가림 0 · P가방 · 내 픽 배지 · v4.5.105 지도 탭바 그대로",
           "transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)" in _v110_css
           and "@keyframes v107Jelly" in _v110_css and "scaleX(1.08) scaleY(0.95)" in _v110_css
           and "rgba(254, 188, 11, 0.16) !important" in _v110_css
@@ -8116,13 +8116,13 @@ def client_checks():
           and 'class="tab-pill v107-tab-pill" id="tab-pill"' in body
           and 'id="tab-bag78"' in body and 'class="tab-sig80 ico74"' in body
           and '<style id="v45108-css">' in body and '<style id="v45104-css">' in body and '<style id="v45105-css">' in body)
-    _n110 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 5) 품질 철칙 — v4.5.149 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    _n110 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 5) 품질 철칙 — v4.5.150 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n110 + _pill110)
           and "<img" not in _n110 and "font-weight: 900" not in _n110
           and "Pretendard" not in _pill110)
 
-    # ══════════════════ v4.5.149 — 이 근처 픽 N건 시트: 넉넉한 개별 카드형 + 제목↔금액 여유 간격 ══════════════════
+    # ══════════════════ v4.5.150 — 이 근처 픽 N건 시트: 넉넉한 개별 카드형 + 제목↔금액 여유 간격 ══════════════════
     _v112 = body.split("/* v4.5.111 — '이 근처 픽 N건' 시트 목록")[1].split("/* v4.5.60 P0-4")[0] if "/* v4.5.111 — '이 근처 픽 N건' 시트 목록" in body else ""
     _c111 = _v112.split("#cluster-list { display: flex; flex-direction: column; gap: 8px; }", 1)[-1] if "#cluster-list { display: flex; flex-direction: column; gap: 8px; }" in _v112 else ""
     _card111 = _c111.split("#cluster-list .mcall { ", 1)[1].split("\n", 1)[0] if "#cluster-list .mcall { " in _c111 else ""
@@ -8133,15 +8133,15 @@ def client_checks():
     _price111 = _c111.split("#cluster-list .mcall .m53-price { ", 1)[1].split("\n", 1)[0] if "#cluster-list .mcall .m53-price { " in _c111 else ""
     _amt111 = _c111.split("#cluster-list .mcall .m59-amt { ", 1)[1].split("\n", 1)[0] if "#cluster-list .mcall .m59-amt { " in _c111 else ""
     _net111 = _c111.split("#cluster-list .mcall .m59-net { ", 1)[1].split("\n", 1)[0] if "#cluster-list .mcall .m59-net { " in _c111 else ""
-    _n111 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n111 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _cljs111 = body.split("function openMapCluster(ids) {")[1].split("try { window.openMapCluster = openMapCluster; }")[0] if "function openMapCluster(ids) {" in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.110 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.110 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.110 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
-    check("v4.5.149 2) 개별 카드형 — 목록 gap 8px · 카드 padding 13px 14px · border 1px #E5E7EB · border-radius 14px · background #FFFFFF · align-items center · :active scale(0.985) + #F7F8FA",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
+    check("v4.5.150 2) 개별 카드형 — 목록 gap 8px · 카드 padding 13px 14px · border 1px #E5E7EB · border-radius 14px · background #FFFFFF · align-items center · :active scale(0.985) + #F7F8FA",
           "#cluster-list { display: flex; flex-direction: column; gap: 8px; }" in _v112
           and "padding: 13px 14px !important;" in _card111
           and "border: 1px solid #E5E7EB !important;" in _card111
@@ -8152,46 +8152,46 @@ def client_checks():
           and "margin: 0 !important;" in _card111
           and "scale(0.985)" in _act111 and "#F7F8FA" in _act111,
           _card111[:400])
-    check("v4.5.149 3) 제목↔금액 여유 — mc-body flex 1 1 0% · min-width 0 · padding-right 14px(>=12) / m53-price flex 0 0 auto · flex-shrink 0 · text-align right / 제목 2줄 줄바꿈 + overflow-wrap anywhere",
+    check("v4.5.150 3) 제목↔금액 여유 — mc-body flex 1 1 0% · min-width 0 · padding-right 14px(>=12) / m53-price flex 0 0 auto · flex-shrink 0 · text-align right / 제목 2줄 줄바꿈 + overflow-wrap anywhere",
           "flex: 1 1 0%;" in _body111 and "min-width: 0;" in _body111 and "padding-right: 14px;" in _body111
           and "flex: 0 0 auto;" in _price111 and "flex-shrink: 0;" in _price111 and "text-align: right;" in _price111
           and "-webkit-line-clamp: 2;" in _l1b111 and "overflow-wrap: anywhere;" in _l1b111
           and "text-wrap: pretty;" in _l1b111
           and "white-space: normal !important;" in _l1b111 and "text-overflow: clip !important;" in _l1b111,
           (_body111 + " || " + _price111 + " || " + _l1b111)[:500])
-    check("v4.5.149 4) 시각 위계 — 제목 15px/700/#191F28 · 거리/시간 13px/#6B7280 · 금액 17px/800/#191F28 tabular-nums · 실수령 12px/#6B7280",
+    check("v4.5.150 4) 시각 위계 — 제목 15px/700/#191F28 · 거리/시간 13px/#6B7280 · 금액 17px/800/#191F28 tabular-nums · 실수령 12px/#6B7280",
           "font-size: 15px;" in _l1b111 and "font-weight: 700;" in _l1b111 and "color: #191F28;" in _l1b111
           and "font-size: 13px;" in _l2111 and "color: #6B7280;" in _l2111
           and "font-size: 17px;" in _amt111 and "font-weight: 800;" in _amt111 and "color: #191F28;" in _amt111
           and "font-variant-numeric: tabular-nums;" in _amt111
           and "font-size: 12px;" in _net111 and "color: #6B7280;" in _net111,
           (_l1b111 + " || " + _l2111 + " || " + _amt111 + " || " + _net111)[:600])
-    check("v4.5.149 5) 절대 유지 — 항목 클릭 시 상세 시트(closeModal('cluster-modal');openFromMap) · v4.5.100 단일 거리/시간(prWalkM100·modeMin59·transitLabel) · v4.5.110 유리 탭바 · v4.5.108 핀 · v4.5.107 · v4.5.105 · v4.5.104 CSS 그대로",
+    check("v4.5.150 5) 절대 유지 — 항목 클릭 시 상세 시트(closeModal('cluster-modal');openFromMap) · v4.5.100 단일 거리/시간(prWalkM100·modeMin59·transitLabel) · v4.5.110 유리 탭바 · v4.5.108 핀 · v4.5.107 · v4.5.105 · v4.5.104 CSS 그대로",
           'onclick="closeModal(\'cluster-modal\');openFromMap(\'${c.id}\')"' in _cljs111
           and 'id="cluster-modal"' in body and 'id="cluster-list"' in body and 'id="cluster-n"' in body
           and "prWalkM100" in _cljs111 and "modeMin59" in _cljs111 and "transitLabel" in _cljs111
           and 'id="tab-pill"' in body and '<style id="v45108-css">' in body and '<style id="v45107-css">' in body
           and '<style id="v45104-css">' in body and '<style id="v45105-css">' in body
           and 'class="tab-pill v107-tab-pill" id="tab-pill"' in body)
-    check("v4.5.149 6) 품질 철칙 — v4.5.149 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 6) 품질 철칙 — v4.5.150 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n111 + _v112)
           and "<img" not in _n111 and "font-weight: 900" not in _n111
           and "Pretendard" not in _v112)
 
 
-    # ══════════════════ v4.5.149 — 출발지 나침반: 애플식 묵직한 눌림 + 새 주소 '둥' 탄성 안착 ══════════════════
+    # ══════════════════ v4.5.150 — 출발지 나침반: 애플식 묵직한 눌림 + 새 주소 '둥' 탄성 안착 ══════════════════
     _v112 = body.split('<style id="v45112-css">')[1].split("</style>")[0] if '<style id="v45112-css">' in body else ""
     _s112 = body.split('<script id="v45112-script">')[1].split("</script>")[0] if '<script id="v45112-script">' in body else ""
     _aim112 = body.split("v4.5.109 — 나침반을 직접 누르면", 1)[-1].split("/* 주소 검색창 최상단", 1)[0] if "v4.5.109 — 나침반을 직접 누르면" in body else ""
-    _n112 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.111 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    _n112 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.111 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and '{ t: "v4.5.111 업데이트' in body
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.111 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
-    check("v4.5.149 2) 나침반 눌림 손맛 CSS — :active · .v112-aim-pressing → scale(0.86) · transform 0.12s cubic-bezier(0.2, 0, 0, 1) · 홈 출발지 나침반(#kro-gps/.kro-aim66)",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
+    check("v4.5.150 2) 나침반 눌림 손맛 CSS — :active · .v112-aim-pressing → scale(0.86) · transform 0.12s cubic-bezier(0.2, 0, 0, 1) · 홈 출발지 나침반(#kro-gps/.kro-aim66)",
           "#tab-calls .kr-one .kro-aim66:active," in _v112
           and "#tab-calls .kr-one .kro-aim66.v112-aim-pressing," in _v112
           and "#tab-request .rt66-aim:active," in _v112
@@ -8206,7 +8206,7 @@ def client_checks():
           and 'classList.remove("v112-aim-pressing")' in _s112
           and 'id="kro-gps"' in body and 'class="kro-ic kro-aim66"' in body,
           (_v112[:600] + " || " + _s112[:300]).replace("\n", " "))
-    check("v4.5.149 3) GPS 조회 중 정밀 회전 — .v112-aim-spin · @keyframes v112AimSpin 0.65s · prAim66Tap이 조회 시작 때 붙이고 650ms 뒤 해제",
+    check("v4.5.150 3) GPS 조회 중 정밀 회전 — .v112-aim-spin · @keyframes v112AimSpin 0.65s · prAim66Tap이 조회 시작 때 붙이고 650ms 뒤 해제",
           "@keyframes v112AimSpin {" in _v112
           and "animation: v112AimSpin 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) 1;" in _v112
           and ".kro-aim66.v112-aim-spin .ico74," in _v112
@@ -8215,7 +8215,7 @@ def client_checks():
           and '}, 650);' in _aim112
           and "100% { transform: rotate(360deg); }" in _v112,
           _aim112.split("var seq = ++aimSeq70;")[1][:400].replace("\n", " ") if "var seq = ++aimSeq70;" in _aim112 else "seq 없음")
-    check("v4.5.149 4) 새 주소 '둥~' 탄성 안착 — @keyframes v112Land(0.982/2px/0.6 → 1.012/-1px/1 → 1/0/1) · 0.34s cubic-bezier(0.22, 1.4, 0.36, 1) · .v112-aim-landed",
+    check("v4.5.150 4) 새 주소 '둥~' 탄성 안착 — @keyframes v112Land(0.982/2px/0.6 → 1.012/-1px/1 → 1/0/1) · 0.34s cubic-bezier(0.22, 1.4, 0.36, 1) · .v112-aim-landed",
           "@keyframes v112Land {" in _v112
           and "transform: scale(0.982) translateY(2px); opacity: 0.6;" in _v112
           and "transform: scale(1.012) translateY(-1px); opacity: 1;" in _v112
@@ -8229,7 +8229,7 @@ def client_checks():
           and "}, 380);" in _s112
           and 'if (w !== "rfrom" && w !== "from") return;' in _s112,
           _v112.split("@keyframes v112Land {")[1][:500].replace("\n", " ") if "@keyframes v112Land {" in _v112 else "v112Land 없음")
-    check("v4.5.149 5) prAim66Tap이 새 주소를 꽂은 직후(v112AimLand) 안착 클래스 부여 — 진동(navigator.vibrate) 0 · 과한 노랑 번쩍임 0",
+    check("v4.5.150 5) prAim66Tap이 새 주소를 꽂은 직후(v112AimLand) 안착 클래스 부여 — 진동(navigator.vibrate) 0 · 과한 노랑 번쩍임 0",
           "aimPut70(w, lab, !!silent);" in _aim112
           and 'if (typeof window.v112AimLand === "function") window.v112AimLand(w);' in _aim112
           and _aim112.split("aimPut70(w, lab, !!silent);")[1].split("})")[0].find("v112AimLand(w)") >= 0
@@ -8237,13 +8237,13 @@ def client_checks():
           and "#FEBC0B" not in _v112 and "#FFD" not in _v112 and "#FFF4D6" not in _v112
           and "yellow" not in _v112.lower() and "gold" not in _v112.lower(),
           _aim112.split("aimPut70(w, lab, !!silent);")[1][:220].replace("\n", " "))
-    check("v4.5.149 6) prefers-reduced-motion: reduce 대응 — v112AimSpin·v112Land 애니메이션 끔 · 눌림 전환 끔",
+    check("v4.5.150 6) prefers-reduced-motion: reduce 대응 — v112AimSpin·v112Land 애니메이션 끔 · 눌림 전환 끔",
           "@media (prefers-reduced-motion: reduce) {" in _v112
           and "#kr-one-from.v112-aim-landed," in _v112.split("@media (prefers-reduced-motion: reduce) {")[1]
           and "{ animation: none !important; }" in _v112.split("@media (prefers-reduced-motion: reduce) {")[1]
           and "#tab-request .rt66-aim { transition: none !important; }" in _v112
           and "#tab-request .rt66-aim.v112-aim-pressing { transform: none !important; }" in _v112)
-    check("v4.5.149 7) 절대 유지 — v4.5.109 나침반 90초 캐시 우회(maximumAge 0 · 여전히 hereCached 호출 0 · 실패 안내 gpsFail) · v4.5.111 묶음 시트 카드 · v4.5.110 유리 탭바 · v4.5.108 핀 · v4.5.104 홈 카드",
+    check("v4.5.150 7) 절대 유지 — v4.5.109 나침반 90초 캐시 우회(maximumAge 0 · 여전히 hereCached 호출 0 · 실패 안내 gpsFail) · v4.5.111 묶음 시트 카드 · v4.5.110 유리 탭바 · v4.5.108 핀 · v4.5.104 홈 카드",
           "hereCached()" not in _aim112
           and "{ enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }" in _aim112
           and 'fetch("api/reverse-geocode?lat="' in _aim112
@@ -8254,47 +8254,47 @@ def client_checks():
           and '<style id="v45108-css">' in body and '<style id="v45107-css">' in body
           and 'class="tab-pill v107-tab-pill" id="tab-pill"' in body
           and 'id="kr-one-from"' in body and 'id="kr-one-from-now"' in body)
-    check("v4.5.149 8) 품질 철칙 — v4.5.149 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 8) 품질 철칙 — v4.5.150 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n112 + _v112 + _s112)
           and "<img" not in _n112 + _v112 + _s112
           and "font-weight: 900" not in _n112 + _v112 + _s112
           and "Pretendard" not in _n112 + _v112 + _s112)
 
-    # ══════════════════ v4.5.149 — 이 근처 픽 시트 최고가 포인트 & 상세 시트 금액 노랑 바 ══════════════════
+    # ══════════════════ v4.5.150 — 이 근처 픽 시트 최고가 포인트 & 상세 시트 금액 노랑 바 ══════════════════
     _v113 = body.split('<style id="v45113-css">')[1].split("</style>")[0] if '<style id="v45113-css">' in body else ""
     _cljs113 = body.split("function openMapCluster(ids) {")[1].split("try { window.openMapCluster = openMapCluster; }")[0] if "function openMapCluster(ids) {" in body else ""
-    _n113 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.112 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    _n113 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.112 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.112 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
-    check("v4.5.149 2) 이 근처 픽 최고가 카드 1개 — 딥 네이비 1.5px 테두리 + 연한 크림 #FFFDF4 + 금액 노랑 #FEBC0B 하이라이트 언더바",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
+    check("v4.5.150 2) 이 근처 픽 최고가 카드 1개 — 딥 네이비 1.5px 테두리 + 연한 크림 #FFFDF4 + 금액 노랑 #FEBC0B 하이라이트 언더바",
           "#cluster-list .mcall.v113-top {" in _v113
           and "border: 1.5px solid #0F1E3C !important;" in _v113
           and "background: #FFFDF4 !important;" in _v113
           and "#cluster-list .mcall.v113-top .m59-amt::after {" in _v113
           and "height: 6px; border-radius: 3px; background: #FEBC0B; z-index: -1;" in _v113,
           _v113[:700].replace("\n", " "))
-    check("v4.5.149 3) 최고가 카드 판정 — 표시 금액(fare59.client) 최댓값 1장, 같으면 첫 장(index 0)만 v113-top",
+    check("v4.5.150 3) 최고가 카드 판정 — 표시 금액(fare59.client) 최댓값 1장, 같으면 첫 장(index 0)만 v113-top",
           "const fs = list.map(c => fare59(c.price).client);" in _cljs113
           and "let topIdx = 0;" in _cljs113
           and "fs.forEach((v, i) => { if (Number(v) > Number(fs[topIdx])) topIdx = i; });" in _cljs113
           and 'class="mcall${idx === topIdx ? " v113-top" : ""}"' in _cljs113,
           _cljs113[:420].replace("\n", " "))
-    check("v4.5.149 4) 시트 헤더 건수 포인트 1곳 — 딥 네이비 알약 + 노랑 숫자 (#cluster-n) · 카드 금액 18px/800/딥 네이비",
+    check("v4.5.150 4) 시트 헤더 건수 포인트 1곳 — 딥 네이비 알약 + 노랑 숫자 (#cluster-n) · 카드 금액 18px/800/딥 네이비",
           "#cluster-modal .sheet-title #cluster-n {" in _v113
           and "border-radius: 999px; background: #0F1E3C; color: #FEBC0B !important;" in _v113
           and "font-size: 18px !important; font-weight: 800 !important;" in _v113
           and "color: #0F1E3C !important;" in _v113)
-    check("v4.5.149 5) 상세 시트 상단 금액 — 홈과 같은 8px #FEBC0B 하이라이트 바(.sh-won::after) · 레이아웃 영향 없는 absolute/z-index -1",
+    check("v4.5.150 5) 상세 시트 상단 금액 — 홈과 같은 8px #FEBC0B 하이라이트 바(.sh-won::after) · 레이아웃 영향 없는 absolute/z-index -1",
           "#call-sheet-body .sheet-hero .sh-price .sh-won {" in _v113
           and "position: relative; display: inline-block; z-index: 0; white-space: nowrap;" in _v113
           and "#call-sheet-body .sheet-hero .sh-price .sh-won::after {" in _v113
           and "height: 8px; border-radius: 4px; background: #FEBC0B; z-index: -1;" in _v113
           and "position: absolute;" in _v113)
-    check("v4.5.149 6) 절대 유지 — v4.5.111 카드 CSS(gap 8px·padding 13px 14px·border 1px #E5E7EB)·v4.5.112 나침반·v4.5.110 유리 탭바·v4.5.108 핀·상세 onclick 그대로",
+    check("v4.5.150 6) 절대 유지 — v4.5.111 카드 CSS(gap 8px·padding 13px 14px·border 1px #E5E7EB)·v4.5.112 나침반·v4.5.110 유리 탭바·v4.5.108 핀·상세 onclick 그대로",
           "#cluster-list { display: flex; flex-direction: column; gap: 8px; }" in body
           and "padding: 13px 14px !important;" in body
           and "border: 1px solid #E5E7EB !important;" in body
@@ -8302,25 +8302,25 @@ def client_checks():
           and '<style id="v45107-css">' in body and '<style id="v45108-css">' in body
           and 'onclick="closeModal(\'cluster-modal\');openFromMap(\'${c.id}\')"' in _cljs113
           and 'id="call-sheet"' in body and 'id="cluster-modal"' in body and 'id="cluster-list"' in body)
-    check("v4.5.149 7) 품질 철칙 — v4.5.149 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 7) 품질 철칙 — v4.5.150 신규 문구·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n113 + _v113)
           and "<img" not in _n113 + _v113
           and "font-weight: 900" not in _n113 + _v113
           and "Pretendard" not in _n113 + _v113)
 
-    # ══════════════════ v4.5.149 — P 로고·OG 이미지 1,000배 줌 무결점 칼날 리터칭 ══════════════════
-    _n114 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — P 로고·OG 이미지 1,000배 줌 무결점 칼날 리터칭 ══════════════════
+    _n114 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _l114 = open(os.path.join(HERE, "static", "logo.svg"), encoding="utf-8").read()
     _lp114 = re.findall(r'<path[^>]*d="([^"]+)"', _l114)
     _ls114 = [[sp for sp in re.findall(r"M[^M]+", _p)] for _p in _lp114]
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.113 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.113 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.113 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
     _sha114 = __import__("hashlib").sha256(_l114.encode("utf-8")).hexdigest()
-    check("v4.5.149 2) static/logo.svg = v4.5.113 원본 바이트 그대로 영구 고정(sha256 d01bdf78… · 2171자) · 2패스(네이비 윤곽+D · 노랑 P+D)",
+    check("v4.5.150 2) static/logo.svg = v4.5.113 원본 바이트 그대로 영구 고정(sha256 d01bdf78… · 2171자) · 2패스(네이비 윤곽+D · 노랑 P+D)",
           _sha114 == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and len(_l114.encode("utf-8")) == 2171
           and 'viewBox="0 0 512 512"' in _l114 and "#032456" in _l114 and "#FEBC0B" in _l114
@@ -8328,7 +8328,7 @@ def client_checks():
           and _lp114[0].startswith("M188.4 23.66 L343.66 41.96") and _lp114[1].startswith("M186.59 42.66 L341.16 60.79")
           and "464.06 167.02" in _lp114[0] and "445.74 174.05" in _lp114[1],
           _sha114[:16])
-    check("v4.5.149 3) 로고 실루엣 동결 — P 몸체·D자 구멍·화살촉(앞대가리) 날렵한 곡선 꼬리 그대로 · 임의 재작도 0 (v4.5.114·v4.5.129 기하 테스트는 v4.5.113 기준으로 대체)",
+    check("v4.5.150 3) 로고 실루엣 동결 — P 몸체·D자 구멍·화살촉(앞대가리) 날렵한 곡선 꼬리 그대로 · 임의 재작도 0 (v4.5.114·v4.5.129 기하 테스트는 v4.5.113 기준으로 대체)",
           len(_ls114) == 2 and len(_ls114[0]) == 2 and len(_ls114[1]) == 2
           and all(re.findall(r"[A-Za-z]", _p) and set(re.findall(r"[A-Za-z]", _p)) <= set("MLCZ") for _p in _lp114)
           and "L432.62 374.48" in _lp114[0] and "445.74 174.05" in _lp114[1]
@@ -8354,7 +8354,7 @@ def client_checks():
     _tilt_a = abs(_m114.degrees(_m114.atan2(_atop[1], _atop[0])))
     _wing_a = _m114.hypot(*_vec114(_pt114("338.985 306.028"), _pt114("409.652 407.211")))
     _wing_b = _m114.hypot(*_vec114(_pt114("303.94 470.904"), _pt114("409.652 407.211")))
-    check("v4.5.149 4) 수학적 반듯함 — 기울기 12.000도 · 기둥 양변/D 상·하단/화살표 몸통 상·하단 완전 평행 · 기둥⊥가로선 · 화살촉 양변 길이 대칭",
+    check("v4.5.150 4) 수학적 반듯함 — 기울기 12.000도 · 기둥 양변/D 상·하단/화살표 몸통 상·하단 완전 평행 · 기둥⊥가로선 · 화살촉 양변 길이 대칭",
           abs(_tilt_o - 12.0) < 0.02 and abs(_tilt_y - 12.0) < 0.02
           and abs(_tilt_d - 12.0) < 0.02 and abs(_tilt_a - 12.0) < 0.02
           and _par114(_stem_o, _stem_y) < 0.0005 and _par114(_dtop, _dbot) < 0.0005
@@ -8387,25 +8387,25 @@ def client_checks():
             _ok114 = False
     except Exception as _e114:
         _ok114 = False
-    check("v4.5.149 5) 파생 PNG 10종 재생성 — 512/192/180/64/1024 실물 크기 · 흰 바탕 불투명 · 마스커블은 80% 안전권(≤410px) 안쪽",
+    check("v4.5.150 5) 파생 PNG 10종 재생성 — 512/192/180/64/1024 실물 크기 · 흰 바탕 불투명 · 마스커블은 80% 안전권(≤410px) 안쪽",
           _ok114, str(_mask114))
     _trk114 = pickrun._track_page_html({"town": "풍무동", "eta_text": "약 5분 뒤 도착", "step": 2,
                                         "step_label": "배달 이동", "approx": {"lat": 37.6, "lng": 126.7}})
-    check("v4.5.149 6) /track 인라인 로고도 같은 v4.5.113 원본 — app.py LOGO_PATHS_SVG = static/logo.svg 2패스 그대로",
+    check("v4.5.150 6) /track 인라인 로고도 같은 v4.5.113 원본 — app.py LOGO_PATHS_SVG = static/logo.svg 2패스 그대로",
           "M188.4 23.66" in _trk114 and "M186.59 42.66" in _trk114 and "445.74 174.05" in _trk114
           and all(_p in app_src for _p in _lp114)
           and "M122.5 410.5" not in app_src and "M129.689 65.169" not in app_src)
     _head114 = body.split("</head>", 1)[0]
-    check("v4.5.149 7) OG·트위터 미리보기 캐시 갱신 — og-image.png?v=45149 (og:image · secure_url · twitter:image) · 1200×630 · head 안 title 뒤",
-          '<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45149">' in _head114
-          and '<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45149">' in _head114
-          and '<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45149">' in _head114
+    check("v4.5.150 7) OG·트위터 미리보기 캐시 갱신 — og-image.png?v=45150 (og:image · secure_url · twitter:image) · 1200×630 · head 안 title 뒤",
+          '<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45150">' in _head114
+          and '<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45150">' in _head114
+          and '<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45150">' in _head114
           and '<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45114">' not in _head114
           and '<meta property="og:image:width" content="1200">' in _head114
           and '<meta property="og:image:height" content="630">' in _head114
           and 0 < body.index('<meta property="og:image"') < body.index("</head>"))
-    check("v4.5.149 8) 절대 유지 — v4.5.113 최고가 포인트·v4.5.112 나침반·v4.5.111 카드·v4.5.110 유리 탭바·v4.5.108 핀·홈·시트·logo.svg 참조 5곳 이상",
-          body.count("/static/logo.svg?v=45149") >= 5
+    check("v4.5.150 8) 절대 유지 — v4.5.113 최고가 포인트·v4.5.112 나침반·v4.5.111 카드·v4.5.110 유리 탭바·v4.5.108 핀·홈·시트·logo.svg 참조 5곳 이상",
+          body.count("/static/logo.svg?v=45150") >= 5
           and '<style id="v45113-css">' in body and '#cluster-list .mcall.v113-top' in body
           and "function openMapCluster(ids) {" in body
           and "const fs = list.map(c => fare59(c.price).client);" in body
@@ -8413,22 +8413,22 @@ def client_checks():
           and '<style id="v45107-css">' in body and '<style id="v45108-css">' in body
           and 'id="call-sheet"' in body and 'id="cluster-modal"' in body and 'id="cluster-list"' in body
           and 'class="tab-pill v107-tab-pill" id="tab-pill"' in body)
-    check("v4.5.149 9) 품질 철칙 — v4.5.149 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 9) 품질 철칙 — v4.5.150 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n114)
           and "<img" not in _n114
           and "font-weight: 900" not in _n114
           and "Pretendard" not in _n114)
 
-    # ══════════════════ v4.5.149 — + 올리기 시작 시트 애플식 스윽 올라오는 모션 ══════════════════
-    _n115 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.114 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    # ══════════════════ v4.5.150 — + 올리기 시작 시트 애플식 스윽 올라오는 모션 ══════════════════
+    _n115 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.114 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.114 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
     _css115 = body.split("/* v4.5.115 + 올리기 시작 시트")[1].split("@media (prefers-reduced-motion")[0] if "/* v4.5.115 + 올리기 시작 시트" in body else ""
-    check("v4.5.149 2) 열림 모션 — 시트 translate3d(0, 100%, 0)→0 · 0.34s cubic-bezier(0.22, 1, 0.36, 1) · 딤 opacity 0→1 · 기존 v589up 팝 애니메이션 대체(animation: none)",
+    check("v4.5.150 2) 열림 모션 — 시트 translate3d(0, 100%, 0)→0 · 0.34s cubic-bezier(0.22, 1, 0.36, 1) · 딤 opacity 0→1 · 기존 v589up 팝 애니메이션 대체(animation: none)",
           "#v589-start.v115-open .v589-sh" in _css115
           and "transform: translate3d(0, 100%, 0)" in _css115
           and "transform: translate3d(0, 0, 0)" in _css115
@@ -8437,14 +8437,14 @@ def client_checks():
           and "opacity: 0;" in _css115
           and "animation: none" in _css115
           and "#v589-start { background: transparent !important; }" in _css115)
-    check("v4.5.149 3) 닫힘 모션 — 시트 0→아래 100% · 0.24s cubic-bezier(0.4, 0, 1, 1) · 딤 페이드아웃 · #v589-start에만 적용(다른 시트·화면 0)",
+    check("v4.5.150 3) 닫힘 모션 — 시트 0→아래 100% · 0.24s cubic-bezier(0.4, 0, 1, 1) · 딤 페이드아웃 · #v589-start에만 적용(다른 시트·화면 0)",
           "transform: translate3d(0, 100%, 0)" in _css115
           and "0.24s cubic-bezier(0.4, 0, 1, 1)" in _css115
           and _css115.count("#v589-start") >= 5
           and "#call-sheet .v589-sh" not in body and "#tab-calls .v589-sh" not in body
           and "v115-open" in body)
     _js115 = body.split("window.openStart89 = function () {")[1].split("window.v589StartScan")[0] if "window.openStart89 = function () {" in body else ""
-    check("v4.5.149 4) 열기·닫기 JS 가드 — 닫힘 타이머(__v115T) 취소 · 세대 토큰(__v115Seq) · rAF 2프레임 · 강제 리플로우(offsetWidth) · 260ms 뒤 hidden",
+    check("v4.5.150 4) 열기·닫기 JS 가드 — 닫힘 타이머(__v115T) 취소 · 세대 토큰(__v115Seq) · rAF 2프레임 · 강제 리플로우(offsetWidth) · 260ms 뒤 hidden",
           "m.__v115Seq" in _js115 and "m.__v115T" in _js115
           and "void m.offsetWidth;" in _js115
           and _js115.count("requestAnimationFrame(function () {") >= 2
@@ -8453,7 +8453,7 @@ def client_checks():
           and "}, 260);" in _js115
           and "if (!m.classList.contains(\"v115-open\")) m.classList.add(\"hidden\");" in _js115
           and "if (!m.classList.contains(\"v115-open\") && m.__v115T) return;" in _js115)
-    check("v4.5.149 5) 절대 유지 — 내부 단계·다른 화면 손대지 않음 — v589StartScan·v589StartManual·v589Cat·fabLaunch74·v589-sh 마크업 그대로 · 사진 캡처/직접 올리기/카테고리 문구 유지",
+    check("v4.5.150 5) 절대 유지 — 내부 단계·다른 화면 손대지 않음 — v589StartScan·v589StartManual·v589Cat·fabLaunch74·v589-sh 마크업 그대로 · 사진 캡처/직접 올리기/카테고리 문구 유지",
           "window.v589StartScan = function () {" in body and "window.v589StartManual = function () {" in body
           and "window.v589Cat = function (key) {" in body
           and "window.fabLaunch74 = function () { window.openStart89(); return false; }" in body
@@ -8463,27 +8463,27 @@ def client_checks():
           and "사진 캡처로 올리기" in body and "직접 올리기" in body and "빠른 카테고리" in body
           and '<style id="v45113-css">' in body and '<style id="v45112-css">' in body
           and 'id="call-sheet"' in body and 'id="tab-calls"' in body)
-    check("v4.5.149 6) 품질 철칙 — v4.5.149 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · prefers-reduced-motion 대응",
+    check("v4.5.150 6) 품질 철칙 — v4.5.150 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · prefers-reduced-motion 대응",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n115)
           and "<img" not in _n115
           and "font-weight: 900" not in _n115
           and "Pretendard" not in _n115
           and "@media (prefers-reduced-motion: reduce)" in body.split("/* v4.5.115 + 올리기 시작 시트")[1][:1500])
 
-    # ══════════════════ v4.5.149 — 당겨서 새로고침 애플식 고무줄·골드 링·체크 1개 (v4.5.116 방사형 스피너 대체) ══════════════════
+    # ══════════════════ v4.5.150 — 당겨서 새로고침 애플식 고무줄·골드 링·체크 1개 (v4.5.116 방사형 스피너 대체) ══════════════════
     _css116 = body.split('<style id="v45143-css">')[1].split("</style>")[0] if '<style id="v45143-css">' in body else ""
     _ptr116 = body.split('<div class="ptr" id="ptr"')[1].split("<b>")[0] if '<div class="ptr" id="ptr"' in body else ""
-    _js116 = body.split("// ── 당겨서 새로고침 (v4.5.149")[1].split("function initPullToRefresh")[0] if "// ── 당겨서 새로고침 (v4.5.149" in body else ""
+    _js116 = body.split("// ── 당겨서 새로고침 (v4.5.150")[1].split("function initPullToRefresh")[0] if "// ── 당겨서 새로고침 (v4.5.150" in body else ""
     _js116b = body.split("function initPullToRefresh")[1].split("// ── AI '무게·크기 계산 중...'")[0] if "function initPullToRefresh" in body else ""
-    _n116 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.142 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    _n116 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.142 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.142 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "?v=45149" in body)
-    check("v4.5.149 2) 골드 원형 링 SVG — #ptr-spin(24px) 안 r=9.4 원 2개(트랙 #F1F3F5 · 골드 #FEBC0B 2.4px) + stroke-dasharray/offset 59.06 · 골드 체크 SVG 딱 1개(pathLength=1 · 스트로크 #FEBC0B 2.4px) · 라벨 텍스트엔 ✓ 없음",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "?v=45150" in body)
+    check("v4.5.150 2) 골드 원형 링 SVG — #ptr-spin(24px) 안 r=9.4 원 2개(트랙 #F1F3F5 · 골드 #FEBC0B 2.4px) + stroke-dasharray/offset 59.06 · 골드 체크 SVG 딱 1개(pathLength=1 · 스트로크 #FEBC0B 2.4px) · 라벨 텍스트엔 ✓ 없음",
           'class="ptr-spin" id="ptr-spin" viewBox="0 0 24 24" width="24" height="24"' in body
           and 'class="ptr-ring-track" cx="12" cy="12" r="9.4"' in _ptr116
           and 'class="ptr-ring" id="ptr-ring" cx="12" cy="12" r="9.4" stroke-dasharray="59.06" stroke-dashoffset="59.06" transform="rotate(-90 12 12)"' in _ptr116
@@ -8496,7 +8496,7 @@ def client_checks():
           and "stroke-dashoffset" in _css116
           and ".ptr-check-svg { display: block; width: 22px; height: 22px; }" in _css116
           and "stroke-dasharray: 1; stroke-dashoffset: 1;" in _css116)
-    check("v4.5.149 3) 당김 진행·완료·접힘 CSS — 고무줄(.ptr-pulling GPU) · 복귀 0.36s cubic-bezier(0.22, 1.2, 0.36, 1) · ptr143Spin 0.72s 회전 · ptr143Check 0.34s 스르륵 · 1.1초 뒤 ptr143-out 0.32s cubic-bezier(0.22, 1, 0.36, 1) 높이·투명도 접힘 · reduced-motion",
+    check("v4.5.150 3) 당김 진행·완료·접힘 CSS — 고무줄(.ptr-pulling GPU) · 복귀 0.36s cubic-bezier(0.22, 1.2, 0.36, 1) · ptr143Spin 0.72s 회전 · ptr143Check 0.34s 스르륵 · 1.1초 뒤 ptr143-out 0.32s cubic-bezier(0.22, 1, 0.36, 1) 높이·투명도 접힘 · reduced-motion",
           ".app-main.ptr-snap > section { transition: transform 0.36s cubic-bezier(0.22, 1.2, 0.36, 1) !important; }" in _css116
           and ".app-main.ptr-hold > section { transform: translate3d(0, 64px, 0) !important; transition: transform 0.36s cubic-bezier(0.22, 1.2, 0.36, 1) !important; }" in _css116
           and "@keyframes ptr143Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }" in _css116
@@ -8509,7 +8509,7 @@ def client_checks():
           and ".ptr b { color: #6B7280 !important; font-size: 12.5px !important; font-weight: 600 !important;" in _css116
           and ".ptr.done b { color: #032456 !important; font-weight: 600 !important; }" in _css116
           and "@media (prefers-reduced-motion: reduce)" in _css116)
-    check("v4.5.149 4) 당겨서 새로고침 JS — 고무줄 rubber(45% · 64→76px 쫀득) · 링 strokeDashoffset 59.06*(1-prog) · 임계 56px 놓으면 새로고침 · 놓는 순간 ptr-snap 0.36s + refreshing 회전 · refreshPicks 완료 뒤 최소 320ms → done 체크 1개 + '새 픽을 불러왔어요' → 1100ms → ptr143-out 340ms 접힘",
+    check("v4.5.150 4) 당겨서 새로고침 JS — 고무줄 rubber(45% · 64→76px 쫀득) · 링 strokeDashoffset 59.06*(1-prog) · 임계 56px 놓으면 새로고침 · 놓는 순간 ptr-snap 0.36s + refreshing 회전 · refreshPicks 완료 뒤 최소 320ms → done 체크 1개 + '새 픽을 불러왔어요' → 1100ms → ptr143-out 340ms 접힘",
           "const TRIGGER = 56;" in _js116b and "const MAX_PULL = 76;" in _js116b and "const RUBBER = 0.45;" in _js116b
           and "const RING_C = 59.06;" in _js116b
           and "if (ring) ring.style.strokeDashoffset = (RING_C * (1 - p)).toFixed(2);" in _js116b
@@ -8523,36 +8523,36 @@ def client_checks():
           and 'ptr.classList.add("ptr143-out");' in _js116b
           and 'main.classList.add("ptr-hold");' in _js116b and 'main.classList.add("ptr-snap");' in _js116b
           and "navigator.vibrate(9)" in _js116b and "if (armed) { buzz(9); }" in _js116b)
-    check("v4.5.149 5) 절대 유지 — 픽존 지도 당김 차단(__prPage !== calls · #map-canvas) · 임계 56px/최대 76px/진동 9ms · ptr-hold 64px · v4.5.115 시트 모션 · v4.5.142 지도·검색 코드 · v4.5.114 로고 그대로",
+    check("v4.5.150 5) 절대 유지 — 픽존 지도 당김 차단(__prPage !== calls · #map-canvas) · 임계 56px/최대 76px/진동 9ms · ptr-hold 64px · v4.5.115 시트 모션 · v4.5.142 지도·검색 코드 · v4.5.114 로고 그대로",
           'if (window.__prPage && window.__prPage !== "calls") return;' in body
           and 'e.target.closest("#map-canvas")' in body
           and "const TRIGGER = 56" in body and "const MAX_PULL = 76" in body
           and "navigator.vibrate(9)" in body and 'main.classList.add("ptr-hold")' in body
           and "translate3d(0, 64px, 0)" in body
           and "#v589-start.v115-open .v589-sh" in body and "m.__v115Seq" in body
-          and body.count("/static/logo.svg?v=45149") >= 5
+          and body.count("/static/logo.svg?v=45150") >= 5
           and 'id="tab-map"' in body and 'id="tab-calls"' in body
           and "function prFitRadius142" in body and "window.prPlaceSearch142 = placeSearch142;" in body)
-    check("v4.5.149 6) 품질 철칙 — v4.5.149 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 6) 품질 철칙 — v4.5.150 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n116)
           and "<img" not in _n116
           and "font-weight: 900" not in _n116
           and "Pretendard" not in _n116)
 
-    # ══════════════════ v4.5.149 — + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형 ══════════════════
-    _n117 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형 ══════════════════
+    _n117 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css117 = body.split("/* v4.5.128 — + 올리기 시작 시트")[1].split(".v589-cats-label")[0] if "/* v4.5.128 — + 올리기 시작 시트" in body else ""
     _sh117 = body.split("function startSheetHtml89")[1].split("window.openStart89")[0] if "function startSheetHtml89" in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.116 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.116 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.116 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
-    check("v4.5.149 2) 상단 서브라벨 차분한 슬레이트 — .v589-k color #475569 (파랑 #1B64DA 제거)",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
+    check("v4.5.150 2) 상단 서브라벨 차분한 슬레이트 — .v589-k color #475569 (파랑 #1B64DA 제거)",
           ".v589-head .v589-k { display: inline-block; font-size: 11.5px; font-weight: 700; color: #475569; letter-spacing: -0.01em; margin-bottom: 3px; }" in body
           and ".v589-head .v589-k { display: inline-block; font-size: 11.5px; font-weight: 700; color: #1B64DA;" not in body)
-    check("v4.5.149 3) 두 카드 동일 높이·패딩·구조 — .v589-big min-height 88px · box-sizing border-box · padding 12px · flex align center · radius 16px",
+    check("v4.5.150 3) 두 카드 동일 높이·패딩·구조 — .v589-big min-height 88px · box-sizing border-box · padding 12px · flex align center · radius 16px",
           ".v589-big {\n  width: 100%; min-height: 88px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; text-align: left;\n  padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #E5E7EB;\n  background: #FFFFFF; font-family: inherit; cursor: pointer;\n}" in body
           and _css117.count("min-height: 88px") == 1
           and "padding: 12px;" in _css117
@@ -8560,7 +8560,7 @@ def client_checks():
           and _sh117.count('class="v589-txt"') == 2
           and _sh117.count('class="v589-go" aria-hidden="true">›</span>') == 2
           and _sh117.count('class="v589-sub"') == 2)
-    check("v4.5.149 4) 사진 캡처 카드만 시그니처 — border 1.5px #0F1E3C · background #FFFDF4 · 노란 #FEBC0B 아이콘 박스 · 노란 빠름 배지 1개",
+    check("v4.5.150 4) 사진 캡처 카드만 시그니처 — border 1.5px #0F1E3C · background #FFFDF4 · 노란 #FEBC0B 아이콘 박스 · 노란 빠름 배지 1개",
           ".v589-big.v589-scan { background: #F5F8FF; border: 1.5px solid #2563EB; }" in _css117
           and ".v589-big.v589-scan .v589-ico { background: #FEBC0B; color: #032456; }" in _css117
           and '.v589-ico {\n  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; background: #F2F4F6;' in _css117
@@ -8568,7 +8568,7 @@ def client_checks():
           and _sh117.count('<em class="v589-fast">빠름</em>') == 1
           and '<span class="v589-ttl"><b>사진 캡처로 올리기</b><em class="v589-fast">빠름</em></span>' in _sh117
           and "border: 1px solid #E5E7EB;" in _css117)
-    check("v4.5.149 5) 옛 거대 네이비 박스·왕노랑 버튼 제거 — 시작 카드에 #111827·.v59n-* 0 · '캡처 올리고 바로 확인하기' 0 · .v589-close 숨김 유지",
+    check("v4.5.150 5) 옛 거대 네이비 박스·왕노랑 버튼 제거 — 시작 카드에 #111827·.v59n-* 0 · '캡처 올리고 바로 확인하기' 0 · .v589-close 숨김 유지",
           "#111827" not in _css117 and "#111827" not in _sh117
           and "background: #111827 !important" not in _css117
           and "v59n" not in _sh117 and "v59n" not in _css117
@@ -8577,7 +8577,7 @@ def client_checks():
           and ".v589-close { display: none !important; }" in body
           and "box-shadow: 0 10px 24px rgba(17, 24, 39, 0.22) !important;" not in body
           and "border-radius: 18px !important; overflow: hidden; display: block !important;" not in body)
-    check("v4.5.149 6) 클릭 동작·카테고리 4종 100% 보존 — v589StartScan·v589StartManual·v589Cat·fabLaunch74·스윽 모션(.v115-open) 그대로",
+    check("v4.5.150 6) 클릭 동작·카테고리 4종 100% 보존 — v589StartScan·v589StartManual·v589Cat·fabLaunch74·스윽 모션(.v115-open) 그대로",
           'class="v589-big v589-scan" onclick="window.v589StartScan()"' in _sh117
           and 'class="v589-big" onclick="window.v589StartManual()"' in _sh117
           and "window.v589StartScan = function () {" in body and "window.v589StartManual = function () {" in body
@@ -8587,38 +8587,38 @@ def client_checks():
           and "#v589-start.v115-open .v589-sh" in body and "transform: translate3d(0, 100%, 0)" in body
           and "0.34s cubic-bezier(0.22, 1, 0.36, 1)" in body and "0.24s cubic-bezier(0.4, 0, 1, 1)" in body
           and "m.__v115Seq" in body and 'id="v589-start" class="v589-ov hidden"' in body)
-    check("v4.5.149 7) 품질 철칙 — v4.5.149 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 7) 품질 철칙 — v4.5.150 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n117)
           and "<img" not in _n117
           and "font-weight: 900" not in _n117 and "font-weight: 900" not in _css117
           and "Pretendard" not in _n117)
 
 
-    # ══════════════════ v4.5.149 — 차분한 연회색 알약·13px SVG 아이콘 종류 구분 ══════════════════
-    _n118 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 차분한 연회색 알약·13px SVG 아이콘 종류 구분 ══════════════════
+    _n118 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css118 = body.split('<style id="v45118-css">')[1].split("</style>")[0] if '<style id="v45118-css">' in body else ""
     _js118 = body.split('<script id="v45118-script">')[1].split("</script>")[0] if '<script id="v45118-script">' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.117 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.117 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.117 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
-    check("v4.5.149 2) .v118-kind-pill 연회색 알약 — background #F1F5F9 · color #334155 · radius 999px · height 22px · padding 0 8px 0 6px · 11.5px/700 · inline-flex · gap 4px · 13px 아이콘",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
+    check("v4.5.150 2) .v118-kind-pill 연회색 알약 — background #F1F5F9 · color #334155 · radius 999px · height 22px · padding 0 8px 0 6px · 11.5px/700 · inline-flex · gap 4px · 13px 아이콘",
           "background: #F1F5F9;" in _css118 and "color: #334155;" in _css118
           and "border-radius: 999px;" in _css118 and "height: 22px;" in _css118
           and "padding: 0 8px 0 6px;" in _css118 and "font-size: 11.5px;" in _css118
           and "font-weight: 700;" in _css118 and "display: inline-flex;" in _css118
           and "align-items: center;" in _css118 and "gap: 4px;" in _css118
           and ".v118-kind-pill .v118-ico" in _css118 and "width: 13px;" in _css118 and "height: 13px;" in _css118)
-    check("v4.5.149 3) 아이콘 색 5종 절제 — 서류 #0F1E3C · 열쇠 #B45309 · 장보기 #0369A1 · 선물 #BE123C · 소형 #475569 (연민트·연녹·진녹 0)",
+    check("v4.5.150 3) 아이콘 색 5종 절제 — 서류 #0F1E3C · 열쇠 #B45309 · 장보기 #0369A1 · 선물 #BE123C · 소형 #475569 (연민트·연녹·진녹 0)",
           '.v118-kind-pill[data-k="doc"] .v118-ico { color: #0F1E3C; }' in _css118
           and '.v118-kind-pill[data-k="key"] .v118-ico { color: #B45309; }' in _css118
           and '.v118-kind-pill[data-k="grocery"] .v118-ico { color: #0369A1; }' in _css118
           and '.v118-kind-pill[data-k="gift"] .v118-ico { color: #BE123C; }' in _css118
           and '.v118-kind-pill[data-k="small"] .v118-ico { color: #475569; }' in _css118
           and not any(g in _css118.lower() for g in ("mint", "#a7f3d0", "#86efac", "#22c55e", "#16a34a", "#10b981", "#34d399", "#4ade80", "lightgreen")))
-    check("v4.5.149 4) 13px SVG 아이콘 5종 · 자동 분류 — 서류·열쇠·장보기·선물·소형 · viewBox 24 width/height 13 · 이모지 0",
+    check("v4.5.150 4) 13px SVG 아이콘 5종 · 자동 분류 — 서류·열쇠·장보기·선물·소형 · viewBox 24 width/height 13 · 이모지 0",
           'var KIND118 = {' in _js118
           and 'label: "서류"' in _js118 and 'label: "열쇠"' in _js118 and 'label: "장보기"' in _js118
           and 'label: "선물"' in _js118 and 'label: "소형"' in _js118
@@ -8628,7 +8628,7 @@ def client_checks():
           and "열쇠|차키" in _js118 and "서류|등기" in _js118 and "장보기|장봐" in _js118 and "꽃|꽃다발" in _js118
           and 'cat === "flower" || cat === "bakery"' in _js118 and 'cat === "grocery" || cat === "mart"' in _js118
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _js118))
-    check("v4.5.149 5) 배치 — 홈 카드 하단 메타 줄(.cc-l3) 왼쪽 1곳 · '가는 길 경유'(.v594-way.via)/패스트런(.v595-fastline) 카드엔 미표시 · 상세 시트 제목 위 .v118-sheet-label 1곳",
+    check("v4.5.150 5) 배치 — 홈 카드 하단 메타 줄(.cc-l3) 왼쪽 1곳 · '가는 길 경유'(.v594-way.via)/패스트런(.v595-fastline) 카드엔 미표시 · 상세 시트 제목 위 .v118-sheet-label 1곳",
           "#tab-calls #call-list .call-card.v2 .cc-l3 > .v118-kind-pill" in _css118
           and "#call-sheet-body .sheet-hero .sh-body > .v118-sheet-label" in _css118
           and 'card.querySelector(".v594-way.via") || card.querySelector(".v595-fastline")' in _js118
@@ -8636,32 +8636,32 @@ def client_checks():
           and "shb.insertBefore(lab, shb.firstChild);" in _js118
           and "function decoCard118" in _js118 and "function decoSheet118" in _js118 and "MutationObserver" in _js118
           and 'el.closest(".v118-kind-pill")' in body)
-    check("v4.5.149 6) 절대 유지 — v4.5.117 시작 시트 균형 카드 · v4.5.116 방사형 스피너 · v4.5.115 시트 모션 · v4.5.114 로고 · v4.5.113 금액 바 · v4.5.104 홈 카드 규칙",
+    check("v4.5.150 6) 절대 유지 — v4.5.117 시작 시트 균형 카드 · v4.5.116 방사형 스피너 · v4.5.115 시트 모션 · v4.5.114 로고 · v4.5.113 금액 바 · v4.5.104 홈 카드 규칙",
           'class="v589-big v589-scan" onclick="window.v589StartScan()"' in body
           and 'class="ptr-spin" id="ptr-spin"' in body
           and "#v589-start.v115-open .v589-sh" in body
-          and "logo.svg?v=45149" in body
+          and "logo.svg?v=45150" in body
           and "#cluster-list .mcall.v113-top" in body and "#call-sheet-body .sheet-hero .sh-price .sh-won::after" in body
           and '<style id="v45104-css">' in body and ".cc-l3 > .v118-kind-pill" in body and ".v594-way.via" in body)
-    check("v4.5.149 7) 품질 철칙 — v4.5.149 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 7) 품질 철칙 — v4.5.150 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n118)
           and "<img" not in _n118 and "<img" not in _css118
           and "font-weight: 900" not in _n118 and "font-weight: 900" not in _css118
           and "Pretendard" not in _n118 and "Pretendard" not in _css118)
 
-    # ══════════════════ v4.5.149 — 상단 시그니처 종 · 깔끔 알림함 · 선택 삭제 ══════════════════
-    _n119 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 상단 시그니처 종 · 깔끔 알림함 · 선택 삭제 ══════════════════
+    _n119 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css119 = body.split('<style id="v45119-css">')[1].split("</style>")[0] if '<style id="v45119-css">' in body else ""
     _js119 = body.split('<script id="v45119-script">')[1].split("</script>")[0] if '<script id="v45119-script">' in body else ""
     _nb119 = (body.split('id="notif-btn"')[1].split("</button>")[0]) if 'id="notif-btn"' in body else ""
     _nm119 = (body.split('id="notif-modal"')[1].split("<!-- v4.5.45(25) 알림 설정")[0]) if 'id="notif-modal"' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.118 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.118 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.118 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body)
-    check("v4.5.149 2) 상단 시그니처 종 — 딥 네이비(#0F1E3C) 선/면 + 노랑(#FEBC0B) 포인트 · 안 읽음일 때만 작은 노란 점(10px · #FEBC0B · 1.5px #0F1E3C 테두리 · 빨간 숫자 배지 0)",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body)
+    check("v4.5.150 2) 상단 시그니처 종 — 딥 네이비(#0F1E3C) 선/면 + 노랑(#FEBC0B) 포인트 · 안 읽음일 때만 작은 노란 점(10px · #FEBC0B · 1.5px #0F1E3C 테두리 · 빨간 숫자 배지 0)",
           'id="v119-bell"' in _nb119 and 'viewBox="0 0 24 24"' in _nb119
           and 'fill="#0F1E3C"' in _nb119 and 'stroke="#FEBC0B"' in _nb119 and 'fill="#FEBC0B"' in _nb119
           and 'id="notif-badge"' in _nb119 and 'class="notif-badge hidden"' in _nb119
@@ -8672,7 +8672,7 @@ def client_checks():
           and "background: #FEBC0B; border: 1.5px solid #0F1E3C;" in _css119
           and "border-radius: 50%;" in _css119
           and "#D92D20" not in _css119)
-    check("v4.5.149 3) 깔끔 알림함 DOM — 시그니처 종 제목 · [모두 읽음] [선택] [톱니] · 하단 선택 삭제 바 · 기존 ID·함수 100% 보존",
+    check("v4.5.150 3) 깔끔 알림함 DOM — 시그니처 종 제목 · [모두 읽음] [선택] [톱니] · 하단 선택 삭제 바 · 기존 ID·함수 100% 보존",
           'id="notif-modal"' in body and 'id="notif-list"' in body and 'id="notif-sub"' in body
           and 'id="notif-readall"' in body and 'id="notif-gear"' in body and 'id="notif-x"' in body
           and 'id="notif-sel-btn"' in _nm119 and 'v119ToggleSelect()' in _nm119
@@ -8683,7 +8683,7 @@ def client_checks():
           and "function openNotifSheet" in body and "function readAllNotifs" in body
           and "function tapNotif" in body and "function loadNotifications" in body
           and '"99+"' in body and "has-unread" in body)
-    check("v4.5.149 4) 깔끔한 행 — 파란 [확인] 버튼 0 · 왼쪽 시그니처 SVG(딥 네이비/노랑) 7종 · 한 줄 제목 + 오른쪽 회색 시간 + 1~2줄 본문 + 노란 점",
+    check("v4.5.150 4) 깔끔한 행 — 파란 [확인] 버튼 0 · 왼쪽 시그니처 SVG(딥 네이비/노랑) 7종 · 한 줄 제목 + 오른쪽 회색 시간 + 1~2줄 본문 + 노란 점",
           "#notif-modal .notif-item {" in _css119 and "border: 0;" in _css119 and "background: transparent;" in _css119
           and "#notif-modal .notif-item.v119-unread { background: #FFFDF4; }" in _css119
           and "#notif-modal .v119-title {" in _css119 and "font-size: 14px;" in _css119 and "white-space: nowrap;" in _css119
@@ -8699,7 +8699,7 @@ def client_checks():
           and 'class="v119-title">' in _js119 and 'class="v119-time">' in _js119 and 'class="v119-text">' in _js119
           and "확인</button>" not in _js119 and "확인</button>" not in _nm119
           and "#1B64DA" not in _css119 and "#2563EB" not in _css119 and "rgb(37, 99, 235)" not in _css119)
-    check("v4.5.149 5) 선택 삭제 + 모두 읽음 — [선택] → 동그라미 체크(.v119-check 22px · 노랑 체크) · [선택 삭제] 활성/비활성 · localStorage(pickrun_notif_hidden_v119) 숨김 영구 유지 · 빈 상태 + 작은 [전체 복원]",
+    check("v4.5.150 5) 선택 삭제 + 모두 읽음 — [선택] → 동그라미 체크(.v119-check 22px · 노랑 체크) · [선택 삭제] 활성/비활성 · localStorage(pickrun_notif_hidden_v119) 숨김 영구 유지 · 빈 상태 + 작은 [전체 복원]",
           "#notif-modal .v119-check {" in _css119 and "border-radius: 50%;" in _css119 and "width: 22px; height: 22px;" in _css119
           and "#notif-modal.v119-selmode .v119-check { display: inline-flex; }" in _css119
           and "#notif-modal .notif-item.v119-on .v119-check { background: #FEBC0B; border-color: #0F1E3C; }" in _css119
@@ -8714,7 +8714,7 @@ def client_checks():
           and "v119-nempty" in _js119 and "전체 복원" in _js119 and "알림을 모두 정리했어요" in _js119
           and "v119DeleteSelected()" in _nm119 and "v119RestoreAll()" in _js119
           and "selMap[id]" in _js119 and "v119-on" in _js119)
-    check("v4.5.149 6) 애플식 스윽 모션 — 열림 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 닫힘 0.22s cubic-bezier(0.4, 0, 1, 1) · translate3d 100%→0 · prefers-reduced-motion 대응",
+    check("v4.5.150 6) 애플식 스윽 모션 — 열림 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 닫힘 0.22s cubic-bezier(0.4, 0, 1, 1) · translate3d 100%→0 · prefers-reduced-motion 대응",
           "#notif-modal .modal-sheet { animation: v119NotifUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;" in _css119
           and "#notif-modal.hidden.closing .modal-sheet { animation: v119NotifDown 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important; }" in _css119
           and "@keyframes v119NotifUp { from { transform: translate3d(0, 100%, 0);" in _css119
@@ -8722,7 +8722,7 @@ def client_checks():
           and "to { transform: translate3d(0, 100%, 0); opacity: 0.6; }" in _css119
           and "@media (prefers-reduced-motion: reduce)" in _css119
           and "window.openNotifSheet = function" in _js119 and 'closeModal("notif-modal")' in _js119)
-    check("v4.5.149 7) 절대 유지 — 공지·업데이트 이력(NOTICE_ITEMS) 그대로 · v4.5.118 알약 배지·v4.5.117 시작 시트·v4.5.116 방사형 스피너·v4.5.115 시트 모션·v4.5.114 로고",
+    check("v4.5.150 7) 절대 유지 — 공지·업데이트 이력(NOTICE_ITEMS) 그대로 · v4.5.118 알약 배지·v4.5.117 시작 시트·v4.5.116 방사형 스피너·v4.5.115 시트 모션·v4.5.114 로고",
           '{ t: "v4.5.118 업데이트 · 차분한 연회색 알약 배지 + 앞쪽 작은 SVG 아이콘 종류 구분"' in body
           and '{ t: "v4.5.117 업데이트 · + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형"' in body
           and '{ t: "v4.5.114 업데이트' in body
@@ -8730,9 +8730,9 @@ def client_checks():
           and 'class="v589-big v589-scan" onclick="window.v589StartScan()"' in body
           and 'class="ptr-spin" id="ptr-spin"' in body
           and "#v589-start.v115-open .v589-sh" in body
-          and "logo.svg?v=45149" in body
+          and "logo.svg?v=45150" in body
           and 'id="notif-settings-modal"' in body and 'id="kw-input"' in body)
-    check("v4.5.149 8) 품질 철칙 — v4.5.149 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 타사 상호 0",
+    check("v4.5.150 8) 품질 철칙 — v4.5.150 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 타사 상호 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n119)
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _css119)
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _js119)
@@ -8742,38 +8742,38 @@ def client_checks():
           and "letter-spacing: -0.02em" not in _css119 and "letter-spacing: -0.03em" not in _css119
           and not any(b in _n119 for b in BANNED_BRANDS))
 
-    # ══════════════════ v4.5.149 — 오프닝 한글 '픽런' 로고 바로 밑에 바짝 정렬 ══════════════════
-    _n121 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 오프닝 한글 '픽런' 로고 바로 밑에 바짝 정렬 ══════════════════
+    _n121 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css121 = body.split('<style id="v45121-css">')[1].split("</style>")[0] if '<style id="v45121-css">' in body else ""
     _splash121 = body.split('<div id="splash"', 1)[-1].split("</div>", 1)[0] if '<div id="splash"' in body else ""
     _css131 = body.split('<style id="v45131-splash-css">')[1].split("</style>")[0] if '<style id="v45131-splash-css">' in body else ""
     _wm131 = open(os.path.join(HERE, "static", "wordmark.svg"), encoding="utf-8").read() if os.path.exists(os.path.join(HERE, "static", "wordmark.svg")) else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.120 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.120 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and 't: "v4.5.121 업데이트 · 오프닝 한글 \'픽런\' 로고 바로 밑에 바짝 정렬"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.120 업데이트')[1][:220]
           and 't: "v4.5.120 업데이트 · 주소 검색창 0.28초 애플식 스윽 전환"' in body
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and 'pickrun-shell-v149' in app_src)
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and 'pickrun-shell-v150' in app_src)
     _lock121 = _splash121.split("v129-splash-lockup", 1)[-1] if "v129-splash-lockup" in _splash121 else ""
-    check("v4.5.149-1) 오프닝 스플래시 — P 로고 단독 · 글씨·워드마크 0 · 영문 PickRun 0 · <em> 0 · 로고·전면 스킵·무음 그대로",
+    check("v4.5.150-1) 오프닝 스플래시 — P 로고 단독 · 글씨·워드마크 0 · 영문 PickRun 0 · <em> 0 · 로고·전면 스킵·무음 그대로",
           '<style id="v45131-splash-css">' in body
           and "splash-word" not in body and "wordmark" not in body
           and '<span class="splash-word">픽런</span>' not in body
           and _lock121.count("<img") == 1 and "픽런" not in _lock121
           and "PickRun" not in _splash121 and "<em>" not in _splash121 and "<em " not in _splash121
           and 'class="splash-mark"' in _splash121
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash121
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash121
           and 'id="splash-tap"' in _splash121 and "function skipSplash()" in body
           and "let splashSoundOn = false;" in body)
-    check("v4.5.149-2) 오프닝 글씨·워드마크 0 — wordmark 참조 0(preload·img·CSS) · 로고 img 1장뿐 · static/wordmark.svg 는 미참조 보존(<path> 7개·<text> 0·ㅍ 구멍 evenodd)",
+    check("v4.5.150-2) 오프닝 글씨·워드마크 0 — wordmark 참조 0(preload·img·CSS) · 로고 img 1장뿐 · static/wordmark.svg 는 미참조 보존(<path> 7개·<text> 0·ㅍ 구멍 evenodd)",
           "wordmark" not in body and "splash-word" not in body
-          and body.count('<link rel="preload" as="image" href="/static/logo.svg?v=45149"') == 1
+          and body.count('<link rel="preload" as="image" href="/static/logo.svg?v=45150"') == 1
           and _wm131 != "" and "<text" not in _wm131 and _wm131.count("<path") == 7 and _wm131.count("Z") == 8
           and 'fill-rule="evenodd"' in _wm131 and 'fill="#032456"' in _wm131
           and 'viewBox="-114 -26 1912 1052"' in _wm131 and 'matrix(1 0 -0.088 1 0 0)' in _wm131)
-    check("v4.5.149-3) 오프닝 P 로고 단독 배치 — 로고 104px(허용 96~104px) · 글씨 규칙 0(.splash-word 0 · gap 0) · 0.36초 페이드인 · scale 0 · 헤드 최상단 CSS",
+    check("v4.5.150-3) 오프닝 P 로고 단독 배치 — 로고 104px(허용 96~104px) · 글씨 규칙 0(.splash-word 0 · gap 0) · 0.36초 페이드인 · scale 0 · 헤드 최상단 CSS",
           "#splash .v129-splash-lockup .splash-mark img {" in _css131
           and "width: 104px; height: 104px;" in _css131
           and ".splash-word" not in _css131 and "gap: 13px;" not in _css131
@@ -8782,7 +8782,7 @@ def client_checks():
           and "100% { opacity: 0; transform: translate3d(62vw, 0, 0); }" in _css131
           and "@media (prefers-reduced-motion: reduce)" in _css131
           and "#splash .v129-splash-lockup { animation: none !important; opacity: 1 !important; transform: none !important; }" in _css131)
-    check("v4.5.149-4) 품질 철칙 — v4.5.149 공지·신규 CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 타사 상호 0",
+    check("v4.5.150-4) 품질 철칙 — v4.5.150 공지·신규 CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 타사 상호 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n121)
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _css121)
           and "<img" not in _n121 and "<img" not in _css121
@@ -8845,7 +8845,7 @@ def client_checks():
           and '<style id="v45119-css">' in body and '<script id="v45119-script">' in body
           and '<style id="v45118-css">' in body and '.v118-kind-pill {' in body
           and '#v589-start.v115-open .v589-sh' in body and 'class="ptr-spin" id="ptr-spin"' in body
-          and "logo.svg?v=45149" in body)
+          and "logo.svg?v=45150" in body)
     check("v4.5.120 6) 품질 철칙 — v4.5.120 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n120)
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _css120)
@@ -8854,7 +8854,7 @@ def client_checks():
           and "Pretendard" not in _n120 and "Pretendard" not in _css120
           and "letter-spacing: -0.02em" not in _css120 and "letter-spacing: -0.03em" not in _css120
           and not any(b in _n120 for b in BANNED_BRANDS))
-    check("v4.5.149 2) 풀스크린 주소 검색 CSS — 열림 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 닫힘 0.22s cubic-bezier(0.4, 0, 1, 1) · translate3d 100%→0 · 배경 딤 페이드인 · prefers-reduced-motion",
+    check("v4.5.150 2) 풀스크린 주소 검색 CSS — 열림 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 닫힘 0.22s cubic-bezier(0.4, 0, 1, 1) · translate3d 100%→0 · 배경 딤 페이드인 · prefers-reduced-motion",
           '<style id="v45120-css">' in body
           and "#af75 {" in _css120 and "transform: translate3d(0, 100%, 0);" in _css120
           and "transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1);" in _css120
@@ -8868,7 +8868,7 @@ def client_checks():
           and ".addr-full-dim.v120-on {" in _css120
           and "box-shadow: none !important;" in _css120
           and "@media (prefers-reduced-motion: reduce)" in _css120 and "transition-duration: 0.01s !important;" in _css120)
-    check("v4.5.149 3) 실제 주소 검색(#af75) JS — hidden 해제 → 강제 리플로우 → rAF 2프레임 .open · 닫힘 0.22초 뒤 hidden · 빠른 재열기 가드(__v120Seq/__v120T/__v120Raf)",
+    check("v4.5.150 3) 실제 주소 검색(#af75) JS — hidden 해제 → 강제 리플로우 → rAF 2프레임 .open · 닫힘 0.22초 뒤 hidden · 빠른 재열기 가드(__v120Seq/__v120T/__v120Raf)",
           '<div id="af75-dim" class="af75-dim" aria-hidden="true"></div>' in body
           and '<div id="af75" class="af75 hidden"' in body
           and "var alreadyOpen = el.classList.contains(\"open\") && !el.__v120T;" in body
@@ -8882,7 +8882,7 @@ def client_checks():
           and "}, reduced ? 30 : 240);" in body
           and "if (!el.classList.contains(\"open\")) el.classList.add(\"hidden\");" in body
           and "document.getElementById(\"af75-dim\")" in body)
-    check("v4.5.149 4) 카카오 우편번호 경로(#addr-full)도 같은 모션 · 자동 포커스는 모션 뒤 300ms · 연타 가드",
+    check("v4.5.150 4) 카카오 우편번호 경로(#addr-full)도 같은 모션 · 자동 포커스는 모션 뒤 300ms · 연타 가드",
           '<div id="addr-full-dim" class="addr-full-dim" aria-hidden="true"></div>' in body
           and "const alreadyOpen = el.classList.contains(\"open\") && !el.__v120T;" in body
           and "el.__v120FocusT = setTimeout(() => {" in body
@@ -8891,7 +8891,7 @@ def client_checks():
           and "el.classList.add(\"v120-hidden\");" in body
           and "document.getElementById(\"addr-full-dim\")" in body
           and "if (dim) dim.classList.remove(\"v120-on\");" in body)
-    check("v4.5.149 5) 절대 유지 — 집·회사·즐겨찾기·최근 기록·카카오 우편번호 검색·현재 위치·기존 함수·v4.5.114~119 블록 그대로",
+    check("v4.5.150 5) 절대 유지 — 집·회사·즐겨찾기·최근 기록·카카오 우편번호 검색·현재 위치·기존 함수·v4.5.114~119 블록 그대로",
           "function af75Open(which)" in body and "function af75Close()" in body
           and "function openAddrFull(which)" in body and "function closeAddrFull()" in body
           and "window.v591AfChip = function" in body and "window.v591ConfirmApply = function" in body
@@ -8902,8 +8902,8 @@ def client_checks():
           and '<style id="v45119-css">' in body and '<script id="v45119-script">' in body
           and '<style id="v45118-css">' in body and '.v118-kind-pill {' in body
           and '#v589-start.v115-open .v589-sh' in body and 'class="ptr-spin" id="ptr-spin"' in body
-          and "logo.svg?v=45149" in body)
-    check("v4.5.149 6) 품질 철칙 — v4.5.149 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
+          and "logo.svg?v=45150" in body)
+    check("v4.5.150 6) 품질 철칙 — v4.5.150 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n120)
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _css120)
           and "<img" not in _n120 and "<img" not in _css120
@@ -8912,19 +8912,19 @@ def client_checks():
           and "letter-spacing: -0.02em" not in _css120 and "letter-spacing: -0.03em" not in _css120
           and not any(b in _n120 for b in BANNED_BRANDS))
 
-    # ══════════════════ v4.5.149 — 채팅방·목록 물리 스와이프 · 유리 바 · 완료 건 선택 삭제 ══════════════════
-    _n122 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 채팅방·목록 물리 스와이프 · 유리 바 · 완료 건 선택 삭제 ══════════════════
+    _n122 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css122 = body.split('<style id="v45122-css">')[1].split("</style>")[0] if '<style id="v45122-css">' in body else ""
     _js122 = body.split('<script id="v45122-script">')[1].split("</script>")[0] if '<script id="v45122-script">' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.121 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.121 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.121 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and 'pickrun-shell-v149' in app_src
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and 'pickrun-shell-v150' in app_src
           and '<style id="v45122-css">' in body and '<script id="v45122-script">' in body)
-    check("v4.5.149 2) 채팅방 애플식 푸시 전환 CSS — 열림 translate3d(100%)→0 · 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 닫힘 0.24s cubic-bezier(0.4, 0, 1, 1)",
+    check("v4.5.150 2) 채팅방 애플식 푸시 전환 CSS — 열림 translate3d(100%)→0 · 0.28s cubic-bezier(0.22, 1, 0.36, 1) · 닫힘 0.24s cubic-bezier(0.4, 0, 1, 1)",
           "#chat-modal.v122-enter .chat-room {" in _css122
           and "transform: translate3d(100%, 0, 0);" in _css122
           and "#chat-modal.v122-open .chat-room {" in _css122
@@ -8932,7 +8932,7 @@ def client_checks():
           and "#chat-modal.v122-dragging .chat-room { transition: none !important; }" in _css122
           and "#chat-modal.chat-full.v122-open { --v122-dim: 0.18; }" in _css122
           and "background: rgba(15, 30, 60, var(--v122-dim, 0)) !important;" in _css122)
-    check("v4.5.149 3) 채팅방 오른쪽 스와이프 물리 속도 연동 JS — 1:1 추종 translate3d(dx) · 기준 dx>=width*0.32 / vx>=0.45 && dx>=28px · 남은 시간 0.14~0.26s 클램프 · 복귀 0.24s",
+    check("v4.5.150 3) 채팅방 오른쪽 스와이프 물리 속도 연동 JS — 1:1 추종 translate3d(dx) · 기준 dx>=width*0.32 / vx>=0.45 && dx>=28px · 남은 시간 0.14~0.26s 클램프 · 복귀 0.24s",
           'window.openChat = __wOpenChat;' in _js122 and 'window.closeModal = __wCloseModal;' in _js122
           and 'rm.style.transform = "translate3d(" + d.dx.toFixed(1) + "px, 0, 0)";' in _js122
           and 'var fling = !cancelled && (dx >= w * 0.32 || (vx >= 0.45 && dx >= 28));' in _js122
@@ -8940,7 +8940,7 @@ def client_checks():
           and 'rm.style.transition = reduceMotion ? "none" : "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";' in _js122
           and 'rmInit.addEventListener("pointermove", chatPointerMove, { passive: false });' in _js122
           and 'if (Math.abs(dy) > Math.abs(dx)) { d.mode = "v"; return; }' in _js122)
-    check("v4.5.149 4) 반투명 유리 상하단 바 — rgba(255,255,255,0.82) · backdrop-filter blur(18px) saturate(180%) · 상단 프로필/거래·하단 입력 absolute 겹침 · 딥 네이비 헤어라인",
+    check("v4.5.150 4) 반투명 유리 상하단 바 — rgba(255,255,255,0.82) · backdrop-filter blur(18px) saturate(180%) · 상단 프로필/거래·하단 입력 absolute 겹침 · 딥 네이비 헤어라인",
           "background: rgba(255, 255, 255, 0.82) !important;" in _css122
           and "backdrop-filter: blur(18px) saturate(180%) !important;" in _css122
           and _css122.count("-webkit-backdrop-filter: blur(18px) saturate(180%) !important;") >= 3
@@ -8949,7 +8949,7 @@ def client_checks():
           and "padding: calc(var(--v122-top, 88px) + 8px) 14px calc(var(--v122-bot, 60px) + 12px) !important;" in _css122
           and "border-bottom: 1px solid rgba(15, 30, 60, 0.10) !important;" in _css122
           and "function syncChatMetrics()" in _js122 and "rm.style.setProperty(\"--v122-top\", (h1h + h2h) + \"px\");" in _js122)
-    check("v4.5.149 5) 완료·종료 지난 픽 목록 스와이프 삭제 — .v122-swipe(왼쪽 밀면 .v122-act 둥근 삭제 버튼) · localStorage pickrun_past_hidden_v122 · 진행 중(.mp-live-card)·이용 확인증 보호",
+    check("v4.5.150 5) 완료·종료 지난 픽 목록 스와이프 삭제 — .v122-swipe(왼쪽 밀면 .v122-act 둥근 삭제 버튼) · localStorage pickrun_past_hidden_v122 · 진행 중(.mp-live-card)·이용 확인증 보호",
           'class="v122-swipe" data-call="' in body and 'class="v122-act" onclick="event.stopPropagation();v122DeleteOne(' in body
           and 'var HIDE_KEY = "pickrun_past_hidden_v122";' in _js122
           and 'var ACTION_W = 74;' in _js122
@@ -8957,7 +8957,7 @@ def client_checks():
           and 'if (id && hid[id]) {' in _js122
           and 'mp-live-card' not in _js122 and 'mp-receipt' not in _js122
           and 'document.addEventListener("pointermove", function (e) {' in _js122)
-    check("v4.5.149 6) [선택] 체크박스 모드 + [선택 삭제] 일괄 정리 · 새로고침 유지 · 전체 복원 · 지난 내역(#act-list)도 같은 규칙(지난 탭에서만)",
+    check("v4.5.150 6) [선택] 체크박스 모드 + [선택 삭제] 일괄 정리 · 새로고침 유지 · 전체 복원 · 지난 내역(#act-list)도 같은 규칙(지난 탭에서만)",
           'class="v122-check"' in body and 'window.v122ToggleSelect = function ()' in _js122
           and 'window.v122DeleteSelected = function ()' in _js122
           and 'window.v122RestoreAll = function ()' in _js122
@@ -8966,15 +8966,15 @@ def client_checks():
           and 'act-row" data-call="${esc(r.call_id || "")}"' in body
           and 'var isPast = !tab || tab.getAttribute("data-act") === "past";' in _js122
           and 'new MutationObserver(' in _js122 and 'observeList("mp-body");' in _js122 and 'observeList("act-list");' in _js122)
-    check("v4.5.149 7) 절대 유지 — 픽존 지도·채팅 본문·v4.5.121 스플래시(v4.5.149 전용 워드마크)·v4.5.120 주소 검색·v4.5.119 알림함·기존 함수·전체 코드 그대로",
+    check("v4.5.150 7) 절대 유지 — 픽존 지도·채팅 본문·v4.5.121 스플래시(v4.5.150 전용 워드마크)·v4.5.120 주소 검색·v4.5.119 알림함·기존 함수·전체 코드 그대로",
           '<style id="v45131-splash-css">' in body and '<style id="v45120-css">' in body
           and '<style id="v45119-css">' in body and '<script id="v45119-script">' in body
           and "function openChat(cid)" in body and "function closeChatRoom()" in body
           and "window.mpOpenReceipt = function (id)" in body and "function openActCall(cid)" in body
           and "function renderMap()" in body and "id=\"tab-map\"" in body
           and "function paintMyPicks()" in body and "function renderActivity()" in body
-          and "logo.svg?v=45149" in body and 'id="chat-modal"' in body)
-    check("v4.5.149 8) 품질 철칙 — v4.5.149 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
+          and "logo.svg?v=45150" in body and 'id="chat-modal"' in body)
+    check("v4.5.150 8) 품질 철칙 — v4.5.150 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n122 + _css122 + _js122)
           and "<img" not in _n122 + _css122 + _js122
           and "font-weight: 900" not in _n122 + _css122 + _js122
@@ -8982,33 +8982,33 @@ def client_checks():
           and "letter-spacing: -0.02em" not in _css122 and "letter-spacing: -0.03em" not in _css122
           and not any(b in _n122 for b in BANNED_BRANDS))
 
-    # ══════════════════ v4.5.149 — 홈 카드 최고 실수령 1장 노랑 3px 띠 · 알약 무게 결합 ══════════════════
-    _n123 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 홈 카드 최고 실수령 1장 노랑 3px 띠 · 알약 무게 결합 ══════════════════
+    _n123 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css123 = body.split('<style id="v45123-css">')[1].split("</style>")[0] if '<style id="v45123-css">' in body else ""
     _js123 = body.split('<script id="v45123-script">')[1].split("</script>")[0] if '<script id="v45123-script">' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.122 n:false · v45123 CSS/JS",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.122 n:false · v45123 CSS/JS",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.122 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and 'pickrun-shell-v149' in app_src
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and 'pickrun-shell-v150' in app_src
           and '<style id="v45123-css">' in body and '<script id="v45123-script">' in body)
-    check("v4.5.149 2) 알약 무게 결합 CSS — 구분점 .v123-sep #94A3B8 · 무게 .v123-wt #0F1E3C / 800 · 기존 .v118-kind-pill(#F1F5F9·무테·h22·11.5px·13px 아이콘) 그대로",
+    check("v4.5.150 2) 알약 무게 결합 CSS — 구분점 .v123-sep #94A3B8 · 무게 .v123-wt #0F1E3C / 800 · 기존 .v118-kind-pill(#F1F5F9·무테·h22·11.5px·13px 아이콘) 그대로",
           ".v118-kind-pill .v123-sep {" in _css123 and "color: #94A3B8;" in _css123
           and ".v118-kind-pill .v123-wt {" in _css123 and "color: #0F1E3C;" in _css123
           and "font-weight: 800;" in _css123 and "letter-spacing: -0.01em;" in _css123
           and "border: 0;" not in _css123.replace(".v118-kind-pill .v123-sep {", "").split("#tab-calls")[0]
           and "background: #F1F5F9;" in _css118 and "border: 0;" in _css118
           and "height: 22px;" in _css118 and "font-size: 11.5px;" in _css118 and "gap: 4px;" in _css118)
-    check("v4.5.149 3) 최고 실수령 카드 1장 노랑 띠 CSS — ::before left 3px #FEBC0B · top/bottom 0 · radius 16px 0 0 16px · 기존 content:none !important를 이기는 content !important",
+    check("v4.5.150 3) 최고 실수령 카드 1장 노랑 띠 CSS — ::before left 3px #FEBC0B · top/bottom 0 · radius 16px 0 0 16px · 기존 content:none !important를 이기는 content !important",
           "#tab-calls #call-list .call-card.v2.v123-top-band::before {" in _css123
           and 'content: "" !important;' in _css123 and "position: absolute;" in _css123
           and "left: 0;" in _css123 and "top: 0;" in _css123 and "bottom: 0;" in _css123
           and "width: 3px;" in _css123 and "background: #FEBC0B;" in _css123
           and "border-radius: 16px 0 0 16px;" in _css123 and "pointer-events: none;" in _css123
           and "#call-list .call-card.v2::before { content: none !important; }" in body)
-    check("v4.5.149 4) 무게 정규화 JS — 한 손(1kg↓)/1kg 이하→1kg↓ · 에코백(3kg↓)/5kg 이하→3kg↓/5kg↓ · 2인 이상·대형→2인 · 대형 · 무게 없으면 빈 배열",
+    check("v4.5.150 4) 무게 정규화 JS — 한 손(1kg↓)/1kg 이하→1kg↓ · 에코백(3kg↓)/5kg 이하→3kg↓/5kg↓ · 2인 이상·대형→2인 · 대형 · 무게 없으면 빈 배열",
           "function weightParts123(c)" in _js123
           and "var raw = String(c.weight || \"\").trim();" in _js123
           and "var mp = raw.match(/[\\(（]\\s*([^\\)）]+)\\s*[\\)）]/);" in _js123
@@ -9019,7 +9019,7 @@ def client_checks():
           and "if (peopleN >= 2) parts.push(peopleN + \"인\");" in _js123
           and "if (Number(c.large_item) || big === \"대형\") {" in _js123
           and "window.v123WeightParts = weightParts123;" in _js123)
-    check("v4.5.149 5) 알약 렌더 — 기존 .v118-kind-pill 안에만 .v123-sep + b.v123-wt 덧붙임 · data-wt 멱등 · 무게 없으면 종류명만(새 배지·새 줄 0) · 상세 시트 알약도 같은 규칙",
+    check("v4.5.150 5) 알약 렌더 — 기존 .v118-kind-pill 안에만 .v123-sep + b.v123-wt 덧붙임 · data-wt 멱등 · 무게 없으면 종류명만(새 배지·새 줄 0) · 상세 시트 알약도 같은 규칙",
           "function paintPill123(pill, parts)" in _js123
           and "if ((pill.getAttribute(\"data-wt\") || \"\") === key) return;" in _js123
           and "sep.className = \"v123-sep\";" in _js123 and "wt.className = \"v123-wt\";" in _js123
@@ -9027,7 +9027,7 @@ def client_checks():
           and "var pill = card.querySelector(\".v118-kind-pill\");" in _js123
           and "function decoSheet123()" in _js123 and "body.querySelector(\".v118-sheet-label\")" in _js123
           and "if (parts.length) {" in _js123 and "function decoCard123(card)" in _js123)
-    check("v4.5.149 6) 최고 실수령 1장 띠 JS — 표시 .cc-net74 b.num 최대 1장(동가 시 첫 번째) · 나머지 class 제거 · 렌더/정렬/반경 변경마다 재계산 · MutationObserver",
+    check("v4.5.150 6) 최고 실수령 1장 띠 JS — 표시 .cc-net74 b.num 최대 1장(동가 시 첫 번째) · 나머지 class 제거 · 렌더/정렬/반경 변경마다 재계산 · MutationObserver",
           "function markTop123()" in _js123
           and "var num = cards[i].querySelector(\".cc-net74 b.num\");" in _js123
           and "if (v > bestNet) { bestNet = v; best = cards[i]; }" in _js123
@@ -9038,7 +9038,7 @@ def client_checks():
           and "window.renderCalls = wrappedRC123;" in _js123 and "wrappedRC123.__v123 = 1;" in _js123
           and "list.__v123Obs.observe(list, { childList: true, subtree: true });" in _js123
           and "window.v123MarkTop = markTop123;" in _js123)
-    check("v4.5.149 7) 절대 유지 — v4.5.122 CSS/JS·v4.5.118 알약 기본·v4.5.104 홈 카드·v4.5.113 최고가 포인트·기존 함수 그대로(114~122 수정 0)",
+    check("v4.5.150 7) 절대 유지 — v4.5.122 CSS/JS·v4.5.118 알약 기본·v4.5.104 홈 카드·v4.5.113 최고가 포인트·기존 함수 그대로(114~122 수정 0)",
           '<style id="v45122-css">' in body and '<script id="v45122-script">' in body
           and '<style id="v45118-css">' in body and '<script id="v45118-script">' in body
           and '.v118-kind-pill {' in body and 'function decoCard118' in body
@@ -9046,8 +9046,8 @@ def client_checks():
           and '#cluster-list .mcall.v113-top' in body
           and '<style id="v45131-splash-css">' in body and '<style id="v45120-css">' in body
           and "function renderCalls()" in body and "function openCallSheet(id)" in body
-          and "function openChat(cid)" in body and "logo.svg?v=45149" in body)
-    check("v4.5.149 8) 품질 철칙 — v4.5.149 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
+          and "function openChat(cid)" in body and "logo.svg?v=45150" in body)
+    check("v4.5.150 8) 품질 철칙 — v4.5.150 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n123 + _css123 + _js123)
           and "<img" not in _n123 + _css123 + _js123
           and "font-weight: 900" not in _n123 + _css123 + _js123
@@ -9056,25 +9056,25 @@ def client_checks():
           and not any(b in _n123 for b in BANNED_BRANDS))
 
 
-    # ══════════════════ v4.5.149 — 홈 카드 글씨 강약 위계 3단 (제목·금액만 진하게) ══════════════════
-    _n124 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 홈 카드 글씨 강약 위계 3단 (제목·금액만 진하게) ══════════════════
+    _n124 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css124 = body.split('<style id="v45124-css">')[1].split("</style>")[0] if '<style id="v45124-css">' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.123 n:false · v45124 CSS",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.123 n:false · v45124 CSS",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.123 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and "pickrun-shell-v149" in app_src
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and "pickrun-shell-v150" in app_src
           and '<style id="v45124-css">' in body)
-    check("v4.5.149 2) 1순위 CSS — 제목 #0F1E3C/700 · 실수령 금액 #0F1E3C/800 · 원 #0F1E3C/800 (제목·금액만 진한 딥 네이비)",
+    check("v4.5.150 2) 1순위 CSS — 제목 #0F1E3C/700 · 실수령 금액 #0F1E3C/800 · 원 #0F1E3C/800 (제목·금액만 진한 딥 네이비)",
           "#tab-calls #call-list .call-card.v2 .cc-l1 b.cc-title," in _css124
           and "#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.num," in _css124
           and "#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.won," in _css124
           and "color: #0F1E3C !important;" in _css124
           and "font-weight: 700 !important;" in _css124
           and "font-weight: 800 !important;" in _css124)
-    check("v4.5.149 3) 2순위 CSS — 시간·거리 #64748B/500(화살표·구분점 포함) · 출발→도착 장소 #475569/500 · 원형 점 색상은 건드리지 않음",
+    check("v4.5.150 3) 2순위 CSS — 시간·거리 #64748B/500(화살표·구분점 포함) · 출발→도착 장소 #475569/500 · 원형 점 색상은 건드리지 않음",
           "#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-dist," in _css124
           and "#tab-calls #call-list .call-card.v2 .v594-ch1 .v594-dotsep {" in _css124
           and "#tab-calls #call-list .call-card.v2 .v594-dir svg {" in _css124
@@ -9085,7 +9085,7 @@ def client_checks():
           and "color: #475569 !important;" in _css124
           and "font-weight: 500 !important;" in _css124
           and ".v594-dot.from" not in _css124 and ".v594-dot.to" not in _css124)
-    check("v4.5.149 4) 3순위 CSS — 알약 종류 #64748B/500 · 무게 #334155/600 · 기존 #F1F5F9 배경·무테·h22·gap4·11.5px·13px 아이콘 유지",
+    check("v4.5.150 4) 3순위 CSS — 알약 종류 #64748B/500 · 무게 #334155/600 · 기존 #F1F5F9 배경·무테·h22·gap4·11.5px·13px 아이콘 유지",
           "#tab-calls #call-list .call-card.v2 .v118-kind-pill .v118-t {" in _css124
           and "#tab-calls #call-list .call-card.v2 .v118-kind-pill .v123-wt {" in _css124
           and "color: #334155 !important;" in _css124
@@ -9093,7 +9093,7 @@ def client_checks():
           and "background: #F1F5F9;" in _css118 and "border: 0;" in _css118
           and "height: 22px;" in _css118 and "font-size: 11.5px;" in _css118 and "gap: 4px;" in _css118
           and "border: 0;" not in _css124 and "background:" not in _css124 and "height:" not in _css124)
-    check("v4.5.149 5) 절대 유지 — v4.5.123 노랑 3px 띠·알약 무게 결합·v4.5.118 알약 기본·v4.5.104 홈 카드·v4.5.122 스와이프 블록·기존 함수 그대로",
+    check("v4.5.150 5) 절대 유지 — v4.5.123 노랑 3px 띠·알약 무게 결합·v4.5.118 알약 기본·v4.5.104 홈 카드·v4.5.122 스와이프 블록·기존 함수 그대로",
           '<style id="v45123-css">' in body and '<script id="v45123-script">' in body
           and "#tab-calls #call-list .call-card.v2.v123-top-band::before {" in body
           and ".v118-kind-pill .v123-wt {" in body and "function markTop123()" in body
@@ -9101,8 +9101,8 @@ def client_checks():
           and '<style id="v45122-css">' in body and '<script id="v45122-script">' in body
           and "#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.num {" in body
           and "function renderCalls()" in body and "function openCallSheet(id)" in body
-          and "logo.svg?v=45149" in body)
-    check("v4.5.149 6) 품질 철칙 — v4.5.149 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
+          and "logo.svg?v=45150" in body)
+    check("v4.5.150 6) 품질 철칙 — v4.5.150 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n124 + _css124)
           and "<img" not in _n124 + _css124
           and "font-weight: 900" not in _n124 + _css124
@@ -9111,18 +9111,18 @@ def client_checks():
           and not any(b in _n124 for b in BANNED_BRANDS))
 
 
-    # ══════════════════ v4.5.149 — 홈 카드 출발 동그라미 노랑 채움 + 알약 아주 얇은 1px 띠 ══════════════════
-    _n125 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 홈 카드 출발 동그라미 노랑 채움 + 알약 아주 얇은 1px 띠 ══════════════════
+    _n125 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css125 = body.split('<style id="v45125-css">')[1].split("</style>")[0] if '<style id="v45125-css">' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.124 n:false · v45125 CSS",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.124 n:false · v45125 CSS",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.124 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and "pickrun-shell-v149" in app_src
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and "pickrun-shell-v150" in app_src
           and '<style id="v45125-css">' in body)
-    check("v4.5.149 2) 출발 동그라미 CSS — 시그니처 노랑 #FEBC0B 속 채움 + 딥 네이비 #0F1E3C 1.5px 테두리 · 도착 빨간 점 #C93B3B·기본 8px·홈 카드 스코프 유지",
+    check("v4.5.150 2) 출발 동그라미 CSS — 시그니처 노랑 #FEBC0B 속 채움 + 딥 네이비 #0F1E3C 1.5px 테두리 · 도착 빨간 점 #C93B3B·기본 8px·홈 카드 스코프 유지",
           "#tab-calls #call-list .call-card.v2 .v594-ch2 .v594-dot.from {" in _css125
           and "background: #FEBC0B !important;" in _css125
           and "border: 1.5px solid #0F1E3C !important;" in _css125
@@ -9133,13 +9133,13 @@ def client_checks():
           and ".v594-dot.to" not in _css125 and "background: #FFFFFF" not in _css125
           and ".v594-dot-s" not in body)
     _pill125 = _css125.split("#tab-calls #call-list .call-card.v2 .v118-kind-pill {")[1].split("}")[0] if "#tab-calls #call-list .call-card.v2 .v118-kind-pill {" in _css125 else ""
-    check("v4.5.149 3) 알약 1px 얇은 띠 CSS — #tab-calls #call-list .call-card.v2 .v118-kind-pill border 1px solid rgba(15, 30, 60, 0.16) · 기존 #F1F5F9·h22·gap4·11.5px·13px 아이콘 유지",
+    check("v4.5.150 3) 알약 1px 얇은 띠 CSS — #tab-calls #call-list .call-card.v2 .v118-kind-pill border 1px solid rgba(15, 30, 60, 0.16) · 기존 #F1F5F9·h22·gap4·11.5px·13px 아이콘 유지",
           "#tab-calls #call-list .call-card.v2 .v118-kind-pill {" in _css125
           and "border: 1px solid rgba(15, 30, 60, 0.16) !important;" in _pill125
           and "background" not in _pill125 and "height" not in _pill125 and "font-size" not in _pill125 and "padding" not in _pill125
           and "background: #F1F5F9;" in _css118 and "height: 22px;" in _css118 and "font-size: 11.5px;" in _css118
           and "gap: 4px;" in _css118 and "padding: 0 8px 0 6px;" in _css118 and "width: 13px;" in _css118)
-    check("v4.5.149 4) 절대 유지 — v4.5.124 글씨 강약 위계 3단 CSS·v4.5.123 노랑 3px 띠·알약 무게 결합·v4.5.118 알약 기본·v4.5.104 홈 카드·v594 점 기본 그대로",
+    check("v4.5.150 4) 절대 유지 — v4.5.124 글씨 강약 위계 3단 CSS·v4.5.123 노랑 3px 띠·알약 무게 결합·v4.5.118 알약 기본·v4.5.104 홈 카드·v594 점 기본 그대로",
           '<style id="v45124-css">' in body and '<style id="v45123-css">' in body and '<script id="v45123-script">' in body
           and "#tab-calls #call-list .call-card.v2 .cc-l1 b.cc-title," in body
           and "#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.num," in body
@@ -9150,8 +9150,8 @@ def client_checks():
           and '<style id="v45122-css">' in body and '<script id="v45122-script">' in body
           and "#tab-calls #call-list .call-card.v2 .cc-main .cc-l3 .cc-net74 b.num {" in body
           and "function renderCalls()" in body and "function openCallSheet(id)" in body
-          and "logo.svg?v=45149" in body)
-    check("v4.5.149 5) 품질 철칙 — v4.5.149 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
+          and "logo.svg?v=45150" in body)
+    check("v4.5.150 5) 품질 철칙 — v4.5.150 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n125 + _css125)
           and "<img" not in _n125 + _css125
           and "font-weight: 900" not in _n125 + _css125
@@ -9160,18 +9160,18 @@ def client_checks():
           and not any(b in _n125 for b in BANNED_BRANDS))
 
 
-    # ══════════════════ v4.5.149 — 상세 시트 마감 문구 중복 정리 ('오늘 오늘 19:00까지까지') ══════════════════
-    _n126 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 상세 시트 마감 문구 중복 정리 ('오늘 오늘 19:00까지까지') ══════════════════
+    _n126 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _sheet126 = body.split("function sheetBadgeHtml(c)")[1].split("function renderSocialProof", 1)[0] if "function sheetBadgeHtml(c)" in body else ""
     _phrase126 = body.split("function deadlinePhrase126(raw, fallback)")[1].split("try { window.deadlinePhrase126", 1)[0] if "function deadlinePhrase126(raw, fallback)" in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.125 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.125 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.125 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and "pickrun-shell-v149" in app_src)
-    check("v4.5.149 2) 마감 문구 정규화 — 이미 '오늘'로 시작하면 '오늘 ' 재부착 0 · 이미 '까지'로 끝나면 '까지' 재부착 0 · 시각만 있는 값은 '오늘 …까지' · '오늘 안에만'→'오늘 안에' · 빈 값 '시간 협의'",
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and "pickrun-shell-v150" in app_src)
+    check("v4.5.150 2) 마감 문구 정규화 — 이미 '오늘'로 시작하면 '오늘 ' 재부착 0 · 이미 '까지'로 끝나면 '까지' 재부착 0 · 시각만 있는 값은 '오늘 …까지' · '오늘 안에만'→'오늘 안에' · 빈 값 '시간 협의'",
           "function deadlinePhrase126(raw, fallback)" in body
           and "window.deadlinePhrase126 = deadlinePhrase126" in body
           and 'if (s === "오늘 안에만") return "오늘 안에";' in _phrase126
@@ -9181,47 +9181,47 @@ def client_checks():
           and ".replace(/(?:까지\\s*){2,}$/, \"까지\")" in _phrase126
           and 'if (/^(?:\\d{1,2}:\\d{2}|\\d{1,2}시|오전\\s*\\d{1,2}:\\d{2}|오후\\s*\\d{1,2}:\\d{2})/.test(s)) s = "오늘 " + s;' in _phrase126
           and 'if (!/까지$/.test(s) && /(?:\\d{1,2}:\\d{2}|\\d{1,2}시(?:\\s*\\d{1,2}분)?)$/.test(s)) s = s + "까지";' in _phrase126)
-    check("v4.5.149 3) 상세 시트 예약 배지 — '예약 픽 · ' + 정규화 문구(1회) · 옛 '오늘 ${esc(c.deadline ...)}까지' 이중 결합 0 · 배지 클래스·시계 아이콘 그대로",
+    check("v4.5.150 3) 상세 시트 예약 배지 — '예약 픽 · ' + 정규화 문구(1회) · 옛 '오늘 ${esc(c.deadline ...)}까지' 이중 결합 0 · 배지 클래스·시계 아이콘 그대로",
           '예약 픽 · ${esc(deadlinePhrase126(c.deadline, "시간 협의"))}</span>' in _sheet126
           and '오늘 ${esc(c.deadline' not in _sheet126
           and 'class="badge reserved"' in _sheet126 and 'href="#du-clock"' in _sheet126)
-    check("v4.5.149 4) 예약 30분 전 알림 토스트도 같은 정규화 규칙 — 옛 '오늘 ${c.deadline}까지' 이중 결합 0",
+    check("v4.5.150 4) 예약 30분 전 알림 토스트도 같은 정규화 규칙 — 옛 '오늘 ${c.deadline}까지' 이중 결합 0",
           '${deadlinePhrase126(c.deadline, "오늘 안에")} 전달 잊지 않으셨죠?' in body
           and '오늘 ${c.deadline}까지 전달' not in body
           and 'showToast(`예약하신 ${callParts(c).name}, ${deadlinePhrase126' in body)
     _seed126 = next((x for x in calls_seed if x.get("id") == "call_seed_2"), {})
-    check("v4.5.149 5) 시드 생크림 케이크 = speed daylong · deadline '오늘 19:00까지' 원문 유지(정규화는 표시에서만)",
+    check("v4.5.150 5) 시드 생크림 케이크 = speed daylong · deadline '오늘 19:00까지' 원문 유지(정규화는 표시에서만)",
           _seed126.get("speed") == "daylong" and _seed126.get("deadline") == "오늘 19:00까지"
           and "생크림" in str(_seed126.get("item")),
           str({k: _seed126.get(k) for k in ("id", "speed", "deadline", "item")}))
-    check("v4.5.149 6) 절대 유지 — v4.5.125 CSS/공지 · v4.5.124 CSS · v4.5.123 스크립트 · 핵심 카드·상세 시트 함수 그대로",
+    check("v4.5.150 6) 절대 유지 — v4.5.125 CSS/공지 · v4.5.124 CSS · v4.5.123 스크립트 · 핵심 카드·상세 시트 함수 그대로",
           '<style id="v45125-css">' in body and '<style id="v45124-css">' in body
           and '<script id="v45123-script">' in body
           and '{ t: "v4.5.125 업데이트 · 홈 카드 출발 동그라미 노랑 채움 · 알약 1px 얇은 띠"' in body
           and "function openCallSheet(id)" in body and "function renderCalls()" in body
           and "function sheetBadgeHtml(c)" in body and "function checkReservedReminder()" in body)
-    check("v4.5.149 7) 품질 철칙 — v4.5.149 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 타사 상호 0",
+    check("v4.5.150 7) 품질 철칙 — v4.5.150 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 타사 상호 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n126)
           and "<img" not in _n126
           and "font-weight: 900" not in _n126
           and "Pretendard" not in _n126
           and not any(b in _n126 for b in BANNED_BRANDS))
 
-    # ══════════════════ v4.5.149 — 상세 시트 금액 노랑 형광펜 하이라이트 다듬기 ══════════════════
-    _n127 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 상세 시트 금액 노랑 형광펜 하이라이트 다듬기 ══════════════════
+    _n127 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css127 = body.split('<style id="v45127-css">')[1].split("</style>")[0] if '<style id="v45127-css">' in body else ""
     _css113 = body.split('<style id="v45113-css">')[1].split("</style>")[0] if '<style id="v45113-css">' in body else ""
     _css103 = body.split('<style id="v45103-css">')[1].split("</style>")[0] if '<style id="v45103-css">' in body else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.126 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.126 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.126 업데이트')[1][:220]
-          and "pickrun-shell-v149" in body and 'window.APP_VERSION || "4.5.149"' in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and "pickrun-shell-v149" in app_src)
+          and "pickrun-shell-v150" in body and 'window.APP_VERSION || "4.5.150"' in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and "pickrun-shell-v150" in app_src)
     _won127 = _css127.split("#call-sheet-body .sheet-hero .sh-price .sh-won::after {")[1].split("}")[0] if "#call-sheet-body .sheet-hero .sh-price .sh-won::after {" in _css127 else ""
     _best127 = _css127.split("#v595-top-lines .v595-best-v::after {")[1].split("}")[0] if "#v595-top-lines .v595-best-v::after {" in _css127 else ""
-    check("v4.5.149 2) 상세 시트 금액 형광펜 바 CSS — 22px 기준 12px(약 40%) · bottom 4px(쉼표 꼬리 감쌈) · 좌우 -3px · radius 5px · #FFD84D→#FEBC0B",
+    check("v4.5.150 2) 상세 시트 금액 형광펜 바 CSS — 22px 기준 12px(약 40%) · bottom 4px(쉼표 꼬리 감쌈) · 좌우 -3px · radius 5px · #FFD84D→#FEBC0B",
           "#call-sheet-body .sheet-hero .sh-price .sh-won::after {" in _css127
           and "content: \"\"; position: absolute;" in _won127
           and "left: -3px; right: -3px; bottom: 4px;" in _won127
@@ -9229,7 +9229,7 @@ def client_checks():
           and "background: linear-gradient(180deg, #FFD84D 0%, #FEBC0B 70%);" in _won127
           and "display: inline-block" in _css113 and "position: relative" in _css113 and "z-index: 0" in _css113
           and "white-space: nowrap" in _css113)
-    check("v4.5.149 3) 홈 동선 추천 13,350원 형광펜 바 CSS — 24px 기준 13px(약 40%) · bottom -1px · 같은 비율·같은 톤으로 통일",
+    check("v4.5.150 3) 홈 동선 추천 13,350원 형광펜 바 CSS — 24px 기준 13px(약 40%) · bottom -1px · 같은 비율·같은 톤으로 통일",
           "#v595-top-lines .v595-best-v::after {" in _css127
           and "left: -3px; right: -3px; bottom: -1px;" in _best127
           and "height: 13px; border-radius: 5px; z-index: -1;" in _best127
@@ -9239,12 +9239,12 @@ def client_checks():
           and "position: relative; display: inline-block; z-index: 0; white-space: nowrap;" in _css103
           and ".v595-best-v::after {" in _css103 and "height: 8px;" in _css103)
     _shprice127 = body.split('<div class="sh-price"><span class="sh-won">')[1].split("</div>", 1)[0] if '<div class="sh-price"><span class="sh-won">' in body else ""
-    check("v4.5.149 4) 상세 시트 금액 마크업·자릿수 표시 그대로 — toLocaleString() + '원' (4,900원·8,010원·13,350원 쉼표 동일 처리) · 새 요소·새 줄 0",
+    check("v4.5.150 4) 상세 시트 금액 마크업·자릿수 표시 그대로 — toLocaleString() + '원' (4,900원·8,010원·13,350원 쉼표 동일 처리) · 새 요소·새 줄 0",
           '${(mine ? client59s : net59s).toLocaleString()}원' in _shprice127
           and 'sh-net74' in _shprice127
           and "function toLocaleString" not in _css127
           and "<img" not in _css127 and "@font-face" not in _css127)
-    check("v4.5.149 5) 절대 유지 — v4.5.113·v4.5.103 기존 CSS 블록 그대로 · v4.5.126 마감 문구·v4.5.125 CSS·v4.5.124 CSS·v4.5.123 스크립트·홈 카드·상세 시트 함수 그대로",
+    check("v4.5.150 5) 절대 유지 — v4.5.113·v4.5.103 기존 CSS 블록 그대로 · v4.5.126 마감 문구·v4.5.125 CSS·v4.5.124 CSS·v4.5.123 스크립트·홈 카드·상세 시트 함수 그대로",
           '<style id="v45113-css">' in body and '<style id="v45103-css">' in body
           and "height: 8px; border-radius: 4px; background: #FEBC0B; z-index: -1;" in _css113
           and "bottom: 2px; height: 8px;" in _css103
@@ -9254,7 +9254,7 @@ def client_checks():
           and "function openCallSheet(id)" in body and "function renderCalls()" in body
           and "function deadlinePhrase126(raw, fallback)" in body and "function sheetBadgeHtml(c)" in body
           and "function checkReservedReminder()" in body)
-    check("v4.5.149 6) 품질 철칙 — v4.5.149 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
+    check("v4.5.150 6) 품질 철칙 — v4.5.150 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 상표 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n127 + _css127)
           and "<img" not in _n127 + _css127
           and "font-weight: 900" not in _n127 + _css127
@@ -9262,10 +9262,10 @@ def client_checks():
           and "letter-spacing: -0.02em" not in _css127 and "letter-spacing: -0.03em" not in _css127
           and not any(b in _n127 for b in BANNED_BRANDS))
 
-    # ══════════════════ v4.5.149 — 치명 버그 5건 순차 수정 ══════════════════
+    # ══════════════════ v4.5.150 — 치명 버그 5건 순차 수정 ══════════════════
     _v128_css = body.split('<style id="v45128-css">')[1].split("</style>")[0] if '<style id="v45128-css">' in body else ""
     _v128_js = body.split('<script id="v45128-script">')[1].split("</script>")[0] if '<script id="v45128-script">' in body else ""
-    check("v4.5.149 수정1) 패스트런 금액 내역 — 요약에 패스트런 +1,000원·번개픽 줄 표시 · requestPayParts() 한 값으로 내역·합계·결제창 일치",
+    check("v4.5.150 수정1) 패스트런 금액 내역 — 요약에 패스트런 +1,000원·번개픽 줄 표시 · requestPayParts() 한 값으로 내역·합계·결제창 일치",
           'id="as-urgent-row"' in body and 'id="as-flash-row"' in body and 'id="as-urgent"' in body and 'id="as-flash"' in body
           and "function requestPayBreakText()" in body
           and 'if (p.urgent) parts.push("패스트런 +" + p.urgent.toLocaleString() + "원");' in body
@@ -9274,7 +9274,7 @@ def client_checks():
           and 'if (typeof requestPayBreakText === "function") { bt = requestPayBreakText(); }' in body
           and 'setText("as-fee", selectedPrice.toLocaleString() + "원");' in body
           and 'couponNow ? "쿠폰 -" + couponNow.toLocaleString() + "원" : "500원"' in body)
-    check("v4.5.149 수정1) 최소 심부름비 단일 기준 — '최소 심부름비 500원 특가' 0건 · 1km 이상 -500원은 '할인'으로 구분(3,400원 하한 유지)",
+    check("v4.5.150 수정1) 최소 심부름비 단일 기준 — '최소 심부름비 500원 특가' 0건 · 1km 이상 -500원은 '할인'으로 구분(3,400원 하한 유지)",
           "최소 심부름비 500원 특가" not in body and "최소 심부름비 500원 특가" not in app_src
           and "1km 이상 500원 할인" in body and "심부름비 500원 할인" in body
           and "1km 이상 특가 -500원" not in body.split("const NOTICE_ITEMS")[0]
@@ -9287,15 +9287,15 @@ def client_checks():
     _scB = pickrun.parse_scan_text("케이크 오천원에 풍무역에서 풍무중학교로 부탁해요")
     _scR = pickrun.parse_scan_text("풍무역 1번 출구 → 풍무중학교 후문 · 케이크 · 5천원")
     _vpAB = lambda d: d.get("from_loc") == "풍무역" and d.get("to_loc") == "풍무중학교" and d.get("item") == "케이크" and int(d.get("price") or 0) == 5000
-    check("v4.5.149 수정2) 한 줄 자동 입력 — A·B 모두 금액 5,000 · 출발 풍무역 · 도착 풍무중학교 · 물건 케이크 (voice·scan 둘 다)",
+    check("v4.5.150 수정2) 한 줄 자동 입력 — A·B 모두 금액 5,000 · 출발 풍무역 · 도착 풍무중학교 · 물건 케이크 (voice·scan 둘 다)",
           _vpAB(_vpA) and _vpAB(_vpB) and _vpAB(_scA) and _vpAB(_scB),
           f"A={_vpA.get('from_loc')}/{_vpA.get('to_loc')}/{_vpA.get('item')}/{_vpA.get('price')} B={_vpB.get('from_loc')}/{_vpB.get('to_loc')}/{_vpB.get('item')}/{_vpB.get('price')}")
-    check("v4.5.149 수정2) 회귀 — '풍무역 1번 출구 → 풍무중학교 후문 · 케이크 · 5천원' 정상 분리 · 금액 조사(에) 처리",
+    check("v4.5.150 수정2) 회귀 — '풍무역 1번 출구 → 풍무중학교 후문 · 케이크 · 5천원' 정상 분리 · 금액 조사(에) 처리",
           _vpR.get("from_loc") == "풍무역 1번 출구" and _vpR.get("to_loc") == "풍무중학교 후문" and _vpR.get("item") == "케이크" and int(_vpR.get("price") or 0) == 5000
           and _scR.get("to_loc") == "풍무중학교후문" and _scR.get("item") == "케이크" and int(_scR.get("price") or 0) == 5000 and _scR.get("memo", "") in ("", "후문")
           and _vpR.get("from_loc", "").startswith("풍무역") and _vpR.get("to_loc", "").startswith("풍무중학교"),
           f"vpR={_vpR.get('from_loc')}/{_vpR.get('to_loc')}/{_vpR.get('item')}/{_vpR.get('price')} scR={_scR.get('to_loc')}/{_scR.get('item')}/{_scR.get('price')}")
-    check("v4.5.149 수정2) 금액 표현은 문장 앞·중간·뒤 어디에 있어도 분리 · 장소·물건 칸에 '부탁해요'·금액 잔여물 0",
+    check("v4.5.150 수정2) 금액 표현은 문장 앞·중간·뒤 어디에 있어도 분리 · 장소·물건 칸에 '부탁해요'·금액 잔여물 0",
           "def _voice_strip_amount(s):" in app_src and "def _voice_extract_price(raw):" in app_src
           and 'r"(?<![가-힣])((?:[\\d,.]+|[영공일이삼사오육칠팔구십백천만억])+)\\s*원" + _PART' in app_src
           and "부탁드립니다|부탁합니다|부탁드려요|부탁해요|부탁해|부탁|해주세요|와주세요|주세요|줘)$" in app_src
@@ -9303,7 +9303,7 @@ def client_checks():
           and "function voiceParseLocal(text)" in body and "function prStripVerbs(s)" in body
           and "mk = re.search(r\"([영공일이삼사오육칠팔구십백천만억]+)\\s*원\", flat)" in app_src
           )
-    check("v4.5.149 수정3) 건수 단일 필터 — 홈 헤더·지도 핀/목록·동선추천·도착지 줄이 prFeed128 하나만 셈 · 거절 제외 · 경로 배너 숨김",
+    check("v4.5.150 수정3) 건수 단일 필터 — 홈 헤더·지도 핀/목록·동선추천·도착지 줄이 prFeed128 하나만 셈 · 거절 제외 · 경로 배너 숨김",
           "window.prFeed128 = function (opts)" in _v128_js and "window.prExcludeRejected128 = function (arr)" in _v128_js
           and "if (typeof window.prExcludeRejected128 === \"function\") calls = window.prExcludeRejected128(calls);" in body
           and "if (typeof window.prFeed128 === \"function\") nGo = window.prFeed128({ routeOnly: true }).length;" in body
@@ -9314,7 +9314,7 @@ def client_checks():
           and 'setFilter(on ? "all" : "route")' in body
           and "if (currentFilter === \"nearby\") calls = calls.filter(c => c.nearby);" not in body
           and "near = window.prFeed128({ routeOnly: false });" in body)
-    check("v4.5.149 수정4) 픽존 지도 — 줌 상·하한(카카오 setMinLevel/setMaxLevel · Leaflet setMinZoom/setMaxZoom) · 반경 변경 중심 유지 · 내 위치 복귀",
+    check("v4.5.150 수정4) 픽존 지도 — 줌 상·하한(카카오 setMinLevel/setMaxLevel · Leaflet setMinZoom/setMaxZoom) · 반경 변경 중심 유지 · 내 위치 복귀",
           "function prZoomLimits128()" in _v128_js and "prKMap.setMinLevel(lim.minK)" in _v128_js and "prKMap.setMaxLevel(lim.maxK)" in _v128_js
           and "prMap.setMinZoom(lim.minL); prMap.setMaxZoom(lim.maxL);" in _v128_js
           and "window.mapZoomStep = function (dir)" in _v128_js
@@ -9324,7 +9324,7 @@ def client_checks():
           and "prKMap.setLevel(lv);" in _v128_js
           and "window.kakao.maps.event.addListener(prKMap, \"zoom_changed\", function () {" in _v128_js
           and "prMap.setView([lat, lng], 14, { animate: true });" in _v128_js)
-    check("v4.5.149 수정5) 픽 올리기 초안 — 자동 임시저장(pickrun_req_draft_v128) · 다시 열면 복원 · X 닫기 전 '초안을 버릴까요? / 이어서 작성 / 초안 버리기' 확인",
+    check("v4.5.150 수정5) 픽 올리기 초안 — 자동 임시저장(pickrun_req_draft_v128) · 다시 열면 복원 · X 닫기 전 '초안을 버릴까요? / 이어서 작성 / 초안 버리기' 확인",
           'DRAFT_KEY128 = "pickrun_req_draft_v128"' in _v128_js and "function prDraftSave128()" in _v128_js
           and "function prDraftApply128(d)" in _v128_js and "function prOpenWithDraft128(fallback, args)" in _v128_js
           and "window.v589StartManual = function () {" in _v128_js and "window.v86HeroManual = function () {" in _v128_js
@@ -9333,7 +9333,7 @@ def client_checks():
           and 'id="v84-req-close"' in body and "onclick=\"switchTab('calls')\"" in body.replace("&quot;", "\"")
           and "xbtn.onclick = function (ev)" in _v128_js
           and "if (!window.__v128Restoring) prDraftClear128();" in _v128_js)
-    check("v4.5.149 품질 철칙 — v4.5.149 블록·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 기존 디자인·기능 침범 0",
+    check("v4.5.150 품질 철칙 — v4.5.150 블록·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 기존 디자인·기능 침범 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _v128_css + _v128_js)
           and not any(ch in _v128_js for ch in ("➔", "➡", "⇒"))
           and "<img" not in _v128_css + _v128_js
@@ -9341,36 +9341,36 @@ def client_checks():
           and "Pretendard" not in _v128_css + _v128_js
           and '<style id="v45127-css">' in body and '<style id="v45125-css">' in body)
 
-    # ══════════════════ v4.5.149 — 날렵한 로고 복귀 · 오프닝 안정 · 탭 전환 쑥 ══════════════════
-    _n129 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 날렵한 로고 복귀 · 오프닝 안정 · 탭 전환 쑥 ══════════════════
+    _n129 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css129 = body.split('<style id="v45129-css">')[1].split("</style>")[0] if '<style id="v45129-css">' in body else ""
     _js129 = body.split('<script id="v45129-script">')[1].split("</script>")[0] if '<script id="v45129-script">' in body else ""
     _splash129 = body.split('<div id="splash"', 1)[-1].split("</div>\n<svg class=\"sprite\"", 1)[0] if '<div id="splash"' in body else ""
     _css131 = body.split('<style id="v45131-splash-css">')[1].split("</style>")[0] if '<style id="v45131-splash-css">' in body else ""
     _kf131 = _css131.split("@keyframes v129SplashLock")[1].split("#splash .v129-splash-lockup .splash-mark")[0] if "@keyframes v129SplashLock" in _css131 else ""
     _wm131 = open(os.path.join(HERE, "static", "wordmark.svg"), encoding="utf-8").read() if os.path.exists(os.path.join(HERE, "static", "wordmark.svg")) else ""
-    check("v4.5.149 1) 버전·서비스워커 = 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.128 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and '{ t: "v4.5.149 업데이트' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+    check("v4.5.150 1) 버전·서비스워커 = 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.128 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and '{ t: "v4.5.150 업데이트' in body
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.128 업데이트')[1][:220]
-          and '"v" + (window.APP_VERSION || "4.5.149") + " · 캐시 pickrun-shell-v149"' in body
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
+          and '"v" + (window.APP_VERSION || "4.5.150") + " · 캐시 pickrun-shell-v150"' in body
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
           and '<style id="v45129-css">' in body and '<script id="v45129-script">' in body)
-    check("v4.5.149 2) 로고 영구 고정 — v4.5.113 원본 static/logo.svg 바이트 그대로(sha256 d01bdf78… · 2171자) · 2패스 · /track 인라인 동일",
+    check("v4.5.150 2) 로고 영구 고정 — v4.5.113 원본 static/logo.svg 바이트 그대로(sha256 d01bdf78… · 2171자) · 2패스 · /track 인라인 동일",
           _l114 == logo47 and len(_l114.encode("utf-8")) == 2171
           and __import__("hashlib").sha256(_l114.encode("utf-8")).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and 'viewBox="0 0 512 512"' in _l114 and "#032456" in _l114 and "#FEBC0B" in _l114
           and len(_lp114) == 2 and "M188.4 23.66" in _lp114[0] and "M186.59 42.66" in _lp114[1]
           and all(_p in app_src for _p in _lp114))
-    check("v4.5.149 3) 로고 파생 PNG 10종 재렌더(4096 슈퍼샘플) · 아이콘 실물 · OG ?v=45149",
+    check("v4.5.150 3) 로고 파생 PNG 10종 재렌더(4096 슈퍼샘플) · 아이콘 실물 · OG ?v=45150",
           os.path.getsize(os.path.join(HERE, "static", "logo.png")) > 3000
           and os.path.getsize(os.path.join(HERE, "static", "icons", "icon-1024.png")) > 3000
-          and '<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45149">' in body)
-    check("v4.5.149 4) 오프닝 — P 로고 단독(.v129-splash-lockup) · 한 번의 페이드+미세 상승(0.36초) · scale 0 · 헤드 최상단 CSS",
+          and '<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45150">' in body)
+    check("v4.5.150 4) 오프닝 — P 로고 단독(.v129-splash-lockup) · 한 번의 페이드+미세 상승(0.36초) · scale 0 · 헤드 최상단 CSS",
           '<div class="v129-splash-lockup"' in _splash129
           and '<span class="splash-mark">' in _splash129
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash129
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash129
           and "splash-word" not in _splash129 and "wordmark" not in _splash129
           and "animation: v129SplashLock 1.5s both;" in _css131
           and "0%   { opacity: 0; transform: translate3d(0, 8px, 0);" in _kf131
@@ -9381,7 +9381,7 @@ def client_checks():
           and "position: static !important;" in _css131
           and ".splash-word" not in _css131
           and "<style id=\"v45131-splash-css\">" not in _css129)
-    check("v4.5.149 5) 오프닝 JS — 폰트 기다림 없이 즉시 한 번만 v129-go · animationend로 닫기 · 2.2초 안전장치 · reduced-motion",
+    check("v4.5.150 5) 오프닝 JS — 폰트 기다림 없이 즉시 한 번만 v129-go · animationend로 닫기 · 2.2초 안전장치 · reduced-motion",
           "window.__v129SplashWrap" in _js129 and "function prSplashBoot129()" in _js129
           and 'lock.classList.add("v129-go")' in _js129
           and "document.fonts.ready" not in _js129 and "setTimeout(go, 120)" not in _js129
@@ -9390,7 +9390,7 @@ def client_checks():
           and "splashTimer = setTimeout(" in _js129 and "2200" in _js129
           and "prefers-reduced-motion: reduce" in _css131
           and "animation: none !important; opacity: 1 !important; transform: none !important;" in _css131)
-    check("v4.5.149 6) 하단 탭 전환 — 방향 미세 슬라이드 16px + 페이드 0.22초 cubic-bezier 감속 · +올리기(req)는 제외(기존 시트 모션 유지)",
+    check("v4.5.150 6) 하단 탭 전환 — 방향 미세 슬라이드 16px + 페이드 0.22초 cubic-bezier 감속 · +올리기(req)는 제외(기존 시트 모션 유지)",
           "@keyframes v129TabR" in _css129 and "@keyframes v129TabL" in _css129
           and "translate3d(16px, 0, 0)" in _css129 and "translate3d(-16px, 0, 0)" in _css129
           and ".app-main > section.v129-tab-r { animation: v129TabR 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important; }" in _css129
@@ -9402,43 +9402,43 @@ def client_checks():
           and ".app-main.v129-switching { overflow-x: clip !important; }" in _css129
           and 'mainEl.classList.add("v129-switching")' in _js129 and 'mainEl.classList.remove("v129-switching")' in _js129
           and "prefers-reduced-motion: reduce" in _css129)
-    check("v4.5.149 7) 픽존 지도 — display:none 재마운트 금지(숨김도 display:flex + absolute + visibility:hidden + opacity:0) · .hidden 클래스 규칙은 그대로",
+    check("v4.5.150 7) 픽존 지도 — display:none 재마운트 금지(숨김도 display:flex + absolute + visibility:hidden + opacity:0) · .hidden 클래스 규칙은 그대로",
           "#tab-map.map46.hidden {" in _css129
           and "display: flex !important;" in _css129 and "position: absolute !important;" in _css129
           and "visibility: hidden !important;" in _css129 and "opacity: 0 !important;" in _css129
           and "pointer-events: none !important;" in _css129
           and "#tab-map.map46.hidden { display: none !important; }" in body
           and "#app-main:has(#tab-map.map46:not(.hidden)) { padding-bottom: 0 !important; }" in body)
-    check("v4.5.149 8) 안전 점검 — 픽 올리기 하단 노란 [다음] 바 padding에 env(safe-area-inset-bottom) 이미 포함(확인 완료·보완 불필요)",
+    check("v4.5.150 8) 안전 점검 — 픽 올리기 하단 노란 [다음] 바 padding에 env(safe-area-inset-bottom) 이미 포함(확인 완료·보완 불필요)",
           "padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) !important;" in body
           and "body.req-on #tab-request { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }" in body
           and "body.req-on #tab-request { padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }" in body
           and "body.req-on .req-bar {" in body and "bottom: 0 !important;" in body)
-    check("v4.5.149 9) 품질 철칙 — v4.5.149 CSS·JS·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 9) 품질 철칙 — v4.5.150 CSS·JS·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n129 + _css129 + _js129)
           and "<img" not in _n129 + _css129 + _js129
           and "font-weight: 900" not in _n129 + _css129 + _js129
           and "Pretendard" not in _n129 + _css129 + _js129)
 
 
-    # ══════════════════ v4.5.149 — 3단계 신뢰·문구·안전·접근성 정리 + 로고(v4.5.113) 영구 고정 ══════════════════
+    # ══════════════════ v4.5.150 — 3단계 신뢰·문구·안전·접근성 정리 + 로고(v4.5.113) 영구 고정 ══════════════════
     _css130 = body.split('<style id="v45130-css">')[1].split("</style>")[0] if '<style id="v45130-css">' in body else ""
     _js130 = body.split('<script id="v45130-script">')[1].split("</script>")[0] if '<script id="v45130-script">' in body else ""
     _notice_block = body.split("const NOTICE_ITEMS = [")[1].split("\n  ];")[0] if "const NOTICE_ITEMS = [" in body else ""
-    check("v4.5.149 (1) 버전·서비스워커·공지 v4.5.149(n:true) · 이전 v4.5.129 n:false · v45130 CSS/JS 블록",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 (1) 버전·서비스워커·공지 v4.5.150(n:true) · 이전 v4.5.129 n:false · v45130 CSS/JS 블록",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.129 업데이트')[1][:220]
           and _css130 and _js130 and len(_css130) > 400 and len(_js130) > 250)
-    check("v4.5.149 (2) 공지 개발 티 제로 — NOTICE_ITEMS 안 색상 코드 0 · CSS 선택자 0 · 변수/함수명 0 · KICC 테스트 표현 0",
+    check("v4.5.150 (2) 공지 개발 티 제로 — NOTICE_ITEMS 안 색상 코드 0 · CSS 선택자 0 · 변수/함수명 0 · KICC 테스트 표현 0",
           _notice_block and not re.search(r"#[0-9A-Fa-f]{6}", _notice_block)
           and "::after" not in _notice_block and "KICC" not in _notice_block
           and "minZoom" not in _notice_block and "try/finally" not in _notice_block
           and "Tesseract" not in _notice_block and "sh-won" not in _notice_block
           and "visualViewport" not in _notice_block and "cubic-bezier" not in _notice_block
           and "3,400원 사수" not in _notice_block)
-    check("v4.5.149 (3) 결제창 테스트 문구 0 · 방통위 LBS 심사 중 · 결제 수단 카드 결제 1종 일치",
+    check("v4.5.150 (3) 결제창 테스트 문구 0 · 방통위 LBS 심사 중 · 결제 수단 카드 결제 1종 일치",
           "KICC 테스트 결제창" not in body and "포트원·KICC 테스트 결제창" not in app_src + terms
           and "위치기반</b> 신고 심사 중" in body
           and "<span>위치기반서비스</span><b>사업 신고 심사 중</b>" in body
@@ -9448,12 +9448,12 @@ def client_checks():
           and '("card", "신용·체크카드", "card"),' in app_src
           and '"kakaopay", "카카오페이"' not in app_src and '"tosspay", "토스페이"' not in app_src
           and "PAY_LINKED_METHODS = (\"신용·체크카드\",)" in app_src)
-    check("v4.5.149 (4) 약관 v1.29 통일 · 만 19세 기준 · 신뢰 점수 50점 시작 · v1.26·14세 현행 문구 0",
+    check("v4.5.150 (4) 약관 v1.29 통일 · 만 19세 기준 · 신뢰 점수 50점 시작 · v1.26·14세 현행 문구 0",
           "문서 버전 v1.29" in terms and "이 약관(v1.29)은 2026년 12월 21일부터 시행" in terms
           and "v1.26)" not in terms and "만 14세" not in terms.split("v1.2 (2026-12-06)")[0]
           and "만 19세 미만은 가입할 수 없습니다" in terms and "만 19세 미만은 서비스를 이용할 수 없습니다" in terms
           and "기본 50.0점에서 시작" in terms and "v1.26" not in body)
-    check("v4.5.149 (5) 오타·모순 문구 제거 — 맞춤 알림 알림 · 꿨아요 · 1kg 이하 kg · 회색 칩 모순 · 보완 중 · 특가 0",
+    check("v4.5.150 (5) 오타·모순 문구 제거 — 맞춤 알림 알림 · 꿨아요 · 1kg 이하 kg · 회색 칩 모순 · 보완 중 · 특가 0",
           "맞춤 알림 알림" not in body and "꿨아요" not in body
           and 'placeholder="1kg 이하"' not in body and 'placeholder="1"' in body
           and "회색 칩은" not in body and "회색 금액은 고를 수 없어요" in body
@@ -9462,7 +9462,7 @@ def client_checks():
           and "특가는 1km 이상부터" not in body and "특가 없음" not in body
           and "1km 이상 500원 할인" in body and "심부름비 500원 할인" in body
           and "1km 이상 할인 -500원" not in body)
-    check("v4.5.149 (6) 출퇴근·예약 픽 카드 — (선택) 라벨 · 한 줄 500원 할인 통합 · '사수' 내부 말투 0",
+    check("v4.5.150 (6) 출퇴근·예약 픽 카드 — (선택) 라벨 · 한 줄 500원 할인 통합 · '사수' 내부 말투 0",
           '<em class="v589-rv-opt">(선택)</em>' in body
           and "#v589-reserve .v589-rv-k .v589-rv-opt {" in _css130 and "font-size: 11.5px;" in _css130
           and "1km 이상 출퇴근·예약 픽만 <b>심부름비 500원 할인</b>" in body
@@ -9471,13 +9471,13 @@ def client_checks():
           and "심부름비 500원 할인 적용 중" in body
           and 'if (head) head.textContent = "시간 여유 있으면 심부름비 500원 할인";' in body
           and "출퇴근길 할인 적용 · 최소 심부름비" not in body)
-    check("v4.5.149 (7) 1.5km 초기 진입 — 3단계 첫 진입 때 기본가가 최소 금액보다 낮으면 조용히 최소 금액으로 맞춤(경고 즉시 노출 0)",
+    check("v4.5.150 (7) 1.5km 초기 진입 — 3단계 첫 진입 때 기본가가 최소 금액보다 낮으면 조용히 최소 금액으로 맞춤(경고 즉시 노출 0)",
           "var prevStep130 = Number(window.__w79Step) || 1;" in body
           and "if (prevStep130 !== 3) {" in body
           and "var minEntry130 = Number(currentMinFee()) || 3400;" in body
           and "selectedPrice = minEntry130;" in body
           and 'pin130.value = Number(selectedPrice).toLocaleString();' in body)
-    check("v4.5.149 (8) 안전·접근성 — 로그인 숨은 체크박스 3개 삭제 · 신고 동반 차단 기본 해제 · 차단 확인 위계(취소 outline · 차단 강조)",
+    check("v4.5.150 (8) 안전·접근성 — 로그인 숨은 체크박스 3개 삭제 · 신고 동반 차단 기본 해제 · 차단 확인 위계(취소 outline · 차단 강조)",
           'id="auth-age"' not in body and 'id="auth-terms"' not in body and 'id="auth-marketing"' not in body
           and 'id="auth-consent"' in body
           and '<input type="checkbox" id="v594-rp-block">' in body and 'id="v594-rp-block" checked' not in body
@@ -9486,7 +9486,7 @@ def client_checks():
           and "const ready = (!age || !!age.checked) && (!terms || !!terms.checked);" in body
           and "숨은 체크박스 삭제" in body
           and "#block-confirm-modal .btn-primary.blk-yes { background: #0F1E3C !important; color: #FFFFFF !important; border: 0 !important; }" in _css130)
-    check("v4.5.149 (9) 81/88/73/96/664 정리 — 계정 pill 버튼 · 하단 여백 · 빠른 답장 줄바꿈 · SOS 흰 전화기 · 가까운순 테두리 · 빈 화면 사업자정보 여백",
+    check("v4.5.150 (9) 81/88/73/96/664 정리 — 계정 pill 버튼 · 하단 여백 · 빠른 답장 줄바꿈 · SOS 흰 전화기 · 가까운순 테두리 · 빈 화면 사업자정보 여백",
           "#tab-mypickgo .my46-account.bottom > button {" in _css130
           and "border-radius: 999px !important;" in _css130
           and "#sub-honey, #sub-trust, #sub-cs, #sub-help, #sub-run, #sub-post, #sub-ledger { padding-bottom: 28px !important; }" in _css130
@@ -9500,16 +9500,16 @@ def client_checks():
     _png130 = ["static/logo.png", "static/logo-192.png", "static/logo-512.png", "static/apple-touch-icon.png",
                "static/favicon.png", "static/icons/icon-192.png", "static/icons/icon-512.png",
                "static/icons/icon-1024.png", "static/icons/icon-maskable-512.png", "static/icons/apple-touch-icon-180.png"]
-    check("v4.5.149 (10) 로고 영구 고정 — static/logo.svg = v4.5.113 원본 바이트 그대로(sha256 d01bdf78… · 2171자) · 2패스 · /track 인라인 동일 · 파생 PNG 10종 · OG·캐시버스터 ?v=45149",
+    check("v4.5.150 (10) 로고 영구 고정 — static/logo.svg = v4.5.113 원본 바이트 그대로(sha256 d01bdf78… · 2171자) · 2패스 · /track 인라인 동일 · 파생 PNG 10종 · OG·캐시버스터 ?v=45150",
           __import__("hashlib").sha256(_logo130.encode("utf-8")).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and len(_logo130.encode("utf-8")) == 2171 and len(_logo_p130) == 2
           and all(_p in app_src for _p in _logo_p130)
           and "M188.4 23.66" in app_src and "M122.5 410.5" not in app_src
           and all(os.path.getsize(os.path.join(HERE, _p)) > 3000 for _p in _png130)
-          and '<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45149">' in body
-          and '<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45149">' in body
-          and body.count("/static/logo.svg?v=45149") >= 5 and "?v=45129" not in body and "?v=4568" not in body)
-    check("v4.5.149 (11) 결제 UI 카드 결제 1종 — payMethods 단일 · 픽머니·간편결제 빠른칩 삽입 제거 · step3 카드 문구 '신용·체크카드 1종'",
+          and '<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45150">' in body
+          and '<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45150">' in body
+          and body.count("/static/logo.svg?v=45150") >= 5 and "?v=45129" not in body and "?v=4568" not in body)
+    check("v4.5.150 (11) 결제 UI 카드 결제 1종 — payMethods 단일 · 픽머니·간편결제 빠른칩 삽입 제거 · step3 카드 문구 '신용·체크카드 1종'",
           'return [{ key: "card", name: "신용·체크카드" }];' in body
           and 'let selectedPay = "신용·체크카드";' in body
           and "신용·체크카드 1종" in body
@@ -9518,37 +9518,37 @@ def client_checks():
           and "card.insertAdjacentHTML(\"afterbegin\", payQuickHtml())" not in body
           and "결제 수단은 카드 결제 1종이에요 · 간편결제·계좌이체·휴대폰 결제는 제공하지 않아요" in body
           and "결제 수단 7종" not in body and "등록된 카드 없음" not in body)
-    check("v4.5.149 (12) 품질 철칙 — v4.5.149 CSS·JS·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
+    check("v4.5.150 (12) 품질 철칙 — v4.5.150 CSS·JS·공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _css130 + _js130 + _notice_block)
           and "<img" not in _css130 + _js130
           and "font-weight: 900" not in _css130 + _js130
           and "Pretendard" not in _css130 + _js130)
 
-    # ══════════════════ v4.5.149 — 오프닝 전용 워드마크 · <head> 최상단 스플래시 CSS('타닥' 제거) ══════════════════
+    # ══════════════════ v4.5.150 — 오프닝 전용 워드마크 · <head> 최상단 스플래시 CSS('타닥' 제거) ══════════════════
     _head131 = body.split("</head>", 1)[0] if "</head>" in body else ""
     _splash131 = body.split('<div id="splash"', 1)[-1].split("</div>\n<svg class=\"sprite\"", 1)[0] if '<div id="splash"' in body else ""
-    _n131 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · 공지 v4.5.149 n:true · 이전 v4.5.130 n:false · ?v=45149",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    _n131 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 공지 v4.5.150 n:true · 이전 v4.5.130 n:false · ?v=45150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.130 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.129 업데이트')[1][:220]
-          and "?v=45149" in body and "?v=45130" not in body
-          and "APP_VERSION = \"4.5.149\"" in app_src and "pickrun-shell-v149" in app_src
+          and "?v=45150" in body and "?v=45130" not in body
+          and "APP_VERSION = \"4.5.150\"" in app_src and "pickrun-shell-v150" in app_src
           and "pickrun-shell-v130" not in app_src + body)
-    check("v4.5.149 (2) 메인 P 로고 불변 — static/logo.svg sha256 d01bdf78…4a8a4b · 2,171바이트 · 2패스 · 파생 PNG 무변경",
+    check("v4.5.150 (2) 메인 P 로고 불변 — static/logo.svg sha256 d01bdf78…4a8a4b · 2,171바이트 · 2패스 · 파생 PNG 무변경",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and len(_lp114) == 2 and "M188.4 23.66" in _lp114[0] and "M186.59 42.66" in _lp114[1])
-    check("v4.5.149 (3) 오프닝 글씨·워드마크 0 — 페이지 wordmark 참조 0 · #splash 안 img 1장(logo.svg 104×104)뿐 · static/wordmark.svg 는 미참조 보존",
+    check("v4.5.150 (3) 오프닝 글씨·워드마크 0 — 페이지 wordmark 참조 0 · #splash 안 img 1장(logo.svg 104×104)뿐 · static/wordmark.svg 는 미참조 보존",
           "wordmark" not in body and "splash-word" not in body
           and _splash131.count("<img") == 1
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
           and "픽런" not in _splash131.split("aria-label=\"픽런 시작\"", 1)[-1]
           and _wm131 != "" and _wm131.count("<path") == 7 and _wm131.count("Z") == 8 and 'fill-rule="evenodd"' in _wm131
           and os.path.getsize(os.path.join(HERE, "static", "wordmark.svg")) < 4000)
-    check("v4.5.149 (4) 스플래시 CSS가 <head> 최상단 — 첫 페인트부터 완성(옛 스타일 '타닥' 원인 제거) · 옛 splashDash/splashWord 키프레임 0",
+    check("v4.5.150 (4) 스플래시 CSS가 <head> 최상단 — 첫 페인트부터 완성(옛 스타일 '타닥' 원인 제거) · 옛 splashDash/splashWord 키프레임 0",
           '<style id="v45131-splash-css">' in _head131
           and _head131.index('<style id="v45131-splash-css">') < _head131.index('<style>')
           and _head131.index('<style id="v45131-splash-css">') < _head131.index('<link rel="manifest"')
@@ -9563,22 +9563,22 @@ def client_checks():
           and '<style id="v45121-css">' not in body
           and ".splash-word em" not in body
           and body.count("@keyframes v129SplashLock") == 1)
-    check("v4.5.149 (5) 스플래시 HTML — P 로고 104px img 단독(decoding sync) · preload 1개(logo) · 워드마크·글씨 0 · 헤더 픽런 텍스트는 그대로",
-          '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
+    check("v4.5.150 (5) 스플래시 HTML — P 로고 104px img 단독(decoding sync) · preload 1개(logo) · 워드마크·글씨 0 · 헤더 픽런 텍스트는 그대로",
+          '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
           and '<div class="v129-splash-lockup" aria-hidden="true">' in _splash131
-          and '<link rel="preload" as="image" href="/static/logo.svg?v=45149" type="image/svg+xml" fetchpriority="high">' in _head131
+          and '<link rel="preload" as="image" href="/static/logo.svg?v=45150" type="image/svg+xml" fetchpriority="high">' in _head131
           and "splash-word" not in _splash131 and "wordmark" not in _head131
           and _splash131.count("<img") == 1 and _splash131.count('<link rel="preload"') == 0
           and "<em" not in _splash131 and "PickRun" not in _splash131
           and 'class="logo-badge"' in body and "픽런" in body)
-    check("v4.5.149 (6) 스플래시 JS — document.fonts.ready 대기·120ms 지연 제거 → 즉시 v129-go · animationend 닫기 · 2.2초 안전장치 유지",
+    check("v4.5.150 (6) 스플래시 JS — document.fonts.ready 대기·120ms 지연 제거 → 즉시 v129-go · animationend 닫기 · 2.2초 안전장치 유지",
           "document.fonts.ready" not in _js129 and "setTimeout(go, 120)" not in _js129
           and "prSplashGo129();" in _js129
           and 'lock.addEventListener("animationend"' in _js129
           and "splashTimer = setTimeout(" in _js129 and "2200" in _js129
           and 'if (el.classList.contains("gone")) return;' in _js129
           and "window.__v129SplashWrap" in _js129)
-    check("v4.5.149 (7) 품질 철칙 — v4.5.149 공지·신규 CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 개발 티 0",
+    check("v4.5.150 (7) 품질 철칙 — v4.5.150 공지·신규 CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 개발 티 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n131 + _css131)
           and "<img" not in _n131 + _css131
           and "font-weight: 900" not in _n131 + _css131
@@ -9590,9 +9590,9 @@ def client_checks():
     # ══════════════════ v4.5.132 — 오프닝 P 로고 단독 (당근·토스처럼 깔끔하게 · 글씨/워드마크 0) ══════════════════
     _wm132 = open(os.path.join(HERE, "static", "wordmark.svg"), encoding="utf-8").read() if os.path.exists(os.path.join(HERE, "static", "wordmark.svg")) else ""
     _lock132 = _head131 and _splash131.split("v129-splash-lockup", 1)[-1]
-    check("v4.5.132 (1) 오프닝 P 로고 단독 — #splash 안 img 1장(logo.svg?v=45149 · 104×104 · decoding sync)뿐 · 워드마크·글씨·PickRun 0",
+    check("v4.5.132 (1) 오프닝 P 로고 단독 — #splash 안 img 1장(logo.svg?v=45150 · 104×104 · decoding sync)뿐 · 워드마크·글씨·PickRun 0",
           _splash131.count("<img") == 1
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
           and "splash-word" not in body and "wordmark" not in body and "<em" not in _splash131 and "PickRun" not in _splash131
           and "픽런" not in _lock132
           and '<div class="v129-splash-lockup" aria-hidden="true">' in _splash131)
@@ -9616,16 +9616,16 @@ def client_checks():
           and "@media (prefers-reduced-motion: reduce)" in _css131
           and "opacity: 0;" in _css131)
     check("v4.5.132 (4) preload·워드마크 참조 0 — logo preload 1개(fetchpriority high) · wordmark preload 0 · static/wordmark.svg 는 미참조 보존(순수 <path> 7개·<text> 0·ㅍ 구멍 evenodd Z 8)",
-          '<link rel="preload" as="image" href="/static/logo.svg?v=45149" type="image/svg+xml" fetchpriority="high">' in _head131
+          '<link rel="preload" as="image" href="/static/logo.svg?v=45150" type="image/svg+xml" fetchpriority="high">' in _head131
           and _head131.count("wordmark") == 0 and body.count("wordmark") == 0
           and _wm132 != "" and "<text" not in _wm132 and _wm132.count("<path") == 7 and _wm132.count("Z") == 8
           and 'fill-rule="evenodd"' in _wm132 and 'fill="#032456"' in _wm132
           and 'viewBox="-114 -26 1912 1052"' in _wm132 and 'matrix(1 0 -0.088 1 0 0)' in _wm132)
-    check("v4.5.132 (5) 메인 P 로고 불변 · 공지 v4.5.149 — logo.svg sha256 d01bdf78…4a8a4b · 2,171바이트 · 새 공지 n:true·이전 131 n:false·이모지·색코드 0",
+    check("v4.5.132 (5) 메인 P 로고 불변 · 공지 v4.5.150 — logo.svg sha256 d01bdf78…4a8a4b · 2,171바이트 · 새 공지 n:true·이전 131 n:false·이모지·색코드 0",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.131 업데이트')[1][:220]
           and "오프닝(첫 화면)을 깔끔하게 P 로고 단독으로 정돈했습니다" in body
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n131)
@@ -9633,14 +9633,14 @@ def client_checks():
           and "::after" not in _n131 and "cubic-bezier" not in _n131 and "Pretendard" not in _n131)
 
     # ══════════════════ v4.5.133 — + 올리기('무엇을 맡길까요?') 시트 손가락으로 쓸어내려 닫기 ══════════════════
-    _n133 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.133 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.132 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45132" not in body
-          and 'window.APP_VERSION || "4.5.149"' in body
+    _n133 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.133 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.132 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45132" not in body
+          and 'window.APP_VERSION || "4.5.150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.132 업데이트')[1][:220])
     check("v4.5.133 (2) 드래그 CSS — 손잡이(.v589-grip)·제목 줄(.v589-head) touch-action:none·user-select:none · v133-drag 중 transition:none(0ms 추적) · 배경 딤 --v133-dim 연동",
           "#v589-start .v589-grip,\n#v589-start .v589-head {\n  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;\n}" in body
@@ -9675,30 +9675,30 @@ def client_checks():
           and 'if (sh) sh.style.transform = "";' in body
           and 'm.classList.remove("v133-drag");' in body
           and 'm.__v115T = setTimeout(function () {\n      m.__v115T = 0;\n      if (!m.classList.contains("v115-open")) m.classList.add("hidden");\n    }, 260);' in body)
-    check("v4.5.133 (6) 오프닝 P 로고 단독 회귀 0 · 메인 P 로고 불변 — #splash img 1장(104×104 logo.svg?v=45149) · wordmark 0 · logo.svg sha256 d01bdf78…4a8a4b · 2,171바이트",
+    check("v4.5.133 (6) 오프닝 P 로고 단독 회귀 0 · 메인 P 로고 불변 — #splash img 1장(104×104 logo.svg?v=45150) · wordmark 0 · logo.svg sha256 d01bdf78…4a8a4b · 2,171바이트",
           _splash131.count("<img") == 1
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync" draggable="false">' in _splash131
           and "wordmark" not in body and "splash-word" not in body
           and hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171)
-    check("v4.5.133 (7) 품질 철칙 — v4.5.149 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 타사 상호 0",
+    check("v4.5.133 (7) 품질 철칙 — v4.5.150 공지 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 자간 -0.02/-0.03em 0 · 타사 상호 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n133)
           and "<img" not in _n133 and "font-weight: 900" not in _n133
           and "Pretendard" not in _n133 and not any(b in _n133 for b in BANNED_BRANDS))
 
     # ══════════════════ v4.5.134 — 밑줄 위계 정리 (3.5px 날렵한 노랑 밑줄 + 3색 밑줄 위계) ══════════════════
-    _n134 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n134 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css134 = body.split('<style id="v45134-css">')[1].split("</style>")[0] if '<style id="v45134-css">' in body else ""
     _css127b = body.split('<style id="v45127-css">')[1].split("</style>")[0] if '<style id="v45127-css">' in body else ""
     _css113b = body.split('<style id="v45113-css">')[1].split("</style>")[0] if '<style id="v45113-css">' in body else ""
     _css103b = body.split('<style id="v45103-css">')[1].split("</style>")[0] if '<style id="v45103-css">' in body else ""
-    check("v4.5.134 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.133 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45133" not in body
-          and 'window.APP_VERSION || "4.5.149"' in body
+    check("v4.5.134 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.133 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45133" not in body
+          and 'window.APP_VERSION || "4.5.150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.133 업데이트')[1][:220])
     _w134 = _css134.split("#call-sheet-body .sheet-hero .sh-price .sh-won::after {")[1].split("}")[0] if "#call-sheet-body .sheet-hero .sh-price .sh-won::after {" in _css134 else ""
     _b134 = _css134.split("#v595-top-lines .v595-best-v::after {")[1].split("}")[0] if "#v595-top-lines .v595-best-v::after {" in _css134 else ""
@@ -9723,7 +9723,8 @@ def client_checks():
           ".v134-act-link," in _t1_134 and ".living-head .living-edit," in _t1_134
           and "#tab-request #photo-clear.photo-clear," in _t1_134
           and ".my-wallet .ms-ledger," in _t1_134 and ".my-sum-card .ms-ledger," in _t1_134
-          and ".v122-restore," in _t1_134 and "#v591-nudge .v591-nd-wait {" in _t1_134
+          and ".v122-restore {" in _t1_134 and "#v591-nudge .v591-nd-wait {" not in _t1_134
+          and "#v591-nudge .v591-nd-wait {" in _t2_134
           and "color: #0F1E3C !important;" in _t1_134 and "font-weight: 700 !important;" in _t1_134
           and _t1_134.count("opacity: 1 !important;") == 1
           and "text-decoration-line: underline !important;" in _t1_134
@@ -9739,7 +9740,7 @@ def client_checks():
           and ".ft59-link," in _t2_134 and ".delay-note60 button," in _t2_134 and ".delay-banner60 button," in _t2_134
           and "#auth-modal .auth-consent-row .acb-go," in _t2_134 and "#auth-modal .auth-browse," in _t2_134
           and "#consent-modal .cs-view," in _t2_134 and "#notif-modal .v119-restore," in _t2_134
-          and ".vpm-ai button {" in _t2_134
+          and ".vpm-ai button," in _t2_134 and "#v591-nudge .v591-nd-wait {" in _t2_134
           and "color: #6B7280 !important;" in _t2_134
           and _t2_134.count("opacity: 1 !important;") == 1
           and "text-decoration-line: underline !important;" in _t2_134
@@ -9757,7 +9758,7 @@ def client_checks():
           and "3순위 단순 정보" in _css134
           and hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171)
-    check("v4.5.134 (7) 품질 철칙 — v4.5.149 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 타사 상호 0",
+    check("v4.5.134 (7) 품질 철칙 — v4.5.150 공지·CSS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 타사 상호 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF for ch in _n134 + _css134)
           and "<img" not in _n134 + _css134
           and "font-weight: 900" not in _n134 + _css134
@@ -9765,16 +9766,16 @@ def client_checks():
           and not any(b in _n134 for b in BANNED_BRANDS))
 
     # ══════════════════ v4.5.135 — 픽 상세 시트 대기업급 업그레이드 6종 ══════════════════
-    _n135 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n135 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css135 = body.split('<style id="v45135-css">')[1].split("</style>")[0] if '<style id="v45135-css">' in body else ""
     _js135 = body.split('<script id="v45135-script">')[1].split("</script>")[0] if '<script id="v45135-script">' in body else ""
-    check("v4.5.135 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.134 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45134" not in body
-          and 'window.APP_VERSION || "4.5.149"' in body
+    check("v4.5.135 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.134 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45134" not in body
+          and 'window.APP_VERSION || "4.5.150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.134 업데이트')[1][:220])
     check("v4.5.135 (2) CSS — v45134-css 뒤에 v45135-css · 상세 시트(#call-sheet)에만 · 홈 4대 선택자 0 · 기존 단일 CTA/담기 v135 도크로 대체",
           '<style id="v45135-css">' in body and body.index('<style id="v45134-css">') < body.index('<style id="v45135-css">')
@@ -9840,17 +9841,17 @@ def client_checks():
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171)
 
     # ══════════════════ v4.5.136 — 홈 4대 힘 빼기 · 내 위치 0.2초 가속 · 신뢰 점수 눈금 · 읽은 알림 빈칸 ══════════════════
-    _n136 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n136 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css136 = body.split('<style id="v45136-css">')[1].split("</style>")[0] if '<style id="v45136-css">' in body else ""
     _js136 = body.split('<script id="v45136-script">')[1].split("</script>")[0] if '<script id="v45136-script">' in body else ""
-    check("v4.5.136 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.135 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45135" not in body and "?v=45135" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body
-          and "pickrun-shell-v149" in body
+    check("v4.5.136 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.135 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45135" not in body and "?v=45135" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body
+          and "pickrun-shell-v150" in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:240]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:240]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.135 업데이트')[1][:240])
     check("v4.5.136 (2) ① 필터 칩·보조 버튼 검은 테두리 제거 — 연회색 면 #F3F4F6 · border 0 (도보·반경·가까운순·초대·로그인·예시 숨기기)",
           "#tab-calls #kr-filters .kr-dd," in _css136
@@ -9925,7 +9926,7 @@ def client_checks():
           and "#call-sheet .modal-sheet > .v86-cta-dock" in body.split('<style id="v45135-css">')[1].split("</style>")[0]
           and '<style id="v45134-css">' in body and '<style id="v45130-css">' in body
           and '<style id="v45131-splash-css">' in body.split("</head>")[0]
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync"' in body
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync"' in body
           and hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171)
     check("v4.5.136 (11) 품질 철칙 — 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 지정 0 · 타사 상호 0",
@@ -9939,17 +9940,17 @@ def client_checks():
           "#call-sheet" not in _css136 and "#splash" not in _css136 and "v129-go" not in _css136)
 
     # ══════════════════ v4.5.137 — 상세 시트 하단 생기 · 중복 버튼 정리 · 나침반 직접 탭 0.2초 가속 ══════════════════
-    _n137 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n137 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css137 = body.split('<style id="v45137-css">')[1].split("</style>")[0] if '<style id="v45137-css">' in body else ""
     _js137 = body.split('<script id="v45137-script">')[1].split("</script>")[0] if '<script id="v45137-script">' in body else ""
     _aim137 = body.split("v4.5.109 — 나침반을 직접 누르면", 1)[-1].split("/* 주소 검색창 최상단", 1)[0] if "v4.5.109 — 나침반을 직접 누르면" in body else ""
-    check("v4.5.137 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.136 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45136" not in body and "?v=45136" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body
+    check("v4.5.137 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.136 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45136" not in body and "?v=45136" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:240]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:240]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.136 업데이트')[1][:240])
     check("v4.5.137 (2) ① 하단 픽러너 실수령 3.5px 날렵한 노랑 밑줄 — #FEBC0B · height 3.5px · radius 99px · z -1 · 금액 숫자만 감싼 .v137-net-amt",
           "#call-sheet-body .fc59-row.net .fc59-v .v137-net-amt {" in _css137
@@ -10000,11 +10001,11 @@ def client_checks():
           and 'fetch("api/reverse-geocode?lat="' in _aim137 and "HERE.key = lat.toFixed(4)" in _aim137
           and "gpsFail(err || { code: 2 }, { manual: true })" in _aim137
           and "hereCached()" not in _aim137)
-    check("v4.5.137 (8) 캐스케이드·절대 유지 — v45137-css/script가 v45136 뒤 · 새 CSS는 #call-sheet-body만 · P 로고 2171바이트 d01bdf78…4a8a4b · 로고 img ?v=45149",
+    check("v4.5.137 (8) 캐스케이드·절대 유지 — v45137-css/script가 v45136 뒤 · 새 CSS는 #call-sheet-body만 · P 로고 2171바이트 d01bdf78…4a8a4b · 로고 img ?v=45150",
           body.index('<style id="v45136-css">') < body.index('<style id="v45137-css">')
           and body.index('<script id="v45136-script">') < body.index('<script id="v45137-script">')
           and "#tab-calls" not in _css137 and "#splash" not in _css137
-          and '<img src="/static/logo.svg?v=45149" alt="" width="104" height="104" decoding="sync"' in body
+          and '<img src="/static/logo.svg?v=45150" alt="" width="104" height="104" decoding="sync"' in body
           and hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171)
     check("v4.5.137 (9) 품질 철칙 — 공지·CSS·JS 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 지정 0 · 타사 상호 0",
@@ -10016,16 +10017,16 @@ def client_checks():
           and "kakao" not in _js137.lower() and "leaflet" not in _js137.lower())
 
     # ══════════════════ v4.5.138 — 로고 골드 앰버 통일 · 3단 글씨 위계 · 살아 있는 3단계 · 4칸 요약 버그 · 토글 손맛 · 지도 말풍선 ══════════════════
-    _n138 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n138 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css138 = body.split('<style id="v45138-css">')[1].split("</style>")[0] if '<style id="v45138-css">' in body else ""
     _js138 = body.split('<script id="v45138-script">')[1].split("</script>")[0] if '<script id="v45138-script">' in body else ""
-    check("v4.5.138 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.137 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45137" not in body and "?v=45137" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body
+    check("v4.5.138 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.137 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45137" not in body and "?v=45137" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:300]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:300]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.137 업데이트')[1][:300])
     check("v4.5.138 (2) ① 로고 골드 앰버(#FEBC0B) 통일 · 크림(#FFF6DA) — body/app.py 옛 #FFC800 0 · #FFF8DB 0 · --pr-cta #FEBC0B",
           "#FFC800" not in body and "#FFC800" not in app_src
@@ -10116,16 +10117,16 @@ def client_checks():
           and not any(b in _n138 + _css138 for b in BANNED_BRANDS))
 
     # ══════════════════ v4.5.139 — 전 화면 스르륵 모션 통일 · 터치 손맛 · 내 픽 더보기 · 2px 마감 · 683 · 685 · 686 ══════════════════
-    _n139 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n139 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css139 = body.split('<style id="v45139-css">')[1].split("</style>")[0] if '<style id="v45139-css">' in body else ""
     _js139 = body.split('<script id="v45139-script">')[1].split("</script>")[0] if '<script id="v45139-script">' in body else ""
-    check("v4.5.139 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.138 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45138" not in body and "?v=45138" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body
+    check("v4.5.139 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.138 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45138" not in body and "?v=45138" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:400]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:400]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.138 업데이트')[1][:400])
     check("v4.5.139 (2) 1) 통일 모션 CSS — 바텀시트 translate3d(0,28px,0)→0 · 0.26s cubic-bezier(0.22, 1, 0.36, 1) · 다이얼로그 opacity+scale(0.96→1) 0.22s · 딤 0.22s · 닫힘 · 드래그 animation none · reduced-motion",
           body.index('<style id="v45138-css">') < body.index('<style id="v45139-css">')
@@ -10245,13 +10246,13 @@ def client_checks():
     _css140 = body.split('<style id="v45140-css">')[1].split("</style>")[0] if '<style id="v45140-css">' in body else ""
     _js140 = body.split('<script id="v45140-script">')[1].split("</script>")[0] if '<script id="v45140-script">' in body else ""
     _inv140 = body.split('id="invite-modal"', 1)[-1].split('id="pick-voice-modal"', 1)[0] if 'id="invite-modal"' in body else ""
-    check("v4.5.140 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.139 n:false · OG ?v=45149",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45149" in app_src and "?v=45139" not in body and "?v=45139" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body
-          and "캐시 pickrun-shell-v149" in body
-          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45149"' in body
+    check("v4.5.140 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.139 n:false · OG ?v=45150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45150" in app_src and "?v=45139" not in body and "?v=45139" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body
+          and "캐시 pickrun-shell-v150" in body
+          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45150"' in body
           and '{ t: "v4.5.140 업데이트 · 초대 혜택 색 분리 · 공식 공유 아이콘"' in body
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.140 업데이트')[1][:400]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.139 업데이트')[1][:400])
@@ -10333,17 +10334,17 @@ def client_checks():
     _css141 = body.split('<style id="v45141-css">')[1].split("</style>")[0] if '<style id="v45141-css">' in body else ""
     _js141 = body.split('<script id="v45141-script">')[1].split("</script>")[0] if '<script id="v45141-script">' in body else ""
     _inv141 = body.split('id="invite-modal"', 1)[-1].split('id="pick-voice-modal"', 1)[0] if 'id="invite-modal"' in body else ""
-    check("v4.5.141 (1→v142) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · v4.5.141 공지 n:false · v4.5.140 n:false · OG ?v=45149",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45149" in app_src and "?v=45141" not in body and "?v=45141" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body
-          and "캐시 pickrun-shell-v149" in body
-          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45149"' in body
+    check("v4.5.141 (1→v142) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · v4.5.141 공지 n:false · v4.5.140 n:false · OG ?v=45150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45150" in app_src and "?v=45141" not in body and "?v=45141" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body
+          and "캐시 pickrun-shell-v150" in body
+          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45150"' in body
           and '{ t: "v4.5.141 업데이트 · 필터 칩 띠 · 올리기 버튼 · 문자 아이콘"' in body
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.141 업데이트')[1][:400]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.140 업데이트')[1][:400])
-    check("v4.5.141 (2) 필터 칩 띠 CSS — 이동수단 #kr-dd-mode 흰 바탕 + 1px #2563EB 띠 + #032456 700 + #2563EB ↓ + 0 1px 2px rgba(37,99,235,.08) · 반경 #kr-dd-radius 흰 바탕 + 1px #2563EB 띠 + #032456 700 + #2563EB ↓ + 0 1px 2px rgba(37,99,235,.08) (v4.5.149 이동수단과 통일)",
+    check("v4.5.141 (2) 필터 칩 띠 CSS — 이동수단 #kr-dd-mode 흰 바탕 + 1px #2563EB 띠 + #032456 700 + #2563EB ↓ + 0 1px 2px rgba(37,99,235,.08) · 반경 #kr-dd-radius 흰 바탕 + 1px #2563EB 띠 + #032456 700 + #2563EB ↓ + 0 1px 2px rgba(37,99,235,.08) (v4.5.150 이동수단과 통일)",
           "#kr-filters.one #kr-dd-mode,\n#kr-filters.one #kr-dd-mode.is-set {\n  background: #FFFFFF !important;\n  border: 1px solid #2563EB !important;\n  color: #032456 !important;\n  font-weight: 700 !important;\n  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08) !important;\n}" in _css141
           and "#kr-filters.one #kr-dd-mode span { color: #032456 !important; font-weight: 700 !important; opacity: 1 !important; }" in _css141
           and "#kr-filters.one #kr-dd-mode .ln-ic { color: #2563EB !important; }" in _css141
@@ -10400,21 +10401,21 @@ def client_checks():
           and not any(g in _css141.upper() for g in ("#22C55E", "#16A34A", "#10B981", "#34D399", "#14B8A6", "MINT", "민트", "초록"))
           and not any(b in _n141 + _css141 for b in BANNED_BRANDS))
 
-    # ══════════════════ v4.5.149 — 지도 반경 자동 줌·라벨 칩 · 캡처 시트 스르륵 · 로그인 키보드 고정 · 상호명 2글자 부분 검색 ══════════════════
-    _n142 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 지도 반경 자동 줌·라벨 칩 · 캡처 시트 스르륵 · 로그인 키보드 고정 · 상호명 2글자 부분 검색 ══════════════════
+    _n142 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css142 = body.split('<style id="v45142-css">')[1].split("</style>")[0] if '<style id="v45142-css">' in body else ""
     _js142 = body.split('<script id="v45142-script">')[1].split("</script>")[0] if '<script id="v45142-script">' in body else ""
-    check("v4.5.149 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.141 n:false · OG ?v=45149 · 공지 제목·키워드 4개",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45149" in app_src and "?v=45141" not in body and "?v=45141" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body and "캐시 pickrun-shell-v149" in body
-          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45149"' in body
+    check("v4.5.150 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.141 n:false · OG ?v=45150 · 공지 제목·키워드 4개",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45150" in app_src and "?v=45141" not in body and "?v=45141" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body and "캐시 pickrun-shell-v150" in body
+          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:400]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:400]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.141 업데이트')[1][:400]
           and 'k: ["지도 반경 줌", "캡처 시트 모션", "로그인 키보드 고정", "상호명 검색"]' in body)
-    check("v4.5.149 (2) 지도 반경 자동 줌 + 반경 라벨 칩 — 칩(흰 바탕·1px #2563EB 띠·#032456 700·골드 점) · #m46-radius 골드 띠(#FEBC0B 1px·흰 바탕·#032456 700) · prFitRadius142(가시 영역 패딩·LatLngBounds·setBounds) · 반경 변경 즉시 라벨 갱신 · 원 점선 스타일",
+    check("v4.5.150 (2) 지도 반경 자동 줌 + 반경 라벨 칩 — 칩(흰 바탕·1px #2563EB 띠·#032456 700·골드 점) · #m46-radius 골드 띠(#FEBC0B 1px·흰 바탕·#032456 700) · prFitRadius142(가시 영역 패딩·LatLngBounds·setBounds) · 반경 변경 즉시 라벨 갱신 · 원 점선 스타일",
           ".v142-radius-chip {" in _css142
           and "background: #FFFFFF; border: 1px solid #2563EB;" in _css142
           and "color: #032456; font-size: 11.5px; font-weight: 700;" in _css142
@@ -10429,7 +10430,7 @@ def client_checks():
           and "prKMap.CustomOverlay" not in _js142 and "window.kakao.maps.CustomOverlay" in _js142
           and "window.prFitRadius = function (anim) { try { return prFitRadius142(anim); } catch (e) {} };" in _js142
           and 'strokeColor: "#2563EB",' in body and 'strokeStyle: "dashed",' in body)
-    check("v4.5.149 (3) 채팅·거래 캡처 시트 스르륵 — v142ScanUp 0.26s cubic-bezier(0.22,1,0.36,1) 아래→위(translate3d 100%→0) · v142ScanDown 0.22s 닫힘 · #scan-modal:not(.hidden) > .modal-sheet · 열림/닫힘 완료 표시 · openScanPick 재열림 초기화 · 손잡이 쓸어내려 닫기 기존 유지",
+    check("v4.5.150 (3) 채팅·거래 캡처 시트 스르륵 — v142ScanUp 0.26s cubic-bezier(0.22,1,0.36,1) 아래→위(translate3d 100%→0) · v142ScanDown 0.22s 닫힘 · #scan-modal:not(.hidden) > .modal-sheet · 열림/닫힘 완료 표시 · openScanPick 재열림 초기화 · 손잡이 쓸어내려 닫기 기존 유지",
           "@keyframes v142ScanUp { from { transform: translate3d(0, 100%, 0); opacity: 0.55; } to { transform: translate3d(0, 0, 0); opacity: 1; } }" in _css142
           and "@keyframes v142ScanDown { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(0, 100%, 0); opacity: 0.55; } }" in _css142
           and "#scan-modal:not(.hidden) > .modal-sheet { animation: v142ScanUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important; will-change: transform, opacity; }" in _css142
@@ -10438,7 +10439,7 @@ def client_checks():
           and 'var _openScan142 = window.openScanPick;' in _js142
           and 'sh.classList.remove("v142-scan-done", "v139-anim-done", "sheet-drag", "sheet-snap", "sheet-out");' in _js142
           and 'const SKIP = { "chat-modal": 1, "addr-full": 1 };' in body)
-    check("v4.5.149 (4) 로그인 시트 키보드 고정 — #auth-modal.kb-lock 모션·전환 잠금(animation/transition/transform none !important) · 입력칸 focusin 즉시 kb-lock · 재열림 때만 1회 등장(openAuthModal가 kb-lock·v139-anim-done 해제) · closeModal 해제 · 기존 kb-stable 유지",
+    check("v4.5.150 (4) 로그인 시트 키보드 고정 — #auth-modal.kb-lock 모션·전환 잠금(animation/transition/transform none !important) · 입력칸 focusin 즉시 kb-lock · 재열림 때만 1회 등장(openAuthModal가 kb-lock·v139-anim-done 해제) · closeModal 해제 · 기존 kb-stable 유지",
           "#auth-modal.kb-lock:not(.hidden) > .modal-sheet," in _css142
           and "  animation: none !important;\n  transition: none !important;\n  transform: none !important;" in _css142
           and "if (t.closest(\"#auth-modal input, #auth-modal textarea\")) authLock142();" in _js142
@@ -10449,7 +10450,7 @@ def client_checks():
           and 'if (id === "auth-modal") { var m = $142("auth-modal"); if (m) m.classList.remove("kb-lock"); }' in _js142
           and "#auth-modal.kb-stable .modal-sheet { animation: none !important; }" in body
           and "if (t.closest && t.closest(\"#auth-modal, #consent-modal\")) return;" in body)
-    check("v4.5.149 (5) 장소·상호명 2글자 부분 검색 — af75Input이 prPlaceSearch142로 연결 · 카카오 Places 키워드(거리순) + 서버 /api/place-search 폴백 + 주변 이름 사전 부분일치(스타벅→스타벅스) + 2글자 관련 상호명 · 검색어 2글자부터 · 결과 안내 배너 · 서버 라우트(KAKAO_REST_API_KEY·keyword.json·sort=distance·5초 타임아웃·빈 목록 폴백·캐시)",
+    check("v4.5.150 (5) 장소·상호명 2글자 부분 검색 — af75Input이 prPlaceSearch142로 연결 · 카카오 Places 키워드(거리순) + 서버 /api/place-search 폴백 + 주변 이름 사전 부분일치(스타벅→스타벅스) + 2글자 관련 상호명 · 검색어 2글자부터 · 결과 안내 배너 · 서버 라우트(KAKAO_REST_API_KEY·keyword.json·sort=distance·5초 타임아웃·빈 목록 폴백·캐시)",
           "if (typeof window.prPlaceSearch142 === \"function\") { window.prPlaceSearch142(q, done); return; }" in body
           and "AF.__v142Note ? '<div class=\"v142-pnote\">' + esc75(AF.__v142Note) + '</div>' : ''" in body
           and ".v142-pnote {" in _css142 and "border: 1px solid #FEBC0B;" in _css142
@@ -10463,20 +10464,20 @@ def client_checks():
           and '"sort": "distance"' in app_src and 'timeout=5' in app_src
           and 'return jsonify(ok=True, q=q, items=[], source=""), 200' in app_src
           and "_PLACE_SEARCH_CACHE" in app_src)
-    check("v4.5.149 (6) 새 블록·스크립트 — v45141-css/script 뒤에 v45142-css/script · data-v142·__v142Ready · v141 블록 유지 · 이전 신규 동작 없음",
+    check("v4.5.150 (6) 새 블록·스크립트 — v45141-css/script 뒤에 v45142-css/script · data-v142·__v142Ready · v141 블록 유지 · 이전 신규 동작 없음",
           body.index('<style id="v45141-css">') < body.index('<style id="v45142-css">')
           and body.index('<script id="v45141-script">') < body.index('<script id="v45142-script">')
           and 'document.documentElement.setAttribute("data-v142", "1");' in _js142
           and "window.__v142Ready = true;" in _js142
           and '<style id="v45139-css">' in body and '<style id="v45140-css">' in body and '<style id="v45141-css">' in body
           and '<script id="v45139-script">' in body and '<script id="v45140-script">' in body and '<script id="v45141-script">' in body)
-    check("v4.5.149 (7) 공지 품질 — 최신 공지에 타사 상호 0 · hex 0 · 이모지 0 · 키워드 4개 · 한글 정상",
+    check("v4.5.150 (7) 공지 품질 — 최신 공지에 타사 상호 0 · hex 0 · 이모지 0 · 키워드 4개 · 한글 정상",
           not any(b in _n142 for b in BANNED_BRANDS)
           and "카카오" not in _n142 and "애플" not in _n142 and "삼성" not in _n142
           and "#" not in _n142
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n142)
           and 'k: ["지도 반경 줌", "캡처 시트 모션", "로그인 키보드 고정", "상호명 검색"]' in body)
-    check("v4.5.149 (8) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · 새 블록 이모지 0 · <img 0 · font-weight 900 0 · letter-spacing -0.02em 0 · Pretendard 0 · #FFC800 0 · 일반 UI 초록·민트 0 · 타사 상호 0",
+    check("v4.5.150 (8) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · 새 블록 이모지 0 · <img 0 · font-weight 900 0 · letter-spacing -0.02em 0 · Pretendard 0 · #FFC800 0 · 일반 UI 초록·민트 0 · 타사 상호 0",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n142 + _css142 + _js142)
@@ -10488,21 +10489,21 @@ def client_checks():
           and not any(g in _css142.upper() for g in ("#22C55E", "#16A34A", "#10B981", "#34D399", "#14B8A6", "MINT", "민트", "초록"))
           and not any(b in _n142 + _css142 for b in BANNED_BRANDS))
 
-    # ══════════════════ v4.5.149 — 당겨서 새로고침 애플식 고무줄·골드 링·체크 1개 / 주소 자동 조회 스르륵 로딩 ══════════════════
-    _n143 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    # ══════════════════ v4.5.150 — 당겨서 새로고침 애플식 고무줄·골드 링·체크 1개 / 주소 자동 조회 스르륵 로딩 ══════════════════
+    _n143 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _css143 = body.split('<style id="v45143-css">')[1].split("</style>")[0] if '<style id="v45143-css">' in body else ""
     _js143 = body.split('<script id="v45143-script">')[1].split("</script>")[0] if '<script id="v45143-script">' in body else ""
-    check("v4.5.149 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · ?v=45149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.142 n:false · OG ?v=45149 · 공지 제목·키워드 4개",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and "?v=45149" in body and "?v=45149" in app_src and "?v=45142" not in body and "?v=45142" not in app_src
-          and 'window.APP_VERSION || "4.5.149"' in body and "캐시 pickrun-shell-v149" in body
-          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45149"' in body
+    check("v4.5.150 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · ?v=45150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.142 n:false · OG ?v=45150 · 공지 제목·키워드 4개",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and "?v=45150" in body and "?v=45150" in app_src and "?v=45142" not in body and "?v=45142" not in app_src
+          and 'window.APP_VERSION || "4.5.150"' in body and "캐시 pickrun-shell-v150" in body
+          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45150"' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선"' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:400]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:400]
           and 'd: "2026.12.22", n: false,' in body.split('{ t: "v4.5.142 업데이트')[1][:400]
           and 'k: ["당겨서 새로고침", "고무줄 탄성", "골드 체크", "자동 조회 로딩"]' in body)
-    check("v4.5.149 (2) 698 당겨서 새로고침 — 고무줄 저항(dy*0.45 · 64~76px 쫀득) + 골드 원형 링(#FEBC0B · stroke-dashoffset 59.06) · 임계 놓으면 새로고침 · 놓는 순간 0.36s 스프링(cubic-bezier(0.22, 1.2, 0.36, 1)) + 회전 스피너 · 체크 1개만(pathLength=1 스르륵 0.34s) + '새 픽을 불러왔어요'(#032456 600) · 1.1초 뒤 높이·투명도 0.32s 접힘",
+    check("v4.5.150 (2) 698 당겨서 새로고침 — 고무줄 저항(dy*0.45 · 64~76px 쫀득) + 골드 원형 링(#FEBC0B · stroke-dashoffset 59.06) · 임계 놓으면 새로고침 · 놓는 순간 0.36s 스프링(cubic-bezier(0.22, 1.2, 0.36, 1)) + 회전 스피너 · 체크 1개만(pathLength=1 스르륵 0.34s) + '새 픽을 불러왔어요'(#032456 600) · 1.1초 뒤 높이·투명도 0.32s 접힘",
           ".app-main.ptr-snap > section { transition: transform 0.36s cubic-bezier(0.22, 1.2, 0.36, 1) !important; }" in _css143
           and ".ptr-ring {" in _css143 and "fill: none; stroke: #FEBC0B; stroke-width: 2.4; stroke-linecap: round;" in _css143
           and ".ptr-check-path {" in _css143 and "stroke-dasharray: 1; stroke-dashoffset: 1;" in _css143
@@ -10521,7 +10522,7 @@ def client_checks():
           and "const wait = Math.max(0, 320 - (nowMs - startedAt));" in body
           and "}, 1100);" in body and "}, 340);" in body
           and body.count('class="ptr-check"') == 1 and 'class="ptr-check-path" pathLength="1"' in body)
-    check("v4.5.149 (3) 699 주소 선택 즉시 자동 조회 로딩 — 별도 검색 버튼 0 · prAddrLoading143(최소 가시 300ms) · 카드 목록에 미니 골드 스피너 16px(v143Spin 0.68s) + '주변 픽 찾는 중…' + 연회색 펄스 쉬머 2줄 · 완료 시 결과/빈 화면이 v143Pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) translateY(8px→0)로 탕 등장",
+    check("v4.5.150 (3) 699 주소 선택 즉시 자동 조회 로딩 — 별도 검색 버튼 0 · prAddrLoading143(최소 가시 300ms) · 카드 목록에 미니 골드 스피너 16px(v143Spin 0.68s) + '주변 픽 찾는 중…' + 연회색 펄스 쉬머 2줄 · 완료 시 결과/빈 화면이 v143Pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) translateY(8px→0)로 탕 등장",
           "window.v143LoadHtml = function (msg)" in _js143
           and 'class="v143-load" id="v143-load" role="status" aria-live="polite"' in _js143
           and 'class="v143-spin" aria-hidden="true"' in _js143 and 'class="v143-load-t"' in _js143
@@ -10536,7 +10537,7 @@ def client_checks():
           and ".v143-shim {" in _css143 and "animation: v143Shim 1.05s ease-in-out infinite;" in _css143
           and "#call-list.v143-pop { animation: v143Pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }" in _css143
           and "@keyframes v143Pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }" in _css143)
-    check("v4.5.149 (4) 트리거 연결 — renderCalls가 로딩 중이면 #call-list에 v143LoadHtml 표시 · addrApply 경로 분기 · applyAddrToTarget 경로 분기 · flipCommute · __prSetHomeRadius(반경·이동수단)에 prAddrLoading143 연결 · 자동 반경 확장(__v143AutoWiden)은 로딩 제외 · 최대 대기 없음(0.3초 뒤 결과)",
+    check("v4.5.150 (4) 트리거 연결 — renderCalls가 로딩 중이면 #call-list에 v143LoadHtml 표시 · addrApply 경로 분기 · applyAddrToTarget 경로 분기 · flipCommute · __prSetHomeRadius(반경·이동수단)에 prAddrLoading143 연결 · 자동 반경 확장(__v143AutoWiden)은 로딩 제외 · 최대 대기 없음(0.3초 뒤 결과)",
           "listEl.innerHTML = (typeof window.v143LoadHtml === \"function\") ? window.v143LoadHtml(window.__v143Load.msg) : \"\";" in body
           and "window.__v143Load && window.__v143Load.until" in body
           and body.count('if (typeof window.prAddrLoading143 === "function") window.prAddrLoading143(') >= 3
@@ -10545,20 +10546,20 @@ def client_checks():
           and "if (!window.__v143AutoWiden && typeof window.prAddrLoading143" in body
           and "window.__v143AutoWiden = 1;" in body and "window.__v143AutoWiden = 0;" in body
           and "별도 검색 버튼" not in body.split('<script id="v45143-script">')[1][:2000])
-    check("v4.5.149 (5) 새 블록·스크립트 — v45142-css/script 뒤에 v45143-css/script · data-v143·__v143Ready · v45139~v45142 블록 유지",
+    check("v4.5.150 (5) 새 블록·스크립트 — v45142-css/script 뒤에 v45143-css/script · data-v143·__v143Ready · v45139~v45142 블록 유지",
           body.index('<style id="v45142-css">') < body.index('<style id="v45143-css">')
           and body.index('<script id="v45142-script">') < body.index('<script id="v45143-script">')
           and 'document.documentElement.setAttribute("data-v143", "1");' in _js143
           and "window.__v143Ready = true;" in _js143
           and '<style id="v45142-css">' in body and '<script id="v45142-script">' in body
           and '<style id="v45141-css">' in body and '<script id="v45141-script">' in body)
-    check("v4.5.149 (6) 공지 품질 — 최신 공지에 타사 상호 0 · hex 0 · 이모지 0 · 키워드 4개 · 한글 정상",
+    check("v4.5.150 (6) 공지 품질 — 최신 공지에 타사 상호 0 · hex 0 · 이모지 0 · 키워드 4개 · 한글 정상",
           not any(b in _n143 for b in BANNED_BRANDS)
           and "카카오" not in _n143 and "애플" not in _n143 and "삼성" not in _n143
           and "#" not in _n143
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n143)
           and 'k: ["당겨서 새로고침", "고무줄 탄성", "골드 체크", "자동 조회 로딩"]' in body)
-    check("v4.5.149 (7) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · 새 블록 이모지 0 · <img 0 · font-weight 900 0 · letter-spacing -0.02em 0 · Pretendard 0 · #FFC800 0 · 일반 UI 초록·민트 0 · 타사 상호 0",
+    check("v4.5.150 (7) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · 새 블록 이모지 0 · <img 0 · font-weight 900 0 · letter-spacing -0.02em 0 · Pretendard 0 · #FFC800 0 · 일반 UI 초록·민트 0 · 타사 상호 0",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n143 + _css143 + _js143)
@@ -10569,16 +10570,16 @@ def client_checks():
           and "#FFC800" not in _css143 and "#FFC800" not in _js143
           and not any(g in _css143.upper() for g in ("#22C55E", "#16A34A", "#10B981", "#34D399", "#14B8A6", "MINT", "민트", "초록"))
           and not any(b in _n143 + _css143 for b in BANNED_BRANDS))
-    check("v4.5.149 (8) 회귀 유지 — v4.5.142 지도 반경 자동 줌·라벨 칩·캡처 시트 모션·로그인 kb-lock·상호명 부분 검색 코드 그대로 · v4.5.128~142 블록 체크 전부 유지",
+    check("v4.5.150 (8) 회귀 유지 — v4.5.142 지도 반경 자동 줌·라벨 칩·캡처 시트 모션·로그인 kb-lock·상호명 부분 검색 코드 그대로 · v4.5.128~142 블록 체크 전부 유지",
           "function prFitRadius142" in body and "function paintRadiusChip142" in body
           and "v142ScanUp" in body and "kb-lock" in body and "window.prPlaceSearch142 = placeSearch142;" in body
           and "function initPullToRefresh" in body and "function renderCalls()" in body
           and "openNoticeSheet" in body and "setHomeRadius" in body)
 
-    # ══════════════ v4.5.149 — 죽은 코드 안전 대청소 + gzip 응답 ══════════════
+    # ══════════════ v4.5.150 — 죽은 코드 안전 대청소 + gzip 응답 ══════════════
     _v144_css = body.split('<style id="v45144-css">')[1].split("</style>")[0] if '<style id="v45144-css">' in body else ""
     _v144_js = body.split('<script id="v45144-script">')[1].split("</script>")[0] if '<script id="v45144-script">' in body else ""
-    _n144 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n144 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _plain144 = c.get("/").get_data()
     _gzr144 = c.get("/", headers={"Accept-Encoding": "gzip"})
     _gzraw144 = _gzr144.get_data()
@@ -10587,47 +10588,47 @@ def client_checks():
         _gzdec144 = _gziplib144.decompress(_gzraw144)
     except Exception:
         _gzdec144 = b""
-    check("v4.5.149 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.143 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.143 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.143 업데이트' in body and 'd: "2026.12.23", n: false,' in body.split('{ t: "v4.5.143 업데이트')[1][:220],
           str(pickrun.APP_VERSION))
-    check("v4.5.149 (2) 새 마커 블록 — v45143-css/script 뒤에 v45144-css/script · data-v144·__v144Ready · v45143 블록 유지",
+    check("v4.5.150 (2) 새 마커 블록 — v45143-css/script 뒤에 v45144-css/script · data-v144·__v144Ready · v45143 블록 유지",
           body.index('<style id="v45143-css">') < body.index('<style id="v45144-css">')
           and body.index('<script id="v45143-script">') < body.index('<script id="v45144-script">')
           and 'document.documentElement.setAttribute("data-v144", "1");' in _v144_js
           and "window.__v144Ready = true;" in _v144_js
           and '<style id="v45143-css">' in body and '<script id="v45143-script">' in body)
-    check("v4.5.149 (3) 대청소 — 템플릿 경량화 (렌더 HTML 3,450,000자 미만 · 원본 3,661,186자 대비 큰 폭 감소)",
+    check("v4.5.150 (3) 대청소 — 템플릿 경량화 (렌더 HTML 3,450,000자 미만 · 원본 3,661,186자 대비 큰 폭 감소)",
           len(body) < 3450000, str(len(body)))
-    check("v4.5.149 (4) 중복 스크립트 정리 — v4578-vibe 스크립트 17개 → 1개 · 부팅 전 진동 차단 코드 유지",
+    check("v4.5.150 (4) 중복 스크립트 정리 — v4578-vibe 스크립트 17개 → 1개 · 부팅 전 진동 차단 코드 유지",
           body.count('<script id="v4578-vibe">') == 1
           and "window.__prVibeEarly = native;" in body)
-    check("v4.5.149 (5) 공지 품질 — 최신 공지에 타사 상호 0 · hex 0 · 이모지 0 · 키워드 4개",
+    check("v4.5.150 (5) 공지 품질 — 최신 공지에 타사 상호 0 · hex 0 · 이모지 0 · 키워드 4개",
           not any(b in _n144 for b in BANNED_BRANDS) and "카카오" not in _n144 and "애플" not in _n144 and "삼성" not in _n144
           and "#" not in _n144
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n144)
           and 'k: ["코드 경량화", "로딩 속도", "전송 압축", "안전 정리"]' in body)
-    check("v4.5.149 (6) gzip 응답 — Accept-Encoding: gzip 이면 앱 화면이 gzip(Content-Encoding) 압축 전송 · 원문 복원 길이 동일 · 전송 1/4 이하",
+    check("v4.5.150 (6) gzip 응답 — Accept-Encoding: gzip 이면 앱 화면이 gzip(Content-Encoding) 압축 전송 · 원문 복원 길이 동일 · 전송 1/4 이하",
           _gzr144.headers.get("Content-Encoding") == "gzip" and _gzdec144 == _plain144
           and len(_gzraw144) < len(_plain144) // 3,
           f"{len(_gzraw144)}/{len(_plain144)}")
-    check("v4.5.149 (7) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v4.5.143 블록 유지 · 새 마커 블록 이모지 0",
+    check("v4.5.150 (7) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v4.5.143 블록 유지 · 새 마커 블록 이모지 0",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and "data-v143" in body and "v45143-script" in body
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n144 + _v144_css + _v144_js))
-    # ══════════════ v4.5.149 — 내 동네 2곳 · 채팅 리액션 시트 · 완료 만족도 카드 ══════════════
+    # ══════════════ v4.5.150 — 내 동네 2곳 · 채팅 리액션 시트 · 완료 만족도 카드 ══════════════
     _v145_css = body.split('<style id="v45145-css">')[1].split("</style>")[0] if '<style id="v45145-css">' in body else ""
     _v145_js = body.split('<script id="v45145-script">')[1].split("</script>")[0] if '<script id="v45145-script">' in body else ""
-    _n145 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.144 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    _n145 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.144 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.145 업데이트 · 내 동네 2곳 · 채팅 리액션 시트 · 완료 만족도 카드", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.144 업데이트 · 코드 경량화 · 앱 로딩 속도 개선", d: "2026.12.23", n: false,' in body
-          and "?v=45144" not in body and "?v=45149" in body,
+          and "?v=45144" not in body and "?v=45150" in body,
           str(pickrun.APP_VERSION))
-    check("v4.5.149 신규 (2) 새 블록 — v45144-css/script 뒤에 v45145-css/script · data-v145=1 · __v145Ready · v45144 블록 유지",
+    check("v4.5.150 신규 (2) 새 블록 — v45144-css/script 뒤에 v45145-css/script · data-v145=1 · __v145Ready · v45144 블록 유지",
           body.index('<style id="v45144-css">') < body.index('<style id="v45145-css">')
           and body.index('<script id="v45144-script">') < body.index('<script id="v45145-script">')
           and 'document.documentElement.setAttribute("data-v145", "1");' in _v145_js
@@ -10635,14 +10636,14 @@ def client_checks():
           and '<style id="v45144-css">' in body and '<script id="v45144-script">' in body
           and len(_v145_css) > 3000 and len(_v145_js) > 8000,
           f"{len(_v145_css)}/{len(_v145_js)}")
-    check("v4.5.149 신규 (3) 내 동네 2곳 — localStorage pr_my_dongs_v1 · 최대 2곳(slice(0, 2)) · 출발지 옆 동네 칩 · 시트 · 삭제 확인 창 [취소]/[삭제]",
+    check("v4.5.150 신규 (3) 내 동네 2곳 — localStorage pr_my_dongs_v1 · 최대 2곳(slice(0, 2)) · 출발지 옆 동네 칩 · 시트 · 삭제 확인 창 [취소]/[삭제]",
           "pr_my_dongs_v1" in _v145_js and ".slice(0, 2)" in _v145_js
           and 'id="pr-dong-btn"' in body and 'id="pr-dong-sheet"' in body and 'id="pr-dong-cf"' in body
           and "prDongOpen145" in _v145_js and "prDongSwitch145" in _v145_js
           and "prDongConfirmDelete145" in _v145_js and "prDongConfirmCancel145" in _v145_js
           and '>취소</button>' in body and '>삭제</button>' in body
           and "동네는 두 곳까지 저장할 수 있어요" in body)
-    check("v4.5.149 신규 (4) 채팅 꾹 누르기 시트 — 450ms 롱프레스 · contextmenu · 0.26s v145SheetUp · 손그림 SVG 리액션 5종(viewBox 0 0 28 28) · 복사/답장/지도 열기/신고하기/닫기 · 쓸어내려 닫기",
+    check("v4.5.150 신규 (4) 채팅 꾹 누르기 시트 — 450ms 롱프레스 · contextmenu · 0.26s v145SheetUp · 손그림 SVG 리액션 5종(viewBox 0 0 28 28) · 복사/답장/지도 열기/신고하기/닫기 · 쓸어내려 닫기",
           "}, 450);" in _v145_js and 'addEventListener("contextmenu"' in _v145_js
           and "v145SheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1)" in _v145_css
           and _v145_js.count('viewBox="0 0 28 28"') >= 5
@@ -10651,7 +10652,7 @@ def client_checks():
           and "st.dy > 70" in _v145_js and "pr_chat_react_v145" in _v145_js
           and "map.kakao.com" in _v145_js and "map.naver.com" in _v145_js
           and 'id="pcr-report"' in _v145_js and ".pcr-m.danger { color: #DC2626; }" in _v145_css)
-    check("v4.5.149 신규 (5) 전달 완료 만족도 카드 — #pr-rate-card · 전달 완료!/이번 픽 어떠셨어요?/아쉬워요/좋아요 · 금액 3.5px #FEBC0B 밑줄 · 0.26s v145CardUp · pr_rate_card_v145 중복 방지 · luxComplete/closeLuxDone 연결",
+    check("v4.5.150 신규 (5) 전달 완료 만족도 카드 — #pr-rate-card · 전달 완료!/이번 픽 어떠셨어요?/아쉬워요/좋아요 · 금액 3.5px #FEBC0B 밑줄 · 0.26s v145CardUp · pr_rate_card_v145 중복 방지 · luxComplete/closeLuxDone 연결",
           'id="pr-rate-card"' in body and "prRateCardShow145" in _v145_js and "prRateCardPick145" in _v145_js
           and "pr_rate_card_v145" in _v145_js and "전달 완료!" in body and "이번 픽 어떠셨어요?" in body
           and "아쉬워요" in body and "좋아요" in body
@@ -10659,31 +10660,31 @@ def client_checks():
           and "height: 3.5px" in _v145_css and "background: #FEBC0B" in _v145_css
           and "window.luxComplete" in _v145_js and "window.closeLuxDone" in _v145_js
           and 'class="prc-b good" id="pr-rate-good"' in body)
-    check("v4.5.149 신규 (6) 품질 철칙 — v145 CSS·JS·공지 유니코드 이모지 0 · v145 공지 타사 상호 0 · hex 0 · 키워드 4개 · 새 SVG는 손그림 경로(#032456+#FEBC0B)",
+    check("v4.5.150 신규 (6) 품질 철칙 — v145 CSS·JS·공지 유니코드 이모지 0 · v145 공지 타사 상호 0 · hex 0 · 키워드 4개 · 새 SVG는 손그림 경로(#032456+#FEBC0B)",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n145 + _v145_css + _v145_js)
           and not any(b in _n145 for b in BANNED_BRANDS) and "카카오" not in _n145 and "네이버" not in _n145
           and "#" not in _n145
           and 'k: ["내 동네 2곳", "채팅 리액션", "만족도 카드", "지도 열기"]' in body
           and "#032456" in _v145_css and "#FEBC0B" in _v145_css)
-    check("v4.5.149 신규 (7) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v4.5.143 당겨서 새로고침·주소 로딩·gzip 미들웨어 코드 유지",
+    check("v4.5.150 신규 (7) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v4.5.143 당겨서 새로고침·주소 로딩·gzip 미들웨어 코드 유지",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and "function initPullToRefresh" in body and "prAddrLoading143" in body
           and "zlib.compressobj" in app_src
           and "data-v144" in body and "v45144-script" in body)
-    # ══════════════ v4.5.149 — 픽존 지도 첫 진입 튕김 제거 ══════════════
-    _v146_css = body.split('<style id="v45146-css">')[1].split("</style>")[0] if '<style id="v45146-css">' in body else ""
+    # ══════════════ v4.5.150 — 픽존 지도 첫 진입 튕김 제거 ══════════════
+    _v146_css = body.split('<style id="v45146-css">')[1].split("</style>")[0].split("/* v4.5.150")[0] if '<style id="v45146-css">' in body else ""
     _v146_js = body.split('<script id="v45146-script">')[1].split("</script>")[0] if '<script id="v45146-script">' in body else ""
-    _n146 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
+    _n146 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
     _v142_js146 = body.split('<script id="v45142-script">')[1].split("</script>")[0] if '<script id="v45142-script">' in body else ""
     _v128_js146 = body.split('<script id="v45128-script">')[1].split("</script>")[0] if '<script id="v45128-script">' in body else ""
-    check("v4.5.149 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.145 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
+    check("v4.5.150 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.145 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
           and '{ t: "v4.5.146 업데이트 · 픽존 지도 첫 진입 튕김 제거", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.145 업데이트 · 내 동네 2곳 · 채팅 리액션 시트 · 완료 만족도 카드", d: "2026.12.23", n: false,' in body
-          and "?v=45145" not in body and "?v=45149" in body,
+          and "?v=45145" not in body and "?v=45150" in body,
           str(pickrun.APP_VERSION))
-    check("v4.5.149 신규 (2) 새 블록 — v45145-css/script 뒤에 v45146-css/script · data-v146=1 · __v146Ready · v45145 블록 유지",
+    check("v4.5.150 신규 (2) 새 블록 — v45145-css/script 뒤에 v45146-css/script · data-v146=1 · __v146Ready · v45145 블록 유지",
           body.index('<style id="v45145-css">') < body.index('<style id="v45146-css">')
           and body.index('<script id="v45145-script">') < body.index('<script id="v45146-script">')
           and 'document.documentElement.setAttribute("data-v146", "1");' in _v146_js
@@ -10691,48 +10692,48 @@ def client_checks():
           and '<style id="v45145-css">' in body and '<script id="v45145-script">' in body
           and len(_v146_css) > 300 and len(_v146_js) > 800,
           f"{len(_v146_css)}/{len(_v146_js)}")
-    check("v4.5.149 신규 (3) 진짜 원인 ① 반경 300↔500 핑퐁 제거 — radiusDefault가 반경을 500m로 덮어쓰지 않고 지금 반경 라벨만 맞춤 · renderMap 마다 반복되던 onBoundarySlider·재맞춤 0",
+    check("v4.5.150 신규 (3) 진짜 원인 ① 반경 300↔500 핑퐁 제거 — radiusDefault가 반경을 500m로 덮어쓰지 않고 지금 반경 라벨만 맞춤 · renderMap 마다 반복되던 onBoundarySlider·재맞춤 0",
           "function radiusDefault() {" in body
           and "boundaryRadius = 500;" not in body.split("function radiusDefault() {")[1].split("function mapEmptyClear57")[0]
           and "지금 반경 라벨만 현재 값에 맞춘다" in body
           and "if (t && t.textContent !== _lab146) t.textContent = _lab146;" in body)
-    check("v4.5.149 신규 (4) 진짜 원인 ② 진입 이중 이동 제거 — prMapEnter가 여백 없는 setLevel/setCenter보다 v142 가시 영역 패딩 맞춤(prFitRadius142)을 먼저 한 번에 · kFitCircle57·prMapFocusGps도 같은 패딩 맞춤으로 통일",
+    check("v4.5.150 신규 (4) 진짜 원인 ② 진입 이중 이동 제거 — prMapEnter가 여백 없는 setLevel/setCenter보다 v142 가시 영역 패딩 맞춤(prFitRadius142)을 먼저 한 번에 · kFitCircle57·prMapFocusGps도 같은 패딩 맞춤으로 통일",
           "검색바 아래 ~ 시트 위 가시 영역 패딩에 맞춘 최종 줌·중심을 진입 즉시 한 번에 잡는다." in body
           and "try { _fitted146 = window.prFitRadius142(false); } catch (e0) { _fitted146 = false; }" in body
           and "if (!_fitted146 && prKMap) {" in body
           and "try { if (window.prFitRadius142(false)) return true; } catch (e142) {}" in body
           and "_same146 && typeof window.prFitRadius142 === \"function\"" in body
           and "requestGps({ silent: true, then:" in body)
-    check("v4.5.149 신규 (5) 진짜 원인 ③ 이중 setBounds·setCenter 보정 제거 — v128 반경 래퍼는 v142 패딩 맞춤(window.prFitRadius)을 사용하고 여백 없는 prFitRadius128은 폴백에만 · prFitRadius142는 같은 상태(__v146FitState)면 중복 setBounds 생략",
+    check("v4.5.150 신규 (5) 진짜 원인 ③ 이중 setBounds·setCenter 보정 제거 — v128 반경 래퍼는 v142 패딩 맞춤(window.prFitRadius)을 사용하고 여백 없는 prFitRadius128은 폴백에만 · prFitRadius142는 같은 상태(__v146FitState)면 중복 setBounds 생략",
           "if (typeof window.prFitRadius === \"function\" && typeof window.prFitRadius142 === \"function\") { try { window.prFitRadius(true); } catch (e) {} }" in body
           and "else { try { prFitRadius128(true); } catch (e) {} }" in body
           and "prFitRadius128(true);" in _v128_js146
           and "window.__v146FitState" in _v142_js146 and "_sig146" in _v142_js146
           and "if (!prUserMoved && window.__v146FitState && window.__v146FitState.sig === _sig146)" in _v142_js146
           and "function prFitRadius142(anim)" in _v142_js146 and "prKMap.setBounds(b, mv.padTop, mv.padLR, mv.padBottom, mv.padLR);" in _v142_js146)
-    check("v4.5.149 신규 (6) 첫 프레임 자리 고정 — switchTab(map) 직후 같은 태스크에서 패딩 맞춤 · 진입 0.6초 v146-enter로 시트·지도 높이 전환 잠금 · 캔버스 GPU 레이어 고정",
+    check("v4.5.150 신규 (6) 첫 프레임 자리 고정 — switchTab(map) 직후 같은 태스크에서 패딩 맞춤 · 진입 0.6초 v146-enter로 시트·지도 높이 전환 잠금 · 캔버스 GPU 레이어 고정",
           "window.switchTab.__v146 = true;" in _v146_js and "try { window.prFitRadius142(false); } catch (e0) {}" in _v146_js
           and "tm.classList.add(\"v146-enter\");" in _v146_js and "}, 600);" in _v146_js
           and "#tab-map.map46.v146-enter .m46-sheet { transition: none !important; }" in _v146_css
           and "transform: translateZ(0);" in _v146_css)
-    check("v4.5.149 신규 (7) 품질 철칙 — v146 CSS·JS·공지 유니코드 이모지 0 · v146 공지 타사 상호 0 · hex 0 · 키워드 4개",
+    check("v4.5.150 신규 (7) 품질 철칙 — v146 CSS·JS·공지 유니코드 이모지 0 · v146 공지 타사 상호 0 · hex 0 · 키워드 4개",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n146 + _v146_css + _v146_js)
           and not any(b in _n146 for b in BANNED_BRANDS) and "카카오" not in _n146 and "네이버" not in _n146
           and "#" not in _n146
           and 'k: ["지도 첫 진입", "튕김 제거", "반경 원 고정", "중심 흔들림 0"]' in body
           and "#FEBC0B" not in _v146_css and "#032456" not in _v146_css)
-    check("v4.5.149 신규 (8) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v4.5.142 반경 줌·v4.5.145 내 동네·채팅 리액션·만족도 카드 코드 유지",
+    check("v4.5.150 신규 (8) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v4.5.142 반경 줌·v4.5.145 내 동네·채팅 리액션·만족도 카드 코드 유지",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and "function paintRadiusChip142()" in _v142_js146 and "function mapVisible142()" in _v142_js146
           and "window.prFitRadius = function (anim) { try { return prFitRadius142(anim); } catch (e) {} };" in _v142_js146
           and "prDongOpen145" in body and "prChatReactOpen145" in body and "prRateCardShow145" in body
           and "data-v145" in body and "v45145-script" in body)
-    # ══════════════ v4.5.149 — 코드 경량화 2단계(분리·장기 캐시·ETag 304) + 로컬 검수 전환 ══════════════
-    _v147_css_r = c.get("/static/app.v45149.css", headers={"Accept-Encoding": "gzip"})
-    _v147_js_r = c.get("/static/app.v45149.js", headers={"Accept-Encoding": "gzip"})
-    _v147_css_raw = c.get("/static/app.v45149.css").get_data()
-    _v147_js_raw = c.get("/static/app.v45149.js").get_data()
+    # ══════════════ v4.5.150 — 코드 경량화 2단계(분리·장기 캐시·ETag 304) + 로컬 검수 전환 ══════════════
+    _v147_css_r = c.get("/static/app.v45150.css", headers={"Accept-Encoding": "gzip"})
+    _v147_js_r = c.get("/static/app.v45150.js", headers={"Accept-Encoding": "gzip"})
+    _v147_css_raw = c.get("/static/app.v45150.css").get_data()
+    _v147_js_raw = c.get("/static/app.v45150.js").get_data()
     _raw_css147 = _v147_css_raw.decode("utf-8")
     _raw_js147 = _v147_js_raw.decode("utf-8")
     _plain147 = c.get("/").get_data()
@@ -10745,36 +10746,37 @@ def client_checks():
         _js_dec147 = _gzl147.decompress(_v147_js_r.get_data())
     except Exception:
         _gzdec147 = b""; _css_dec147 = b""; _js_dec147 = b""
-    _n147 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.146 n:false · OG ?v=45149",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: true,' in body
+    _n147 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.146 n:false · OG ?v=45150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and '{ t: "v4.5.150 업데이트 · 올리기 화면 정리 · 빠른 카테고리 표시 · 5분 안내 시트 · 한 줄 토스트", d: "2026.12.23", n: true,' in body
+          and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.148 업데이트 · 필터 색 통일 · AI 안내 3건", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.147 업데이트 · 앱 로딩 초경량화", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.146 업데이트 · 픽존 지도 첫 진입 튕김 제거", d: "2026.12.23", n: false,' in body
-          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45149"' in body
-          and "?v=45146" not in body and "?v=45149" in body and "?v=45146" not in app_src,
+          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45150"' in body
+          and "?v=45146" not in body and "?v=45150" in body and "?v=45146" not in app_src,
           str(pickrun.APP_VERSION))
-    check("v4.5.149 신규 (2) 인라인 CSS/JS 외부 분리 — app.v45149.css(73블록) · app.v45149.js(64블록) · 링크/프리로드/스크립트 태그 · 실제 HTML에 인라인 style 0 · script는 카카오 키 2줄 + 번들 1개",
-          '<link rel="stylesheet" href="/static/app.v45149.css?v=45149">' in body_real
-          and '<link rel="preload" as="script" href="/static/app.v45149.js?v=45149">' in body_real
-          and '<script src="/static/app.v45149.js?v=45149"></script>' in body_real
+    check("v4.5.150 신규 (2) 인라인 CSS/JS 외부 분리 — app.v45150.css(73블록) · app.v45150.js(64블록) · 링크/프리로드/스크립트 태그 · 실제 HTML에 인라인 style 0 · script는 카카오 키 2줄 + 번들 1개",
+          '<link rel="stylesheet" href="/static/app.v45150.css?v=45150">' in body_real
+          and '<link rel="preload" as="script" href="/static/app.v45150.js?v=45150">' in body_real
+          and '<script src="/static/app.v45150.js?v=45150"></script>' in body_real
           and "<style" not in body_real
           and body_real.count("<script") == 2 and "PR_KAKAO_KEY" in body_real
           and _raw_css147.count("/*@@PR147:STYLE:") == 73
           and _raw_js147.count("/*@@PR147:SCRIPT:") == 64
           and len(_raw_css147.encode("utf-8")) > 1290000 and len(_raw_js147.encode("utf-8")) > 2000000
-          and "window.APP_VERSION = (document.documentElement.getAttribute(\"data-app-version\") || \"4.5.149\");" in body
-          and 'data-app-version="4.5.149"' in body_real,
+          and "window.APP_VERSION = (document.documentElement.getAttribute(\"data-app-version\") || \"4.5.150\");" in body
+          and 'data-app-version="4.5.150"' in body_real,
           f"{len(_raw_css147)}/{len(_raw_js147)}")
-    check("v4.5.149 신규 (3) 경량 HTML — 전송 문서 3,623,909B → 330,000B 이하 · gzip 100,000B 이하(전 815,749B) · 원문 복원 일치",
+    check("v4.5.150 신규 (3) 경량 HTML — 전송 문서 3,623,909B → 330,000B 이하 · gzip 100,000B 이하(전 815,749B) · 원문 복원 일치",
           len(_plain147) <= 330000 and 150000 <= len(_plain147)
           and _gzr147.headers.get("Content-Encoding") == "gzip"
           and 40000 <= len(_gzraw147) <= 100000
           and _gzdec147 == _plain147,
           f"raw={len(_plain147)} gz={len(_gzraw147)}")
-    check("v4.5.149 신규 (4) 블록 순서 보존 — CSS 73·JS 64가 원래 문서 순서 그대로(첫 STYLE=스플래시 · v4578-vibe < v565-script < v45146-script) · 마커 복원 사본은 3MB대 그대로",
+    check("v4.5.150 신규 (4) 블록 순서 보존 — CSS 73·JS 64가 원래 문서 순서 그대로(첫 STYLE=스플래시 · v4578-vibe < v565-script < v45146-script) · 마커 복원 사본은 3MB대 그대로",
           _raw_css147.index("/*@@PR147:STYLE:0:") < _raw_css147.index("/*@@PR147:STYLE:72:")
           and body.index('<script id="v4578-vibe">') < body.index('<script id="v565-script">') < body.index('<script id="v45146-script">')
           and body.index('<style id="v45145-css">') < body.index('<style id="v45146-css">')
@@ -10783,33 +10785,33 @@ def client_checks():
           and 'id="v45145-script"' in body and 'id="v45144-css"' in body,
           f"css={len(_raw_css147)} js={len(_raw_js147)} rehydrated={len(body)}")
     _cc147_ok = all((r.status_code == 200 and r.headers.get("Cache-Control") == "public, max-age=31536000, immutable")
-                    for r in (_v147_css_r, _v147_js_r, c.get("/static/addr_index.json?v=45149"),
-                              c.get("/static/fonts/PretendardVariable.woff2?v=45149")))
-    check("v4.5.149 신규 (5) 장기 캐시 — app.v45149.css/js · addr_index.json?v=45149 · fonts 모두 200 + Cache-Control: public, max-age=31536000, immutable",
-          _cc147_ok and c.get("/static/app.v45149.css?x=1").headers.get("Cache-Control") == "public, max-age=31536000, immutable"
-          and "PR_ADDR_URL + \"?v=45149\"" in body,
+                    for r in (_v147_css_r, _v147_js_r, c.get("/static/addr_index.json?v=45150"),
+                              c.get("/static/fonts/PretendardVariable.woff2?v=45150")))
+    check("v4.5.150 신규 (5) 장기 캐시 — app.v45150.css/js · addr_index.json?v=45150 · fonts 모두 200 + Cache-Control: public, max-age=31536000, immutable",
+          _cc147_ok and c.get("/static/app.v45150.css?x=1").headers.get("Cache-Control") == "public, max-age=31536000, immutable"
+          and "PR_ADDR_URL + \"?v=45150\"" in body,
           str([(r.status_code, r.headers.get("Cache-Control")) for r in (_v147_css_r, _v147_js_r)]))
-    check("v4.5.149 신규 (6) 분리 자산 gzip — 정적 direct_passthrough여도 CSS/JS는 gzip 전송(원문 복원 일치) · CSS gzip ≤ 210KB · JS gzip ≤ 540KB · addr_index gzip ≤ 190KB",
+    check("v4.5.150 신규 (6) 분리 자산 gzip — 정적 direct_passthrough여도 CSS/JS는 gzip 전송(원문 복원 일치) · CSS gzip ≤ 210KB · JS gzip ≤ 540KB · addr_index gzip ≤ 190KB",
           _v147_css_r.headers.get("Content-Encoding") == "gzip" and 150000 <= len(_v147_css_r.data) <= 210000
           and _v147_js_r.headers.get("Content-Encoding") == "gzip" and 400000 <= len(_v147_js_r.data) <= 540000
           and _css_dec147 == _v147_css_raw and _js_dec147 == _v147_js_raw
-          and "immutable" in (c.get("/static/addr_index.json?v=45149", headers={"Accept-Encoding": "gzip"}).headers.get("Cache-Control") or "")
-          and c.get("/static/app.v45149.js", headers={"Accept-Encoding": "gzip", "Range": "bytes=0-99"}).status_code == 206,
+          and "immutable" in (c.get("/static/addr_index.json?v=45150", headers={"Accept-Encoding": "gzip"}).headers.get("Cache-Control") or "")
+          and c.get("/static/app.v45150.js", headers={"Accept-Encoding": "gzip", "Range": "bytes=0-99"}).status_code == 206,
           f"css={len(_v147_css_r.data)} js={len(_v147_js_r.data)}")
     _root147 = c.get("/")
     _etag147 = _root147.headers.get("ETag") or ""
     _r304_147 = c.get("/", headers={"If-None-Match": _etag147})
     _r304w_147 = c.get("/", headers={"If-None-Match": "W/" + _etag147})
     _r200_147 = c.get("/", headers={"If-None-Match": '"nope"'})
-    check("v4.5.149 신규 (7) / ETag·304 — 버전 기반 ETag(v45149-…) · If-None-Match 일치 시 304(본문 0B · ETag 유지) · 약한 ETag도 304 · 다른 태그는 200",
-          _root147.status_code == 200 and _etag147.startswith('"v45149-') and _etag147.endswith('"')
+    check("v4.5.150 신규 (7) / ETag·304 — 버전 기반 ETag(v45150-…) · If-None-Match 일치 시 304(본문 0B · ETag 유지) · 약한 ETag도 304 · 다른 태그는 200",
+          _root147.status_code == 200 and _etag147.startswith('"v45150-') and _etag147.endswith('"')
           and _r304_147.status_code == 304 and len(_r304_147.data) == 0
           and (_r304_147.headers.get("ETag") or "") == _etag147
           and _r304w_147.status_code == 304
           and _r200_147.status_code == 200 and len(_r200_147.data) > 250000,
           f"{_etag147} {_r304_147.status_code}/{len(_r304_147.data)}")
     _fresh147 = pickrun.app.test_client().get("/")
-    check("v4.5.149 신규 (8) / 캐시 헤더 — Cache-Control: no-cache(매번 재검증 → 304) · 304에는 Content-Encoding 없음 · Set-Cookie(pickgo_uid) 흐름 그대로",
+    check("v4.5.150 신규 (8) / 캐시 헤더 — Cache-Control: no-cache(매번 재검증 → 304) · 304에는 Content-Encoding 없음 · Set-Cookie(pickgo_uid) 흐름 그대로",
           _root147.headers.get("Cache-Control") == "no-cache"
           and "pickgo_uid=u_" in (_fresh147.headers.get("Set-Cookie") or "")
           and _fresh147.headers.get("Cache-Control") == "no-cache"
@@ -10821,62 +10823,63 @@ def client_checks():
     _l147_b = c.get("/api/load", headers={"If-None-Match": _let147})
     _l147_c = c.get("/api/load", headers={"If-None-Match": '"stale"'})
     _lj147 = _l147_a.get_json() or {}
-    check("v4.5.149 신규 (9) /api/load 하위호환 — JSON 형식(calls·recent_done·uid·review_mode) 그대로 200 · ETag(l45149-…) · If-None-Match 일치 시 304 · 불일치 200",
+    check("v4.5.150 신규 (9) /api/load 하위호환 — JSON 형식(calls·recent_done·uid·review_mode) 그대로 200 · ETag(l45150-…) · If-None-Match 일치 시 304 · 불일치 200",
           _l147_a.status_code == 200 and set(_lj147.keys()) == {"calls", "recent_done", "uid", "review_mode"}
           and isinstance(_lj147.get("calls"), list)
-          and _let147.startswith('"l45149-')
+          and _let147.startswith('"l45150-')
           and _l147_b.status_code == 304 and len(_l147_b.data) == 0
           and _l147_b.headers.get("ETag") == _let147
           and _l147_c.status_code == 200 and isinstance((_l147_c.get_json() or {}).get("calls"), list)
           and (_l147_a.headers.get("Content-Type") or "").startswith("application/json")
           and _l147_a.headers.get("Cache-Control") == "no-cache",
           f"{_let147} {_l147_b.status_code}")
-    check("v4.5.149 신규 (10) 죽은 자산 정리 — PretendardExtra·Paperlogy 3파일 삭제(404) · @font-face·font 스택에서 제거 · Pretendard Variable 유지 · item 사진 loading=lazy decoding=async",
+    check("v4.5.150 신규 (10) 죽은 자산 정리 — PretendardExtra·Paperlogy 3파일 삭제(404) · @font-face·font 스택에서 제거 · Pretendard Variable 유지 · item 사진 loading=lazy decoding=async",
           c.get("/static/fonts/PretendardExtra.woff2").status_code == 404
           and not os.path.exists(os.path.join(HERE, "static", "fonts", "PretendardExtra.woff2"))
           and not os.path.exists(os.path.join(HERE, "static", "fonts", "Paperlogy-6SemiBold.woff2"))
           and not os.path.exists(os.path.join(HERE, "static", "fonts", "Paperlogy-7Bold.woff2"))
           and "PretendardExtra" not in body and "Pretendard Extra" not in body and "Paperlogy-" not in body
-          and "PretendardVariable.woff2?v=45149" in body
+          and "PretendardVariable.woff2?v=45150" in body
           and 'loading="lazy" decoding="async">`;' in body and "function thumbHtml(c, name)" in body
           and 'font-family: \\"Pretendard Extra\\"' not in body,
           str(len(_v147_css_raw)))
-    check("v4.5.149 신규 (11) 검사 기본 대상 로컬 — smoke_test BASE = http://127.0.0.1:5099 · 실서버 반복 호출 0(서버 체크는 로컬 기동) · 로컬 app.v45149 자산 200",
+    check("v4.5.150 신규 (11) 검사 기본 대상 로컬 — smoke_test BASE = http://127.0.0.1:5099 · 실서버 반복 호출 0(서버 체크는 로컬 기동) · 로컬 app.v45150 자산 200",
           BASE == "http://127.0.0.1:5099" and "pickrun.kr" not in BASE
-          and c.get("/static/app.v45149.css").status_code == 200 and c.get("/static/app.v45149.js").status_code == 200)
-    check("v4.5.149 신규 (12) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v146 지도 첫 진입 코드 유지 · 공지 품질(타사 상호 0·hex 0·이모지 0·키워드 4개) · /healthz 형식",
+          and c.get("/static/app.v45150.css").status_code == 200 and c.get("/static/app.v45150.js").status_code == 200)
+    check("v4.5.150 신규 (12) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · v146 지도 첫 진입 코드 유지 · 공지 품질(타사 상호 0·hex 0·이모지 0·키워드 4개) · /healthz 형식",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
           and "function prFitRadius142" in body and "function radiusDefault()" in body
           and "__v146FitState" in body and "window.__v146Ready = true;" in body
-          and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.149"}
+          and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.150"}
           and not any(b in _n147 for b in BANNED_BRANDS) and "카카오" not in _n147 and "네이버" not in _n147
           and "#" not in _n147
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n147)
           and 'k: ["앱 로딩 초경량화", "코드 분리", "장기 캐시", "전송량 절감"]' in body,
           str(pickrun.APP_VERSION))
 
-    # ══════════════ v4.5.149 — 필터 블루 통일 + AI 작은 흠 3건 ══════════════
+    # ══════════════ v4.5.150 — 필터 블루 통일 + AI 작은 흠 3건 ══════════════
     _v149_css = _raw_css147
     _v149_js = _raw_js147
-    _n148 = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    check("v4.5.149 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · 최신 공지 v4.5.149 n:true · 이전 v4.5.147 n:false · ?v=45149 · 자산 app.v45149.css/js",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src
-          and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: true,' in body
+    _n148 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 최신 공지 v4.5.150 n:true · 이전 v4.5.147 n:false · ?v=45150 · 자산 app.v45150.css/js",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src
+          and '{ t: "v4.5.150 업데이트 · 올리기 화면 정리 · 빠른 카테고리 표시 · 5분 안내 시트 · 한 줄 토스트", d: "2026.12.23", n: true,' in body
+          and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.148 업데이트 · 필터 색 통일 · AI 안내 3건", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.147 업데이트 · 앱 로딩 초경량화", d: "2026.12.23", n: false,' in body
-          and "?v=45147" not in body and "?v=45147" not in app_src and "?v=45149" in body
-          and os.path.exists(os.path.join(HERE, "static", "app.v45149.css"))
-          and os.path.exists(os.path.join(HERE, "static", "app.v45149.js"))
+          and "?v=45147" not in body and "?v=45147" not in app_src and "?v=45150" in body
+          and os.path.exists(os.path.join(HERE, "static", "app.v45150.css"))
+          and os.path.exists(os.path.join(HERE, "static", "app.v45150.js"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45147.css"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45147.js"))
-          and c.get("/static/app.v45149.css").status_code == 200
-          and c.get("/static/app.v45149.js").status_code == 200,
+          and c.get("/static/app.v45150.css").status_code == 200
+          and c.get("/static/app.v45150.js").status_code == 200,
           str(pickrun.APP_VERSION))
     _mode148 = _v149_css.split("#kr-filters.one #kr-dd-mode,")[1].split("#kr-filters.one #kr-dd-radius,")[0] if "#kr-filters.one #kr-dd-radius," in _v149_css and "#kr-filters.one #kr-dd-mode," in _v149_css else ""
     _rad148 = _v149_css.split("#kr-filters.one #kr-dd-radius,")[1].split("#kr-filters.one #kr-route-only")[0] if "#kr-filters.one #kr-dd-radius," in _v149_css else ""
-    check("v4.5.149 신규 (2) 홈 반경 칩 코발트 블루 통일 — #kr-dd-radius 1px #2563EB 테두리·화살표(#2563EB)·누름 #F3F7FF·펼침 rgba(37,99,235,0.14) = 이동수단 칩과 똑같음 · 골드(#FEBC0B·#D99B00) 0",
+    check("v4.5.150 신규 (2) 홈 반경 칩 코발트 블루 통일 — #kr-dd-radius 1px #2563EB 테두리·화살표(#2563EB)·누름 #F3F7FF·펼침 rgba(37,99,235,0.14) = 이동수단 칩과 똑같음 · 골드(#FEBC0B·#D99B00) 0",
           "border: 1px solid #2563EB !important;" in _rad148 and _rad148.count("#2563EB") >= 4
           and "color: #2563EB !important;" in _rad148
           and "background: #F3F7FF !important; border-color: #2563EB !important;" in _rad148
@@ -10885,7 +10888,7 @@ def client_checks():
           and "border: 1px solid #2563EB !important;" in _mode148 and _mode148.count("#2563EB") >= 4
           and _rad148.split("{", 1)[1].split("}", 1)[0].replace(" ", "") == _mode148.split("{", 1)[1].split("}", 1)[0].replace(" ", ""),
           f"mode={len(_mode148)} rad={len(_rad148)}")
-    check("v4.5.149 신규 (3) 홈 필터 칩 마크업·가까운순 연회색 유지 — 대중교통/도보 ↓(kr-dd-mode) · 300m ↓(kr-dd-radius) · 가까운순(#lt-sort) 별도 스타일 그대로",
+    check("v4.5.150 신규 (3) 홈 필터 칩 마크업·가까운순 연회색 유지 — 대중교통/도보 ↓(kr-dd-mode) · 300m ↓(kr-dd-radius) · 가까운순(#lt-sort) 별도 스타일 그대로",
           'id="kr-dd-mode"' in body and 'id="kr-dd-radius"' in body
           and '<span id="kr-dd-radius-t">300m</span>' in body
           and 'id="lt-sort"' in body
@@ -10901,7 +10904,7 @@ def client_checks():
         if not (_g148.get("ok") is True and _g148.get("engine") == "guard" and _g148.get("blocked") is True
                 and (_g148.get("answer") or "") == _price148):
             _guard_ok148 = False
-    check("v4.5.149 신규 (4) AI 가격 가드 — '아이폰 얼마야?' · '노트북 가격 얼마야?' · '중고차 시세' = engine guard · blocked True · 가격·가치 안내 불가 문구",
+    check("v4.5.150 신규 (4) AI 가격 가드 — '아이폰 얼마야?' · '노트북 가격 얼마야?' · '중고차 시세' = engine guard · blocked True · 가격·가치 안내 불가 문구",
           _guard_ok148 and pickrun.ai_is_item_price_question("아이폰 얼마야?")
           and pickrun.ai_is_item_price_question("노트북 가격 얼마야?")
           and not pickrun.ai_is_item_price_question("수수료 얼마야?"),
@@ -10916,10 +10919,10 @@ def client_checks():
                 and _f148.get("blocked") is not True
                 and "3,400" in (_f148.get("answer") or "") and "11%" in (_f148.get("answer") or "")):
             _fee_ok148 = False
-    check("v4.5.149 신규 (5) 픽런 이용료 질문은 그대로 요금 규칙 — 수수료·배달비·심부름비·요금·안심이용료 '얼마야?' = engine local · reason rules · 3,400원·11%",
+    check("v4.5.150 신규 (5) 픽런 이용료 질문은 그대로 요금 규칙 — 수수료·배달비·심부름비·요금·안심이용료 '얼마야?' = engine local · reason rules · 3,400원·11%",
           _fee_ok148, str(_fee_eng148))
     _w148 = c.post("/api/ai/help", json={"q": "오늘 날씨 어때?"}).get_json() or {}
-    check("v4.5.149 신규 (6) AI 날씨 질문 = 범위 밖 안내 — '오늘 날씨 어때?' reason unknown · answer '잘 모르겠어요, 심부름으로 올려볼까요?' · [요청 올리기] 버튼 · ai_is_chit_chat False",
+    check("v4.5.150 신규 (6) AI 날씨 질문 = 범위 밖 안내 — '오늘 날씨 어때?' reason unknown · answer '잘 모르겠어요, 심부름으로 올려볼까요?' · [요청 올리기] 버튼 · ai_is_chit_chat False",
           _w148.get("engine") == "local" and _w148.get("reason") == "unknown" and _w148.get("unknown") is True
           and (_w148.get("answer") or "") == pickrun.AI_UNKNOWN_ANSWER
           and any(a.get("label") == "요청 올리기" for a in (_w148.get("actions") or []))
@@ -10934,55 +10937,60 @@ def client_checks():
         _greet_eng148.append(_gd148.get("engine"))
         if not (_gd148.get("engine") == "chat" and _gd148.get("chit_chat") is True and _gd148.get("actions") == []):
             _greet148 = False
-    check("v4.5.149 신규 (7) 인사·고마움은 그대로 따뜻한 일상 대화 — '안녕' · '안녕하세요' · '고마워' = engine chat · chit_chat True · 실행 버튼 0",
+    check("v4.5.150 신규 (7) 인사·고마움은 그대로 따뜻한 일상 대화 — '안녕' · '안녕하세요' · '고마워' = engine chat · chit_chat True · 실행 버튼 0",
           _greet148 and pickrun.ai_is_chit_chat("안녕") and pickrun.ai_is_chit_chat("안녕하세요") and pickrun.ai_is_chit_chat("고마워"),
           str(_greet_eng148))
-    check("v4.5.149 신규 (8) AI 첫 인사말 띄어쓰기 — '안녕하세요, 픽런 AI 안내입니다. 여기서' (마침표 뒤 한 칸) · 붙어 있던 '안내입니다.여기서' 0",
+    check("v4.5.150 신규 (8) AI 첫 인사말 띄어쓰기 — '안녕하세요, 픽런 AI 안내입니다. 여기서' (마침표 뒤 한 칸) · 붙어 있던 '안내입니다.여기서' 0",
           'const BOT_GREETING = "안녕하세요, 픽런 AI 안내입니다. 여기서 바로 답해 드리고' in _v149_js
           and "안내입니다.여기서" not in _v149_js and "안내입니다.여기서" not in body
           and '안녕하세요, 픽런 AI 안내입니다. 여기서' in body)
-    check("v4.5.149 신규 (9) 공지 품질 — v149 공지 타사 상호 0 · 카카오·네이버 0 · hex 0 · 이모지 0 · 키워드 4개",
+    check("v4.5.150 신규 (9) 공지 품질 — v149 공지 타사 상호 0 · 카카오·네이버 0 · hex 0 · 이모지 0 · 키워드 4개",
           bool(_n148) and not any(b in _n148 for b in BANNED_BRANDS)
           and "카카오" not in _n148 and "네이버" not in _n148 and "#" not in _n148
           and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in _n148)
           and 'k: ["필터 색 통일", "가격 질문 차단", "날씨 질문 안내", "인사 띄어쓰기"]' in body,
           str(len(_n148)))
-    check("v4.5.149 신규 (10) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · ETag v45149/l45149 · /healthz 4.5.149 · 기존 기능 유지",
+    check("v4.5.150 신규 (10) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · ETag v45150/l45150 · /healthz 4.5.150 · 기존 기능 유지",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
-          and (c.get("/").headers.get("ETag") or "").startswith('"v45149-')
-          and (c.get("/api/load").headers.get("ETag") or "").startswith('"l45149-')
-          and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.149"}
+          and (c.get("/").headers.get("ETag") or "").startswith('"v45150-')
+          and (c.get("/api/load").headers.get("ETag") or "").startswith('"l45150-')
+          and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.150"}
           and "function prFitRadius142" in _v149_js and "prDongOpen145" in _v149_js
           and "def ai_is_item_price_question" in app_src)
 
 
-    # ══════════════════ v4.5.149 — 나침반 부드러운 전환 · OG 1200×630 · 직접 올리기 한 번의 GPU 전환 ══════════════════
-    _css149 = c.get("/static/app.v45149.css").get_data(as_text=True)
-    _js149 = c.get("/static/app.v45149.js").get_data(as_text=True)
-    _n149b = body.split('{ t: "v4.5.149 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.149 업데이트' in body else ""
-    _new149_css = _css149[_css149.index("v4.5.149 — 나침반 부드러운 전환"):] if "v4.5.149 — 나침반 부드러운 전환" in _css149 else ""
-    _new149_js = _js149[_js149.index("v4.5.149 — 나침반 주소 페이드"):] if "v4.5.149 — 나침반 주소 페이드" in _js149 else ""
+    # ══════════════════ v4.5.150 — 나침반 부드러운 전환 · OG 1200×630 · 직접 올리기 한 번의 GPU 전환 ══════════════════
+    _css149 = c.get("/static/app.v45150.css").get_data(as_text=True)
+    _js149 = c.get("/static/app.v45150.js").get_data(as_text=True)
+    _n149b = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    _new149_css = _css149[_css149.index("v4.5.150 — 나침반 부드러운 전환"):] if "v4.5.150 — 나침반 부드러운 전환" in _css149 else ""
+    _new149_js = _js149[_js149.index("v4.5.150 — 나침반 주소 페이드"):] if "v4.5.150 — 나침반 주소 페이드" in _js149 else ""
+    _new149_css = _new149_css.split("/* v4.5.150 — 올리기 화면")[0]
+    _new149_js = _new149_js.split("/* v4.5.150 — 올리기 화면")[0]
+    _v150_css = _css149.split("/* v4.5.150 — 올리기 화면")[1] if "/* v4.5.150 — 올리기 화면" in _css149 else ""
+    _v150_js = _js149.split("/* v4.5.150 — 올리기 화면")[1] if "/* v4.5.150 — 올리기 화면" in _js149 else ""
     _aim149 = _js149.split("v4.5.109 — 나침반을 직접 누르면", 1)[-1].split("/* 주소 검색창 최상단", 1)[0] if "v4.5.109 — 나침반을 직접 누르면" in _js149 else ""
     _head149 = body_real.split("</head>", 1)[0]
-    check("v4.5.149 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.149 · pickrun-shell-v149 · 자산 app.v45149.css/js · 최신 공지 v4.5.149 n:true · 이전 v4.5.148 n:false",
-          pickrun.APP_VERSION == "4.5.149" and "pickrun-shell-v149" in pickrun.SW_JS
-          and 'APP_VERSION = "4.5.149"' in app_src and "pickrun-shell-v149" in app_src
-          and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: true,' in body
+    check("v4.5.150 신규 (1) 버전·서비스워커·공지 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 자산 app.v45150.css/js · 최신 공지 v4.5.150 n:true · 이전 v4.5.148 n:false",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src and "pickrun-shell-v150" in app_src
+          and '{ t: "v4.5.150 업데이트 · 올리기 화면 정리 · 빠른 카테고리 표시 · 5분 안내 시트 · 한 줄 토스트", d: "2026.12.23", n: true,' in body
+          and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: false,' in body
           and '{ t: "v4.5.148 업데이트 · 필터 색 통일 · AI 안내 3건", d: "2026.12.23", n: false,' in body
-          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.149 업데이트')[1][:220]
+          and 'd: "2026.12.23", n: true,' in body.split('{ t: "v4.5.150 업데이트')[1][:220]
           and 'k: ["나침반 부드러운 전환", "링크 미리보기 1200x630", "직접 올리기 전환", "주소 두 번 깜빡임 0"]' in body
-          and '<link rel="stylesheet" href="/static/app.v45149.css?v=45149">' in body_real
-          and '<link rel="preload" as="script" href="/static/app.v45149.js?v=45149">' in body_real
-          and '<script src="/static/app.v45149.js?v=45149"></script>' in body_real
-          and os.path.exists(os.path.join(HERE, "static", "app.v45149.css"))
-          and os.path.exists(os.path.join(HERE, "static", "app.v45149.js"))
+          and '<link rel="stylesheet" href="/static/app.v45150.css?v=45150">' in body_real
+          and '<link rel="preload" as="script" href="/static/app.v45150.js?v=45150">' in body_real
+          and '<script src="/static/app.v45150.js?v=45150"></script>' in body_real
+          and os.path.exists(os.path.join(HERE, "static", "app.v45150.css"))
+          and os.path.exists(os.path.join(HERE, "static", "app.v45150.js"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45148.css"))
           and not os.path.exists(os.path.join(HERE, "static", "app.v45148.js"))
-          and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.149"}
-          and "?v=45148" not in body and "?v=45149" in body,
+          and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.150"}
+          and "?v=45148" not in body and "?v=45150" in body,
           str(pickrun.APP_VERSION))
-    check("v4.5.149 신규 (2) 나침반 위치 찾는 동안 부드러운 계속 회전 — v149AimSpin 1.05s linear infinite · .v149-aim-busy · 아이콘 고정폭 원형 회전(글자 폭·빈칸 깜빡임 0)",
+    check("v4.5.150 신규 (2) 나침반 위치 찾는 동안 부드러운 계속 회전 — v149AimSpin 1.05s linear infinite · .v149-aim-busy · 아이콘 고정폭 원형 회전(글자 폭·빈칸 깜빡임 0)",
           "@keyframes v149AimSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }" in _new149_css
           and "animation: v149AimSpin 1.05s linear infinite;" in _new149_css
           and ".kro-aim66.v149-aim-busy .ico74," in _new149_css
@@ -10996,7 +11004,7 @@ def client_checks():
           and "aimBusyStop149();" in _aim149.split("var fail = function (err) {")[1][:160]
           and "aimBusyStop149();" in _aim149.split("if (changed149) {")[1][:600],
           _aim149.split("if (btn && btn.classList) {")[1][:260].replace("\n", " "))
-    check("v4.5.149 신규 (3) 나침반 주소는 한 번만 스르륵 — v149AddrIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) · opacity 0.28→1 · translate3d(0, 2px, 0)→0 · 옛 둥~ 바운스(v112-aim-landed) 애니메이션 끔",
+    check("v4.5.150 신규 (3) 나침반 주소는 한 번만 스르륵 — v149AddrIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) · opacity 0.28→1 · translate3d(0, 2px, 0)→0 · 옛 둥~ 바운스(v112-aim-landed) 애니메이션 끔",
           "@keyframes v149AddrIn { 0% { opacity: 0.28; transform: translate3d(0, 2px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }" in _new149_css
           and "animation: v149AddrIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) 1 both;" in _new149_css
           and "#kr-one-from.v149-addr-fade, #kr-edit-from.v149-addr-fade, #kr-from.v149-addr-fade," in _new149_css
@@ -11008,7 +11016,7 @@ def client_checks():
           and "}, 240);" in _new149_js
           and 'try { if (typeof window.v149AimFade === "function") window.v149AimFade(w); } catch (e) {}' in _aim149
           and "void el.offsetWidth;" in _new149_js)
-    check("v4.5.149 신규 (4) 고정밀 보정 중복 차단 — 같은 정규화 주소(norm149) 또는 이미 보여 준 자리에서 30m 안이면 글씨 다시 쓰기·토스트 0 · refine도 30m 안이면 gpsApplyFix·resolve 생략(투둑 0)",
+    check("v4.5.150 신규 (4) 고정밀 보정 중복 차단 — 같은 정규화 주소(norm149) 또는 이미 보여 준 자리에서 30m 안이면 글씨 다시 쓰기·토스트 0 · refine도 30m 안이면 gpsApplyFix·resolve 생략(투둑 0)",
           'function norm149(v) { return String(v || "").replace(/\s+/g, "").trim(); }' in _aim149
           and 'if (shownNorm149 && nl149 === shownNorm149) return;' in _aim149
           and "if (near149 != null && near149 <= 30) return;" in _aim149
@@ -11019,19 +11027,21 @@ def client_checks():
           and "putLabel(d.label, silent);" in _aim149
           and "var changed149 = (!shownNorm149) || nl149 !== shownNorm149;" in _aim149,
           _aim149.split("function putLabel(lab, silent) {")[1][:420].replace("\n", " "))
-    check("v4.5.149 신규 (5) 나침반 토스트 한 번만 — '출발지를 ○○로 맞췄어요' 이번 탭에서 1회(toast149) · 같은 주소여도 비침묵 1회만 · aimPut70(w, lab, !!silent) 경로 그대로",
+    check("v4.5.150 신규 (5) 나침반 토스트 한 번만 — '○○로 맞췄어요'(한 줄용 짧은 문구) 이번 탭에서 1회(toast149) · 같은 주소여도 비침묵 1회만 · aimPut70(w, lab, !!silent) 경로 그대로",
           "if (!silent) { if (toast149) silent = true; else toast149 = true; }" in _aim149
           and "aimPut70(w, lab, !!silent);" in _aim149
-          and 'say(((w === "from" || w === "rfrom") ? "출발지" : "도착지") + "를 " + lab + "로 맞췄어요", "depart");' in _aim149
+          and 'say(lab + "로 맞췄어요", "depart");' in _aim149
+          and "출발지" not in _aim149.split('say(lab + "로 맞췄어요", "depart");')[0][-160:]
+          and "say(((w === \"from\" || w === \"rfrom\") ? \"출발지\" : \"도착지\") + \"를 \" + lab + \"로 맞췄어요\", \"depart\");" not in _aim149
           and "if (!silent) say(" in body.split("function aimPut70(which, label, silent)")[1][:1400]
           and "var FAST_OPTS137 = { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 };" in _aim149
           and "var HIGH_OPTS137 = { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 };" in _aim149)
-    check("v4.5.149 신규 (6) prefers-reduced-motion — v149AimSpin·v149AddrIn·v149ManualIn 끔 · 접근성 그대로",
+    check("v4.5.150 신규 (6) prefers-reduced-motion — v149AimSpin·v149AddrIn·v149ManualIn 끔 · 접근성 그대로",
           "#tab-calls .kr-one .kro-aim66.v149-aim-busy .ico74," in _new149_css.split("@media (prefers-reduced-motion: reduce) {")[1]
           and ".w79-panel.v149-manual-in { animation: none !important; }" in _new149_css.split("@media (prefers-reduced-motion: reduce) {")[1]
           and "#v589-start.v149-manual-out .v589-sh," in _new149_css.split("@media (prefers-reduced-motion: reduce) {")[1]
           and "transition-duration: 0.01s !important;" in _new149_css.split("@media (prefers-reduced-motion: reduce) {")[1])
-    check("v4.5.149 신규 (7) 직접 올리기 — 시트 닫힘·게시 1단계 등장을 0.24s cubic-bezier(0.22, 1, 0.36, 1) GPU transform·opacity 한 번으로 통일",
+    check("v4.5.150 신규 (7) 직접 올리기 — 시트 닫힘·게시 1단계 등장을 0.24s cubic-bezier(0.22, 1, 0.36, 1) GPU transform·opacity 한 번으로 통일",
           "#v589-start.v149-manual-out .v589-sh {" in _new149_css
           and "transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;" in _new149_css
           and "transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;" in _new149_css
@@ -11040,7 +11050,7 @@ def client_checks():
           and "animation: v149ManualIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) 1 both;" in _new149_css
           and "will-change: transform, opacity;" in _new149_css
           and "body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }" in _new149_css)
-    check("v4.5.149 신규 (8) 직접 올리기 JS — 준비(초안 복원·탭 전환·1단계)를 시트가 덮고 있는 동안 동기로 끝내고 경쟁 애니메이션(w79In 두 번째·flashPickFields) 0 · 레이아웃 흔들림 0",
+    check("v4.5.150 신규 (8) 직접 올리기 JS — 준비(초안 복원·탭 전환·1단계)를 시트가 덮고 있는 동안 동기로 끝내고 경쟁 애니메이션(w79In 두 번째·flashPickFields) 0 · 레이아웃 흔들림 0",
           "window.v589StartManual = function () {" in _new149_js
           and 'd = (typeof window.prDraftRead128 === "function") ? window.prDraftRead128() : null;' in _new149_js
           and 'if (typeof window.prDraftApply128 === "function") window.prDraftApply128(d);' in _new149_js
@@ -11060,29 +11070,29 @@ def client_checks():
           and 'showToast("작성하던 초안을 이어서 채웠어요", "honey", 2200);' in _new149_js
           and "}, 250);" in _new149_js
           and "window.__v128Restoring = 1;" in _new149_js and "window.__v128Restoring = 0;" in _new149_js)
-    check("v4.5.149 신규 (9) 공식 가로형 링크 미리보기 — static/og-image.png 1200×630 PNG · 순백(#FFFFFF) 바탕 · head og:image/secure_url/twitter:image = og-image.png?v=45149 · twitter:card summary_large_image",
+    check("v4.5.150 신규 (9) 공식 가로형 링크 미리보기 — static/og-image.png 1200×630 PNG · 순백(#FFFFFF) 바탕 · head og:image/secure_url/twitter:image = og-image.png?v=45150 · twitter:card summary_large_image",
           os.path.exists(os.path.join(HERE, "static", "og-image.png"))
           and os.path.getsize(os.path.join(HERE, "static", "og-image.png")) > 5000
-          and ('<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45149">' in _head149)
-          and ('<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45149">' in _head149)
-          and ('<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45149">' in _head149)
+          and ('<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45150">' in _head149)
+          and ('<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45150">' in _head149)
+          and ('<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45150">' in _head149)
           and ('<meta property="og:image:width" content="1200">' in _head149)
           and ('<meta property="og:image:height" content="630">' in _head149)
           and ('<meta property="og:image:type" content="image/png">' in _head149)
           and ('<meta name="twitter:card" content="summary_large_image">' in _head149)
           and ('<meta property="og:image:alt" content="픽런(PickRun) · 동네 가는 길 심부름">' in _head149)
-          and "icon-512.png?v=45149\">" not in _head149.split('property="og:image"')[1][:120]
-          and ('<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45149">' not in _head149))
+          and "icon-512.png?v=45150\">" not in _head149.split('property="og:image"')[1][:120]
+          and ('<meta property="og:image" content="https://pickrun.kr/static/icons/icon-512.png?v=45150">' not in _head149))
     _ogim149 = __import__("PIL.Image").Image.open(os.path.join(HERE, "static", "og-image.png"))
     _ogrgb149 = _ogim149.convert("RGB")
     _ogcols149 = [cc for _n, cc in _ogrgb149.getcolors(maxcolors=1000000)]
-    check("v4.5.149 신규 (10) OG 이미지 실물 — 1200×630 PNG · 모서리 순백 #FFFFFF · P 로고 골드 #FEBC0B · 딥네이비 #032456 · 흐림 0(벡터 그대로 렌더)",
+    check("v4.5.150 신규 (10) OG 이미지 실물 — 1200×630 PNG · 모서리 순백 #FFFFFF · P 로고 골드 #FEBC0B · 딥네이비 #032456 · 흐림 0(벡터 그대로 렌더)",
           _ogim149.size == (1200, 630) and _ogim149.mode == "RGB"
           and all(_ogrgb149.getpixel(_xy) == (255, 255, 255) for _xy in ((0, 0), (1199, 0), (0, 629), (1199, 629), (600, 12)))
           and (254, 188, 11) in _ogcols149 and (3, 36, 86) in _ogcols149
           and len(_ogcols149) < 2000,
           f"{_ogim149.size}/{_ogim149.mode}/colors={len(_ogcols149)}")
-    check("v4.5.149 신규 (11) 품질 철칙 — v149 새 CSS·JS·공지 유니코드 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 공지 타사 상호 0 · hex 0 · #FEBC0B/#032456 은 새 CSS 0",
+    check("v4.5.150 신규 (11) 품질 철칙 — v149 새 CSS·JS·공지 유니코드 이모지 0 · <img 0 · font-weight 900 0 · Pretendard 직접지정 0 · 공지 타사 상호 0 · hex 0 · #FEBC0B/#032456 은 새 CSS 0",
           not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in (_n149b or "") + _new149_css + _new149_js)
           and "<img" not in _new149_css + _new149_js
           and "font-weight: 900" not in _new149_css + _new149_js
@@ -11090,16 +11100,116 @@ def client_checks():
           and not any(b in _n149b for b in BANNED_BRANDS) and "카카오" not in _n149b and "네이버" not in _n149b and "#" not in _n149b
           and "#FEBC0B" not in _new149_css and "#032456" not in _new149_css,
           f"notice={len(_n149b)} css={len(_new149_css)} js={len(_new149_js)}")
-    check("v4.5.149 신규 (12) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · ?v=45149 참조 5곳 이상 · 기존 나침반 누름 손맛(v112-aim-pressing)·시트 열림 모션(v115-open) 코드 그대로",
+    check("v4.5.150 신규 (12) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · ?v=45150 참조 5곳 이상 · 기존 나침반 누름 손맛(v112-aim-pressing)·시트 열림 모션(v115-open) 코드 그대로",
           hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
           and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
-          and body.count("/static/logo.svg?v=45149") >= 5
+          and body.count("/static/logo.svg?v=45150") >= 5
           and "#tab-calls .kr-one .kro-aim66.v112-aim-pressing," in _css149
           and "#v589-start.v115-open .v589-sh" in _css149
           and "function pressOn(e)" in _js149
           and "window.v112AimLand = function (which)" in _js149
           and "function startSheetHtml89()" in _js149 and "window.openStart89 = function () {" in _js149
           and "window.closeStart89 = function () {" in _js149)
+
+    # ══════════════ v4.5.150 — 올리기 UX·토스·5분시트·반경바 5건 ══════════════
+    _n150 = body.split('{ t: "v4.5.150 업데이트')[1].split("k: [")[0] if '{ t: "v4.5.150 업데이트' in body else ""
+    check("v4.5.150 신규 (1) 버전·공지·자산 — APP_VERSION 4.5.150 · pickrun-shell-v150 · 자산 app.v45150.css/js · 최신 공지 v4.5.150 n:true · v4.5.149 n:false · ?v=45150",
+          pickrun.APP_VERSION == "4.5.150" and "pickrun-shell-v150" in pickrun.SW_JS
+          and 'APP_VERSION = "4.5.150"' in app_src
+          and '{ t: "v4.5.150 업데이트 · 올리기 화면 정리 · 빠른 카테고리 표시 · 5분 안내 시트 · 한 줄 토스트", d: "2026.12.23", n: true,' in body
+          and '{ t: "v4.5.149 업데이트 · 나침반 부드러운 전환 · 공식 링크 미리보기 · 직접 올리기 전환", d: "2026.12.23", n: false,' in body
+          and 'k: ["올리기 화면 정리", "빠른 카테고리 표시", "5분 안내 시트", "한 줄 토스트"]' in body
+          and '<link rel="stylesheet" href="/static/app.v45150.css?v=45150">' in body_real
+          and '<script src="/static/app.v45150.js?v=45150"></script>' in body_real
+          and os.path.exists(os.path.join(HERE, "static", "app.v45150.css"))
+          and os.path.exists(os.path.join(HERE, "static", "app.v45150.js"))
+          and not os.path.exists(os.path.join(HERE, "static", "app.v45149.css"))
+          and not os.path.exists(os.path.join(HERE, "static", "app.v45149.js"))
+          and (c.get("/healthz").get_json() or {}) == {"ok": True, "version": "4.5.150"}
+          and "?v=45149" not in body and "?v=45150" in body,
+          str(pickrun.APP_VERSION))
+    check("v4.5.150 신규 (2) 새 코드는 마지막 CSS/JS 블록 끝에 붙어 분리 블록 수 유지(73·64) · v150 CSS/JS 실재",
+          _raw_css147.count("/*@@PR147:STYLE:") == 73 and _raw_js147.count("/*@@PR147:SCRIPT:") == 64
+          and "/* v4.5.150 — 올리기 화면 5건 정리 */" in _raw_css147
+          and "/* v4.5.150 — 올리기 화면 5건 정리" in _raw_js147
+          and len(_v150_css) > 2500 and len(_v150_js) > 4000,
+          f"{len(_v150_css)}/{len(_v150_js)}")
+    check("v4.5.150 신규 (3) 1단계 물건 경고 제거 — reqBarSync가 단계(__w79Step)를 보고 1단계(<=1)에서는 절대 경고를 숨기고 2·3단계에서만 물건 누락을 표시 · 경고는 위 3단계 바 아래(#w79-wizard)로 이동",
+          "hide150w = (wiz150w && step150w <= 1) || !miss.length" in _raw_js147
+          and 'wiz150w.insertBefore(warn, prog150w.nextSibling);' in _raw_js147
+          and "var step150w = wiz150w ? (Number(window.__w79Step) || 1) : 0;" in _raw_js147
+          and "#w79-wizard > #v567-req-warn { margin: 8px 16px 0 !important; }" in _v150_css
+          and "setInterval(stepWatch150, 200);" in _v150_js)
+    check("v4.5.150 신규 (4) 3단계 안내 바 잘림 수정 — #w79-progress sticky(top 0) + 페이지 바탕 여백(padding 10px 16px 12px)으로 스크롤해도 머리글 아래에서 100% 보임",
+          "position: sticky !important;" in _v150_css and "top: 0 !important;" in _v150_css
+          and "padding: 10px 16px 12px !important;" in _v150_css
+          and "background: #F4F5F7 !important;" in _v150_css
+          and "z-index: 22 !important;" in _v150_css)
+    check("v4.5.150 신규 (5) '거리 계산 중' 고착 수정 — 나침반 putLabel이 실제 좌표를 rememberGeo · 주소 확정은 data.x/y 좌표를 바로 기억하고 osmGeocode 뒤에도 재계산 · 북변 지명 인식 · 좌표가 없어도 추천 금액 구간으로 대체 문구",
+          'rememberGeo(lab, Number(nextLat149), Number(nextLng149))' in _raw_js147
+          and "var dx = data && data.x != null ? Number(data.x) : NaN;" in _raw_js147
+          and "var dy = data && data.y != null ? Number(data.y) : NaN;" in _raw_js147
+          and "rememberGeo(road, dy, dx);" in _raw_js147
+          and 'if (s.indexOf("북변") >= 0) return 4;' in _raw_js147
+          and 'if (t.indexOf("북변") >= 0) return "걸포";' in _raw_js147
+          and 'var pigM150 = pig150.match(/([0-9][0-9,]*원\\s*~\\s*[0-9][0-9,]*원)/);' in _raw_js147
+          and 'main.textContent = pigM150 ? ("추천 " + pigM150[1] + " 구간") : "거리 계산 중";' in _raw_js147)
+    check("v4.5.150 신규 (6) 빠른 카테고리 자동 채움 — 서류(0.5kg)·열쇠(0.5kg)·작은 물건(1kg)·장보기(3kg) 이름·무게·1명 기본값을 2단계에 실제 입력하고 요금 재계산 · v85CatGo가 __v150Cat 호출",
+          "doc: { label: \"서류\", item: \"서류 봉투\", kg: 0.5 }" in _v150_js
+          and "key: { label: \"열쇠\", item: \"열쇠\", kg: 0.5 }" in _v150_js
+          and "small: { label: \"작은 물건\", item: \"작은 물건\", kg: 1 }" in _v150_js
+          and "grocery: { label: \"장보기\", item: \"장보기\", kg: 3 }" in _v150_js
+          and 'wk.value = String(c.kg);' in _v150_js and 'window.onWeightKgInput' in _v150_js
+          and 'if (typeof window.__v150Cat === "function") window.__v150Cat(key);' in _raw_js147
+          and "window.__v150Cat = function (key) {" in _v150_js)
+    check("v4.5.150 신규 (7) '선택한 물건' 배지 — #v150-item-badge · #F3F7FF 바탕 + 1px #2563EB 띠 + #032456 글씨 + 체크 원 · 눌러서 비우기(v150BadgeClear) · 직접 올리기/초기화/직접 수정 시 숨김",
+          ".v150-item-badge {" in _v150_css and "background: #F3F7FF !important;" in _v150_css
+          and "border: 1px solid #2563EB !important;" in _v150_css and "color: #032456 !important;" in _v150_css
+          and "border-radius: 999px !important;" in _v150_css
+          and 'b.id = "v150-item-badge";' in _v150_js and "선택한 물건: <b>" in _v150_js
+          and "window.v150BadgeClear = function () {" in _v150_js
+          and '["v589StartManual", "v85GoPost", "resetDraft89", "v589AfterPost"]' in _v150_js
+          and 'if (String(e.target.value || "").trim() !== cur150.item) { cur150 = null; hideBadge150(); }' in _v150_js)
+    check("v4.5.150 신규 (8) 5분 연결 안내 시트 — 더 기다릴게요 회색(#6B7280) 1px(#CBD5E1) 밑줄 2순위 · 중복 닫기(v591-nd-cancel) 버튼 제거 · 총액 b.v591-nd-total 3px #FEBC0B 밑줄 · +1,000원 칩 1px #032456 테두리",
+          "#v591-nudge .v591-nd-wait {" in _t2_134 and "#v591-nudge .v591-nd-wait {" not in _t1_134
+          and "v591-nd-cancel\" onclick=" not in _raw_js147
+          and "b class=\\\"v591-nd-total\\\"" in _raw_js147
+          and "#v591-nudge .v591-nd-amt b.v591-nd-total::after {" in _v150_css
+          and "height: 3px;" in _v150_css and "background: #FEBC0B; z-index: -1;" in _v150_css
+          and '#v591-nudge .v591-nd-chip[data-delta="1000"] {' in _v150_css
+          and "border: 1px solid #032456 !important;" in _v150_css
+          and "#v591-nudge .v591-nd-cancel { display: none !important; }" in _v150_css)
+    check("v4.5.150 신규 (9) 하단 토스트 한 줄 슬림 알약 — 9999px · #032456 바탕 · nowrap + ellipsis + max-width calc(100vw - 32px) · 배지 투명 + #FEBC0B 골드 체크 · 나침반 문구 '○○로 맞췄어요'",
+          "border-radius: 9999px !important;" in _v150_css and "background: #032456 !important;" in _v150_css
+          and "white-space: nowrap !important;" in _v150_css
+          and "max-width: calc(100vw - 32px) !important;" in _v150_css
+          and "text-overflow: ellipsis !important;" in _v150_css
+          and "#toast.toast .toast-badge {" in _v150_css and "background: transparent !important;" in _v150_css
+          and "--i2: #FEBC0B !important; color: #FEBC0B !important;" in _v150_css
+          and 'say(lab + "로 맞췄어요", "depart");' in _raw_js147
+          and "출발지를 " in _raw_js147)
+    check("v4.5.150 신규 (10) 픽존 지도 반경 막대 — 5칸 flex 1 꽉 참 · 회색 트랙(#F2F4F6) 12px + 4px 여백 · 버튼 9px · 활성 #032456 · 300m 칩 1px #2563EB(홈 필터와 통일)",
+          "#tab-map .bp-presets," in _v150_css and "background: #F2F4F6 !important;" in _v150_css
+          and "border-radius: 12px !important;" in _v150_css and "padding: 4px !important;" in _v150_css
+          and "flex: 1 1 0 !important;" in _v150_css and "border-radius: 9px !important;" in _v150_css
+          and "background: #032456 !important; border-color: #032456 !important; color: #FFFFFF !important;" in _v150_css
+          and "border: 1px solid #2563EB !important;" in _v150_css)
+    check("v4.5.150 신규 (11) 품질 철칙 — v150 CSS·JS·공지 유니코드 이모지 0 · 공지 타사 상호 0 · hex 0 · 새 배지는 체크 원 SVG",
+          not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in (_n150 or "") + _v150_css + _v150_js)
+          and not any(b in (_n150 or "") for b in BANNED_BRANDS) and "카카오" not in (_n150 or "") and "네이버" not in (_n150 or "")
+          and "#" not in (_n150 or "")
+          and "<svg viewBox=\"0 0 24 24\"" in _v150_js and "#2563EB" in _v150_js and "#FFFFFF" in _v150_js,
+          f"notice={len(_n150 or '')} css={len(_v150_css)} js={len(_v150_js)}")
+    check("v4.5.150 신규 (12) 절대 원칙 — P 로고 static/logo.svg 불변(sha256 d01bdf78… · 2171바이트) · og-image.png?v=45150 · 기존 나침반·지도·동네·만족도 코드 유지",
+          hashlib.sha256(open(os.path.join(HERE, "static", "logo.svg"), "rb").read()).hexdigest() == "d01bdf787eaf7242378b651212020cbcd730dcb3862b75d421fd2532ff4a8a4b"
+          and os.path.getsize(os.path.join(HERE, "static", "logo.svg")) == 2171
+          and 'og:image" content="https://pickrun.kr/static/og-image.png?v=45150"' in body_real
+          and os.path.exists(os.path.join(HERE, "static", "og-image.png"))
+          and "function prFitRadius142" in _raw_js147 and "prDongOpen145" in _raw_js147
+          and "v149AimSpin" in _raw_css147 and "v149ManualIn" in _raw_css147
+          and (c.get("/static/app.v45150.css").status_code == 200 and c.get("/static/app.v45150.js").status_code == 200)
+          and not os.path.exists(os.path.join(HERE, "static", "app.v45149.css")))
+
 
 
 def server_checks():
@@ -11128,10 +11238,10 @@ def server_checks():
         check("실서버 /api/load JSON 파싱", isinstance(payload.get("calls"), list), f"{len(payload.get('calls', []))}건")
         with urllib.request.urlopen(BASE + "/healthz", timeout=10) as resp:
             health = json.loads(resp.read().decode())
-        check("실서버 /healthz 버전 = 4.5.149", health.get("version") == "4.5.149", str(health.get("version")))
+        check("실서버 /healthz 버전 = 4.5.150", health.get("version") == "4.5.150", str(health.get("version")))
         with urllib.request.urlopen(BASE + "/sw.js", timeout=10) as resp:
             swjs = resp.read().decode()
-        check("실서버 서비스워커 캐시명 = pickrun-shell-v149", "pickrun-shell-v149" in swjs)
+        check("실서버 서비스워커 캐시명 = pickrun-shell-v150", "pickrun-shell-v150" in swjs)
         try:
             _rr144 = urllib.request.Request(BASE + "/", headers={"Accept-Encoding": "gzip", "User-Agent": "smoke"})
             with urllib.request.urlopen(_rr144, timeout=15) as resp144:
