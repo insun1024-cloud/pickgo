@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45150") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45151") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45150") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45151") format("woff2");
   }
   
 
@@ -26105,7 +26105,7 @@ body.rate145-on #toast.toast { bottom: calc(176px + env(safe-area-inset-bottom))
 #tab-map.map46 .m46-search { transform: translateZ(0); }
 
 
-/* v4.5.150 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.151 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
 @keyframes v149AimSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes v149AddrIn { 0% { opacity: 0.28; transform: translate3d(0, 2px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes v149ManualIn { 0% { opacity: 0; transform: translate3d(0, 12px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -26151,7 +26151,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
   #v589-start.v149-manual-out::before { transition-duration: 0.01s !important; }
 }
 
-/* v4.5.150 — 올리기 화면 5건 정리 */
+/* v4.5.151 — 올리기 화면 5건 정리 */
 /* 1) 픽 올리기 1단계 — 3단계 안내 바가 스크롤해도 위 머리글 아래 또렷하게 머무름 */
 #w79-progress {
   position: sticky !important;
@@ -26291,3 +26291,164 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
   background: #FFFFFF !important; border-color: #2563EB !important;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
+
+/*@@PR147:STYLE:137:IGlkPSJ2NDUxNTEtY3NzIg==@@*/
+/* v4.5.151 — 초슬림 2줄 픽 카드 (한 화면 4~5건) : 군더더기 없는 미니멀 목록처럼 제목·금액 1줄 + 거리·경로 1줄 */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim {
+  display: block !important;
+  position: relative !important;
+  margin: 0 !important;
+  padding: 15px 2px 15px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #EEF0F3 !important;
+  border-radius: 0 !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim:last-child { border-bottom: 0 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim::before,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v136-top::before,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v123-top-band::before {
+  content: none !important;
+  display: none !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v136-top { padding-left: 2px !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim:active,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v136-top:active {
+  background: #F8FAFC !important;
+  transform: none !important;
+  box-shadow: none !important;
+  transition-duration: 0.08s !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-main {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas: "title price" "meta meta" !important;
+  align-items: center !important;
+  gap: 3px 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l1 {
+  grid-area: title !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l1 .cc-title,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-title {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: block !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 21px !important;
+  letter-spacing: -0.02em !important;
+  color: #0F1E3C !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: unset !important;
+  max-height: none !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l1 .cc-whenchip,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l1 .cc-tagtxt,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l1 .cc-exchip77,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l1 .cc-waychip77,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-whenchip,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-tagtxt { display: none !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l3 {
+  grid-area: price !important;
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: flex-end !important;
+  gap: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l3 > :not(.cc-net74) { display: none !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-net74 {
+  margin: 0 !important;
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 1px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-net74 b.num {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  line-height: 20px !important;
+  letter-spacing: -0.02em !important;
+  color: #032456 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-net74 b.won {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 20px !important;
+  color: #032456 !important;
+  margin-left: 1px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v151-meta {
+  grid-area: meta !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 17px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: #6B7280 !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v151-mtxt {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v151-mtxt b { font-weight: 500 !important; color: inherit !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v151-sep { font-style: normal !important; color: #9CA3AF !important; margin: 0 1px !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v151-ar { font-style: normal !important; color: #9CA3AF !important; margin: 0 1px !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v151-via {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  background: #F3F4F6 !important;
+  color: #4B5563 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.01em !important;
+}
+/* 홈 카드 안의 옛 액션 버튼·상단 뱃지 띠는 어떤 경우에도 보이지 않는다 (상세 시트에서 담기·수락) */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-add2,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-own,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v594-actrow,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v45104-top,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v594-callhead,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v595-fastprice,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v595-fastline,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l2,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l2m,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v85-tile { display: none !important; }
