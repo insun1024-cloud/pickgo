@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45160") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45161") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45160") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45161") format("woff2");
   }
   
 
@@ -27913,3 +27913,141 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
 }
 .v160-prog-no { border: 1px solid #D5DBE3; background: #FFFFFF; color: #4E5968; }
 .v160-prog-yes { border: 0; background: #032456; color: #FFFFFF; }
+
+/*@@PR147:STYLE:143:@@*/
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.161 — 홈 픽 카드 3줄 · 가방 표시 · 배지 4색 · 두 손 SVG · 숫자 자간 · 지도 빈 시트
+   (스쿨님 2026-12-24 확정 · 최소 변경)
+   ① 카드: 86px 썸네일 · 3줄(제목 최대 2줄 / 출발→도착·거리·시간 / [배지] 금액) · 높이 114px
+   ② 오른쪽 아래 가방 SVG + 숫자(읽기 전용 · 내가 담은 픽은 네이비 채움)
+   ③ 배지 4색 분리(번개픽 · 오늘 중 · 내일 · 진행중) · 숫자 proportional-nums · 자간 -0.02em
+   ④ 픽존 지도 빈 시트(v161-empty-fit) — 빈 카드 끝까지만 낮게 깔아 위쪽 지도 시원하게
+   ═══════════════════════════════════════════════════════════════════ */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card {
+  position: relative !important;
+  min-height: 114px !important;
+  padding: 14px 14px 14px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-thumb {
+  flex: 0 0 86px !important;
+  width: 86px !important;
+  height: 86px !important;
+  border-radius: 12px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-svg {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-title {
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 20px !important;
+  max-height: 40px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 {
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  padding-right: 30px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 .v160-r .v160-badge { margin-right: 5px !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .v160-r {
+  order: 1 !important;
+  margin-left: 0 !important;
+  gap: 0 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .v160-r:empty { display: none !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .cc-net74 { order: 2 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-bag { display: none !important; }
+/* 배지 4색 분리 — 번개픽 / 오늘 중 / 내일 / 진행중 */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-fast { background: #FFF4EC !important; color: #EA580C !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-today { background: #EFF6FF !important; color: #2563EB !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-tomorrow { background: #F1F5F9 !important; color: #475569 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-progress { background: #F2F4F6 !important; color: #6B7680 !important; }
+/* 숫자 자간 — '15분' · '8,010원' 쫀쫀하게 (고정폭 해제) */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 b.num {
+  font-variant-numeric: proportional-nums !important;
+  font-feature-settings: "pnum" 1, "kern" 1 !important;
+  letter-spacing: -0.02em !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge {
+  font-variant-numeric: proportional-nums !important;
+  font-feature-settings: "pnum" 1, "kern" 1 !important;
+  letter-spacing: -0.02em !important;
+}
+/* 카드 오른쪽 아래 가방 SVG + 숫자 (읽기 전용 표시 · 탭은 카드가 받아 상세 열림) */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag {
+  position: absolute !important;
+  right: 14px !important;
+  bottom: 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #8B95A1 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em !important;
+  font-variant-numeric: proportional-nums !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag .v161-bag-svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+  flex: 0 0 20px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag .v161-bag-n {
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  line-height: 1 !important;
+  color: inherit !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag.in-bag { color: #032456 !important; }
+
+/* 2줄 메타: 출발 → 도착 · 거리 · 시간 — 긴 주소만 말줄임, 거리·시간은 항상 보임 */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: clip !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-from,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-to {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-weight: 500 !important;
+  color: #6B7680 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-from { flex-shrink: 3 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-to { flex-shrink: 1 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-ar,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-sep,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-dist,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v160-ago {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-sep { font-style: normal !important; color: #B0B8C1 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-ar { font-style: normal !important; color: #B0B8C1 !important; }
+
+/* ── 픽존 지도: 픽 0건 빈 상태 — 시트를 빈 카드 끝까지만 낮게 깔아 위쪽 지도를 시원하게 ── */
+#tab-map.map46 .m46-sheet.v161-empty-fit:not(.expanded) {
+  height: var(--sheet-h, 300px) !important;
+  min-height: 0 !important;
+  max-height: 44dvh !important;
+}

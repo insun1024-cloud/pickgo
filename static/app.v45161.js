@@ -43,7 +43,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.160");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.161");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7588,7 +7588,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45160", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45161", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8177,7 +8177,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45160" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45161" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10074,7 +10074,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45160" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45161" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12689,7 +12689,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.160 업데이트 · 100억 시그니처 카드 — 한 손·두 손·차량 · 초미니 배지 · 담음 N · 번개픽 500m", d: "2026.12.24", n: true,
+    { t: "v4.5.161 업데이트 · 홈 픽 카드 3줄 정리 · 가방 표시 · 배지 색 구분 · 지도 빈 시트", d: "2026.12.24", n: true,
+      b: "1) 홈 픽 카드를 물건 이름, 출발→도착·거리·시간, 배지와 금액의 3줄로 정리하고 썸네일을 86px로 키워 한눈에 읽히게 했습니다. 2) 배지는 번개픽(주황), 오늘 중(파랑), 내일(차분한 회청색), 진행중(회색)으로 색을 나눠 0.1초에 구분됩니다. 3) 금액과 시간 숫자의 자간을 쫀쫀하게 다듬어 8,010원과 15분 안이 또렷하게 붙어 보입니다. 4) 카드 오른쪽 아래에 가방 아이콘과 담은 수를 두었고, 내가 담은 픽은 진한 네이비 가방으로 채워집니다. 목록에서는 아이콘만 보여 주고, 카드를 누르면 상세에서 쓱 담기·수락하기로 이어집니다. 5) 두 손 썸네일을 큰 택배 상자와 두 손바닥이 받치는 그림으로 새로 그렸습니다. 6) 픽존 지도에서 픽이 없을 때 흰 시트가 화면을 덮지 않도록 빈 카드 끝까지만 낮게 깔리게 고쳤고, 지도 탭에 다시 들어오면 시트 높이가 기본으로 돌아옵니다. 7) 픽 잡기·픽존 지도 탭을 한 번 더 누르면 맨 위로 부드럽게 올라가 새로고침하거나 내 위치로 돌아갑니다. 8) 예시 보기를 눌렀을 때 현재 반경에 예시 픽이 없으면 반경을 전체로 넓혀 바로 보여 드립니다.",
+      k: ["3줄 픽 카드", "가방 담음 표시", "배지 색 구분", "두 손 썸네일", "지도 빈 시트", "탭 재탭"] },
+    { t: "v4.5.160 업데이트 · 100억 시그니처 카드 — 한 손·두 손·차량 · 초미니 배지 · 담음 N · 번개픽 500m", d: "2026.12.24", n: false,
       b: "1) 홈 픽 카드를 왼쪽 68px 시그니처 썸네일과 오른쪽 3줄 위계로 다시 만들었습니다. 사진이 있으면 실제 사진을 꽉 채우고, 사진이 없는 픽은 연회색 바탕에 100배 확대에도 깨지지 않는 단색 손그림 아이콘 하나와 무게 라벨로 한 손 · 두 손 · 차량 · 차량·수평을 0.1초에 구분합니다. 2) 카드는 높이 96~104px로 여유 있게 키워 카드 사이 여백과 구분선만 남겼고, 제목 15.5px, 거리·올라온 시간·출발→도착 12.5px, 금액 17px 굵은 네이비로 읽히는 순서를 정리했습니다. 3) 초미니 틴트 배지는 꼭 필요한 픽에만 붙습니다 — 일반 픽은 배지 없음, 번개픽은 번개 아이콘과 목표 시간, 오늘 중·내일은 하늘색, 다른 픽러너가 수락한 픽은 회색 진행중 배지로 표시하고 누르면 취소 시 알림 받기 팝업이 열립니다. 4) 카드 오른쪽 아래에 담음 N명을 작고 흐리게 실시간 표시하고, 담기를 누르면 서버에 담기 카운트가 기록됩니다. 5) 번개픽은 500m를 넘으면 도보로 잡을 수 없고, 목표 시간 안에 도착 가능한 이동수단만 수락할 수 있으며 수락 시 목표 시간과 추가금 1,000원 환급·제외 규칙을 한 줄로 미리 안내합니다. 6) 예시 픽 다섯 개로 한 손(일반), 한 손+번개픽, 두 손+오늘 중, 차량·수평+내일, 한 손+진행중을 한눈에 볼 수 있습니다.",
       k: ["한 손·두 손·차량 썸네일", "3줄 카드 위계", "초미니 틴트 배지", "담음 N명", "번개픽 500m·목표 시간", "진행중 알림 받기"] },
     { t: "v4.5.159 업데이트 · 미니 마감 8건 — 드롭다운 슬림 · 가는 길만 · 나침반 재탭 · 쿠폰함 정리", d: "2026.12.23", n: false,
@@ -12996,7 +12999,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.160")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.161")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -23684,7 +23687,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.160") + " · 캐시 pickrun-shell-v160";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.161") + " · 캐시 pickrun-shell-v161";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -28049,7 +28052,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45160", "네이버페이": "/static/banks/naverpay.svg?v=45160", "토스페이": "/static/banks/tosspay.svg?v=45160" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45161", "네이버페이": "/static/banks/naverpay.svg?v=45161", "토스페이": "/static/banks/tosspay.svg?v=45161" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28059,7 +28062,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45160";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45161";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28519,9 +28522,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45160"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45160"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45160" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45161"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45161"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45161" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28537,7 +28540,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45160") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45161") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28549,8 +28552,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45160", "네이버페이": "/static/banks/naverpay.svg?v=45160", "토스페이": "/static/banks/tosspay.svg?v=45160" };
-      var src = map[nm] || "/static/logo.svg?v=45160";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45161", "네이버페이": "/static/banks/naverpay.svg?v=45161", "토스페이": "/static/banks/tosspay.svg?v=45161" };
+      var src = map[nm] || "/static/logo.svg?v=45161";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30310,8 +30313,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45160", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45160", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45161", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45161", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -42318,5 +42321,344 @@ try {
   try {
     if (window.PR_COLOR_TOKENS_159) window.PR_COLOR_TOKENS_160 = window.PR_COLOR_TOKENS_159;
     document.documentElement.setAttribute("data-color-unity", "160");
+  } catch (e) {}
+})();
+
+/*@@PR147:SCRIPT:144:@@*/
+/* v4.5.161 — 홈 픽 카드 3줄 · 가방 표시 · 배지 4색 · 두 손 SVG · 숫자 자간 · 지도 빈 시트 · 탭 재탭 · 예시 보기 (스쿨님 2026-12-24 확정 · 최소 변경)
+   ① 카드 장식 보강: 메타 순서(출발→도착·거리·시간) · 두 손 SVG 교체 · 오른쪽 아래 가방 SVG+숫자(읽기 전용)
+   ② 픽존 지도 빈 시트(P0): 픽 0건이면 빈 카드 끝까지만 낮게 + 지도 탭 진입 시 높이 리셋 + relayout/invalidateSize
+   ③ 하단 탭 재탭: 픽 잡기 = 맨 위로 + 새로고침 / 픽존 지도 = 내 위치 복귀 + 새로고침
+   ④ [예시 보기] 켰을 때 현재 반경에 예시 픽 0건이면 반경 전체로 넓혀 즉시 노출 */
+(function () {
+  "use strict";
+  window.__v161 = true;
+  function byId(id) { return document.getElementById(id); }
+  function esc161(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function n161(v) { var x = Number(v); return isFinite(x) ? x : 0; }
+  function calls161() { try { return allCalls || []; } catch (e) { return []; } }
+  function findCall161(id) {
+    var want = String(id || "");
+    if (!want) return null;
+    try {
+      var l = window.__v100HomeList || [];
+      for (var i = 0; i < l.length; i++) if (l[i] && String(l[i].id) === want) return l[i];
+    } catch (e) {}
+    try {
+      var a = calls161();
+      for (var j = 0; j < a.length; j++) if (a[j] && String(a[j].id) === want) return a[j];
+    } catch (e2) {}
+    return null;
+  }
+  function cardId161(card) {
+    try {
+      var oc = card.getAttribute("onclick") || "";
+      var m = oc.match(/openCallSheet\('([^']+)'\)/);
+      if (m) return m[1];
+      return card.getAttribute("data-cid") || "";
+    } catch (e) { return ""; }
+  }
+  function inBag161(id) {
+    try { return (typeof courseBasket !== "undefined" && courseBasket && courseBasket.indexOf(id) >= 0); } catch (e) { return false; }
+  }
+
+  /* ── ① 두 손: 큰 택배 상자 + 아래에서 두 손바닥이 받치는 단색 선 SVG (C자 고리 제거) ── */
+  var TWO_SVG161 = '<svg class="v160-svg" viewBox="0 0 32 32" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><rect x="9.2" y="6.2" width="13.6" height="11.8" rx="1.6"/><path d="M9.4 10.4h13.2M16 6.4v3.8"/><path d="M2.9 22.6c0-2 1.6-3.6 3.6-3.6h5.1c1.6 0 2.9 1.3 2.9 2.9v.7c0 2-1.6 3.6-3.6 3.6H6.5a3.6 3.6 0 0 1-3.6-3.6Z"/><path d="M5.2 19.2v-2.6M7.8 19.2v-3M10.4 19.2v-2.6"/><path d="M29.1 22.6c0-2-1.6-3.6-3.6-3.6h-5.1c-1.6 0-2.9 1.3-2.9 2.9v.7c0 2 1.6 3.6 3.6 3.6h4.4a3.6 3.6 0 0 0 3.6-3.6Z"/><path d="M26.8 19.2v-2.6M24.2 19.2v-3M21.6 19.2v-2.6"/></svg>';
+
+  /* ── ② 가방 SVG + 숫자 (안 담음: 연회색 선 / 내가 담음: 네이비 채움) ── */
+  var BAG_OUT161 = '<svg class="v161-bag-svg" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l1 10.2a1.9 1.9 0 0 1-1.9 2.1H6.5a1.9 1.9 0 0 1-1.9-2.1l1-10.2Z"/><path d="M9 8.2V6.5a3 3 0 0 1 6 0v1.7"/></svg>';
+  var BAG_IN161 = '<svg class="v161-bag-svg" viewBox="0 0 24 24" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l1 10.2a1.9 1.9 0 0 1-1.9 2.1H6.5a1.9 1.9 0 0 1-1.9-2.1l1-10.2Z" fill="#032456"/><path d="M9 8.2V6.5a3 3 0 0 1 6 0v1.7"/></svg>';
+  window.v161BagHtml = function (n, inBag) {
+    var cnt = Math.max(0, Math.round(Number(n) || 0));
+    return (inBag ? BAG_IN161 : BAG_OUT161) + '<b class="v161-bag-n">' + cnt + '</b>';
+  };
+
+  function decoCard161(card) {
+    try {
+      if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
+      if (!card.classList.contains("v160-card")) return;
+      var id = cardId161(card);
+      var c = findCall161(id);
+      if (!c) return;
+
+      /* 두 손 SVG 교체 */
+      if (card.getAttribute("data-kind") === "two") {
+        var thumb = card.querySelector(".v160-thumb");
+        if (thumb && !thumb.classList.contains("has-photo") && thumb.getAttribute("data-svg161") !== "two2") {
+          var svg = thumb.querySelector(".v160-svg");
+          if (svg) {
+            var cap = thumb.querySelector(".v160-cap");
+            svg.outerHTML = TWO_SVG161;
+            if (cap) thumb.appendChild(cap);
+            thumb.setAttribute("data-svg161", "two2");
+          }
+        }
+      }
+
+      /* 메타 순서: 출발 → 도착 · 거리 · 시간 */
+      var meta = card.querySelector(".v151-meta");
+      var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
+      if (mtxt && mtxt.getAttribute("data-order161") !== "1") {
+        var fromEl = mtxt.querySelector(".v151-from");
+        var toEl = mtxt.querySelector(".v151-to");
+        var distEl = mtxt.querySelector(".v151-dist");
+        var agoEl = mtxt.querySelector(".v160-ago");
+        if (fromEl || toEl || distEl || agoEl) {
+          var html161 = "";
+          if (fromEl) html161 += '<b class="v151-from">' + esc161(fromEl.textContent) + '</b>';
+          if (fromEl && toEl) html161 += ' <i class="v151-ar" aria-hidden="true">→</i> ';
+          if (toEl) html161 += '<b class="v151-to">' + esc161(toEl.textContent) + '</b>';
+          if (distEl) {
+            if (html161) html161 += ' <i class="v151-sep" aria-hidden="true">·</i> ';
+            html161 += '<b class="v151-dist">' + esc161(distEl.textContent) + '</b>';
+          }
+          if (agoEl) {
+            if (html161) html161 += ' <i class="v151-sep" aria-hidden="true">·</i> ';
+            html161 += '<span class="v160-ago">' + esc161(agoEl.textContent) + '</span>';
+          }
+          mtxt.innerHTML = html161 || "주변 픽";
+          mtxt.setAttribute("data-order161", "1");
+        }
+      }
+
+      /* 기존 '담음 N' 글자는 걷어내고 배지 옆을 비운다 */
+      var r = card.querySelector(".cc-l3 .v160-r");
+      if (r) {
+        var oldBag = r.querySelector(".v160-bag");
+        if (oldBag) oldBag.remove();
+      }
+
+      /* 오른쪽 아래 가방 SVG + 숫자 (읽기 전용 · 카드 탭 = 상세 열림) */
+      var bagEl = card.querySelector(".v161-bag");
+      if (!bagEl) {
+        bagEl = document.createElement("span");
+        bagEl.className = "v161-bag";
+        bagEl.setAttribute("role", "img");
+        card.appendChild(bagEl);
+      }
+      var bagN = n161(c.bag_count);
+      var inB = inBag161(id);
+      var bsig = bagN + "|" + (inB ? "1" : "0");
+      if (bagEl.getAttribute("data-sig") !== bsig) {
+        bagEl.setAttribute("data-sig", bsig);
+        bagEl.classList.toggle("in-bag", inB);
+        bagEl.innerHTML = window.v161BagHtml(bagN, inB);
+        bagEl.setAttribute("aria-label", "담음 " + bagN + "명");
+      }
+    } catch (e) {}
+  }
+  function decoAll161() {
+    try {
+      var list = byId("call-list");
+      if (!list) return;
+      var cards = list.querySelectorAll(".call-card.v2");
+      for (var i = 0; i < cards.length; i++) decoCard161(cards[i]);
+    } catch (e) {}
+  }
+  window.prDeco161 = decoAll161;
+  try {
+    var _rc161 = window.renderCalls;
+    if (typeof _rc161 === "function" && !_rc161.__v161) {
+      var wrap161 = function () {
+        var out = _rc161.apply(this, arguments);
+        setTimeout(decoAll161, 0);
+        setTimeout(decoAll161, 60);
+        setTimeout(decoAll161, 180);
+        return out;
+      };
+      wrap161.__v161 = 1;
+      window.renderCalls = wrap161;
+    }
+  } catch (e) {}
+
+  /* ── ③ 픽존 지도 빈 시트(P0) — 픽 0건이면 빈 카드 끝까지만 낮게 + 진입 시 높이 리셋 ── */
+  var empty161 = null;
+  function mapVisible161() {
+    var tab = byId("tab-map");
+    return !!(tab && !tab.classList.contains("hidden"));
+  }
+  function mapListEmpty161() {
+    var list = byId("map-call-list");
+    if (!list) return false;
+    return list.querySelectorAll(".mcall").length === 0;
+  }
+  function relayoutMaps161() {
+    try { if (typeof prKMap !== "undefined" && prKMap && prKMap.relayout) prKMap.relayout(); } catch (e) {}
+    try { if (typeof prMap !== "undefined" && prMap && prMap.invalidateSize) prMap.invalidateSize(); } catch (e) {}
+    try { var km = byId("kakao-map"); if (km && km._prKMap && km._prKMap.relayout) km._prKMap.relayout(); } catch (e) {}
+    try { var lm = byId("leaflet-map"); if (lm && lm._prMap && lm._prMap.invalidateSize) lm._prMap.invalidateSize(); } catch (e) {}
+    try { if (typeof window.prLayoutPins157 === "function") window.prLayoutPins157(); } catch (e) {}
+  }
+  function resetSheet161() {
+    var sheet = byId("m46-sheet"), tab = byId("tab-map");
+    if (!sheet) return;
+    sheet.classList.remove("expanded", "v157-dragging", "v157-snapoff", "v157-snapping", "v157-fill", "v161-empty-fit");
+    sheet.style.removeProperty("--sheet-h");
+    sheet.style.removeProperty("height");
+    sheet.style.removeProperty("transform");
+    if (tab) tab.classList.remove("m46-expanded157");
+  }
+  function clearEmptyFit161() {
+    var sheet = byId("m46-sheet");
+    if (!sheet) return;
+    if (sheet.classList.contains("v161-empty-fit") || sheet.style.getPropertyValue("--sheet-h")) {
+      sheet.classList.remove("v161-empty-fit");
+      sheet.style.removeProperty("--sheet-h");
+      relayoutMaps161();
+    }
+  }
+  function applyEmptyFit161() {
+    var sheet = byId("m46-sheet"), list = byId("map-call-list");
+    if (!sheet || !list) return;
+    if (!mapVisible161() || !mapListEmpty161()) { clearEmptyFit161(); return; }
+    /* 측정 전 기본 높이로 되돌림(사용자가 올렸던 높이 무시) */
+    sheet.classList.remove("expanded", "v157-dragging", "v157-snapoff", "v157-snapping", "v157-fill", "v161-empty-fit");
+    sheet.style.removeProperty("transform");
+    sheet.style.removeProperty("height");
+    sheet.style.removeProperty("--sheet-h");
+    void sheet.offsetHeight;
+    var emptyEl = list.querySelector(".map-radius-empty") || list.querySelector(".card");
+    if (!emptyEl) return;
+    var sr = sheet.getBoundingClientRect();
+    var er = emptyEl.getBoundingClientRect();
+    var need = Math.round(er.bottom - sr.top) + 10;
+    var vh = window.innerHeight || 844;
+    var lo = Math.round(vh * 0.35), cap42 = Math.round(vh * 0.42);
+    var hi = (need <= cap42) ? cap42 : Math.round(vh * 0.44);   /* 짧은 화면에서만 빈 카드가 잘리지 않게 44%까지 허용 */
+    var h = Math.min(hi, Math.max(lo, need));
+    sheet.style.setProperty("--sheet-h", h + "px");
+    sheet.classList.add("v161-empty-fit");
+    try {
+      var mr = document.querySelector("#tab-map .m46-map").getBoundingClientRect();
+      window.__v161SheetH = { need: need, h: h, vh: vh, pct: Math.round((h / vh) * 1000) / 10,
+        mapH: Math.round(mr.height), mapPct: Math.round((mr.height / vh) * 1000) / 10 };
+    } catch (e) {}
+    relayoutMaps161();
+  }
+  function syncEmpty161(force) {
+    if (!mapVisible161()) { empty161 = null; return; }
+    var sheet = byId("m46-sheet");
+    if (!sheet) return;
+    var empty = mapListEmpty161();
+    if (empty) {
+      if (force || empty161 !== true) { empty161 = true; applyEmptyFit161(); }
+    } else {
+      if (empty161 === true || sheet.classList.contains("v161-empty-fit")) clearEmptyFit161();
+      empty161 = false;
+    }
+  }
+  window.v161SyncEmpty = syncEmpty161;
+  try {
+    var _rm161 = window.renderMap;
+    if (typeof _rm161 === "function" && !_rm161.__v161) {
+      var rm161 = function () {
+        var out = _rm161.apply(this, arguments);
+        setTimeout(function () { try { syncEmpty161(false); } catch (e) {} }, 30);
+        setTimeout(function () { try { syncEmpty161(false); } catch (e) {} }, 170);
+        return out;
+      };
+      rm161.__v161 = 1;
+      window.renderMap = rm161;
+    }
+  } catch (e) {}
+
+  /* 지도 탭 진입 시: 이전 드래그 높이 리셋 + relayout/invalidateSize · 재탭 시: 내 위치 복귀 + 새로고침 */
+  try {
+    var _sw161 = window.switchTab;
+    if (typeof _sw161 === "function" && !_sw161.__v161) {
+      var sw161 = function (name) {
+        var onMapBefore = false;
+        if (name === "map") {
+          var mt = byId("tab-map");
+          onMapBefore = !!(mt && !mt.classList.contains("hidden") && window.__prPage === "map");
+          if (!onMapBefore) { try { resetSheet161(); } catch (e) {} empty161 = null; }
+        }
+        var r = _sw161.apply(this, arguments);
+        if (name === "map") {
+          if (onMapBefore) {
+            try { resetSheet161(); } catch (e) {}
+            empty161 = null;
+            try { if (typeof window.prGoMyLocation === "function") window.prGoMyLocation(); } catch (e1) {}
+            try { if (typeof window.refreshPicks === "function") window.refreshPicks({ silent: true }); } catch (e2) {}
+          }
+          setTimeout(function () { try { relayoutMaps161(); } catch (e) {} }, 60);
+          setTimeout(function () { try { syncEmpty161(true); } catch (e) {} }, 100);
+          setTimeout(function () { try { relayoutMaps161(); } catch (e) {} }, 300);
+          setTimeout(function () { try { syncEmpty161(false); } catch (e) {} }, 520);
+        }
+        return r;
+      };
+      sw161.__v161 = 1;
+      window.switchTab = sw161;
+    }
+  } catch (e) {}
+
+  /* ── ④ 하단 탭 재탭: 픽 잡기 = 맨 위로(기존 v79) + 새로고침 ── */
+  var callsWas161 = false;
+  try {
+    var cb161 = byId("tab-calls-btn");
+    if (cb161 && !cb161.__v161) {
+      cb161.__v161 = 1;
+      cb161.addEventListener("pointerdown", function () { callsWas161 = cb161.getAttribute("aria-selected") === "true"; }, true);
+      cb161.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") callsWas161 = cb161.getAttribute("aria-selected") === "true"; }, true);
+      cb161.addEventListener("click", function () {
+        var was = callsWas161; callsWas161 = false;
+        if (!was) return;
+        try { if (typeof window.refreshPicks === "function") window.refreshPicks({ silent: true }); } catch (e) {}
+      }, false);
+    }
+  } catch (e) {}
+
+  /* ── ⑤ [예시 보기] — 현재 반경에서 예시 픽 0건이면 반경 전체로 넓혀 바로 보여 드린다 ── */
+  try {
+    var _tog161 = window.v594ToggleExamples;
+    if (typeof _tog161 === "function" && !_tog161.__v161) {
+      var tg161 = function () {
+        var wasHidden = document.body.classList.contains("v594-hide-ex");
+        var r = _tog161.apply(this, arguments);
+        var nowHidden = document.body.classList.contains("v594-hide-ex");
+        if (wasHidden && !nowHidden) {
+          var nVis = 0;
+          try { nVis = document.querySelectorAll("#call-list .call-card.v2").length; } catch (e0) { nVis = 0; }
+          if (nVis === 0) {
+            /* 도착지(가는 길만) 필터·전체 픽 보기 필터·고정 필터 해제 */
+            try {
+              var ro = byId("kr-route-only");
+              if (ro && ro.getAttribute("aria-checked") === "true" && typeof window.toggleRouteOnly === "function") window.toggleRouteOnly();
+            } catch (e1) {}
+            try { if (typeof gollaMode !== "undefined" && gollaMode && typeof toggleGolla === "function") toggleGolla(); } catch (e2) {}
+            try { if (typeof currentFilter !== "undefined" && currentFilter !== "all" && typeof setFilter === "function") setFilter("all"); } catch (e3) {}
+            /* 반경 전체(99999)로 넓혀 예시 픽이 바로 뜨게 */
+            try { if (typeof window.pickKrDD === "function") window.pickKrDD("radius", 99999); } catch (e4) {}
+            try {
+              homeRadius = 99999; window.homeRadius = 99999;
+              var rl161 = byId("kr-dd-radius-t");
+              if (rl161) rl161.textContent = "전체";
+            } catch (e4b) {}
+            try { if (typeof window.renderCalls === "function") window.renderCalls(); } catch (e5) {}
+            try { if (typeof window.renderMap === "function") window.renderMap(); } catch (e6) {}
+            try { showToast("예시 픽을 불러왔어요 · 주변 전체로 보여 드려요", "fast", 2400); } catch (e7) {}
+          }
+        }
+        return r;
+      };
+      tg161.__v161 = 1;
+      window.v594ToggleExamples = tg161;
+    }
+  } catch (e) {}
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { decoAll161(); } catch (e) {} });
+  else { try { decoAll161(); } catch (e) {} }
+  setTimeout(decoAll161, 350);
+  setTimeout(decoAll161, 900);
+  setInterval(function () { try { if (document.body && !document.body.classList.contains("req-on")) decoAll161(); } catch (e) {} }, 260);
+
+  /* 색 통일 토큰 161 */
+  try {
+    if (window.PR_COLOR_TOKENS_160) window.PR_COLOR_TOKENS_161 = window.PR_COLOR_TOKENS_160;
+    document.documentElement.setAttribute("data-color-unity", "161");
   } catch (e) {}
 })();
