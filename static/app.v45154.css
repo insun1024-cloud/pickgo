@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45153") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45154") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45153") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45154") format("woff2");
   }
   
 
@@ -26105,7 +26105,7 @@ body.rate145-on #toast.toast { bottom: calc(176px + env(safe-area-inset-bottom))
 #tab-map.map46 .m46-search { transform: translateZ(0); }
 
 
-/* v4.5.153 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.154 — 나침반 부드러운 전환 · 직접 올리기 한 번의 GPU 전환 */
 @keyframes v149AimSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes v149AddrIn { 0% { opacity: 0.28; transform: translate3d(0, 2px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes v149ManualIn { 0% { opacity: 0; transform: translate3d(0, 12px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -26151,7 +26151,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
   #v589-start.v149-manual-out::before { transition-duration: 0.01s !important; }
 }
 
-/* v4.5.153 — 올리기 화면 5건 정리 */
+/* v4.5.154 — 올리기 화면 5건 정리 */
 /* 1) 픽 올리기 1단계 — 3단계 안내 바가 스크롤해도 위 머리글 아래 또렷하게 머무름 */
 #w79-progress {
   position: sticky !important;
@@ -26293,7 +26293,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
 }
 
 /*@@PR147:STYLE:137:IGlkPSJ2NDUxNTEtY3NzIg==@@*/
-/* v4.5.153 — 초슬림 2줄 픽 카드 (한 화면 4~5건) : 군더더기 없는 미니멀 목록처럼 제목·금액 1줄 + 거리·경로 1줄 */
+/* v4.5.154 — 초슬림 2줄 픽 카드 (한 화면 4~5건) : 군더더기 없는 미니멀 목록처럼 제목·금액 1줄 + 거리·경로 1줄 */
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim {
   display: block !important;
   position: relative !important;
@@ -26453,8 +26453,8 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim .cc-l2m,
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim .v85-tile { display: none !important; }
 
-/*@@PR147:STYLE:139:IGlkPSJ2NDUxNTMtY3NzIg==@@*/
-/* v4.5.153 — ① 친절한 4장 이용 가이드(온보딩) ② 위치 권한 사전 안내 시트 ③ 올리기 2단계 정리 ④ 토스트 구분점 복구 ⑤ 내 정보 이용 가이드 다시 보기 */
+/*@@PR147:STYLE:139:IGlkPSJ2NDUxNTQtY3NzIg==@@*/
+/* v4.5.154 — ① 친절한 4장 이용 가이드(온보딩) ② 위치 권한 사전 안내 시트 ③ 올리기 2단계 정리 ④ 토스트 구분점 복구 ⑤ 내 정보 이용 가이드 다시 보기 */
 
 /* ④ 하단 토스트 두 문장 사이 ' · ' 구분점 복구 */
 #toast.toast .toast-msg .tm-sep { display: inline !important; margin: 0 !important; white-space: pre !important; font-weight: 700 !important; }
@@ -26555,7 +26555,7 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
   #v152-ob-track, #v152-ob-dots i, .v152-ob-next { transition: none !important; }
 }
 
-/* 이용 가이드 미니 목업 (HTML · CSS · SVG only · 사진/이모지 0) — v4.5.153 시그니처 마감 */
+/* 이용 가이드 미니 목업 (HTML · CSS · SVG only · 사진/이모지 0) — v4.5.154 시그니처 마감 */
 .v152-art {
   position: relative; width: 100%; max-width: 344px; padding: 30px 18px;
   border-radius: 32px; border: 1px solid #E6ECF4;
@@ -26763,3 +26763,176 @@ body.v149-manual-enter .w79-panel.w79-in { animation: none !important; }
 #v152-guide-replay:active { background: #F7F8FA !important; }
 
 body.v152-ob-on { overflow: hidden !important; }
+
+/* v4.5.154 — 1) 공식 색 토큰(:root) 2) 진한 채움 100% 미드나잇 네이비 #032456 통일 3) 지도 겹침 수정·도착 골드 핀·네이비 경로선 4) 중복 200m 칩·누런 탭 발광·굵은 테두리 제거 */
+
+/* 1) 공식 색 토큰 — 단일 진실 원천 (AGENTS.md 규칙 5) */
+:root {
+  --pr-navy: #032456;
+  --pr-gold: #FEBC0B;
+  --pr-gold-soft: #FFF4D6;
+  --pr-gold-ink: #8A5A00;
+  --pr-cobalt: #2563EB;
+  --pr-ink: #191F28;
+  --pr-ink-sub: #4E5968;
+  --pr-ink-muted: #6B7684;
+  --pr-surface: #FFFFFF;
+  --pr-surface-2: #F2F4F6;
+  --pr-surface-3: #F8FAFC;
+  --pr-line: #E5E8EB;
+}
+
+/* ═══════════ 2) P0 — 진한 채움 표면 100% 공식 네이비 #032456 ═══════════ */
+/* 픽존 지도 [내 주변 픽] 활성 알약 — 네이비 바탕 · 흰 글씨 · 숫자 골드 */
+#tab-map.map46 .m46-tabs .m46-seg .m46-tab.active,
+#tab-map.map46 .m46-seg .m46-tab.active,
+.m46-seg .m46-tab.active {
+  background: var(--pr-navy) !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 6px rgba(3, 36, 86, 0.24) !important;
+}
+#tab-map.map46 .m46-tabs .m46-seg .m46-tab.active b,
+.m46-seg .m46-tab.active b { color: var(--pr-gold) !important; opacity: 1 !important; }
+
+/* 빈 상태 CTA [반경 넓히기] · [이 구역 픽 보기] */
+.map-radius-empty button { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+.map-radius-empty button:active { background: #082F6B !important; }
+#tab-map .map-see-picks, .map-see-picks { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+#tab-map .map-see-picks:active, .map-see-picks:active { background: #082F6B !important; }
+
+/* 홈 빈 상태 [반경 넓혀 보기] · 내 픽 [로그인하기] · 로그인 [닉네임으로 시작] · 올리기 [자동 입력] */
+.empty-sign .es-act:not(.ghost), #tab-calls #call-list .empty-sign .es-act:not(.ghost) { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+.v578-empty.v581-guest .v578-empty-pri.y { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+#auth-modal .auth-3s.nick, #auth-modal #auth-nick-start { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+#auth-modal .auth-3s.nick:active, #auth-modal .auth-3s.nick.ready:active, #auth-modal #auth-nick-start:active { background: #082F6B !important; }
+#auth-nick-start.v85-login-mode { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+#tab-request .line53 .l53-go, .line53 .l53-go { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+.v594-acc { background: var(--pr-navy) !important; }
+#tab-request .rt66-rail .rt66-dot.from { background: var(--pr-navy) !important; }
+.tabbar .tab-live-dot { background: var(--pr-navy) !important; }
+
+/* 가운데 [+ 올리기] — 선명한 네이비 + 골드 + */
+.tabbar .tab-btn.center .fab:not(.lift79),
+.tabbar .tab-btn.center.active .fab:not(.lift79),
+.tabbar .tab-btn.center .fab.fab74:not(.lift79),
+.tab-btn.center .fab.fab74:not(.lift79) {
+  background: var(--pr-navy) !important; border: 1px solid var(--pr-navy) !important; color: var(--pr-gold) !important;
+  box-shadow: 0 6px 16px rgba(3, 36, 86, 0.26) !important;
+}
+.tabbar .tab-btn.center .fab .fab80-mark, .tab-btn.center .fab .fab80-mark { color: var(--pr-gold) !important; }
+.tabbar .tab-btn.center .fab .fab80-mark path, .tabbar .tab-btn.center .fab .fab80-mark .sig-plus,
+.tab-btn.center .fab .fab80-mark path { stroke: var(--pr-gold) !important; }
+
+/* 지도 가격 핀 — 같은 네이비로 통일 (선택 핀은 골드 + 네이비 글씨) */
+#tab-map .kk-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body,
+#tab-map #leaflet-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body,
+#tab-map .pr-pin:not(.sel):not(.pp-cluster) .pp-body,
+#tab-map .kk-map .pr-pin.pp-cluster .pp-body,
+#tab-map #leaflet-map .pr-pin.pp-cluster .pp-body,
+#tab-map .pr-pin.pp-cluster .pp-body { background: var(--pr-navy) !important; }
+#tab-map .kk-map .pr-pin.sel .pp-body, #tab-map #leaflet-map .pr-pin.sel .pp-body, #tab-map .pr-pin.sel .pp-body {
+  background: var(--pr-gold) !important; border-color: var(--pr-navy) !important; color: var(--pr-navy) !important;
+}
+#tab-map .kk-map .pr-pin.sel .pp-body b, #tab-map #leaflet-map .pr-pin.sel .pp-body b, #tab-map .pr-pin.sel .pp-body b { color: var(--pr-navy) !important; }
+
+/* ═══════════ 3) P0 — 지도 겹침 수정 + 색 통일 (픽존 지도 ↔ 상세 미니 지도) ═══════════ */
+/* 출발 말풍선 = 공식 네이비 · 내 위치 파란 점 위로 12px 띄워 겹침 0 */
+.pr-bub { border-radius: 999px !important; padding: 0 9px !important; box-shadow: 0 2px 6px rgba(3, 36, 86, 0.22) !important; }
+.pr-bub.from { background: var(--pr-navy) !important; color: #FFFFFF !important; }
+.pr-bub.from b { color: #FFFFFF !important; }
+.leaflet-marker-icon .pr-bub.from,
+.kk-map .pr-ov .pr-bub.from,
+.tm-map .pr-bub.from,
+.mp-thumb .pr-bub.from { transform: translate(-50%, calc(-100% - 20px)) !important; }
+
+/* 도착 핀 — 빨간 사각 배지 → 골드 드롭/알약 핀 + 네이비 굵은 글씨 */
+.pr-bub.to { background: var(--pr-gold) !important; color: var(--pr-navy) !important; }
+.pr-bub.to b { color: var(--pr-navy) !important; }
+
+/* 내 위치 점 — 코발트 #2563EB + 흰 테두리 */
+.pr-gps i, .leaflet-marker-icon .pr-gps i, .kk-map .pr-ov .pr-gps i {
+  background: var(--pr-cobalt) !important; border: 3px solid #FFFFFF !important;
+}
+
+/* ═══════════ 4) P1 — 시각 소음 4가지 제거 ═══════════ */
+/* 1) 자동차 ↓ 옆 중복 동그라미 200m 칩 제거 — 아래 5칸 반경 막대가 이미 보여 주고 바꿔요 */
+#tab-map.map46 .m46-tabs .m46-radius,
+.m46-tabs .m46-radius,
+#tab-map.map46 .m46-radius { display: none !important; }
+
+/* 2) 자동차 ↓ 이동수단 칩 — 진검정 1.5px 테두리 제거 → 연회색 면 + 차콜 글씨 */
+#tab-map .m46-tabs .m46-mode, .m46-tabs .m46-mode {
+  background: var(--pr-surface-2) !important; border: 0 !important; color: var(--pr-ink) !important; font-weight: 700 !important;
+}
+#tab-map .m46-tabs .m46-mode .ln-ic, .m46-tabs .m46-mode .ln-ic { color: var(--pr-ink) !important; }
+
+/* 3) 하단 탭바 활성 알약 — 누런 발광 그라데이션/그림자 제거 → 깨끗한 #F1F5F9 면 + #032456 아이콘·굵은 글씨 */
+.tabbar #tab-pill.v107-tab-pill, .tabbar #tab-pill.v107-tab-pill.on {
+  background: #F1F5F9 !important; border: 0 !important; box-shadow: none !important;
+}
+.tabbar #tab-pill.v107-tab-pill.v107-dragging, .tabbar #tab-pill.v107-tab-pill.on.v107-dragging { box-shadow: none !important; }
+.tabbar #tab-pill.v107-tab-pill.on::after {
+  content: ""; position: absolute; left: 50%; top: 3px; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 50%; background: var(--pr-gold);
+}
+.tabbar .tab-btn.active > svg, .tabbar .tab-btn.active .ic, .tabbar .tab-btn.active .duo,
+.tabbar .tab-btn.v107-hot > svg, .tabbar .tab-btn.v107-hot .ic, .tabbar .tab-btn.v107-hot .duo {
+  color: var(--pr-navy) !important; --i1: #032456 !important; --i2: #032456 !important;
+}
+.tabbar .tab-btn[data-tab="calls"].active > svg.tab-sig80 { color: var(--pr-navy) !important; }
+#auth-modal .auth-consent-row .auth-cb.on, #auth-modal .auth-consent-row.on .auth-cb { background: var(--pr-navy) !important; border-color: var(--pr-navy) !important; }
+.tabbar .tab-btn.active > span:not(.tab-hl):not(.fab):not(.fab74-t),
+.tabbar .tab-btn.active:not(.center) > span:not(.tab-hl),
+.tabbar .tab-btn[data-tab="calls"].active > span:not(.tab-hl):not(.fab),
+.tabbar .tab-btn.v107-hot > span:last-child { color: var(--pr-navy) !important; font-weight: 800 !important; }
+.tabbar .tab-btn.active::after { background: var(--pr-navy) !important; }
+.tabbar .tab-btn[data-tab="calls"].active { background: transparent !important; background-image: none !important; border-radius: 0 !important; box-shadow: none !important; }
+
+
+/* 4) 버튼·칩 규격 통일 — 초대·로그인 = 연회색 면 + 차콜 글씨 · 테두리 없음 */
+.app-header .header-actions .v593-invite, .app-header .v593-invite, #v593-invite {
+  background: var(--pr-surface-2) !important; border: 0 !important; color: var(--pr-ink) !important; box-shadow: none !important;
+}
+.app-header .header-actions #user-pill.login-pill,
+.app-header .header-actions .user-pill.login-pill,
+.app-header .header-actions #user-pill,
+.app-header .login-pill,
+.app-header .user-pill.login-pill,
+#user-pill.login-pill {
+  background: var(--pr-surface-2) !important; border: 0 !important; color: var(--pr-ink) !important; box-shadow: none !important;
+}
+.app-header .login-pill .duo { --i1: #191F28 !important; --i2: #191F28 !important; }
+
+/* 빈 목록 카드 (반경 200m 안에 뜬 픽이 없어요) — 점선 테두리 제거 → 차분한 #F8FAFC 면 */
+.map-radius-empty { background: var(--pr-surface-3) !important; border: 0 !important; }
+
+/* 올리기 단계 원(#v85-stepper) — 완료=네이비 · 현재(2·3단계)=골드 + 네이비 숫자 (코발트는 내 위치 전용) */
+#v85-stepper .v85-st.done .v85-st-c { background: var(--pr-navy) !important; }
+#v85-stepper .v85-st.done em, #v85-stepper .v85-st.on em { color: var(--pr-navy) !important; }
+#v85-stepper .v85-st-line.done { background: var(--pr-navy) !important; }
+#v85-stepper .v85-st.on[data-s="2"] .v85-st-c, #v85-stepper .v85-st.on[data-s="3"] .v85-st-c { background: var(--pr-gold) !important; color: var(--pr-navy) !important; }
+
+/* 올리기 단계·결제 시트의 남은 진한 채움(단계 원·총액 상자·활성 칩·연락 선택·pay 배지·출발하기)도 네이비 #032456 */
+.v85-st.on .v85-st-c, .v85-st.done .v85-st-c { background: var(--pr-navy) !important; border-color: var(--pr-navy) !important; }
+.v85-st.on em, .v85-st.done em { color: var(--pr-navy) !important; }
+.v85-st-line.done { background: var(--pr-navy) !important; }
+.v85-total-box { background: var(--pr-navy) !important; border-color: var(--pr-navy) !important; }
+#w79-step3 .quick-amt.active { background: var(--pr-navy) !important; border-color: var(--pr-navy) !important; color: #FFFFFF !important; }
+.cp72-opt[aria-checked="true"] { background: var(--pr-navy) !important; }
+.pp-badge:not(.on-light) { background: var(--pr-navy) !important; }
+.course-float .cf-go { background: var(--pr-navy) !important; }
+
+/* 상세 시트·알림·확인 시트의 나머지 진한 채움 CTA도 같은 네이비 #032456 */
+.v135-accept, .v135-fm-accept { background: var(--pr-navy) !important; }
+.v135-toast { background: var(--pr-navy) !important; }
+.v594-rp-go, .v595-btn, .v595-cond-save, .v595-cap-chip.on { background: var(--pr-navy) !important; border-color: var(--pr-navy) !important; }
+#notif-modal .v119-delbtn { background: var(--pr-navy) !important; border-color: var(--pr-navy) !important; }
+#block-confirm-modal .btn-primary.blk-yes { background: var(--pr-navy) !important; }
+.v139-ed-save { background: var(--pr-navy) !important; }
+#auth-modal .auth-3s.phone { background: var(--pr-navy) !important; border-color: var(--pr-navy) !important; }
+.v135-acc-sub { color: var(--pr-gold) !important; }
+
+/* 지도 위 반경 라벨 칩 — 코발트 테두리 → 옅은 회색 선 · 차콜 글씨 · 골드 점 유지 */
+.v142-radius-chip { border: 1px solid var(--pr-line) !important; color: var(--pr-ink) !important; }
+.v142-radius-chip b { color: var(--pr-ink) !important; }
