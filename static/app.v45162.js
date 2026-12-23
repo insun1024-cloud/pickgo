@@ -43,7 +43,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.161");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.162");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7588,7 +7588,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45161", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45162", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8177,7 +8177,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45161" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45162" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10074,7 +10074,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45161" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45162" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12689,7 +12689,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.161 업데이트 · 홈 픽 카드 3줄 정리 · 가방 표시 · 배지 색 구분 · 지도 빈 시트", d: "2026.12.24", n: true,
+    { t: "v4.5.162 업데이트 · 가방 시그니처 썸네일 · 3줄 위계 · 노랑 1포인트 · 자동 입력 수정", d: "2026.12.24", n: true,
+      b: "1) 홈 픽 카드 썸네일을 차분한 먹색 선 가방 1개·가방 2개·자동차로 통일해 개수만 보고 한 손·두 손·차량을 0.1초에 구분합니다. 2) 카드 3줄을 담백하게 다듬었습니다 — 물건 이름은 15.5px 중간 굵기, 2줄은 출발 → 도착 · 여기서 100m(숫자만 진하고 굵게)로 올라온 시간을 걷어냈고, 3줄은 [번개픽] 배지 옆에 15분 내 도착을 작게 붙였습니다. 카드 숨구멍(줄 간격·상하 여백)도 넓혔습니다. 3) 오른쪽 아래는 심플한 회색 눈 아이콘 + 숫자로 바꿨습니다. 4) 자주 가는 동네 시트의 [추가] 등 가장 중요한 버튼 하나에 시그니처 골드 노랑을 되살렸고, 친구추천 혜택 제목은 단일 네이비로, 설명은 2시간 동안 새 픽 먼저 받기로 명확하게 바꿨습니다. 공유할 때 링크가 두 번 붙던 문제도 고쳤습니다. 5) 지도 경로선은 출발 → 도착 두 점만 부드러운 곡선으로 이어지게 정리하고, 내 위치 파란 점을 선이 지나가지 않게 분리했습니다. 6) 픽 올리기 1단계 버튼 이름을 [글 붙여넣기]·[사진]으로 바꾸고, 빈 칸에서 눌러도 자판이 튀어 올라 화면이 잘리던 버그를 고쳤습니다. 7) 지도 이동수단 드롭다운 순서를 도보 → 자동차 → 대중교통 → 오토바이 → 자전거로 정리했고, 위로 열릴 때 화살표가 위로 부드럽게 돌아갑니다. 8) 메인 탭 전환과 드롭다운 열림·닫힘 모션을 살짝 고급스럽게 다듬었습니다. 주소 검색창 맨 위의 집·회사·저장 칩도 한 줄로 정리했습니다. 9) 역지오코딩 주소에 섞이던 영문 찌꺼기를 걸러 냈습니다.",
+      k: ["가방 1개·2개·차", "3줄 위계", "눈 아이콘", "노랑 1포인트", "경로선 곡선", "글 붙여넣기·사진"] },
+    { t: "v4.5.161 업데이트 · 홈 픽 카드 3줄 정리 · 가방 표시 · 배지 색 구분 · 지도 빈 시트", d: "2026.12.24", n: false,
       b: "1) 홈 픽 카드를 물건 이름, 출발→도착·거리·시간, 배지와 금액의 3줄로 정리하고 썸네일을 86px로 키워 한눈에 읽히게 했습니다. 2) 배지는 번개픽(주황), 오늘 중(파랑), 내일(차분한 회청색), 진행중(회색)으로 색을 나눠 0.1초에 구분됩니다. 3) 금액과 시간 숫자의 자간을 쫀쫀하게 다듬어 8,010원과 15분 안이 또렷하게 붙어 보입니다. 4) 카드 오른쪽 아래에 가방 아이콘과 담은 수를 두었고, 내가 담은 픽은 진한 네이비 가방으로 채워집니다. 목록에서는 아이콘만 보여 주고, 카드를 누르면 상세에서 쓱 담기·수락하기로 이어집니다. 5) 두 손 썸네일을 큰 택배 상자와 두 손바닥이 받치는 그림으로 새로 그렸습니다. 6) 픽존 지도에서 픽이 없을 때 흰 시트가 화면을 덮지 않도록 빈 카드 끝까지만 낮게 깔리게 고쳤고, 지도 탭에 다시 들어오면 시트 높이가 기본으로 돌아옵니다. 7) 픽 잡기·픽존 지도 탭을 한 번 더 누르면 맨 위로 부드럽게 올라가 새로고침하거나 내 위치로 돌아갑니다. 8) 예시 보기를 눌렀을 때 현재 반경에 예시 픽이 없으면 반경을 전체로 넓혀 바로 보여 드립니다.",
       k: ["3줄 픽 카드", "가방 담음 표시", "배지 색 구분", "두 손 썸네일", "지도 빈 시트", "탭 재탭"] },
     { t: "v4.5.160 업데이트 · 100억 시그니처 카드 — 한 손·두 손·차량 · 초미니 배지 · 담음 N · 번개픽 500m", d: "2026.12.24", n: false,
@@ -14553,7 +14556,7 @@ try {
     const go = document.getElementById("l53-go");
     const inp = document.getElementById("line53-input");
     if (mic) mic.setAttribute("aria-label", on ? "듣는 중 · 다시 누르면 멈춰요" : "말로 입력 · 보조");
-    if (go) go.textContent = on ? "↑" : "자동 입력";
+    if (go) go.textContent = on ? "↑" : "글 붙여넣기";
     if (!form) return;
     form.classList.toggle("rec", !!on);
     try { document.body.classList.toggle("vp-inline61", !!on); } catch (e) {}
@@ -15475,7 +15478,7 @@ try {
 
   function shareSafeKakao() {
     if (!safeLinkUrl) { showToast("먼저 안심 링크를 만들어 주세요.", "alert"); return; }
-    if (navigator.share) { navigator.share({ title: "픽런 배송 현황", text: safeShareText(), url: safeLinkUrl }).catch(() => {}); return; }
+    if (navigator.share) { navigator.share({ title: "픽런 배송 현황", text: safeShareText().replace("\n" + safeLinkUrl, ""), url: safeLinkUrl }).catch(() => {}); return; }
     copyText(safeLinkUrl);
     showToast("카카오톡에 붙여넣을 링크를 복사했어요", "honey");
   }
@@ -15488,7 +15491,7 @@ try {
 
   function shareSafeMore() {
     if (!safeLinkUrl) { showToast("먼저 안심 링크를 만들어 주세요.", "alert"); return; }
-    if (navigator.share) { navigator.share({ title: "픽런 배송 현황", text: safeShareText(), url: safeLinkUrl }).catch(() => {}); return; }
+    if (navigator.share) { navigator.share({ title: "픽런 배송 현황", text: safeShareText().replace("\n" + safeLinkUrl, ""), url: safeLinkUrl }).catch(() => {}); return; }
     copyText(safeLinkUrl);
     showToast("안심 링크를 복사했어요 · 메신저에 붙여넣기", "honey");
   }
@@ -15878,7 +15881,7 @@ try {
   function shareInviteMore() {
     if (!inviteLink) { createInvite(); return; }
     if (navigator.share) {
-      navigator.share({ title: "픽런 친구추천", text: inviteShareText(), url: inviteLink }).catch(() => {});
+      navigator.share({ title: "픽런 친구추천", text: inviteShareText().replace("\n" + inviteLink, ""), url: inviteLink }).catch(() => {});
       return;
     }
     copyText(inviteShareText());
@@ -15889,7 +15892,7 @@ try {
     if (!inviteLink) { createInvite(); return; }
     
     if (navigator.share) {
-      navigator.share({ title: "픽런 친구추천", text: inviteShareText(), url: inviteLink }).catch(() => {});
+      navigator.share({ title: "픽런 친구추천", text: inviteShareText().replace("\n" + inviteLink, ""), url: inviteLink }).catch(() => {});
       return;
     }
     copyText(inviteShareText());
@@ -20921,7 +20924,7 @@ try {
     var btn = $("line53-form") && $("line53-form").querySelector(".l53-go");
     if (btn) { btn.textContent = "채우는 중"; btn.disabled = true; }
     var done = function () {
-      if (btn) { btn.textContent = "자동 입력"; btn.disabled = false; }
+      if (btn) { btn.textContent = "글 붙여넣기"; btn.disabled = false; }
       showLine53Summary(text);
     };
     try {
@@ -23687,7 +23690,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.161") + " · 캐시 pickrun-shell-v161";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.162") + " · 캐시 pickrun-shell-v162";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -25772,7 +25775,7 @@ try {
 
     }
     qa("#line53-form .l53-go").forEach(function (b) {
-      if (b.textContent.trim() !== "자동 입력") b.textContent = "자동 입력";
+      if (b.textContent.trim() !== "글 붙여넣기") b.textContent = "글 붙여넣기";
     });
     qa(".line53-hint, .michint70").forEach(function (el) { el.style.display = "none"; });
     var login = q("#tab-mypickgo .my71-login");
@@ -28052,7 +28055,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45161", "네이버페이": "/static/banks/naverpay.svg?v=45161", "토스페이": "/static/banks/tosspay.svg?v=45161" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45162", "네이버페이": "/static/banks/naverpay.svg?v=45162", "토스페이": "/static/banks/tosspay.svg?v=45162" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28062,7 +28065,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45161";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45162";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28522,9 +28525,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45161"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45161"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45161" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45162"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45162"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45162" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28540,7 +28543,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45161") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45162") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28552,8 +28555,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45161", "네이버페이": "/static/banks/naverpay.svg?v=45161", "토스페이": "/static/banks/tosspay.svg?v=45161" };
-      var src = map[nm] || "/static/logo.svg?v=45161";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45162", "네이버페이": "/static/banks/naverpay.svg?v=45162", "토스페이": "/static/banks/tosspay.svg?v=45162" };
+      var src = map[nm] || "/static/logo.svg?v=45162";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30313,8 +30316,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45161", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45161", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45162", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45162", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -42660,5 +42663,525 @@ try {
   try {
     if (window.PR_COLOR_TOKENS_160) window.PR_COLOR_TOKENS_161 = window.PR_COLOR_TOKENS_160;
     document.documentElement.setAttribute("data-color-unity", "161");
+  } catch (e) {}
+})();
+
+/*@@PR147:SCRIPT:146:@@*/
+/* v4.5.162 — 가방 시그니처 썸네일 · 카드 3줄 위계 · 눈 아이콘 · 노랑 1포인트 · 자동입력 수정
+   · 경로선 곡선 · 이동수단 순서/화살표 ↑ · 드롭다운 모션 · 탭 페이드 · 재탭 가드 · 주소 정리
+   (스쿨님 2026-12-24 확정 · 최소 변경 · 기존 블록 무수정 · 새 블록만 추가) */
+(function () {
+  "use strict";
+  window.__v162 = true;
+
+  function byId(id) { return document.getElementById(id); }
+  function esc162(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function n162(v) { var x = Number(v); return isFinite(x) ? x : 0; }
+  function findCall162(id) {
+    var want = String(id || "");
+    if (!want) return null;
+    try {
+      var l = window.__v100HomeList || [];
+      for (var i = 0; i < l.length; i++) if (l[i] && String(l[i].id) === want) return l[i];
+    } catch (e) {}
+    try {
+      var a = (typeof allCalls !== "undefined" && allCalls) ? allCalls : (window.allCalls || []);
+      for (var j = 0; j < a.length; j++) if (a[j] && String(a[j].id) === want) return a[j];
+    } catch (e2) {}
+    return null;
+  }
+  function cardId162(card) {
+    try {
+      var oc = card.getAttribute("onclick") || "";
+      var m = oc.match(/openCallSheet\('([^']+)'\)/);
+      if (m) return m[1];
+      return card.getAttribute("data-cid") || "";
+    } catch (e) { return ""; }
+  }
+
+  /* ══ ① 썸네일 SVG 패밀리 — 차분한 먹색 #333D4B · stroke 1.8 · round ══
+     한 손 = 가방 1개 · 두 손 = 가방 2개 나란히 · 차량(·수평) = 자동차 */
+  var SVG162 = {
+    hand: '<svg class="v160-svg v162-svg" data-k162="hand" viewBox="0 0 32 32" fill="none" stroke="#333D4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M8.2 11.6h15.6l1.2 12.6a2.1 2.1 0 0 1-2.1 2.3H9.1a2.1 2.1 0 0 1-2.1-2.3l1.2-12.6Z"/><path d="M12 11.4V9.6a4 4 0 0 1 8 0v1.8"/></svg>',
+    two: '<svg class="v160-svg v162-svg" data-k162="two" viewBox="0 0 32 32" fill="none" stroke="#333D4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M6.4 12.8h7.2l.65 8.6a1.7 1.7 0 0 1-1.7 1.9H7.45a1.7 1.7 0 0 1-1.7-1.9l.65-8.6Z"/><path d="M7.9 12.7v-1.5a2.1 2.1 0 0 1 4.2 0v1.5"/><path d="M18.4 12.8h7.2l.65 8.6a1.7 1.7 0 0 1-1.7 1.9h-5.1a1.7 1.7 0 0 1-1.7-1.9l.65-8.6Z"/><path d="M19.9 12.7v-1.5a2.1 2.1 0 0 1 4.2 0v1.5"/></svg>',
+    car: '<svg class="v160-svg v162-svg" data-k162="car" viewBox="0 0 32 32" fill="none" stroke="#333D4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M4.4 19.8v-4.5l2.5-.9 2.8-4.5h9.3l3.4 4.6 4.6.8a1.5 1.5 0 0 1 1.2 1.5v3"/><path d="M12.7 10.1v4.2M20 10.1l2.7 4.2"/><circle cx="10.1" cy="20" r="2.2" fill="#F4F6F8"/><circle cx="22.4" cy="20" r="2.2" fill="#F4F6F8"/></svg>'
+  };
+  /* 오른쪽 아래 — 연회색 #8B95A1 눈 선 SVG (읽기 전용) */
+  var EYE162 = '<svg class="v162-eye-svg" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M2.7 12S6.1 5.9 12 5.9 21.3 12 21.3 12 17.9 18.1 12 18.1 2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+  window.v162EyeSvg = EYE162;
+
+  function decoCard162(card) {
+    try {
+      if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
+      if (!card.classList.contains("v160-card")) return;
+      /* 썸네일: 사진 없는 픽만 가방 1개 · 가방 2개 · 자동차 */
+      var kind = card.getAttribute("data-kind") || "hand";
+      var thumb = card.querySelector(".v160-thumb");
+      if (thumb && !thumb.classList.contains("has-photo")) {
+        var want = kind === "two" ? "two" : ((kind === "car" || kind === "level") ? "car" : "hand");
+        var cur = thumb.querySelector(".v162-svg");
+        if (!cur || cur.getAttribute("data-k162") !== want) {
+          var old = thumb.querySelector(".v160-svg");
+          if (old) {
+            old.outerHTML = SVG162[want];
+            var nsvg = thumb.querySelector(".v162-svg");
+            if (nsvg) nsvg.setAttribute("data-k162", want);
+          }
+        }
+      }
+      /* 2줄 메타: 출발 → 도착 · 여기서 100m (올라온 시간 삭제) */
+      var meta = card.querySelector(".v151-meta");
+      var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
+      if (mtxt && !mtxt.querySelector(".v162-here") && !mtxt.querySelector(".v162-dist")) {
+        var fromEl = mtxt.querySelector(".v151-from");
+        var toEl = mtxt.querySelector(".v151-to");
+        var distEl = mtxt.querySelector(".v151-dist");
+        var f = fromEl ? String(fromEl.textContent || "").trim() : "";
+        var t = toEl ? String(toEl.textContent || "").trim() : "";
+        var d = distEl ? String(distEl.textContent || "").trim() : "";
+        if (!d) {
+          try {
+            var cc = findCall162(cardId162(card));
+            var dd = cc && (typeof window.prDist100 === "function") ? window.prDist100(cc) : null;
+            if (dd && dd.m) d = dd.mTxt || "";
+          } catch (e0) {}
+        }
+        var h = "";
+        if (f) h += '<b class="v151-from">' + esc162(f) + '</b>';
+        if (f && t) h += ' <i class="v151-ar" aria-hidden="true">→</i> ';
+        if (t) h += '<b class="v151-to">' + esc162(t) + '</b>';
+        if (d) {
+          if (h) h += ' <i class="v151-sep" aria-hidden="true">·</i> ';
+          h += '<span class="v162-here">여기서</span> <b class="v162-dist">' + esc162(d) + '</b>';
+        }
+        if (h) mtxt.innerHTML = h;
+      }
+      /* 3줄 번개픽 — 배지 옆 '15분 내 도착' 작게 (11px) */
+      var l3 = card.querySelector(".cc-l3");
+      if (l3) {
+        var isFast = card.getAttribute("data-badge") === "fast";
+        var eta = l3.querySelector(".v162-fast-eta");
+        if (isFast) {
+          var bd = l3.querySelector(".v160-badge.b-fast");
+          var mm = bd ? (String(bd.textContent || "").match(/(\d+)\s*분/) || []) : [];
+          var mins = mm[1] ? Number(mm[1]) : 0;
+          if (!mins) {
+            try { var cf = findCall162(cardId162(card)); if (cf && n162(cf.fast_target_min) > 0) mins = n162(cf.fast_target_min); } catch (e1) {}
+          }
+          if (!mins) mins = 15;
+          var txt = mins + "분 내 도착";
+          var r = l3.querySelector(".v160-r");
+          if (!eta) {
+            eta = document.createElement("span");
+            eta.className = "v162-fast-eta";
+            try { eta.setAttribute("data-v85fs", "1"); } catch (e0b) {}
+            if (r && r.parentNode === l3) l3.insertBefore(eta, r.nextSibling);
+            else {
+              var net = l3.querySelector(".cc-net74");
+              if (net && net.parentNode === l3) l3.insertBefore(eta, net);
+              else l3.appendChild(eta);
+            }
+          } else if (r && r.parentNode === l3 && eta.previousSibling !== r) {
+            l3.insertBefore(eta, r.nextSibling);
+          }
+          if (eta.textContent !== txt) eta.textContent = txt;
+          /* v85 최소 12px 인라인 강제(sweepLegibility85)를 건너뛰고 11px 유지 */
+          try {
+            if (eta.getAttribute("data-v85fs") !== "1") eta.setAttribute("data-v85fs", "1");
+            if (eta.style && eta.style.fontSize) eta.style.removeProperty("font-size");
+          } catch (e2) {}
+        } else if (eta) {
+          eta.remove();
+        }
+      }
+      /* 오른쪽 아래 — 눈 아이콘 + 숫자 */
+      var bagEl = card.querySelector(".v161-bag");
+      if (bagEl && !bagEl.querySelector(".v162-eye-svg")) {
+        var nEl = bagEl.querySelector(".v161-bag-n");
+        var cnt = nEl ? String(nEl.textContent || "0") : "";
+        if (!cnt) {
+          var sig = String(bagEl.getAttribute("data-sig") || "").split("|")[0];
+          cnt = /^\d+$/.test(sig) ? sig : "0";
+        }
+        bagEl.innerHTML = EYE162 + '<b class="v161-bag-n">' + esc162(cnt) + '</b>';
+      }
+    } catch (e) {}
+  }
+  function decoAll162() {
+    try {
+      var list = byId("call-list");
+      if (!list) return;
+      var cards = list.querySelectorAll(".call-card.v2");
+      for (var i = 0; i < cards.length; i++) decoCard162(cards[i]);
+    } catch (e) {}
+  }
+  window.prDeco162 = decoAll162;
+  try {
+    var _rc162 = window.renderCalls;
+    if (typeof _rc162 === "function" && !_rc162.__v162) {
+      var wrap162 = function () {
+        var out = _rc162.apply(this, arguments);
+        setTimeout(decoAll162, 0);
+        setTimeout(decoAll162, 70);
+        setTimeout(decoAll162, 200);
+        setTimeout(decoAll162, 420);
+        return out;
+      };
+      wrap162.__v162 = 1;
+      window.renderCalls = wrap162;
+    }
+  } catch (e) {}
+
+  /* ══ ② [P0 801] 픽 올리기 1단계 빈 입력칸에서 [글 붙여넣기] 탭 — 자판 강제 호출 금지 ══ */
+  try {
+    var _l53go162 = window.line53Go;
+    if (typeof _l53go162 === "function" && !_l53go162.__v162) {
+      var w53 = function () {
+        var form = byId("line53-form");
+        if (form && form.classList.contains("rec")) return _l53go162.apply(this, arguments);
+        var inp = byId("line53-input");
+        var text = String((inp && inp.value) || "").trim();
+        if (text.length < 4) {
+          try { if (typeof showToast === "function") showToast("먼저 카톡·문자 내용을 붙여넣어 주세요", "alert", 2200); } catch (e) {}
+          try { if (inp && document.activeElement === inp) inp.blur(); } catch (e2) {}
+          return;
+        }
+        return _l53go162.apply(this, arguments);
+      };
+      w53.__v162 = 1;
+      window.line53Go = w53;
+    }
+  } catch (e) {}
+
+  /* ══ ③ 지도 경로선 — 출발 → 도착 두 점만 부드러운 곡선(arc) · 내 위치 점 분리 ══ */
+  function distM162(a, b) {
+    try { if (typeof gpsDistanceM === "function") return gpsDistanceM(a[0], a[1], b[0], b[1]); } catch (e) {}
+    return 0;
+  }
+  function pathLen162(pts) {
+    var s = 0;
+    for (var i = 1; i < pts.length; i++) s += distM162(pts[i - 1], pts[i]);
+    return s;
+  }
+  function arc162(a, b, n) {
+    var lat1 = Number(a[0]), lng1 = Number(a[1]), lat2 = Number(b[0]), lng2 = Number(b[1]);
+    var mid = [(lat1 + lat2) / 2, (lng1 + lng2) / 2];
+    var cos = Math.cos((mid[0] * Math.PI) / 180) || 0.9;
+    var dx = (lng2 - lng1) * cos, dy = (lat2 - lat1);
+    var len = Math.sqrt(dx * dx + dy * dy) || 1e-9;
+    var nx = -dy / len, ny = dx / len;
+    var side = 1;
+    try {
+      var f = (typeof gpsFix === "function") ? gpsFix() : null;
+      if (f && f.lat != null) {
+        var fx = (f.lng - mid[1]) * cos, fy = (f.lat - mid[0]);
+        var proj = fx * nx + fy * ny;
+        if (Math.abs(proj) > 1e-12) side = proj > 0 ? -1 : 1;   /* 내 위치 파란 점 반대쪽으로 휘게 */
+      }
+    } catch (e) {}
+    var bulge = Math.min(0.22 * len, 0.004);
+    var cLng = mid[1] + (nx * side * bulge) / cos;
+    var cLat = mid[0] + (ny * side * bulge);
+    var pts = [];
+    n = n || 16;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, u = 1 - t;
+      pts.push([+(u * u * lat1 + 2 * u * t * cLat + t * t * lat2).toFixed(6),
+                +(u * u * lng1 + 2 * u * t * cLng + t * t * lng2).toFixed(6)]);
+    }
+    return pts;
+  }
+  window.v162Arc = arc162;
+  try {
+    var _pp70 = window.prPath70;
+    if (typeof _pp70 === "function" && !_pp70.__v162) {
+      var path70 = function (pair) {
+        try {
+          if (!pair || pair.length !== 2 || !pair[0] || !pair[1]) return _pp70.apply(this, arguments);
+          var a = pair[0], b = pair[1];
+          var hit = (typeof window.pr70CachedRoute === "function") ? window.pr70CachedRoute(a, b) : null;
+          if (hit && hit.length >= 2) {
+            var straight = distM162(a, b), road = pathLen162(hit);
+            if (straight && road / straight >= 1.35) return hit;   /* 실제 도로 경로는 그대로 */
+          }
+          return arc162(a, b, 16);
+        } catch (e) { return _pp70.apply(this, arguments); }
+      };
+      path70.__v162 = 1;
+      window.prPath70 = path70;
+    }
+  } catch (e) {}
+  /* 미니 지도 — 내 위치 → 출발 파란 점선(gpsLine) 제거: 출발 → 도착 두 점만 */
+  function noGps162(fn) {
+    var w = function (el, from, to, opts) {
+      var o = opts ? Object.assign({}, opts) : {};
+      o.gpsLine = false;
+      return fn.call(this, el, from, to, o);
+    };
+    w.__v162 = 1;
+    return w;
+  }
+  try {
+    if (typeof window.renderMiniMap === "function" && !window.renderMiniMap.__v162) window.renderMiniMap = noGps162(window.renderMiniMap);
+  } catch (e) {}
+  try {
+    if (typeof window.renderKakaoMini === "function" && !window.renderKakaoMini.__v162) window.renderKakaoMini = noGps162(window.renderKakaoMini);
+  } catch (e) {}
+
+  /* 상세·전체 지도 간이 SVG( buildMap135 ) — 내 위치→출발 점선 제거 + 출발→도착 곡선 교체 */
+  function svgNS162(tag) { return document.createElementNS("http://www.w3.org/2000/svg", tag); }
+  function arcifySvg162() {
+    var svgs = document.querySelectorAll('svg[aria-label="내 위치에서 출발지와 도착지까지 경로 지도"]');
+    for (var s = 0; s < svgs.length; s++) {
+      var svg = svgs[s];
+      if (svg.getAttribute("data-v162-arc") === "1") continue;
+      var lines = Array.prototype.slice.call(svg.querySelectorAll("line"));
+      if (!lines.length) continue;
+      var chain = null, chainW = null, route = null, routeW = null;
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        var st = String(ln.getAttribute("stroke") || "").toUpperCase();
+        var wd = String(ln.getAttribute("stroke-width") || "");
+        var ds = String(ln.getAttribute("stroke-dasharray") || "");
+        if (st === "#032456" && ds && ds.indexOf("7.5") >= 0) chain = ln;
+        else if (st === "#032456" && wd === "5" && !ds) route = ln;
+        else if (st === "#FFFFFF" && wd === "9") routeW = ln;
+        else if (st === "#FFFFFF" && wd === "6.5") chainW = ln;
+      }
+      if (!route) continue;
+      var x1 = +route.getAttribute("x1"), y1 = +route.getAttribute("y1");
+      var x2 = +route.getAttribute("x2"), y2 = +route.getAttribute("y2");
+      var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var nx = -dy / len, ny = dx / len, side = 1;
+      try {
+        var me = svg.querySelector(".v138-me-dot");
+        if (me) {
+          var mx = +me.getAttribute("cx"), my = +me.getAttribute("cy");
+          var proj = ((mx - (x1 + x2) / 2) * nx) + ((my - (y1 + y2) / 2) * ny);
+          if (Math.abs(proj) > 0.5) side = proj > 0 ? -1 : 1;
+        }
+      } catch (e) {}
+      var k = Math.min(0.26 * len, 46);
+      var cx = ((x1 + x2) / 2) + nx * side * k;
+      var cy = ((y1 + y2) / 2) + ny * side * k;
+      var d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+      var pW = svgNS162("path"), pN = svgNS162("path");
+      pW.setAttribute("d", d); pW.setAttribute("fill", "none"); pW.setAttribute("stroke", "#FFFFFF");
+      pW.setAttribute("stroke-width", "9"); pW.setAttribute("stroke-linecap", "round"); pW.setAttribute("opacity", "0.92");
+      pW.setAttribute("class", "v162-route-curve");
+      pN.setAttribute("d", d); pN.setAttribute("fill", "none"); pN.setAttribute("stroke", "#032456");
+      pN.setAttribute("stroke-width", "5"); pN.setAttribute("stroke-linecap", "round");
+      pN.setAttribute("class", "v162-route-curve");
+      var first = svg.firstChild;
+      svg.insertBefore(pW, first);
+      svg.insertBefore(pN, pW.nextSibling);
+      var kill = [route, routeW, chain, chainW];
+      for (var j = 0; j < kill.length; j++) { try { if (kill[j] && kill[j].parentNode) kill[j].parentNode.removeChild(kill[j]); } catch (e2) {} }
+      svg.setAttribute("data-v162-arc", "1");
+    }
+  }
+  /* 메인 지도 — 경로가 있을 때 내 위치 파란 점이 출발·도착과 겹치면(70m) 파란 점 숨김 */
+  function syncGpsDot162() {
+    var tab = byId("tab-map");
+    if (!tab) return;
+    var near = false;
+    try {
+      if (typeof myRoute !== "undefined" && myRoute && myRoute.from && myRoute.to) {
+        var f = (typeof gpsFix === "function") ? gpsFix() : null;
+        if (f && f.lat != null) {
+          var a = geoForPlace(myRoute.from), b = geoForPlace(myRoute.to);
+          if (gpsDistanceM(f.lat, f.lng, a.lat, a.lng) < 70 || gpsDistanceM(f.lat, f.lng, b.lat, b.lng) < 70) near = true;
+        }
+      }
+    } catch (e) {}
+    if (tab.classList.contains("v162-gps-near") !== near) tab.classList.toggle("v162-gps-near", near);
+  }
+
+  /* ══ ④ 지도 이동수단 드롭다운 — 도보 → 자동차 → 대중교통 → 오토바이 → 자전거 ══ */
+  var MODE_ORDER162 = ["walk", "car", "transit", "moto", "bike"];
+  function reorderModePop162() {
+    var pop = byId("m46-mode-pop");
+    if (!pop) return;
+    var btns = pop.querySelectorAll("button[data-m]");
+    if (btns.length < 2) return;
+    var cur = [];
+    for (var i = 0; i < btns.length; i++) cur.push(btns[i].getAttribute("data-m"));
+    if (cur.join(",") === MODE_ORDER162.join(",")) return;
+    for (var k = 0; k < MODE_ORDER162.length; k++) {
+      var b = pop.querySelector('button[data-m="' + MODE_ORDER162[k] + '"]');
+      if (b) pop.appendChild(b);
+    }
+  }
+  try {
+    var _tkr162 = window.toggleKrDD;
+    if (typeof _tkr162 === "function" && !_tkr162.__v162) {
+      var wkr = function (kind) {
+        var r = _tkr162.apply(this, arguments);
+        try {
+          if (kind === "mode") {
+            var pop = byId("kr-pop");
+            if (pop) {
+              for (var k = 0; k < MODE_ORDER162.length; k++) {
+                var b = pop.querySelector('button[data-v="' + MODE_ORDER162[k] + '"]');
+                if (b) pop.appendChild(b);
+              }
+            }
+          }
+        } catch (e) {}
+        return r;
+      };
+      wkr.__v162 = 1;
+      window.toggleKrDD = wkr;
+    }
+  } catch (e) {}
+
+  /* 809 — 지도 이동수단 드롭다운이 위로 열리면(드롭업) 버튼 화살표 180° 회전 */
+  function syncDropup162() {
+    var btn = byId("m46-mode"), pop = byId("m46-mode-pop");
+    if (!btn || !pop) return;
+    var open = !pop.classList.contains("hidden") && !pop.classList.contains("v162-pop-out");
+    var up = false;
+    if (open) {
+      try {
+        var br = btn.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+        up = pr.bottom <= br.top + 4;
+      } catch (e) {}
+      if (pop.classList.contains("v162-dropup-pop") !== up) pop.classList.toggle("v162-dropup-pop", up);
+    }
+    if (btn.classList.contains("v162-dropup") !== (open && up)) btn.classList.toggle("v162-dropup", open && up);
+  }
+
+  /* 드롭다운 닫힘 0.15s 페이드아웃 — hidden 이 붙는 순간 잠깐 붙잡아 재생 */
+  var reduce162 = false;
+  try { reduce162 = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+  function watchPop162(pop) {
+    if (!pop || pop.__v162Obs) return;
+    pop.__v162Obs = 1;
+    var wasOpen = !pop.classList.contains("hidden");
+    try {
+      var mo = new MutationObserver(function () {
+        if (pop.__v162Closing) return;
+        var hidden = pop.classList.contains("hidden");
+        if (!hidden) { wasOpen = true; if (pop.classList.contains("v162-pop-out")) pop.classList.remove("v162-pop-out"); return; }
+        if (hidden && wasOpen) {
+          wasOpen = false;
+          if (reduce162) return;
+          pop.__v162Closing = true;
+          pop.classList.remove("hidden");
+          pop.classList.add("v162-pop-out");
+          setTimeout(function () {
+            pop.classList.remove("v162-pop-out");
+            pop.classList.add("hidden");
+            pop.__v162Closing = false;
+          }, 150);
+        }
+      });
+      mo.observe(pop, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) {}
+  }
+  function watchPops162() {
+    watchPop162(byId("kr-pop"));
+    watchPop162(byId("sort-pop"));
+    watchPop162(byId("m46-mode-pop"));
+  }
+
+  /* ══ ⑤ [810] 픽존 지도 탭 재탭 — 900ms 쿨타임 · 이미 내 위치 50m 안이면 토스트·시트 리셋 금지 ══ */
+  var lastMapReTap162 = 0;
+  try {
+    var _sw162 = window.switchTab;
+    if (typeof _sw162 === "function" && !_sw162.__v162) {
+      var sw162 = function (name) {
+        var mt = byId("tab-map");
+        var onMapBefore = !!(String(name) === "map" && mt && !mt.classList.contains("hidden") && window.__prPage === "map");
+        if (onMapBefore) {
+          var now = Date.now();
+          if (now - lastMapReTap162 < 900) return;        /* ① 연타 쿨타임 900ms */
+          lastMapReTap162 = now;
+          var near = false;
+          try {
+            var f = (typeof gpsFix === "function") ? gpsFix() : null;
+            var c = null;
+            try { if (typeof prKMap !== "undefined" && prKMap && prKMap.getCenter) { var kc = prKMap.getCenter(); c = { lat: kc.getLat(), lng: kc.getLng() }; } } catch (e1) {}
+            try { if (!c && typeof prMap !== "undefined" && prMap && prMap.getCenter) { var lc = prMap.getCenter(); c = { lat: lc.lat, lng: lc.lng }; } } catch (e2) {}
+            if (f && f.lat != null && c && typeof gpsDistanceM === "function") near = gpsDistanceM(f.lat, f.lng, c.lat, c.lng) <= 50;
+          } catch (e3) {}
+          if (near) {
+            /* ② 이미 내 위치 반경(50m) 안 — 재토스트·시트 높이 강제 리셋 금지 (새로고침만) */
+            var sheet = byId("m46-sheet");
+            var snapCls = sheet ? sheet.className : "";
+            var snapH = sheet ? sheet.style.getPropertyValue("--sheet-h") : "";
+            var snapHeight = sheet ? sheet.style.height : "";
+            var snapTrans = sheet ? sheet.style.transform : "";
+            var origGo = window.prGoMyLocation;
+            try { window.prGoMyLocation = function () {}; } catch (e4) {}
+            try { return _sw162.apply(this, arguments); }
+            finally {
+              try { window.prGoMyLocation = origGo; } catch (e5) {}
+              try {
+                if (sheet) {
+                  sheet.className = snapCls;
+                  if (snapH) sheet.style.setProperty("--sheet-h", snapH); else sheet.style.removeProperty("--sheet-h");
+                  sheet.style.height = snapHeight || "";
+                  sheet.style.transform = snapTrans || "";
+                }
+              } catch (e6) {}
+            }
+          }
+        }
+        return _sw162.apply(this, arguments);
+      };
+      sw162.__v162 = 1;
+      window.switchTab = sw162;
+    }
+  } catch (e) {}
+
+  /* ══ ⑥ 역지오코딩 주소 영문 찌꺼기 필터 ('1033 Wee 28828' → '1033') ══ */
+  function cleanAddr162(s) {
+    return String(s || "").replace(/\s+/g, " ").trim().split(" ").filter(function (t) {
+      return t && !/[A-Za-z]/.test(t);
+    }).join(" ");
+  }
+  window.v162CleanAddr = cleanAddr162;
+  try {
+    var _afRev162 = window.af75LeafletRev;
+    if (typeof _afRev162 === "function" && !_afRev162.__v162) {
+      var wrev = function (lat, lng, cb) {
+        return _afRev162.call(this, lat, lng, function (v) {
+          try {
+            if (v) {
+              ["road", "jibun", "addr"].forEach(function (k) { if (v[k]) v[k] = cleanAddr162(v[k]); });
+            }
+          } catch (e) {}
+          try { cb(v); } catch (e2) {}
+        });
+      };
+      wrev.__v162 = 1;
+      window.af75LeafletRev = wrev;
+    }
+  } catch (e) {}
+
+  /* ══ 감시 타이머 ══ */
+  function tick162() {
+    try { if (document.body && !document.body.classList.contains("req-on")) decoAll162(); } catch (e) {}
+    try { reorderModePop162(); } catch (e2) {}
+    try { syncDropup162(); } catch (e3) {}
+    try { watchPops162(); } catch (e4) {}
+    try { syncGpsDot162(); } catch (e5) {}
+    try { arcifySvg162(); } catch (e6) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick162);
+  else tick162();
+  setTimeout(tick162, 350);
+  setTimeout(tick162, 900);
+  setTimeout(tick162, 1800);
+  setInterval(tick162, 260);
+
+  /* 색 통일 토큰 162 */
+  try {
+    if (window.PR_COLOR_TOKENS_161) window.PR_COLOR_TOKENS_162 = window.PR_COLOR_TOKENS_161;
+    document.documentElement.setAttribute("data-color-unity", "162");
   } catch (e) {}
 })();

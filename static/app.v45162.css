@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45161") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45162") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45161") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45162") format("woff2");
   }
   
 
@@ -28050,4 +28050,317 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
   height: var(--sheet-h, 300px) !important;
   min-height: 0 !important;
   max-height: 44dvh !important;
+}
+
+/*@@PR147:STYLE:145:@@*/
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.162 — 가방 시그니처 썸네일(#333D4B) · 카드 3줄 위계 · 눈 아이콘 · 노랑 1포인트
+   · 라벨 [글 붙여넣기]/[사진] · 드롭다운 0.22s/0.15s 모션 · 위로 열림 화살표 ↑
+   · 메인 탭 0.28s 페이드 · 토스트 슬레이트 · 빈 화면 보조 버튼 (최소 변경)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 홈 카드: 숨구멍 확대(상하 16px · 3줄 gap 6px) · 제목 15.5px/500 ── */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card {
+  min-height: 118px !important;
+  padding: 16px 16px 16px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-main {
+  gap: 6px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-title,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-title {
+  font-size: 15.5px !important;
+  font-weight: 500 !important;
+  color: #191F28 !important;
+}
+/* 썸네일 가방 1개 · 가방 2개 · 자동차 (#333D4B · stroke 1.8 · round) */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-svg.v162-svg {
+  width: 32px !important;
+  height: 32px !important;
+  flex: 0 0 32px !important;
+  display: block !important;
+}
+/* 2줄 메타: 출발 → 도착 · 여기서 100m (숫자만 진하게) — 올라온 시간 삭제 */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: clip !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-from,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-to {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-weight: 500 !important;
+  color: #6B7680 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-from { flex-shrink: 3 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-to { flex-shrink: 1 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-ar,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-sep {
+  flex: 0 0 auto !important;
+  font-style: normal !important;
+  color: #B0B8C1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-here {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-weight: 400 !important;
+  color: #6B7680 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-dist {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-weight: 700 !important;
+  color: #191F28 !important;
+  font-size: 12.5px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v160-ago { display: none !important; }
+/* 3줄 번개픽 — 번개픽 틴트 배지만 강조 + 옆에 '15분 내 도착' 작게(11px · 연한 일반 글씨) */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-fast {
+  font-size: 0 !important;
+  gap: 2px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-fast::after {
+  content: "번개픽";
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em !important;
+  color: #EA580C !important;
+  white-space: nowrap !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .v162-fast-eta {
+  display: inline-flex !important;
+  align-items: center !important;
+  order: 2 !important;
+  flex: 0 0 auto !important;
+  margin: 0 4px 0 4px !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em !important;
+  color: #8B95A1 !important;
+  white-space: nowrap !important;
+  font-variant-numeric: proportional-nums !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .cc-net74 { order: 3 !important; }
+/* 오른쪽 아래 — 심플한 연회색 눈 모양 선 SVG + 숫자 (읽기 전용 유지) */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag {
+  gap: 2px !important;
+  right: 15px !important;
+  bottom: 14px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag .v162-eye-svg {
+  width: 19px !important;
+  height: 19px !important;
+  display: block !important;
+  flex: 0 0 19px !important;
+}
+
+/* ── ② 노랑 1포인트 복귀 — 자주 가는 동네 시트 [추가] (#FEBC0B + #032456) ── */
+#pr-dong-sheet .pd145-add-row #pr-dong-add-btn {
+  background: #FEBC0B !important;
+  color: #032456 !important;
+  font-weight: 800 !important;
+}
+#pr-dong-sheet .pd145-add-row #pr-dong-add-btn:active {
+  background: #F3B400 !important;
+}
+
+/* ── ③ 친구추천 시트 — '2시간 우선 매칭권' 단일 #032456 ── */
+#invite-modal .inv-set .inv-perk .v140-fast,
+#invite-modal .inv-set .inv-perk .v140-rest {
+  color: #032456 !important;
+}
+
+/* ── ④ 픽 올리기 1단계 라벨 [글 붙여넣기] · [사진] ── */
+#tab-request .line53 .l53-go {
+  padding: 0 10px !important;
+  font-size: 12.5px !important;
+  letter-spacing: -0.03em !important;
+  white-space: nowrap !important;
+}
+#tab-request #scanpick-btn.l53-cam,
+#scanpick-btn.l53-cam {
+  width: auto !important;
+  min-width: 44px !important;
+  height: 38px !important;
+  flex: 0 0 auto !important;
+  padding: 0 8px !important;
+  gap: 3px !important;
+}
+#tab-request .line53 .l53-cam .v162-cam-t { font-size: 11.5px !important; }
+#scanpick-btn.l53-cam .v162-cam-t {
+  display: inline !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.03em !important;
+  color: #191F28 !important;
+  white-space: nowrap !important;
+}
+
+/* ── ⑤ 드롭다운 모션 0.22s 열림 / 0.15s 닫힘 · 위로 열림 화살표 ↑ ── */
+@keyframes v162DropIn {
+  from { opacity: 0; transform: scale(0.96) translateY(-6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes v162DropInUp {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes v162DropOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.96) translateY(-6px); }
+}
+@keyframes v162DropOutUp {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.96) translateY(6px); }
+}
+#kr-pop:not(.hidden),
+#sort-pop:not(.hidden),
+.v594-mode-pop:not(.hidden) {
+  transform-origin: top center !important;
+  animation: v162DropIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  will-change: transform, opacity;
+}
+#kr-pop.v162-dropup-pop:not(.hidden),
+#sort-pop.v162-dropup-pop:not(.hidden),
+.v594-mode-pop.v162-dropup-pop:not(.hidden) {
+  transform-origin: bottom center !important;
+  animation: v162DropInUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+#kr-pop.v162-pop-out,
+#sort-pop.v162-pop-out,
+.v594-mode-pop.v162-pop-out {
+  animation: v162DropOut 0.15s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  pointer-events: none !important;
+}
+#kr-pop.v162-dropup-pop.v162-pop-out,
+#sort-pop.v162-dropup-pop.v162-pop-out,
+.v594-mode-pop.v162-dropup-pop.v162-pop-out {
+  animation: v162DropOutUp 0.15s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+#m46-mode .ln-ic {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transform-origin: 50% 50% !important;
+}
+#m46-mode.v162-dropup .ln-ic {
+  transform: rotate(180deg) !important;
+}
+
+/* ── ⑥ 메인 탭 전환 — 과하지 않은 0.28s 페이드 ── */
+@keyframes v162PageFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.app-main > section.page-in {
+  animation: v162PageFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* ── ⑦ 804 정리 — 홈 빈 화면 [반경 넓혀 보기] 흰 테두리 보조 버튼 · 토스트 슬레이트 ── */
+#tab-calls #call-list .empty-sign .es-act:not(.ghost) {
+  background: #FFFFFF !important;
+  color: #191F28 !important;
+  border: 1px solid #D5DBE3 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+#tab-calls #call-list .empty-sign .es-act:not(.ghost) .duo {
+  --i1: #191F28 !important;
+  --i2: #191F28 !important;
+  color: #191F28 !important;
+}
+#toast.toast, .toast {
+  background: rgba(15, 23, 42, 0.88) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+  backdrop-filter: blur(10px) saturate(140%) !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22) !important;
+}
+
+/* ── ⑧ 주소 검색 상단 [집 | 회사 | 저장 ›] 1줄 — 연회색 안내 글씨 + 최소 포인트 ── */
+#af75 .v591-af-chips {
+  gap: 6px !important;
+  align-items: center !important;
+  padding: 0 0 8px !important;
+}
+#af75 .v591-af-chip {
+  height: 32px !important;
+  padding: 0 11px !important;
+  border: 1px solid #E5E8EB !important;
+  background: #FAFBFC !important;
+  color: #4E5968 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  gap: 4px !important;
+}
+#af75 .v591-af-chip svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 14px !important;
+  color: #6B7680 !important;
+}
+#af75 .v591-af-chip.star svg {
+  color: #8A6A00 !important;
+  fill: none !important;
+}
+#af75 .v591-af-chip .v162-chip-go {
+  color: #8B95A1 !important;
+  font-weight: 600 !important;
+  margin-left: 1px !important;
+}
+#af75 .v591-af-chip.on {
+  background: #191F28 !important;
+  border-color: #191F28 !important;
+  color: #FFFFFF !important;
+}
+
+/* ── ⑨ 접근성: 움직임 줄이기 존중 ── */
+@media (prefers-reduced-motion: reduce) {
+  .app-main > section.page-in { animation: none !important; }
+  #kr-pop:not(.hidden), #sort-pop:not(.hidden), .v594-mode-pop:not(.hidden),
+  #kr-pop.v162-pop-out, #sort-pop.v162-pop-out, .v594-mode-pop.v162-pop-out { animation: none !important; }
+  #m46-mode .ln-ic { transition: none !important; }
+}
+
+/* v4.5.162 — 경로가 있을 때 내 위치 파란 점이 출발·도착과 겹치면 파란 점만 분리(숨김) */
+#tab-map.v162-gps-near .pr-gps { display: none !important; }
+#tab-map.v162-gps-near .leaflet-marker-icon:has(.pr-gps) { display: none !important; }
+
+/* v4.5.162 — 360px 좁은 화면: 번개픽 배지 + '15분 내 도착' + 금액 한 줄 유지(줄바꿈·잘림 0) */
+@media (max-width: 380px) {
+  #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card {
+    padding: 16px 14px 16px 14px !important;
+    gap: 10px !important;
+  }
+  #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 {
+    padding-right: 26px !important;
+  }
+  #tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-fast {
+    padding: 0 5px !important;
+    gap: 1px !important;
+  }
+  #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .v162-fast-eta {
+    margin: 0 1px 0 2px !important;
+    letter-spacing: -0.05em !important;
+  }
+  #tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-fast::after {
+    letter-spacing: -0.04em !important;
+  }
+  #tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag .v162-eye-svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex: 0 0 17px !important;
+  }
+  #tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag {
+    right: 12px !important;
+    bottom: 12px !important;
+  }
 }
