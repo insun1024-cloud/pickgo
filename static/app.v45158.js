@@ -36,14 +36,14 @@
 /*@@PR147:SCRIPT:11:@@*/
   /* v4.5.65 10원 단위 — 서버 round10과 같은 규칙(3,471→3,470 · 3,115→3,120).
      본 스크립트보다 먼저 정의해 두어 첫 렌더에서도 1원 단위가 나오지 않습니다. */
-  /* v4.5.157 — 픽러너 실수령 단일 계산 함수(서버 _net = round10(price - price*0.11)와 1원까지 동일 · half-up) */
+  /* v4.5.158 — 픽러너 실수령 단일 계산 함수(서버 _net = round10(price - price*0.11)와 1원까지 동일 · half-up) */
   function v565Net(price) {
     var p = Math.max(0, Math.round(Number(price) || 0));
     var v = p - p * 0.11;
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.157");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.158");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7578,7 +7578,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45157", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45158", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8167,7 +8167,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45157" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45158" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -9791,9 +9791,13 @@ try {
     saveBoundary(next);
     try { window.__prQuietBoundary = false; } catch (e) {}
     const lab = nextHome >= 99999 ? "전체" : (nextHome >= 1000 ? (nextHome / 1000) + "km" : nextHome + "m");
+    /* v4.5.158 — 토스트 한 줄 잘림 수정 + 지도에서는 빈 카드와 같은 실제 반경 숫자(boundaryLabel)로 표기 */
+    var onMapTab158 = false;
+    try { var tm158 = document.getElementById("tab-map"); onMapTab158 = !!(tm158 && !tm158.classList.contains("hidden")); } catch (e) {}
+    var lab158 = onMapTab158 ? boundaryLabel(boundaryRadius) : lab;
     try { if (typeof refreshPicks === "function") refreshPicks(); } catch (e) {}
     setTimeout(function () {
-      try { showToast(`반경을 ${lab}로 넓혔어요` + (nextHome >= 99999 ? " · 김포·검단 전체 픽을 보여 드려요" : ""), "honey"); } catch (e) {}
+      try { showToast("반경을 " + lab158 + "로 넓혔어요", "honey"); } catch (e) {}
     }, 700);
   }
 
@@ -10060,7 +10064,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45157" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45158" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12675,7 +12679,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.157 업데이트 · 공유 창 정리 · 지도 대청소 · 부드러운 시트 모션", d: "2026.12.23", n: true,
+    { t: "v4.5.158 업데이트 · 홈·지도 중복 대청소 · 토스트 잘림·지도 핀 겹침 수정 · 탭바 정리", d: "2026.12.23", n: true,
+      b: "1) 홈 맨 위에서 똑같은 뜻으로 쌓여 있던 안내 3줄을 걷어내 출발·도착과 필터, 목록 머리만 남기고 목록이 바로 시작되게 했습니다. 도착지 옆 숫자도 실제 목록 건수와 섞이지 않게 정리했습니다. 2) 홈 카드 상하 여백을 한 칸 더 키워 제목·금액과 거리·경로가 한눈에 읽히게 했습니다. 3) 픽존 지도에서 선택한 픽을 위쪽 배너와 아래 카드에서 두 번 보여 주던 중복 배너를 숨겨 지도가 넓게 보이고, 선택한 픽은 아래 카드 한 곳에서만 확인합니다. 4) 지도 반경을 넓힐 때 토스트 문구가 잘리지 않게 짧게 다듬고, 실제로 넓어진 반경 숫자와 빈 화면 안내를 똑같이 맞췄습니다. 5) 지도에서 출발·도착 말풍선과 내 위치 파란 점이 서로 겹치지 않게 위·옆으로 비켜 세웠습니다(모든 지도). 6) 하단 탭바 활성 알약 위의 작은 노란 점을 없애고, 슬라이딩 알약의 위·아래 간격을 1px 오차 없이 정중앙으로 맞췄습니다.",
+      k: ["홈 중복 3줄 정리", "카드 여유 여백", "지도 중복 배너 제거", "토스트 잘림 수정", "지도 핀 겹침 수정", "탭바 노란 점 제거"] },
+    { t: "v4.5.157 업데이트 · 공유 창 정리 · 지도 대청소 · 부드러운 시트 모션", d: "2026.12.23", n: false,
       b: "1) 친구에게 픽런 추천하기 창의 [링크 복사]가 큰 네이비 박스 안에서 글씨가 잘려 깨지던 문제를 고쳐, 다른 네 개 공유 아이콘과 똑같은 48×48 둥근 사각형 타일과 아래 별도 라벨로 가지런히 맞췄습니다. 2) 픽존 지도에서 한꺼번에 네이비로 겹쳐 있던 버튼을 정리해, [출발하기] 하나만 네이비 주버튼으로 남기고 상단의 중복 [픽 출발!] 배너는 숨겼으며 담김 버튼은 연회색으로 차분하게 바꿨습니다. 3) 지도 핀·카드·가방 바에서 금액이 2원씩 다르게 보이던 문제를 하나의 계산 함수로 통일해 어느 화면에서도 1원까지 똑같이 보여 줍니다. 4) 지도에서 가까이 겹치던 가격 핀·출발·도착·내 위치 표시가 서로 비키도록 배치하고, 반경 칩은 어떤 핀에도 가려지지 않게 맨 위에 올렸습니다. 5) 지도 아래 목록 시트를 손가락으로 밀 때 턱턱 끊기던 현상을 없애고, 속도에 따라 탄력 있게 튕기며 고무줄처럼 따라오는 부드러운 드래그로 바꿨습니다. 6) 이용 가이드를 닫을 때 뚝 사라지지 않고 0.28초 동안 부드럽게 사라지도록 다듬었습니다. 7) 홈과 지도의 이동수단·반경 필터의 아래 화살표만 코발트 블루로 톡 주어 어느 버튼을 누르는지 한눈에 보이게 했습니다. 8) 하단 탭바 가운데 [+] 올리기 버튼을 픽런 시그니처 골드 바탕과 딥네이비 + 로 반전해 다른 앱과 나란히 놓아도 픽런 색이 한눈에 남도록 했습니다.",
       k: ["공유 아이콘 정리", "지도 버튼 대청소", "금액 1원까지 일치", "핀 겹침 분리", "부드러운 시트 드래그", "가이드 닫기 모션", "필터 화살표 코발트", "올리기 골드 반전"] },
     { t: "v4.5.156 업데이트 · 핀포인트 마감 4건", d: "2026.12.23", n: false,
@@ -12973,7 +12980,7 @@ try {
     if (el) {
       el.innerHTML = NOTICE_ITEMS.map(n => `<div class="notice-item${n.n ? " new" : ""}">
         <b>${esc(n.t)}</b><span>${esc(n.b)}</span><span class="nd">${esc(n.d)}</span>
-      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.157")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
+      </div>`).join("") + `<div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>앱 버전 v${(window.APP_VERSION || "4.5.158")} (최신) · 새 버전이 나오면 여기서 알려드려요</div>`;
     }
     document.getElementById("notice-modal").classList.remove("hidden");
   }
@@ -18639,7 +18646,7 @@ try {
       var oneTo = document.getElementById("kr-one-to");
       if (oneTo) {
         var oneLabel = set ? krToText() : "도착지 검색";
-        if (set && nGo > 0) oneLabel += " · 픽 " + nGo + "건";
+        /* v4.5.158 — 도착지 라벨 건수 제거: 목록 머리의 실제 N건과 숫자 혼선 0 */
         oneTo.textContent = oneLabel;
         oneTo.classList.toggle("is-empty", !set);
       }
@@ -23578,7 +23585,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.157") + " · 캐시 pickrun-shell-v157";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.158") + " · 캐시 pickrun-shell-v158";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -27943,7 +27950,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45157", "네이버페이": "/static/banks/naverpay.svg?v=45157", "토스페이": "/static/banks/tosspay.svg?v=45157" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45158", "네이버페이": "/static/banks/naverpay.svg?v=45158", "토스페이": "/static/banks/tosspay.svg?v=45158" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -27953,7 +27960,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45157";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45158";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28413,9 +28420,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45157"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45157"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45157" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45158"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45158"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45158" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28431,7 +28438,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45157") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45158") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28443,8 +28450,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45157", "네이버페이": "/static/banks/naverpay.svg?v=45157", "토스페이": "/static/banks/tosspay.svg?v=45157" };
-      var src = map[nm] || "/static/logo.svg?v=45157";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45158", "네이버페이": "/static/banks/naverpay.svg?v=45158", "토스페이": "/static/banks/tosspay.svg?v=45158" };
+      var src = map[nm] || "/static/logo.svg?v=45158";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30204,8 +30211,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45157", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45157", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45158", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45158", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -40209,7 +40216,7 @@ try {
 })();
 
 
-/* v4.5.157 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
+/* v4.5.158 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
 (function () {
   "use strict";
 
@@ -40300,7 +40307,7 @@ try {
   };
 })();
 
-/* v4.5.157 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
+/* v4.5.158 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
 (function () {
   "use strict";
   function $150(id) { return document.getElementById(id); }
@@ -40461,7 +40468,7 @@ try {
 })();
 
 /*@@PR147:SCRIPT:138:IGlkPSJ2NDUxNTEtc2NyaXB0Ig==@@*/
-/* v4.5.157 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
+/* v4.5.158 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
 (function () {
   "use strict";
   window.__v151Slim = true;
@@ -40663,7 +40670,7 @@ try {
 })();
 
 /*@@PR147:SCRIPT:140:IGlkPSJ2NDUxNTQtc2NyaXB0Ig==@@*/
-/* v4.5.157 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
+/* v4.5.158 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
    ② 위치 권한 사전 안내 시트(시작하기·첫 나침반 탭 전 1회) ③ 올리기 2단계 정리(무엇을 보낼까요? 제목 · 입력칸 아래 빠른 버튼 · 사진 추가(선택) · 자세히 설정 1줄 접기 · 조용한 경고) */
 (function () {
   "use strict";
@@ -40709,7 +40716,7 @@ try {
     paintOb();
     buzz152(8);
   }
-  /* v4.5.157 — 닫을 때 0초 뚝(hidden) 대신 v152-ob-closing 0.28s 페이드아웃 뒤 hidden (prefers-reduced-motion 존중) */
+  /* v4.5.158 — 닫을 때 0초 뚝(hidden) 대신 v152-ob-closing 0.28s 페이드아웃 뒤 hidden (prefers-reduced-motion 존중) */
   function closeOb() {
     var el = $("v152-onboard");
     obOpen = false;
@@ -41132,7 +41139,7 @@ try {
   } catch (e) {}
 })();
 
-/* v4.5.157 — 공식 색 토큰 단일 진실 원천 + 지도 겹침/경로선/도착 핀 통일
+/* v4.5.158 — 공식 색 토큰 단일 진실 원천 + 지도 겹침/경로선/도착 핀 통일
    1) 색 토큰을 window.PR_COLOR_TOKENS_154로 노출 2) 숨긴 중복 반경 칩(m46-radius) 접근성 정리
    3) 지도 경로선 색은 prRouteColor()가 #032456 한 곳에서 내려줍니다(4곳 모두 weight 5 + 흰 외곽 2px). */
 (function () {
@@ -41149,7 +41156,7 @@ try {
   try { document.documentElement.setAttribute("data-color-unity", "154"); } catch (e) {}
 })();
 
-/* v4.5.157 — 대기업 디테일 마감 · 색 규칙 완성
+/* v4.5.158 — 대기업 디테일 마감 · 색 규칙 완성
    1) 홈·올리기 1단계 출발/도착 색 규칙 통일 — 미리보기 지도 경로선 #032456 + 흰 외곽 · 도착 핀 골드 + 네이비 1.5px 외곽선
    2) 상세 미니 지도(v135 SVG) 도착 말풍선 1.5px #032456 외곽선  3) 선택한 물건 배지 점 #032456
    4) 픽존 지도에서는 새로고침 토스트가 상단(검색창 아래)에 떠서 빈 카드 버튼과 겹치지 않음 */
@@ -41191,7 +41198,7 @@ try {
 })();
 
 
-/* v4.5.157 — 핀포인트 마감 4건
+/* v4.5.158 — 핀포인트 마감 4건
    1) 픽존 지도 선택 핀 딱 1개만 골드 말풍선 강조 (클릭·전환 때 sel 1개 유지)
    2) 하단 선택 카드 [상세 보기] 딥네이비 바탕 + 흰 글씨  3) [빠름] 배지 골드 강조
    4) 둘러보기 토스트 문구를 한 줄에 맞게 정리 */
@@ -41205,7 +41212,7 @@ try {
   };
 })();
 
-/* v4.5.157 — 공유창·지도대청소·애플모션·화살표
+/* v4.5.158 — 공유창·지도대청소·애플모션·화살표
    1) 지도 마커 겹침 분리 — 선택 핀 우선 · 출발/도착/내 위치/반경 칩/묶음 핀 회피 · 최소 간격 배치(--pp-ox/--pp-oy)
    2) 반경 칩 최상단 — Kakao overlay 1005 · Leaflet zIndexOffset 3000 (+ CSS 1200)
    3) m46 하단 시트 — height 고정 · GPU translate3d 드래그 · velocity flick · rubber-band · 0.28s 스프링 스냅
@@ -41518,4 +41525,55 @@ try {
       window.addEventListener("pointercancel", onCancel157);
     } catch (e) {}
   };
+})();
+
+/* v4.5.158 — 홈·지도 중복 대청소 · 토스트 잘림·지도 핀 겹침 수정 · 탭바 정리
+   1) 홈 상단 중복 3줄 숨김(CSS) · 도착지 라벨 건수 표기 제거 → 목록 머리 실제 N건과 100% 일치
+   2) 지도 반경 넓힘 토스트 — 지도에서는 빈 카드와 같은 실제 반경 숫자(boundaryLabel)로 한 줄 표기
+   3) 지도 출발(위 26px) · 도착(아래 26px) · 내 위치(정중앙) 분리(CSS) — 카카오 지도 · Leaflet 동일
+   4) 탭바 활성 알약 노란 점 제거 · 알약 상하 칼대칭 정중앙(CSS) */
+(function () {
+  "use strict";
+  try { document.documentElement.setAttribute("data-color-unity", "158"); } catch (e) {}
+  window.PR_COLOR_TOKENS_158 = window.PR_COLOR_TOKENS_157 || {
+    navy: "#032456", gold: "#FEBC0B", goldSoft: "#FFF4D6", goldInk: "#8A5A00",
+    cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
+    surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
+  };
+
+  /* 지도 출발·도착 말풍선과 내 위치 점이 서로 겹치지 않는지 실측 확인 */
+  window.prPinSep158 = function () {
+    try {
+      var tab = document.getElementById("tab-map");
+      if (!tab || tab.classList.contains("hidden")) return false;
+      var host = document.getElementById("kakao-map");
+      if (!host || !host.querySelector(".pr-bub.to")) host = document.getElementById("leaflet-map");
+      if (!host) return false;
+      var to = host.querySelector(".pr-bub.to"), from = host.querySelector(".pr-bub.from"),
+          gps = host.querySelector(".pr-gps i") || host.querySelector(".pr-gps");
+      if (!to) return false;
+      var r = function (el) { return el ? el.getBoundingClientRect() : null; };
+      var rt = r(to), rf = r(from), rg = r(gps);
+      var hit = function (a, b) { return !!(a && b) && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom); };
+      var res = { toGps: hit(rt, rg), fromGps: hit(rf, rg), fromTo: hit(rf, rt) };
+      window.__v158PinSep = res;
+      return !res.toGps && !res.fromGps && !res.fromTo;
+    } catch (e) { return false; }
+  };
+
+  function watch158() { try { window.prPinSep158(); } catch (e) {} }
+  try {
+    var prevRender158 = window.renderMap;
+    if (typeof prevRender158 === "function" && !prevRender158.__v158) {
+      var wrapped158 = function () {
+        var out = prevRender158.apply(this, arguments);
+        setTimeout(watch158, 80);
+        setTimeout(watch158, 420);
+        return out;
+      };
+      wrapped158.__v158 = 1;
+      window.renderMap = wrapped158;
+    }
+  } catch (e) {}
+  try { setTimeout(watch158, 700); setTimeout(watch158, 1800); } catch (e) {}
 })();
