@@ -50,7 +50,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.162"
+APP_VERSION = "4.5.163"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -1710,7 +1710,7 @@ AI_RULE_TOPICS = (
      "· 경고 1회 −1.0 · 최근 30일 무사고면 감점 회복 · 95점 이상 우수 픽러너"),
     ("혜택", ("쿠폰", "초대", "추천", "스탬프", "우선 매칭", "황금", "혜택", "500원 무료"),
      "혜택은 이렇게 받아요.\n"
-     "· 친구 초대: 친구가 첫 픽을 마치면 나도·친구도 안심이용료 500원 무료 + 2시간 우선 매칭권\n"
+     "· 친구 초대: 친구가 첫 픽을 마치면 나도·친구도 안심이용료 3회 무료(총 1,500원) — 500원 무료 쿠폰 3장, 30일 안에 사용\n"
      "· 스탬프 5회 → 2시간 우선 매칭권 + 황금 픽러너 배지 · 쿠폰함에서 할인 쿠폰을 확인하세요."),
     ("고객센터", ("고객센터", "상담원", "문의", "채팅 접수", "사람"),
      "고객센터는 앱 내 채팅·문자로 24시간 접수해요.\n"
@@ -1877,7 +1877,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v162";
+const CACHE_NAME = "pickrun-shell-v163";
 const SHELL = [
   "/",
   "/terms",
@@ -1998,7 +1998,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45162"
+SEED_VERSION = "45163"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -3898,7 +3898,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45162.css", "/static/app.v45162.js",
+        _gz_bundle = request.path in ("/static/app.v45163.css", "/static/app.v45163.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -7575,7 +7575,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45162') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45163') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7634,7 +7634,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45162">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45163">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -8775,7 +8775,8 @@ def toggle_autopay():
 # ══════════════════════════════════════════════════════════════════════
 # v4.5.22 스탬프 보상 · 친구추천 보상 — 회사 비용 0원 구조
 #   스탬프 5회  → 2시간 집중 우선 매칭권 + 황금 픽러너 배지
-#   친구추천 첫 픽 완료 → 양쪽 동시 [안심이용료 500원 무료 + 2시간 우선 매칭권]
+#   친구추천 첫 픽 완료 → 양쪽 동시 [안심이용료 3회 무료(총 1,500원)] — 500원 무료 쿠폰 3장(30일)
+#   (v4.5.163: 초대 보상에서 2시간 우선 매칭권 신규 발급 중단 · 스탬프 보상은 그대로)
 #   (기존 `안심이용료 500원 면제 쿠폰` 적자 문구는 스탬프에서 완전히 뺐습니다)
 # ══════════════════════════════════════════════════════════════════════
 PRIORITY_PASS_SEC = 2 * 60 * 60
@@ -8960,16 +8961,29 @@ def _grant_priority_hold(conn, uid, source, now=None):
     )
 
 
+INVITE_REWARD_COUPONS = 3          # v4.5.163 친구 초대 → 안심이용료 500원 무료 쿠폰 3장(총 1,500원)
+INVITE_REWARD_DAYS = 30
+INVITE_REWARD_NOTE = "친구추천 첫 픽 완료 · 안심이용료 3회 무료(총 1,500원)"
+
+
+def _invite_reward_payload():
+    """v4.5.163 친구 초대 보상 — 기존 필드(safe_fee·priority_min·both_sides) 호환 유지 + 쿠폰 3장 필드 추가.
+    2시간 우선 매칭권은 새로 발급하지 않습니다(기존 priority_passes 테이블·컬럼은 그대로 보존)."""
+    return {"safe_fee": 500, "coupons": INVITE_REWARD_COUPONS, "total": 500 * INVITE_REWARD_COUPONS,
+            "valid_days": INVITE_REWARD_DAYS, "priority_min": 0, "both_sides": True}
+
+
 def _grant_invite_rewards(conn, inv, now=None):
-    """초대받은 친구의 첫 픽 완료 순간 — 초대한 사람·친구 양쪽에 동시 지급 (1회)."""
+    """초대받은 친구의 첫 픽 완료 순간 — 초대한 사람·친구 양쪽에 안심이용료 500원 무료 쿠폰 3장을 동시 지급 (1회).
+    v4.5.163: 2시간 우선 매칭권 신규 발급 중단(초대 혜택은 안심이용료 3회 무료로 통합)."""
     now = now or int(time.time())
     if not inv or inv["reward_given"] or not inv["invited_uid"]:
         return False
     for uid in (inv["owner_id"], inv["invited_uid"]):
         if not uid:
             continue
-        _grant_coupon(conn, uid, "친구추천 첫 픽 완료 · 안심이용료 500원 무료", now)
-        _grant_priority_hold(conn, uid, "invite", now)
+        for _ in range(INVITE_REWARD_COUPONS):
+            _grant_coupon(conn, uid, INVITE_REWARD_NOTE, now)
     conn.execute(
         "UPDATE invites SET first_pick_done = 1, waiver_owner = 1, waiver_invited = 1, reward_given = 1 WHERE code = ?",
         (inv["code"],),
@@ -9003,8 +9017,8 @@ def invite_new():
                      (code, uid, int(time.time())))
         conn.commit()
         return jsonify(ok=True, code=code, link=f"/?invite={code}",
-                       rule="친구가 첫 픽을 실제 완료하면 둘 다 [안심이용료 500원 무료 + 2시간 우선 매칭권]",
-                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True})
+                       rule="친구가 첫 픽을 실제 완료하면 둘 다 [안심이용료 3회 무료(총 1,500원)]",
+                       reward=_invite_reward_payload())
     finally:
         conn.close()
 
@@ -9039,8 +9053,8 @@ def invite_claim():
         owner = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (row["owner_id"],)).fetchone()
         return jsonify(ok=True, code=code, joined=True,
                        owner_nick=(owner["nickname"] if owner else "이웃"),
-                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True},
-                       message="초대장을 받았어요 · 첫 픽을 완료하면 둘 다 [안심이용료 500원 무료 + 2시간 우선 매칭권]")
+                       reward=_invite_reward_payload(),
+                       message="초대장을 받았어요 · 첫 픽을 완료하면 둘 다 [안심이용료 3회 무료(총 1,500원)]")
     finally:
         conn.close()
 
@@ -9070,8 +9084,8 @@ def invite_complete():
         _grant_invite_rewards(conn, row)
         conn.commit()
         return jsonify(ok=True, first_pick_done=True, waiver={"owner": True, "invited": True},
-                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True},
-                       message="첫 픽 완료 확인 · 둘 다 [안심이용료 500원 무료 + 2시간 우선 매칭권] 지급")
+                       reward=_invite_reward_payload(),
+                       message="첫 픽 완료 확인 · 둘 다 [안심이용료 3회 무료(총 1,500원)] 지급")
     finally:
         conn.close()
 
@@ -9151,7 +9165,7 @@ def invite_peek():
         return jsonify(ok=True, code=code,
                        owner_nick=(owner["nickname"] if owner else "이웃"),
                        mine=(row["owner_id"] == current_uid()),
-                       reward={"safe_fee": 500, "priority_min": 120, "both_sides": True})
+                       reward=_invite_reward_payload())
     finally:
         conn.close()
 

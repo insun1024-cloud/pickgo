@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45162") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45163") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45162") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45163") format("woff2");
   }
   
 
@@ -28362,5 +28362,89 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
   #tab-calls#tab-calls #call-list .call-card.v2.v160-card .v161-bag {
     right: 12px !important;
     bottom: 12px !important;
+  }
+}
+
+/*@@PR147:STYLE:147:@@*/
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.163 — 2톤 입체 썸네일 · 금액 왼쪽 칼정렬 · 경유 한 줄 · 초대 혜택 통합
+   (기존 승인 화면·기능은 그대로 두고 이번 판의 확정 4건만 최소 변경)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 홈 카드 썸네일 — 48 뷰박스 2톤 입체(바닥 그림자·접힘선·은은한 음영·유리창·허브) 36px 표시 ── */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-svg.v162-svg {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  display: block !important;
+}
+
+/* ── ② 금액 왼쪽 칼정렬 — 금액 먼저, 배지는 금액 오른쪽 (모든 카드 금액 왼쪽 X 일직선) ── */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .cc-net74 {
+  order: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .v160-r {
+  order: 2 !important;
+  margin-left: 6px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 .v160-r .v160-badge {
+  margin-right: 0 !important;
+}
+/* 번개픽 — 금액·배지 한 줄, '15분 내 도착'은 배지 바로 아래 같은 왼쪽 선에 */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card[data-badge="fast"] .cc-l3 {
+  display: grid !important;
+  grid-template-columns: auto auto 1fr !important;
+  column-gap: 6px !important;
+  row-gap: 2px !important;
+  align-items: center !important;
+  justify-content: start !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card[data-badge="fast"] .cc-l3 > .cc-net74 {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  order: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card[data-badge="fast"] .cc-l3 > .v160-r {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  order: 2 !important;
+  margin-left: 0 !important;
+  justify-self: start !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card[data-badge="fast"] .cc-l3 > .v162-fast-eta {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  order: 3 !important;
+  margin: 0 !important;
+  justify-self: start !important;
+  align-self: start !important;
+}
+
+/* ── ③ 홈 카드 2줄 — '경유' 배지는 숨겨 거리가 길어도 항상 한 줄 (상세 화면은 그대로 유지) ── */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v151-meta .v151-via {
+  display: none !important;
+}
+
+/* ── ④ 친구 초대 시트 — 안심이용료 3회 무료(총 1,500원) 단일 혜택 ── */
+#invite-modal .inv-set.v163-set .inv-perk.v163-perk-free {
+  padding: 15px 12px !important;
+  gap: 10px !important;
+}
+#invite-modal .inv-set .inv-perk .v163-t1 {
+  font-size: 15px !important;
+}
+#invite-modal .inv-set .inv-perk .v163-sub {
+  color: #6B7680 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  letter-spacing: -0.01em !important;
+  white-space: normal !important;
+  word-break: keep-all !important;
+  text-wrap: balance !important;
+}
+@media (max-width: 380px) {
+  #invite-modal .inv-set .inv-perk .v163-sub {
+    letter-spacing: -0.02em !important;
   }
 }

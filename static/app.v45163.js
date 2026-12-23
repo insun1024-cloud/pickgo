@@ -43,7 +43,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.162");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.163");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -6565,9 +6565,9 @@
         ? `<span class="cc-whenchip">${esc(dlText78 || (c.speed === "tomorrow" ? "내일 중" : "오늘 중"))}</span>` : "";
       
       const giftBand = false
-        ? `<button type="button" class="list-gift" onclick="openInviteQuick()" aria-label="친구 초대 혜택 보기 · 둘 다 500원 무료 + 2시간 우선 매칭권">
+        ? `<button type="button" class="list-gift" onclick="openInviteQuick()" aria-label="친구 초대 혜택 보기 · 둘 다 안심이용료 3회 무료(총 1,500원)">
             <span class="lg-gift" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-gift"/></svg></span>
-            <span>친구 초대하면 둘 다 500원 무료 + 2시간 우선 매칭권</span>
+            <span>친구 초대하면 둘 다 안심이용료 3회 무료(총 1,500원)</span>
             <span class="lg-go" aria-hidden="true">›</span>
           </button>`
         : "";
@@ -7588,7 +7588,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45162", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45163", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8177,7 +8177,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45162" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45163" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10074,7 +10074,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45162" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45163" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12689,7 +12689,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.162 업데이트 · 가방 시그니처 썸네일 · 3줄 위계 · 노랑 1포인트 · 자동 입력 수정", d: "2026.12.24", n: true,
+    { t: "v4.5.163 업데이트 · 2톤 입체 썸네일 · 금액 왼쪽 정렬 · 초대 혜택 통합", d: "2026.12.24", n: true,
+      b: "1) 홈 픽 카드 썸네일을 2톤 입체 일러스트로 다듬었습니다 — 바닥 그림자, 가방 입구 접힘선과 손잡이 점, 오른쪽 은은한 음영, 자동차 유리창과 바퀴 허브까지 100배 확대에도 깨지지 않는 순수 벡터입니다. 2) 모든 카드의 금액을 왼쪽에 칼같이 맞추고 배지는 금액 오른쪽으로 옮겼습니다. 번개픽은 금액과 배지를 한 줄에 두고 '15분 내 도착'을 배지 바로 아래에 붙였습니다. 3) 거리가 긴 픽에서 '경유' 표시가 혼자 다음 줄로 떨어지던 문제를 없애 홈 카드 둘째 줄을 항상 한 줄로 유지합니다. 상세 화면의 경유 정보는 그대로입니다. 4) 친구 초대 혜택을 안심이용료 3회 무료(총 1,500원) 하나로 통합했습니다 — 친구가 첫 픽을 완료하면 나도·친구도 500원 무료 쿠폰 3장을 30일 안에 받습니다.",
+      k: ["2톤 입체 썸네일", "금액 왼쪽 정렬", "번개픽 도착 시간", "경유 한 줄", "초대 혜택 통합", "안심이용료 3회 무료"] },
+    { t: "v4.5.162 업데이트 · 가방 시그니처 썸네일 · 3줄 위계 · 노랑 1포인트 · 자동 입력 수정", d: "2026.12.24", n: false,
       b: "1) 홈 픽 카드 썸네일을 차분한 먹색 선 가방 1개·가방 2개·자동차로 통일해 개수만 보고 한 손·두 손·차량을 0.1초에 구분합니다. 2) 카드 3줄을 담백하게 다듬었습니다 — 물건 이름은 15.5px 중간 굵기, 2줄은 출발 → 도착 · 여기서 100m(숫자만 진하고 굵게)로 올라온 시간을 걷어냈고, 3줄은 [번개픽] 배지 옆에 15분 내 도착을 작게 붙였습니다. 카드 숨구멍(줄 간격·상하 여백)도 넓혔습니다. 3) 오른쪽 아래는 심플한 회색 눈 아이콘 + 숫자로 바꿨습니다. 4) 자주 가는 동네 시트의 [추가] 등 가장 중요한 버튼 하나에 시그니처 골드 노랑을 되살렸고, 친구추천 혜택 제목은 단일 네이비로, 설명은 2시간 동안 새 픽 먼저 받기로 명확하게 바꿨습니다. 공유할 때 링크가 두 번 붙던 문제도 고쳤습니다. 5) 지도 경로선은 출발 → 도착 두 점만 부드러운 곡선으로 이어지게 정리하고, 내 위치 파란 점을 선이 지나가지 않게 분리했습니다. 6) 픽 올리기 1단계 버튼 이름을 [글 붙여넣기]·[사진]으로 바꾸고, 빈 칸에서 눌러도 자판이 튀어 올라 화면이 잘리던 버그를 고쳤습니다. 7) 지도 이동수단 드롭다운 순서를 도보 → 자동차 → 대중교통 → 오토바이 → 자전거로 정리했고, 위로 열릴 때 화살표가 위로 부드럽게 돌아갑니다. 8) 메인 탭 전환과 드롭다운 열림·닫힘 모션을 살짝 고급스럽게 다듬었습니다. 주소 검색창 맨 위의 집·회사·저장 칩도 한 줄로 정리했습니다. 9) 역지오코딩 주소에 섞이던 영문 찌꺼기를 걸러 냈습니다.",
       k: ["가방 1개·2개·차", "3줄 위계", "눈 아이콘", "노랑 1포인트", "경로선 곡선", "글 붙여넣기·사진"] },
     { t: "v4.5.161 업데이트 · 홈 픽 카드 3줄 정리 · 가방 표시 · 배지 색 구분 · 지도 빈 시트", d: "2026.12.24", n: false,
@@ -15818,7 +15821,7 @@ try {
   
   let inviteLink = "";
   let pendingInviteCode = "";
-  const INVITE_REWARD_TEXT = "안심이용료 500원 무료 + 2시간 우선 매칭권";
+  const INVITE_REWARD_TEXT = "안심이용료 3회 무료(총 1,500원)";
 
   function openInviteQuick() {
     
@@ -15965,8 +15968,8 @@ try {
     const title = document.getElementById("ref-banner-title");
     const sub = document.getElementById("ref-banner-sub");
     if (banner) banner.classList.add("invited");
-    if (title) title.textContent = `${name}님이 초대했어요 · 2시간 우선 매칭권`;
-    if (sub) sub.innerHTML = `첫 픽을 완료하면 <b>둘 다</b> 안심이용료 500원 무료 + 2시간 우선 매칭권`;
+    if (title) title.textContent = `${name}님이 초대했어요 · 안심이용료 3회 무료`;
+    if (sub) sub.innerHTML = `첫 픽을 완료하면 <b>둘 다</b> 안심이용료 3회 무료(총 1,500원)`;
     const badge = document.getElementById("auth-invite");
     const txt = document.getElementById("auth-invite-text");
     if (badge) badge.classList.remove("hidden");
@@ -16040,7 +16043,7 @@ try {
         const i = d.invites[0];
         if (!inviteLink) setInviteLink(inviteUrl(i.code));
         setText("invite-status", i.reward_given
-          ? "보상 지급 완료 · 둘 다 안심이용료 500원 무료 + 2시간 우선 매칭권을 받았어요"
+          ? "보상 지급 완료 · 둘 다 안심이용료 3회 무료(총 1,500원)를 받았어요"
           : "초대 0명 · 링크를 보내고 친구의 첫 픽을 기다리는 중이에요");
       }
     } catch (e) {  }
@@ -23690,7 +23693,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.162") + " · 캐시 pickrun-shell-v162";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.163") + " · 캐시 pickrun-shell-v163";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -28055,7 +28058,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45162", "네이버페이": "/static/banks/naverpay.svg?v=45162", "토스페이": "/static/banks/tosspay.svg?v=45162" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45163", "네이버페이": "/static/banks/naverpay.svg?v=45163", "토스페이": "/static/banks/tosspay.svg?v=45163" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28065,7 +28068,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45162";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45163";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28525,9 +28528,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45162"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45162"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45162" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45163"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45163"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45163" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28543,7 +28546,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45162") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45163") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28555,8 +28558,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45162", "네이버페이": "/static/banks/naverpay.svg?v=45162", "토스페이": "/static/banks/tosspay.svg?v=45162" };
-      var src = map[nm] || "/static/logo.svg?v=45162";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45163", "네이버페이": "/static/banks/naverpay.svg?v=45163", "토스페이": "/static/banks/tosspay.svg?v=45163" };
+      var src = map[nm] || "/static/logo.svg?v=45163";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30316,8 +30319,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45162", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45162", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45163", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45163", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -42705,9 +42708,9 @@ try {
   /* ══ ① 썸네일 SVG 패밀리 — 차분한 먹색 #333D4B · stroke 1.8 · round ══
      한 손 = 가방 1개 · 두 손 = 가방 2개 나란히 · 차량(·수평) = 자동차 */
   var SVG162 = {
-    hand: '<svg class="v160-svg v162-svg" data-k162="hand" viewBox="0 0 32 32" fill="none" stroke="#333D4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M8.2 11.6h15.6l1.2 12.6a2.1 2.1 0 0 1-2.1 2.3H9.1a2.1 2.1 0 0 1-2.1-2.3l1.2-12.6Z"/><path d="M12 11.4V9.6a4 4 0 0 1 8 0v1.8"/></svg>',
-    two: '<svg class="v160-svg v162-svg" data-k162="two" viewBox="0 0 32 32" fill="none" stroke="#333D4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M6.4 12.8h7.2l.65 8.6a1.7 1.7 0 0 1-1.7 1.9H7.45a1.7 1.7 0 0 1-1.7-1.9l.65-8.6Z"/><path d="M7.9 12.7v-1.5a2.1 2.1 0 0 1 4.2 0v1.5"/><path d="M18.4 12.8h7.2l.65 8.6a1.7 1.7 0 0 1-1.7 1.9h-5.1a1.7 1.7 0 0 1-1.7-1.9l.65-8.6Z"/><path d="M19.9 12.7v-1.5a2.1 2.1 0 0 1 4.2 0v1.5"/></svg>',
-    car: '<svg class="v160-svg v162-svg" data-k162="car" viewBox="0 0 32 32" fill="none" stroke="#333D4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M4.4 19.8v-4.5l2.5-.9 2.8-4.5h9.3l3.4 4.6 4.6.8a1.5 1.5 0 0 1 1.2 1.5v3"/><path d="M12.7 10.1v4.2M20 10.1l2.7 4.2"/><circle cx="10.1" cy="20" r="2.2" fill="#F4F6F8"/><circle cx="22.4" cy="20" r="2.2" fill="#F4F6F8"/></svg>'
+    hand: '<svg class="v160-svg v162-svg" data-k162="hand" viewBox="0 0 48 48" fill="none" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><ellipse cx="24" cy="41.5" rx="13.5" ry="2.3" fill="#D2DBE4"/><path d="M18.2 16.5V12.8c0-3.2 2.6-5.8 5.8-5.8s5.8 2.6 5.8 5.8v3.7" stroke="#333D4B" stroke-width="2.7" stroke-linecap="round"/><path d="M11.5 16h25a2.2 2.2 0 0 1 2.2 2l1.6 18.2a3.5 3.5 0 0 1-3.5 3.8H11.2a3.5 3.5 0 0 1-3.5-3.8L9.3 18a2.2 2.2 0 0 1 2.2-2Z" fill="#FFFFFF" stroke="#333D4B" stroke-width="2.1" stroke-linejoin="round"/><path d="M11.5 16h25a2.2 2.2 0 0 1 2.2 2l.35 3.8H8.95l.35-3.8a2.2 2.2 0 0 1 2.2-2Z" fill="#E3E9F0"/><path d="M31.5 22l1.6 17.8h3.7a3.4 3.4 0 0 0 3.4-3.6L38.9 22h-7.4Z" fill="#ECF0F5" opacity="0.7"/><path d="M9.1 22h29.8" stroke="#C7D2DE" stroke-width="1.3"/><circle cx="17.8" cy="19" r="1.4" fill="#333D4B"/><circle cx="30.2" cy="19" r="1.4" fill="#333D4B"/><path d="M16 32.5h10" stroke="#DCE3EC" stroke-width="2" stroke-linecap="round"/></svg>',
+    two: '<svg class="v160-svg v162-svg" data-k162="two" viewBox="0 0 48 48" fill="none" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><ellipse cx="14.5" cy="41.2" rx="9" ry="2" fill="#D2DBE4"/><ellipse cx="33.5" cy="41.2" rx="9" ry="2" fill="#D2DBE4"/><path d="M10.5 18.2v-2.4c0-2.2 1.8-4 4-4s4 1.8 4 4v2.4" stroke="#333D4B" stroke-width="2.4" stroke-linecap="round"/><path d="M7 18h15a1.6 1.6 0 0 1 1.6 1.5l1 17.2a2.4 2.4 0 0 1-2.4 2.6H6.8a2.4 2.4 0 0 1-2.4-2.6l1-17.2A1.6 1.6 0 0 1 7 18Z" fill="#E6ECF2" stroke="#333D4B" stroke-width="2" stroke-linejoin="round"/><path d="M6.2 22.8h16.6" stroke="#C3CEDB" stroke-width="1.2"/><circle cx="11.2" cy="20.4" r="1.15" fill="#333D4B"/><circle cx="17.8" cy="20.4" r="1.15" fill="#333D4B"/><path d="M29.5 18.2v-2.4c0-2.2 1.8-4 4-4s4 1.8 4 4v2.4" stroke="#333D4B" stroke-width="2.4" stroke-linecap="round"/><path d="M26 18h15a1.6 1.6 0 0 1 1.6 1.5l1 17.2a2.4 2.4 0 0 1-2.4 2.6H25.8a2.4 2.4 0 0 1-2.4-2.6l1-17.2A1.6 1.6 0 0 1 26 18Z" fill="#FFFFFF" stroke="#333D4B" stroke-width="2" stroke-linejoin="round"/><path d="M25.2 22.8h16.6" stroke="#CBD4DF" stroke-width="1.2"/><circle cx="30.2" cy="20.4" r="1.15" fill="#333D4B"/><circle cx="36.8" cy="20.4" r="1.15" fill="#333D4B"/><path d="M29.5 31.8h6" stroke="#DCE3EC" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    car: '<svg class="v160-svg v162-svg" data-k162="car" viewBox="0 0 48 48" fill="none" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><ellipse cx="24" cy="39" rx="18.5" ry="2.3" fill="#D2DBE4"/><path d="M6.2 28.2l3.3-9.8a3.6 3.6 0 0 1 3.4-2.4h16.4a3.6 3.6 0 0 1 3.1 1.7l3.7 5.8 4.6 1.2a2.4 2.4 0 0 1 1.8 2.3v5.6a2 2 0 0 1-2 2H6.2a2 2 0 0 1-2-2v-2.4a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke="#333D4B" stroke-width="2.1" stroke-linejoin="round"/><path d="M5 31.2h37.5v2a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 33.2v-2Z" fill="#E6ECF2"/><path d="M11.8 23.6l2-5.1h14.4l3 5.1H11.8Z" fill="#D7E1EC" stroke="#333D4B" stroke-width="1.4" stroke-linejoin="round"/><path d="M21.2 18.5v5.1" stroke="#333D4B" stroke-width="1.4"/><rect x="37.4" y="27.2" width="4" height="2.6" rx="1.1" fill="#B8C4D4"/><circle cx="14.2" cy="34.5" r="4.7" fill="#333D4B"/><circle cx="14.2" cy="34.5" r="2.1" fill="#E6ECF2"/><circle cx="34.2" cy="34.5" r="4.7" fill="#333D4B"/><circle cx="34.2" cy="34.5" r="2.1" fill="#E6ECF2"/></svg>'
   };
   /* 오른쪽 아래 — 연회색 #8B95A1 눈 선 SVG (읽기 전용) */
   var EYE162 = '<svg class="v162-eye-svg" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M2.7 12S6.1 5.9 12 5.9 21.3 12 21.3 12 17.9 18.1 12 18.1 2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
@@ -43183,5 +43186,35 @@ try {
   try {
     if (window.PR_COLOR_TOKENS_161) window.PR_COLOR_TOKENS_162 = window.PR_COLOR_TOKENS_161;
     document.documentElement.setAttribute("data-color-unity", "162");
+  } catch (e) {}
+})();
+
+/*@@PR147:SCRIPT:148:@@*/
+/* v4.5.163 — 2톤 입체 썸네일 · 금액 왼쪽 칼정렬 · 경유 한 줄 · 초대 혜택 안심이용료 3회 무료
+   (기존 승인 화면·기능은 그대로 두고 이번 판의 확정 4건만 반영) */
+(function () {
+  "use strict";
+  window.__v163 = true;
+  window.v163InviteReward = "안심이용료 3회 무료(총 1,500원)";
+  /* 금액 왼쪽 칼정렬 · 번개픽 도착 시간은 CSS가 정렬을 맡고,
+     카드가 다시 그려질 때 표식만 다시 맞춰 줍니다. */
+  function syncV163() {
+    try {
+      var list = document.getElementById("call-list");
+      if (!list) return;
+      var cards = list.querySelectorAll(".call-card.v2.v160-card");
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].getAttribute("data-v163") !== "1") cards[i].setAttribute("data-v163", "1");
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncV163);
+  else syncV163();
+  setTimeout(syncV163, 400);
+  setTimeout(syncV163, 1200);
+  /* 색 통일 토큰 163 */
+  try {
+    if (window.PR_COLOR_TOKENS_162) window.PR_COLOR_TOKENS_163 = window.PR_COLOR_TOKENS_162;
+    document.documentElement.setAttribute("data-color-unity", "163");
   } catch (e) {}
 })();
