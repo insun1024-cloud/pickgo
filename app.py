@@ -50,7 +50,7 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.159"
+APP_VERSION = "4.5.160"
 
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
@@ -419,6 +419,81 @@ WALK_ONLY_MESSAGE = (
     "도보·자전거로 한 손에 들 수 있는 5kg 이하만 맡길 수 있어요"
     "(큰 짐은 용달·택배를 이용해 주세요)"
 )
+# v4.5.160 번개픽(+1,000원) 500m · 목표 시간 규칙 (2026-12-24 확정)
+#   500m 이하 → 도보·자전거·오토바이·차량 모두 수락 가능
+#   500m 초과 → 도보 수락 자동 차단 · 내 수단 예상 소요 ≤ 목표 시간인 수단만 수락
+#   수락 전 취소 분쟁 0%를 위해 애초에 늦을 수단은 못 잡게 서버·클라 이중 가드
+FAST_WALK_LIMIT_M = 500
+FAST_WALK_OVER_MESSAGE = "500m 초과 번개픽은 자전거·오토바이·차량만 잡을 수 있어요"
+FAST_TARGET_DEFAULT_MIN = 15
+FAST_TARGET_CHOICES = (10, 15, 20, 30)
+FAST_TRANSIT_FACTOR = {"walk": 1.0, "transit": 0.78, "car": 0.34, "moto": 0.40, "bike": 0.52, "kick": 0.44}
+
+
+def fast_pick_target(row):
+    """번개픽 여부와 목표 도착 시간(분). 목표 미입력 번개픽은 기본 15분."""
+    try:
+        is_fast = bool(int(row["flash"] or 0) or int(row["fast_run"] or 0) or int(row["urgent"] or 0))
+    except (KeyError, IndexError, TypeError, ValueError):
+        is_fast = False
+    if not is_fast:
+        return False, 0
+    try:
+        target = int(row["fast_target_min"] or 0)
+    except (KeyError, IndexError, TypeError, ValueError):
+        target = 0
+    if target <= 0:
+        target = FAST_TARGET_DEFAULT_MIN
+    return True, target
+
+
+def fast_pick_block(row, transit, pickup_m=0.0, mode_eta_min=0, eta_min=0):
+    """번개픽 500m·목표 시간 가드 — 막히면 (blocked_code, 안내문)을 돌려줍니다.
+
+    pickup_m: 카드에 보이는 내 위치→픽업지 거리(m). 없으면 near_m으로 보수 계산.
+    mode_eta_min: 내 이동수단의 예상 소요(분, 상세 시트 표시값). 없으면 거리·수단 계수로 계산.
+    """
+    is_fast, target = fast_pick_target(row)
+    if not is_fast:
+        return "", ""
+    try:
+        if int(row["level_carry"] or 0):
+            return "", ""   # 차량 수평 운반은 기존 '차량만 수락' 규칙이 먼저 막습니다.
+    except (KeyError, IndexError, TypeError, ValueError):
+        pass
+    try:
+        pm = float(pickup_m or 0)
+    except (TypeError, ValueError):
+        pm = 0.0
+    if pm <= 0:
+        try:
+            pm = float(row["near_m"] or 0)
+        except (KeyError, IndexError, TypeError, ValueError):
+            pm = 0.0
+    transit = str(transit or "walk")
+    if transit == "walk" and pm > FAST_WALK_LIMIT_M:
+        return "fast_walk_500", FAST_WALK_OVER_MESSAGE
+    eta = 0
+    try:
+        me = int(mode_eta_min or 0)
+    except (TypeError, ValueError):
+        me = 0
+    if me > 0:
+        eta = me
+    else:
+        try:
+            em = int(eta_min or 0)
+        except (TypeError, ValueError):
+            em = 0
+        if em > 0:
+            eta = em
+        elif pm > 0:
+            walk_min = max(1, int(round(pm / 67.0)))
+            fac = FAST_TRANSIT_FACTOR.get(transit, 1.0)
+            eta = max(1, int(round(walk_min * fac)))
+    if target > 0 and eta > target:
+        return "fast_target_eta", f"예상 {eta}분 소요 · 목표 {target}분 안에 도착 가능한 수단으로만 잡을 수 있어요"
+    return "", ""
 # v4.5.95 요금 정합성 — 최저 3,400원 하한선 고정. 1km 이상 출퇴근·예약 픽 -500원 특가도
 # 최저 3,400원 밑으로 내려가지 않게 잠급니다(Math.max(3400, ...)). 서버·프론트 같은 기준.
 COMMUTE_FLEX_MIN_FEE = 3400
@@ -1802,7 +1877,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v159";
+const CACHE_NAME = "pickrun-shell-v160";
 const SHELL = [
   "/",
   "/terms",
@@ -1923,7 +1998,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "4588"
+SEED_VERSION = "45160"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -1944,6 +2019,10 @@ SEED_CALLS = [
         "nearby": 1,
         "walk": 1,
         "prepaid_ok": 1,
+        "weight_kg": 1,
+        "flash": 1,
+        "fast_run": 1,
+        "fast_target_min": 15,
         "status": "open",
         "step": 0,
         "picker_id": None,
@@ -2090,6 +2169,8 @@ SEED_CALLS = [
         "photo": None,
         "owner_id": "seed_u7",
         "owner_nick": "운양반찬맘",
+        "taken_pre": 1,
+        "weight_kg": 1,
         "from_loc": "풍무동 반찬가게",
         "to_loc": "당곡마을 현대아파트 203동",
         "item": "반찬 3팩 보냉 봉투",
@@ -2125,6 +2206,8 @@ SEED_CALLS = [
         "category": "book",
         "pack": "손잡이 봉투 있음",
         "weight": "에코백(3kg↓)",
+        "speed": "daylong",
+        "deadline": "오늘 18:00까지",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
         "price": 9000,
         "client_fee": 500,
@@ -2151,6 +2234,11 @@ SEED_CALLS = [
         "category": "flower",
         "pack": "손잡이 봉투 있음",
         "weight": "한 손(1kg↓)",
+        "weight_kg": 1,
+        "level_carry": 1,
+        "living_type": "케이크·꽃(차량)",
+        "speed": "tomorrow",
+        "deadline": "내일 10:00까지",
         "mode": "직접 대면 · 안심 픽존(풍무역) · 카드(할부 가능)",
         "price": 10000,
         "client_fee": 500,
@@ -2162,7 +2250,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.6126, 126.7304], "to": [37.6083, 126.731]},
+        "geo": {"from": [37.6126, 126.7332], "to": [37.6083, 126.731]},
         "created_at": _SEED_NOW - 41 * 60,
     },
     {
@@ -2226,6 +2314,7 @@ SEED_CALLS = [
         "category": "digital",
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
+        "weight_kg": 1,
         "mode": "도어픽(문 앞 비대면) · 카드(할부 가능)",
         "price": 8000,
         "client_fee": 500,
@@ -2237,7 +2326,7 @@ SEED_CALLS = [
         "step": 0,
         "picker_id": None,
         "picker_nick": None,
-        "geo": {"from": [37.614, 126.7334], "to": [37.6161, 126.7338]},
+        "geo": {"from": [37.6125, 126.7333], "to": [37.6161, 126.7338]},
         "created_at": _SEED_NOW - 72 * 60,
     },
     # v4.5.52 도보·자전거 전용 목록 — 차량 수평 운반(케이크·꽃) 예시는 걷어냈습니다.
@@ -2271,9 +2360,17 @@ SEED_CALLS = [
         "picker_id": None,
         "picker_nick": None,
         "geo": {"from": [37.6117, 126.7314], "to": [37.6136, 126.7354]},
-        "created_at": _SEED_NOW - 19 * 60,
+        "created_at": _SEED_NOW - 33 * 60,
     },
 ]
+
+# v4.5.160 담음 N명 — 예시 픽의 기본 담음 수(가벼운 가상 카운트, 실제 담기 1명당 +1) · 실제 픽은 0에서 시작
+SEED_BAGS = {
+    "call_seed_1": 2, "call_seed_2": 3, "call_seed_3": 1, "call_seed_4": 2, "call_seed_5": 1,
+    "call_seed_6": 1, "call_seed_7": 1, "call_seed_8": 3, "call_seed_9": 2, "call_seed_10": 1,
+    "call_seed_11": 1, "call_seed_12": 1, "call_seed_14": 2,
+    "call_pungmu_1": 2, "call_pungmu_2": 1, "call_pungmu_3": 1, "call_pungmu_4": 2, "call_pungmu_5": 1,
+}
 
 # v4.5.78 고정 픽 물건명 교체 버전 — 숫자를 올리면 기존 DB의 열린 고정 픽 문구·금액도 새 값으로 맞춥니다.
 FIXED_TEXT_REV = "4582a"
@@ -2647,6 +2744,8 @@ def get_db():
             unreceived_reason TEXT DEFAULT '',
             settlement_hold INTEGER DEFAULT 0,
             fast_run INTEGER DEFAULT 0,
+            taken_pre INTEGER DEFAULT 0,
+            fast_target_min INTEGER DEFAULT 0,
             created_at INTEGER NOT NULL
         )
         """
@@ -2718,6 +2817,27 @@ def get_db():
             picker_nick TEXT DEFAULT '',
             created_at INTEGER NOT NULL,
             UNIQUE(owner_id, picker_id)
+        )
+        """
+    )
+    # v4.5.160 담음 N명 — 가벼운 담기 카운트(사람별 1행) · 진행중 픽 알림 받기 명단
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS call_bags (
+            call_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (call_id, user_id)
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS call_watches (
+            call_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (call_id, user_id)
         )
         """
     )
@@ -3048,6 +3168,9 @@ def get_db():
         ("unreceived_reason", "TEXT DEFAULT ''"),
         ("settlement_hold", "INTEGER DEFAULT 0"),
         ("fast_run", "INTEGER DEFAULT 0"),
+        # v4.5.160 시그니처 카드 — 진행중 예시/상태 + 번개픽 목표 시간(분)
+        ("taken_pre", "INTEGER DEFAULT 0"),
+        ("fast_target_min", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
             _safe_add_column(conn, "calls", col, ddl)
@@ -3108,8 +3231,7 @@ def get_db():
         _safe_add_column(conn, "users", "adult_ok", "INTEGER DEFAULT 0")
 
     # 예전 버전에서 만들어진 DB에도 시드 콜 사진을 한 번만 채워 넣습니다.
-    for sid, photo in (("call_seed_1", "item_appliance.jpg"),
-                       ("call_seed_2", "item_cake.jpg"),
+    for sid, photo in (("call_seed_2", "item_cake.jpg"),
                        ("call_seed_3", "item_chair.jpg")):
         conn.execute(
             "UPDATE calls SET photo = ? WHERE id = ? AND (photo IS NULL OR photo = '')",
@@ -3140,6 +3262,11 @@ def get_db():
                 "deadline": s.get("deadline", ""),
                 "living_type": s.get("living_type", ""),
                 "level_carry": s.get("level_carry", 0),
+                "weight_kg": float(s.get("weight_kg", 0) or 0),
+                "flash": int(s.get("flash", 0) or 0),
+                "fast_run": int(s.get("fast_run", 0) or 0),
+                "taken_pre": int(s.get("taken_pre", 0) or 0),
+                "fast_target_min": int(s.get("fast_target_min", 0) or 0),
             }
             existing = conn.execute(
                 "SELECT status, step, picker_id FROM calls WHERE id = ?", (s["id"],)
@@ -3152,12 +3279,14 @@ def get_db():
                         price, client_fee, eta, nearby, walk, prepaid_ok,
                         regular, shop, urgent, boost_fee,
                         people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
+                        weight_kg, flash, fast_run, taken_pre, fast_target_min,
                         status, step, picker_id, picker_nick, created_at
                     ) VALUES (
                         :id, :owner_id, :owner_nick, :from_loc, :to_loc, :item, :category, :photo, :pack, :weight, :mode,
                         :price, :client_fee, :eta, :nearby, :walk, :prepaid_ok,
                         :regular, :shop, :urgent, :boost_fee,
                         :people_needed, :near_m, :close_pick, :speed, :deadline, :living_type, :level_carry,
+                        :weight_kg, :flash, :fast_run, :taken_pre, :fast_target_min,
                         :status, :step, :picker_id, :picker_nick, :created_at
                     )
                     """,
@@ -3177,6 +3306,8 @@ def get_db():
                         people_needed = :people_needed, near_m = :near_m, close_pick = :close_pick,
                         speed = :speed, deadline = :deadline, living_type = :living_type,
                         level_carry = :level_carry,
+                        weight_kg = :weight_kg, flash = :flash, fast_run = :fast_run,
+                        taken_pre = :taken_pre, fast_target_min = :fast_target_min,
                         status = :status, step = :step, picker_id = :picker_id,
                         picker_nick = :picker_nick, created_at = :created_at
                     WHERE id = :id
@@ -3376,6 +3507,8 @@ def serialize_calls(conn, uid=None):
     out = []
     extras = {r["call_id"]: dict(r) for r in conn.execute("SELECT * FROM call_extras").fetchall()}
     view_counts = {r["call_id"]: r["views"] for r in conn.execute("SELECT call_id, views FROM call_views").fetchall()}
+    bag_counts = {r["call_id"]: int(r["n"] or 0) for r in conn.execute(
+        "SELECT call_id, COUNT(*) AS n FROM call_bags GROUP BY call_id").fetchall()}
     chat_counts = {r["call_id"]: r["n"] for r in conn.execute(
         "SELECT call_id, COUNT(*) AS n FROM chats GROUP BY call_id").fetchall()}
     public_routes = _public_route_rows(conn)
@@ -3506,6 +3639,9 @@ def serialize_calls(conn, uid=None):
         }
         # v4.5.18 조용한 반응 카운터 — 조회수 · 채팅수 · 같은 길 픽러너 수
         d["views"] = int(view_counts.get(d["id"], 0)) + _seed_views(d["id"])
+        # v4.5.160 담음 N명 — 실제 담은 사람 수 + 예시 기본 담음 수(가상)
+        d["bag_count"] = int(bag_counts.get(d.get("id"), 0)) + int(SEED_BAGS.get(d.get("id"), 0))
+        d["fast_target_min"] = int(d.get("fast_target_min") or 0)
         d["chats"] = int(chat_counts.get(d["id"], 0))
         d["same_route"] = _same_route_count(d, public_routes)
         # v4.5.18 단골 픽러너 3분 우선 알림 상태 — 등록 후 3분 동안만 남은 시간을 함께 보냅니다.
@@ -3745,7 +3881,7 @@ def _lock_response(resp):
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     # v4.5.39 폰트는 주소에 버전(?v=4539)이 붙으므로 1년 캐시 — 두 번째 화면부터 0ms로 뜹니다.
-    # v4.5.147 — 버전이 박힌 분리 CSS/JS(app.v45159.css|js)와 주소 인덱스(?v=45159)도 1년 immutable.
+    # v4.5.147 — 버전이 박힌 분리 CSS/JS(app.v45160.css|js)와 주소 인덱스(?v=45159)도 1년 immutable.
     #   브라우저·Cloudflare 엣지가 한 번만 받고 다시 묻지 않아 Render 대역폭이 0에 가깝습니다.
     if resp.status_code in (200, 304) and (
         request.path.startswith("/static/fonts/")
@@ -3760,9 +3896,9 @@ def _lock_response(resp):
         _gz_type = resp.mimetype in ("text/html", "text/css", "application/javascript",
                                      "text/javascript", "application/json",
                                      "application/manifest+json", "image/svg+xml", "text/plain")
-        # v4.5.147 — 분리 자산(app.v45159.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
+        # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45159.css", "/static/app.v45159.js",
+        _gz_bundle = request.path in ("/static/app.v45160.css", "/static/app.v45160.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -4717,6 +4853,13 @@ def create_call():
     high_value_ok = 1 if data.get("high_value_ok") else 0
     # v4.5.16 번개픽(+1,000원) · 연락 방식 · 젖음 방지 · 픽런페이 결제수단
     flash = 1 if data.get("flash") else 0
+    # v4.5.160 번개픽 목표 시간(10/15/20/30분 안) — 없으면 서버 기본 15분
+    try:
+        fast_target_min = int(data.get("fast_target_min") or 0)
+    except (TypeError, ValueError):
+        fast_target_min = 0
+    if fast_target_min not in FAST_TARGET_CHOICES:
+        fast_target_min = FAST_TARGET_DEFAULT_MIN if (flash or fast_run_req) else 0
     contact_mode = str(data.get("contact_mode") or "").strip()
     if contact_mode not in CONTACT_MODES:
         contact_mode = CONTACT_050_ON_FALLBACK
@@ -4842,8 +4985,8 @@ def create_call():
                 weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
                 people_needed, near_m, close_pick, speed, deadline, living_type,
                 level_carry, flash, contact_mode, waterproof, pay_method, reserve_flex,
-                status, step, picker_id, picker_nick, created_at, fast_run
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?, ?)
+                status, step, picker_id, picker_nick, created_at, fast_run, fast_target_min
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?, ?, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price,
              fee_client, eta,
@@ -4851,7 +4994,7 @@ def create_call():
              weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
              people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
              flash, contact_mode, waterproof, pay_method, reserve_flex,
-             int(time.time()), fast_run_req),
+             int(time.time()), fast_run_req, fast_target_min),
         )
         if coupon_saved:
             _coupon_consume(conn, uid, coupon_id, cid)
@@ -4962,6 +5105,10 @@ def accept_call(cid):
             transit = "car"
         elif not transit:
             transit = "walk"
+        # v4.5.160 번개픽 500m · 목표 시간 가드 (서버 이중 잠금)
+        fb_code, fb_err = fast_pick_block(row, transit, data.get("pickup_m"), data.get("mode_eta_min"), eta_min)
+        if fb_code:
+            return jsonify(ok=False, blocked=fb_code, error=fb_err), 400
         # 출발 후 중간 추가 금지: 진행 중인 픽·코스가 있으면 새로 잡을 수 없습니다.
         if _active_call_for(conn, uid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
@@ -5095,6 +5242,13 @@ def start_course():
             # v4.5.11 차량 수평 운반 픽이 코스에 있으면 차량 코스로만 출발할 수 있습니다.
             if int(row["level_carry"] or 0) and mode in ("walk", "bike"):
                 return jsonify(ok=False, blocked="level_carry", error=LEVEL_CARRY_MESSAGE), 400
+            # v4.5.160 번개픽 500m · 목표 시간 가드 (코스 출발도 서버가 한 번 더 확인)
+            _pk = data.get("pickup") if isinstance(data.get("pickup"), dict) else {}
+            _me = data.get("mode_eta") if isinstance(data.get("mode_eta"), dict) else {}
+            fb_code, fb_err = fast_pick_block(row, mode, _pk.get(cid), _me.get(cid),
+                                              eta_map.get(cid) if isinstance(eta_map, dict) else 0)
+            if fb_code:
+                return jsonify(ok=False, blocked=fb_code, error=fb_err), 400
             kept.append(cid)
         if not kept:
             return jsonify(ok=False, all_taken=True, skipped=skipped,
@@ -7404,7 +7558,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45159') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45160') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7463,7 +7617,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45159">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45160">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -9555,6 +9709,54 @@ def push_test():
                                         "url": "/?tab=my_picks", "tag": "pickrun-test"})
         conn.commit()
         return jsonify(ok=True, sent=sent)
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/bag")
+def call_bag(cid):
+    """v4.5.160 담음 N명 — 가벼운 담기 카운트(사람별 1행). on:true/false 로 담기/빼기."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    on = bool(data.get("on", True))
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        if row["owner_id"] == uid:
+            return jsonify(ok=False, error="본인이 올린 픽은 담을 수 없어요."), 403
+        if on and row["status"] != "open":
+            return jsonify(ok=False, taken=True, error="다른 픽러너가 먼저 출발했어요"), 409
+        if on:
+            conn.execute(
+                "INSERT OR REPLACE INTO call_bags (call_id, user_id, created_at) VALUES (?, ?, ?)",
+                (cid, uid, int(time.time())),
+            )
+        else:
+            conn.execute("DELETE FROM call_bags WHERE call_id = ? AND user_id = ?", (cid, uid))
+        conn.commit()
+        n = conn.execute("SELECT COUNT(*) FROM call_bags WHERE call_id = ?", (cid,)).fetchone()[0]
+        return jsonify(ok=True, bag_count=int(n) + int(SEED_BAGS.get(cid, 0)))
+    finally:
+        conn.close()
+
+
+@app.post("/api/calls/<cid>/watch")
+def call_watch(cid):
+    """v4.5.160 [진행중] 픽 — 픽업 전 취소·재오픈 알림 받기 명단."""
+    uid = current_uid()
+    conn = get_db()
+    try:
+        row = _call_or_404(conn, cid)
+        if not row:
+            return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
+        conn.execute(
+            "INSERT OR REPLACE INTO call_watches (call_id, user_id, created_at) VALUES (?, ?, ?)",
+            (cid, uid, int(time.time())),
+        )
+        conn.commit()
+        return jsonify(ok=True, watching=True)
     finally:
         conn.close()
 

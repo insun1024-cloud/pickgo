@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45159") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45160") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45159") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45160") format("woff2");
   }
   
 
@@ -27591,3 +27591,325 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
   -webkit-overflow-scrolling: touch;
 }
 .v591-fav-card { margin: 0 auto; }
+
+/*@@PR147:STYLE:141:@@*/
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.160 — 100억 시그니처 카드 판 (스쿨님 2026-12-23~24 확정)
+   ① 홈 픽 카드: 68px 시그니처 썸네일(실사진 / 한 손·두 손·차량·차량·수평 손그림 SVG) + 오른쪽 3줄 위계 · 높이 98px
+   ② 초미니 틴트 배지(일반 0개 · 번개픽 · 오늘 중 · 내일 · 진행중) + 담음 N
+   ③ 번개픽 500m · 목표 시간 가드 + 1줄 사전 고지(목표 N분·+15분 환급 / 과속 금지·추가금만 제외)
+   ④ 진행중 픽 알림 받기 팝업 · 상세 마감 시각 크게 표시
+   ═══════════════════════════════════════════════════════════════════ */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 98px !important;
+  padding: 14px 14px 14px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-bottom: 1px solid #EEF0F3 !important;
+  border-radius: 0 !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card:active {
+  background: #F8FAFC !important;
+  transform: none !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card:last-child { border-bottom: 0 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-thumb {
+  flex: 0 0 68px !important;
+  width: 68px !important;
+  height: 68px !important;
+  border-radius: 12px !important;
+  background: #F4F6F8 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-thumb.has-photo {
+  display: block !important;
+  background: #EEF1F4 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-photo {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #EEF1F4 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-svg {
+  width: 30px !important;
+  height: 30px !important;
+  display: block !important;
+  flex: 0 0 30px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-cap {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 11.5px !important;
+  line-height: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  color: #475569 !important;
+  white-space: nowrap !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-dot {
+  display: inline-block !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: #2563EB !important;
+  margin-left: 3px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-main {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  overflow: hidden !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 {
+  order: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-title,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-title {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: block !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  line-height: 21px !important;
+  letter-spacing: -0.02em !important;
+  color: #191F28 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-whenchip,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-tagtxt,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-exchip77,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-waychip77 { display: none !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta {
+  order: 2 !important;
+  display: block !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 17px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: #6B7680 !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v160-ago { font-weight: 500 !important; color: #6B7680 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 {
+  order: 3 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > :not(.cc-net74) { display: none !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l3 > .v160-r {
+  order: 2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  min-width: 0 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 {
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 1px !important;
+  margin: 0 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 b.num {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  line-height: 20px !important;
+  letter-spacing: -0.02em !important;
+  color: #032456 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 b.won {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 20px !important;
+  color: #032456 !important;
+  margin-left: 1px !important;
+}
+/* 초미니 틴트 배지 — 높이 20px · 글씨 11.5px · 좌우 여백 6px */
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  height: 20px !important;
+  padding: 0 6px !important;
+  border-radius: 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-fast { background: #FFF4EC !important; color: #EA580C !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-today,
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-tomorrow { background: #EFF6FF !important; color: #2563EB !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge.b-progress { background: #F2F4F6 !important; color: #4E5968 !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-bolt {
+  width: 11px !important;
+  height: 11px !important;
+  display: block !important;
+  flex: 0 0 11px !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-bag {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: #8B95A1 !important;
+  white-space: nowrap !important;
+}
+
+/* ── 상세 시트 · 수락 시트: 번개픽 1줄 사전 고지 · 마감 시각 · 요청자 도착 예상 ── */
+.v160-fastnote {
+  display: flex !important;
+  align-items: baseline !important;
+  align-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 2px 6px !important;
+  margin: 8px 0 2px !important;
+  padding: 9px 12px !important;
+  border-radius: 10px !important;
+  background: #FFF4EC !important;
+  color: #9A3412 !important;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.02em !important;
+  word-break: keep-all !important;
+  text-align: left !important;
+}
+.v160-fastnote .v160-fn-b {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #EA580C !important;
+  white-space: nowrap !important;
+}
+.v160-fastnote .v160-fn-t { color: #9A3412 !important; }
+.v160-deadline {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  margin: 8px 0 2px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: #EFF6FF !important;
+  text-align: left !important;
+}
+.v160-deadline .v160-dl-k { font-size: 11.5px !important; font-weight: 700 !important; color: #2563EB !important; letter-spacing: -0.01em !important; }
+.v160-deadline .v160-dl-v { font-size: 17px !important; font-weight: 800 !important; color: #032456 !important; letter-spacing: -0.02em !important; line-height: 1.25 !important; }
+.v160-ownereta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin: 8px 0 2px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: #F8FAFC !important;
+  border: 1px solid #E5E8EB !important;
+  text-align: left !important;
+}
+.v160-ownereta b { font-size: 14px !important; font-weight: 800 !important; color: #032456 !important; letter-spacing: -0.02em !important; }
+.v160-ownereta span { font-size: 12px !important; font-weight: 500 !important; color: #6B7680 !important; letter-spacing: -0.01em !important; }
+.v160-dock-guard, .v160-dep-guard {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  padding: 9px 12px !important;
+  border-radius: 10px !important;
+  background: #FFF4EC !important;
+  color: #9A3412 !important;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.02em !important;
+  text-align: left !important;
+  word-break: keep-all !important;
+}
+.v160-dock-guard svg, .v160-dep-guard svg { width: 14px !important; height: 14px !important; flex: 0 0 14px !important; margin-top: 1px !important; display: block !important; color: #EA580C !important; }
+.v135-dock.has-guard { flex-wrap: wrap !important; }
+.v135-dock .v160-dock-guard { flex: 1 0 100% !important; margin: 0 0 2px !important; }
+.v160-dep-guard { margin: 8px 0 0 !important; }
+.v135-accept.v160-blocked, #depart-confirm-btn.v160-blocked {
+  background: #E5E8EB !important;
+  color: #8B95A1 !important;
+  box-shadow: none !important;
+}
+.v135-accept.v160-blocked .v135-acc-sub { color: #8B95A1 !important; }
+
+/* ── 진행중 픽 알림 받기 팝업 ── */
+#v160-prog .modal-sheet { padding: 14px 20px calc(20px + env(safe-area-inset-bottom)) !important; }
+.v160-prog-sheet { text-align: center !important; }
+.v160-prog-ic { width: 44px; height: 44px; margin: 8px auto 4px; }
+.v160-prog-ic svg { width: 44px; height: 44px; display: block; margin: 0 auto; }
+.v160-prog-t { font-size: 17px; font-weight: 800; color: #191F28; letter-spacing: -0.02em; line-height: 1.35; }
+.v160-prog-s { margin-top: 6px; font-size: 13.5px; font-weight: 500; color: #6B7680; line-height: 1.45; }
+.v160-prog-btns { display: flex; gap: 8px; margin-top: 18px; }
+.v160-prog-no, .v160-prog-yes {
+  flex: 1 1 0; height: 48px; border-radius: 14px;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 15px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer;
+}
+.v160-prog-no { border: 1px solid #D5DBE3; background: #FFFFFF; color: #4E5968; }
+.v160-prog-yes { border: 0; background: #032456; color: #FFFFFF; }
