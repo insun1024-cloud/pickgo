@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45163") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45164") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45163") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45164") format("woff2");
   }
   
 
@@ -28739,3 +28739,63 @@ button.il-copy, .il-copy,
 }
 /* ═══════════════════════════════════════════════════════════════════
    v4.5.164 시안 끝
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.164 — 구글 설정 스타일 파스텔 원형 아이콘
+   · 배경·카드·글씨는 100% 무채색 유지, 작은 원형 아이콘에만 파스텔 바탕 + 같은 계열 진한 아이콘
+   ① 내 정보 → 안내 4개: 내 쿠폰함 · 이용안내 · 자주 묻는 질문 · 고객지원
+   ② 상세 화면 신뢰 3개: 본인인증 · 안전결제 · 사진 인증
+   ═══════════════════════════════════════════════════════════════════ */
+#tab-mypickgo .my46-grid.my-guest-menu button .mg46-ico {
+  border-radius: 50% !important; background: #F2F4F6 !important;
+}
+/* ① 내 쿠폰함 — 연한 앰버/노랑 원 #FFF4CC + 진한 앰버 아이콘 #B45309 */
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick*="guestAuth69('coupon')"] .mg46-ico {
+  background: #FFF4CC !important; border-radius: 50% !important;
+}
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick*="guestAuth69('coupon')"] .mg46-ico .ln-ic {
+  --i1: #B45309 !important; --i2: #B45309 !important; color: #B45309 !important;
+}
+/* ② 이용안내 — 연한 블루 원 #EFF6FF + 진한 블루 아이콘 #1D4ED8 */
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openTerms()"] .mg46-ico {
+  background: #EFF6FF !important; border-radius: 50% !important;
+}
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openTerms()"] .mg46-ico .ln-ic {
+  --i1: #1D4ED8 !important; --i2: #1D4ED8 !important; color: #1D4ED8 !important;
+}
+/* ③ 자주 묻는 질문 — 연한 초록 원 #ECFDF5 + 진한 초록 아이콘 #047857 */
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('help')"] .mg46-ico {
+  background: #ECFDF5 !important; border-radius: 50% !important;
+}
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('help')"] .mg46-ico .ln-ic {
+  --i1: #047857 !important; --i2: #047857 !important; color: #047857 !important;
+}
+/* ④ 고객지원 — 연한 보라 원 #F5F3FF + 진한 보라 아이콘 #6D28D9 */
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('cs')"] .mg46-ico {
+  background: #F5F3FF !important; border-radius: 50% !important;
+}
+#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('cs')"] .mg46-ico .ln-ic {
+  --i1: #6D28D9 !important; --i2: #6D28D9 !important; color: #6D28D9 !important;
+}
+
+/* ② 상세 화면 신뢰 3개 — 파스텔 원형 바탕 + 같은 계열 진한 아이콘 */
+.v85-trust3 > div > svg {
+  width: 36px !important; height: 36px !important; padding: 7px !important;
+  box-sizing: border-box !important; border-radius: 50% !important;
+  margin-bottom: 4px !important; flex: 0 0 36px !important;
+}
+/* 본인인증 — 연블루 #EFF6FF + 진블루 #1D4ED8 (흰 체크 선은 그대로) */
+.v85-trust3 > div:nth-child(1) > svg { background: #EFF6FF !important; color: #1D4ED8 !important; }
+.v85-trust3 > div:nth-child(1) > svg [fill="#2563EB"] { fill: #1D4ED8 !important; }
+.v85-trust3 > div:nth-child(1) > svg [stroke="#2563EB"] { stroke: #1D4ED8 !important; }
+/* 안전결제 — 연초록 #ECFDF5 + 진초록 #047857 */
+.v85-trust3 > div:nth-child(2) > svg { background: #ECFDF5 !important; color: #047857 !important; }
+.v85-trust3 > div:nth-child(2) > svg [fill="#2563EB"] { fill: #047857 !important; }
+.v85-trust3 > div:nth-child(2) > svg [stroke="#2563EB"] { stroke: #047857 !important; }
+/* 사진 인증 — 연앰버 #FFF4CC + 진앰버 #B45309 (흰 링은 그대로) */
+.v85-trust3 > div:nth-child(3) > svg { background: #FFF4CC !important; color: #B45309 !important; }
+.v85-trust3 > div:nth-child(3) > svg [fill="#2563EB"] { fill: #B45309 !important; }
+.v85-trust3 > div:nth-child(3) > svg [stroke="#2563EB"] { stroke: #B45309 !important; }
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.164 끝
+   ═══════════════════════════════════════════════════════════════════ */

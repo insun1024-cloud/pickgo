@@ -43,7 +43,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.163");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.164");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7588,7 +7588,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45163", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45164", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8177,7 +8177,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45163" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45164" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
   }
 
@@ -10074,7 +10074,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45163" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45164" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12689,7 +12689,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.163 업데이트 · 2톤 입체 썸네일 · 금액 왼쪽 정렬 · 초대 혜택 통합", d: "2026.12.24", n: true,
+    { t: "v4.5.164 업데이트 · 최종 색 시스템 · 파스텔 원형 아이콘", d: "2026.12.25", n: true,
+      b: "1) 앱 전체 색을 무채색 90% · 따뜻한 노랑 9% · 포인트 1%의 최종 색 시스템으로 정리했습니다 — 큰 배경과 기본 버튼은 부드러운 차콜, 작은 핵심 버튼(+ 올리기·수락하기)은 쨍한 골드에 차콜 글씨, 채팅 말풍선과 안내 강조 박스는 눈이 편한 연한 버터 노랑입니다. 2) 홈 픽 카드 배지는 번개픽(연빨강 바탕·진한 빨강 글씨), 오늘 중(옅은 블루 바탕·진한 블루 글씨), 내일·진행중(연회색 바탕·회색 글씨)의 4단계로 옅은 바탕에 또렷한 글씨로 구분됩니다. 3) 내 정보 안내 4개 아이콘(내 쿠폰함·이용안내·자주 묻는 질문·고객지원)을 구글 설정 스타일 파스텔 원형 아이콘으로 바꿨습니다. 4) 상세 화면의 본인인증·안전결제·사진 인증 3개 신뢰 아이콘도 파스텔 원형 바탕으로 통일했습니다. 5) 기능·배치·손맛·유리 탭바는 그대로이고, 로고·약관·개인정보처리방침 원문은 한 글자도 바꾸지 않았습니다.",
+      k: ["최종 색 시스템", "차콜·2단계 노랑", "4단계 파스텔 배지", "파스텔 원형 아이콘", "내 정보 안내 4종", "상세 신뢰 3종"] },
+    { t: "v4.5.163 업데이트 · 2톤 입체 썸네일 · 금액 왼쪽 정렬 · 초대 혜택 통합", d: "2026.12.24", n: false,
       b: "1) 홈 픽 카드 썸네일을 2톤 입체 일러스트로 다듬었습니다 — 바닥 그림자, 가방 입구 접힘선과 손잡이 점, 오른쪽 은은한 음영, 자동차 유리창과 바퀴 허브까지 100배 확대에도 깨지지 않는 순수 벡터입니다. 2) 모든 카드의 금액을 왼쪽에 칼같이 맞추고 배지는 금액 오른쪽으로 옮겼습니다. 번개픽은 금액과 배지를 한 줄에 두고 '15분 내 도착'을 배지 바로 아래에 붙였습니다. 3) 거리가 긴 픽에서 '경유' 표시가 혼자 다음 줄로 떨어지던 문제를 없애 홈 카드 둘째 줄을 항상 한 줄로 유지합니다. 상세 화면의 경유 정보는 그대로입니다. 4) 친구 초대 혜택을 안심이용료 3회 무료(총 1,500원) 하나로 통합했습니다 — 친구가 첫 픽을 완료하면 나도·친구도 500원 무료 쿠폰 3장을 30일 안에 받습니다.",
       k: ["2톤 입체 썸네일", "금액 왼쪽 정렬", "번개픽 도착 시간", "경유 한 줄", "초대 혜택 통합", "안심이용료 3회 무료"] },
     { t: "v4.5.162 업데이트 · 가방 시그니처 썸네일 · 3줄 위계 · 노랑 1포인트 · 자동 입력 수정", d: "2026.12.24", n: false,
@@ -23693,7 +23696,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.163") + " · 캐시 pickrun-shell-v163";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.164") + " · 캐시 pickrun-shell-v164";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -28058,7 +28061,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45163", "네이버페이": "/static/banks/naverpay.svg?v=45163", "토스페이": "/static/banks/tosspay.svg?v=45163" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45164", "네이버페이": "/static/banks/naverpay.svg?v=45164", "토스페이": "/static/banks/tosspay.svg?v=45164" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28068,7 +28071,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45163";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45164";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28528,9 +28531,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45163"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45163"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45163" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45164"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45164"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45164" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28546,7 +28549,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45163") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45164") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28558,8 +28561,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45163", "네이버페이": "/static/banks/naverpay.svg?v=45163", "토스페이": "/static/banks/tosspay.svg?v=45163" };
-      var src = map[nm] || "/static/logo.svg?v=45163";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45164", "네이버페이": "/static/banks/naverpay.svg?v=45164", "토스페이": "/static/banks/tosspay.svg?v=45164" };
+      var src = map[nm] || "/static/logo.svg?v=45164";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30319,8 +30322,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45163", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45163", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45164", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45164", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -43216,5 +43219,16 @@ try {
   try {
     if (window.PR_COLOR_TOKENS_162) window.PR_COLOR_TOKENS_163 = window.PR_COLOR_TOKENS_162;
     document.documentElement.setAttribute("data-color-unity", "163");
+  } catch (e) {}
+})();
+
+/* v4.5.164 — 최종 색 시스템(무채색 90% · 시그니처 노랑 9% · 포인트 1%) + 구글 설정 스타일 파스텔 원형 아이콘
+   · 색은 app.v45164.css 끝의 v4.5.164 블록이 담당 · 기능·배치·손맛·애플 유리 탭바 0줄 변경 */
+(function () {
+  "use strict";
+  window.__v164 = true;
+  try {
+    if (window.PR_COLOR_TOKENS_163) window.PR_COLOR_TOKENS_164 = window.PR_COLOR_TOKENS_163;
+    document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
 })();
