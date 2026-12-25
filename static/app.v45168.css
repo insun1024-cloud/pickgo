@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45167") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45168") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45167") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45168") format("woff2");
   }
   
 
@@ -7047,7 +7047,7 @@
     width: 0;
     height: 48px;
     background: #FFF4CC;
-    transition: left 0.15s cubic-bezier(0.22, 1, 0.36, 1), width 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.52s cubic-bezier(0.32, 0.72, 0, 1), width 0.52s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s ease !important;
     pointer-events: none;
     z-index: 0;
     opacity: 0;
@@ -9705,7 +9705,7 @@
   }
   .call-card, .cp-card, .mission-card, .my-pay-card, .mc-thumb { transition: transform 0.18s var(--pr-ease), box-shadow 0.18s ease; }
   .call-card:active { transform: scale(0.988); }
-  .tc-tab i, .tab-pill { transition: transform 0.22s var(--pr-ease), opacity 0.22s ease; }
+  .tc-tab i { transition: transform 0.22s var(--pr-ease); }
   @media (prefers-reduced-motion: reduce) {
     button, .call-card, .cp-card { transition: none; }
   }
@@ -12056,9 +12056,9 @@
     background: #F2F4F6 !important;
     box-shadow: none !important;
     opacity: 0; z-index: 0; pointer-events: none;
-    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.12s ease !important;
+    transition: transform 0.52s cubic-bezier(0.32, 0.72, 0, 1),
+                width 0.52s cubic-bezier(0.32, 0.72, 0, 1),
+                opacity 0.28s ease !important;
   }
   .tabbar .tab-pill.on { opacity: 1; }
   .tab-btn .tab-hl { display: none !important; }
@@ -23821,9 +23821,9 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   transform: translate3d(10px, 0, 0);
   transform-origin: 50% 60%;
   transition:
-    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
-    width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.18s ease !important;
+    transform 0.52s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.52s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.28s ease !important;
   overflow: hidden;
 }
 .tabbar #tab-pill.v107-tab-pill.on { opacity: 1 !important; }
@@ -23839,8 +23839,8 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
 .tabbar #tab-pill.v107-tab-pill.on.v107-long,
 .tabbar #tab-pill.v107-tab-pill.v107-long {
   transition-timing-function:
-    cubic-bezier(0.34, 1.28, 0.64, 1),
-    cubic-bezier(0.34, 1.28, 0.64, 1),
+    cubic-bezier(0.32, 0.72, 0, 1),
+    cubic-bezier(0.32, 0.72, 0, 1),
     ease !important;
 }
 
@@ -23852,7 +23852,7 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
   100% { transform: translate3d(var(--v107-x, 10px), 0, 0) scale(1, 1); }
 }
 .tabbar #tab-pill.v107-tab-pill.v107-jelly {
-  animation: v107Jelly 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation: v107Jelly 0.42s cubic-bezier(0.32, 0.72, 0, 1) both !important;
 }
 
 
@@ -28224,13 +28224,13 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
   transform: rotate(180deg) !important;
 }
 
-/* ── ⑥ 메인 탭 전환 — v4.5.167 애플식 스프링 슬라이드업 (단일 규칙 · GPU translate3d(0, 22px, 0) → translate3d(0, 0, 0) + opacity · 0.42s) ── */
+/* ── ⑥ 메인 탭 전환 — v4.5.168 애플 iOS 실크 슬라이드업 (단일 규칙 · GPU translate3d(0, 16px, 0) → translate3d(0, 0, 0) + opacity · 0.62s cubic-bezier(0.32, 0.72, 0, 1)) ── */
 @keyframes prPageSlideUp {
-  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .app-main > section.page-in {
-  animation: prPageSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: prPageSlideUp 0.62s cubic-bezier(0.32, 0.72, 0, 1) both;
   will-change: transform, opacity;
 }
 
@@ -28769,7 +28769,7 @@ button.il-copy, .il-copy,
    v4.5.164 끝
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ═══ v4.5.167 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
+/* ═══ v4.5.168 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
 
 /* ① 홈 픽 잡기 — 본문·거리 무채색, 핵심 상태 배지만 연한 틴트 + 쨍한 글씨 (연민트·연녹·진녹 0%) */
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-dist { font-weight: 600 !important; }
@@ -28784,7 +28784,7 @@ button.il-copy, .il-copy,
 
 /* 탭 전환 — v129 좌우 슬라이드(.v129-tab-r/.v129-tab-l)도 같은 슬라이드업 하나로 흡수해 겹침 0 */
 .app-main > section.v129-tab-r,
-.app-main > section.v129-tab-l { animation: prPageSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+.app-main > section.v129-tab-l { animation: prPageSlideUp 0.62s cubic-bezier(0.32, 0.72, 0, 1) both !important; }
 
 /* ② 기프트픽 실물 상태 등급 + 미개봉 봉투 체크 */
 #giftpick-modal .gp165-cond { gap: 6px !important; }
@@ -28896,7 +28896,7 @@ button.il-copy, .il-copy,
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.167 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 도착 범위와 지연 알림
+   v4.5.168 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 도착 범위와 지연 알림
    · 100%·1000% 확대 선명도(반투명 글씨·정지 레이어·필터 제거)
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -29043,14 +29043,14 @@ html { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: 
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.167 — 탭 모션 0.42s 스르륵 · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.168 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ① 메인 탭 전환 — 애플식 슬라이드업 체감 업(10px → 22px · 0.36s → 0.42s) · 종료 뒤 정지 상태 선명도 유지 */
+/* ① 메인 탭 전환 — v4.5.168 실크 슬라이드업 교체(translate3d 16px · 0.62s cubic-bezier(0.32, 0.72, 0, 1)) · 종료 뒤 정지 상태 선명도 유지 */
 .app-main > section.page-in,
 .app-main > section.v129-tab-r,
 .app-main > section.v129-tab-l {
-  animation: prPageSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation: prPageSlideUp 0.62s cubic-bezier(0.32, 0.72, 0, 1) both !important;
   animation-fill-mode: backwards !important;
   will-change: auto !important;
   transform: none;
@@ -29151,3 +29151,37 @@ html { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: 
 .vp-fab-wrap { bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
 .vp-fab-wrap.is-map, #tab-map.map46 .vp-fab-wrap { bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
 .qc53 { bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.168 — 애플 iOS 실크 모션 (탭 전환 · 하단 탭바 알약)
+   단일 곡선 cubic-bezier(0.32, 0.72, 0, 1) · 탭 전환 0.62s / 16px · 알약 0.52s · 종료 뒤 선명도 유지
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ① 메인 탭 전환 — 묵직하게 출발해 길게 잦아드는 실크 슬라이드업(translate3d(0, 16px, 0) → 0 · 0.62s) */
+.app-main > section.page-in,
+.app-main > section.v129-tab-r,
+.app-main > section.v129-tab-l {
+  animation: prPageSlideUp 0.62s cubic-bezier(0.32, 0.72, 0, 1) both !important;
+  animation-fill-mode: backwards !important;
+  will-change: auto !important;
+  transform: none;
+  opacity: 1;
+}
+
+/* ② 하단 탭바 슬라이딩 알약 — transform·width 0.52s 실크 · opacity 0.28s ease 단일화 */
+.tabbar .tab-pill,
+.tabbar #tab-pill.tab-pill,
+.tabbar #tab-pill.v107-tab-pill,
+.tabbar #tab-pill.v107-tab-pill.on {
+  transition:
+    transform 0.52s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.52s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.28s ease !important;
+}
+
+/* ③ 움직임 줄이기 — 탭 전환·알약 모션 모두 끔 */
+@media (prefers-reduced-motion: reduce) {
+  .app-main > section.page-in, .app-main > section.v129-tab-r, .app-main > section.v129-tab-l { animation: none !important; }
+  .tabbar .tab-pill, .tabbar #tab-pill.tab-pill, .tabbar #tab-pill.v107-tab-pill, .tabbar #tab-pill.v107-tab-pill.on { transition: none !important; animation: none !important; }
+}
