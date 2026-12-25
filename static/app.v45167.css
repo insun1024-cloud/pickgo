@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45166") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45167") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45166") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45167") format("woff2");
   }
   
 
@@ -28224,13 +28224,13 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
   transform: rotate(180deg) !important;
 }
 
-/* ── ⑥ 메인 탭 전환 — v4.5.166 애플식 스프링 슬라이드업 (단일 규칙 · GPU translate3d(0, 10px, 0) → translate3d(0, 0, 0) + opacity) ── */
+/* ── ⑥ 메인 탭 전환 — v4.5.167 애플식 스프링 슬라이드업 (단일 규칙 · GPU translate3d(0, 22px, 0) → translate3d(0, 0, 0) + opacity · 0.42s) ── */
 @keyframes prPageSlideUp {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .app-main > section.page-in {
-  animation: prPageSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: prPageSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
@@ -28769,7 +28769,7 @@ button.il-copy, .il-copy,
    v4.5.164 끝
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ═══ v4.5.166 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
+/* ═══ v4.5.167 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
 
 /* ① 홈 픽 잡기 — 본문·거리 무채색, 핵심 상태 배지만 연한 틴트 + 쨍한 글씨 (연민트·연녹·진녹 0%) */
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-dist { font-weight: 600 !important; }
@@ -28784,7 +28784,7 @@ button.il-copy, .il-copy,
 
 /* 탭 전환 — v129 좌우 슬라이드(.v129-tab-r/.v129-tab-l)도 같은 슬라이드업 하나로 흡수해 겹침 0 */
 .app-main > section.v129-tab-r,
-.app-main > section.v129-tab-l { animation: prPageSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+.app-main > section.v129-tab-l { animation: prPageSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
 
 /* ② 기프트픽 실물 상태 등급 + 미개봉 봉투 체크 */
 #giftpick-modal .gp165-cond { gap: 6px !important; }
@@ -28896,7 +28896,7 @@ button.il-copy, .il-copy,
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.166 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 도착 범위와 지연 알림
+   v4.5.167 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 도착 범위와 지연 알림
    · 100%·1000% 확대 선명도(반투명 글씨·정지 레이어·필터 제거)
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -29041,3 +29041,113 @@ html { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: 
     font-size: 12.5px !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.167 — 탭 모션 0.42s 스르륵 · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ① 메인 탭 전환 — 애플식 슬라이드업 체감 업(10px → 22px · 0.36s → 0.42s) · 종료 뒤 정지 상태 선명도 유지 */
+.app-main > section.page-in,
+.app-main > section.v129-tab-r,
+.app-main > section.v129-tab-l {
+  animation: prPageSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation-fill-mode: backwards !important;
+  will-change: auto !important;
+  transform: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-main > section.v129-tab-r, .app-main > section.v129-tab-l { animation: none !important; }
+  section.page-in { animation: none !important; }
+}
+
+/* ② [반경 넓혀 보기] — 차콜 배경 위 흰 화살표 복구 + 글씨·화살표 정중앙 */
+#tab-calls #call-list .empty-sign .es-act:not(.ghost),
+.empty-sign .es-act:not(.ghost) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background: #191F28 !important;
+  border: 1px solid #191F28 !important;
+  color: #FFFFFF !important;
+}
+#tab-calls #call-list .empty-sign .es-act:not(.ghost) .duo,
+.empty-sign .es-act:not(.ghost) .duo {
+  --i1: #FFFFFF !important;
+  --i2: #FFFFFF !important;
+  color: #FFFFFF !important;
+  flex: 0 0 auto;
+}
+
+/* ③ 하단 탭바 — [올리기] 를 다른 4개 라벨과 같은 기준선에 + 하단 안전 여백 */
+.device .tabbar,
+.tabbar {
+  height: 78px !important;
+  min-height: 78px !important;
+  padding: 4px 6px 14px !important;
+  overflow: visible !important;
+}
+.device .tabbar {
+  margin: 0 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.device .tabbar .tab-btn,
+.tabbar .tab-btn {
+  height: 60px !important;
+  min-height: 60px !important;
+  padding: 0 !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+.device .tabbar .tab-btn.center,
+.tabbar .tab-btn.center {
+  height: 60px !important;
+  min-height: 60px !important;
+  padding: 0 !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+}
+.tabbar .tab-btn > span:not(.tab-hl):not(.fab):not(.fab74-t) {
+  height: 14px !important;
+  line-height: 14px !important;
+  margin: 0 !important;
+}
+.tabbar .tab-btn.center > span.fab74-t,
+.device .tabbar .tab-btn.center > span.fab74-t {
+  height: 14px !important;
+  min-height: 14px !important;
+  line-height: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ④ 홈 상단 제목 [마전동 → 마전동 픽] — 좌우 16px 여백 확보 · 1px도 안 잘리게 */
+#tab-calls .list-tools {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  column-gap: 6px !important;
+  overflow: visible !important;
+}
+#tab-calls .list-tools .lt-count {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  overflow: visible !important;
+}
+#tab-calls .list-tools .lt-count > .v85-counts {
+  flex: 0 0 auto !important;
+  margin-left: 6px !important;
+}
+#tab-calls .list-tools .v594-exhide {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+/* ③-2 탭바가 6px 올라간 만큼, 바 위에 뜨는 요소들도 같은 만큼 올려 겹침 0 */
+#pr-rate-card { bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
+.vp-fab-wrap { bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
+.vp-fab-wrap.is-map, #tab-map.map46 .vp-fab-wrap { bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+.qc53 { bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important; }

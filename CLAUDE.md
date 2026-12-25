@@ -48,7 +48,8 @@
 - **홈 픽 카드 글씨 (v4.5.166 대기업 톤)** — 제목 `16.5px · 650 · #111827 · -0.02em` · 금액 `19px · 800 · #111827 · tabular-nums · -0.03em` + `원` 14px 밀착 · 경로 `#4E5968`(360px에서는 12.5px·-0.03em·gap 2px로 이중 말줄임 0) · 배지 높이 `20px`
 - **100%·1000% 확대 선명도 (v4.5.166)** — 글씨 `opacity < 1` 금지(고대비 hex만), `-webkit-font-smoothing: antialiased`, 정지 카드·모달에 `will-change`·`filter` 금지, 탭 슬라이드업은 `animation-fill-mode: backwards`로 종료 뒤 transform 해제
 - **공식 은행 로고 10곳 (v4.5.166)** — `static/banks/`는 공식 CI 원본만(벡터 SVG 8 · 공식 고해상도 PNG 2: `tossbank.png`·`saemaul.png`). 손그림·근사치 금지 · 타일에서 둥근 크롭(border-radius) 0
-- **메인 탭 전환 모션** 단 하나: `@keyframes prPageSlideUp` (`translate3d(0, 10px, 0)` → `translate3d(0, 0, 0)` + opacity) `0.36s cubic-bezier(0.22, 1, 0.36, 1)` · `prefers-reduced-motion`이면 none
+- **메인 탭 전환 모션** 단 하나: `@keyframes prPageSlideUp` (`translate3d(0, 22px, 0)` → `translate3d(0, 0, 0)` + opacity) `0.42s cubic-bezier(0.22, 1, 0.36, 1)` · 종료 뒤 `animation-fill-mode: backwards`·`will-change: auto`·`transform: none`·`opacity: 1` · `prefers-reduced-motion`이면 none
+- **하단 탭바 토큰 (v4.5.167)** — 탭바 `height 78px · padding 4px 6px 14px · margin 0 12px calc(16px + env(safe-area-inset-bottom, 0px))` · 5개 탭 버튼 `60px · justify-content: flex-end · gap 4px · padding 0` · `[올리기]`(`.fab74-t`) `margin/padding 0 · 14px`로 4개 탭과 같은 기준선 · 바 위 고정 요소 `100px`(지도 FAB `104px`) · 홈 빈 화면 `[반경 넓혀 보기]`는 차콜 배경 + 흰 화살표(`--i1/--i2 #FFFFFF`) 정중앙 · 홈 상단 `#list-tools` 좌우 `16px` 여백
 - **구글 설정 스타일 파스텔 원형 아이콘** (작은 원형 아이콘에만 파스텔 바탕 + 같은 계열 진한 아이콘 · 배경·카드·글씨는 100% 무채색)
   - 내 정보 → 안내 4종: 내 쿠폰함 `#FFF4CC`/`#B45309` · 이용안내 `#EFF6FF`/`#1D4ED8` · 자주 묻는 질문 `#ECFDF5`/`#047857` · 고객지원 `#F5F3FF`/`#6D28D9`
   - 상세 화면 신뢰 3종: 본인인증 `#EFF6FF`/`#1D4ED8` · 안전결제 `#ECFDF5`/`#047857` · 사진 인증 `#FFF4CC`/`#B45309`
