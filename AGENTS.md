@@ -51,6 +51,7 @@
 - **메인 탭 전환 모션** 단 하나: `@keyframes prPageSlideUp` (`translate3d(0, 16px, 0)` → `translate3d(0, 0, 0)` + opacity) `0.62s cubic-bezier(0.32, 0.72, 0, 1)` · 종료 뒤 `animation-fill-mode: backwards`·`will-change: auto`·`transform: none`·`opacity: 1` · `prefers-reduced-motion`이면 none
 - **하단 알약 실크 모션 (v4.5.168)** — `transition: transform 0.52s cubic-bezier(0.32, 0.72, 0, 1), width 0.52s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s ease !important` 단일화 · 젤리 `v107Jelly 0.42s cubic-bezier(0.32, 0.72, 0, 1)` · `prefers-reduced-motion`이면 none
 - **하단 탭바 토큰 (v4.5.168)** — 탭바 `height 78px · padding 4px 6px 14px · margin 0 12px calc(16px + env(safe-area-inset-bottom, 0px))` · 5개 탭 버튼 `60px · justify-content: flex-end · gap 4px · padding 0` · `[올리기]`(`.fab74-t`) `margin/padding 0 · 14px`로 4개 탭과 같은 기준선 · 바 위 고정 요소 `100px`(지도 FAB `104px`) · 홈 빈 화면 `[반경 넓혀 보기]`는 차콜 배경 + 흰 화살표(`--i1/--i2 #FFFFFF`) 정중앙 · 홈 상단 `#list-tools` 좌우 `16px` 여백
+- **홈 픽 카드 장식 단일 쓰기 규칙 (v4.5.169)** — `.v160-r` 배지는 `data-sig`가 바뀔 때만 한 번 쓰고 같으면 DOM을 건드리지 않는다(옛 `.v160-bag` 재삽입 0) · `.v85-tile`·`.v595-fastprice`는 v151 슬림 카드에서 만들지 않는다 · v4.5.168 실크 모션·색·배치·글씨 그대로
 - **구글 설정 스타일 파스텔 원형 아이콘** (작은 원형 아이콘에만 파스텔 바탕 + 같은 계열 진한 아이콘 · 배경·카드·글씨는 100% 무채색)
   - 내 정보 → 안내 4종: 내 쿠폰함 `#FFF4CC`/`#B45309` · 이용안내 `#EFF6FF`/`#1D4ED8` · 자주 묻는 질문 `#ECFDF5`/`#047857` · 고객지원 `#F5F3FF`/`#6D28D9`
   - 상세 화면 신뢰 3종: 본인인증 `#EFF6FF`/`#1D4ED8` · 안전결제 `#ECFDF5`/`#047857` · 사진 인증 `#FFF4CC`/`#B45309`

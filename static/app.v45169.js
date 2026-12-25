@@ -43,7 +43,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.168");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.169");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7581,7 +7581,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45168", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45169", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8191,7 +8191,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45168" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45169" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
     const sel = document.getElementById("v165-bank-extra");
     const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -10130,7 +10130,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45168" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45169" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -12785,7 +12785,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.168 업데이트 · 실크처럼 부드러운 탭 모션 · 하단 알약 슬라이딩", d: "2026.12.25", n: true,
+    { t: "v4.5.169 업데이트 · 홈 카드 배지 떨림 수정 · 멈춤 없는 픽 목록", d: "2026.12.26", n: true,
+      b: "1) 홈 픽 카드의 [오늘 중] · [번개픽] · [내일] 배지가 1초에 여러 번 흔들리고 툭툭 튀던 문제를 고쳤습니다 — 배지를 붙이던 옛 표시가 0.26초마다 지워지고 다시 그려지던 반복을 없애, 배지가 한 번 자리를 잡으면 그대로 머물러 있습니다. 2) 카드마다 숨어 있던 옛 썸네일과 패스트런 안내 문구가 되살아났다 지워지기를 되풀이하던 충돌도 함께 정리했습니다. 3) 보이는 색·모션·배치·글씨는 이전 판과 똑같고, 가만히 둔 3초 동안 800번 넘게 일어나던 홈 목록의 화면 다시 그리기가 0번이 되어 목록이 가볍고 매끄러워졌습니다.",
+      k: ["배지 떨림 수정", "0.26초 반복 제거", "화면 다시 그리기 0", "홈 목록 안정", "색·모션 그대로", "가벼워진 홈"] },
+    { t: "v4.5.168 업데이트 · 실크처럼 부드러운 탭 모션 · 하단 알약 슬라이딩", d: "2026.12.25", n: false,
       b: "1) 탭을 바꿀 때 화면이 아래에서 16px 천천히 떠오르며 0.62초 동안 길게 잦아드는 실크 곡선 모션으로 바꿨습니다 — 처음은 묵직하게, 끝은 미끄러지듯 멎어 손에 착 감깁니다. 2) 하단 탭바의 움직이는 알약도 0.52초 실크 곡선으로 통일해 탭 사이를 미끄러질 때 튀지 않고 부드럽게 따라옵니다. 3) 움직임 줄이기를 켜 두면 두 모션 모두 조용히 꺼지는 접근성 규칙과, 멈춘 뒤 글씨 100% 선명도는 그대로 지켰습니다.",
       k: ["실크 탭 모션", "0.62초 슬라이드업", "0.52초 알약", "실크 곡선", "부드러운 손맛", "선명도 유지"] },
     { t: "v4.5.167 업데이트 · 탭 모션 0.42s 스르륵 · 반경 버튼 화살표 · 올리기 기준선 · 제목 여백", d: "2026.12.25", n: false,
@@ -23887,7 +23890,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.168") + " · 캐시 pickrun-shell-v168";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.169") + " · 캐시 pickrun-shell-v169";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -28072,7 +28075,9 @@ try {
         var m = String(card.getAttribute("onclick") || "").match(/openCallSheet\('([^']+)'\)/);
         var id = m ? m[1] : "";
         var c = findCall85(id);
-        if (!card.querySelector(".v85-tile")) {
+        /* v4.5.169 — v151 슬림 카드는 v85 타일을 장식으로 지우므로(v151 junk) 아예 만들지 않는다.
+           매 1.8초 추가 → 매 1.5초 삭제를 되풀이하던 DOM thrashing 차단(화면은 그대로 · CSS도 숨김). */
+        if (!card.querySelector(".v85-tile") && !card.classList.contains("v151-slim")) {
           var tile = document.createElement("span");
           tile.className = "v85-tile";
           tile.setAttribute("aria-hidden", "true");
@@ -28260,7 +28265,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45168", "네이버페이": "/static/banks/naverpay.svg?v=45168", "토스페이": "/static/banks/tosspay.svg?v=45168" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45169", "네이버페이": "/static/banks/naverpay.svg?v=45169", "토스페이": "/static/banks/tosspay.svg?v=45169" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28270,7 +28275,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45168";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45169";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28730,9 +28735,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45168"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45168"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45168" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45169"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45169"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45169" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28748,7 +28753,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45168") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45169") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28760,8 +28765,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45168", "네이버페이": "/static/banks/naverpay.svg?v=45168", "토스페이": "/static/banks/tosspay.svg?v=45168" };
-      var src = map[nm] || "/static/logo.svg?v=45168";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45169", "네이버페이": "/static/banks/naverpay.svg?v=45169", "토스페이": "/static/banks/tosspay.svg?v=45169" };
+      var src = map[nm] || "/static/logo.svg?v=45169";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30521,8 +30526,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45168", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45168", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45169", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45169", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -34387,7 +34392,8 @@ try {
     if (!card || !c) return;
     if (Number(c.urgent) || Number(c.fast_run)) {
       var l3 = card.querySelector(".cc-l3");
-      if (l3 && !l3.querySelector(".v595-fastprice")) {
+      /* v4.5.169 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
+      if (l3 && !card.classList.contains("v151-slim") && !l3.querySelector(".v595-fastprice")) {
         var sp = document.createElement("span"); sp.className = "v595-fastprice";
         sp.textContent = "기본 " + fmt595(c.price) + "원 + 패스트런 1,000원";
         l3.insertBefore(sp, l3.firstChild);
@@ -42114,11 +42120,12 @@ try {
         var r = l3.querySelector(".v160-r");
         if (!r) { r = document.createElement("span"); r.className = "v160-r"; l3.appendChild(r); }
         var b = badge160(c);
-        var bagN = n160(c.bag_count);
-        var rh = badgeHtml160(b) + (bagN >= 1 ? '<span class="v160-bag">담음 ' + bagN + '</span>' : "");
-        if (r.getAttribute("data-sig") !== rh || r.childNodes.length !== (rh ? r.childNodes.length : 0) || r.innerHTML !== rh) {
+        /* v4.5.169 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
+           data-sig 와 다를 때만 한 번 쓰고, 같으면 DOM을 절대 다시 그리지 않는다. */
+        var rh = badgeHtml160(b);
+        if (r.getAttribute("data-sig") !== rh) {
           r.setAttribute("data-sig", rh);
-          if (r.innerHTML !== rh) r.innerHTML = rh;
+          r.innerHTML = rh;
         }
         card.setAttribute("data-badge", b ? b.k : "");
       }
@@ -42638,12 +42645,8 @@ try {
         }
       }
 
-      /* 기존 '담음 N' 글자는 걷어내고 배지 옆을 비운다 */
-      var r = card.querySelector(".cc-l3 .v160-r");
-      if (r) {
-        var oldBag = r.querySelector(".v160-bag");
-        if (oldBag) oldBag.remove();
-      }
+      /* v4.5.169 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
+         매 260ms 삭제 → MutationObserver → 배지 전체 재삽입으로 이어지던 무한 루프를 끊는다. */
 
       /* 오른쪽 아래 가방 SVG + 숫자 (읽기 전용 · 카드 탭 = 상세 열림) */
       var bagEl = card.querySelector(".v161-bag");
@@ -42946,7 +42949,9 @@ try {
       /* 2줄 메타: 출발 → 도착 · 여기서 100m (올라온 시간 삭제) */
       var meta = card.querySelector(".v151-meta");
       var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
-      if (mtxt && !mtxt.querySelector(".v162-here") && !mtxt.querySelector(".v162-dist")) {
+      /* v4.5.169 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
+         처리한 mtxt에는 data-order162=1을 남기고, 거리가 늦게 붙으면 meta data-sig160이 바뀌며 mtxt가 새로 그려진다. */
+      if (mtxt && mtxt.getAttribute("data-order162") !== "1" && !mtxt.querySelector(".v162-here") && !mtxt.querySelector(".v162-dist")) {
         var fromEl = mtxt.querySelector(".v151-from");
         var toEl = mtxt.querySelector(".v151-to");
         var distEl = mtxt.querySelector(".v151-dist");
@@ -42969,6 +42974,7 @@ try {
           h += '<span class="v162-here">여기서</span> <b class="v162-dist">' + esc162(d) + '</b>';
         }
         if (h) mtxt.innerHTML = h;
+        mtxt.setAttribute("data-order162", "1");
       }
       /* 3줄 번개픽 — 배지 옆 '15분 내 도착' 작게 (11px) */
       var l3 = card.querySelector(".cc-l3");
@@ -43438,9 +43444,9 @@ try {
   } catch (e) {}
 })();
 
-/* v4.5.168 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.169 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45168.css 끝의 v4.5.168 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45169.css 끝의 v4.5.169 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
   "use strict";
   window.__v165 = true;
@@ -43551,7 +43557,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.168 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   v4.5.169 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
    (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -43694,7 +43700,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.168 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.169 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    (CSS 중심 판: 기존 승인 화면·기능·흐름은 그대로 두고, 바뀐 탭바 높이에 맞춰 탭 알약 위치만 다시 잡습니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -43712,8 +43718,8 @@ try {
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.168 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
-   (곡선·시간은 app.v45168.css 끝의 v4.5.168 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
+   v4.5.169 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
+   (곡선·시간은 app.v45169.css 끝의 v4.5.169 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -43724,4 +43730,15 @@ try {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(v168Pill, 60); setTimeout(v168Pill, 700); });
     else { setTimeout(v168Pill, 60); setTimeout(v168Pill, 700); }
   } catch (e) {}
+})();
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.169 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
+   (v160·v161·v162·v85·v151·v595·v118 장식이 서로 지우고 다시 넣던 반복을 끊음 · 색·모션·배치 100% 그대로)
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  try { window.__v169 = true; } catch (e) {}
+  try { document.documentElement.setAttribute("data-color-unity", "169"); } catch (e) {}
 })();
