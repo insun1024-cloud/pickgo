@@ -12985,8 +12985,9 @@ def client_checks():
           and not re.search(r"filter:\s*blur", _v166c_css)
           and _v166c_js and "transform: scale(0.9" not in _v166c_css)
     _req166 = open(os.path.join(HERE, "requirements.txt"), encoding="utf-8").read()
-    _ci166_p = os.path.join(HERE, ".github", "workflows", "ci.yml")
-    _ci166 = open(_ci166_p, encoding="utf-8").read() if os.path.exists(_ci166_p) else ""
+    _ci166_p = next((p for p in (os.path.join(HERE, ".github", "workflows", "ci.yml"),
+                                 os.path.join(os.path.dirname(HERE), "v45166_github_actions_ci.yml")) if os.path.exists(p)), "")
+    _ci166 = open(_ci166_p, encoding="utf-8").read() if _ci166_p else ""
     _env0_166 = dict(os.environ); _env0_166.pop("SENTRY_DSN", None); _env0_166["DATA_DIR"] = tempfile.mkdtemp(prefix="pr166-s0-")
     _r0_166 = subprocess.run([sys.executable, "-c", "import app; print(app.SENTRY_ON)"], cwd=HERE, env=_env0_166, capture_output=True, text=True, timeout=60)
     _env1_166 = dict(_env0_166); _env1_166["SENTRY_DSN"] = "https://publickey@o0.ingest.sentry.io/1234567"; _env1_166["DATA_DIR"] = tempfile.mkdtemp(prefix="pr166-s1-")
