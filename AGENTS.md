@@ -45,6 +45,9 @@
   - `[패스트런]` `#FFF4CC` 바탕 + `#191F28` 글씨
   - `[오늘 중]` `#FFF4CC` 바탕 + `#92400E` 글씨
   - `[내일]` · `[진행중]` `#F2F4F6` 바탕 + `#333D4B` 글씨
+- **홈 픽 카드 글씨 (v4.5.166 대기업 톤)** — 제목 `16.5px · 650 · #111827 · -0.02em` · 금액 `19px · 800 · #111827 · tabular-nums · -0.03em` + `원` 14px 밀착 · 경로 `#4E5968`(360px에서는 12.5px·-0.03em·gap 2px로 이중 말줄임 0) · 배지 높이 `20px`
+- **100%·1000% 확대 선명도 (v4.5.166)** — 글씨 `opacity < 1` 금지(고대비 hex만), `-webkit-font-smoothing: antialiased`, 정지 카드·모달에 `will-change`·`filter` 금지, 탭 슬라이드업은 `animation-fill-mode: backwards`로 종료 뒤 transform 해제
+- **공식 은행 로고 10곳 (v4.5.166)** — `static/banks/`는 공식 CI 원본만(벡터 SVG 8 · 공식 고해상도 PNG 2: `tossbank.png`·`saemaul.png`). 손그림·근사치 금지 · 타일에서 둥근 크롭(border-radius) 0
 - **메인 탭 전환 모션** 단 하나: `@keyframes prPageSlideUp` (`translate3d(0, 10px, 0)` → `translate3d(0, 0, 0)` + opacity) `0.36s cubic-bezier(0.22, 1, 0.36, 1)` · `prefers-reduced-motion`이면 none
 - **구글 설정 스타일 파스텔 원형 아이콘** (작은 원형 아이콘에만 파스텔 바탕 + 같은 계열 진한 아이콘 · 배경·카드·글씨는 100% 무채색)
   - 내 정보 → 안내 4종: 내 쿠폰함 `#FFF4CC`/`#B45309` · 이용안내 `#EFF6FF`/`#1D4ED8` · 자주 묻는 질문 `#ECFDF5`/`#047857` · 고객지원 `#F5F3FF`/`#6D28D9`

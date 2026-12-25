@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45165") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45166") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45165") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45166") format("woff2");
   }
   
 
@@ -9685,7 +9685,7 @@
   .my-zone .gold-badge { margin-bottom: 9px; }
 
   
-  /* v4.5.165 — 옛 .page-in 규칙(prPageIn 0.26s) 삭제 · 메인 탭 슬라이드업은 아래 단일 규칙(prPageSlideUp)만 사용 */
+  /* v4.5.166 — 옛 .page-in 규칙(prPageIn 0.26s) 삭제 · 메인 탭 슬라이드업은 아래 단일 규칙(prPageSlideUp)만 사용 */
   .trk-fold-body { transition: max-height 0.3s var(--pr-ease), opacity 0.2s ease, padding 0.24s var(--pr-ease); }
   .route-card .rc-body { transition: max-height 0.34s var(--pr-ease), opacity 0.22s ease !important; }
   .addr-sugg, .addr-detail-wrap, .addr-detail { transition: opacity 0.18s ease, transform 0.18s var(--pr-ease); }
@@ -11707,7 +11707,7 @@
   .tab-btn.center.active .fab { background: #191F28 !important; }
   .tab-btn.center.active .fab .ic { --i1: #FFFFFF; --i2: #FEBC0B; }
   
-  /* v4.5.165 — 옛 animation: none !important; 충돌 찌꺼기 삭제 (단일 슬라이드업 규칙만 유지) */
+  /* v4.5.166 — 옛 animation: none !important; 충돌 찌꺼기 삭제 (단일 슬라이드업 규칙만 유지) */
   .app-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
   
@@ -28224,7 +28224,7 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
   transform: rotate(180deg) !important;
 }
 
-/* ── ⑥ 메인 탭 전환 — v4.5.165 애플식 스프링 슬라이드업 (단일 규칙 · GPU translate3d(0, 10px, 0) → translate3d(0, 0, 0) + opacity) ── */
+/* ── ⑥ 메인 탭 전환 — v4.5.166 애플식 스프링 슬라이드업 (단일 규칙 · GPU translate3d(0, 10px, 0) → translate3d(0, 0, 0) + opacity) ── */
 @keyframes prPageSlideUp {
   from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -28769,7 +28769,7 @@ button.il-copy, .il-copy,
    v4.5.164 끝
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ═══ v4.5.165 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
+/* ═══ v4.5.166 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
 
 /* ① 홈 픽 잡기 — 본문·거리 무채색, 핵심 상태 배지만 연한 틴트 + 쨍한 글씨 (연민트·연녹·진녹 0%) */
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-dist { font-weight: 600 !important; }
@@ -28893,4 +28893,151 @@ button.il-copy, .il-copy,
 /* 움직임 줄이기 — v165 슬라이드업 흡수 규칙보다 뒤에 두어 reduced-motion에서 none이 이기게 함 */
 @media (prefers-reduced-motion: reduce) {
   .app-main > section.v129-tab-r, .app-main > section.v129-tab-l { animation: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.166 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 도착 범위와 지연 알림
+   · 100%·1000% 확대 선명도(반투명 글씨·정지 레이어·필터 제거)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ⓪ 100%·1000% 확대에도 글씨가 또렷하게 ── */
+html { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: grayscale !important; text-rendering: optimizeLegibility !important; }
+.app-main > section.page-in { animation-fill-mode: backwards !important; will-change: auto !important; }
+.modal-sheet:not(.sheet-drag):not(.v139-drag) { will-change: auto !important; }
+
+/* ── ① 정산 계좌 등록 — 공식 CI 로고를 자르지 않고 그대로(둥근 크롭 0) ── */
+#bank-link-modal .bank-tile .bt-logo img { width: 30px !important; height: 30px !important; border-radius: 0 !important; object-fit: contain !important; }
+#bank-link-modal .bank-tile .bt-nm, #bank-link-modal .bank-tile span.bt-nm { color: #111827 !important; opacity: 1 !important; }
+#bank-link-modal .v165-bk-label, #bank-link-modal .v165-bk-priv p { color: #4E5968 !important; opacity: 1 !important; }
+
+/* ── ② 홈 `픽 잡기` 카드 글씨 — 대기업 톤(더 진하고 묵직하게, 흐린 회색 0) ── */
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-title,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-l1 .cc-title {
+  font-size: 16.5px !important;
+  font-weight: 650 !important;
+  color: #111827 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.28 !important;
+  opacity: 1 !important;
+  text-rendering: optimizeLegibility !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #4E5968 !important;
+  gap: 4px !important;
+  opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-from,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v151-to {
+  color: #4E5968 !important;
+  font-weight: 550 !important;
+  opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-here { display: none !important; }
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-dist {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+  opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 {
+  gap: 0 !important;
+  align-items: baseline !important;
+  opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 b.num,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 .num {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+  opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 b.won,
+#tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .cc-net74 .won {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  margin-left: 1px !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+}
+#tab-calls#tab-calls #call-list .call-card.v2.v160-card .v160-badge {
+  height: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  padding: 0 6.5px !important;
+  border-radius: 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  opacity: 1 !important;
+}
+
+/* ── ④ 도착 예정 시간 범위 + 지연 알림 조절기 ([-] 5분 [+], [알림 보내기]) ── */
+.mc44-eta, .mc44-eta b, .mc44-eta em, .mp-eta, .s72-time77 { opacity: 1 !important; }
+.mc44-eta { color: #191F28 !important; }
+.mc44-eta b { color: #111827 !important; font-weight: 800 !important; font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; }
+.mc44-eta em { color: #4E5968 !important; }
+.mp-live-top .mp-eta { color: #111827 !important; font-weight: 700 !important; }
+.st72 .s72-labs b { color: #4E5968 !important; }
+.st72 .s72-labs b.now { color: #111827 !important; }
+.st72 .s72-labs b.done { color: #191F28 !important; }
+.s72-time77 { color: #4E5968 !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
+
+.v166-delay-row {
+  margin: 8px 0 4px;
+  padding: 10px 12px 9px;
+  border-radius: 14px;
+  border: 1px solid #E5E8EB;
+  background: #FFFFFF;
+}
+.v166-dl-top { display: flex; align-items: center; gap: 8px; }
+.v166-dl-k {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12.5px; font-weight: 800; color: #191F28; letter-spacing: -0.01em; opacity: 1;
+}
+.v166-dl-ic { width: 14px; height: 14px; display: block; color: #191F28; }
+.v166-dl-ctl { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; margin-right: auto; }
+.v166-dl-stepbtn {
+  width: 30px; height: 30px; padding: 0; border-radius: 9px;
+  border: 1px solid #D5DBE3; background: #F2F4F6;
+  font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1;
+  color: #111827; cursor: pointer;
+}
+.v166-dl-stepbtn:active { background: #E5E8EB; }
+.v166-dl-stepbtn:disabled { color: #B0B8C1; background: #F7F8FA; border-color: #E5E8EB; cursor: default; }
+.v166-dl-val {
+  min-width: 36px; text-align: center; font-size: 15px; font-weight: 800;
+  color: #111827; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; opacity: 1;
+}
+.v166-dl-send {
+  flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid #FEBC0B; background: #FEBC0B;
+  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.01em;
+  color: #191F28; cursor: pointer; white-space: nowrap;
+}
+.v166-dl-send:active { background: #F0B000; border-color: #F0B000; }
+.v166-dl-send:disabled { background: #F2F4F6; border-color: #E5E8EB; color: #8B95A1; cursor: default; }
+.v166-dl-state {
+  margin-top: 6px; font-size: 12px; font-weight: 600; line-height: 1.4;
+  color: #4E5968; letter-spacing: -0.01em; opacity: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── v4.5.166 360px 좁은 화면: 2줄 경로 글씨를 살짝만 줄여 이중 말줄임 0 유지 ── */
+@media (max-width: 380px) {
+  #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt {
+    font-size: 12.5px !important;
+    gap: 2px !important;
+    letter-spacing: -0.03em !important;
+  }
+  #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-dist {
+    font-size: 12.5px !important;
+  }
 }

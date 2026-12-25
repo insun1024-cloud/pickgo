@@ -43,7 +43,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.165");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.166");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -3395,24 +3395,27 @@
     const mins = Number(c.eta_min) || pickEtaMinutes(c);
     const started = Number(c.started_at) || 0;
     const passed = started ? Math.floor((Date.now() / 1000 - started) / 60) : 0;
-    const remain = started ? Math.max(0, mins - passed) : mins;
-    const base = started ? (started + mins * 60) * 1000 : Date.now() + mins * 60000;
+    /* v4.5.166 — 픽러너 지연 알림(0~30분·5분 단위)을 도착 예정 범위에 반영 */
+    const dly166 = (window.__v166EtaDelay && c && c.id) ? Math.min(30, Math.max(0, Number(window.__v166EtaDelay[String(c.id)]) || 0)) : 0;
+    const remain = (started ? Math.max(0, mins - passed) : mins) + dly166;
+    const rawBase = started ? (started + mins * 60) * 1000 : Date.now() + mins * 60000;
+    const base = rawBase + dly166 * 60000;
     const d = new Date(base);
     const arriveText = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    
+    /* v4.5.166 — 도착 예정 시간은 항상 15분 범위(예: 오후 10:05~10:20) */
     const hhmm = (t) => {
       const ap = t.getHours() < 12 ? "오전" : "오후";
       const h = t.getHours() % 12 || 12;
       return `${ap} ${h}:${String(t.getMinutes()).padStart(2, "0")}`;
     };
     const from = new Date(base);
-    const to = new Date(base + Math.max(10, Math.round(mins * 0.35) + 10) * 60000);
+    const to = new Date(base + 15 * 60000);
     const a1 = hhmm(from);
     const a2 = hhmm(to);
     const sameHalf = a1.slice(0, 2) === a2.slice(0, 2);
-    const windowText = sameHalf ? `${a1} ~ ${a2.slice(3)}` : `${a1} ~ ${a2}`;
+    const windowText = sameHalf ? `${a1}~${a2.slice(3)}` : `${a1}~${a2}`;
     return { mode: mode, label: transitLabel(mode), mins: mins, remain: remain, arriveText: arriveText,
-             windowText: windowText, baseTs: base, toTs: to.getTime() };
+             windowText: windowText, baseTs: base, rawBaseTs: rawBase, delay: dly166, toTs: to.getTime() };
   }
 
   function liveEtaHtml(c) {
@@ -3735,12 +3738,7 @@
             ${feeLineHtml(cur.price)}
             <div class="lock-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>픽 출발! 이후 경로·코스 순서·새 픽 추가가 잠깁니다 · 정시 도착 보호</div>
             <div class="mission-cancel-note">출발하면 나머지 코스는 순서대로 진행되고, 새 픽은 담을 수 없어요 — 정시 도착 보호.</div>
-            <div class="delay-row">
-              <span>지연 고지</span>
-              <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
-              <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
-              <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
-            </div>
+
             <div class="fold-tools">
               ${ownerView ? `<button type="button" class="fold-link" onclick="favoritePicker('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-heart"/></svg>단골 픽러너 찜</span><span class="fl-go" aria-hidden="true">›</span></button>
               <button type="button" class="fold-link" onclick="openEvidence('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-doc"/></svg>이용 확인증</span><span class="fl-go" aria-hidden="true">›</span></button>` : `<button type="button" class="fold-link" onclick="openAccessInfo('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-lock"/></svg>출입 정보 보기</span><span class="fl-go" aria-hidden="true">›</span></button>`}
@@ -3947,12 +3945,7 @@
             ${feeLineHtml(m.price)}
             <div class="lock-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>픽 출발! 이후 경로·코스 순서·새 픽 추가가 잠깁니다 · 정시 도착 보호</div>
             <div class="mission-cancel-note">${step === 0 ? "출발 전에는 무료로 취소할 수 있어요. 출발 후에는 픽러너 보호를 위해 취소가 제한돼요." : "출발 후에는 픽러너 보호를 위해 취소할 수 없어요. 채팅으로 조정해 주세요."}</div>
-            <div class="delay-row">
-              <span>지연 고지</span>
-              <button type="button" class="preset-btn" onclick="notifyDelay(10)">+10분</button>
-              <button type="button" class="preset-btn" onclick="notifyDelay(20)">+20분</button>
-              <button type="button" class="preset-btn" onclick="notifyDelay(30)">+30분</button>
-            </div>
+
             <div class="fold-tools">
               ${ownerView ? `<button type="button" class="fold-link" onclick="favoritePicker('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-heart"/></svg>단골 픽러너 찜</span><span class="fl-go" aria-hidden="true">›</span></button>
               <button type="button" class="fold-link" onclick="openVehicleModal('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-car"/></svg>방문차량 등록 요청</span><span class="fl-go" aria-hidden="true">›</span></button>
@@ -5950,7 +5943,7 @@
     if (window.__prSetHomeRadius) window.__prSetHomeRadius(homeRadius); else renderCalls();
   }
   
-  var ST72_LABELS = ["수락", "픽업 이동", "전달 중", "완료"];
+  var ST72_LABELS = ["픽 수락", "이동중", "픽업 완료", "전달 완료"];
   function pr48Cur(step, done) {
     
     const raw = Number(step);
@@ -7588,7 +7581,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45165", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45166", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8104,17 +8097,17 @@ try {
   
   const PAYOUT_BANKS = [
     { n: "카카오뱅크", f: "kakaobank.svg" },
-    { n: "토스뱅크", f: "tossbank.svg" },
+    { n: "토스뱅크", f: "tossbank.png" },
     { n: "KB국민", f: "kb.svg" },
     { n: "신한", f: "shinhan.svg" },
     { n: "우리", f: "woori.svg" },
     { n: "하나", f: "hana.svg" },
     { n: "NH농협", f: "nh.svg" },
     { n: "IBK기업", f: "ibk.svg" },
-    { n: "새마을", f: "saemaul.svg" },
+    { n: "새마을", f: "saemaul.png" },
     { n: "우체국", f: "post.svg" }
   ];
-  /* v4.5.165 — 공식 로고가 있는 10곳 외에 시중은행·인터넷은행·증권사 목록을 드롭다운으로 확장 */
+  /* v4.5.166 — 공식 로고가 있는 10곳 외에 시중은행·인터넷은행·증권사 목록을 드롭다운으로 확장 */
   const PAYOUT_BANKS_MORE = [
     { n: "케이뱅크", g: "인터넷은행" },
     { n: "수협은행", g: "시중은행" },
@@ -8198,7 +8191,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45165" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45166" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
     const sel = document.getElementById("v165-bank-extra");
     const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -8217,7 +8210,7 @@ try {
     buzz(8);
   }
 
-  /* v4.5.165 — 드롭다운에서 고른 그 외 은행·인터넷은행·증권사 */
+  /* v4.5.166 — 드롭다운에서 고른 그 외 은행·인터넷은행·증권사 */
   function v165PickExtraBank(sel) {
     const v = sel && sel.value ? String(sel.value) : "";
     if (!v) { renderBankTiles(); return; }
@@ -8228,7 +8221,7 @@ try {
   }
   window.v165PickExtraBank = v165PickExtraBank;
 
-  /* v4.5.165 — 계좌번호 옆 [확인]. 실명 조회 API 미연동을 솔직하게 안내합니다. */
+  /* v4.5.166 — 계좌번호 옆 [확인]. 실명 조회 API 미연동을 솔직하게 안내합니다. */
   function v165BankCheck() {
     const note = document.getElementById("v165-bank-check-note");
     const acc = document.getElementById("bank-account");
@@ -10137,7 +10130,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45165" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45166" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -10173,12 +10166,17 @@ try {
   }
 
   function actEtaText(c) {
-    
-    const mins = Math.max(1, Number(c.eta_min || 0) || 12);
-    const a = new Date(Date.now() + mins * 60000);
-    const b = new Date(Date.now() + (mins + 12) * 60000);
-    const f = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    return `${f(a)} ~ ${f(b)} 도착 예정`;
+    /* v4.5.166 — 도착 예정 시간 15분 범위(오후 10:05~10:20) */
+    try {
+      const e = etaInfo(c);
+      return `${e.windowText || e.arriveText} 도착 예정`;
+    } catch (e0) {
+      const mins = Math.max(1, Number(c.eta_min || 0) || 12);
+      const a = new Date(Date.now() + mins * 60000);
+      const b = new Date(a.getTime() + 15 * 60000);
+      const f = (d) => (d.getHours() < 12 ? "오전 " : "오후 ") + (d.getHours() % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0");
+      return `${f(a)}~${f(b).slice(3)} 도착 예정`;
+    }
   }
 
   function actNowCard(c) {
@@ -10311,7 +10309,7 @@ try {
     ).join("");
   }
 
-  /* v4.5.165 — 돈·환불 내역: 필터 알약(전체·정산·사용·환불·만료) + 큰 잔액(출금 가능·이번 달 수익) */
+  /* v4.5.166 — 돈·환불 내역: 필터 알약(전체·정산·사용·환불·만료) + 큰 잔액(출금 가능·이번 달 수익) */
   var v165LgFilter = "all";
   function v165LedgerPaintPills() {
     const box = document.getElementById("v165-lg-pills");
@@ -12787,7 +12785,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.165 업데이트 · 탭 슬라이드업 복구 · 홈 배지 포인트 · 돈·환불 내역 · 계좌 등록 · 2단 올리기 메뉴", d: "2026.12.25", n: true,
+    { t: "v4.5.166 업데이트 · 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림", d: "2026.12.25", n: true,
+      b: "1) 정산 계좌 등록 화면의 은행 10곳 로고를 모두 실제 공식 CI 원본으로 바꿨습니다 — 확대해도 깨지지 않는 공식 벡터와 고해상도 공식 원본이라 로고가 실제 은행처럼 또렷합니다. 2) 홈 픽 카드의 물건 이름과 금액을 더 진하고 두툼하게 다듬고, 출발·도착 경로 글씨를 선명하게 올렸습니다. 배지는 금액보다 시선을 덜 뺏도록 살짝만 줄였습니다. 3) 앱에서 드물게 나는 오류를 무료로 자동 기록하는 감지기와, 올릴 때마다 자동으로 문법·검사를 돌리는 의무 검사 문지기를 붙였습니다. 4) 진행 화면에 도착 예정 시간을 15분 범위로 보여 주고, 픽러너가 5분 단위로 지연 알림을 조절해 보낼 수 있게 했습니다. 60분을 넘긴 지연의 차감·환급 규칙은 그대로입니다.",
+      k: ["공식 은행 로고 10곳", "홈 카드 글씨 선명", "오류 감지·자동 검사", "도착 범위·지연 알림", "1000% 확대 선명", "정산 화면 신뢰"] },
+    { t: "v4.5.165 업데이트 · 탭 슬라이드업 복구 · 홈 배지 포인트 · 돈·환불 내역 · 계좌 등록 · 2단 올리기 메뉴", d: "2026.12.25", n: false,
       b: "1) 탭을 바꿀 때 화면이 아래에서 살짝 떠오르며 나타나는 부드러운 스프링 슬라이드업 모션을 되살렸습니다 — 서로 덮어쓰던 옛 애니메이션 3겹을 걷어내고 GPU translate3d 슬라이드업 하나로 통일했으며, 움직임 줄이기 설정도 그대로 존중합니다. 2) 홈 픽 카드의 본문·숫자·거리는 차분한 무채색으로 낮추고, 꼭 필요한 상태 배지에만 연한 틴트 바탕과 또렷한 글씨를 넣었습니다 — 번개픽은 연빨강, 오늘 중·패스트런은 연노랑, 내일·진행중은 연회색입니다. 3) 기프트픽에 상품권 실물 상태 등급(새것 같음·약간 사용감·접힘·구김 있음)과 미개봉 봉투 체크를 더했고, 고른 값이 접수 메모에 그대로 남습니다. 4) 수익 가계부를 돈·환불 내역 화면으로 정리해 상단에 출금 가능 금액과 이번 달 수익을 크게 보여 드리고, 전체·정산·사용·환불·만료 필터 칩과 건별 카드 결제 기본·선불 충전 강제 없음 안내, 하단 계좌 등록·환불·출금 안내 버튼을 두었습니다. 5) 정산 계좌 등록 창을 시중 은행·인터넷은행·주요 증권사까지 넓히고 계좌번호 옆 확인 버튼, 개인정보 처리 고지 5줄, 큼직한 차콜 등록 버튼으로 정리했습니다. 예금주 조회는 정식 오픈뱅킹 연동 후 자동 확인으로 바뀐다고 정직하게 안내합니다. 6) 내 픽 탭에 진행중·완료·숨김·취소 알약 필터와 카드별 금액 올리기·상세 보기 한 줄 버튼을 정리했습니다. 7) 가운데 + 올리기 탭을 누르면 일반 픽 올리기와 기프트픽을 1초에 고르는 2단 카드 메뉴가 열리고, 기존 픽 올리기 3단계 흐름은 그대로 이어집니다.",
       k: ["탭 슬라이드업 복구", "홈 배지 포인트", "기프트픽 상태 등급", "돈·환불 내역", "계좌 등록 정리", "2단 올리기 메뉴"] },
     { t: "v4.5.164 업데이트 · 최종 색 시스템 · 파스텔 원형 아이콘", d: "2026.12.25", n: false,
@@ -20498,7 +20499,7 @@ try {
     try {
       var e = etaInfo(c);
       var remain = Math.max(0, num(e.remain));
-      var arrive = (typeof courseArriveText === "function") ? courseArriveText(c, (typeof getMyCourseCalls === "function" ? getMyCourseCalls() : [])) : e.arriveText;
+      var arrive = e.windowText || e.arriveText;
       return "도착 " + arrive + " · " + (remain <= 1 ? "곧 도착" : "약 " + remain + "분");
     } catch (e) { return ""; }
   }
@@ -20559,7 +20560,7 @@ try {
       '<span class="mp-pamt">' + (done ? fmt(c.price) + "원" : "취소") + '<span class="v165-go">상세 보기 ›</span></span></button></div>';
   }
 
-  /* v4.5.165 — 내 픽 알약 필터(진행중·완료·숨김·취소) + 카드별 한 줄 액션 */
+  /* v4.5.166 — 내 픽 알약 필터(진행중·완료·숨김·취소) + 카드별 한 줄 액션 */
   var v165MpFilter = "";
   function v165HiddenIdsLocal() {
     try { var a = JSON.parse(localStorage.getItem("pickrun_past_hidden_v122") || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; }
@@ -21333,8 +21334,7 @@ try {
       if (top && !card.querySelector(".v53-eta")) {
         var e = etaInfo(c);
         var remain = Math.max(0, num(e.remain));
-        var arrive = e.arriveText;
-        try { if (typeof courseArriveText === "function") arrive = courseArriveText(c, (typeof getMyCourseCalls === "function" ? getMyCourseCalls() : [])); } catch (e2) {}
+        var arrive = e.windowText || e.arriveText;   /* v4.5.166 — 도착 예정 15분 범위(오후 10:05~10:20) */
         var right = remain <= 2 ? "곧 도착" : "약 " + remain + "분 남음";
         var startTs = num(c.started_at) * 1000;
         var early = "";
@@ -23881,7 +23881,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.165") + " · 캐시 pickrun-shell-v165";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.166") + " · 캐시 pickrun-shell-v166";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -25864,9 +25864,17 @@ try {
       var started = pick(c && c.started_at);
       var done = pick(c && (c.done_at || c.photo_done_at));
       var step = Number((c && c.step) || 0);
+      var expEnd = "";
+      if (!done) {
+        try {
+          var e77 = etaInfo(c);
+          var et = new Date(e77.baseTs + 15 * 60000);
+          expEnd = (et.getHours() < 12 ? "오전 " : "오후 ") + (et.getHours() % 12 || 12) + ":" + String(et.getMinutes()).padStart(2, "0") + " 예정";
+        } catch (e77e) {}
+      }
       labs.forEach(function (b, i) {
         var cur = b.querySelector(".s72-time77");
-        var t = (i === 0 && started) ? started : (i === 3 && done ? done : "");
+        var t = (i === 0 && started) ? started : (i === 3 ? (done ? done : expEnd) : "");
         if (t && !cur) {
           b.insertAdjacentHTML("beforeend", '<span class="s72-time77">' + esc(t) + "</span>");
         } else if (t && cur && cur.textContent !== t) {
@@ -28246,7 +28254,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45165", "네이버페이": "/static/banks/naverpay.svg?v=45165", "토스페이": "/static/banks/tosspay.svg?v=45165" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45166", "네이버페이": "/static/banks/naverpay.svg?v=45166", "토스페이": "/static/banks/tosspay.svg?v=45166" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28256,7 +28264,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45165";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45166";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28716,9 +28724,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45165"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45165"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45165" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45166"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45166"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45166" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28734,7 +28742,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45165") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45166") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28746,8 +28754,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45165", "네이버페이": "/static/banks/naverpay.svg?v=45165", "토스페이": "/static/banks/tosspay.svg?v=45165" };
-      var src = map[nm] || "/static/logo.svg?v=45165";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45166", "네이버페이": "/static/banks/naverpay.svg?v=45166", "토스페이": "/static/banks/tosspay.svg?v=45166" };
+      var src = map[nm] || "/static/logo.svg?v=45166";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30507,8 +30515,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45165", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45165", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45166", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45166", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -31284,8 +31292,11 @@ try {
       return;
     }
     var d = new Date(Date.now() + m * 60000);
-    var hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
-    el.innerHTML = "지금 출발 → <b>" + m + "분 후 (" + hh + ":" + mm + ") 도착 예정</b>";
+    var d2 = new Date(d.getTime() + 15 * 60000);
+    var ap166 = function (x) { return (x.getHours() < 12 ? "오전 " : "오후 ") + (x.getHours() % 12 || 12) + ":" + String(x.getMinutes()).padStart(2, "0"); };
+    var r1 = ap166(d), r2 = ap166(d2);
+    var rng = r1.slice(0, 2) === r2.slice(0, 2) ? (r1 + "~" + r2.slice(3)) : (r1 + "~" + r2);
+    el.innerHTML = "지금 출발 → <b>" + rng + " 도착 예정</b> · 약 " + m + "분";
     if (ok) ok.disabled = false;
   }
   window.v589OpenEta = function (id) {
@@ -33627,22 +33638,24 @@ try {
     if (!c) return;
     var isRunner = !!(c.picker_id && c.picker_id === myId94() && c.status === "active");
     try { ensureRunnerNavBtn94(card); } catch (e) {}
-    var bar = card.querySelector(".v594-delay-row");
+    var bar = card.querySelector(".v166-delay-row");
     if (!isRunner) { if (bar) bar.remove(); return; }
-    if (bar) return;
+    if (bar && bar.getAttribute("data-cid") === String(c.id)) {
+      try { if (typeof window.v166DelaySync === "function") window.v166DelaySync(c.id); } catch (e1) {}
+      return;
+    }
+    if (bar) bar.remove();
     bar = document.createElement("div");
-    bar.className = "v594-delay-row";
-    bar.innerHTML =
-      '<span class="v594-dl-k">도착 시각 공유</span>' +
-      '<button type="button" class="v594-dl-b" onclick="v594DelayNotify(\'' + esc94(c.id) + '\',5,this)">5분</button>' +
-      '<button type="button" class="v594-dl-b" onclick="v594DelayNotify(\'' + esc94(c.id) + '\',10,this)">10분</button>' +
-      '<button type="button" class="v594-dl-b" onclick="v594DelayNotify(\'' + esc94(c.id) + '\',20,this)">20분</button>';
-    var body = card.querySelector(".trk-body");
-    if (body) {
-      var anchor = body.querySelector(".v591-tr-row");
-      if (anchor) anchor.insertAdjacentElement("afterend", bar);
-      else body.insertBefore(bar, body.firstChild);
-    } else card.appendChild(bar);
+    bar.className = "v166-delay-row";
+    bar.setAttribute("data-cid", String(c.id));
+    bar.innerHTML = (typeof window.v166DelayBarHtml === "function") ? window.v166DelayBarHtml(c) : "";
+    var mc = card.querySelector(".mc44");
+    if (mc && mc.parentNode === card) mc.insertAdjacentElement("afterend", bar);
+    else {
+      var body = card.querySelector(".trk-body");
+      if (body) body.insertBefore(bar, body.firstChild); else card.appendChild(bar);
+    }
+    try { if (typeof window.v166DelaySync === "function") window.v166DelaySync(c.id); } catch (e2) {}
   }
   function ensureRunnerNavBtn94(card) {
     if (!card) return;
@@ -43419,15 +43432,15 @@ try {
   } catch (e) {}
 })();
 
-/* v4.5.165 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.166 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45165.css 끝의 v4.5.165 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45166.css 끝의 v4.5.166 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
   "use strict";
   window.__v165 = true;
   try {
     if (window.PR_COLOR_TOKENS_164) window.PR_COLOR_TOKENS_165 = window.PR_COLOR_TOKENS_164;
-    document.documentElement.setAttribute("data-color-unity", "165");
+    document.documentElement.setAttribute("data-color-unity", "166");
   } catch (e) {}
 
   function gv(id) { return document.getElementById(id); }
@@ -43460,7 +43473,7 @@ try {
   /* ⑤ + 올리기 2단 카드 메뉴 · 환불·출금 안내 시트 마크업 (전송 HTML 경량 유지 — 스크립트로 부착) */
   try {
     if (!gv("v165-plus")) {
-      document.body.insertAdjacentHTML("beforeend", `<!-- v4.5.165 + 올리기 2단 카드 메뉴 — 일반 픽 올리기 · 기프트픽 (기존 3단계 마법사 경로는 그대로) -->
+      document.body.insertAdjacentHTML("beforeend", `<!-- v4.5.166 + 올리기 2단 카드 메뉴 — 일반 픽 올리기 · 기프트픽 (기존 3단계 마법사 경로는 그대로) -->
 <div id="v165-plus" class="modal-backdrop hidden" onclick="if(event.target===this)v165ClosePlusMenu()">
   <div class="modal-sheet v165-plus-sheet" role="dialog" aria-modal="true" aria-labelledby="v165-plus-t">
     <div class="sheet-grip"></div>
@@ -43483,7 +43496,7 @@ try {
   </div>
 </div>
 
-<!-- v4.5.165 환불·출금 안내 시트 -->
+<!-- v4.5.166 환불·출금 안내 시트 -->
 <div id="v165-refund-guide" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('v165-refund-guide')">
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
@@ -43529,4 +43542,147 @@ try {
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") { try { window.v165ClosePlusMenu(); } catch (e) {} }
   });
+})();
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.166 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  try { window.__v166 = true; } catch (e) {}
+  try { document.documentElement.setAttribute("data-color-unity", "166"); } catch (e) {}
+
+  /* ── ④ 도착 예정 15분 범위 + 지연 알림 조절기 [- ] 5분 [ + ] [알림 보내기] (0~30분·5분 단위) ── */
+  window.__v166EtaDelay = window.__v166EtaDelay || {};
+  window.__v166DelaySel = window.__v166DelaySel || {};
+  window.__v166DelaySent = window.__v166DelaySent || {};
+
+  function v166Toast166(msg, kind, ms) {
+    try { if (typeof window.showToast === "function") { window.showToast(msg, kind || "fast", ms || 2400); return; } } catch (e) {}
+    try { if (typeof window.toast === "function") window.toast(msg, kind || "fast", ms || 2400); } catch (e2) {}
+  }
+  window.v166Toast166 = v166Toast166;
+  function pad2_166(n) { return (n < 10 ? "0" : "") + n; }
+  function ampm_166(d) {
+    var ap = d.getHours() < 12 ? "오전" : "오후";
+    var h = d.getHours() % 12 || 12;
+    return ap + " " + h + ":" + pad2_166(d.getMinutes());
+  }
+  function rangeFrom_166(baseMs, extraMin) {
+    var a = new Date(baseMs + (Number(extraMin) || 0) * 60000);
+    var b = new Date(a.getTime() + 15 * 60000);
+    var a1 = ampm_166(a), a2 = ampm_166(b);
+    return a1.slice(0, 2) === a2.slice(0, 2) ? (a1 + "~" + a2.slice(3)) : (a1 + "~" + a2);
+  }
+  function callOf_166(cid) {
+    try {
+      var arr = (typeof allCalls !== "undefined" && allCalls) ? allCalls : [];
+      for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].id) === String(cid)) return arr[i];
+    } catch (e) {}
+    try { if (typeof currentTrackCall94 === "function") { var c = currentTrackCall94(); if (c && String(c.id) === String(cid)) return c; } } catch (e2) {}
+    return null;
+  }
+  function delayPick_166(cid) {
+    var k = String(cid || "");
+    var v = window.__v166DelaySel[k];
+    if (v === undefined || v === null || isNaN(Number(v))) { v = 5; window.__v166DelaySel[k] = v; }
+    v = Math.max(0, Math.min(30, Math.round(Number(v) / 5) * 5));
+    window.__v166DelaySel[k] = v;
+    return v;
+  }
+  function etaBase_166(cid) {
+    var c = callOf_166(cid);
+    if (c) { try { var e = etaInfo(c); return { raw: Number(e.rawBaseTs) || Date.now(), c: c }; } catch (e0) {} }
+    return { raw: Date.now(), c: null };
+  }
+
+  window.v166DelayBarHtml = function (c) {
+    var cid = String(c.id).replace(/[^a-zA-Z0-9_\-]/g, "");
+    return '<div class="v166-dl-top">' +
+      '<span class="v166-dl-k"><svg class="v166-dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.6V12l3 1.8"/></svg>도착 알림</span>' +
+      '<span class="v166-dl-ctl" role="group" aria-label="지연 시간 조절">' +
+        '<button type="button" class="v166-dl-stepbtn" onclick="v166DelayStep(\'' + cid + '\', -5)" aria-label="5분 줄이기">−</button>' +
+        '<b class="v166-dl-val" id="v166-dl-val" aria-live="polite">5분</b>' +
+        '<button type="button" class="v166-dl-stepbtn" onclick="v166DelayStep(\'' + cid + '\', 5)" aria-label="5분 늘리기">+</button>' +
+      '</span>' +
+      '<button type="button" class="v166-dl-send" id="v166-dl-send" onclick="v166DelaySend(\'' + cid + '\', this)">알림 보내기</button>' +
+      '</div>' +
+      '<div class="v166-dl-state" id="v166-dl-state" aria-live="polite"></div>';
+  };
+
+  window.v166DelaySync = function (cid) {
+    var cidS = String(cid || "");
+    var val = delayPick_166(cidS);
+    var base = etaBase_166(cidS);
+    var r0 = rangeFrom_166(base.raw, 0);
+    var rN = rangeFrom_166(base.raw, val);
+    var sent = Number(window.__v166DelaySent[cidS]);
+    var applied = Number(window.__v166EtaDelay[cidS]) || 0;
+    var valEl = document.getElementById("v166-dl-val");
+    if (valEl) valEl.textContent = val + "분";
+    var sendBtn = document.getElementById("v166-dl-send");
+    if (sendBtn) {
+      sendBtn.disabled = (val <= 0);
+      sendBtn.textContent = (sent > 0 && sent === val) ? "다시 보내기" : "알림 보내기";
+    }
+    var st = document.getElementById("v166-dl-state");
+    if (st) {
+      if (val <= 0) st.textContent = "지연 없음 · 알림이 필요 없으면 보내지 않아도 돼요";
+      else if (sent > 0 && sent === val && applied === val) st.textContent = "보냈어요 · " + r0 + " → " + rN + " (" + val + "분 늦춤)";
+      else st.textContent = "보내면 " + r0 + " → " + rN + " · 약 " + val + "분 늦어져요";
+    }
+    var minusBtn = document.querySelector(".v166-delay-row .v166-dl-stepbtn[aria-label='5분 줄이기']");
+    var plusBtn = document.querySelector(".v166-delay-row .v166-dl-stepbtn[aria-label='5분 늘리기']");
+    if (minusBtn) minusBtn.disabled = (val <= 0);
+    if (plusBtn) plusBtn.disabled = (val >= 30);
+  };
+
+  window.v166DelayStep = function (cid, delta) {
+    var cidS = String(cid || "");
+    var cur = delayPick_166(cidS);
+    var next = Math.max(0, Math.min(30, cur + (Number(delta) || 0)));
+    if (next === cur) { try { buzz(6); } catch (e) {} return; }
+    window.__v166DelaySel[cidS] = next;
+    try { buzz(8); } catch (e) {}
+    window.v166DelaySync(cidS);
+  };
+
+  window.v166DelaySend = async function (cid, btn) {
+    if (window.__v166Sending) return;
+    var cidS = String(cid || "");
+    var val = delayPick_166(cidS);
+    if (val <= 0) { v166Toast166("지연이 없으면 알림을 보내지 않아도 돼요", "alert", 2200); return; }
+    window.__v166Sending = true;
+    if (btn) btn.disabled = true;
+    try {
+      var res = await fetch("api/calls/" + encodeURIComponent(cidS) + "/delay-notify", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ minutes: val })
+      });
+      var d = await res.json();
+      if (!res.ok || !d || !d.ok) {
+        window.__v166Sending = false;
+        v166Toast166((d && d.error) || "지연 알림을 보내지 못했어요", "alert", 2400);
+        if (btn) btn.disabled = false;
+        return;
+      }
+      window.__v166EtaDelay[cidS] = val;
+      window.__v166DelaySent[cidS] = val;
+      var base = etaBase_166(cidS);
+      var rN = rangeFrom_166(base.raw, val);
+      v166Toast166("요청자에게 알림을 보냈어요 · " + rN + " 도착 예정", "depart", 2800);
+      try { buzz(14); } catch (e3) {}
+      try { if (typeof playPickDing === "function") playPickDing(); } catch (e4) {}
+      try { window.renderActiveMission(); } catch (e5) {}
+      try { if (typeof paintMyPicks === "function") paintMyPicks(); } catch (e6) {}
+      try { if (typeof renderCalls === "function") renderCalls(); } catch (e7) {}
+    } catch (e8) {
+      window.__v166Sending = false;
+      v166Toast166("지연 알림 연결이 잠깐 끊겼어요 · 다시 눌러 주세요", "alert", 2400);
+      if (btn) btn.disabled = false;
+    } finally {
+      window.__v166Sending = false;
+    }
+  };
 })();

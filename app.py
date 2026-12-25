@@ -30,6 +30,22 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
+APP_VERSION = "4.5.166"
+
+# v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
+#   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
+#   SENTRY_DSN이 비어 있으면 아무 것도 초기화하지 않아 앱은 이전과 100% 동일하게 동작합니다.
+SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
+SENTRY_ON = False
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+        sentry_sdk.init(dsn=SENTRY_DSN, traces_sample_rate=0.05, profiles_sample_rate=0.0,
+                        send_default_pii=False, release=f"pickrun@{APP_VERSION}")
+        SENTRY_ON = True
+    except Exception:
+        SENTRY_ON = False
+
 app = Flask(__name__)
 
 # v4.5.23 세션·요청 잠금 — 쿠키는 스크립트에서 읽지 못하게(HttpOnly), 다른 사이트 전송은 Lax만.
@@ -50,8 +66,6 @@ PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
-APP_VERSION = "4.5.165"
-
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
 #   · 심사 계정으로 로그인하면 예시 픽(call_seed_*)을 숨긴 실제 거래 모드로 엽니다.
 REVIEW_ACCOUNTS = {
@@ -1877,7 +1891,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v165";
+const CACHE_NAME = "pickrun-shell-v166";
 const SHELL = [
   "/",
   "/terms",
@@ -1998,7 +2012,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45165"
+SEED_VERSION = "45166"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -3898,7 +3912,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45165.css", "/static/app.v45165.js",
+        _gz_bundle = request.path in ("/static/app.v45166.css", "/static/app.v45166.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -3916,7 +3930,7 @@ def _lock_response(resp):
             else:
                 _raw = resp.get_data()
             if len(_raw) >= 1024:
-                _co = zlib.compressobj(9, zlib.DEFLATED, 16 + zlib.MAX_WBITS)  # v4.5.165 gzip 9단계(전송 용량 한도 유지)
+                _co = zlib.compressobj(9, zlib.DEFLATED, 16 + zlib.MAX_WBITS)  # v4.5.166 gzip 9단계(전송 용량 한도 유지)
                 resp.set_data(_co.compress(_raw) + _co.flush())
                 resp.headers["Content-Encoding"] = "gzip"
                 if "Accept-Encoding" not in (resp.headers.get("Vary") or ""):
@@ -6388,15 +6402,15 @@ def quick_chat(cid):
 
 @app.post("/api/calls/<cid>/delay-notify")
 def delay_notify(cid):
-    """v4.5.94 픽러너 지연 알림 — 5·10·20분 원터치: 요청자에게 채팅과 푸시를 바로 보냅니다."""
+    """v4.5.94 픽러너 지연 알림 — v4.5.166 5~30분(5분 단위) 조절기: 요청자에게 채팅과 푸시를 바로 보냅니다."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     try:
         mins = int(data.get("minutes") or 0)
     except (TypeError, ValueError):
         mins = 0
-    if mins not in (5, 10, 20):
-        return jsonify(ok=False, error="5분·10분·20분 중에서 골라 주세요."), 400
+    if mins not in (5, 10, 15, 20, 25, 30):
+        return jsonify(ok=False, error="5분~30분 사이에서 5분 단위로 골라 주세요."), 400
     conn = get_db()
     try:
         row = _call_or_404(conn, cid)
@@ -7575,7 +7589,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45165') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45166') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7634,7 +7648,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45165">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45166">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
