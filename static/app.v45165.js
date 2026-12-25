@@ -43,7 +43,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.164");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.165");
   
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
@@ -7588,7 +7588,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45164", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45165", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -8114,6 +8114,25 @@ try {
     { n: "새마을", f: "saemaul.svg" },
     { n: "우체국", f: "post.svg" }
   ];
+  /* v4.5.165 — 공식 로고가 있는 10곳 외에 시중은행·인터넷은행·증권사 목록을 드롭다운으로 확장 */
+  const PAYOUT_BANKS_MORE = [
+    { n: "케이뱅크", g: "인터넷은행" },
+    { n: "수협은행", g: "시중은행" },
+    { n: "BNK부산은행", g: "시중은행" },
+    { n: "BNK경남은행", g: "시중은행" },
+    { n: "광주은행", g: "시중은행" },
+    { n: "전북은행", g: "시중은행" },
+    { n: "제주은행", g: "시중은행" },
+    { n: "신협", g: "시중은행" },
+    { n: "미래에셋증권", g: "증권사" },
+    { n: "삼성증권", g: "증권사" },
+    { n: "NH투자증권", g: "증권사" },
+    { n: "KB증권", g: "증권사" },
+    { n: "신한투자증권", g: "증권사" },
+    { n: "한화투자증권", g: "증권사" },
+    { n: "키움증권", g: "증권사" },
+    { n: "토스증권", g: "증권사" }
+  ];
   let payoutAccount = null;
   let bankPick = null;
   let bankCode = "";
@@ -8156,6 +8175,8 @@ try {
     if (acc) { acc.value = ""; acc.classList.remove("bad"); }
     const code = document.getElementById("bank-code-input");
     if (code) { code.value = ""; code.classList.remove("bad"); }
+    const cnote = document.getElementById("v165-bank-check-note");
+    if (cnote) { cnote.classList.add("hidden"); cnote.classList.remove("ok", "warn"); cnote.textContent = ""; }
     const one = document.getElementById("bank-step-one");
     const two = document.getElementById("bank-step-two");
     if (one) one.classList.remove("hidden");
@@ -8177,8 +8198,16 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45164" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45165" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
+    const sel = document.getElementById("v165-bank-extra");
+    const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
+    if (sel) sel.value = isExtra ? bankPick : "";
+    const pk = document.getElementById("v165-bk-pick");
+    if (pk) {
+      pk.classList.toggle("hidden", !isExtra);
+      pk.innerHTML = isExtra ? '선택한 금융사 · <b>' + bankPick + '</b>' : "";
+    }
   }
 
   function pickPayoutBank(name) {
@@ -8187,6 +8216,40 @@ try {
     bankStepsPaint(1);
     buzz(8);
   }
+
+  /* v4.5.165 — 드롭다운에서 고른 그 외 은행·인터넷은행·증권사 */
+  function v165PickExtraBank(sel) {
+    const v = sel && sel.value ? String(sel.value) : "";
+    if (!v) { renderBankTiles(); return; }
+    bankPick = v;
+    renderBankTiles();
+    bankStepsPaint(1);
+    try { buzz(8); } catch (e) {}
+  }
+  window.v165PickExtraBank = v165PickExtraBank;
+
+  /* v4.5.165 — 계좌번호 옆 [확인]. 실명 조회 API 미연동을 솔직하게 안내합니다. */
+  function v165BankCheck() {
+    const note = document.getElementById("v165-bank-check-note");
+    const acc = document.getElementById("bank-account");
+    const digits = String((acc && acc.value) || "").replace(/\D/g, "");
+    if (!bankPick) { showToast("은행을 먼저 골라 주세요.", "alert"); return; }
+    if (digits.length < 8) {
+      if (acc) { acc.classList.add("bad"); try { acc.focus(); } catch (e) {} }
+      if (note) {
+        note.classList.remove("hidden"); note.classList.remove("ok"); note.classList.add("warn");
+        note.textContent = "계좌번호를 다시 확인해 주세요 · 숫자 8자리 이상";
+      }
+      return;
+    }
+    const last4 = digits.slice(-4);
+    if (note) {
+      note.classList.remove("hidden"); note.classList.remove("warn"); note.classList.add("ok");
+      note.innerHTML = "계좌번호 형식 확인 · " + bankPick + " •••• " + last4 + "<br>예금주 자동 확인은 정식 오픈뱅킹 연동 후 제공돼요";
+    }
+    try { buzz(8); } catch (e) {}
+  }
+  window.v165BankCheck = v165BankCheck;
 
   function onBankAccountInput(el) {
     const digits = String((el && el.value) || "").replace(/\D/g, "").slice(0, 16);
@@ -10074,7 +10137,7 @@ try {
 
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45164" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45165" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -10248,21 +10311,56 @@ try {
     ).join("");
   }
 
-  function renderLedger() {    if (!myData) return;
+  /* v4.5.165 — 돈·환불 내역: 필터 알약(전체·정산·사용·환불·만료) + 큰 잔액(출금 가능·이번 달 수익) */
+  var v165LgFilter = "all";
+  function v165LedgerPaintPills() {
+    const box = document.getElementById("v165-lg-pills");
+    if (!box) return;
+    Array.prototype.slice.call(box.querySelectorAll(".lg-pill")).forEach(b => {
+      const on = b.getAttribute("data-lg") === v165LgFilter;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function v165LedgerFilter(f) {
+    v165LgFilter = ["all", "settle", "use", "refund", "expire"].indexOf(f) >= 0 ? f : "all";
+    try { renderLedger(); } catch (e) {}
+    try { buzz(8); } catch (e) {}
+  }
+  window.v165LedgerFilter = v165LedgerFilter;
+  function v165LgEmptyHtml(f) {
+    if (f === "use") return '<div class="lg-empty"><b>사용 내역이 없어요</b><span>건별 카드 결제가 기본이라 선불 충전·차감 내역이 없어요</span></div>';
+    if (f === "refund") return '<div class="lg-empty"><b>환불 내역이 없어요</b><span>취소·환불이 생기면 여기에 남아요</span></div>';
+    if (f === "expire") return '<div class="lg-empty"><b>만료 내역이 없어요</b><span>선불 충전 잔액이 없어 만료되는 금액이 없어요</span></div>';
+    return "";
+  }
+  function renderLedger() {
+    if (!myData) return;
     const l = myData.ledger || { rows: [], total: {} };
     const total = l.total || {};
+    const earn = myData.earnings || {};
     setText("ledger-month", l.month_label || "12월");
     setText("ledger-total", Number(total.net || 0).toLocaleString());
     setText("ledger-sub", `${total.calls || 0}건 완료 · 심부름비 ${Number(total.gross || 0).toLocaleString()}원 · 수수료 ${Number(total.fee || 0).toLocaleString()}원`);
+    const avail = document.getElementById("ledger-avail");
+    if (avail) avail.textContent = Number(earn.balance || 0).toLocaleString();
+    v165LedgerPaintPills();
     const el = document.getElementById("ledger-days");
     if (!el) return;
-    const max = Math.max(1, ...(l.rows || []).map(r => Number(r.net || 0)));
-    el.innerHTML = (l.rows || []).map(r =>
-      `<div class="day-row">
-        <span class="d">${esc(r.date)}</span>
-        <span class="cnt">${r.calls}건</span>
-        <span class="bar"><i style="width:${Math.round((Number(r.net) / max) * 100)}%"></i></span>
-        <span class="amt"><b>${Number(r.net).toLocaleString()}원</b><span>수수료 ${Number(r.fee).toLocaleString()}</span>${Number(r.delay) ? `<span>지연 정산 조정 ${Number(r.delay).toLocaleString()}</span>` : ""}</span>
+    if (v165LgFilter === "use" || v165LgFilter === "refund" || v165LgFilter === "expire") {
+      el.innerHTML = v165LgEmptyHtml(v165LgFilter);
+      return;
+    }
+    const rows = l.rows || [];
+    if (!rows.length) {
+      el.innerHTML = '<div class="lg-empty"><b>아직 정산 내역이 없어요</b><span>픽을 마치면 여기에 일자별 정산이 쌓여요</span></div>';
+      return;
+    }
+    el.innerHTML = rows.map(r =>
+      `<div class="lg-row">
+        <span class="lg-d">${esc(r.date)}</span>
+        <span class="lg-m"><b>정산</b><span>${Number(r.calls) || 0}건 · 수수료 ${Number(r.fee || 0).toLocaleString()}원${Number(r.delay) ? ` · 지연 정산 조정 ${Number(r.delay).toLocaleString()}원` : ""}</span></span>
+        <span class="lg-amt"><b>+${Number(r.net || 0).toLocaleString()}원</b><i>일자별 합계</i></span>
       </div>`
     ).join("");
   }
@@ -12689,7 +12787,10 @@ try {
 
   
   const NOTICE_ITEMS = [
-    { t: "v4.5.164 업데이트 · 최종 색 시스템 · 파스텔 원형 아이콘", d: "2026.12.25", n: true,
+    { t: "v4.5.165 업데이트 · 탭 슬라이드업 복구 · 홈 배지 포인트 · 돈·환불 내역 · 계좌 등록 · 2단 올리기 메뉴", d: "2026.12.25", n: true,
+      b: "1) 탭을 바꿀 때 화면이 아래에서 살짝 떠오르며 나타나는 부드러운 스프링 슬라이드업 모션을 되살렸습니다 — 서로 덮어쓰던 옛 애니메이션 3겹을 걷어내고 GPU translate3d 슬라이드업 하나로 통일했으며, 움직임 줄이기 설정도 그대로 존중합니다. 2) 홈 픽 카드의 본문·숫자·거리는 차분한 무채색으로 낮추고, 꼭 필요한 상태 배지에만 연한 틴트 바탕과 또렷한 글씨를 넣었습니다 — 번개픽은 연빨강, 오늘 중·패스트런은 연노랑, 내일·진행중은 연회색입니다. 3) 기프트픽에 상품권 실물 상태 등급(새것 같음·약간 사용감·접힘·구김 있음)과 미개봉 봉투 체크를 더했고, 고른 값이 접수 메모에 그대로 남습니다. 4) 수익 가계부를 돈·환불 내역 화면으로 정리해 상단에 출금 가능 금액과 이번 달 수익을 크게 보여 드리고, 전체·정산·사용·환불·만료 필터 칩과 건별 카드 결제 기본·선불 충전 강제 없음 안내, 하단 계좌 등록·환불·출금 안내 버튼을 두었습니다. 5) 정산 계좌 등록 창을 시중 은행·인터넷은행·주요 증권사까지 넓히고 계좌번호 옆 확인 버튼, 개인정보 처리 고지 5줄, 큼직한 차콜 등록 버튼으로 정리했습니다. 예금주 조회는 정식 오픈뱅킹 연동 후 자동 확인으로 바뀐다고 정직하게 안내합니다. 6) 내 픽 탭에 진행중·완료·숨김·취소 알약 필터와 카드별 금액 올리기·상세 보기 한 줄 버튼을 정리했습니다. 7) 가운데 + 올리기 탭을 누르면 일반 픽 올리기와 기프트픽을 1초에 고르는 2단 카드 메뉴가 열리고, 기존 픽 올리기 3단계 흐름은 그대로 이어집니다.",
+      k: ["탭 슬라이드업 복구", "홈 배지 포인트", "기프트픽 상태 등급", "돈·환불 내역", "계좌 등록 정리", "2단 올리기 메뉴"] },
+    { t: "v4.5.164 업데이트 · 최종 색 시스템 · 파스텔 원형 아이콘", d: "2026.12.25", n: false,
       b: "1) 앱 전체 색을 무채색 90% · 따뜻한 노랑 9% · 포인트 1%의 최종 색 시스템으로 정리했습니다 — 큰 배경과 기본 버튼은 부드러운 차콜, 작은 핵심 버튼(+ 올리기·수락하기)은 쨍한 골드에 차콜 글씨, 채팅 말풍선과 안내 강조 박스는 눈이 편한 연한 버터 노랑입니다. 2) 홈 픽 카드 배지는 번개픽(연빨강 바탕·진한 빨강 글씨), 오늘 중(옅은 블루 바탕·진한 블루 글씨), 내일·진행중(연회색 바탕·회색 글씨)의 4단계로 옅은 바탕에 또렷한 글씨로 구분됩니다. 3) 내 정보 안내 4개 아이콘(내 쿠폰함·이용안내·자주 묻는 질문·고객지원)을 구글 설정 스타일 파스텔 원형 아이콘으로 바꿨습니다. 4) 상세 화면의 본인인증·안전결제·사진 인증 3개 신뢰 아이콘도 파스텔 원형 바탕으로 통일했습니다. 5) 기능·배치·손맛·유리 탭바는 그대로이고, 로고·약관·개인정보처리방침 원문은 한 글자도 바꾸지 않았습니다.",
       k: ["최종 색 시스템", "차콜·2단계 노랑", "4단계 파스텔 배지", "파스텔 원형 아이콘", "내 정보 안내 4종", "상세 신뢰 3종"] },
     { t: "v4.5.163 업데이트 · 2톤 입체 썸네일 · 금액 왼쪽 정렬 · 초대 혜택 통합", d: "2026.12.24", n: false,
@@ -18462,7 +18563,15 @@ try {
   })();
 /*@@PR147:SCRIPT:14:@@*/
   
-  var GP68 = { type: "상품권", price: 4900 };
+  var GP68 = { type: "상품권", price: 4900, cond: "새것 같음 (미구김)" };
+  function gp165Cond(el) {
+    GP68.cond = (el && el.getAttribute("data-v")) || "새것 같음 (미구김)";
+    Array.prototype.slice.call(document.querySelectorAll("#gp68-cond .gp68-chip")).forEach(function (b) {
+      b.classList.toggle("on", b === el);
+    });
+    gp68Sync();
+  }
+  window.gp165Cond = gp165Cond;
   function gp68Type(el) {
     GP68.type = (el && el.getAttribute("data-v")) || "상품권";
     Array.prototype.slice.call(document.querySelectorAll("#gp68-chips .gp68-chip")).forEach(function (b) {
@@ -18507,6 +18616,8 @@ try {
   async function gp68Submit() {
     var name = String((document.getElementById("gp68-name") || {}).value || "").trim();
     var nick = String((document.getElementById("gp68-nick") || {}).value || "").trim();
+    var cond = String(GP68.cond || "새것 같음 (미구김)");
+    var env = !!(document.getElementById("gp68-envelope") || {}).checked;
     var from = String((document.getElementById("req-from") || {}).value || "").trim();
     var to = String((document.getElementById("req-to") || {}).value || "").trim();
     var toDetail = String((document.getElementById("req-to-detail") || {}).value || "").trim();
@@ -18522,7 +18633,7 @@ try {
         body: JSON.stringify({
           from_loc: from, to_loc: to, detail_to: toDetail,
           item: "기프트픽 · " + GP68.type + " " + name,
-          note: "[기프트픽] 미개봉 확인 사진 · 수령 확인 후 정산" + (nick ? " · 받는 분 " + nick : ""),
+          note: "[기프트픽] 미개봉 확인 사진 · 수령 확인 후 정산 · 상태 " + cond + (env ? " · 미개봉 봉투" : "") + (nick ? " · 받는 분 " + nick : ""),
           category: "gift", pack: "미개봉 그대로", weight: "한 손(1kg↓)", weight_kg: 0.3,
           mode: "기프트픽(미개봉 안심 전달) · 픽런페이",
           price: Number(GP68.price) || 4900,
@@ -20420,11 +20531,16 @@ try {
       "</div></div>" +
       '<button type="button" class="mp-nav" onclick="event.stopPropagation();v53Navi(\'naver\',\'' + esc2(c.id) + '\')">' +
       '<img class="nc-logo" src="/static/brand/naver.svg" alt="">네이버지도로 ' + esc2(navModeOf(c).label) + ' 길찾기<span class="nc-go" aria-hidden="true">›</span></button>' +
-      '<div class="mp-actions">' +
-      '<button type="button" class="mp-call" onclick="event.stopPropagation();showSafeCallNotice()">' +
-      '<svg class="duo" style="width:16px;height:16px" aria-hidden="true"><use href="#du-phone"/></svg>050 안심전화</button>' +
-      '<button type="button" class="mp-open" onclick="event.stopPropagation();mpOpenLive(\'' + esc2(c.id) + '\')">진행 보기 ›</button>' +
-      "</div></div>";
+      (c.status === "open" && c.owner_id === myUid
+        ? '<div class="mp-actions v165-one">' +
+          '<button type="button" class="mp-call" onclick="event.stopPropagation();boostReoffer(\'' + esc2(c.id) + '\')">금액 올리기</button>' +
+          '<button type="button" class="mp-open" onclick="event.stopPropagation();mpOpenLive(\'' + esc2(c.id) + '\')">상세 보기</button>' +
+          "</div></div>"
+        : '<div class="mp-actions v165-one">' +
+          '<button type="button" class="mp-call" onclick="event.stopPropagation();showSafeCallNotice()">' +
+          '<svg class="duo" style="width:16px;height:16px" aria-hidden="true"><use href="#du-phone"/></svg>050 안심전화</button>' +
+          '<button type="button" class="mp-open" onclick="event.stopPropagation();mpOpenLive(\'' + esc2(c.id) + '\')">상세 보기</button>' +
+          "</div></div>");
   }
 
   function mpPastRow(c) {
@@ -20440,7 +20556,48 @@ try {
       '<i class="v122-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M5.2 12.6 10 17.4 18.8 7.4" fill="none" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>' +
       '<span class="mp-pst"><b>' + esc2(p.name) + "</b><span>" + esc2(shortPlace(c.from_loc)) + " → " + esc2(shortPlace(c.to_loc)) +
       " · " + esc2(hhmm((when || 0) * 1000)) + "</span></span>" +
-      '<span class="mp-pamt">' + (done ? fmt(c.price) + "원" : "취소") + "</span></button></div>";
+      '<span class="mp-pamt">' + (done ? fmt(c.price) + "원" : "취소") + '<span class="v165-go">상세 보기 ›</span></span></button></div>';
+  }
+
+  /* v4.5.165 — 내 픽 알약 필터(진행중·완료·숨김·취소) + 카드별 한 줄 액션 */
+  var v165MpFilter = "";
+  function v165HiddenIdsLocal() {
+    try { var a = JSON.parse(localStorage.getItem("pickrun_past_hidden_v122") || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; }
+  }
+  function v165SetMpFilter(f) {
+    v165MpFilter = (f === "done" || f === "hidden") ? f : "active";
+    try { paintMyPicks(); } catch (e) {}
+    try { buzz(8); } catch (e) {}
+  }
+  window.v165SetMpFilter = v165SetMpFilter;
+  window.v165PaintMp = function () { try { paintMyPicks(); } catch (e) {} };
+  function v165HistRow(c, isHidden) {
+    var p = callParts(c);
+    var done = c.status === "done";
+    var when = c.receipt_at || c.done_at || c.created_at;
+    var cid = esc2(c.id);
+    return '<button type="button" class="v165-hrow" data-call="' + cid + '" onclick="mpOpenReceipt(\'' + cid + '\')">' +
+      '<span class="v165-hr-ic' + (done ? "" : " off") + '" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-' + (done ? "check" : "close") + '"/></svg></span>' +
+      '<span class="v165-hr-b"><b>' + esc2(p.name) + '</b><span>' + esc2(shortPlace(c.from_loc)) + " → " + esc2(shortPlace(c.to_loc)) + " · " + esc2(hhmm((when || 0) * 1000)) + '</span></span>' +
+      '<span class="v165-hr-r"><b>' + (done ? fmt(c.price) + "원" : "취소") + '</b><i>' + (isHidden ? "숨김" : "취소") + ' · 상세 보기 ›</i></span>' +
+      '</button>';
+  }
+
+  function v165ReceiptHtml(receipt) {
+    var rp = callParts(receipt);
+    return '<div class="mp-sec"><div class="mp-sec-t"><b>이용 확인증</b><span>사진·시각·금액</span></div>' +
+      '<div class="mp-card"><div class="mp-receipt">' +
+      '<div class="mp-shot">' + (receipt.photo_done ? '<img src="/static/' + esc2(receipt.photo_done) + '" alt="문 앞 전달 사진">' :
+        '<svg class="duo" aria-hidden="true"><use href="#du-doorpick"/></svg>') + "</div>" +
+      '<div class="mp-receipt-body"><b>' + esc2(rp.name) + "</b>" +
+      "<span>" + esc2(shortPlace(receipt.from_loc)) + " → " + esc2(shortPlace(receipt.to_loc)) + " · " +
+      esc2(hhmm((receipt.done_at || receipt.created_at || 0) * 1000)) + " 전달</span>" +
+      '<span class="mp-amt">' + fmt(receipt.price) + "원</span></div></div>" +
+      '<button type="button" class="mp-confirm" onclick="confirmReceipt(\'' + esc2(receipt.id) + '\')">픽 받았어요 ✓</button>' +
+      '<div class="line53-hint" style="text-align:center">누르지 않아도 2시간 뒤 자동 확정돼요 · 사진·시각·금액은 이용 확인증에 남아요</div>' +
+      '<div class="mp-actions"><button type="button" class="mp-call" onclick="mpOpenReceipt(\'' + esc2(receipt.id) + '\')">이용 확인증 보기</button>' +
+      '<button type="button" class="mp-call" onclick="mpOpenIssue(\'' + esc2(receipt.id) + '\')">문제 해결</button></div>' +
+      "</div></div>";
   }
 
   function paintMyPicks() {
@@ -20448,6 +20605,13 @@ try {
     if (!box) return;
     var act = activeMine().sort(function (a, b) { return num(b.created_at) - num(a.created_at); });
     var history = MP_HISTORY || [];
+    try {
+      var actIds0 = {};
+      act.forEach(function (c) { actIds0[String(c.id)] = 1; });
+      history.forEach(function (c) {
+        if (c && c.status === "reserved" && (c.owner_id === myUid || c.picker_id === myUid) && !actIds0[String(c.id)]) { act.push(c); actIds0[String(c.id)] = 1; }
+      });
+    } catch (e) {}
     var receipt = null;
     try {
       receipt = (typeof getMyReceiptCall === "function") ? getMyReceiptCall() : null;
@@ -20455,48 +20619,69 @@ try {
         receipt = history.filter(function (c) { return c.status === "done" && !c.receipt_confirmed; })[0] || null;
       }
     } catch (e) { receipt = null; }
-    var past = history.filter(function (c) { return !receipt || c.id !== receipt.id; }).slice(0, 8);
+    var guest59 = !(myUser && myUser.nickname);
+    if (guest59) {
+      box.innerHTML = '<div class="mp-empty v578-empty v581-guest">' +
+        '<b>로그인하면 내 픽이 보여요</b>' +
+        '<button type="button" class="v578-empty-pri y" onclick="openAuthModal()">로그인하기</button></div>';
+      return;
+    }
+    var hid = v165HiddenIdsLocal();
+    var doneAll = history.filter(function (c) { return c.status === "done" && (!receipt || c.id !== receipt.id); });
+    var doneVis = doneAll.filter(function (c) { return hid.indexOf(String(c.id)) < 0; });
+    var actIds = {};
+    act.forEach(function (c) { actIds[String(c.id)] = 1; });
+    var cancelVis = history.filter(function (c) { return c.status !== "done" && c.status !== "open" && c.status !== "active" && c.status !== "reserved" && !actIds[String(c.id)] && hid.indexOf(String(c.id)) < 0; });
+    var hiddenAll = history.filter(function (c) { return hid.indexOf(String(c.id)) >= 0; });
+    var nAct = act.length, nDone = doneVis.length + (receipt ? 1 : 0), nHid = cancelVis.length + hiddenAll.length;
+
+    var filt = v165MpFilter;
+    if (!filt) filt = nAct ? "active" : (nDone ? "done" : (nHid ? "hidden" : "active"));
+    if (filt === "done" && !nDone) filt = nAct ? "active" : (nHid ? "hidden" : "active");
+    if (filt === "hidden" && !nHid) filt = nAct ? "active" : "done";
 
     var html = "";
-    if (act.length) {
-      html += '<div class="mp-sec"><div class="mp-sec-t"><b>진행 중 ' + act.length + "건</b><span>누르면 실시간으로 봐요</span></div>" +
-        act.map(mpLiveCard).join("") + "</div>";
+    if (nAct || nDone || nHid) {
+      html += '<div class="v165-mp-pills" role="group" aria-label="내 픽 분류">' +
+        '<button type="button" class="v165-mp-pill' + (filt === "active" ? " on" : "") + '" aria-pressed="' + (filt === "active") + '" onclick="v165SetMpFilter(\'active\')">진행중 <b>' + nAct + '</b></button>' +
+        '<button type="button" class="v165-mp-pill' + (filt === "done" ? " on" : "") + '" aria-pressed="' + (filt === "done") + '" onclick="v165SetMpFilter(\'done\')">완료 <b>' + nDone + '</b></button>' +
+        '<button type="button" class="v165-mp-pill' + (filt === "hidden" ? " on" : "") + '" aria-pressed="' + (filt === "hidden") + '" onclick="v165SetMpFilter(\'hidden\')">숨김·취소 <b>' + nHid + '</b></button>' +
+        '</div>';
     }
-    if (receipt) {
-      var rp = callParts(receipt);
-      html += '<div class="mp-sec"><div class="mp-sec-t"><b>이용 확인증</b><span>사진·시각·금액</span></div>' +
-        '<div class="mp-card"><div class="mp-receipt">' +
-        '<div class="mp-shot">' + (receipt.photo_done ? '<img src="/static/' + esc2(receipt.photo_done) + '" alt="문 앞 전달 사진">' :
-          '<svg class="duo" aria-hidden="true"><use href="#du-doorpick"/></svg>') + "</div>" +
-        '<div class="mp-receipt-body"><b>' + esc2(rp.name) + "</b>" +
-        "<span>" + esc2(shortPlace(receipt.from_loc)) + " → " + esc2(shortPlace(receipt.to_loc)) + " · " +
-        esc2(hhmm((receipt.done_at || receipt.created_at || 0) * 1000)) + " 전달</span>" +
-        '<span class="mp-amt">' + fmt(receipt.price) + "원</span></div></div>" +
-        '<button type="button" class="mp-confirm" onclick="confirmReceipt(\'' + esc2(receipt.id) + '\')">픽 받았어요 ✓</button>' +
-        '<div class="line53-hint" style="text-align:center">누르지 않아도 2시간 뒤 자동 확정돼요 · 사진·시각·금액은 이용 확인증에 남아요</div>' +
-        '<div class="mp-actions"><button type="button" class="mp-call" onclick="mpOpenReceipt(\'' + esc2(receipt.id) + '\')">이용 확인증 보기</button>' +
-        '<button type="button" class="mp-call" onclick="mpOpenIssue(\'' + esc2(receipt.id) + '\')">문제 해결</button></div>' +
-        "</div></div>";
-    }
-    if (past.length) {
-      html += '<div class="mp-sec"><div class="mp-sec-t"><b>지난 픽</b><span>' + past.length + "건</span></div>" +
-        '<div class="mp-card mp-past">' + past.map(mpPastRow).join("") + "</div></div>";
-    }
-    if (!act.length && !receipt && !past.length) {
-      
-      var guest59 = !(myUser && myUser.nickname);
-      
-      if (guest59) {
-        html = '<div class="mp-empty v578-empty v581-guest">' +
-          '<b>로그인하면 내 픽이 보여요</b>' +
-          '<button type="button" class="v578-empty-pri y" onclick="openAuthModal()">로그인하기</button></div>';
+
+    if (filt === "active") {
+      if (act.length) {
+        html += '<div class="mp-sec"><div class="mp-sec-t"><b>진행 중 ' + act.length + "건</b><span>누르면 실시간으로 봐요</span></div>" +
+          act.map(mpLiveCard).join("") + "</div>";
       } else {
-        html = '<div class="mp-empty v578-empty">' +
+        html += '<div class="mp-empty v578-empty">' +
           '<span class="v578-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.1h12v9.3a2.4 2.4 0 0 1-2.4 2.4H8.4A2.4 2.4 0 0 1 6 18.4Z"/><path d="M9.2 9V7a2.8 2.8 0 0 1 5.6 0v2"/><path d="M9.7 14.2l1.7 1.7 3.1-3.3"/></svg></span>' +
           '<b>아직 진행 중인 픽이 없어요</b>' +
-          "<span>올릴 일이 있으면 5초면 올릴 수 있어요.</span>" +
+          (nDone || nHid ? "<span>완료 " + nDone + "건 · 숨김·취소 " + nHid + "건은 위 알약에서 볼 수 있어요.</span>" : "<span>올릴 일이 있으면 5초면 올릴 수 있어요.</span>") +
           '<button type="button" class="v578-empty-pri y" onclick="switchTab(\'request\')">첫 픽 올리기</button>' +
           '<button type="button" class="v578-empty-link" onclick="switchTab(\'calls\')">가는 길 픽 둘러보기 ›</button></div>';
+      }
+      if (receipt) html += v165ReceiptHtml(receipt);
+    } else if (filt === "done") {
+      if (receipt) html += v165ReceiptHtml(receipt);
+      if (doneVis.length) {
+        html += '<div class="mp-sec"><div class="mp-sec-t"><b>완료한 픽</b><span>' + doneVis.length + "건</span></div>" +
+          '<div class="mp-card mp-past">' + doneVis.map(mpPastRow).join("") + "</div></div>";
+      } else if (!receipt) {
+        html += '<div class="lg-empty"><b>완료한 픽이 없어요</b><span>픽을 마치면 여기에 완료 기록이 남아요</span></div>';
+      }
+    } else {
+      if (cancelVis.length || hiddenAll.length) {
+        html += '<div class="mp-sec"><div class="mp-sec-t"><b>숨김·취소</b><span>' + nHid + "건</span></div>" +
+          '<div class="mp-card v165-hist">' +
+          cancelVis.map(function (c) { return v165HistRow(c, false); }).join("") +
+          hiddenAll.map(function (c) { return v165HistRow(c, true); }).join("") +
+          "</div></div>";
+        if (hiddenAll.length) {
+          html += '<button type="button" class="v165-restore" onclick="try{v122RestoreAll()}catch(e){}; try{v165SetMpFilter(\'done\')}catch(e){}">숨긴 픽 전체 복원</button>';
+        }
+      } else {
+        html += '<div class="lg-empty"><b>숨김·취소 내역이 없어요</b><span>지난 픽을 왼쪽으로 밀어 숨기면 여기에 모여요</span></div>';
       }
     }
     box.innerHTML = html;
@@ -23696,7 +23881,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.164") + " · 캐시 pickrun-shell-v164";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.165") + " · 캐시 pickrun-shell-v165";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -28061,7 +28246,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45164", "네이버페이": "/static/banks/naverpay.svg?v=45164", "토스페이": "/static/banks/tosspay.svg?v=45164" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45165", "네이버페이": "/static/banks/naverpay.svg?v=45165", "토스페이": "/static/banks/tosspay.svg?v=45165" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28071,7 +28256,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45164";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45165";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28531,9 +28716,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45164"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45164"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45164" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45165"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45165"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45165" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28549,7 +28734,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45164") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45165") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -28561,8 +28746,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45164", "네이버페이": "/static/banks/naverpay.svg?v=45164", "토스페이": "/static/banks/tosspay.svg?v=45164" };
-      var src = map[nm] || "/static/logo.svg?v=45164";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45165", "네이버페이": "/static/banks/naverpay.svg?v=45165", "토스페이": "/static/banks/tosspay.svg?v=45165" };
+      var src = map[nm] || "/static/logo.svg?v=45165";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -30322,8 +30507,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45164", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45164", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45165", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45165", $("faq-list"), cb); };
 
   function wrapGlobal(name, before) {
     try {
@@ -30405,6 +30590,7 @@ try {
     '</div>';
   }
   window.openStart89 = function () {
+    if (!window.__v165FromMenu && typeof window.v165OpenPlusMenu === "function" && window.v165OpenPlusMenu()) return;
     var m = $("v589-start");
     if (!m) { document.body.insertAdjacentHTML("beforeend", startSheetHtml89()); m = $("v589-start"); }
     /* v4.5.133 — 손잡이·제목 줄 쓸어내려 닫기 바인딩 + 이전 드래그 잔류(transform·딤 변수) 없이 깨끗하게 열기 */
@@ -43231,4 +43417,116 @@ try {
     if (window.PR_COLOR_TOKENS_163) window.PR_COLOR_TOKENS_164 = window.PR_COLOR_TOKENS_163;
     document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
+})();
+
+/* v4.5.165 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+   정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
+   · 색·배치는 app.v45165.css 끝의 v4.5.165 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+(function () {
+  "use strict";
+  window.__v165 = true;
+  try {
+    if (window.PR_COLOR_TOKENS_164) window.PR_COLOR_TOKENS_165 = window.PR_COLOR_TOKENS_164;
+    document.documentElement.setAttribute("data-color-unity", "165");
+  } catch (e) {}
+
+  function gv(id) { return document.getElementById(id); }
+
+  /* ── ① + 올리기 2단 카드 메뉴 — 일반 픽 올리기 / 기프트픽 (기존 3단계 마법사 진입은 그대로) ── */
+  window.v165OpenPlusMenu = function () {
+    var m = gv("v165-plus");
+    if (!m) return false;
+    m.classList.remove("hidden");
+    try { if (typeof buzz === "function") buzz(8); } catch (e) {}
+    return true;
+  };
+  window.v165ClosePlusMenu = function () {
+    var m = gv("v165-plus");
+    if (m) m.classList.add("hidden");
+  };
+  window.v165PickPlus = function (kind) {
+    window.v165ClosePlusMenu();
+    if (kind === "gift") {
+      try { if (typeof openGiftpick === "function") openGiftpick(); } catch (e) {}
+      return;
+    }
+    try {
+      window.__v165FromMenu = true;
+      if (typeof window.openStart89 === "function") window.openStart89();
+    } catch (e) {} finally { window.__v165FromMenu = false; }
+  };
+
+
+  /* ⑤ + 올리기 2단 카드 메뉴 · 환불·출금 안내 시트 마크업 (전송 HTML 경량 유지 — 스크립트로 부착) */
+  try {
+    if (!gv("v165-plus")) {
+      document.body.insertAdjacentHTML("beforeend", `<!-- v4.5.165 + 올리기 2단 카드 메뉴 — 일반 픽 올리기 · 기프트픽 (기존 3단계 마법사 경로는 그대로) -->
+<div id="v165-plus" class="modal-backdrop hidden" onclick="if(event.target===this)v165ClosePlusMenu()">
+  <div class="modal-sheet v165-plus-sheet" role="dialog" aria-modal="true" aria-labelledby="v165-plus-t">
+    <div class="sheet-grip"></div>
+    <button type="button" class="sheet-x" onclick="v165ClosePlusMenu()" aria-label="올리기 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="sheet-title" id="v165-plus-t"><svg class="duo ic" aria-hidden="true"><use href="#du-plus"/></svg>무엇을 올릴까요?</div>
+    <div class="sheet-sub">누르면 바로 시작해요 · 1초면 충분해요</div>
+    <div class="sheet-body">
+      <button type="button" class="v165-plus-card" id="v165-plus-normal" onclick="v165PickPlus('normal')">
+        <span class="v165-pc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.2 12 4.4l7.5 3.8v7.6L12 19.6l-7.5-3.8Z"/><path d="M4.5 8.2 12 12l7.5-3.8M12 12v7.6"/></svg></span>
+        <span class="v165-pc-b"><b>일반 픽 올리기</b><span>사진 캡처·직접 입력으로 심부름 올리기</span></span>
+        <span class="v165-pc-go" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="v165-plus-card" id="v165-plus-gift" onclick="v165PickPlus('gift')">
+        <span class="v165-pc-ico gift" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="1.6"/><path d="M3 9h18v3.4H3zM12 9v11"/><path d="M12 9c-1.6-3.6-6-3.7-6-.9 0 1.7 2.5 2.4 6 .9 3.5 1.5 6 .8 6-.9 0-2.8-4.4-2.7-6 .9Z"/></svg></span>
+        <span class="v165-pc-b"><b>기프트픽 (상품권·쿠폰)</b><span>상품권·커피쿠폰을 미개봉 그대로 안심 전달</span></span>
+        <span class="v165-pc-go" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="btn btn-outline" onclick="v165ClosePlusMenu()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- v4.5.165 환불·출금 안내 시트 -->
+<div id="v165-refund-guide" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('v165-refund-guide')">
+  <div class="modal-sheet">
+    <div class="sheet-grip"></div>
+    <button type="button" class="sheet-x" onclick="closeModal('v165-refund-guide')" aria-label="환불·출금 안내 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>환불·출금 안내</div>
+    <div class="sheet-sub">정산·출금·환불은 약관 기준대로 처리돼요</div>
+    <div class="sheet-body">
+      <div class="v165-guide-row"><b>주 1회 무료 정산</b><span>영업일 기준 순서대로 입금 · 수수료 0원</span></div>
+      <div class="v165-guide-row"><b>1초 즉시 출금</b><span>실비 500원을 뺀 금액이 바로 들어가요</span></div>
+      <div class="v165-guide-row"><b>결제 방식</b><span>건별 카드 결제가 기본 · 선불 충전 강제 없음</span></div>
+      <div class="v165-guide-row"><b>취소·환불</b><span>수락 전·출발 전 취소는 결제금(심부름비 + 안심이용료 500원) 전액 환불</span></div>
+      <div class="v165-guide-row"><b>정산 시점</b><span>수령 확인 후 정산 · 이용 확인증에 기록이 남아요</span></div>
+      <button type="button" class="btn btn-primary" onclick="closeModal('v165-refund-guide')">확인했어요</button>
+    </div>
+  </div>
+</div>
+
+`);
+    }
+  } catch (e) {}
+
+  /* ── ② 환불·출금 안내 시트 ── */
+  window.v165RefundGuide = function () {
+    var m = gv("v165-refund-guide");
+    if (m) m.classList.remove("hidden");
+  };
+
+  /* ── ③ [금액 올리기] 뒤 내 픽 카드·알약 숫자도 바로 새로 그리기 ── */
+  try {
+    if (typeof window.boostReoffer === "function" && !window.boostReoffer.__v165) {
+      var _boost165 = window.boostReoffer;
+      var wb165 = function () {
+        var r = _boost165.apply(this, arguments);
+        setTimeout(function () { try { if (typeof window.v165PaintMp === "function") window.v165PaintMp(); } catch (e) {} }, 450);
+        return r;
+      };
+      wb165.__v165 = 1;
+      window.boostReoffer = wb165;
+    }
+  } catch (e) {}
+
+  /* ── ④ Esc로 + 올리기 메뉴 닫기 ── */
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { try { window.v165ClosePlusMenu(); } catch (e) {} }
+  });
 })();
