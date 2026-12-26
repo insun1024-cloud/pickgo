@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.170"
+APP_VERSION = "4.5.171"
 
 # v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
 #   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
@@ -1891,7 +1891,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v170";
+const CACHE_NAME = "pickrun-shell-v171";
 const SHELL = [
   "/",
   "/terms",
@@ -2012,7 +2012,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45170"
+SEED_VERSION = "45171"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -3912,7 +3912,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45170.css", "/static/app.v45170.js",
+        _gz_bundle = request.path in ("/static/app.v45171.css", "/static/app.v45171.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -7589,7 +7589,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45170') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45171') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7648,7 +7648,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45170">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45171">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -10060,6 +10060,8 @@ def _me_prefs(conn, uid):
     base = {"marketing": False, "location": True,
             # v4.5.95 가는 길 조건 알림 · 알림 하루 상한(기본 10건)
             "route_alert": {"on": False, "from": "", "to": "", "radius_m": 1000},
+            # v4.5.171 알림 설정 3단 선택(알림 받기 all · 소리·진동만 끄기 silent · 알림 끄기 off)
+            "notif_mode": "",
             "daily_cap": 10}
     if row and row["value"]:
         try:
@@ -10103,6 +10105,11 @@ def me_prefs_set():
                 p["daily_cap"] = max(1, min(30, int(data.get("daily_cap") or 10)))
             except (TypeError, ValueError):
                 p["daily_cap"] = 10
+        # v4.5.171 알림 설정 3단 선택 저장 (all / silent / off · 그 외 값은 무시)
+        if "notif_mode" in data:
+            nm = str(data.get("notif_mode") or "").strip()
+            if nm in ("all", "silent", "off"):
+                p["notif_mode"] = nm
         # v4.5.95 안심이용료 결제 전 동의 로그
         if "fee_consent_at" in data:
             try:

@@ -1,5 +1,4 @@
 /*@@PR147:SCRIPT:6:IGlkPSJ2NDU3OC12aWJlIg==@@*/
-
 (function () {
   var native = null;
   try { if (navigator.vibrate) native = navigator.vibrate.bind(navigator); } catch (e) {}
@@ -23,7 +22,6 @@
             fav.style.margin = "10px 16px 0";
           }
         })();
-        
 /*@@PR147:SCRIPT:9:@@*/
         (function () {
           var z = document.querySelector("#tab-calls .zone-live");
@@ -32,7 +30,6 @@
             if (el && el.parentNode === z) z.parentNode.insertBefore(el, z.nextSibling);
           });
         })();
-        
 /*@@PR147:SCRIPT:11:@@*/
   /* v4.5.65 10원 단위 — 서버 round10과 같은 규칙(3,471→3,470 · 3,115→3,120).
      본 스크립트보다 먼저 정의해 두어 첫 렌더에서도 1원 단위가 나오지 않습니다. */
@@ -43,8 +40,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.170");
-  
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.171");
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -59,13 +55,12 @@
     let kg = Number(c.weight_kg) || 0;
     if (!kg) {
       const m = String(c.weight || "").match(/(\d+(?:\.\d+)?)\s*kg\s*↑/);
-      if (m) kg = Number(m[1]) + 0.1;                  
+      if (m) kg = Number(m[1]) + 0.1;
     }
     return !(kg > WALK_LIMIT_KG);
   }
   window.walkReady = walkReady;
   window.WALK_ONLY_MESSAGE = WALK_ONLY_MESSAGE;
-
   let myUid = "owner";
   let myUser = null;
   let allCalls = (window.initialData && window.initialData.calls) ? window.initialData.calls : [];
@@ -76,107 +71,87 @@
   let selectedSafeZone = "편의점 앞(CCTV)";
   let selectedPrice = 3400;
   let selectedUrgent = false;
-  
   let selectedPay = "신용·체크카드";
   let flashPick = false;
   let contactMode = "부재 시 050 안심통화";
   let waterproofPick = false;
-  
-  let weatherTipAmt = 0;        
-  let weatherTipBase = null;    
-  let wetWeatherMode = false;   
-  let wetWeatherAuto = false;   
+  let weatherTipAmt = 0;
+  let weatherTipBase = null;
+  let wetWeatherMode = false;
+  let wetWeatherAuto = false;
   let payInfo = null;
   let payPending = "픽런페이";
   let payLinked = null;
   let scanSample = "";
   let notifData = { unread: 0, items: [] };
-  
   let notifSettings = { push: true, dnd: true, start: "23:00", end: "08:00", sound: false, dailyCap: 10 };
   let activeChatCallId = null;
-  
 
-  
   let myData = null;
   let selectedMapCall = null;
   let showSafeZones = false;
   let addrTarget = "to";
   let honeyPrice = 7000;
-  let selectedPhoto = "";  
-  let selectedDoorPhoto = "";  
+  let selectedPhoto = "";
+  let selectedDoorPhoto = "";
 
-  
-  let selectedWeightKg = 1;          
-  let weightMode = "preset";         
-  let selectedLarge = false;         
-  let selectedTwo = false;           
-  let selectedPackEtc = "";          
-  let selectedModeEtc = "";          
+  let selectedWeightKg = 1;
+  let weightMode = "preset";
+  let selectedLarge = false;
+  let selectedTwo = false;
+  let selectedPackEtc = "";
+  let selectedModeEtc = "";
   let selectedWeightLabel = "1kg 이하";
-  let gollaMode = false;             
+  let gollaMode = false;
   let lastRecoFee = 0;
 
-  
-  let peopleNeeded = 1;              
-  let peopleCustomMode = false;      
-  let speedMode = "normal";          
-  let deadlineText = "오늘 안에만";   
-  let deadlineTouched = false;       
-  let nearMeters = null;             
-  let selectedLiving = "";           
+  let peopleNeeded = 1;
+  let peopleCustomMode = false;
+  let speedMode = "normal";
+  let deadlineText = "오늘 안에만";
+  let deadlineTouched = false;
+  let nearMeters = null;
+  let selectedLiving = "";
 
-  
   const DOORPICK_HOUR = 19;
   const DOORPICK_NOTE_TEXT = "오후 7시 이후엔 안전한 비대면 도어픽을 기본으로 권장해요";
-  let modeTouched = false;           
-  let selectedLevelCarry = false;    
-  let aiCallId = null;               
+  let modeTouched = false;
+  let selectedLevelCarry = false;
+  let aiCallId = null;
 
-  
-  let siteHandoff = "";              
+  let siteHandoff = "";
   let siteElevator = "";             // 있음 / 없음(계단)
-  let siteVehicle = "";              
+  let siteVehicle = "";
   let selectedCardBrand = "";
-  
-  let boundaryRadius = 500;   
+  let boundaryRadius = 500;
   let safeLinkUrl = "";
   let safeLinkCallId = "";
   let vehicleCallId = "";
   let accessCallId = "";
 
-  
-  
-  
-  
+
   const ROUTE_DEFAULT = { from: "현재 위치", to: "" };
   const ROUTE_KEYS = ["장기", "풍무", "구래", "사우", "운양", "마산", "마전", "당하", "원당", "불로", "검단", "서해"];
-
   let myRoute = loadRoute();
   let routeTarget = "from";
   let callsLoaded = false;
 
-  
-  
   const TRANSITS = {
     walk: { label: "도보", factor: 1 },
     transit: { label: "대중교통", factor: 0.78 },
     car: { label: "자동차", factor: 0.34 },
     moto: { label: "오토바이", factor: 0.40 },
     bike: { label: "자전거", factor: 0.52 },
-    
     kick: { label: "킥보드", factor: 0.44 }
   };
-  
   const SHOW_TRANSITS = ["walk", "car", "transit", "bike", "moto"];
   const COURSE_MAX = 3;
   const COURSE_LOCK_MSG = "지금 배달 마친 뒤 새로 담을 수 있어요";
-  
-  
+
   const COURSE_FULL_MSG = "한 번에 3건까지 담을 수 있어요 · 담는 한도일 뿐 채우지 않아도 돼요";
   let transitMode = loadTransitMode();
   let courseBasket = [];
 
-  
   function duoMarkup(name, extra) {
     return '<svg class="duo' + (extra ? " " + extra : "") + '" aria-hidden="true"><use href="#du-' + name + '"/></svg>';
   }
@@ -202,14 +177,11 @@
     car: duoMarkup("car", "sm")
   };
 
-  
   let savedPlaces = loadPlaces();
   let recentAddrs = loadRecentAddrs();
 
-  
   let honeyAlerts = loadHoney();
 
-  
   const AREA_OPTIONS = [
     { id: "gimpo", label: "김포", sub: "장기·풍무·구래·사우·운양·마산동" },
     { id: "geomdan", label: "검단", sub: "인천 검단신도시" },
@@ -217,8 +189,6 @@
   ];
   let myAreas = loadAreas();
 
-  
-  
   const MAP_DISTRICT_POS = [
     { key: "마전", x: 74, y: 50 },
     { key: "당하", x: 79, y: 43 },
@@ -234,7 +204,6 @@
     { key: "검단", x: 74, y: 52 },
     { key: "서해", x: 86, y: 74 }
   ];
-
   const MAP_SAFE_SPOTS = [
     { x: 33, y: 83, label: "풍무역" },
     { x: 27, y: 70, label: "편의점 풍무점" },
@@ -246,7 +215,6 @@
     { x: 70, y: 58, label: "검단 안심존" }
   ];
 
-  
   function celebrate(message) {
     const device = document.querySelector(".device");
     if (!device) return;
@@ -263,10 +231,8 @@
     cheer.classList.add("show");
   }
 
-  
   let luxCloseTimer = null;
 
-  
   function playLuxDing() {
     // v4.5.71 — 앱 전체 100% 무음: 완료음도 재생하지 않습니다(진동만).
     return false;
@@ -299,7 +265,6 @@
       return true;
     } catch (e) { return false; }
   }
-
   function closeLuxDone() {
     const box = document.getElementById("lux-done");
     if (!box) return;
@@ -308,7 +273,6 @@
     setTimeout(() => { if (box && box.parentNode) box.parentNode.removeChild(box); }, 220);
   }
 
-  
   function prMateSvg(px) {
     const n = Math.max(12, Number(px) || 24);
     return '<svg viewBox="0 0 64 64" width="' + n + '" height="' + n + '" aria-hidden="true" focusable="false">' +
@@ -327,10 +291,8 @@
     '</svg>';
   }
   const PR_MATE_SVG = prMateSvg(24);
-
   function prMateHtml(cls, px) { return '<span class="pr-mate ' + (cls || "") + '">' + prMateSvg(px) + '</span>'; }
 
-  
   function prMateBlink() {
     try {
       const el = document.querySelector("#pr-mate-tray, #pr-mate-radar, #pr-mate-done");
@@ -342,7 +304,6 @@
     } catch (e) {}
   }
 
-  
   async function luxRate(n, btn) {
     const box = document.getElementById("lux-done");
     if (!box) return;
@@ -359,7 +320,6 @@
     }
     playPickDing(); buzz(10);
     const k = box.querySelector(".lux-rate-k");
-    
     if (k) k.textContent = stars >= 4 ? "고마움 남기는 중" : "아쉬움 남기는 중";
     let ok = false;
     try {
@@ -376,7 +336,6 @@
     if (typeof renderReviewRibbon === "function") renderReviewRibbon();
     if (ok && typeof loadMyPickgo === "function") loadMyPickgo();
   }
-
   function luxComplete(opts) {
     const o = opts || {};
     const net = Math.max(0, Number(o.net) || 0);
@@ -418,13 +377,10 @@
     box.classList.add("show");
     heavyHaptic();
     playLuxDing();
-    
     const hold = o.final ? 0 : (o.holdMs || 2600);
     if (hold > 0) luxCloseTimer = setTimeout(closeLuxDone, hold);
   }
 
-  
-  
   function confirmDoneAndBrowse() {
     closeLuxDone();
     switchTab("calls");
@@ -433,7 +389,6 @@
     setTimeout(() => showToast("새 픽을 둘러보세요 · 바로 잡을 수 있어요", "honey"), 260);
     refreshCallsQuiet();
   }
-
   async function refreshCallsQuiet() {
     try {
       const res = await fetch("api/load");
@@ -447,10 +402,7 @@
     } catch (e) {}
   }
 
-  
-  
   function updateSfxRow() {
-    
     const on = false;
     const sw = document.getElementById("sfx-switch");
     if (sw) sw.classList.toggle("on", on);
@@ -465,20 +417,15 @@
     }
   }
 
-  
-  
   function toggleSfx() {
     toggleSoundSetting();
     updateSfxRow();
     playTalkDing();
   }
-
   function speakPickrun(text) {
-    
-    
+
     return false;
   }
-
   async function syncMe() {
     try {
       const res = await fetch("api/me");
@@ -486,7 +433,6 @@
       const data = await res.json();
       myUid = data.uid || "owner";
       myUser = data.user;
-      
       if (prLoggedIn69()) { try { loadCoupons(true); } catch (e) {} }
       if (data.calls) allCalls = data.calls;
       callsLoaded = true;
@@ -502,10 +448,8 @@
     } catch (e) {}
   }
 
-  
   let pickPollTimer = null;
   let lastCallsSnapshot = "";
-  
   function callsSnap71(arr) {
     try {
       return JSON.stringify((arr || []).map(function (c) {
@@ -538,13 +482,11 @@
       } catch (e) {}
     }, 10000);
   }
-
   function updateAuthPill() {
     const el = document.getElementById("user-pill");
     if (!el) return;
     const label = document.getElementById("user-pill-text");
     const nick = (myUser && myUser.nickname) ? String(myUser.nickname).trim() : "";
-    
     if (label) label.textContent = nick || "로그인";
     else el.textContent = nick || "로그인";
     if (nick) {
@@ -554,11 +496,9 @@
       el.classList.remove("is-on");
       el.style.display = "";
     }
-    
     try { document.body.classList.toggle("is-guest", !nick); } catch (e) {}
   }
 
-  
   var CONSENT78 = { age: false, terms: false, privacy: false, location: false };
   function consentPaint() {
     var keys = ["age", "terms", "privacy", "location"];
@@ -579,7 +519,6 @@
     }
   }
   function consentReset() { CONSENT78 = { age: false, terms: false, privacy: false, location: false }; consentPaint(); }
-  
   function authConsentPaint() {
     var chk = document.getElementById("auth-consent");
     var on = !!(chk && chk.checked);
@@ -616,11 +555,9 @@
     showToast("위 약관 동의 체크박스를 먼저 눌러 주세요", "alert", 2600);
   }
   function openConsentSheet() {
-    
     var am = document.getElementById("auth-modal");
     window.__consentFromAuth = !!(am && !am.classList.contains("hidden"));
     if (window.__consentFromAuth) {
-      
       var chk = document.getElementById("auth-consent");
       var on = !!(chk && chk.checked);
       CONSENT78 = { age: on, terms: on, privacy: on, location: on };
@@ -634,7 +571,6 @@
   function closeConsentSheet() {
     var m = document.getElementById("consent-modal");
     if (m) m.classList.add("hidden");
-    
     window.__consentFromAuth = false;
   }
   function consentToggle(k) {
@@ -653,7 +589,6 @@
     if (!req) { showToast("필수 약관에 모두 동의해 주세요", "alert"); return; }
     var chk = document.getElementById("auth-consent");
     if (chk) { chk.checked = true; try { chk.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {} }
-    
     try { authConsentPaint(); } catch (e) {}
     closeConsentSheet();
     showToast("약관 동의를 확인했어요", "check");
@@ -665,22 +600,17 @@
     window.authConsentPaint = authConsentPaint; window.authConsentToggle = authConsentToggle;
     window.authConsentNeed = authConsentNeed;
   } catch (e) {}
-
   function openAuthModal() {
     document.getElementById("auth-nick").value = myUser ? myUser.nickname : "";
-    
     document.querySelectorAll("#auth-modal .auth-3s, #auth-modal .auth-social").forEach(b => b.classList.remove("picked"));
     const consent = document.getElementById("auth-consent");
     if (consent) consent.checked = false;
     try { consentReset(); } catch (e) {}
-    
     try { var crow = document.getElementById("auth-consent-row"); if (crow) crow.classList.remove("is-need"); authConsentPaint(); } catch (e) {}
     document.getElementById("auth-modal").classList.remove("hidden");
     checkAuthReady();
   }
 
-  
-  
   async function authProvider(name, btn) {
     buzz(8);
     const label = { kakao: "카카오", phone: "휴대폰 인증", google: "구글" }[name] || "이";
@@ -688,7 +618,6 @@
     const wrap = document.getElementById("auth-nick-visible");
     if (wrap) { try { wrap.focus({ preventScroll: true }); } catch (e) {} }
   }
-
   function authNickSync(v) {
     const hidden = document.getElementById("auth-nick");
     if (hidden) hidden.value = String(v || "").slice(0, 12);
@@ -696,11 +625,9 @@
     if (btn) btn.classList.toggle("ready", !!String(v || "").trim());
   }
   window.authNickSync = authNickSync;
-
   async function authStartNick() {
     const consent = document.getElementById("auth-consent");
     if (consent && !consent.checked) {
-      
       try { authConsentNeed(); } catch (e) {}
       return;
     }
@@ -712,14 +639,12 @@
     await saveAuth();
   }
   window.authStartNick = authStartNick;
-
   function authSkip() {
     closeModal("auth-modal");
     try { localStorage.setItem("pickrun_guest", "1"); } catch (e) {}
     buzz(8);
     showToast("로그인 없이 둘러보는 중이에요", "fast", 2800);
   }
-
   async function saveAuth() {
     /* v4.5.130 — 숨은 체크박스 삭제. 필수 약관 동의는 authStartNick의 auth-consent로 이미 확인합니다. */
     const nick = document.getElementById("auth-nick").value.trim() || "픽런 이웃";
@@ -733,7 +658,6 @@
       if (data.ok) {
         myUser = data.user;
         updateAuthPill();
-        
         try { loadCoupons(true); } catch (e) {}
         const mk = document.getElementById("auth-marketing");
         if (mk) {
@@ -748,13 +672,11 @@
         }
         closeModal("auth-modal");
         showToast(nick + "님, 시작했어요 · 이제 픽을 잡거나 올릴 수 있어요", "depart", 2600);
-        
         if (typeof showWelcome === "function") setTimeout(() => showWelcome(false), 420);
       }
     } catch (e) { showToast("네트워크 오류", "alert"); }
   }
 
-  
   const PAGE_IDS = [
     "tab-calls", "tab-map", "tab-request", "tab-talk", "tab-mypickgo",
     "sub-run", "sub-post", "sub-ledger", "sub-honey", "sub-trust", "sub-cs", "sub-help"
@@ -763,20 +685,16 @@
     run: "mypickgo", post: "mypickgo", ledger: "mypickgo",
     honey: "mypickgo", trust: "mypickgo", cs: "mypickgo", help: "mypickgo"
   };
-
   function showPage(page) {
     try { window.__prPage = page; } catch (e) {}
     PAGE_IDS.forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle("hidden", id !== "tab-" + page && id !== "sub-" + page);
     });
-    
     const shown = document.getElementById("tab-" + page) || document.getElementById("sub-" + page);
     if (shown) {
-      
       if (!window.__prTabTouched && performance.now() < 2500) {
         window.__prBootShown = 1;
-        
         shown.classList.remove("page-in");
       } else {
         shown.classList.remove("page-in");
@@ -802,27 +720,22 @@
     });
     const main = document.getElementById("app-main");
     if (main) main.scrollTop = 0;
-    
-    
+
     const foot = document.querySelector(".app-footer");
     if (foot) foot.hidden = (activeTab !== "mypickgo");
     document.body.classList.toggle("calls-on", page === "calls");
     updateTabPill();
-    
     document.body.classList.toggle("req-on", page === "request");
     if (page === "request" && typeof reqBarSync === "function") setTimeout(reqBarSync, 60);
-    
     if (typeof vpFabSync === "function") vpFabSync(page);
   }
 
-  
   function updateTabPill() {
     const nav = document.querySelector(".tabbar");
     const pill = document.getElementById("tab-pill");
     if (!nav || !pill) return;
     const btn = nav.querySelector(".tab-btn.active");
     if (!btn || !btn.offsetWidth) { pill.classList.remove("on"); return; }
-    
     if (btn.classList.contains("center")) { pill.classList.remove("on"); return; }
     pill.style.left = (btn.offsetLeft + 4) + "px";
     pill.style.width = (btn.offsetWidth - 8) + "px";
@@ -831,29 +744,23 @@
   if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("resize", () => setTimeout(updateTabPill, 60));
   }
-
   function switchTab(name) {
     showPage(name);
-    
     try { document.body.classList.toggle("my-tab59", name === "mypickgo"); } catch (e) {}
-    
     if (name === "request") {
       try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
       const m0 = document.getElementById("app-main");
       if (m0) m0.scrollTop = 0;
     }
-    
     if (name === "calls" && typeof syncHomeMode === "function") syncHomeMode("earn");
     if (name === "map") renderMap();
     if (name === "talk") renderTalk();
     if (name === "mypickgo") renderMyPickgo();
     if (name === "request") refreshDoorpickDefault(false);
-    
     if (typeof renderCourseFloat === "function") renderCourseFloat();
     if (name === "map" && typeof prMap !== "undefined" && prMap) {
       setTimeout(function () { try { prMap.invalidateSize(); } catch (e) {} }, 80);
     }
-    
     if (name === "map" && prKMap) {
       setTimeout(function () {
         try { prKMap.relayout(); } catch (e) {}
@@ -861,17 +768,13 @@
       }, 80);
       setTimeout(function () { if (typeof prHomeGuard === "function") prHomeGuard(); }, 700);
     }
-    
     if (name === "map" && typeof requestGps === "function") requestGps({ silent: PR_GPS && PR_GPS.state === "ok" });
-    
     if (name === "map" && typeof prMapEnter === "function") setTimeout(function () { try { prMapEnter(); } catch (e) {} }, 120);
-    
     if (name === "map" && window.PR_KAKAO_KEY && !prKMap && typeof kakaoOn === "function" && kakaoOn()) {
       window.PR_KAKAO_FAILED = false;
       try { renderMap(); } catch (e) {}
     }
   }
-
   function openSub(name) {
     showPage(name);
     if (name === "run") renderRun();
@@ -881,29 +784,23 @@
     if (name === "cs") initBot();
     if (name === "help") renderHelp();
   }
-
   function backToMy() {
     showPage("mypickgo");
     renderMyPickgo();
   }
-
   function setFilter(f, el) {
-    
     const off = (currentFilter === f && f !== "all");
     currentFilter = off ? "all" : f;
     document.querySelectorAll(".kr-fchip").forEach(c => c.classList.remove("active"));
     if (el && !off) el.classList.add("active");
     if (el) el.setAttribute("aria-pressed", off ? "false" : "true");
-    
     const ro = document.getElementById("kr-route-only");
     if (ro) ro.setAttribute("aria-checked", currentFilter === "route" ? "true" : "false");
-    
     const rot = document.getElementById("kr-route-only-t");
     /* v4.5.159 — 토글 라벨은 항상 '가는 길만' 고정 (켜짐=골드 스위치, 꺼짐=회색 스위치) */
     if (rot) rot.textContent = "가는 길만";
     renderCalls();
   }
-
   function pickPack(v, el) {
     selectedPack = v;
     markPreset("#pack-presets", el);
@@ -920,7 +817,6 @@
     }
   }
 
-  
   function walkLimitBroken() {
     if (selectedLarge || selectedTwo) return true;
     if (Math.max(1, Number(peopleNeeded) || 1) >= 2) return true;
@@ -941,7 +837,6 @@
   }
   try { window.prWalkLimitNote = prWalkLimitNote; } catch (e) {}
 
-  
   function pickWeight(v, el, kg, kind) {
     selectedWeight = v;
     selectedWeightLabel = v;
@@ -967,9 +862,7 @@
       selectedTwo = false;
       selectedWeightKg = Number((document.getElementById("req-weight-kg") || {}).value) || 0;
     }
-    
     try { prWalkLimitNote(); } catch (e) {}
-    
     const row = document.getElementById("weight-kg-row");
     if (row) row.classList.remove("hidden");
     const kgInp0 = document.getElementById("req-weight-kg");
@@ -987,7 +880,6 @@
     updateFeeGuide();
     brandPulse();
   }
-
   function onWeightKgInput() {
     const inp = document.getElementById("req-weight-kg");
     const raw = Number(String((inp && inp.value) || "").replace(/[^0-9.]/g, ""));
@@ -998,20 +890,17 @@
     if (inp) inp.classList.toggle("invalid", !(selectedWeightKg > 0));
     const err = document.getElementById("weight-err");
     if (err) err.classList.add("hidden");
-    
     try { prWalkLimitNote(); } catch (e) {}
     updateFeeGuide();
     try { if (typeof paintWizard79 === "function") paintWizard79(); } catch (e) {}
   }
 
-  
   function pickSafeZone(v, el) {
     selectedSafeZone = v;
     markPreset("#safezone-presets", el);
     const inp = document.getElementById("req-safezone");
     if (inp) inp.value = v;
   }
-
   function fillSafeZone(v, el) {
     selectedSafeZone = v;
     const inp = document.getElementById("req-safezone");
@@ -1019,17 +908,14 @@
     markPreset("#safezone-presets", el);
     brandPulse();
   }
-
   function syncSafeZone() {
     const inp = document.getElementById("req-safezone");
     selectedSafeZone = inp ? String(inp.value || "").trim() : "";
   }
-
   function syncModeEtc() {
     const inp = document.getElementById("req-mode-etc");
     selectedModeEtc = inp ? String(inp.value || "").trim() : "";
   }
-
   function pickMode(v, el, auto) {
     selectedMode = v;
     if (!auto) modeTouched = true;
@@ -1062,12 +948,10 @@
     updateFeeGuide();
   }
 
-  
   function renderPrice() {
     const inp = document.getElementById("req-price");
     if (inp && document.activeElement !== inp) inp.value = Number(selectedPrice).toLocaleString();
   }
-
   function formatPrice(el) {
     if (!el) return;
     const raw = Number(String(el.value || "").replace(/[^0-9]/g, ""));
@@ -1075,7 +959,6 @@
     el.value = raw.toLocaleString();
   }
 
-  
   function currentMinFee() {
     const band = currentDistanceBand();
     return minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, band == null ? 0 : band, peopleNeeded);
@@ -1103,7 +986,6 @@
     updateFeeGuide();
   }
 
-  
   function bumpAmount() {
     const box = document.getElementById("amount-display");
     if (!box || !box.classList) return;
@@ -1112,7 +994,6 @@
     void box.offsetWidth;
     box.classList.add("bump");
   }
-
   function addPrice(delta) {
     const next = Math.max(currentMinFee(), (Number(selectedPrice) || 3000) + Number(delta));
     if (next > 500000) {
@@ -1128,9 +1009,7 @@
     updateFeeSummary();
     updateFeeGuide();
   }
-
   function resetPrice() {
-    
     const minNow = (typeof currentMinFee === "function") ? currentMinFee() : 3400;
     selectedPrice = Math.max(3400, Number(minNow) || 3400);
     const amts = Array.from(document.querySelectorAll("#price-presets .quick-amt"));
@@ -1144,28 +1023,23 @@
     updateFeeGuide();
   }
 
-  
   // 서버(app.py min_fee_for / recommended_fee_for)와 같은 규칙을 화면에서 먼저 보여줍니다.
   function minFeeJs(kg, large, two, band, people) {
     const w = Number(kg) || 0;
     const b = Number(band) || 0;
     const p = Math.max(1, Math.min(10, Number(people) || 1));
-    
     let fee = (b <= 0) ? 3400 : (b <= 2 ? 3500 : (b <= 5 ? 4000 : (b <= 8 ? 5000 : 6000)));
     if (w > 3) fee = Math.max(fee, 4000);
     if (w > 5) fee = Math.max(fee, 8000);
     if (large || two) fee = Math.max(fee, 20000);
-    
     if (p >= 2) fee = Math.max(fee, 20000 + (p - 2) * 10000);
-    return fee;   
+    return fee;
   }
-
   function recoFeeJs(kg, large, two, band, people) {
     const min = minFeeJs(kg, large, two, band, people);
     const w = Number(kg) || 0;
     const b = Number(band) || 0;
     const p = Math.max(1, Math.min(10, Number(people) || 1));
-    
     let base = 3400;
     if (b <= 0) base = 3400;
     else if (b <= 2) base = 3500;
@@ -1176,34 +1050,28 @@
     else if (w > 3) base += 1000;
     if (large || two) base += 5000;
     if (p >= 2) base = Math.max(base, min) + 3000;
-    
     return Math.max(min, Math.ceil(base / 100) * 100);
   }
-
   function currentDistanceBand() {
     const f = document.getElementById("req-from");
     const t = document.getElementById("req-to");
     const from = f ? String(f.value || "").trim() : "";
     const to = t ? String(t.value || "").trim() : "";
-    
     if (!from || !to) return null;
     const a = guideIndex(from);
     const b = guideIndex(to);
     if (a === null || b === null) return null;
     return Math.abs(a - b);
   }
-
   function weightSummaryText() {
     if (selectedLarge) return "대형 (TV·가전 등)";
     if (selectedTwo) return "2인 운반 필요";
     if (selectedWeightKg > 0) return `${selectedWeightKg}kg`;
     return selectedWeight || "무게 미선택";
   }
-
   function peopleSummaryText() {
     return peopleNeeded >= 2 ? `${peopleNeeded}명` : "1명";
   }
-
   function distanceLabel(band) {
     if (band <= 0) return "같은 동네";
     if (band <= 2) return "가까운 구간";
@@ -1213,7 +1081,6 @@
     return "김포–서해구 구간";
   }
 
-  
   function updateFeeGuide() {
     const band = currentDistanceBand();
     const b = band == null ? 0 : band;
@@ -1235,7 +1102,6 @@
       }
     }
   }
-
   function applyRecoFee() {
     selectedPrice = lastRecoFee || 3000;
     document.querySelectorAll("#price-presets .quick-amt").forEach(b => b.classList.remove("active"));
@@ -1246,10 +1112,8 @@
     brandPulse();
   }
 
-  
   const GUIDE_ORDER = ["구래", "마산", "장기", "운양", "걸포북변", "사우", "풍무", "마전", "당하", "원당", "불로"];
   let guideBand = null;
-
   function guideIndex(text) {
     const s = String(text || "");
     let best = -1;
@@ -1266,15 +1130,12 @@
     if (s.indexOf("김포") >= 0) return 2;
     return null;
   }
-
   function guideBandFor(distance) {
-    
     if (distance <= 2) return [3000, 4000];
     if (distance <= 5) return [4000, 5000];
     if (distance <= 8) return [5000, 7000];
     return [7000, 9000];
   }
-
   function updatePriceGuide() {
     const el = document.getElementById("price-guide");
     const txt = document.getElementById("price-guide-text");
@@ -1298,7 +1159,6 @@
     updateFeeGuide();
     computeNearPick();
   }
-
   function applyGuidePrice() {
     if (!guideBand) return;
     const mid = Math.round(((guideBand[0] + guideBand[1]) / 2) / 1000) * 1000;
@@ -1310,9 +1170,7 @@
     showToast(`추천 금액 ${mid.toLocaleString()}원을 채웠어요.`, "honey");
   }
 
-  
-  
-  
+
   function addrPoint(text) {
     const s = String(text || "").trim();
     if (!s) return null;
@@ -1322,7 +1180,6 @@
     }
     return null;
   }
-
   function distanceMetersBetween(from, to) {
     const a = addrPoint(from);
     const b = addrPoint(to);
@@ -1332,7 +1189,6 @@
     return Math.round(Math.sqrt(dx * dx + dy * dy));
   }
 
-  
   function computeNearPick() {
     const banner = document.getElementById("close-banner");
     const meter = document.getElementById("close-meter");
@@ -1346,7 +1202,6 @@
     return near;
   }
 
-  
   function pickPeople(n, el) {
     const customRow = document.getElementById("people-custom-row");
     const hint = document.getElementById("people-hint");
@@ -1373,7 +1228,6 @@
     try { prWalkLimitNote(); } catch (e) {}
     brandPulse();
   }
-
   function onPeopleCustomInput() {
     const inp = document.getElementById("req-people-custom");
     let n = Math.round(Number(String((inp && inp.value) || "").replace(/[^0-9]/g, "")));
@@ -1384,7 +1238,6 @@
     updateFeeSummary();
   }
 
-  
   function pickSpeed(mode) {
     speedMode = (mode === "daylong" || mode === "urgent" || mode === "tomorrow") ? mode : "normal";
     selectedUrgent = speedMode === "urgent";
@@ -1400,7 +1253,6 @@
       paintDeadlinePresets(speedMode);
       const t = document.getElementById("dp-title");
       if (t) t.textContent = speedMode === "tomorrow" ? "몇 시까지 (내일)" : "몇 시까지";
-      
       const inp = document.getElementById("req-deadline-time");
       const curDl = String(deadlineText || "");
       if (speedMode === "tomorrow") {
@@ -1419,7 +1271,6 @@
         }
       }
       paintDeadlinePresets(speedMode);
-      
       try { pickContact("채팅만"); } catch (e) {}
     }
     updateFeeSummary();
@@ -1429,7 +1280,6 @@
     brandPulse();
   }
 
-  
   function syncDlLabel78() {
     const inp = document.getElementById("req-deadline-time");
     const lbl = document.getElementById("dl-time-label");
@@ -1443,7 +1293,6 @@
   }
   try { window.syncDlLabel78 = syncDlLabel78; } catch (e) {}
 
-  
   function paintDeadlinePresets(mode) {
     const row = document.getElementById("deadline-presets");
     if (!row) return;
@@ -1456,14 +1305,12 @@
   }
   try { window.paintDeadlinePresets = paintDeadlinePresets; } catch (e) {}
 
-  
   function applyDeadline(text, touched) {
     deadlineText = text || "오늘 안에만";
     if (touched) deadlineTouched = true;
     const row = document.getElementById("deadline-custom-row");
     const none = deadlineText === "오늘 안에만";
     if (row) row.classList.toggle("off", none);
-    
     const labelOf = (txt) => String(txt || "").replace(/^오늘 /, "").replace("오늘 안에만", "시간 무관");
     document.querySelectorAll("#deadline-presets .preset-btn").forEach((b) => {
       const on = labelOf(b.textContent) === labelOf(deadlineText);
@@ -1472,13 +1319,11 @@
     });
     setText("deadline-preview", deadlineText);
     setText("deadline-state", none ? "시각 제한 없이 오늘 안" : "직접 입력 가능");
-    
     refreshDoorpickDefault(false);
   }
-
   function pickDeadline(text, el) {
     const inp = document.getElementById("req-deadline-time");
-    if (text === "__custom") {           
+    if (text === "__custom") {
       if (inp && inp.focus) inp.focus();
       return;
     }
@@ -1494,7 +1339,6 @@
     applyDeadline(text, true);
   }
 
-  
   let tpState = { ampm: "pm", h: 7, m: 0 };
   function tpFmt() {
     const h12 = tpState.h;
@@ -1538,7 +1382,6 @@
     const pretty = `${tpState.ampm === "am" ? "오전" : "오후"} ${tpState.h}:${String(tpState.m).padStart(2, "0")}`;
     const mode = window.__tpMode || "deadline";
     if (mode === "start" || mode === "end") {
-      
       const wrap = document.getElementById("tp-preview-wrap");
       const s = mode === "start" ? pretty : tpPretty109((notifSettings && notifSettings.start) || "23:00");
       const e = mode === "end" ? pretty : tpPretty109((notifSettings && notifSettings.end) || "08:00");
@@ -1582,7 +1425,7 @@
     buzz(6);
   }
   function tpQuick(minutes) {
-    if ((window.__tpMode || "deadline") !== "deadline") return;   
+    if ((window.__tpMode || "deadline") !== "deadline") return;
     document.querySelectorAll("#tp-quick button").forEach(b => b.classList.toggle("on", b.dataset.q === String(minutes)));
     const inp = document.getElementById("req-deadline-time");
     if (minutes === "now") {
@@ -1612,7 +1455,6 @@
     const mode = window.__tpMode || "deadline";
     const pretty = `${tpState.ampm === "am" ? "오전" : "오후"} ${tpState.h}:${String(tpState.m).padStart(2, "0")}`;
     if (mode !== "deadline") {
-      
       if (notifSettings) notifSettings[mode] = tpFmt();
       const lbl = document.getElementById(mode === "start" ? "dnd-start-label" : "dnd-end-label");
       if (lbl) lbl.textContent = pretty;
@@ -1630,7 +1472,6 @@
     playPickDing();
   }
 
-  
   function openDndTime(which) {
     const cur = String((notifSettings && notifSettings[which === "start" ? "start" : "end"]) || (which === "start" ? "23:00" : "08:00"));
     const m = cur.match(/(\d{1,2}):(\d{2})/);
@@ -1646,7 +1487,6 @@
     document.getElementById("tp-modal").classList.remove("hidden");
     buzz(8);
   }
-
   function onDeadlineTime() {
     const inp = document.getElementById("req-deadline-time");
     const v = String((inp && inp.value) || "").trim();
@@ -1662,7 +1502,6 @@
     }
   }
 
-  
   function seoulClock() {
     const d = new Date();
     try {
@@ -1679,15 +1518,12 @@
     } catch (e) {}
     return { h: d.getHours(), m: d.getMinutes() };
   }
-
   function isLateEvening() {
     if (seoulClock().h >= DOORPICK_HOUR) return true;
     const m = String(deadlineText || "").match(/(\d{1,2}):(\d{2})/);
     return !!(m && Number(m[1]) >= DOORPICK_HOUR);
   }
 
-  
-  
   function refreshDoorpickDefault(force) {
     const late = isLateEvening();
     const note = document.getElementById("doorpick-note");
@@ -1703,7 +1539,6 @@
     }
   }
 
-  
   function toggleLevelCarry(on, opts) {
     selectedLevelCarry = !!on;
     const box = document.getElementById("req-level-carry");
@@ -1717,10 +1552,7 @@
     brandPulse();
   }
 
-  
-  
   const LIVING_PICKS = {
-    
     school: {
       label: "준비물", item: "학교·학원에 두고 온 준비물·교재 급히 전달",
       mode: "도어픽(문 앞 비대면)", note: "준비물 봉투는 구겨지지 않게 · 문 앞에 놓고 사진 남겨 주세요",
@@ -1761,7 +1593,6 @@
       mode: "도어픽(문 앞 비대면)", note: "경비실·무인택배함에서 찾아 현관문 앞에 놓아 주세요",
       pack: "박스(두 손)", weightKg: 3, price: 4000
     },
-    
     repair: {
       label: "수선", item: "수선집에 맡길 옷 전달하고 찾아서 문고리에 걸어 주세요",
       mode: "도어픽(문 앞 비대면)", note: "수선 접수증은 봉투에 넣어 주세요 · 찾은 옷은 문 앞에 걸어 주세요",
@@ -1788,7 +1619,6 @@
       pack: "손잡이 봉투 있음", weightKg: 3, price: 5000
     }
   };
-
   function applyLiving(key, el) {
     const t = LIVING_PICKS[key];
     if (!t) return;
@@ -1800,16 +1630,12 @@
     const etcWrap = document.getElementById("item-etc-wrap");
     if (etcWrap) etcWrap.classList.add("hidden");
     document.querySelectorAll(".living-strip .living-chip").forEach(c => c.classList.toggle("active", c === el));
-    
     const modeBtns = document.querySelectorAll("#mode-presets .preset-btn");
     if (modeBtns && modeBtns[0]) pickMode(t.mode, modeBtns[0], true);
-    
     toggleLevelCarry(!!t.carry, { silent: true });
-    
     const packIdx = Math.max(0, TEMPLATE_PACKS.indexOf(t.pack));
     selectedPack = TEMPLATE_PACKS[packIdx] || t.pack;
     document.querySelectorAll("#pack-presets .preset-btn").forEach((b, i) => b.classList.toggle("active", i === packIdx));
-    
     weightMode = "preset";
     selectedLarge = false;
     selectedTwo = false;
@@ -1819,7 +1645,6 @@
     const kgRow = document.getElementById("weight-kg-row");
     if (kgRow) kgRow.classList.add("hidden");
     document.querySelectorAll("#weight-presets .preset-btn").forEach((b, i) => b.classList.toggle("active", i === (selectedWeightKg <= 1 ? 0 : selectedWeightKg <= 3 ? 1 : 2)));
-    
     selectedPrice = t.price;
     document.querySelectorAll("#price-presets .quick-amt").forEach(b => b.classList.remove("active"));
     bumpAmount();
@@ -1844,7 +1669,6 @@
     brandPulse();
   }
 
-  
   const PICK_TEMPLATES = {
     junggo: { item: "중고 직거래 대신 받기 · 소형 가전/유아용품 · 선입금 완료", price: 9000, packIdx: 1, weightKg: 1, note: "중고 직거래 9,000원" },
     bakery: { item: "배달 안 되는 단골 빵집·반찬가게 포장 픽업 · 봉투에 담아 주세요", price: 5500, packIdx: 0, weightKg: 1, note: "단골 빵집·반찬 5,500원" },
@@ -1852,7 +1676,6 @@
     laundry: { item: "세탁소 겨울 이불 픽업 · 우체국 등기 대신 접수", price: 9000, packIdx: 2, weightKg: 6, note: "세탁·등기 9,000원" }
   };
   const TEMPLATE_PACKS = ["손잡이 봉투 있음", "가방 필요", "박스(두 손)"];
-
   function applyTemplate(key, el) {
     if (key === "etc") {
       const wrap = document.getElementById("item-etc-wrap");
@@ -1890,14 +1713,12 @@
     brandPulse();
   }
 
-  
   function swapRoute() {
     const f = document.getElementById("req-from");
     const t = document.getElementById("req-to");
     const fd = document.getElementById("req-from-detail");
     const td = document.getElementById("req-to-detail");
     if (!f || !t) return;
-    
     if (!String(f.value || "").trim() || !String(t.value || "").trim()) {
       showToast(!String(f.value || "").trim() ? "출발지를 먼저 정해야 바꿀 수 있어요" : "도착지를 먼저 정해야 바꿀 수 있어요", "alert");
       return;
@@ -1910,15 +1731,13 @@
       fd.value = td.value;
       td.value = dv;
     }
-    
-    
+
     try { prSyncAddrDetail("from"); prSyncAddrDetail("to"); } catch (e) {}
     try { if (typeof syncDetailChips66 === "function") syncDetailChips66(); } catch (e) {}
     updatePriceGuide();
     showToast("출발지와 도착지를 바꿨어요.", "depart");
   }
 
-  
   function setCustomPrice(el) {
     if (!el) return;
     const raw = Number(String(el.value || "").replace(/[^0-9]/g, ""));
@@ -1948,27 +1767,21 @@
     updateFeeGuide();
     try { if (typeof window.v598SyncFee === "function") window.v598SyncFee(); } catch (e) {}
   }
-
   // v4.5.5 맡기는 분 결제금액 = 심부름비 + 안심이용료 500원 + (긴급 우선 노출 1,000원) + (번개픽 1,000원)
-  
   const SAFE_FEE = 500;
-
   /* ── v4.5.68 (10) 쿠폰 — 실제 사용·할인 차감·적립 피드백 (서버 /api/coupons가 유일한 판정자) ── */
   const COUPON_MIN_PRICE = 7000;
   let couponList = [];
-  let couponApplied = null;      
+  let couponApplied = null;
   let couponLoadedAt = 0;
-
   function couponAvailableCount() {
     return (couponList || []).filter(c => c.state === "available" || c.state === "applied").length;
   }
-  
   function couponDiscountNow() {
     if (!couponApplied) return 0;
     if ((Number(selectedPrice) || 0) < COUPON_MIN_PRICE) return 0;
     return Number(couponApplied.amount) || 500;
   }
-  
   // (게스트 부팅 때 불리던 /api/coupons가 익명 uid에 쿠폰 레코드를 만들어 두던 문제를 막습니다.)
   function prLoggedIn69() {
     try {
@@ -1978,11 +1791,10 @@
     return false;
   }
   function guestAuth69(kind) {
-    
     try { if (typeof openAuthModal === "function") { openAuthModal(); return; } } catch (e) {}
   }
   async function loadCoupons(force) {
-    if (!prLoggedIn69()) return couponList;   
+    if (!prLoggedIn69()) return couponList;
     if (!force && Date.now() - couponLoadedAt < 4000) return couponList;
     try {
       const r = await fetch("api/coupons", { headers: { "Accept": "application/json" } });
@@ -2005,7 +1817,6 @@
     }
     const sub = document.getElementById("my46-g-coupon");
     if (sub) sub.textContent = n > 0 ? "결제 때 500원 할인" : "받은 쿠폰 없음";
-    
     const c71 = document.getElementById("my71-coupon");
     if (c71) c71.textContent = n + "장";
   }
@@ -2063,12 +1874,11 @@
     }).join("");
   }
   async function openCouponSheet68() {
-    if (!prLoggedIn69()) { try { openAuthModal(); } catch (e) {} return; }   
+    if (!prLoggedIn69()) { try { openAuthModal(); } catch (e) {} return; }
     await loadCoupons(true);
     renderCouponModal();
     document.getElementById("coupon-modal").classList.remove("hidden");
   }
-  
   function renderPayCouponRow() {
     const row = document.getElementById("pay-row-coupon-wrap");
     const val = document.getElementById("pay-row-coupon");
@@ -2108,7 +1918,6 @@
     const fee = Number(selectedPrice) || 0;
     const urgent = selectedUrgent ? 1000 : 0;
     const flash = flashPick ? 1000 : 0;
-    
     const coupon = couponDiscountNow();
     return { fee: fee, safe: SAFE_FEE, urgent: urgent, flash: flash, coupon: coupon,
              total: Math.max(0, fee + SAFE_FEE + urgent + flash - coupon) };
@@ -2116,7 +1925,6 @@
   function requestPayTotal() {
     return requestPayParts().total;
   }
-  
   function requestPayBreakText() {
     const p = requestPayParts();
     const parts = ["심부름비 " + p.fee.toLocaleString() + "원"];
@@ -2126,16 +1934,13 @@
     if (p.coupon) parts.push("쿠폰 -" + p.coupon.toLocaleString() + "원");
     return parts.join(" + ");
   }
-
   function updateFeeSummary() {
     const fee = Math.round(selectedPrice * 0.11);
     const net = v565Net(selectedPrice) + (flashPick ? 800 : 0);
     const boost = selectedUrgent ? 1000 : 0;
     const flashFee = flashPick ? 1000 : 0;
-    
-    
+
     setText("as-fee", selectedPrice.toLocaleString() + "원");
-    
     const urgentRow = document.getElementById("as-urgent-row");
     if (urgentRow) { urgentRow.classList.toggle("hidden", !boost); if (boost) setText("as-urgent", "+" + boost.toLocaleString() + "원"); }
     const flashRow = document.getElementById("as-flash-row");
@@ -2148,26 +1953,21 @@
     setText("total-pay-label", requestPayTotal().toLocaleString() + "원");
     setText("sum-note", "중개 11% + 안심이용료 500원" + (boost ? " + 패스트런 1,000원" : "")
       + (flashPick ? " + 번개픽 1,000원(픽러너 +800)" : ""));
-    
     const baseNet = selectedPrice - fee;
     const extra = boost + flashFee;
     setText("as-oneline", `${requestPayTotal().toLocaleString()}원 = 픽러너 ${baseNet.toLocaleString()}원 + 중개 ${fee.toLocaleString()}원 + 안심이용료 500원`
       + (boost ? ` + 패스트런 ${boost.toLocaleString()}원` : "") + (flashFee ? ` + 번개픽 ${flashFee.toLocaleString()}원` : ""));
     setText("req-submit-text", requestPayTotal().toLocaleString() + "원 · 픽 올리기");
-    
     setText("req-bar-go-t", requestPayTotal().toLocaleString() + "원 · 픽 올리기");
     renderPayAmounts();
     renderPrice();
-    
     renderWetTip();
   }
-
   function toggleUrgent(el) {
     selectedUrgent = !!(el && el.checked);
     updateFeeSummary();
     if (selectedUrgent) showToast("패스트런 켰어요 · +1,000원 · 맨 위로 올려요", "fast");
   }
-
   function clearConsentError() {
     const box = document.getElementById("req-consent-box");
     const err = document.getElementById("req-consent-err");
@@ -2175,12 +1975,10 @@
     if (err) err.classList.add("hidden");
   }
   function markPreset(sel, el) {
-    
     document.querySelectorAll(sel + " .preset-btn, " + sel + " .quick-amt").forEach(b => b.classList.remove("active"));
     if (el && el.classList) el.classList.add("active");
   }
 
-  
   function analyzePhoto(input) {
     const box = document.getElementById("ai-size-badge");
     const wrap = document.getElementById("photo-drop");
@@ -2234,7 +2032,6 @@
     };
     reader.readAsDataURL(file);
   }
-
   function clearPhoto() {
     selectedPhoto = "";
     const input = document.getElementById("req-photo");
@@ -2257,24 +2054,20 @@
     if (box) box.classList.add("hidden");
   }
 
-  
   const PAY_KEYWORDS = [
     "착불", "대신 결제", "대신결제", "대신 계산", "대신계산", "현금 받아", "현금받아",
     "입금 대기", "입금대기", "대금 수령", "대금수령", "계좌이체 후", "계좌 이체 후",
     "현장 결제", "현장결제", "물건값 받아", "물건값받아", "잔금 받아", "잔금받아"
   ];
-
   function payKeywordHit(text) {
     const blob = String(text || "");
     const compact = blob.replace(/\s/g, "");
     return PAY_KEYWORDS.find(k => blob.indexOf(k) >= 0 || compact.indexOf(k.replace(/\s/g, "")) >= 0) || "";
   }
-
   function formPayText() {
     const val = id => { const el = document.getElementById(id); return el ? String(el.value || "") : ""; };
     return [val("req-item"), val("req-note"), val("req-pack-etc"), val("req-mode-etc"), val("req-safezone"), selectedMode].join(" ");
   }
-
   /* v4.5.21 목적 외·직거래 유도 1차 차단 — 서버(purpose_guard_hits)와 같은 기준으로 미리 거릅니다. */
   const GUARD_WORDS = [
     ["전화번호·연락처", ["전화번호", "전화 번호", "핸드폰번호", "휴대폰번호", "핸드폰 번호", "휴대폰 번호",
@@ -2295,7 +2088,6 @@
   ];
   const GUARD_PHONE_RE = /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/;
   const GUARD_BANK_RE = /(?:계좌|은행|농협|국민|신한|우리|하나|카카오뱅크|토스뱅크|케이뱅크)\s*[0-9-]{6,}/;
-
   function purposeGuardHits(text) {
     const blob = String(text || "");
     const low = blob.toLowerCase().replace(/\s/g, "");
@@ -2316,13 +2108,11 @@
     if (account) hits.push("계좌번호");
     return hits;
   }
-
   function formGuardText() {
     const val = id => { const el = document.getElementById(id); return el ? String(el.value || "") : ""; };
     return [val("req-item"), val("req-note"), val("req-pack-etc"), val("req-mode-etc"), val("req-safezone"),
       val("req-entry-hint"), selectedMode].join(" ");
   }
-
   const PURPOSE_BANNED_LABEL = "담배·주류·의약품 등 금지 품목";
   function purposeGuardNotice(hits) {
     if (hits.length === 1 && hits[0] === PURPOSE_BANNED_LABEL) {
@@ -2330,7 +2120,6 @@
     }
     return `${hits.join(" · ")} 내용은 등록할 수 없어요 · 픽런 밖 거래·금지 품목은 막아요.`;
   }
-
   function checkPurposeGuard() {
     const hits = purposeGuardHits(formGuardText());
     const err = document.getElementById("purpose-guard-err");
@@ -2347,7 +2136,6 @@
     return hits;
   }
 
-  
   function v597Step2Blocked() {
     const hits = checkPurposeGuard();
     if (!hits.length) return false;
@@ -2368,7 +2156,6 @@
     return true;
   }
   window.v597Step2Blocked = v597Step2Blocked;
-
   function checkPayKeywords() {
     const hit = payKeywordHit(formPayText());
     const err = document.getElementById("pay-keyword-err");
@@ -2384,7 +2171,6 @@
     if (item) item.classList.toggle("invalid", !!hit);
     return hit;
   }
-
   function onItemEtcInput() {
     const src = document.getElementById("item-etc");
     const dst = document.getElementById("req-item");
@@ -2392,7 +2178,6 @@
     checkPayKeywords();
   }
 
-  
   let selectedPhotoChip = "";
   function pickPhotoChip(el) {
     const v = (el && el.dataset.chip) || "";
@@ -2405,7 +2190,6 @@
     if (note && v && !note.value.trim()) note.value = v;
     buzz(8);
   }
-
   function photoSkipContinue() {
     window.__photoSkipped = true;
     closeModal("photo-skip-modal");
@@ -2416,7 +2200,6 @@
     const input = document.getElementById("req-photo");
     if (input) { try { input.click(); } catch (e) {} }
   }
-
   async function submitRequest() {
     const from_loc = document.getElementById("req-from").value.trim();
     const to_loc = document.getElementById("req-to").value.trim();
@@ -2426,7 +2209,6 @@
       showToast("출발지, 도착지, 물건 내용을 적어주세요!", "alert");
       return;
     }
-    
     if (weightMode === "direct" && !(selectedWeightKg > 0)) {
       const err = document.getElementById("weight-err");
       if (err) err.classList.remove("hidden");
@@ -2435,13 +2217,11 @@
       showToast("무게(kg)를 1kg 이상 입력해 주세요.", "alert");
       return;
     }
-    
     const hit = checkPayKeywords();
     if (hit) {
       showToast(`"${hit}" 수금·대납 표현은 등록할 수 없어요`, "alert");
       return;
     }
-    
     const guard = checkPurposeGuard();
     if (guard.length) {
       showToast(`${guard.join(" · ")} 내용은 등록 불가 · 운송 심부름만 중개해요`, "alert");
@@ -2449,7 +2229,6 @@
       if (bad && bad.scrollIntoView) bad.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    
     if (String(selectedMode).indexOf("직접 대면") >= 0 && !String(selectedSafeZone || "").trim()) {
       showToast("안심 픽존은 CCTV 있는 지점명을 적어 주세요", "alert");
       const inp = document.getElementById("req-safezone");
@@ -2503,7 +2282,6 @@
     } else if (note) {
       note.classList.add("hidden");
     }
-    
     if (!selectedPhoto && !window.__photoSkipped) {
       document.getElementById("photo-skip-modal").classList.remove("hidden");
       buzz(10);
@@ -2511,7 +2289,6 @@
     }
     setText("confirm-pay-line", payTotal.toLocaleString() + "원");
     setText("confirm-pay-method", selectedPay);
-    
     renderPayAmounts();
     const payTerms = document.getElementById("confirm-pay-terms");
     if (payTerms) payTerms.checked = false;
@@ -2520,9 +2297,7 @@
     brandPulse();
   }
 
-  
-  
-  
+
   let prPortoneCfg = null;
   async function prPortoneConfig(force) {
     if (prPortoneCfg && !force) return prPortoneCfg;
@@ -2536,9 +2311,7 @@
     return prPortoneCfg;
   }
 
-  
   var prPgOn = false;
-  
   var PR_PAY_NOTE102 = "정식 오픈 후 결제금은 픽 완료 확인 때까지 안전하게 보관 후 정산해요";
   var PR_PAY_STAGE102 = "지금은 결제 연동 준비 중이며, 정식 오픈 후에는 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요.";
   function pgCardSub() {
@@ -2570,7 +2343,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", prBootPgTexts);
   else setTimeout(prBootPgTexts, 0);
-
   function prLoadPortoneSdk() {
     if (window.PortOne && typeof window.PortOne.requestPayment === "function") return Promise.resolve(true);
     return new Promise(function (resolve) {
@@ -2593,10 +2365,8 @@
     });
   }
 
-  
   async function prPortonePay(amount) {
     const cfg = await prPortoneConfig();
-    
     if (!cfg || !cfg.configured) return true;
     const okSdk = await prLoadPortoneSdk();
     if (!okSdk) {
@@ -2613,8 +2383,7 @@
         orderName: "픽런 심부름 " + Number(amount).toLocaleString() + "원",
         totalAmount: Number(amount),
         currency: cfg.currency || "CURRENCY_KRW",
-        
-        
+
         payMethod: "CARD"
       });
     } catch (e) {
@@ -2642,9 +2411,7 @@
       return false;
     }
   }
-
   async function confirmRequest() {
-    
     const terms = document.getElementById("confirm-pay-terms");
     if (terms && !terms.checked) {
       showToast("결제 약관에 동의해야 결제할 수 있어요", "alert");
@@ -2654,32 +2421,26 @@
     const payBtn = document.getElementById("confirm-pay-btn");
     busyBtn(payBtn, true);
     closeModal("confirm-modal");
-    
     heavyHaptic();
     playPickDing();
     try {
       const payAmount = (typeof requestPayTotal === "function") ? requestPayTotal() : 0;
       const paid = await prPortonePay(payAmount);
-      if (!paid) return;   
+      if (!paid) return;
       await postRequest();
     } finally {
       busyBtn(payBtn, false);
-      
       if (typeof syncPayAgree === "function") syncPayAgree();
       busyEnd("confirm-request");
     }
   }
 
-  
   function cancelConfirmRequest() {
     closeModal("confirm-modal");
     showToast("픽 요청을 멈췄어요 · 작성한 내용은 그대로 남아요");
   }
-
   async function postRequest(dryRun) {
-    
     const __v594Res = (window.__v594PayResume && window.__v594PayResume.payload) ? window.__v594PayResume.payload : null;
-    
     if (walkLimitBroken()) {
       prWalkLimitNote();
       try {
@@ -2694,7 +2455,6 @@
     const to_loc = addrFull("req-to", "req-to-detail");
     const detailFrom = (document.getElementById("req-from-detail") || {}).value || "";
     const detailTo = (document.getElementById("req-to-detail") || {}).value || "";
-    
     const feeInfo79 = (typeof window.prFeePayload79 === "function") ? window.prFeePayload79() : null;
     const feeBand = feeInfo79 ? feeInfo79.band : (() => {
       const a = guideIndex(document.getElementById("req-from").value);
@@ -2757,12 +2517,9 @@
         contact_mode: contactMode,
         waterproof: !!waterproofPick,
         pay_method: selectedPay,
-        
         reserve_flex: window.__prReserve89 || "",
-        
         coupon_id: (couponApplied && couponDiscountNow()) ? couponApplied.id : 0
     };
-    
     if (dryRun === "capture") return __v594Res || __body94;
     const res = await fetch("api/calls", {
       method: "POST",
@@ -2772,7 +2529,6 @@
     const data = await res.json();
     if (!res.ok) { showToast(data.error || "등록 실패", "alert"); return; }
     allCalls = data.calls;
-    
     if (data.coupon_applied) {
       couponApplied = null;
       loadCoupons(true);
@@ -2782,7 +2538,6 @@
       loadCoupons(true);
       showToast(data.coupon_blocked, "alert", 2800);
     }
-    
     try {
       const fresh = (data.calls || [])
         .filter(c => c.owner_id === myUid && c.status === "open")
@@ -2792,7 +2547,6 @@
         setTimeout(function () { try { quickSafeLink(fresh.id); } catch (e) {} }, 900);
       }
     } catch (e) {}
-    
     const __ls94 = __v594Res || { from_loc: from_loc, to_loc: to_loc, item: itemRaw, price: selectedPrice,
       detail_from: detailFrom, detail_to: detailTo };
     saveLastPick({
@@ -2800,7 +2554,6 @@
       detail_from: __ls94.detail_from || "", detail_to: __ls94.detail_to || "",
       at: Date.now()
     });
-    
     try { if (window.v589AfterPost) window.v589AfterPost(); } catch (e) {}
     rememberAddr(__ls94.from_loc);
     rememberAddr(__ls94.to_loc);
@@ -2812,7 +2565,6 @@
       const el = document.getElementById(id);
       if (!el) return;
       if (el.classList && el.classList.contains("addr-sugg")) { el.classList.add("hidden"); el.innerHTML = ""; }
-      
       else if (el.classList && el.classList.contains("addr-detail")) { el.classList.add("hidden"); el.value = ""; }
       else el.value = "";
     });
@@ -2830,7 +2582,6 @@
     selectedTwo = false;
     selectedModeEtc = "";
     selectedPackEtc = "";
-    
     peopleNeeded = 1;
     peopleCustomMode = false;
     speedMode = "normal";
@@ -2864,7 +2615,7 @@
     const deadlineBtns = document.querySelectorAll("#deadline-presets .preset-btn");
     deadlineBtns.forEach((b, i) => b.classList.toggle("active", i === 0));
     const deadlineRow = document.getElementById("deadline-custom-row");
-    if (deadlineRow) deadlineRow.classList.remove("hidden");   
+    if (deadlineRow) deadlineRow.classList.remove("hidden");
     const deadlineInp = document.getElementById("req-deadline-time");
     if (deadlineInp) deadlineInp.value = "";
     applyDeadline("오늘 안에만", false);
@@ -2875,7 +2626,6 @@
     if (closeBanner) closeBanner.classList.add("hidden");
     clearPhoto();
     document.getElementById("req-prepaid").checked = false;
-    
     const hvBox = document.getElementById("req-high-value");
     if (hvBox) hvBox.checked = false;
     ["req-gate-code", "req-entry-hint"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
@@ -2892,7 +2642,6 @@
     const urg = document.getElementById("req-urgent");
     if (urg) urg.checked = false;
     selectedUrgent = false;
-    
     flashPick = false;
     const fbox = document.getElementById("flash-box");
     if (fbox) { fbox.classList.remove("on"); fbox.setAttribute("aria-checked", "false"); }
@@ -2903,7 +2652,6 @@
     if (wet) wet.checked = false;
     const wetBox = document.getElementById("wet-box");
     if (wetBox) wetBox.classList.remove("on");
-    
     weatherTipAmt = 0;
     weatherTipBase = null;
     wetWeatherMode = false;
@@ -2921,7 +2669,6 @@
     speakPickrun("픽을 맡겼어요. 가까운 픽러너에게 바로 알릴게요.");
     celebrate("쓱, 픽이 올라갔어요");
     showToast("쓱, 픽이 올라갔어요", "depart");
-    
     const repeatEl = document.getElementById("repeat-confirm");
     if (repeatEl) repeatEl.classList.remove("on");
     repeatPicked = null;
@@ -2933,19 +2680,15 @@
       const ff = document.getElementById("fav-first");
       if (ff) ff.classList.remove("on");
     }
-    
     brandPulse();
     announcePick(data && data.fav_first
       ? `픽을 잘 맡겼어요. 단골 픽러너에게 3분 먼저 알렸습니다.`
       : "픽을 잘 맡겼어요. 가까운 픽러너에게 바로 알릴게요.");
   }
-
   function getMyActiveCall() {
     return allCalls.find(c => c.status === "active" && (c.picker_id === myUid || c.owner_id === myUid));
   }
-
   // ── v4.5.7 상대 연락은 닉네임 + 채팅 중심 ─────────────────
-  
   function talkPanelHtml(c, opts) {
     const o = opts || {};
     if (!c) return "";
@@ -2969,30 +2712,24 @@
     return `<div class="talk-panel">${inner}${timelineCardHtml(c)}${actions}${quickTalkHtml(c)}${vehicleBtn}<div class="talk-note">${note}</div></div>`;
   }
 
-  
   const ARRIVAL_WAIT_SEC = 300;
   let arrivalAudioCtx = null;
   let arrivalBellTimer = null;
   let arrivalTickTimer = null;
-  
   let arrivalSoundOn = false;
   const arrivalSimulator = {};
-
   function isFaceMode(mode) { return String(mode || "").indexOf("직접 대면") >= 0; }
-
   function arrivalRemaining(c) {
     if (!c || !c.arrival_ping_at) return ARRIVAL_WAIT_SEC;
     const extra = Number(arrivalSimulator[c.id] || 0);
     const passed = Math.floor(Date.now() / 1000) - Number(c.arrival_ping_at) + extra;
     return Math.max(0, ARRIVAL_WAIT_SEC - passed);
   }
-
   function fmtArrivalClock(sec) {
     const s = Math.max(0, Number(sec) || 0);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
 
-  
   function arrivalDing() {
     // v4.5.71 — 앱 전체 100% 무음: 도착 벨소리도 재생하지 않습니다.
     return false;
@@ -3020,26 +2757,22 @@
       play(660, 0.55, 0.7);
     } catch (e) {}
   }
-
   function startArrivalBell() {
     if (typeof setInterval !== "function") return;
     if (arrivalBellTimer) return;
     arrivalDing();
     arrivalBellTimer = setInterval(arrivalDing, 2600);
   }
-
   function stopArrivalBell() {
     if (arrivalBellTimer && typeof clearInterval === "function") clearInterval(arrivalBellTimer);
     arrivalBellTimer = null;
   }
 
-  
   function getIncomingArrivalCall() {
     return allCalls.find(c => c.owner_id === myUid && c.status === "active"
       && Number(c.arrival_ping_at || 0) > 0 && !Number(c.arrival_ack_at || 0)
       && !c.arrival_resolved) || null;
   }
-
   function renderArrivalBanner() {
     const el = document.getElementById("arrival-banner");
     if (!el) return;
@@ -3066,7 +2799,6 @@
       stopArrivalBell();
     }
   }
-
   function startArrivalTicker() {
     if (typeof setInterval !== "function" || arrivalTickTimer) return;
     arrivalTickTimer = setInterval(() => {
@@ -3081,13 +2813,11 @@
       if (rem === 0) stopArrivalBell();
     }, 1000);
   }
-
   function muteArrivalBell() {
     arrivalSoundOn = !arrivalSoundOn;
     renderArrivalBanner();
     showToast(arrivalSoundOn ? "도착 벨소리를 켰어요." : "도착 벨소리만 껐어요. 화면 안내는 그대로 보여요.");
   }
-
   async function ackArrivalCall() {
     const c = getIncomingArrivalCall();
     if (!c) return;
@@ -3102,7 +2832,6 @@
     showToast("도착 호출을 확인했어요 · 픽러너에게 알렸습니다", "arrive");
   }
 
-  
   function arrivalPickerPanelHtml(c) {
     if (!c || !isFaceMode(c.mode) || Number(c.step) < 2 || c.status !== "active") return "";
     if (c.picker_id !== myUid) return "";
@@ -3131,7 +2860,6 @@
     const sim = (!resolved && rem > 0 && !acked) ? `<button type="button" class="arrival-sim" onclick="simulateArrivalWait('${c.id}')">5분 경과 시뮬레이션</button>` : "";
     return `<div class="arrival-panel" id="arrival-picker-panel"><div class="ap-top">${head}</div>${body}${actions}${sim}</div>`;
   }
-
   async function sendArrivalPing(id) {
     const res = await fetch(`api/calls/${id}/arrival-ping`, { method: "POST" });
     const data = await res.json();
@@ -3142,13 +2870,11 @@
     speakPickrun("도착 호출을 보냈어요. 5분만 기다려 주세요.");
     showToast("도착 호출 보냄 · 요청자 화면에 벨소리", "arrive");
   }
-
   function simulateArrivalWait(id) {
     arrivalSimulator[id] = ARRIVAL_WAIT_SEC;
     renderActiveMission();
     showToast("5분 지난 상황 미리 보기 · 대체 전달을 골라요");
   }
-
   async function resolveArrival(id, action) {
     const res = await fetch(`api/calls/${id}/arrival-resolve`, {
       method: "POST",
@@ -3166,12 +2892,9 @@
     showToast(data.message || "대체 전달로 정리했어요.", "arrive");
   }
 
-  
-  
   let photoTarget = "";
   let photoKind = "pickup";
   let photoBusy = false;
-
   function openPhotoCapture(id, kind) {
     if (!id) { showToast("사진을 찍을 픽을 찾지 못했어요.", "alert"); return; }
     if (photoBusy) return;
@@ -3181,13 +2904,10 @@
     photoKind = kind === "door" ? "door" : "pickup";
     try { input.value = ""; } catch (e) {}
     buzz(8);
-    
     input.click();
   }
-
   function beginPickupStart(id) { openPhotoCapture(id, "pickup"); }
   function beginDoorComplete(id) { openPhotoCapture(id, "door"); }
-
   function onPickPhotoFile(input, kind) {
     const file = input && input.files && input.files[0];
     const cid = photoTarget;
@@ -3203,7 +2923,6 @@
       { kind: kind === "door" ? "door" : "pickup", call: ctxCall });
   }
 
-  
   function compressPhotoFile(file, done, opts) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -3218,7 +2937,6 @@
         try {
           const ctx2d = canvas.getContext("2d");
           ctx2d.drawImage(img, 0, 0, canvas.width, canvas.height);
-          
           if (opts && opts.kind === "door") { try { pickrunStamp68(ctx2d, canvas, opts.call); } catch (e) {} }
           data = canvas.toDataURL("image/jpeg", 0.78);
         } catch (e) {
@@ -3233,7 +2951,6 @@
     reader.readAsDataURL(file);
   }
 
-  
   function pickrunStamp68(ctx, canvas, call) {
     const W = canvas.width, H = canvas.height;
     const pad = Math.max(10, Math.round(W * 0.03));
@@ -3242,7 +2959,6 @@
     const p2 = (n) => String(n).padStart(2, "0");
     const stamp = d.getFullYear() + "." + p2(d.getMonth() + 1) + "." + p2(d.getDate()) + " " +
       p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
-    
     const barH = Math.max(46, Math.round(H * 0.13));
     const grd = ctx.createLinearGradient(0, H - barH, 0, H);
     grd.addColorStop(0, "rgba(10, 14, 20, 0)");
@@ -3250,7 +2966,6 @@
     grd.addColorStop(1, "rgba(10, 14, 20, 0.86)");
     ctx.fillStyle = grd;
     ctx.fillRect(0, H - barH, W, barH);
-    
     const badge = Math.max(22, Math.round(barH * 0.46));
     const bx = pad, by = H - pad - badge;
     const r = Math.round(badge * 0.28);
@@ -3272,7 +2987,6 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("P", bx + badge / 2, by + badge / 2 + 1);
-    
     ctx.textAlign = "left";
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "700 " + Math.round(badge * 0.60) + "px " + uni;
@@ -3280,7 +2994,6 @@
     ctx.font = "600 " + Math.round(badge * 0.40) + "px " + uni;
     ctx.fillStyle = "rgba(255,255,255,0.86)";
     ctx.fillText(stamp, bx + badge + Math.round(badge * 0.32), by + Math.round(badge * 0.74));
-    
     let summary = "";
     try {
       const item = (call && (call.item || "")) || "";
@@ -3312,7 +3025,6 @@
       ctx.fillText(summary, cx + 10, cy + chipH / 2 + 1);
     }
   }
-
   async function uploadCallPhoto(cid, kind, dataUrl) {
     if (!dataUrl) { showToast("사진을 읽지 못했어요. 다시 골라 주세요.", "alert"); return; }
     photoBusy = true;
@@ -3342,7 +3054,6 @@
     }
   }
 
-  
   function announceStepChange(d) {
     if (!d || d.kind !== "door") return;
     const list = d.calls || [];
@@ -3372,7 +3083,6 @@
     }
   }
 
-  
   const PICK_STEPS = ["픽 매칭", "물건 사진 · 이동", "문 앞 도착", "문 앞 사진 완료"];
   const PICK_STEPS_FACE = ["픽 매칭", "물건 사진 · 이동", "도착지 도착", "대면 전달 완료"];
   function stepTimelineHtml(step, extraClass, mode) {
@@ -3389,7 +3099,6 @@
     return `<div class="pick-steps${extraClass ? " " + extraClass : ""}" role="list" aria-label="픽 진행 단계">${rows}</div>`;
   }
 
-  
   function etaInfo(c) {
     const mode = c.transit || c.course_mode || transitMode;
     const mins = Number(c.eta_min) || pickEtaMinutes(c);
@@ -3417,12 +3126,10 @@
     return { mode: mode, label: transitLabel(mode), mins: mins, remain: remain, arriveText: arriveText,
              windowText: windowText, baseTs: base, rawBaseTs: rawBase, delay: dly166, toTs: to.getTime() };
   }
-
   function liveEtaHtml(c) {
     const e = etaInfo(c);
     const icon = PICKRUN_ICONS[e.mode] || PICKRUN_ICONS.walk;
     const isMine = c.picker_id === myUid;
-    
     const pos = Number(c.course_pos) || 0;
     const ahead = pos > 1 ? pos - 1 : 0;
     const extra = ahead * 5;
@@ -3441,8 +3148,6 @@
     </div>`;
   }
 
-  
-  
   const nearNotified = {};
   function renderNearBanner() {
     const el = document.getElementById("near-banner");
@@ -3462,8 +3167,6 @@
     }
   }
 
-
-  
   const reservedReminded = {};
   function checkReservedReminder() {
     const now = new Date();
@@ -3485,8 +3188,6 @@
     });
   }
 
-  
-  
   const ST77 = [
     { kick: "수락", line: "픽러너가 맡았어요" },
     { kick: "픽업 이동", line: "물건 가지러 가는 중" },
@@ -3498,7 +3199,6 @@
     return { kick: ST77[st].kick, line: ST77[st].line };
   }
 
-  
   function courseArriveText(c, list) {
     const e = etaInfo(c);
     let extra = 0;
@@ -3513,8 +3213,6 @@
     return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   }
 
-  
-  
   function photoButtonHtml(c, pos) {
     const step = Math.max(0, Math.min(3, Number(c.step) || 0));
     const face = isFaceMode(c.mode);
@@ -3526,7 +3224,6 @@
       </button>`;
     }
     if (step === 1) {
-      
       const toShort = shortPlace(c.to_loc);
       const arrLabel = (pos ? pos + "번 · " : "") + callParts(c).name + (toShort ? " · " + toShort : "");
       return `<button type="button" class="trk-go trk-go-arrive" onclick="advanceMission('${c.id}')">
@@ -3546,8 +3243,6 @@
     return `<button type="button" class="trk-go finish finish77" disabled>확인했어요</button>`;
   }
 
-  
-  
   function trkSlideHtml(c) {
     return `<div class="trk-slide" id="trk-slide" data-call="${c.id}" role="group" aria-label="밀어서 전달 완료">
       <span class="ts-fill" id="trk-slide-fill" aria-hidden="true"></span>
@@ -3561,7 +3256,6 @@
       </button>
     </div>`;
   }
-
   let trkSlideState = null;
   function trkSlideDown(ev) {
     const bar = document.getElementById("trk-slide");
@@ -3601,7 +3295,6 @@
       trkSlideComplete(bar.getAttribute("data-call"));
       return;
     }
-    
     bar.classList.remove("armed");
     knob.style.left = "4px";
     if (fill) fill.style.width = "0px";
@@ -3636,7 +3329,6 @@
     }
   }
 
-  
   function courseRowShotHtml(c, isDone) {
     const st = Math.max(0, Math.min(3, Number(c.step) || 0));
     if (isDone) return `<span class="cr-shot done">✓ 완료</span>`;
@@ -3645,13 +3337,10 @@
     return `<span class="cr-shot busy">이동 중</span>`;
   }
 
-  
   function pulseSettleHero() {
-    
     const hero = document.getElementById("settle-hero");
     if (!hero) return;
   }
-
   function renderActiveCourse(list) {
     const area = document.getElementById("active-mission-area");
     if (!area) return;
@@ -3665,7 +3354,6 @@
     const pos = Number(cur.course_pos) || (list.indexOf(cur) + 1);
     const totalMin = courseMinutes(mode, list);
     const partner = ownerView ? (cur.picker_nick || "픽러너") : (cur.owner_nick || "맡기는 분");
-
     const rows = list.map((c, i) => {
       const isDone = c.status === "done";
       const isCur = !isDone && c.id === cur.id;
@@ -3680,11 +3368,9 @@
         ${courseRowShotHtml(c, isDone)}
       </div>`;
     }).join("");
-
     const w = stepWords(curStep, ownerView, face);
     const arriveText = courseArriveText(cur, list);
     const pct = curStep === 0 ? 15 : curStep === 1 ? 45 : curStep === 2 ? 78 : 100;
-
     area.innerHTML = `
       <div class="mission-card live">
         <!-- v4.5.43 (10) 중복된 [코스 진행 중 · N/M 완료] 상태 띠는 걷어냈습니다 — 상태는 상단 딥그레이 라이브 바 하나만. -->
@@ -3726,7 +3412,6 @@
           : photoButtonHtml(cur, pos)}</div>
         <!-- v4.5.72 (3번) 아래 중복 [채팅 · 동네이웃]·위치 공유는 걷어냈습니다 — 위 전화·채팅 2개와 도크 하나로 충분.
              도움·문제 신고는 [정산·도구 더보기] 접힘 안에 그대로 있습니다. -->
-
         <div class="course-run">${rows}</div>
         <!-- v4.5.24 2) 카드 아래 중복 꼬리(누가·단계·지연·또 하나의 버튼)는 이 접기 안으로만 -->
         <div class="trk-fold" id="trk-fold">
@@ -3738,7 +3423,6 @@
             ${feeLineHtml(cur.price)}
             <div class="lock-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>픽 출발! 이후 경로·코스 순서·새 픽 추가가 잠깁니다 · 정시 도착 보호</div>
             <div class="mission-cancel-note">출발하면 나머지 코스는 순서대로 진행되고, 새 픽은 담을 수 없어요 — 정시 도착 보호.</div>
-
             <div class="fold-tools">
               ${ownerView ? `<button type="button" class="fold-link" onclick="favoritePicker('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-heart"/></svg>단골 픽러너 찜</span><span class="fl-go" aria-hidden="true">›</span></button>
               <button type="button" class="fold-link" onclick="openEvidence('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-doc"/></svg>이용 확인증</span><span class="fl-go" aria-hidden="true">›</span></button>` : `<button type="button" class="fold-link" onclick="openAccessInfo('${cur.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-lock"/></svg>출입 정보 보기</span><span class="fl-go" aria-hidden="true">›</span></button>`}
@@ -3751,13 +3435,11 @@
         ${arrivalPickerPanelHtml(cur)}
       </div>
     `;
-    
     renderMiniMap(document.getElementById("trk-map"), cur.from_loc, cur.to_loc,
       { dash: curStep === 0, runner: ownerView ? prRunnerOpt(cur) : null, padTop: 76, padBottom: 36 });
     pulseSettleHero();
   }
 
-  
   function earlyArriveHtml(c) {
     const done = Number(c.done_at || 0) || Number(c.photo_done_at || 0);
     if (!done) return "";
@@ -3769,12 +3451,10 @@
     return `<div class="early-arrive"><svg class="duo" aria-hidden="true"><use href="#du-spark"/></svg>예정보다 <b>${early}분</b> 일찍 도착했어요!</div>`;
   }
 
-  
   function getMyReceiptCall() {
     return allCalls.find(c => c.owner_id === myUid && c.status === "done" && !c.receipt_confirmed) || null;
   }
 
-  
   function renderReceiptCard(c) {
     const area = document.getElementById("active-mission-area");
     if (!area) return;
@@ -3801,20 +3481,16 @@
     `;
   }
 
-  
   function getMyOpenPost() {
     return allCalls.find(c => c.status === "open" && c.owner_id === myUid) || null;
   }
 
-  
-  
   function renderWaitingCard(c) {
     const area = document.getElementById("active-mission-area");
     if (!area) return;
     const e = etaInfo(c);
     const nowS = Math.floor(Date.now() / 1000);
     const failed = Number(c.expired) || (nowS - Number(c.created_at || nowS)) >= 900;
-    
     if (failed) {
       area.innerHTML = `
       <div class="mission-card wait-card">
@@ -3853,7 +3529,6 @@
     `;
     renderMiniMap(document.getElementById("trk-map"), c.from_loc, c.to_loc, { dash: true });
   }
-
   function renderActiveMission() {
     const area = document.getElementById("active-mission-area");
     if (!area) return;
@@ -3875,23 +3550,19 @@
       return;
     }
 
-    
     if (typeof prLockMissionTop === "function" && window.prMissionLockUntil && Date.now() < window.prMissionLockUntil) {
       setTimeout(function () { prLockMissionTop({ smooth: false }); }, 40);
     }
-
     const step = Math.max(0, Math.min(3, Number(m.step) || 0));
     const face = isFaceMode(m.mode);
     const ownerView = m.owner_id === myUid;
     const w = stepWords(step, ownerView, face);
     const etaM = etaInfo(m);
     const pct = step === 0 ? 15 : step === 1 ? 45 : step === 2 ? 78 : 100;
-
     const pickerNet = v565Net(m.price);
     const waited = Math.floor(Date.now() / 1000) - Number(m.started_at || 0);
     const delayOpen = waited >= 900;
 
-    
     const bigButton = ownerView
       ? `<button type="button" class="trk-safelink" onclick="quickSafeLink('${m.id}')">
            <span class="tsl-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-link2"/></svg></span>
@@ -3899,7 +3570,6 @@
            <span class="tsl-go" aria-hidden="true">›</span>
          </button>`
       : photoButtonHtml(m, 0);
-
     area.innerHTML = `
       <div class="mission-card live">
         <!-- v4.5.43 (10) 흐린 중복 띠 제거 — 상태는 상단 딥그레이 라이브 바 하나로 통일 -->
@@ -3945,7 +3615,6 @@
             ${feeLineHtml(m.price)}
             <div class="lock-strip"><svg class="duo ic" aria-hidden="true"><use href="#du-lock"/></svg>픽 출발! 이후 경로·코스 순서·새 픽 추가가 잠깁니다 · 정시 도착 보호</div>
             <div class="mission-cancel-note">${step === 0 ? "출발 전에는 무료로 취소할 수 있어요. 출발 후에는 픽러너 보호를 위해 취소가 제한돼요." : "출발 후에는 픽러너 보호를 위해 취소할 수 없어요. 채팅으로 조정해 주세요."}</div>
-
             <div class="fold-tools">
               ${ownerView ? `<button type="button" class="fold-link" onclick="favoritePicker('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-heart"/></svg>단골 픽러너 찜</span><span class="fl-go" aria-hidden="true">›</span></button>
               <button type="button" class="fold-link" onclick="openVehicleModal('${m.id}')"><span><svg class="duo" aria-hidden="true"><use href="#du-car"/></svg>방문차량 등록 요청</span><span class="fl-go" aria-hidden="true">›</span></button>
@@ -3966,13 +3635,11 @@
       { dash: step === 0, runner: ownerView ? prRunnerOpt(m) : null, padTop: 76, padBottom: 36 });
     if (typeof gpsPaintUi === "function") gpsPaintUi();
     pulseSettleHero();
-    
     if (typeof prLockMissionTop === "function" && window.prMissionLockUntil && Date.now() < window.prMissionLockUntil) {
       prLockMissionTop({ smooth: false });
     }
   }
 
-  
   function toggleTrkFold() {
     const box = document.getElementById("trk-fold");
     if (!box) return;
@@ -3983,7 +3650,6 @@
     buzz(10);
   }
 
-  
   function arrivalSignatureHtml(c) {
     if (!c) return "";
     const etaMin = Number(c.eta_min) || 0;
@@ -3997,7 +3663,6 @@
     }
     return `<div class="arrive-fast"><svg class="duo" aria-hidden="true"><use href="#du-check"/></svg><span>제시간에 딱 맞춰 도착했어요!</span></div>`;
   }
-
   function highValueTrustState() {
     const prof = (myData && myData.profile) || {};
     const battery = prof.battery == null ? 40 : Number(prof.battery);
@@ -4006,7 +3671,6 @@
     return { ok: battery >= 80 && verified, battery: battery, verified: verified };
   }
 
-  
   function guardHighValue(c) {
     if (!c || Number(c.price) < 30000) return false;
     const t = highValueTrustState();
@@ -4016,12 +3680,10 @@
     return true;
   }
 
-  
   function pickEtaMinutes(c) {
     const t = TRANSITS[transitMode] || TRANSITS.walk;
     return Math.max(3, Math.round((routeExtraOf(c || {}) + 6) * t.factor));
   }
-
   async function acceptCall(id) {
     if (getMyActiveCall()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
     const target = allCalls.find(x => x.id === id);
@@ -4030,7 +3692,6 @@
       return;
     }
     if (target && guardHighValue(target)) return;
-    
     if (target && Number(target.level_carry) && transitMode !== "car") {
       setTransit("car");
       showToast("차량 수평 운반 픽이에요 · 차량으로 잡았어요.", "car");
@@ -4071,9 +3732,7 @@
       busyEnd("accept:" + id);
     }
   }
-
   async function advanceMission(id) {
-    
     if (!busyStart("advance:" + id)) return;
     try {
       const res = await fetch(`api/calls/${id}/step`, {
@@ -4085,7 +3744,6 @@
       if (!res.ok) { showToast(data.error || "처리 실패", "alert"); return; }
       allCalls = data.calls;
       playPickDing();
-      
       buzz(16);
       setTimeout(() => { try { buzz(14); } catch (e) {} }, 95);
       renderActiveMission();
@@ -4094,7 +3752,6 @@
       loadMyPickgo();
       const updated = allCalls.find(c => c.id === id);
       const nextCourse = getMyCourseCalls().find(c => c.status === "active");
-      
       const courseId = updated && updated.course_id;
       const courseAll = courseId ? allCalls.filter(c => c.course_id === courseId) : [];
       const courseDone = courseAll.filter(c => c.status === "done");
@@ -4169,14 +3826,12 @@
         speakPickrun("픽러너가 곧 도착해요. 5분 남았습니다.");
         showToast("픽러너가 조금 있으면 도착합니다! (도착 5분 전)", "arrive");
       }
-      
       if (updated && updated.status === "done") { try { if (window.prTapConfirmHaptic) window.prTapConfirmHaptic(); } catch (e) {} }
     } finally {
       busyEnd("advance:" + id);
     }
   }
 
-  
   async function cancelMinePick(id) {
     const res = await fetch(`api/calls/${id}/step`, {
       method: "POST",
@@ -4192,7 +3847,6 @@
     loadMyPickgo();
     showToast("픽을 취소했어요. 결제금은 전액 환불돼요.", "alert");
   }
-
   async function cancelMission(id) {
     if (!busyStart("cancel:" + id)) return;
     try {
@@ -4214,7 +3868,6 @@
     }
   }
 
-  
   async function confirmReceipt(id) {
     if (!busyStart("receipt:" + id)) return;
     try {
@@ -4232,11 +3885,9 @@
       busyEnd("receipt:" + id);
     }
   }
-
   async function openChat(cid) {
     activeChatCallId = cid;
     document.getElementById("chat-modal").classList.remove("hidden");
-    
     document.body.classList.add("chat-on");
     if (typeof bindChatViewport === "function") bindChatViewport();
     const room = myData && (myData.talk || []).find(r => r.call_id === cid);
@@ -4250,7 +3901,6 @@
     if (peerEl) peerEl.textContent = peer;
     const batN = Number((room && room.battery) || (call0 && call0.partner_battery) || 35);
     if (batEl) batEl.textContent = (Number.isFinite(batN) ? batN : 35).toFixed(1) + "점";
-    
     const stEl48 = document.getElementById("chat-state");
     const spEl48 = document.getElementById("chat-sum-price");
     if (spEl48) spEl48.textContent = Number((room && room.price) || (call0 && call0.price) || 0)
@@ -4277,7 +3927,6 @@
     }
     const myCall = allCalls.find(c => c.id === cid);
     const iAmParty = !!(myCall && (myCall.owner_id === myUid || myCall.picker_id === myUid));
-    
     if (myCall && (myCall.status === "active" || myCall.status === "done") && !iAmParty) {
       renderChatMessages([]);
       renderVideoCheck(null);
@@ -4291,7 +3940,6 @@
     } catch (e) {
       renderChatMessages([]);
     }
-    
     const call = myCall;
     const callBtn = document.getElementById("chat-050-btn");
     if (callBtn) {
@@ -4301,8 +3949,7 @@
       callBtn.title = deny ? "이 픽은 050 안심통화를 쓰지 않기로 했어요" : "";
     }
     renderVideoCheck(null);
-    
-    
+
     if (!call || !iAmParty) return;
     try {
       const vres = await fetch(`api/calls/${cid}/video-check`);
@@ -4310,7 +3957,6 @@
       if (v && v.ok && v.sent_at) renderVideoCheck(v);
     } catch (e) {}
   }
-
   async function sendChat(photo) {
     if (!activeChatCallId) return;
     const input = document.getElementById("chat-input");
@@ -4333,14 +3979,12 @@
     if (data.masked) showToast("연락처·계좌가 감지돼 가렸어요 · 반복 시 이용 제한", "alert");
   }
 
-  
   function chatPhotoSrc(p) {
     const s = String(p || "");
     if (!s) return "";
     if (s.indexOf("/") === 0 || s.indexOf("http") === 0) return s;
     return "/static/" + s;
   }
-
   function pickChatPhoto() {
     const inp = document.getElementById("chat-photo-input");
     if (!inp) return;
@@ -4349,7 +3993,6 @@
     buzz(10);
   }
 
-  
   function shrinkChatPhoto(file) {
     return new Promise(resolve => {
       if (!file || !/^image\//.test(file.type || "")) { resolve(""); return; }
@@ -4377,7 +4020,6 @@
       reader.readAsDataURL(file);
     });
   }
-
   async function onChatPhoto(ev) {
     const file = ev && ev.target && ev.target.files && ev.target.files[0];
     if (!file) return;
@@ -4392,15 +4034,12 @@
     if (!dataUrl) { showToast("사진을 읽지 못했어요 · 다시 선택해 주세요.", "alert"); return; }
     await sendChat(dataUrl);
   }
-
   let chatRec = null;
   let chatListening = false;
-
   function chatVoiceCtor() {
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
 
-  
   function chatVoiceDemo() {
     const input = document.getElementById("chat-input");
     if (input) {
@@ -4410,7 +4049,6 @@
     showToast("말로 쓰기 미지원 · 예시 문장을 넣어 뒀어요", "alert");
     buzz(10);
   }
-
   function startChatVoice() {
     const btn = document.getElementById("chat-mic-btn");
     const Ctor = chatVoiceCtor();
@@ -4457,7 +4095,6 @@
       chatVoiceDemo();
     }
   }
-
   function chatTimeLabel(ts) {
     const n = Number(ts);
     if (!n) return "";
@@ -4496,10 +4133,7 @@
     if (sc) sc.scrollTop = sc.scrollHeight;
   }
 
-  
-  
-  
-  
+
   function routeIsSet() { return !!window.__pickrunRouteSet; }
   function loadRoute() {
     try {
@@ -4515,20 +4149,16 @@
     window.__pickrunRouteSet = false;
     return { ...ROUTE_DEFAULT };
   }
-
   function persistRoute() {
     try { localStorage.setItem("pickgo_route", JSON.stringify(myRoute)); } catch (e) {}
   }
-
   function routeKeys(text) {
     const s = String(text || "");
     return ROUTE_KEYS.filter(k => s.includes(k));
   }
-
   function routeMatch(c) {
     const path = `${c.from_loc || ""} ${c.to_loc || ""}`;
     const toKeys = routeKeys(myRoute.to);
-    
     if (!myRoute.from || myRoute.from === "현재 위치") {
       const me = geoForPlace("현재 위치");
       let nearMe = true;
@@ -4545,7 +4175,6 @@
     return words.some(w => path.includes(w));
   }
 
-  
   function loadTransitMode() {
     try {
       const v = localStorage.getItem("pickgo_transit");
@@ -4553,16 +4182,13 @@
     } catch (e) {}
     return "walk";
   }
-
   function setTransit(mode) {
     if (!TRANSITS[mode]) return;
     if (mode !== transitMode) buzz(16);
     transitMode = mode;
     try { localStorage.setItem("pickgo_transit", mode); } catch (e) {}
-    
     const lbl = document.getElementById("kr-dd-mode-t");
     if (lbl) lbl.textContent = (TRANSITS[mode] || TRANSITS.walk).label;
-    
     try {
       const autoR = (mode === "walk") ? 300 : (mode === "car" ? 2000 : 1000);
       if (typeof setHomeRadius === "function") setHomeRadius(autoR);
@@ -4570,13 +4196,10 @@
     renderCalls();
     renderCoursePanel();
   }
-
   function transitLabel(mode) {
     return (TRANSITS[mode || transitMode] || TRANSITS.walk).label;
   }
 
-  
-  
   function traySub69() {
     try {
       return transitLabel() + " " + courseMinutes(transitMode, courseCalls()) + "분";
@@ -4584,24 +4207,19 @@
   }
   try { window.traySub69 = traySub69; } catch (e) {}
 
-  
   function routeExtraOf(c) {
     const m = String((c && c.eta) || "").match(/내 경로\s*\+\s*(\d+)\s*분/);
     if (m) return Math.max(1, Number(m[1]));
     return Number(c && c.nearby) ? 4 : 7;
   }
-
   function courseCalls() {
     return courseBasket.map(id => allCalls.find(c => c.id === id)).filter(Boolean);
   }
-
   function courseMinutes(mode, list) {
     const items = list || courseCalls();
     if (!items.length) return 0;
-    
     let base = items.reduce((sum, c) => sum + Math.max(3, routeExtraOf(c)) + 2, 0);
-    
-    
+
     for (let i = 1; i < items.length; i++) {
       const prevTo = shortPlace(items[i - 1].to_loc);
       const nextFrom = shortPlace(items[i].from_loc);
@@ -4611,12 +4229,10 @@
     if (t.factor === 1) return base;
     return Math.max(items.length, Math.round(base * t.factor));
   }
-
   function courseTotals(list) {
     const items = list || courseCalls();
     const gross = items.reduce((s, c) => s + (Number(c.price) || 0), 0);
     const fee = Math.round(gross * 0.11);
-    
     const net = items.reduce((s, c) => {
       const p = Math.round(Number(c.price) || 0);
       try { if (typeof v565Net === "function") return s + v565Net(p); } catch (e) {}
@@ -4624,7 +4240,6 @@
     }, 0);
     return { count: items.length, gross: gross, fee: fee, net: net };
   }
-
   function getMyCourseCalls() {
     const active = allCalls.filter(c => c.status === "active" && c.picker_id === myUid && c.course_id);
     if (!active.length) return [];
@@ -4633,12 +4248,10 @@
       .filter(c => c.course_id === cid && c.picker_id === myUid && (c.status === "active" || c.status === "done"))
       .sort((a, b) => (Number(a.course_pos) || 0) - (Number(b.course_pos) || 0));
   }
-
   function courseLocked() {
     return !!getMyActiveCall();
   }
 
-  
   let receiverMode = "self";
   function pickReceiverMode(mode, btn) {
     receiverMode = mode === "other" ? "other" : "self";
@@ -4652,7 +4265,6 @@
     if (note) note.classList.toggle("hidden", receiverMode !== "other");
     buzz(10);
   }
-
   function addToCourse(id) {
     if (getMyActiveCall()) {
       showToast(COURSE_LOCK_MSG, "alert");
@@ -4672,7 +4284,6 @@
       showToast(COURSE_FULL_MSG, "alert");
       return;
     }
-    
     if ((Number(c.level_carry) || Number(c.large) || Number(c.people_needed) >= 2) && transitMode !== "car") {
       courseCarOnlyTip();
       return;
@@ -4684,24 +4295,19 @@
     const wasEmpty = courseBasket.length === 0;
     courseBasket.push(id);
     renderCoursePanel(true);
-    
     prPatchCourseCards576();
     try { if (window.syncBag78) window.syncBag78(courseBasket.length); } catch (e) {}
 
-    
     popJustAddedCard(id);
     if (courseBasket.length >= COURSE_MAX) {
       try { if (navigator.vibrate) navigator.vibrate([10, 40, 10]); } catch (e) { buzz(10); }
-      
-      
+
       showToast("3건 다 담았어요 · 이제 [출발하기]만 누르면 돼요", "add");
     } else {
       buzz(10);
     }
   }
 
-  
-  
   function addCarOnlyCall(ev, id) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     if (ev && ev.preventDefault) ev.preventDefault();
@@ -4719,7 +4325,6 @@
     showToast("케이크·꽃은 수평 운반 · 차량으로 바꿔 담았어요", "depart");
   }
 
-  
   function popJustAddedCard(id) {
     try {
       const card = document.querySelector(`#call-list .call-card[onclick*="'${id}'"]`);
@@ -4729,7 +4334,6 @@
     } catch (e) {}
   }
 
-  
   function prCallIdOfCard576(card) {
     if (!card) return "";
     const oc = card.getAttribute("onclick") || card.getAttribute("data-call") || "";
@@ -4746,7 +4350,6 @@
       const pos = basket.indexOf(id) + 1;
       const inCourse = pos > 0;
       if (!card.classList.contains("mine")) card.classList.toggle("in-course", inCourse);
-      
       const btn = card.querySelector(".cc-add2");
       if (btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true") {
         btn.classList.toggle("added", inCourse);
@@ -4763,7 +4366,6 @@
         let num = btn.querySelector(".cc-num");
         if (num) num.remove();
       }
-      
       const mbtn = card.querySelector(".mc-add");
       if (mbtn) {
         mbtn.classList.toggle("added", inCourse);
@@ -4775,31 +4377,26 @@
         mbtn.setAttribute("onclick", "toggleCourseFromCard(event,'" + id + "')");
       }
     });
-    
     try { if (typeof paintBagNumbers === "function") paintBagNumbers(); } catch (e) {}
     try { if (typeof paintBagTrack === "function") paintBagTrack(); } catch (e) {}
   }
   window.prPatchCourseCards576 = prPatchCourseCards576;
 
-  
   function carOnlyInBasket() {
     return courseCalls().some(c => Number(c.level_carry) || Number(c.large) || Number(c.people_needed) >= 2);
   }
   function syncCarModeWithBasket() {
     if (transitMode === "car" && !carOnlyInBasket()) setTransit("walk");
   }
-
   function removeFromCourse(id) {
     courseBasket = courseBasket.filter(x => x !== id);
     renderCoursePanel();
-    
     prPatchCourseCards576();
     try { if (window.syncBag78) window.syncBag78(courseBasket.length); } catch (e) {}
     buzz(12);
     syncCarModeWithBasket();
     if (typeof syncDepartCourseUi === "function") syncDepartCourseUi();
   }
-
   function clearCourse() {
     if (!courseBasket.length) return;
     courseBasket = [];
@@ -4812,7 +4409,6 @@
     showToast("코스를 비웠어요 · 다시 담아도 순서는 자유롭게");
   }
 
-  
   function toggleCourseFromCard(ev, id) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     if (ev && ev.preventDefault) ev.preventDefault();
@@ -4822,14 +4418,12 @@
     }
     if (courseBasket.includes(id)) {
       removeFromCourse(id);
-
       buzz(10);
       showToast("코스에서 뺐어요 · 다시 담아도 순서는 자유로워요");
       return;
     }
     const srcBtn = ev && ev.currentTarget ? ev.currentTarget : null;
     addToCourse(id);
-    
     if (srcBtn && courseBasket.includes(id)) {
       if (window.flyToMyPick78) { try { window.flyToMyPick78(srcBtn, id); } catch (e) {} }
       else { try { flyToBag61(srcBtn); } catch (e) {} }
@@ -4837,7 +4431,6 @@
     if (courseBasket.includes(id)) { try { prMateBlink(); } catch (e) {} }
   }
 
-  
   let flyN61 = 0;
   function prMotion61() {
     try {
@@ -4855,7 +4448,6 @@
     } catch (e) {}
   }
   function bagTarget61() {
-    
     const ids = ["prTrack", "course-float", "course-panel"];
     for (let i = 0; i < ids.length; i++) {
       const el = document.getElementById(ids[i]);
@@ -4918,9 +4510,7 @@
   }
   try { window.flyToBag61 = flyToBag61; window.gatherOnDepart61 = gatherOnDepart61; } catch (e) {}
 
-  
-  
-  
+
   function courseOrderCost(list) {
     let cost = 0;
     for (let i = 1; i < list.length; i++) {
@@ -4934,7 +4524,6 @@
     }
     return cost;
   }
-
   function coursePermute(items) {
     if (items.length <= 1) return [items.slice()];
     const out = [];
@@ -4944,7 +4533,6 @@
     });
     return out;
   }
-
   function optimizeCourseOrder() {
     if (courseLocked()) {
       showToast(COURSE_LOCK_MSG, "alert");
@@ -4979,7 +4567,6 @@
     const save = before - after;
     showToast(`AI가 순서 정리 · 약 ${after}분${save > 0 ? ` (${save}분 빠름)` : ""}`, "depart");
   }
-
   function moveCourse(id, dir) {
     if (courseLocked()) {
       showToast("픽 출발 후에는 코스 순서를 바꿀 수 없어요", "alert");
@@ -4998,15 +4585,12 @@
     if (typeof syncDepartCourseUi === "function") syncDepartCourseUi();
   }
 
-  
   function setCourseStat(id, cap, val) {
     const el = document.getElementById(id);
     if (!el) return;
     el.innerHTML = `<span class="cp-k">${esc(cap)} </span><b class="cp-v">${val}</b>`;
   }
-
   let coursePanelPinned = false;
-  
   function myMenuOpen(which) {
     const act = document.getElementById("my-act-fold");
     const set = document.getElementById("my-settings-fold");
@@ -5027,7 +4611,6 @@
     }
     buzz(10);
   }
-
   function renderCoursePanel(justAdded) {
     const panel = document.getElementById("course-panel");
     if (!panel) return;
@@ -5049,10 +4632,8 @@
       if (typeof renderCourseFloat === "function") renderCourseFloat();
       return;
     }
-    
     panel.classList.toggle("hidden", !coursePanelPinned);
     if (typeof renderCourseFloat === "function") renderCourseFloat();
-    
     panel.classList.toggle("filled", list.length > 0);
     if (justAdded) {
       panel.classList.remove("pop");
@@ -5088,18 +4669,15 @@
     setCourseStat("course-earn", `${totals.count}건 ·`, `${totals.net.toLocaleString()}원`);
     const modeBox = document.getElementById("course-mode-estimates");
     if (modeBox) {
-      
       const modeList = SHOW_TRANSITS.slice();
       modeBox.innerHTML = modeList.map(k =>
         `<button type="button" class="cp-mode${k === transitMode ? " on" : ""}" onclick="setTransit('${k}')">${PICKRUN_ICONS[k]}<span>${TRANSITS[k].label} 약 ${courseMinutes(k, list)}분</span></button>`
       ).join("");
     }
     const startBtn = document.getElementById("course-start-btn");
-    
     if (startBtn) startBtn.textContent = `${list.length}건 확정하고 지금 출발하기 · ${Number(totals.net || 0).toLocaleString()}원`;
     if (typeof renderCourseFloat === "function") renderCourseFloat();
   }
-
   async function startCourse() {
     const list = courseCalls();
     if (!list.length) {
@@ -5124,7 +4702,6 @@
       try { modeEtaMap[c.id] = (typeof window.v160ModeEta === "function") ? window.v160ModeEta(c) : 0; } catch (e) {}
     });
     if (!busyStart("course-start")) return;
-    
     buzz(18);
     try {
       const res = await fetch("api/course/start", {
@@ -5134,7 +4711,6 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        
         if (data && data.all_taken) {
           if (data.skipped) { try { showConflict(data.skipped.map(x => x.item || "픽"), true); } catch (e) {} }
           return;
@@ -5166,12 +4742,10 @@
       busyEnd("course-start");
     }
   }
-
   function etaMinutes(c) {
     const m = String(c.eta || "").match(/\+\s*(\d+)\s*분/);
     return m ? Number(m[1]) : 0;
   }
-
   function etaPlus(c) {
     const n = etaMinutes(c);
     if (n) {
@@ -5181,7 +4755,6 @@
     return String((c && c.eta) || "").includes("방금") ? "방금 등록" : "우회 없음";
   }
 
-  
   function etaChip(c) {
     const n = etaMinutes(c);
     if (n) {
@@ -5191,18 +4764,16 @@
     return String((c && c.eta) || "").includes("방금") ? "방금" : "우회 없음";
   }
 
-  
   function routeChip100(c) {
     const raw = String((c && c.eta) || "").trim();
     if (!raw) return "경유 정보 없음";
     if (/내 경로\s*\+\s*\d+\s*분/.test(raw)) return "경유 " + etaChip(c);
     if (raw.indexOf("방금") >= 0) return "방금 등록";
     if (raw.indexOf("내 경로") >= 0) return "경유 추가 시간 없음";
-    return raw;   
+    return raw;
   }
   window.routeChip100 = routeChip100;
 
-  
   function prCorePlace88(text) {
     var s = String(text || "").replace(/[(){}\[\],·~!?]/g, " ").replace(/\s+/g, " ").trim();
     if (!s) return "";
@@ -5235,35 +4806,29 @@
     var toks = cleaned.split(/\s+/).filter(Boolean);
     if (!toks.length) return "";
     var isNumDong = function (t) { return /^\d+\s*(동|호|층)$/.test(t); };
-    
     var dong = toks.find(function (t) { return /(동|역|읍|면)$/.test(t) && !isNumDong(t); });
     if (dong) {
       if (/역$/.test(dong)) return dong;
       var dm = dong.match(/^([가-힣]{2,5}(?:동|읍|면))(?=.+)/);
       return dm ? dm[1] : dong;
     }
-    
     var emb = toks.find(function (t) { return /^[가-힣]{2,5}(?:동|읍|면)[가-힣]/.test(t); });
     if (emb) { var em = emb.match(/^([가-힣]{2,5}(?:동|읍|면))/); if (em) return em[1]; }
-    
     var road = toks.find(function (t) { return /^[가-힣A-Za-z0-9]+?(로|길)(\d+(번길|번지)?)?$/.test(t) && t.length >= 2; });
     if (road) {
       var rm = road.match(/^([가-힣A-Za-z0-9]+?(?:로|길))(?:\d+(?:번길|번지)?)?$/);
       return rm ? rm[1] : road.replace(/\d+(?:번길|번지)?$/, "");
     }
-    
     var city = toks.find(function (t) { return /(시|군|구)$/.test(t) && !/(광역시|특별시)$/.test(t) && !/^(경기도?|강원도?|충청|전라|경상|제주|인천|서울|부산|대구|대전|광주|울산|세종)$/.test(t); });
     if (city) return city;
     return toks[0] || "";
   }
-
   function modeShort(mode) {
     const m = String(mode || "");
     if (m.includes("직접 대면")) return "직접 대면";
     if (m.includes("경비실")) return "경비실";
     return "도어픽";
   }
-
   function packBadge(pack) {
     const p = String(pack || "");
     if (p.includes("가방")) return "가방 필요";
@@ -5271,11 +4836,9 @@
     if (p.includes("손잡이")) return "손잡이 봉투";
     return "";
   }
-
   function callParts(c) {
     const raw = String(c.item || "").split(" · ").filter(Boolean);
     const extra = raw.slice(1);
-    
     const metaTail = extra.some(x => /봉투|가방|박스|kg|한 손|두 손|에코백|손잡이/.test(x));
     const name = (extra.length && !metaTail) ? raw.join(" · ") : (raw[0] || "동네 심부름");
     const pack = c.pack || extra.find(x => /봉투|가방|박스/.test(x)) || "";
@@ -5283,12 +4846,10 @@
     return { name, pack, weight };
   }
 
-  
   const THUMB_ICON = {
     bakery: "cake", cafe: "cup", book: "doc", grocery: "bag",
     parcel: "box", digital: "device", flower: "flower", box: "box"
   };
-  
   function guessCategory(text) {
     const s = String(text || "");
     if (/(케이크|빵|베이커리|도넛|마들렌|제과|케이크)/.test(s)) return "bakery";
@@ -5301,7 +4862,6 @@
     return "box";
   }
 
-  
   function thumbSvg(c) {
     const key = THUMB_ICON[c.category] ? c.category : guessCategory(c.item);
     const icon = THUMB_ICON[key] || "box";
@@ -5310,13 +4870,11 @@
       `<svg x="16" y="16" width="32" height="32" viewBox="0 0 24 24"><use href="#du-${icon}"/></svg></svg>`;
   }
 
-  
   const ITEM_PHOTO_BY_ID = {
     call_seed_2: "item_cake.jpg",
     call_seed_3: "item_chair.jpg",
     call_seed_10: "item_appliance.jpg"
   };
-
   function itemPhoto(c) {
     if (!c) return "";
     const file = c.photo || ITEM_PHOTO_BY_ID[c.id] || "";
@@ -5325,7 +4883,6 @@
     if (/^(https?:)?\/\//.test(file)) return file;
     return "/static/" + String(file).replace(/^\/?static\//, "");
   }
-
   function thumbHtml(c, name) {
     const src = itemPhoto(c);
     if (src) {
@@ -5334,12 +4891,10 @@
     return thumbSvg(c);
   }
 
-  
   function mascotHTML() {
     return '<span class="empty-mascot" aria-hidden="true"><svg class="mascot" viewBox="0 0 48 48"><use href="#mascot-picker"/></svg></span>';
   }
 
-  
   let routeCardOpen = false;
   function toggleRouteCard(force) {
     const card = document.getElementById("route-card");
@@ -5354,7 +4909,6 @@
     }
   }
 
-  
   function toggleReqMore(force) {
     const box = document.getElementById("req-more");
     const btn = document.getElementById("req-more-btn");
@@ -5367,7 +4921,6 @@
     if (open) setTimeout(() => box.scrollIntoView({ block: "nearest", behavior: "smooth" }), 80);
   }
 
-  
   function prAreaNameOf(lat, lng) {
     if (typeof lat !== "number" || typeof lng !== "number") return "";
     if (typeof PR_AREA_GEO === "undefined" || typeof gpsDistanceM !== "function") return "";
@@ -5385,25 +4938,20 @@
     const area = f ? prAreaNameOf(f.lat, f.lng) : "";
     return area ? `${area} 내 위치` : "현재 위치";
   }
-
   function routeSummaryName(text) {
     const raw = String(text || "").trim();
     if (!raw) return "내 동네";
-    
     if (raw === "현재 위치") return liveFromLabel();
     let name = shortPlace(raw);
     name = name.replace(/\s*(2번 출구|1번 출구|출구|앞|입구)$/,"").trim();
     return name || raw;
   }
-
   function renderRouteBar() {
     const fromNow = !myRoute.from || myRoute.from === "현재 위치";
-    
     setText("route-from", fromNow ? liveFromLabel() : (myRoute.from || "현재 위치"));
     setText("route-to", myRoute.to || "어디로 갈까요?");
     const destBtn = document.getElementById("rc-dest");
     if (destBtn) destBtn.classList.toggle("empty", !String(myRoute.to || "").trim());
-    
     const favBtn = document.getElementById("rc-fav");
     if (favBtn) {
       const on = !!(String(myRoute.to || "").trim() && favIsSaved(myRoute.to));
@@ -5413,7 +4961,6 @@
       favBtn.setAttribute("aria-pressed", on ? "true" : "false");
       favBtn.setAttribute("aria-pressed", on ? "true" : "false");
     }
-    
     document.querySelectorAll(".rc-place-btn").forEach(btn => {
       const kind = btn.getAttribute("data-place");
       const p = savedPlaceOf(kind);
@@ -5428,7 +4975,6 @@
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    
     document.querySelectorAll("#rc-quick .rcq-mode").forEach(btn => {
       const on = btn.dataset.qmode === transitMode;
       btn.classList.toggle("active", on);
@@ -5452,7 +4998,6 @@
     setText("rc-summary-from", routeSummaryName(myRoute.from));
     setText("rc-summary-to", routeSummaryName(myRoute.to));
     setText("rc-summary-mode", t.label);
-    
     const sumEl = document.getElementById("rc-summary");
     if (sumEl) {
       sumEl.classList.toggle("unset", !routeIsSet());
@@ -5464,8 +5009,6 @@
     if (typeof krSyncHead === "function") krSyncHead();
   }
 
-
-  
   let favPlaces = [];
   try { favPlaces = JSON.parse(localStorage.getItem("pickrun_fav_places") || "[]") || []; } catch (e) { favPlaces = []; }
   if (!Array.isArray(favPlaces)) favPlaces = [];
@@ -5539,7 +5082,6 @@
     showToast(`${p.name || "자주 가는 곳"}을 목록에서 지웠어요`);
   }
 
-  
   function savedPlaceOf(kind) {
     const re = kind === "home" ? /집|home|우리집/ : /회사|직장|work|사무실/;
     return (savedPlaces || []).find(p => p && p.addr && re.test(String(p.name || ""))) || null;
@@ -5564,7 +5106,6 @@
     if (t) { t.value = p.addr; showToast(`${p.name || (kind === "home" ? "집" : "회사")} 주소를 도착지에 채웠어요`, "fast"); }
   }
 
-  
   function routeQuickPlace(kind) {
     if (typeof courseLocked === "function" && courseLocked()) {
       showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
@@ -5576,7 +5117,6 @@
     const curTo = String(myRoute.to || "").trim();
     const curFrom = String(myRoute.from || "현재 위치").trim() || "현재 위치";
     if (curTo && curTo.indexOf(p.addr) >= 0) {
-      
       myRoute = { from: p.addr, to: curFrom };
       showToast(`돌아오는 길로 뒤집었어요 · ${label} → ${curFrom === "현재 위치" ? "현재 위치" : shortPlace(curFrom)}`, "depart");
     } else {
@@ -5590,7 +5130,6 @@
     if (typeof brandPulse === "function") brandPulse();
   }
 
-  
   let reqOption = "";
   const REQ_OPTIONS = {
     bell:  { label: "문 앞에 놔주세요 (초인종 O)", handoff: "문 앞 놓기", contact: "" },
@@ -5610,7 +5149,6 @@
       b.setAttribute("aria-pressed", mine ? "true" : "false");
     });
     if (on) {
-      
       if (opt.handoff) {
         siteHandoff = opt.handoff;
         document.querySelectorAll("#handoff-chips button").forEach(b => {
@@ -5631,7 +5169,6 @@
     if (typeof buzz === "function") buzz(8);
   }
 
-  
   let siteFloor = "";
   function onFloorPick(v) {
     siteFloor = String(v || "");
@@ -5644,7 +5181,6 @@
     try { localStorage.setItem("pickrun_floor", siteFloor); } catch (e) {}
   }
 
-  
   async function pickReceiverFromContacts() {
     const inp = document.getElementById("req-recv");
     if (!(navigator.contacts && typeof navigator.contacts.select === "function")) {
@@ -5666,7 +5202,6 @@
     buzz(8);
   }
 
-  
   function myVehiclePlate() {
     try { return String(localStorage.getItem("pickrun_my_car") || "").trim(); } catch (e) { return ""; }
   }
@@ -5702,9 +5237,7 @@
     paintMyMenu();
     showToast("차량 번호를 지웠어요", "fast");
   }
-
   function openRouteSheet(which) {
-    
     if (courseLocked()) {
       showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return;
@@ -5719,7 +5252,6 @@
     const target = routeTarget === "to" ? t : f;
     if (target) setTimeout(() => target.focus(), 120);
   }
-
   function renderRoutePresets() {
     const el = document.getElementById("route-preset-chips");
     if (!el) return;
@@ -5740,14 +5272,12 @@
       `<button type="button" class="preset-btn" onclick="fillRoute('${esc(p.from).replace(/'/g, "&#39;")}','${esc(p.to).replace(/'/g, "&#39;")}')"><svg class="duo ic" aria-hidden="true"><use href="#du-route"/></svg>${esc(p.label)}</button>`
     ).join("");
   }
-
   function fillRoute(from, to) {
     const f = document.getElementById("route-in-from");
     const t = document.getElementById("route-in-to");
     if (f) f.value = from;
     if (t) t.value = to;
   }
-
   function saveRoute() {
     if (courseLocked()) {
       showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
@@ -5767,17 +5297,14 @@
     const n = allCalls.filter(c => c.status === "open").filter(routeMatch).length;
     showToast(n ? `내가 가는 길 위 픽 ${n}건을 찾았어요. 목록에서 +N분 표시로 보여드려요.` : "루트를 저장했어요. 내가 가는 길 픽은 목록에서 +N분 표시로 구분돼요.");
   }
-
   function resetFilter() {
     currentFilter = "all";
     document.querySelectorAll(".chips .chip").forEach((c, i) => c.classList.toggle("active", i === 0));
     renderCalls();
   }
 
-  
   let recentDone = [];
 
-  
   function badgeClass(t) {
     const s = String(t || "");
     if (s.indexOf("번개픽") >= 0) return " flash";
@@ -5798,24 +5325,20 @@
     return "";
   }
 
-  
   function deadlinePhrase126(raw, fallback) {
     let s = String(raw == null ? "" : raw).trim();
     if (!s) s = String(fallback == null ? "" : fallback).trim();
     if (!s) return "시간 협의";
     s = s.replace(/\s+/g, " ");
     if (s === "오늘 안에만") return "오늘 안에";
-    
     s = s.replace(/^(?:(?:오늘|내일)\s+)+(?=(?:오늘|내일)\s)/, "").replace(/(?:까지\s*){2,}$/, "까지");
     if (/^오늘 안에만(?:까지)?$/.test(s)) return "오늘 안에";
-    
     if (/^(?:\d{1,2}:\d{2}|\d{1,2}시|오전\s*\d{1,2}:\d{2}|오후\s*\d{1,2}:\d{2})/.test(s)) s = "오늘 " + s;
     if (!/까지$/.test(s) && /(?:\d{1,2}:\d{2}|\d{1,2}시(?:\s*\d{1,2}분)?)$/.test(s)) s = s + "까지";
     return s;
   }
   try { window.deadlinePhrase126 = deadlinePhrase126; } catch (e) {}
 
-  
   function sheetBadgeHtml(c) {
     const items = [];
     if (Number(c.flash)) items.push('<span class="badge flash"><svg class="duo mono gico" aria-hidden="true"><use href="#du-bolt"/></svg>번개픽 · 픽러너 +800원</span>');
@@ -5827,7 +5350,6 @@
     if (Number(c.close_pick)) {
       let nm2 = Number(c.near_m) || 0;
       try { if (typeof nearMetersOf === "function") nm2 = Math.round(nearMetersOf(c)); } catch (e) {}
-      
       try { if (typeof prDist100 === "function" && prDist100(c).m) nm2 = prDist100(c).m; } catch (e) {}
       if (nm2 > 0 && nm2 <= 500) items.push(`<span class="badge near"><svg class="duo mono gico" aria-hidden="true"><use href="#du-bolt"/></svg>500m 이내${nm2 ? " · " + nm2.toLocaleString() + "m" : ""}</span>`);
     }
@@ -5837,7 +5359,6 @@
     else if (c.living_type) items.push(`<span class="badge living">${esc(c.living_type)}</span>`);
     return items.length ? `<div class="sh-badges">${items.join("")}</div>` : "";
   }
-
   function renderSocialProof(list) {
     if (Array.isArray(list)) recentDone = list;
     const txt = document.getElementById("social-proof-text");
@@ -5850,7 +5371,6 @@
     if (time) time.textContent = `${Number(r.minutes_ago || 1)}분 전`;
   }
 
-  
   function toggleGolla() {
     gollaMode = !gollaMode;
     const btn = document.getElementById("golla-btn");
@@ -5858,7 +5378,6 @@
       btn.classList.toggle("on", gollaMode);
       btn.setAttribute("aria-pressed", gollaMode ? "true" : "false");
     }
-    
     const qBtn = document.getElementById("golla-quick");
     if (qBtn) {
       qBtn.classList.toggle("on", gollaMode);
@@ -5873,17 +5392,14 @@
     brandPulse();
   }
 
-  
   async function refreshPicks(opts) {
     const silent = !!(opts && opts.silent);
-    
     window.__m74AutoSwap = 0;
     const btn = document.getElementById("newpick-btn");
     if (btn) {
       btn.classList.add("spin");
       setTimeout(() => btn.classList.remove("spin"), 700);
     }
-    
     const mbtn = document.getElementById("map-newpick-btn");
     if (mbtn) {
       mbtn.classList.add("spin");
@@ -5901,7 +5417,6 @@
     renderCalls();
     renderMap();
     renderActiveMission();
-    
     const n = Number(window.__shownCount) || 0;
     if (!silent) showToast(`새 픽을 불러왔어요 · 지금 뜬 픽 ${n}건`, "fast");
     brandPulse();
@@ -5909,9 +5424,7 @@
     renderWaitingRunner();
   }
 
-  
-  var homeRadius = 300;   
-  
+  var homeRadius = 300;
   try { window.homeRadius = homeRadius; } catch (e) {}
   window.__prHomeRadius = function () { return homeRadius; };
   window.__prSetHomeRadius = function (m) {
@@ -5926,12 +5439,10 @@
     try { renderCalls(); } catch (e) {}
   };
   function setHomeRadius(m, el) {
-    
     try { if (el) window.__prRadiusUserSet = true; } catch (e) {}
     homeRadius = Number(m) || 300;
     try { window.homeRadius = homeRadius; } catch (e) {}
     const rl = document.getElementById("kr-dd-radius-t");
-    
     if (rl) rl.textContent = homeRadius >= 99999 ? "전체" : (homeRadius >= 1000 ? (homeRadius / 1000) + "km" : homeRadius + "m");
     document.querySelectorAll("#kr-radius .kr-rchip, #kr-filters .kr-rchip").forEach(b => {
       const on = Number(b.dataset.radius) === homeRadius;
@@ -5942,17 +5453,14 @@
     buzz(8);
     if (window.__prSetHomeRadius) window.__prSetHomeRadius(homeRadius); else renderCalls();
   }
-  
   var ST72_LABELS = ["픽 수락", "이동중", "픽업 완료", "전달 완료"];
   function pr48Cur(step, done) {
-    
     const raw = Number(step);
     const s0 = Math.max(0, Math.min(3, Number(step) || 0));
     if (done) return 3;
     if (raw < 0) return -1;
     return (s0 === 0 ? 1 : s0 === 1 ? 2 : s0 === 2 ? 2 : 3);
   }
-  
   function pr48Steps(step, done) {
     const cur = pr48Cur(step, done);
     var cells = "", labs = "";
@@ -5968,15 +5476,12 @@
     return '<span class="s72-row" aria-hidden="true">' + cells + '</span>' +
       '<span class="s72-labs" aria-hidden="true">' + labs + "</span>";
   }
-  
   function pr48Aria(step, done) {
     const cur = pr48Cur(step, done);
     if (cur < 0) return "진행 단계 시작 전 · 픽러너를 찾는 중";
     return "진행 단계 " + (cur + 1) + "/4 · " + ST72_LABELS[cur];
   }
 
-  
-  
   function pr48ChatProof(msgs, call) {
     const el = document.getElementById("chat-proof");
     if (!el) return;
@@ -5984,7 +5489,6 @@
     const n = Math.min(2, pics + (call && call.photo_done ? 1 : 0));
     el.textContent = "사진 2장 인증 " + n + "/2";
   }
-
   function pr48BindFillNote() {
     if (window.__pr48FillBound) return;
     window.__pr48FillBound = true;
@@ -6003,12 +5507,10 @@
   }
   window.hideReqSum = hideReqSum;
 
-  
   function reqEditField(which) {
     try { if (window.__prPage !== "request") switchTab("request"); } catch (e) {}
     setTimeout(function () {
       if (which === "from" || which === "to") {
-        
         const box = document.getElementById(which === "from" ? "req-from" : "req-to");
         const field = box && (box.closest(".field") || box.closest(".rt-stop") || box.parentElement);
         try { (field || box).scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
@@ -6031,7 +5533,6 @@
     buzz(8);
   }
   window.reqEditField = reqEditField;
-
   function pr48ShowFillNote(kind) {
     try {
       pr48BindFillNote();
@@ -6047,9 +5548,7 @@
       setText("rs-price", priceN ? priceN.toLocaleString() + "원" : "추천 금액");
       const el = document.getElementById("req-fill-note");
       if (el) el.classList.remove("hidden");
-      
       try { pr56ReqFilled(true); } catch (e) {}
-      
       if (priceN >= 3000) {
         const pgEl = document.getElementById("price-guide");
         if (pgEl) pgEl.classList.add("hidden");
@@ -6057,7 +5556,6 @@
     } catch (e) {}
   }
 
-  
   function prCollapseEmptyMine() {
     try {
       const zone = document.querySelector(".zone-mine");
@@ -6075,7 +5573,6 @@
   }
   try { window.prCollapseEmptyMine = prCollapseEmptyMine; } catch (e) {}
 
-  
   function haversine59(lat1, lng1, lat2, lng2) {
     try {
       const R = 6371000, p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
@@ -6097,14 +5594,12 @@
       return Math.round(nearMetersOf(c, center));
     } catch (e) { return 0; }
   }
-  
   function placeLabel59(text) {
     let s = String(text || "").trim();
     s = s.replace(/^(김포시?|인천광역시?|인천|서해구|검단구)\s+/, "");
     s = s.replace(/^구래동\s+/, "");
     return s || shortPlace(text);
   }
-  
   function prDist100(c, center) {
     let d = 0;
     try { d = (typeof callDist59 === "function") ? Number(callDist59(c, center)) : (Number(c && c.near_m) || 0); } catch (e) { d = Number(c && c.near_m) || 0; }
@@ -6123,19 +5618,16 @@
     };
   }
   window.prDist100 = prDist100;
-  
   function prWalkM100(c, center) {
     try { const i = prDist100(c, center); if (i && i.m) return i.m; } catch (e) {}
     return 0;
   }
   window.prWalkM100 = prWalkM100;
   function walkMin59(c) {
-    
     try { const i = prDist100(c); if (i.m) return i.walkMin; } catch (e) {}
     const m = callDist59(c);
     return Math.max(1, Math.round(m / 67));
   }
-  
   function modeMin59(c) {
     try { const i = prDist100(c); if (i.m) return i.min; } catch (e) {}
     const base = walkMin59(c);
@@ -6146,7 +5638,6 @@
   function timeLabel59(c) {
     return transitLabel() + " " + modeMin59(c) + "분";
   }
-  
   function areaLab74(text) {
     let s = "";
     try { s = placeLabel59(text); } catch (e) { s = String(text || ""); }
@@ -6155,7 +5646,6 @@
          .replace(/\s+/g, " ")
          .trim();
     const allTok = s.split(" ").filter(Boolean);
-    
     let takeN = 2;
     if (allTok.length >= 3 && /^\d+\s*번$/.test(allTok[1]) && /^(출구|입구|방면)$/.test(allTok[2])) takeN = 3;
     const out = allTok.slice(0, takeN).join(" ");
@@ -6167,7 +5657,6 @@
     const commission = Math.round(fee * 0.11);
     return { fee: fee, safe: 500, client: fee + 500, runner: v565Net(fee), platform: commission + 500 };
   }
-  
   function plannedDoneAt60(c) {
     const p = Number((c && c.planned_done_at) || 0);
     if (p) return p;
@@ -6184,7 +5673,6 @@
     if (Number(c.flash)) bits.push("번개픽 +1,000원 · 픽러너 +800원");
     return bits.join(" · ");
   }
-  
   function delayBannerHtml60(c, ownerView) {
     if (!c || c.status !== "active") return "";
     const late = lateMin60(c);
@@ -6218,7 +5706,6 @@
   }
   try { window.setPickMode59 = setPickMode59; } catch (e) {}
 
-  
   let appVerTapN61 = 0;
   let appVerTapTimer61 = 0;
   function appVerTap61() {
@@ -6252,12 +5739,10 @@
   try { window.appVerTap61 = appVerTap61; window.toggleDemo61 = toggleDemo61; window.syncDevDemo61 = syncDevDemo61; } catch (e) {}
   try { if (devDemoOn61()) window.__pickMode59 = "demo"; } catch (e) {}
 
-  
   function isSeed77(c) {
     if (!c) return false;
     if (Number(c.demo)) return true;
     const id = String(c.id || "");
-    
     return id.indexOf("call_seed_") === 0;
   }
   window.isSeed77 = isSeed77;
@@ -6266,51 +5751,40 @@
     const countEl = document.getElementById("call-count");
     renderRouteBar();
     try { prCollapseEmptyMine(); } catch (e) {}
-    
     const pickMode59 = (window.__pickMode59 === "demo") ? "demo" : "real";
-    
     const rank78 = (c) => (typeof isSeed77 === "function" && isSeed77(c)) ? 1 : 0;
     const isDemo59 = (c) => isSeed77(c);
     const demoAll59 = allCalls.filter(c => c.status === "open" && isDemo59(c));
     const realAll59 = allCalls.filter(c => c.status === "open" && !isDemo59(c));
     const modeBox = document.getElementById("pickmode59");
-    if (modeBox) modeBox.classList.add("hidden");   
+    if (modeBox) modeBox.classList.add("hidden");
     const pmRealN = document.getElementById("pm-real-n");
     const pmDemoN = document.getElementById("pm-demo-n");
-    
     const routeSetNow88 = (typeof routeIsSet === "function") ? routeIsSet() : false;
     let callsForReal = null;
-    
     const demoBanner = document.getElementById("pr-demo-banner");
     if (demoBanner) demoBanner.classList.toggle("hidden", pickMode59 !== "demo");
     const ltDemo = document.getElementById("lt-demo");
     if (ltDemo) ltDemo.classList.toggle("hidden", pickMode59 !== "demo");
-    
-    
+
     let calls = (pickMode59 === "demo" ? demoAll59 : realAll59.concat(demoAll59)).filter(walkReady);
-    
     if (typeof window.prFilterCalls102 === "function") calls = window.prFilterCalls102(calls);
-    
     if (typeof window.prExcludeRejected128 === "function") calls = window.prExcludeRejected128(calls);
     if (currentFilter === "route") calls = calls.filter(routeMatch);
-    
     if (currentFilter === "walk") calls = calls.filter(c => c.walk);
     if (currentFilter === "high") calls = calls.filter(c => c.price >= 7000);
     if (currentFilter === "nearpick") calls = calls.filter(c => Number(c.close_pick));
     if (currentFilter === "daylong") calls = calls.filter(c => c.speed === "daylong");
-    
-    
+
     const hr = Number(homeRadius) || 300;
     if (pickMode59 !== "demo") calls = calls.filter(c => {
-      
-      
+
       let m = 0;
       try { m = prWalkM100(c); } catch (e) { m = 0; }
       if (!m) { try { m = Number(c.near_m) || 0; } catch (e2) { m = 0; } }
       return !m || m <= hr;
     });
-    
-    
+
     if (!calls.length && callsLoaded && !window.__prAutoWidenDone && !window.__prRadiusUserSet
       && hr === 500 && !routeIsSet() && !gollaMode) {
       try {
@@ -6330,20 +5804,17 @@
       } catch (e) {}
     }
     if (gollaMode) {
-      
       calls = calls.filter(routeMatch).sort((a, b) =>
         etaMinutes(a) - etaMinutes(b)
         || (Number(b.nearby) ? 1 : 0) - (Number(a.nearby) ? 1 : 0)
         || (b.created_at || 0) - (a.created_at || 0));
     } else {
-      
       const dist77 = (c) => {
         let m = 0;
         try { m = prWalkM100(c); } catch (e) { m = 0; }
         if (!m) { try { m = Number(c.near_m) || 0; } catch (e2) { m = 0; } }
         return m;
       };
-      
       calls = calls.slice().sort((a, b) => {
         const da = dist77(a), db = dist77(b);
         if (da && db && da !== db) return da - db;
@@ -6353,7 +5824,6 @@
       });
     }
     const gollaNow = allCalls.filter(c => c.status === "open").filter(routeMatch);
-    
     const hs = window.__homeSort || "near";
     if (hs !== "near") {
       const kgOf = (c) => {
@@ -6366,16 +5836,13 @@
             : (kgOf(a) - kgOf(b)) || (b.created_at || 0) - (a.created_at || 0)));
     }
     setText("lt-n", calls.length);
-    window.__shownCount = calls.length;   
-    
+    window.__shownCount = calls.length;
     window.__v100HomeList = calls.slice();
-    
     setText("golla-count", calls.length);
     if (pmRealN) pmRealN.textContent = String(calls.filter(c => !isDemo59(c)).length);
     if (pmDemoN) pmDemoN.textContent = String(calls.filter(c => isDemo59(c)).length);
     if (countEl) countEl.textContent = calls.length + "건";
     setText("kr-live-count", calls.length + "건");
-    
     setText("kr-live-n", calls.length);
     const hrTxt84 = hr >= 99999 ? "전체" : (hr >= 1000 ? (hr / 1000) + "km" : hr + "m");
     setText("kr-live-r", hrTxt84);
@@ -6389,19 +5856,15 @@
         liveTxt.innerHTML = `지금 ${esc(area)} 근처 · <b>${hrTxt84}</b> · <b>${calls.length}</b>건`;
       }
     }
-    
     const onWay = calls.filter(routeMatch);
     const maxWon = onWay.reduce((s, c) => s + (Number(c.price) || 0), 0);
     const titleEl = document.getElementById("live-feed-title");
     const maxEl = document.getElementById("live-feed-max");
     const goLabel = document.getElementById("route-go-label");
     if (goLabel) goLabel.textContent = "내 가는 길 픽 보기";
-    
     try { if (typeof krSyncHead === "function") krSyncHead(); } catch (e) {}
-    
-    
+
     const lfLim = "";
-    
     const lfBasis84 = '<span class="lf-basis84">실수령 기준</span>';
     if (titleEl) {
       titleEl.innerHTML = pickMode59 === "demo"
@@ -6410,11 +5873,9 @@
           ? `${esc(shortPlace(myRoute.from))} → ${esc(shortPlace(myRoute.to))} 픽${lfLim}${lfBasis84}`
           : `올라온 픽${lfLim}${lfBasis84}`);
     }
-    
     if (maxEl) { maxEl.textContent = ""; maxEl.classList.add("hidden"); }
     if (!listEl) return;
 
-    
     try {
       if (window.__v143Load && window.__v143Load.until && ((window.performance && performance.now) ? performance.now() : Date.now()) < window.__v143Load.until) {
         listEl.innerHTML = (typeof window.v143LoadHtml === "function") ? window.v143LoadHtml(window.__v143Load.msg) : "";
@@ -6422,7 +5883,6 @@
       }
     } catch (e) {}
 
-    
     let outArea88 = false;
     try { outArea88 = routeSetNow88 && (typeof window.prOutArea88 === "function") && (prOutArea88(myRoute.from) || prOutArea88(myRoute.to)); } catch (e) { outArea88 = false; }
     if (outArea88) {
@@ -6435,14 +5895,12 @@
       });
       return;
     }
-
     if (!calls.length) {
       if (!callsLoaded) {
         listEl.innerHTML = skeletonCards(3);
         return;
       }
       const routeEmpty = currentFilter === "route";
-      
       if (pickMode59 === "real") {
         listEl.innerHTML = emptySignHtml({
           mascot: false,
@@ -6453,7 +5911,6 @@
         });
         return;
       }
-      
       const anyOpen = allCalls.some(c => c.status === "open");
       const atMax = hr >= 2000;
       if (routeEmpty || atMax || !anyOpen) {
@@ -6479,7 +5936,6 @@
       });
       return;
     }
-
     listEl.innerHTML = calls.map((c, ci) => {
       const p = callParts(c);
       const mine = c.owner_id === myUid;
@@ -6488,19 +5944,14 @@
       const wet = Number(c.waterproof);
       const eta = etaChip(c);
       const etaClass = eta === "우회 없음" || eta === "방금" ? " muted" : "";
-      
       const inCourse = courseBasket.includes(c.id);
-      
-      
+
       const carOnlyCall = !walkReady(c);
       const carBlocked = false;
-      
       const basketFull = courseBasket.length >= COURSE_MAX;
       const addCls = inCourse ? " added" : (courseBasket.length ? " more" : "") + (basketFull && !inCourse ? " full" : "");
-      
-      
+
       const addTxt = inCourse ? '<b class="ck70" aria-hidden="true">✓</b>쓱 담김' : (basketFull ? "가득 참" : '<i class="cplus" aria-hidden="true"></i>쓱 담기');
-      
       const addBtn = mine
         ? `<span class="cc-own">내가 맡긴 픽</span>`
         : (isDemo59(c)
@@ -6508,12 +5959,10 @@
           : `<button type="button" class="cc-add2${addCls}" onclick="${basketFull && !inCourse ? "courseFullTip(event)" : `toggleCourseFromCard(event,'${c.id}')`}" aria-pressed="${inCourse ? "true" : "false"}" aria-label="${inCourse ? esc(p.name) + " 코스에서 빼기" : esc(p.name) + (basketFull && !inCourse ? " 담기 · 지금은 3건이 꽉 찼어요" : " 코스에 담기")}">${addTxt}</button>`);
       const onMyWay = routeIsSet() && routeMatch(c);
       const etaTxt = onMyWay ? `내 길에서 ${etaChip(c)}` : etaChip(c);
-      
       const whenTxt = String(c.deadline || "").trim()
         || (c.speed === "daylong" ? "오늘 안에" : "지금 바로");
       const peopleN = Math.max(1, Number(c.people_needed) || 1);
-      
-      
+
       const nearNow = (function () {
         try { const i = prDist100(c); if (i && i.m) return i.m; return (typeof callDist59 === "function") ? callDist59(c) : (Number(c.near_m) || 0); }
         catch (e) { return Number(c.near_m) || 0; }
@@ -6525,18 +5974,15 @@
       const kgTxt = callKgLabel(c);
       let metaTxt = [distTxt, callFreshLabel(c), kgTxt,
         whenTxt && whenTxt !== "지금 바로" ? whenTxt : ""].filter(Boolean).join(" · ");
-      
       if (metaTxt.length > 22 && distTxt.indexOf("내 위치에서 ") === 0) {
         metaTxt = metaTxt.replace("내 위치에서 ", "");
       }
-      
       const f59 = fare59(c.price);
-      const wait59 = 0;   
+      const wait59 = 0;
       const clientTotal59 = f59.client + wait59 + (flash ? 1000 : 0);
       const runnerNet59 = f59.runner + wait59 + (flash ? 800 : 0);
       const fromLab59 = placeLabel59(c.from_loc);
       const toLab59 = placeLabel59(c.to_loc);
-      
       const geoOff77 = (() => { try { return !(window.PR_GPS && window.PR_GPS.state === "ok"); } catch (e) { return true; } })();
       const distBase59 = (nearNow > 0 ? (nearNow >= 1000 ? (nearNow / 1000).toFixed(1) + "km" : nearNow + "m") : "거리 계산 중")
         + " · " + transitLabel() + " " + modeMin59(c) + "분";
@@ -6544,19 +5990,16 @@
         ? (geoOff77 ? "풍무동 기준 " + (nearNow >= 1000 ? (nearNow / 1000).toFixed(1) + "km" : nearNow + "m") : distBase59)
         : distBase59;
       const sur59 = surchargeLine59(c);
-      
-      
+
       const accentTag = flash
         ? '<span class="cc-tagtxt urgent">긴급</span>'
         : (onMyWay && etaChip(c) && etaChip(c) !== "우회 없음" && etaChip(c) !== "방금"
           ? `<span class="cc-tagtxt route">내 길 ${esc(etaChip(c))}</span>`
           : (wet ? '<span class="cc-tagtxt">비·눈</span>' : ""));
       const kgTag59 = kgTxt ? `<span class="cc-tagtxt">${esc(kgTxt)}</span>` : "";
-      
       const dlText78 = String(c.deadline || "").trim();
       const whenChip78 = (c.speed === "tomorrow" || c.speed === "daylong" || c.speed === "today")
         ? `<span class="cc-whenchip">${esc(dlText78 || (c.speed === "tomorrow" ? "내일 중" : "오늘 중"))}</span>` : "";
-      
       const giftBand = false
         ? `<button type="button" class="list-gift" onclick="openInviteQuick()" aria-label="친구 초대 혜택 보기 · 둘 다 안심이용료 3회 무료(총 1,500원)">
             <span class="lg-gift" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-gift"/></svg></span>
@@ -6584,11 +6027,9 @@
         </div>
       </article>${giftBand}`;
     }).join("");
-    
     if (typeof m46SyncCounts === "function") { try { m46SyncCounts(); } catch (e) {} }
   }
 
-  
   function openAiCheck(id, ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     const c = allCalls.find(x => x.id === id);
@@ -6607,11 +6048,9 @@
     if (modal) modal.classList.remove("hidden");
     askAiCheck("");
   }
-
   function aiGuardHtml(msg) {
     return `<div class="ai-guard"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg><p>${esc(msg)}</p></div>`;
   }
-
   async function askAiCheck(question) {
     if (!aiCallId) return;
     window.__aiAskSeq = (window.__aiAskSeq || 0) + 1;
@@ -6624,7 +6063,6 @@
     const ans = document.getElementById("ai-answers");
     const reply = document.getElementById("ai-reply");
     if (reply) { reply.classList.add("hidden"); reply.textContent = ""; }
-    
     if (ans) aiThinking(ans, "무게·크기 계산 중...");
     try {
       const res = await fetch(`api/calls/${aiCallId}/ai-check`, {
@@ -6638,16 +6076,13 @@
         if (ans) ans.innerHTML = aiGuardHtml("지금은 AI 안내를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.");
         return;
       }
-      
       if (data.blocked) {
         if (ans) ans.innerHTML = (q ? '<div class="ai-qecho"><b>Q.</b> ' + esc(q) + '</div>' : '') + aiGuardHtml(data.message || "가격·상품 품질·추천 여부는 안내하지 않아요.");
         return;
       }
-      
       const waitMs = Math.max(0, 500 - (Date.now() - aiT0));
       if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
       if (aiSeq !== window.__aiAskSeq) return;
-      
       let _aiAns100 = data.answers || [];
       try {
         const _c100 = allCalls.find(x => x.id === aiCallId) || c;
@@ -6663,7 +6098,6 @@
         `<div class="ai-row${data.focus === a.key ? " hit" : ""}"><span class="ai-rank">${i + 1}</span><div><span class="ai-label">${esc(a.label)}</span><span class="ai-value">${esc(a.value)}</span></div></div>`
       ).join("");
       if (ans) ans.innerHTML = (q ? '<div class="ai-qecho"><b>Q.</b> ' + esc(q) + '</div>' : '') + rows;
-      
       if (ans && data.fee_tip && Number(data.fee_tip.amount) > 0) {
         const aiAmt = Number(data.fee_tip.amount) || 0;
         const aiNet = Number(data.fee_tip.net) || 0;
@@ -6674,7 +6108,6 @@
           `<span class="ai-value">${aiAmt.toLocaleString()}원 · 수수료 11% ${aiComm.toLocaleString()}원 차감 후 픽러너 ${aiNet.toLocaleString()}원 수령</span>` +
           `<span class="ai-subv">지금 의뢰 금액 ${aiCur.toLocaleString()}원과 별개로 거리·무게 기준으로 계산한 참고 금액이에요(물건값 아님)</span></div></div>`;
       }
-      
       if (reply && data.reply) {
         reply.textContent = data.reply;
         reply.classList.remove("hidden");
@@ -6688,7 +6121,6 @@
     }
   }
 
-  
   const viewedCalls = new Set();
   function bumpCallView(id) {
     if (!id || viewedCalls.has(id)) return;
@@ -6700,7 +6132,6 @@
       .then(d => { if (d && d.ok && c) { c.views = Number(d.views || c.views); } })
       .catch(() => {});
   }
-
   function openCallSheet(id) {
     const c = allCalls.find(x => x.id === id);
     bumpCallView(id);
@@ -6709,11 +6140,10 @@
     const p = callParts(c);
     const fee = Math.round(c.price * 0.11);
     const net = c.price - fee;
-    
     const f59s = fare59(c.price);
     const fee59s = Math.max(0, Math.round(Number(c.price) || 0));
     const comm59s = Math.round(fee59s * 0.11);
-    const wait59s = 0;   
+    const wait59s = 0;
     const flash59s = Number(c.flash) ? 800 : 0;
     const client59s = f59s.client + wait59s + (Number(c.flash) ? 1000 : 0);
     const net59s = f59s.runner + wait59s + flash59s;
@@ -6826,13 +6256,11 @@
     `;
     document.getElementById("call-sheet").classList.remove("hidden");
   }
-
   function acceptFromSheet(id) {
     closeModal("call-sheet");
     // v4.5.18 상세에서 눌러도 바로 출발하지 않고 1초 확인 시트를 한 번 더 보여 줍니다.
     askDepartPick(id);
   }
-
   function addToCourseFromSheet(id) {
     if (courseBasket.includes(id)) {
       showToast("이미 내 코스에 담긴 픽이에요 · 순서는 내 코스에서");
@@ -6842,16 +6270,13 @@
     addToCourse(id);
     if (courseBasket.length > before) closeModal("call-sheet");
   }
-
   function showSafeCallNotice() {
     document.getElementById("safecall-modal").classList.remove("hidden");
   }
-
   function setText(id, text) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
   }
-
   /* ── v4.5.8 주소·장소 검색 (김포·검단·서해구 주요 역·아파트·상가·지점) ── */
   // 외부 지도 API 없이도 바로 후보를 띄우는 동네 주소 사전입니다.
   const ADDR_DB = [
@@ -6882,7 +6307,6 @@
     { name: "세븐일레븐 구래중심점", addr: "김포시 구래동 · CCTV 확보", kind: "편의점", pt: { x: 170, y: 150 } },
     { name: "CU 풍무역점", addr: "김포시 풍무동 · CCTV 확보", kind: "편의점", pt: { x: 115, y: 4590 } },
   ];
-
   const ADDR_TARGETS = {
     from: { input: "req-from", sugg: "req-from-sugg", wrap: "req-from-detail-wrap", detail: "req-from-detail", confirmed: "req-from-confirmed", kind: "from" },
     to: { input: "req-to", sugg: "req-to-sugg", wrap: "req-to-detail-wrap", detail: "req-to-detail", confirmed: "req-to-confirmed", kind: "to" },
@@ -6891,7 +6315,6 @@
     // v4.5.45(14) 집·회사 저장창의 주소 검색 — 고른 주소를 그 줄에 넣습니다.
     pf: { input: "pl-addr-pf", sugg: "pl-addr-pf-sugg", wrap: "pl-addr-pf-wrap", detail: null, confirmed: null, kind: "to" }
   };
-
   function addrMatches(q) {
     const s = String(q || "").trim();
     if (!s) return [];
@@ -6914,11 +6337,9 @@
     });
     return scored.sort((a, b) => b.score - a.score).slice(0, 6).map(x => x.item);
   }
-
   // v4.5.25 전국 주소 — 동네 사전 후보 + 실제 주소(OSM) 후보를 한 목록으로
   let addrGlobalSeq = 0;
   const addrGlobalTimer = {};
-
   function addrItemHtml(which, c, i) {
     const icon = c.kind === "역" ? PICKRUN_ICONS.arrive
       : (c.kind === "편의점" ? PICKRUN_ICONS.honey
@@ -6929,7 +6350,6 @@
       `<span class="ai-body"><b>${esc(c.name)}</b><span>${esc(c.addr)}</span></span>` +
       `<span class="ai-tag${c.kind === "전국" ? " global" : ""}">${esc(tag)}</span></button>`;
   }
-
   function paintAddrSugg(which, list) {
     const t = ADDR_TARGETS[which];
     if (!t) return;
@@ -6940,11 +6360,9 @@
     box._list = list;
     box.classList.remove("hidden");
   }
-
   function onAddrInput(which, value) {
     const t = ADDR_TARGETS[which];
     if (!t) return;
-    
     let idx = [];
     try {
       idx = (prAddrFind(value) || []).map(function (r, i) {
@@ -6966,7 +6384,6 @@
       merged.push(c);
     });
     paintAddrSugg(which, merged.slice(0, 6));
-    
     const q = String(value || "").trim();
     const seq = ++addrGlobalSeq;
     if (q.length >= 2) {
@@ -6986,7 +6403,6 @@
                 kind: "전국", lat: Number(x.lat), lng: Number(x.lon)
               };
             });
-            
             const near = addrMetroFirst(globals).slice(0, 5);
             const seen = {};
             merged.forEach(c => { seen[c.name] = 1; });
@@ -6995,7 +6411,6 @@
           .catch(() => {});
       }, 350);
     }
-    
     if (which === "from" || which === "to") {
       const conf = document.getElementById(ADDR_TARGETS[which].confirmed);
       if (conf) conf.classList.add("hidden");
@@ -7003,7 +6418,6 @@
     }
   }
 
-  
   function confirmAddr(which, idx) {
     const t = ADDR_TARGETS[which];
     if (!t) return;
@@ -7017,7 +6431,6 @@
     box.innerHTML = "";
     const isRoutePick = (which === "rfrom" || which === "rto");
     const wrap = document.getElementById(t.wrap);
-    
     if (!isRoutePick) prSyncAddrDetail(which);
     const conf = document.getElementById(t.confirmed);
     if (conf) {
@@ -7037,7 +6450,6 @@
     brandPulse();
   }
 
-  
   function addrMetroFirst(list) {
     const near = /서울|인천|경기|김포|부천|검단|마전|구래|당하|불로/;
     return (list || []).slice().sort((a, b) => {
@@ -7047,28 +6459,23 @@
     });
   }
 
-  
   let addrFullTarget = "rfrom";
   let addrFullList = [];
   let addrFullSeq = 0;
   let addrFullTimer = null;
   let addrSearchReturn = null;
-
   function addrFullIsRoute(which) {
     return which === "rfrom" || which === "rto";
   }
-
   function addrTargetLabel(which) {
     if (which === "pf") return "집·회사";
     return (which === "rfrom" || which === "from") ? "출발지" : "도착지";
   }
-
   function addrSetClear(on) {
     const btn = document.getElementById("addr-full-clear");
     if (btn) btn.hidden = !on;
   }
 
-  
   function josaRo(word) {
     const w = String(word || "").trim();
     const last = w.charAt(w.length - 1);
@@ -7076,10 +6483,9 @@
     const code = last.charCodeAt(0);
     if (code < 0xAC00 || code > 0xD7A3) return "로";
     const jong = (code - 0xAC00) % 28;
-    return (jong === 0 || jong === 8) ? "로" : "으로";   
+    return (jong === 0 || jong === 8) ? "로" : "으로";
   }
   window.josaRo = josaRo;
-
   function openAddrFull(which) {
     const key = ADDR_TARGETS[which] ? which : "rfrom";
     if (addrFullIsRoute(key) && courseLocked()) {
@@ -7100,7 +6506,6 @@
     try { prRegion68(); } catch (e) {}
     const el = document.getElementById("addr-full");
     if (!el) return;
-    
     const alreadyOpen = el.classList.contains("open") && !el.__v120T;
     if (el.__v120T) { clearTimeout(el.__v120T); el.__v120T = 0; }
     if (el.__v120Raf) { cancelAnimationFrame(el.__v120Raf); el.__v120Raf = 0; }
@@ -7111,7 +6516,7 @@
     const dim = document.getElementById("addr-full-dim");
     if (!alreadyOpen) {
       el.classList.remove("open");
-      void el.offsetWidth; 
+      void el.offsetWidth;
       el.__v120Raf = requestAnimationFrame(() => {
         el.__v120Raf = requestAnimationFrame(() => {
           el.__v120Raf = 0;
@@ -7125,10 +6530,8 @@
     }
     document.body.classList.add("addr-full-on");
     const nowChip = document.getElementById("aq-now");
-    
     if (nowChip) nowChip.classList.toggle("hidden", key === "pf");
     if (typeof buzz === "function") buzz(8);
-    
     const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     el.__v120FocusT = setTimeout(() => {
       el.__v120FocusT = 0;
@@ -7137,7 +6540,6 @@
     }, reduced ? 0 : 300);
   }
 
-  
   function afPickDong(name) {
     const inp = document.getElementById("addr-full-input");
     if (!inp) return;
@@ -7147,7 +6549,6 @@
     if (typeof buzz === "function") buzz(4);
   }
   try { window.afPickDong = afPickDong; } catch (e) {}
-
   function closeAddrFull() {
     const el = document.getElementById("addr-full");
     const dim = document.getElementById("addr-full-dim");
@@ -7159,7 +6560,6 @@
       if (dim) dim.classList.remove("v120-on");
       const hadOpen = el.classList.contains("open");
       if (!hadOpen && el.__v120T) {
-        
       } else if (hadOpen) {
         el.classList.remove("open");
         if (el.__v120T) clearTimeout(el.__v120T);
@@ -7176,7 +6576,6 @@
     const inp = document.getElementById("addr-full-input");
     if (inp && inp.blur) { try { inp.blur(); } catch (e) {} }
   }
-
   function addrFullClear() {
     const inp = document.getElementById("addr-full-input");
     if (inp) { inp.value = ""; }
@@ -7187,7 +6586,6 @@
     buzz(6);
   }
 
-  
   function paintAddrHome() {
     const box = document.getElementById("addr-full-list");
     if (!box) return;
@@ -7212,13 +6610,11 @@
     if (!favs.length && !recs.length) {
       html = `<div class="af-empty"><b>어디로 가시나요?</b>역·동네·도로명·건물명 어느 것으로든 찾을 수 있어요.<br>예: 구래역, 마전동, 완정로188번길</div>`;
     }
-    
     html += prAddrHotChipsHtml("자주 찾는 동네");
     addrFullList = rows;
     box.innerHTML = html;
   }
 
-  
   function afCurVal() {
     try {
       const t = addrFullTarget;
@@ -7229,7 +6625,6 @@
       return el ? String(el.value || "").trim() : "";
     } catch (e) { return ""; }
   }
-
   function addrRowHtml(idx, name, addr, kind) {
     const icon = kind === "fav" ? "#du-star" : (kind === "recent" ? "#du-clock" : "#du-pin");
     return `<button type="button" class="af-row" role="option" onclick="pickAddrFull(${idx})">` +
@@ -7238,10 +6633,8 @@
       `<span class="af-ar" aria-hidden="true">›</span></button>`;
   }
 
-  
   function addrRowRecent66(idx, name) {
-    
-    
+
     const isRoute = addrFullIsRoute(addrFullTarget);
     const isPf = addrFullTarget === "pf";
     const toDeparture = (addrFullTarget !== "rfrom" && addrFullTarget !== "from");
@@ -7256,7 +6649,6 @@
       `<span class="af-ar" aria-hidden="true">›</span></button>` +
       `<button type="button" class="af-dep66" onclick="event.stopPropagation();addrOneTap66(${idx},'${which}')" aria-label="${esc(name)}${chip}지로 넣기"><i class="af-role ${chip === "출발" ? "from" : "to"}" aria-hidden="true"></i>${chip}</button></div>`;
   }
-
   function addrOneTap66(idx, which) {
     const c = addrFullList[idx];
     if (!c) return;
@@ -7265,7 +6657,6 @@
     buzz(10);
   }
   try { window.addrOneTap66 = addrOneTap66; } catch (e) {}
-
   function paintAddrFull(list, q) {
     const box = document.getElementById("addr-full-list");
     if (!box) return;
@@ -7280,21 +6671,17 @@
     box.innerHTML = `<div class="af-sec"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg>검색 결과</div>` +
       addrFullList.map((c, i) => addrRowHtml(i, c.name, c.addr || "", c.kind === "전국" ? "global" : "local")).join("");
   }
-
   function onAddrFullInput(value) {
     const q = String(value || "").trim();
     addrSetClear(q.length > 0);
     if (!q) { addrFullList = []; paintAddrHome(); return; }
-    
     const local = addrMatches(q).slice(0, 3);
     prAddrInput(q, addrMetroFirst(local));
     clearTimeout(addrFullTimer);
     if (q.length < 2) return;
     const seq = ++addrFullSeq;
     addrFullTimer = setTimeout(() => {
-      
-      
-      
+
       prPlacesSearch68(q, (places) => {
         if (seq !== addrFullSeq) return;
         const inp = document.getElementById("addr-full-input");
@@ -7309,8 +6696,7 @@
     }, 120);
   }
 
-  
-  let PR_REGION68 = null;   
+  let PR_REGION68 = null;
   function prKakaoServices68() {
     try {
       if (window.kakao && kakao.maps && kakao.maps.services && kakao.maps.services.Places) return kakao.maps.services;
@@ -7324,10 +6710,8 @@
         if (f && f.lat && f.lng) return { lat: Number(f.lat), lng: Number(f.lng) };
       }
     } catch (e) {}
-    
     return null;
   }
-  
   function prFromText69() {
     try {
       if (addrFullTarget === "from" || addrFullTarget === "to") {
@@ -7357,7 +6741,6 @@
     // PR_DEFAULT_GEO(김포 구래)는 '내 위치'가 아니므로 거리 근거로 쓰지 않습니다.
     return null;
   }
-  
   function prDistLabel69(m, approx) {
     const n = Number(m) || 0;
     if (!n) return "";
@@ -7369,14 +6752,13 @@
   function prDistLabel68(m) {
     return prDistLabel69(m, false);
   }
-  
   function prStationQuery68(q) {
     var raw = String(q || "").trim();
     var s = raw.replace(/\s+/g, "");
     if (!s) return false;
-    if (/역점$/.test(s)) return false;                       
+    if (/역점$/.test(s)) return false;
     if (/지하철역/.test(s)) return true;
-    if (/역\d*번?출구?$/.test(s)) return true;               
+    if (/역\d*번?출구?$/.test(s)) return true;
     if (/역$/.test(s)) return true;
     return false;
   }
@@ -7384,11 +6766,11 @@
     if (!o) return false;
     var nm = String(o.name || "").trim();
     var cat = String(o.cat || o.kind || "").trim();
-    if (!nm || /역점$/.test(nm) || /점$/.test(nm)) return false;   
+    if (!nm || /역점$/.test(nm) || /점$/.test(nm)) return false;
     if (/지하철역|전철역/.test(cat)) return true;
     if (/역\s*\d+\s*번?\s*출구/.test(nm)) return true;
     if (/역$/.test(nm)) return true;
-    if (/역\s+[^\s]*호선$/.test(nm)) return true;            
+    if (/역\s+[^\s]*호선$/.test(nm)) return true;
     return false;
   }
   try { window.prStationQuery68 = prStationQuery68; window.prIsStation68 = prIsStation68; } catch (e) {}
@@ -7398,7 +6780,7 @@
     const stationQ = prStationQuery68(q);
     let finished = false;
     const finish = (v) => { if (finished) return; finished = true; done(v); };
-    setTimeout(() => finish(null), 2500);   
+    setTimeout(() => finish(null), 2500);
     try {
       const ps = new svc.Places();
       const origin = prOrigin69();
@@ -7421,7 +6803,7 @@
           out.push({
             name: name,
             addr: addr,
-            cat: String(p.category_group_name || "").trim(),   
+            cat: String(p.category_group_name || "").trim(),
             kind: "kakao",
             lat: lat,
             lng: lng,
@@ -7441,7 +6823,6 @@
         }, opt);
         return;
       }
-      
       let pending = 2, nearOut = null, relStations = [];
       const settle = () => {
         if (pending > 0) return;
@@ -7491,7 +6872,6 @@
             kind: "global", lat: lat, lng: lng, dist: dist, dist_label: prDistLabel68(dist)
           };
         });
-        
         globals.sort((a, b) => (a.dist || 9e9) - (b.dist || 9e9));
         const localNames = new Set(PR_ADDR_LOCALS.map(c => c.name));
         PR_ADDR_REMOTE = addrMetroFirst(globals).filter(c => c.name && !localNames.has(c.name)).slice(0, 5);
@@ -7499,7 +6879,6 @@
       })
       .catch(() => {});
   }
-  
   function prRegion68() {
     const now = Date.now();
     if (PR_REGION68 && now - PR_REGION68.at < 10 * 60 * 1000) return PR_REGION68;
@@ -7522,16 +6901,12 @@
   }
   try { window.prPlacesSearch68 = prPlacesSearch68; window.prRegion68 = prRegion68; } catch (e) {}
 
-  
-
 const PR_ADDR_URL = "/static/addr_index.json";
 const PR_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const PR_JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
 const PR_JONG = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
 
-
 const PR_SERVICE = ["김포", "검단", "서해구", "인천광역시 서구"];
-
 const PR_HOT_DONG = [
   ["검단동", "인천광역시 검단구"], ["마전동", "인천광역시 검단구"], ["금곡동", "인천광역시 검단구"],
   ["구래동", "경기도 김포시"], ["풍무동", "경기도 김포시"]
@@ -7540,7 +6915,6 @@ const PR_KIND_LABEL = { h: "행정동", d: "법정동", e: "읍", m: "면", r: "
 let PR_ADDR_ROWS = null, PR_ADDR_WAIT = [], PR_ADDR_FAIL = false, PR_ADDR_LOCALS = [], PR_ADDR_REMOTE = [];
 let PR_ADDR_PREV = [], PR_ADDR_PREV_Q = "", PR_ADDR_ROWS_VIEW = [];
 let PR_ADDR_FRAME = 0, PR_ADDR_SEQ = 0;
-
 
 function prJamoMap(str) {
   let s = "";
@@ -7574,20 +6948,18 @@ function prCho(str) {
   }
   return out;
 }
-
 function prAddrLoad(cb) {
   if (PR_ADDR_ROWS) { if (cb) cb(); return; }
   if (cb) PR_ADDR_WAIT.push(cb);
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45170", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45171", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
       const seenKey = new Set();
       const keep = [];
-      
       (doc.r || []).forEach(r => { if (r[3] !== "h") seenKey.add((P[r[1]] || "") + "|" + r[0]); });
       (doc.r || []).forEach(r => {
         const parent = P[r[1]] || "", name = r[0], kind = r[3] || "d";
@@ -7604,12 +6976,9 @@ function prAddrLoad(cb) {
     .catch(() => { PR_ADDR_FAIL = true; PR_ADDR_WAIT._busy = false; PR_ADDR_WAIT.length = 0; });
 }
 try { window.prAddrLoad = prAddrLoad; window.prAddrReady = function () { return !!PR_ADDR_ROWS; }; } catch (e) {}
-
 setTimeout(function () { try { prAddrLoad(); } catch (e) {} }, 1400);
 
-
 function prRiParentCode(code) { return String(code || "").length === 10 ? String(code).slice(0, 8) + "00" : ""; }
-
 
 function prAddrFind(q) {
   const raw = String(q || "").trim();
@@ -7648,14 +7017,13 @@ function prAddrFind(q) {
       } else if (qIsCho && row.cho.indexOf(core) === 0) {
         score = 150; why = "초성 일치";
       } else if (!filters.length && row.p.indexOf(core) >= 0) {
-        score = 350; why = "지역";       
+        score = 350; why = "지역";
       } else {
         continue;
       }
     }
     if (filters.length) score += 150;
     if (PR_SERVICE.some(function (s) { return row.p.indexOf(s) >= 0; })) score += 300;
-    
     try {
       const reg = PR_REGION68;
       if (reg) {
@@ -7665,7 +7033,7 @@ function prAddrFind(q) {
         if (d2 && d2.length > 1 && row.p.indexOf(d2) >= 0) score += 220;
       }
     } catch (e) {}
-    if (prev.has(row.c)) score += 50;    
+    if (prev.has(row.c)) score += 50;
     out.push({ row: row, score: score, hit: hit, why: why });
   }
   const svc = function (row) { return PR_SERVICE.some(function (x) { return row.p.indexOf(x) >= 0; }) ? 0 : 1; };
@@ -7677,7 +7045,6 @@ function prAddrFind(q) {
       || a.row.n.length - b.row.n.length
       || (a.row.p < b.row.p ? -1 : 1);
   });
-  
   const groups = {}, rows = [];
   out.forEach(function (it) {
     if (it.row.k !== "r") { rows.push({ kind: "one", it: it }); return; }
@@ -7692,16 +7059,14 @@ function prAddrFind(q) {
   });
   const scoreOf = function (r) { return r.it ? r.it.score : r.score; };
   rows.sort(function (a, b) { return scoreOf(b) - scoreOf(a); });
-  
   const strong = rows.filter(function (r) { return scoreOf(r) >= 800; });
   const soft = rows.filter(function (r) { return scoreOf(r) < 800; });
   const softGroups = soft.filter(function (r) { return r.kind === "group"; });
-  const must = softGroups.slice(0, 1);            
+  const must = softGroups.slice(0, 1);
   const restSoft = soft.filter(function (r) { return must.indexOf(r) < 0; });
   let picked = strong.slice(0, 6).concat(must).concat(restSoft.slice(0, 2 - must.length));
   if (picked.length < 8) picked = picked.concat(rows.filter(function (r) { return picked.indexOf(r) < 0; }).slice(0, 8 - picked.length));
   picked.sort(function (a, b) { return scoreOf(b) - scoreOf(a); });
-  
   const groupParents = {};
   picked.forEach(function (r) { if (r.kind === "group") groupParents[r.parent] = 1; });
   picked = picked.filter(function (r) {
@@ -7710,7 +7075,6 @@ function prAddrFind(q) {
   });
   return picked.slice(0, 8);
 }
-
 
 function prAddrHi(name, hit) {
   const txt = String(name || "");
@@ -7723,7 +7087,6 @@ function prAddrHi(name, hit) {
   }
   return out;
 }
-
 
 function prAddrHiText(text, q) {
   const txt = String(text || "");
@@ -7757,25 +7120,21 @@ function prAddrHiText(text, q) {
   return out;
 }
 try { window.prAddrHiText = prAddrHiText; } catch (e) {}
-
 function prAddrShortParent(p) {
   const toks = String(p || "").split(" ").filter(Boolean);
   if (toks.length <= 1) return p || "";
   return toks.slice(1).join(" ");
 }
-
 function prAddrPaint(q) {
   const box = document.getElementById("addr-full-list");
   if (!box) return;
   if (!PR_ADDR_ROWS) {
-    
     box.innerHTML = '<div class="af-empty"><b>동네 목록을 준비하고 있어요</b>잠깐만 기다려 주세요…</div>';
     prAddrLoad(function () { try { prAddrPaint(q); } catch (e) {} });
     return;
   }
   const rows = prAddrFind(q);
   PR_ADDR_ROWS_VIEW = rows;
-  
   PR_ADDR_PREV = rows.map(function (r) {
     if (r.kind === "group") return prRiParentCode(r.it.row.c);
     return r.it.row.c;
@@ -7832,14 +7191,12 @@ function prAddrPaint(q) {
   });
   box.innerHTML = html;
 }
-
 function prAddrHotChipsHtml(title) {
   return '<div class="af-sec-note">' + esc(title) + "</div><div class=\"af-ri-chips\">" +
     PR_HOT_DONG.map(function (d) {
       return '<button type="button" onclick="prAddrPickHot(\'' + esc(d[1]) + "','" + esc(d[0]) + "')\">" + esc(d[0]) + "</button>";
     }).join("") + "</div>";
 }
-
 
 function prAddrPickRow(i) {
   const r = PR_ADDR_ROWS_VIEW[i];
@@ -7866,7 +7223,6 @@ function prAddrPickRow(i) {
     kind: "idx"
   });
 }
-
 function prAddrPickRi(ev, i, k) {
   if (ev && ev.stopPropagation) ev.stopPropagation();
   if (ev && ev.preventDefault) ev.preventDefault();
@@ -7884,18 +7240,15 @@ function prAddrPickRi(ev, i, k) {
   });
 }
 
-
 function prAddrAppendRemote(q) {
   const box = document.getElementById("addr-full-list");
   const inp = document.getElementById("addr-full-input");
   if (!box || !PR_ADDR_REMOTE.length) return;
   if (!inp || String(inp.value || "").trim() !== String(q || "").trim()) return;
-  
   const emp = box.querySelector(".af-empty");
   if (emp) emp.remove();
   const isKakao = !!(PR_ADDR_REMOTE[0] && PR_ADDR_REMOTE[0].kind === "kakao");
   const hasDist = PR_ADDR_REMOTE.some(c => String(c.dist_label || "").trim());
-  
   const head = isKakao ? (hasDist ? "주변 장소 · 가까운 순" : "주변 장소") : "도로명·건물 상세";
   const wrap = document.createElement("div");
   wrap.className = "af-remote-wrap";
@@ -7903,7 +7256,6 @@ function prAddrAppendRemote(q) {
     PR_ADDR_REMOTE.map((c, i) => {
       const dist = String(c.dist_label || "").trim();
       const cat = String(c.cat || "").trim();
-      
       const badge = dist || cat || (isKakao ? "" : "전국");
       const badgeCls = dist ? "af-kind is-dist" : "af-kind";
       const sub = [];
@@ -7926,7 +7278,6 @@ function prAddrPickRemote(i) {
   buzz(12);
 }
 try { window.prAddrAppendRemote = prAddrAppendRemote; window.prAddrPickRemote = prAddrPickRemote; } catch (e) {}
-
 function prAddrPickPlace(i) {
   const c = PR_ADDR_LOCALS[i];
   if (!c) return;
@@ -7934,11 +7285,9 @@ function prAddrPickPlace(i) {
   addrApply(addrFullTarget, { name: c.name, val: c.addr || c.name, addr: c.addr || "", kind: "local", lat: c.lat, lng: c.lng });
   buzz(12);
 }
-
 function prAddrPickHot(parent, name) {
   prAddrChoose({ name: parent + " " + name, val: parent + " " + name, addr: parent, code: "", sub: "h", kind: "idx" });
 }
-
 
 function prAddrChoose(c) {
   const which = addrFullTarget;
@@ -7953,7 +7302,6 @@ function prAddrChoose(c) {
       localStorage.setItem(key, JSON.stringify(doc));
     }
   } catch (e) {}
-  
   addrApply(which, { name: c.name, val: val, addr: c.addr || "", kind: c.kind || "idx", code: c.code || "" });
   if (!(c.lat != null && c.lng != null)) {
     setTimeout(function () {
@@ -7962,7 +7310,6 @@ function prAddrChoose(c) {
   }
   buzz(12);
 }
-
 
 function prAddrInput(q, locals) {
   const raw = String(q || "");
@@ -7975,14 +7322,12 @@ function prAddrInput(q, locals) {
   if (typeof requestAnimationFrame === "function") PR_ADDR_FRAME = requestAnimationFrame(run);
   else run();
 }
-
 function prAddrFirst() {
   const q = document.getElementById("addr-full-input");
   const s = String((q && q.value) || "").trim();
   if (!s) return;
   const rows = PR_ADDR_ROWS_VIEW.length ? PR_ADDR_ROWS_VIEW : prAddrFind(s);
   if (!rows.length) {
-    
     if (PR_ADDR_LOCALS.length) { prAddrPickPlace(0); return true; }
     return false;
   }
@@ -7994,14 +7339,11 @@ try {
   window.prAddrPickRow = prAddrPickRow; window.prAddrPickRi = prAddrPickRi; window.prAddrPickHot = prAddrPickHot;
   window.prAddrPickPlace = prAddrPickPlace;
 } catch (e) {}
-
   function addrFullFirst() {
-    
     try { if (prAddrFirst()) return; } catch (e) {}
     if (addrFullList.length) pickAddrFull(0);
   }
 
-  
   function addrQuick(kind) {
     const which = addrFullTarget;
     if (kind === "now") {
@@ -8017,12 +7359,10 @@ try {
       addrApply(which, { name: p.name || (kind === "home" ? "집" : "회사"), addr: p.addr, val: p.addr, kind: "place" });
       return;
     }
-    
     closeAddrFull();
     showToast(`저장된 ${kind === "home" ? "집" : "회사"} 주소가 없어요 · 지금 등록해 주세요`, "alert");
     setTimeout(() => { try { openPlacesModal(); } catch (e) {} }, 200);
   }
-
   function addrApply(which, c) {
     const val = String((c && (c.val || c.name)) || "").trim();
     if (!val) return;
@@ -8048,7 +7388,6 @@ try {
     }
     if (c && c.lat != null && c.lng != null && !isNaN(c.lat)) {
       rememberGeo(c.name, Number(c.lat), Number(c.lng));
-      
       rememberGeo(val, Number(c.lat), Number(c.lng));
       if (c.addr) rememberGeo(c.addr, Number(c.lat), Number(c.lng));
       try { var _core88 = (typeof prCorePlace88 === "function") ? prCorePlace88(val) : ""; if (_core88) rememberGeo(_core88, Number(c.lat), Number(c.lng)); } catch (e) {}
@@ -8073,13 +7412,11 @@ try {
     if (!window.__af75Quiet) showToast(`${val} 주소 넣음 · 상세 주소(동·호수)만 더해요`, "arrive");
     brandPulse();
   }
-
   function pickAddrFull(i) {
     const c = addrFullList[i];
     if (!c) return;
     addrApply(addrFullTarget, c);
   }
-
   function addrFullKakao() {
     const which = addrFullTarget === "rto" ? "to" : "from";
     addrSearchReturn = addrFullTarget;
@@ -8087,14 +7424,9 @@ try {
     setTimeout(() => { try { openAddrSearch(which); } catch (e) {} }, 180);
   }
 
-  
-  
-  
-  
-  
-  
-  
-  
+
+
+
   const PAYOUT_BANKS = [
     { n: "카카오뱅크", f: "kakaobank.svg" },
     { n: "토스뱅크", f: "tossbank.png" },
@@ -8130,7 +7462,6 @@ try {
   let bankPick = null;
   let bankCode = "";
   let bankPendingInstant = false;
-
   function loadPayoutAccount() {
     try {
       const raw = localStorage.getItem("pickrun_payout_account");
@@ -8139,12 +7470,10 @@ try {
     } catch (e) { payoutAccount = null; }
     return payoutAccount;
   }
-
   function payoutAccountReady() {
     if (payoutAccount && payoutAccount.bank && payoutAccount.last4) return true;
     return !!(payLinked && payLinked.method === "계좌이체" && payLinked.masked);
   }
-
   function linkedAccountLabel() {
     if (payoutAccount && payoutAccount.bank && payoutAccount.last4) {
       return `${payoutAccount.bank} · •••• ${payoutAccount.last4}`;
@@ -8152,13 +7481,11 @@ try {
     if (payLinked && payLinked.masked) return payLinked.masked;
     return "정산 계좌 연결 전";
   }
-
   function bankStepsPaint(step) {
     const box = document.getElementById("bank-steps");
     if (!box) return;
     box.querySelectorAll("span").forEach((sp, i) => sp.classList.toggle("on", i <= step));
   }
-
   function openBankLink(instant) {
     bankPendingInstant = instant === true;
     bankCode = "";
@@ -8179,19 +7506,17 @@ try {
     document.getElementById("bank-link-modal").classList.remove("hidden");
     buzz(8);
   }
-
   function closeBankLink() {
     closeModal("bank-link-modal");
     bankPick = null;
     bankCode = "";
   }
-
   function renderBankTiles() {
     const box = document.getElementById("bank-tiles");
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45170" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45171" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
     const sel = document.getElementById("v165-bank-extra");
     const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -8202,14 +7527,12 @@ try {
       pk.innerHTML = isExtra ? '선택한 금융사 · <b>' + bankPick + '</b>' : "";
     }
   }
-
   function pickPayoutBank(name) {
     bankPick = name;
     renderBankTiles();
     bankStepsPaint(1);
     buzz(8);
   }
-
   /* v4.5.166 — 드롭다운에서 고른 그 외 은행·인터넷은행·증권사 */
   function v165PickExtraBank(sel) {
     const v = sel && sel.value ? String(sel.value) : "";
@@ -8220,7 +7543,6 @@ try {
     try { buzz(8); } catch (e) {}
   }
   window.v165PickExtraBank = v165PickExtraBank;
-
   /* v4.5.166 — 계좌번호 옆 [확인]. 실명 조회 API 미연동을 솔직하게 안내합니다. */
   function v165BankCheck() {
     const note = document.getElementById("v165-bank-check-note");
@@ -8243,14 +7565,12 @@ try {
     try { buzz(8); } catch (e) {}
   }
   window.v165BankCheck = v165BankCheck;
-
   function onBankAccountInput(el) {
     const digits = String((el && el.value) || "").replace(/\D/g, "").slice(0, 16);
     if (el) { el.value = digits; el.classList.remove("bad"); }
     const f = document.getElementById("bank-no-field");
     if (f) f.classList.remove("bad");
   }
-
   function bankSendOneWon() {
     const acc = document.getElementById("bank-account");
     const digits = String((acc && acc.value) || "").replace(/\D/g, "");
@@ -8276,14 +7596,12 @@ try {
     setTimeout(() => { try { code && code.focus(); } catch (e) {} }, 160);
     showToast(`${bankPick} 계좌 1원 송금 · 입금자명 4자리 확인해요`, "arrive");
   }
-
   function onBankCodeInput(el) {
     const v = String((el && el.value) || "").replace(/\D/g, "").slice(0, 4);
     if (el) { el.value = v; el.classList.remove("bad"); }
     const f = document.getElementById("bank-code-field");
     if (f) f.classList.remove("bad");
   }
-
   function bankBackStep() {
     const one = document.getElementById("bank-step-one");
     const two = document.getElementById("bank-step-two");
@@ -8291,7 +7609,6 @@ try {
     if (two) two.classList.add("hidden");
     bankStepsPaint(1);
   }
-
   async function bankVerify() {
     const inp = document.getElementById("bank-code-input");
     const v = String((inp && inp.value) || "").replace(/\D/g, "");
@@ -8327,7 +7644,6 @@ try {
     showToast(`${bankPick} · •••• ${last4} 연결 · 바로 출금할 수 있어요`, "honey");
     setTimeout(() => requestPayout(bankPendingInstant), 420);
   }
-
   function addrFull(inputId, detailId) {
     const a = document.getElementById(inputId);
     const d = document.getElementById(detailId);
@@ -8337,7 +7653,6 @@ try {
     return extra ? `${base} ${extra}` : base;
   }
 
-  
   function loadPlaces() {
     const norm = (p) => ({
       id: p.id || ("pl_" + Math.random().toString(36).slice(2, 8)),
@@ -8350,7 +7665,6 @@ try {
         const arr = JSON.parse(raw);
         if (Array.isArray(arr)) return arr.filter(p => p && (p.name || p.addr)).map(norm);
       }
-      
       const old = localStorage.getItem("pickgo_places");
       if (old) {
         const o = JSON.parse(old) || {};
@@ -8362,18 +7676,15 @@ try {
     } catch (e) {}
     return [];
   }
-
   function persistPlaces() {
     try { localStorage.setItem("pickgo_places_v2", JSON.stringify(savedPlaces)); } catch (e) {}
   }
-
   function loadRecentAddrs() {
     try {
       const a = JSON.parse(localStorage.getItem("pickgo_recent_addr") || "[]");
       return Array.isArray(a) ? a.filter(x => typeof x === "string" && x).slice(0, 6) : [];
     } catch (e) { return []; }
   }
-
   function rememberAddr(addr) {
     const a = String(addr || "").trim();
     if (!a) return;
@@ -8381,14 +7692,12 @@ try {
     try { localStorage.setItem("pickgo_recent_addr", JSON.stringify(recentAddrs)); } catch (e) {}
     renderQuickFill();
   }
-
   function placeIcon(name) {
     const n = String(name || "");
     if (/집|우리집|home/i.test(n)) return "#du-home";
     if (/회사|사무실|work/i.test(n)) return "#du-briefcase";
     return "#du-heart";
   }
-
   function renderQuickFill() {
     const el = document.getElementById("qf-chips");
     const rec = document.getElementById("qf-recent");
@@ -8414,15 +7723,12 @@ try {
       }
     }
   }
-
   function shortAddr(a) {
     const s = String(a || "").trim();
     return s.length > 18 ? s.slice(0, 17) + "…" : s;
   }
-
   function setAddrTarget(t) { addrTarget = t; }
 
-  
   function prSyncAddrDetail(which) {
     const w = which === "from" ? "from" : "to";
     const wrap = document.getElementById(w === "from" ? "req-from-detail-wrap" : "req-to-detail-wrap");
@@ -8437,7 +7743,6 @@ try {
   }
   window.prSyncAddrDetail = prSyncAddrDetail;
 
-  
   function applyAddrToTarget(addr, label, whichOverride) {
     const val = String(addr || "").trim();
     if (!val) return;
@@ -8484,30 +7789,23 @@ try {
     showToast(`${label} 주소를 ${which === "from" ? "출발지" : "도착지"}에 채웠어요!`);
     brandPulse();
   }
-
   function fillSavedPlace(id) {
     const p = savedPlaces.find(x => x.id === id);
     if (!p) return;
     applyAddrToTarget(p.addr, p.name || "장소");
   }
-
   function fillRecentAddr(addr) {
     applyAddrToTarget(addr, "최근 주소");
   }
-
   function openPlacesModal() {
     renderPlaceRows();
     document.getElementById("places-modal").classList.remove("hidden");
   }
-
   function openCouponModal() {
-    
     if (!prLoggedIn69()) { try { openAuthModal(); } catch (e) {} return; }
-    
     if (typeof openCouponSheet68 === "function") { openCouponSheet68(); return; }
     document.getElementById("coupon-modal").classList.remove("hidden");
   }
-
   function renderPlaceRows() {
     const el = document.getElementById("place-rows");
     if (!el) return;
@@ -8523,14 +7821,11 @@ try {
       </div>`).join("");
   }
 
-  
   function openPlaceAddr(i) {
     window.__placeAddrIdx = i;
     try { openAddrFull("pf"); } catch (e) {}
   }
-
   function addPlaceRow() {
-    
     const rows = document.querySelectorAll("#place-rows .place-row");
     const out = [];
     rows.forEach(row => {
@@ -8552,14 +7847,12 @@ try {
       if (last && last.focus) last.focus({ preventScroll: true });
     } catch (e) {}
   }
-
   function removePlaceRow(i) {
     collectPlaceRows();
     savedPlaces.splice(i, 1);
     if (!savedPlaces.length) savedPlaces.push({ id: "pl_new", name: "", addr: "" });
     renderPlaceRows();
   }
-
   function collectPlaceRows() {
     const rows = document.querySelectorAll("#place-rows .place-row");
     const out = [];
@@ -8571,7 +7864,6 @@ try {
     });
     savedPlaces = out;
   }
-
   function savePlaces() {
     collectPlaceRows();
     savedPlaces = savedPlaces.filter(p => p.name || p.addr).slice(0, 8);
@@ -8581,7 +7873,6 @@ try {
     showToast(savedPlaces.length ? "내 저장 장소를 저장했어요!" : "저장한 장소를 비웠어요.");
   }
 
-  
   function loadAreas() {
     try {
       const raw = localStorage.getItem("pickgo_areas");
@@ -8590,19 +7881,15 @@ try {
         if (Array.isArray(a) && a.length) return a;
       }
     } catch (e) {}
-    
     return [];
   }
-
   function areaLabels() {
     return AREA_OPTIONS.filter(o => myAreas.includes(o.id)).map(o => o.label);
   }
-
   function openAreaModal() {
     renderAreaList();
     document.getElementById("area-modal").classList.remove("hidden");
   }
-
   function renderAreaList() {
     const el = document.getElementById("area-list");
     if (!el) return;
@@ -8611,7 +7898,6 @@ try {
       `<span class="ab"><b>${o.label}</b><span>${o.sub}</span></span></label>`
     ).join("");
   }
-
   function saveAreas() {
     const ids = Array.from(document.querySelectorAll("#area-list input:checked")).map(i => i.value);
     if (!ids.length) { showToast("동네를 하나 이상 골라주세요!", "alert"); return; }
@@ -8624,7 +7910,6 @@ try {
     showToast(`내 동네를 ${labels}로 저장했어요!`);
   }
 
-  
   function loadHoney() {
     try {
       const raw = localStorage.getItem("pickgo_honey_alerts");
@@ -8635,15 +7920,12 @@ try {
     } catch (e) {}
     return [{ id: "honey_default", area: "김포 풍무동", price: 7000, keyword: "", on: true }];
   }
-
   function persistHoney() {
     try { localStorage.setItem("pickgo_honey_alerts", JSON.stringify(honeyAlerts)); } catch (e) {}
   }
-
   function shortArea(a) {
     return String(a || "").replace("김포 ", "").replace("인천 ", "");
   }
-
   function updateHoneyTile() {
     if (!honeyAlerts.length) {
       setText("tile-honey", "등록한 알림 없음");
@@ -8652,7 +7934,6 @@ try {
     const a = honeyAlerts[0];
     setText("tile-honey", `${shortArea(a.area)} · ${Number(a.price).toLocaleString()}원 이상`);
   }
-
   function renderHoney() {
     const el = document.getElementById("honey-list");
     const cnt = document.getElementById("honey-count");
@@ -8673,12 +7954,10 @@ try {
       </div>`
     ).join("");
   }
-
   function pickHoneyPrice(v, el) {
     honeyPrice = v;
     markPreset("#honey-price", el);
   }
-
   function addHoneyAlert() {
     const areaEl = document.getElementById("honey-area");
     const keywordEl = document.getElementById("honey-keyword");
@@ -8695,7 +7974,6 @@ try {
     if (keywordEl) keywordEl.value = "";
     showToast(`${area} · ${honeyPrice.toLocaleString()}원 이상 맞춤 알림을 켰어요!`, "honey");
   }
-
   function toggleHoney(id) {
     const a = honeyAlerts.find(x => x.id === id);
     if (!a) return;
@@ -8704,7 +7982,6 @@ try {
     renderHoney();
     showToast(a.on ? "맞춤 알림을 켰어요." : "맞춤 알림을 잠시 껐어요.");
   }
-
   function removeHoney(id) {
     honeyAlerts = honeyAlerts.filter(x => x.id !== id);
     persistHoney();
@@ -8712,7 +7989,6 @@ try {
     showToast("맞춤 알림을 삭제했어요.");
   }
 
-  
   function hashNum(str) {
     let h = 0;
     const s = String(str || "");
@@ -8720,7 +7996,6 @@ try {
     return h;
   }
 
-  
   function mapAnchor(loc) {
     const src = String(loc || "");
     const hit = MAP_DISTRICT_POS.find(d => src.includes(d.key));
@@ -8728,11 +8003,9 @@ try {
     const fallback = MAP_DISTRICT_POS[hashNum(src) % MAP_DISTRICT_POS.length];
     return { x: fallback.x, y: fallback.y };
   }
-
   function mapPosFor(call, idx) {
     const base = mapAnchor(call.from_loc);
     const h = hashNum(call.id + "_" + idx);
-    
     const jx = ((h % 9) - 4) * 0.8 + 1.6;
     const jy = (Math.floor(h / 7) % 7 - 3) * 0.9 + 2.4;
     return {
@@ -8741,7 +8014,6 @@ try {
     };
   }
 
-  
   function mapPositions(open, reserved) {
     const out = {};
     open.forEach((c, i) => {
@@ -8754,7 +8026,6 @@ try {
         y: Math.min(84, Math.max(16, base.y + jy))
       };
     });
-    
     const pts = Object.keys(out).map(id => ({ id: id, x: out[id].x * 3.6, y: out[id].y * 3.4 }));
     for (let pass = 0; pass < 24; pass++) {
       let moved = false;
@@ -8794,7 +8065,6 @@ try {
     return out;
   }
 
-  
   function mapReservedRects(W, H) {
     const out = [{ x: 0, y: 0, w: W, h: 42 }, { x: 0, y: 306, w: W, h: 34 }];
     const box = document.getElementById("map-canvas");
@@ -8803,7 +8073,6 @@ try {
       if (b.width > 20 && b.height > 20) {
         const sx = W / b.width, sy = H / b.height;
         const zones = [];
-        
         const topEl = document.getElementById("map-top");
         if (topEl) zones.push({ el: topEl, pad: 10, z: 1 });
         const locEl = document.getElementById("map-loc");
@@ -8827,8 +8096,6 @@ try {
     return out;
   }
 
-  
-  
   function layoutPinLabels(open, posMap) {
     const W = 360, H = 340, LW = 74, LH = 24, PAD = 2;
     const placed = [];
@@ -8836,7 +8103,6 @@ try {
       x: (posMap[c.id] || { x: 50, y: 50 }).x / 100 * W,
       y: (posMap[c.id] || { x: 50, y: 50 }).y / 100 * H
     }));
-    
     const reserved = mapReservedRects(W, H);
     const hits = (r) => placed.concat(reserved).some(o =>
       !(r.x + r.w + PAD < o.x || o.x + o.w + PAD < r.x || r.y + r.h + PAD < o.y || o.y + o.h + PAD < r.y));
@@ -8881,7 +8147,6 @@ try {
     return out;
   }
 
-  
   function mapCurve(fromLoc, toLoc, bend) {
     const a = mapAnchor(fromLoc);
     const b = mapAnchor(toLoc);
@@ -8899,31 +8164,26 @@ try {
     };
   }
 
-  
   function renderMapRoute(open) {
     const layer = document.getElementById("map-route-layer");
     if (!layer) return;
     const parts = [];
 
-    
     open.filter(c => c.id === selectedMapCall).forEach(c => {
       const curve = mapCurve(c.from_loc, c.to_loc, 13);
       parts.push(`<path d="${curve.d}" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linecap="round" opacity="0.8"/>`);
       parts.push(`<path d="${curve.d}" fill="none" stroke="#FEBC0B" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.95"/>`);
     });
-
-    if (myRoute.from && myRoute.to) {
+    if (myRoute.from && myRoute.to && (window.__mapSheetTab || "near") === "route") {
       const route = mapCurve(myRoute.from, myRoute.to, -16);
       parts.push(`<path d="${route.d}" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.85"/>`);
       parts.push(`<path class="map-route-live" d="${route.d}" fill="none" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round"/>`);
       parts.push(`<circle cx="${route.from.x.toFixed(1)}" cy="${route.from.y.toFixed(1)}" r="4.4" fill="#1F2630" stroke="#FFFFFF" stroke-width="2"/>`);
       parts.push(`<circle cx="${route.to.x.toFixed(1)}" cy="${route.to.y.toFixed(1)}" r="4.4" fill="#FEBC0B" stroke="#FFFFFF" stroke-width="2"/>`);
     }
-
     layer.innerHTML = parts.join("");
   }
 
-  
   let mapAreaFilter = "";
   function areaNameOf(text) {
     const raw = String(text || "");
@@ -8955,13 +8215,10 @@ try {
     }
   }
 
-  
   let mapZoom = 1, mapPanX = 0, mapPanY = 0;
   const MAP_ZOOM_MAX = 2.8;
-
   function mapZoomLayer() { return document.getElementById("map-zoom"); }
   function mapCanvasBox() { return document.getElementById("map-canvas"); }
-
   function mapZoomClamp() {
     const box = mapCanvasBox();
     if (!box) return;
@@ -8972,7 +8229,6 @@ try {
     if (mapZoom <= 1.001) { mapPanX = 0; mapPanY = 0; }
   }
 
-  
   let mapZoomFrame = 0;
   function mapZoomApply(anim) {
     const layer = mapZoomLayer();
@@ -8980,8 +8236,7 @@ try {
     if (!layer || !box) return;
     layer.classList.toggle("map-zoom-anim", !!anim);
     const tf = `translate3d(${mapPanX.toFixed(2)}px, ${mapPanY.toFixed(2)}px, 0) scale(${mapZoom.toFixed(3)})`;
-    
-    
+
     layer.style.transform = tf;
     if (!anim && typeof requestAnimationFrame === "function") {
       if (mapZoomFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(mapZoomFrame);
@@ -8990,7 +8245,6 @@ try {
         layer.style.transform = `translate3d(${mapPanX.toFixed(2)}px, ${mapPanY.toFixed(2)}px, 0) scale(${mapZoom.toFixed(3)})`;
       });
     }
-    
     box.style.setProperty("--mz-inv", String(1 / mapZoom));
     const rst = document.getElementById("mz-reset");
     if (rst) rst.textContent = mapZoom > 1.02 ? mapZoom.toFixed(1) + "x" : "1x";
@@ -9000,7 +8254,6 @@ try {
     if (zout) { zout.disabled = mapZoom <= 1.001; zout.setAttribute("aria-disabled", zout.disabled ? "true" : "false"); }
   }
 
-  
   function mapZoomTo(next, px, py, anim) {
     const box = mapCanvasBox();
     if (!box) return;
@@ -9015,10 +8268,8 @@ try {
     mapZoomClamp();
     mapZoomApply(anim);
   }
-
   function mapZoomStep(dir) {
     if (prKMap) {
-      
       if (!prFitting) prUserMoved = true;
       try {
         const lv = Number(prKMap.getLevel()) || 5;
@@ -9029,13 +8280,11 @@ try {
     }
     mapZoomTo(mapZoom * (dir > 0 ? 1.4 : 1 / 1.4), null, null, true);
     buzz(10);
-
   }
-
   function mapZoomReset() {
     if (prKMap) {
       try { const h = prMapHomeGeo(); prKMap.setLevel(prHomeLevel(), { animate: true }); prKMap.setCenter(kLatLng(h.lat, h.lng)); } catch (e) {}
-      prUserMoved = true;   
+      prUserMoved = true;
       try { renderMap(); } catch (e) {}
       buzz(10);
       return;
@@ -9043,14 +8292,11 @@ try {
     mapZoom = 1; mapPanX = 0; mapPanY = 0;
     mapZoomApply(true);
     buzz(10);
-
   }
-
   function initMapZoom() {
     const box = mapCanvasBox();
     if (!box || box.dataset.zoomReady) return;
     box.dataset.zoomReady = "1";
-    
     const svgOnly = () => !(box.classList.contains("kk-on") || box.classList.contains("lf-on"));
     let mode = 0, sx = 0, sy = 0, basePanX = 0, basePanY = 0;
     let startDist = 1, startZoom = 1, anchorX = 0, anchorY = 0, moved = false;
@@ -9107,7 +8353,6 @@ try {
       const wasMoved = moved;
       mode = 0; moved = false;
       if (wasMoved) {
-        
         box.dataset.suppressClick = "1";
         setTimeout(() => { delete box.dataset.suppressClick; }, 320);
       }
@@ -9131,7 +8376,6 @@ try {
     }, { passive: false });
     mapZoomApply(false);
   }
-
   function renderMap() {
     const spotsEl = document.getElementById("map-spots");
     const pinsEl = document.getElementById("map-pins");
@@ -9139,18 +8383,12 @@ try {
     const countEl = document.getElementById("map-call-count");
     const liveEl = document.getElementById("map-live-count");
     if (!spotsEl || !pinsEl) return;
-
     let allOpen = allCalls.filter(c => c.status === "open").filter(walkReady);
-    
     if (typeof window.prFilterCalls102 === "function") allOpen = window.prFilterCalls102(allOpen);
-    
     if (typeof window.prExcludeRejected128 === "function") allOpen = window.prExcludeRejected128(allOpen);
-    
     const rs = mapRadiusState();
-    
     const nearM100 = (c) => { const m = prWalkM100(c, rs.center); return m || nearMetersOf(c, rs.center); };
     let open = allOpen.filter(c => nearM100(c) <= rs.radius);
-    
     if (!open.length && Number(boundaryRadius) === 300 && !window.__auto50078 && !mapCenterOverride) {
       const wider = allOpen.filter(c => nearM100(c) <= 500);
       if (wider.length) {
@@ -9162,7 +8400,6 @@ try {
       }
     }
 
-    
     const q46 = String(mapAreaFilter || "").trim();
     let shown = open;
     if (q46) {
@@ -9171,11 +8408,9 @@ try {
         String(`${c.from_loc || ""}${c.to_loc || ""}${c.item || ""}`).replace(/\s+/g, "").includes(needle)
         || areaNameOf(c.from_loc).includes(q46) || areaNameOf(c.to_loc).includes(q46));
     }
-    
     if ((window.__mapSheetTab || "near") === "route") {
       const rp70 = (typeof pr70RoutePath === "function") ? pr70RoutePath() : null;
       const rad70 = (typeof pr70CorridorRadius === "function") ? pr70CorridorRadius() : 200;
-      
       const base70 = open.filter(c => {
         if (!q46) return true;
         const needle = q46.replace(/\s+/g, "");
@@ -9184,9 +8419,7 @@ try {
       });
       shown = rp70 ? base70.filter(c => pr70CorridorHit(c, rp70.path, rad70)) : [];
     }
-    
     shown = shown.slice().sort((a, b) => {
-      
       if ((window.__mapSheetTab || "near") === "route" && typeof pr70RoutePath === "function") {
         const rp = pr70RoutePath();
         if (rp) {
@@ -9198,25 +8431,20 @@ try {
     });
     if (selectedMapCall && !shown.some(c => c.id === selectedMapCall)) selectedMapCall = null;
 
-    
     const lfOn = renderRealMap(shown);
-
     if (!lfOn) {
-      
       const posMap = mapPositions(shown, mapReservedRects(360, 340));
       spotsEl.innerHTML = showSafeZones
         ? MAP_SAFE_SPOTS.map(s =>
           `<div class="safe-spot" style="left:${s.x}%;top:${s.y}%"><i><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg></i><span>${s.label}</span></div>`
         ).join("")
         : "";
-
       const locEl = document.getElementById("map-loc");
       if (locEl) {
         const a = mapAnchor(myRoute.from);
         locEl.style.left = a.x + "%";
         locEl.style.top = Math.min(88, a.y + 1.5) + "%";
       }
-
       const labelMap = layoutPinLabels(shown, posMap);
       pinsEl.innerHTML = shown.map((c, i) => {
         const pos = posMap[c.id] || mapPosFor(c, i);
@@ -9229,14 +8457,11 @@ try {
           `<span class="cap${lb.show ? "" : " hide"}" style="left:${lb.cx.toFixed(1)}px;top:${lb.cy.toFixed(1)}px">${v565Net(c.price).toLocaleString()}원</span></button>`;
       }).join("");
     }
-
     if (countEl) countEl.textContent = shown.length + "건";
     if (liveEl) liveEl.textContent = shown.length;
     const radiusNote = document.getElementById("map-radius-note");
     if (radiusNote) {
-      
       const cLabel = mapCenterOverride ? "지도에서 찍은 지점" : "내 위치";
-      
       const demoOnly59 = shown.length > 0 && shown.every(c => isSeed77(c));
       radiusNote.innerHTML = q46
         ? (shown.length
@@ -9247,27 +8472,22 @@ try {
           : `<b id="map-center-label">${cLabel}</b> 기준 <b>반경 ${esc(boundaryLabel(rs.radius))}</b> 안에 지금 뜬 픽이 없어요`);
     }
     renderAreaHint(shown);
-
     if (typeof m46SyncCounts === "function") { try { m46SyncCounts(); } catch (e) {} }
-    
     const seeN = document.getElementById("map-see-n");
     if (seeN) seeN.textContent = String(shown.length);
     const seeBtn = document.getElementById("map-see-picks");
     if (seeBtn) seeBtn.classList.toggle("empty", shown.length === 0);
     if (listEl) {
       if (shown.length) {
-        
-        
+
         listEl.innerHTML = shown.map(c => {
           const sel = c.id === selectedMapCall ? " focus" : "";
           const inC = courseBasket.includes(c.id);
           let dist = 0;
           try { dist = prWalkM100(c) || ((typeof callDist59 === "function") ? callDist59(c) : Math.round(nearMetersOf(c))); } catch (e) { dist = Number(c.near_m) || 0; }
           const distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : dist + "m") : "";
-          
           const meta = [areaLab74(c.from_loc) + " → " + areaLab74(c.to_loc), distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
           const meta74 = areaLab74(c.from_loc) + " → " + areaLab74(c.to_loc);
-          
           const dist75 = [distTxt, dist > 0 ? transitLabel() + " " + modeMin59(c) + "분" : ""].filter(Boolean).join(" · ");
           const geoOff75 = (() => { try { return !(window.PR_GPS && window.PR_GPS.state === "ok"); } catch (e) { return true; } })();
           const dist75t = (geoOff75 && distTxt) ? "풍무동 기준 " + dist75 : dist75;
@@ -9291,21 +8511,18 @@ try {
           </div>`;
         }).join("");
       } else if ((window.__mapSheetTab || "near") === "route") {
-        
         listEl.innerHTML = `<div class="map-radius-empty">
           <b>현재 경로 주변에 픽이 없어요</b>
           <span>반경을 넓히거나 주변 전체에서 골라 보세요.</span>
           <button type="button" onclick="setMapSheetTab('near')">주변 전체 보기</button>
         </div>`;
       } else if (q46) {
-        
         listEl.innerHTML = `<div class="map-radius-empty v590-search-empty">
           <b>검색 결과가 없어요</b>
           <span>‘${esc(q46)}’에 맞는 픽이 없어요 · 다른 동네·물건으로 찾아보거나 검색을 지워 주세요</span>
           <button type="button" onclick="m46ClearSearch()">검색 지우기</button>
         </div>`;
       } else if (allOpen.length && !open.length) {
-        
         listEl.innerHTML = `<div class="map-radius-empty">
           <b>반경 ${esc(boundaryLabel(rs.radius))} 안에 뜬 픽이 없어요</b>
           <span>반경을 넓히면 지도와 이 목록에 바로 나타나요.</span>
@@ -9315,14 +8532,12 @@ try {
         listEl.innerHTML = `<div class="card" style="padding:30px 18px;text-align:center;">${mascotHTML()}<div style="font-family:var(--font-display);font-size:13.5px;font-weight: 600;color:var(--navy-800);">지금은 지도에 뜬 픽이 없어요!</div><div style="margin-top:5px;font-size:12.5px;font-weight:600;color:var(--muted-2);line-height:1.6;">새 픽이 올라오면 지도 핀으로 바로 보여드릴게요.</div></div>`;
       }
     }
-
     if (!lfOn) {
       renderMapRoute(open);
       renderBoundaryCircle();
       initMapZoom();
     }
     renderPinCard(shown);
-    
     try {
       var q74 = String(mapAreaFilter || "").trim();
       if ((window.__mapSheetTab || "near") === "near" && !open.length && !q74 && !window.__m74AutoSwap) {
@@ -9339,7 +8554,6 @@ try {
       }
     } catch (e) {}
   }
-
   function renderPinCard(open) {
     const el = document.getElementById("map-pin-card");
     if (!el) return;
@@ -9362,7 +8576,6 @@ try {
       <button type="button" class="pc-close" onclick="closePinCard()" aria-label="닫기"><svg class="duo ic" aria-hidden="true"><use href="#du-close"/></svg></button>`;
   }
 
-  
   function focusMapCall(id) {
     selectedMapCall = id;
     renderMap();
@@ -9370,31 +8583,26 @@ try {
     if (row && row.scrollIntoView) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  
   function openFromPinCard(id) {
     selectedMapCall = id;
     renderMap();
     openCallSheet(id);
   }
 
-  
   function openFromMap(id) {
     selectedMapCall = id;
     renderMap();
     openCallSheet(id);
   }
-
   function closePinCard() {
     selectedMapCall = null;
     renderMap();
   }
-
   function acceptFromMap() {
     if (!selectedMapCall) return;
     askDepartPick(selectedMapCall);
   }
 
-  
   function addToCourseFromMap(id) {
     if (courseLocked()) {
       showToast(COURSE_LOCK_MSG, "alert");
@@ -9403,7 +8611,6 @@ try {
     addToCourse(id);
     renderMap();
   }
-
   function toggleSafeZones() {
     showSafeZones = !showSafeZones;
     const btn = document.getElementById("safezone-toggle");
@@ -9412,13 +8619,11 @@ try {
     showToast(showSafeZones ? "안심 픽존(CCTV)을 표시해요." : "안심 픽존 표시를 껐어요.");
   }
 
-  
   function renderTalk() {
     const el = document.getElementById("talk-list");
     const cnt = document.getElementById("talk-count");
     if (!el) return;
     const rooms = (myData && myData.talk) ? myData.talk : [];
-    
     setText("tf-all", rooms.length);
     setText("tf-unread", rooms.filter(r => Number(r.unread) > 0).length);
     setText("tf-active", rooms.filter(r => r.status === "active").length);
@@ -9448,7 +8653,6 @@ try {
       });
       return;
     }
-    
     const rowHtml = (r) => {
       const active = r.status === "active";
       const initial = String(r.partner || "?").trim().slice(0, 1);
@@ -9465,25 +8669,21 @@ try {
         </span>
       </button>`;
     };
-    
     const actRooms = picked.filter(r => r.status === "active");
     const doneRooms = picked.filter(r => r.status !== "active");
     el.innerHTML = actRooms.map(rowHtml).join("") + doneRooms.map(rowHtml).join("");
   }
 
-  
   let talkFilter = "all";
   const TALK_FILTERS = {
     all: { label: "전체", pick: () => true },
     unread: { label: "안 읽음", pick: r => Number(r.unread) > 0 },
     active: { label: "진행 중", pick: r => r.status === "active" }
   };
-
   function roomMatchFilter(room) {
     const f = TALK_FILTERS[talkFilter] || TALK_FILTERS.all;
     return f.pick(room);
   }
-
   function setTalkFilter(key) {
     talkFilter = TALK_FILTERS[key] ? key : "all";
     document.querySelectorAll("#talk-filters .talk-chip").forEach(b => {
@@ -9491,16 +8691,13 @@ try {
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-
     buzz(10);
     renderTalk();
   }
-
   function reviewStore() {
     try { return JSON.parse(localStorage.getItem("pickrun_reviews") || "{}") || {}; } catch (e) { return {}; }
   }
 
-  
   function pendingReviewItems() {
     const done = reviewStore();
     const out = [];
@@ -9523,7 +8720,6 @@ try {
     });
     return out;
   }
-
   function renderReviewRibbon() {
     const el = document.getElementById("review-ribbon");
     if (!el) return;
@@ -9532,7 +8728,6 @@ try {
     el.classList.toggle("hidden", n === 0);
   }
 
-  
   function openReviewForNext() {
     const list = pendingReviewItems();
     if (!list.length) {
@@ -9542,7 +8737,6 @@ try {
     if (list.length === 1) { openReviewSheet(list[0].id); return; }
     openReviewPicker();
   }
-
   function openReviewPicker() {
     const list = pendingReviewItems();
     const box = document.getElementById("review-pick-list");
@@ -9562,15 +8756,12 @@ try {
     if (modal) modal.classList.remove("hidden");
     buzz(10);
   }
-
   function pickReviewTarget(cid) {
     closeModal("review-pick-modal");
     openReviewSheet(cid);
   }
-
   let reviewTarget = null;
   let reviewStars = 5;
-
   function openReviewSheet(cid) {
     const c = allCalls.find(x => x.id === cid);
     const item = pendingReviewItems().find(x => x.id === cid)
@@ -9581,7 +8772,6 @@ try {
     const saved = reviewStore()[cid] || null;
     reviewStars = saved && saved.stars ? Number(saved.stars) : 5;
     setText("review-sub", `${shortPlace(item.from_loc)} → ${shortPlace(item.to_loc)}`);
-    
     const who = document.getElementById("rv-who");
     if (who) {
       who.innerHTML = `<svg class="duo" aria-hidden="true"><use href="#du-user"/></svg><span><b>${esc(item.partner)}</b> · ${esc(item.item || "완료한 픽")} · ${esc(shortPlace(item.from_loc))} → ${esc(shortPlace(item.to_loc))}</span>`;
@@ -9606,7 +8796,6 @@ try {
     if (modal) modal.classList.remove("hidden");
     buzz(10);
   }
-
   function quickReview(n) {
     setReviewStars(n);
     const bad = document.getElementById("rv-bad");
@@ -9623,7 +8812,6 @@ try {
     }
     buzz(8);
   }
-
   function setReviewStars(n) {
     reviewStars = Math.min(5, Math.max(1, Number(n) || 5));
     document.querySelectorAll("#rv-stars .rv-star").forEach(b => {
@@ -9631,15 +8819,12 @@ try {
       b.classList.toggle("off", !on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-
     buzz(10);
   }
-
   async function saveReview() {
     if (!reviewTarget) return;
     const tags = [].slice.call(document.querySelectorAll("#rv-tags button.on")).map(b => b.textContent.trim());
     const target = reviewTarget;
-    
     const blockChecked = !!(document.getElementById("rv-block") || {}).checked;
     const store = reviewStore();
     store[target.id] = { stars: reviewStars, tags: tags, at: Date.now() };
@@ -9650,7 +8835,6 @@ try {
     if (typeof renderActiveMission === "function") renderActiveMission();
     playPickDing();
     buzz(10);
-    
     let res = null;
     try {
       const badTags = [].slice.call(document.querySelectorAll("#rv-bad-tags button.on")).map(b => b.textContent.trim());
@@ -9675,7 +8859,6 @@ try {
       "honey");
   }
 
-  
   async function loadMyPickgo() {
     try {
       const res = await fetch("api/mypickgo");
@@ -9687,20 +8870,16 @@ try {
     } catch (e) {}
   }
 
-
-  
   function openBizInfo() {
     const m = document.getElementById("biz-modal");
     if (m) m.classList.remove("hidden");
   }
 
-  
   function openBetaSheet() {
     const m = document.getElementById("beta-modal");
     if (m) m.classList.remove("hidden");
   }
 
-  
   let __addrTap59 = null;
   function addrTapDown59(e, target) {
     __addrTap59 = { x: e.clientX, y: e.clientY, target: target, moved: false, t: Date.now() };
@@ -9735,15 +8914,11 @@ try {
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-
-  
   let benefitState = { active: false, passUntil: 0, held: 0, eligible: false, stamp: null };
   let passTimer = null;
-
   function passLeftMs() {
     return benefitState.passUntil ? Math.max(0, benefitState.passUntil - Date.now()) : 0;
   }
-
   function fmtPassLeft(ms) {
     const t = Math.max(0, Math.ceil(ms / 1000));
     const h = String(Math.floor(t / 3600)).padStart(2, "0");
@@ -9751,12 +8926,10 @@ try {
     const sec = String(t % 60).padStart(2, "0");
     return `${h}:${m}:${sec}`;
   }
-
   function tickPriorityPass() {
     const left = passLeftMs();
     const on = left > 0;
     benefitState.active = on;
-    
     const mb = document.getElementById("mbc-pass-btn");
     if (mb) {
       mb.disabled = !on && !benefitState.eligible;
@@ -9766,7 +8939,6 @@ try {
     setText("mbc-pass-sub", on
       ? `남은 시간 ${fmtPassLeft(left)} · 새 픽이 나보다 먼저 알림`
       : (benefitState.eligible ? "받을 수 있어요 · [지금 켜기] 2시간 시작" : "스탬프 5회를 채우면 받아요"));
-    
     if (typeof window !== "undefined") window.boostEndsAt = on ? benefitState.passUntil : 0;
     [["gold-badge-home", "gold-badge-home-time"], ["gold-badge-my", "gold-badge-my-time"]].forEach(pair => {
       const el = document.getElementById(pair[0]);
@@ -9777,7 +8949,6 @@ try {
     if (on && typeof setInterval === "function") passTimer = setInterval(tickPriorityPass, 1000);
     if (!on && benefitState.passUntil) benefitState.passUntil = 0;
   }
-
   function applyBenefitStatus(d) {
     const b = d || {};
     benefitState.eligible = !!b.eligible || Number(b.held || 0) > 0 || !!b.active;
@@ -9787,9 +8958,7 @@ try {
     tickPriorityPass();
     updateBenefitCards();
   }
-
   async function syncBenefitStatus() {
-    
     if (myData && myData.benefits) applyBenefitStatus(myData.benefits);
     try {
       const res = await fetch("api/benefit/priority");
@@ -9797,7 +8966,6 @@ try {
       if (res.ok) applyBenefitStatus(d);
     } catch (e) {  }
   }
-
   function updateBenefitCards() {
     const s = (myData && myData.stamp) || (benefitState.stamp) || { count: 0, goal: 5 };
     const count = Number(s.count || 0);
@@ -9809,7 +8977,6 @@ try {
     const bar = document.getElementById("mbc-stamp-bar");
     if (bar) bar.style.width = Math.min(100, Math.round((count / Math.max(1, goal)) * 100)) + "%";
   }
-
   async function activatePriorityPass() {
     const left = passLeftMs();
     if (left > 0) { showToast(`2시간 우선 매칭권 켜짐 · 남은 시간 ${fmtPassLeft(left)}`, "honey"); return false; }
@@ -9829,21 +8996,18 @@ try {
       showToast("2시간 우선 매칭권 켬 · 남은 시간 01:59:59", "honey");
       return true;
     } catch (e) {
-      
       benefitState.passUntil = Date.now() + 2 * 3600 * 1000;
       tickPriorityPass(); updateBenefitCards();
       showToast("2시간 우선 매칭권 켬 · 남은 시간 01:59:59", "honey");
       return true;
     }
   }
-
   function scrollToStamp() {
     const el = document.getElementById("stamp-card");
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); } }
     buzz(10);
   }
 
-  
   function widenBoundary() {
     const hr = Number(homeRadius) || 300;
     const nextHome = hr < 1000 ? 1000 : (hr < 2000 ? 2000 : 99999);
@@ -9866,13 +9030,11 @@ try {
       try { showToast("반경을 " + lab158 + "로 넓혔어요", "honey"); } catch (e) {}
     }, 700);
   }
-
   function renderMyPickgo() {
     if (!myData) return;
     const e = myData.earnings || {};
     const s = myData.stamp || { count: 0, goal: 5, reward: "2시간 집중 우선 매칭권 + 황금 픽러너 배지" };
     const labels = areaLabels();
-    
     const nick = (myUser && myUser.nickname) ? String(myUser.nickname).trim() : "";
     setText("my-nick", nick || "픽런 이용자");
     setText("acc-nick", nick || "설정 전");
@@ -9880,24 +9042,20 @@ try {
     if (demoNote) demoNote.classList.toggle("hidden", !myData.demo);
     setText("my-areas", labels.length ? `내 동네 · ${labels.join("·")}` : "내 동네 설정 전");
     setText("area-row-sub", `${labels.join("·")} · 동네 인증 완료`);
-    
-    
+
     const batPct = Number(myData.profile.battery);
     const batFmt = (v) => { const n = isFinite(v) ? Math.round(v * 10) / 10 : 50; return (Math.abs(n - Math.round(n)) < 0.05) ? String(Math.round(n)) : n.toFixed(1); };
     const batNow = isFinite(batPct) ? batPct : 50;
     setText("my-bat-pct", batFmt(batPct));
     const bar = document.getElementById("my-bat-bar");
     if (bar) bar.style.width = `${batNow}%`;
-    
     const bt = myData.battery || {};
     setText("mt-rematch", bt.rematch_text || "아직 후기 없음");
     setText("mt-response", `${Number(bt.response_rate == null ? 100 : bt.response_rate)}%`);
     setText("my-status", (myUser && myUser.nickname) ? "지금 픽 가능 · 바로 매칭" : "둘러보는 중 · 로그인하면 픽 가능");
-    
     setText("my46-nick", nick || "픽런 이용자");
     setText("my46-status", (myUser && myUser.nickname) ? "지금 픽 가능 · 바로 매칭" : "둘러보는 중 · 로그인하면 픽 가능");
     setText("my46-bat", batFmt(batPct));
-    
     setText("my46-g-bat", "자세히 보기");
     const ring46 = document.getElementById("my46-ring");
     if (ring46) {
@@ -9905,7 +9063,6 @@ try {
       ring46.setAttribute("aria-label", "신뢰 점수 " + batFmt(batPct) + "점");
       ring46.innerHTML = "";
     }
-    
     setText("trust49-score", batFmt(batPct));
     const bar49 = document.getElementById("trust49-bar");
     if (bar49) bar49.style.width = `${Math.max(0, Math.min(100, batNow))}%`;
@@ -9913,7 +9070,6 @@ try {
     if (bar46) bar46.style.width = `${batNow}%`;
     setText("my46-g-earn", "이번 달 " + Number(e.month || 0).toLocaleString() + "원");
     setText("my46-g-past", Number(e.calls || 0) + "건");
-    
     setText("my71-balance", Number(e.balance || 0).toLocaleString() + "원");
     setText("my71-month", Number(e.month || 0).toLocaleString() + "원");
     const outBtn = document.getElementById("my46-logout");
@@ -9946,7 +9102,6 @@ try {
       areaEl.className = labels.length ? "ok" : "";
     }
     setText("mp-bank-fact", (bankEl && bankEl.textContent) || "미인증");
-    
     const bat = myData.battery || {
       battery: myData.profile.battery,
       color: "#FEBC0B",
@@ -9960,10 +9115,8 @@ try {
     setText("my-month", Number(e.month || 0).toLocaleString());
     setText("my-month-calls", `${e.calls || 0}건 완료`);
 
-    
     const slots = document.getElementById("stamp-slots");
     if (slots) {
-      
       slots.innerHTML = Array.from({ length: s.goal }, (_, i) => {
         const done = i < Number(s.count || 0);
         const last = i === s.goal - 1;
@@ -9987,34 +9140,29 @@ try {
         : `보상 조건을 채웠어요 · <b>[지금 켜기]</b>를 누르면 2시간이 시작돼요`;
     }
     updateBenefitCards();
-
     const waiting = (myData.posted || []).filter(p => p.status === "매칭 대기").length;
     setText("tile-run", `완료 ${e.calls || 0}건 · 실수령 ${Number(e.month || 0).toLocaleString()}원`);
     setText("tile-post", `올린 픽 ${(myData.posted || []).length}건 · 매칭 대기 ${waiting}건`);
     setText("tile-ledger", `${myData.ledger.month_label} · ${e.calls || 0}건 · ${Number(e.month || 0).toLocaleString()}원`);
     updateHoneyTile();
-
     renderRun();
     renderPosted();
     renderLedger();
-    renderActivity();   
-    paintMyMenu();      
+    renderActivity();
+    paintMyMenu();
     syncBenefitStatus();
   }
 
-  
   function applyBatteryUi(bat) {
     const b = bat || {};
     const pct = Number(b.battery || 35);
     const state = b.state || (b.pulse ? "danger" : "normal");
     const label = b.label || "정상";
-    
     setText("my-bat-pct", (isFinite(Number(pct)) ? Number(pct) : 35).toFixed(1));
     setText("stat-battery", `${(isFinite(Number(pct)) ? Number(pct) : 35).toFixed(1)}%`);
     const bar = document.getElementById("my-bat-bar");
     if (bar) {
       bar.style.width = `${pct}%`;
-      
       bar.style.background = state === "danger" ? "#D92D20" : "#FEBC0B";
       bar.classList.toggle("danger", state === "danger");
     }
@@ -10031,7 +9179,6 @@ try {
     renderFun(b);
   }
 
-  
   function renderFun(bat) {
     if (!myData) return;
     const c = myData.commute || {};
@@ -10053,10 +9200,8 @@ try {
     }
   }
 
-  
   let actTab = "past";
   let actFilter = "all";
-
   function setActTab(tab) {
     actTab = tab === "now" ? "now" : "past";
     document.querySelectorAll(".act-tab").forEach(b => {
@@ -10067,7 +9212,6 @@ try {
     if (typeof buzz === "function") buzz(8);
     renderActivity();
   }
-
   function setActFilter(f) {
     actFilter = (f === "deliver" || f === "ask") ? f : "all";
     document.querySelectorAll(".act-chip").forEach(b => {
@@ -10075,7 +9219,6 @@ try {
     });
     renderActivity();
   }
-
   function actWhen(row) {
     const at = Number(row.at || 0);
     if (at > 0) {
@@ -10088,7 +9231,6 @@ try {
     }
     return String(row.date || "오늘");
   }
-
   function actCollect() {
     const past = [];
     const now = [];
@@ -10113,7 +9255,6 @@ try {
       (isNow ? now : past).push(row);
       if (p.call_id) seen[p.call_id] = 1;
     });
-    
     (allCalls || []).forEach(c => {
       if (c.status !== "active") return;
       const mine = c.picker_id === myUid ? "deliver" : (c.owner_id === myUid ? "ask" : "");
@@ -10127,10 +9268,9 @@ try {
     });
     return { past, now };
   }
-
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45170" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45171" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -10147,24 +9287,18 @@ try {
       <span class="act-price">${amount.toLocaleString()}원<em>${amountLabel}</em></span>
     </div>`;
   }
-
   function openActCall(cid) {
     if (!cid) return;
     if (allCalls.some(c => c.id === cid)) { openCallSheet(cid); return; }
-    
     openSub(actFilter === "ask" ? "post" : "run");
   }
 
-  
   const ACT_STEPS = ["매칭 중", "물건 받으러 가는 중", "전달하러 가는 중", "문 앞 도착"];
-
   function actStepOf(c) {
-    
     if (!c) return 0;
     if (c.status === "done") return 3;
     return Math.max(0, Math.min(3, Number(c.step || 0)));
   }
-
   function actEtaText(c) {
     /* v4.5.166 — 도착 예정 시간 15분 범위(오후 10:05~10:20) */
     try {
@@ -10178,7 +9312,6 @@ try {
       return `${f(a)}~${f(b).slice(3)} 도착 예정`;
     }
   }
-
   function actNowCard(c) {
     const role = c.picker_id === myUid ? "deliver" : "ask";
     const step = actStepOf(c);
@@ -10207,7 +9340,6 @@ try {
     </div>`;
   }
 
-  
   function actNowFromRow(r) {
     const role = r.role || "ask";
     return {
@@ -10222,7 +9354,6 @@ try {
     if (id && (allCalls || []).some(function (c) { return c.id === id; })) { openCallSheet(id); return; }
     showToast("아직 매칭 중 · 픽러너가 잡으면 바로 열려요", "fast");
   }
-
   function renderActMaps(cards) {
     (cards || []).forEach(function (c) {
       const el = document.getElementById("act-map-" + c.id);
@@ -10232,7 +9363,6 @@ try {
       } catch (e) {}
     });
   }
-
   function renderActivity() {
     const list = document.getElementById("act-list");
     if (!list) return;
@@ -10250,7 +9380,6 @@ try {
       )}</div>`;
       return;
     }
-    
     const activeNow = actTab === "now" && !myData
       ? (allCalls || []).filter(c => c.status === "active" &&
           (c.picker_id === myUid || c.owner_id === myUid))
@@ -10259,7 +9388,6 @@ try {
             (c.picker_id === myUid || c.owner_id === myUid) &&
             (actFilter === "all" || (actFilter === "deliver" ? c.picker_id === myUid : c.owner_id === myUid)))
         : []);
-    
     let cardList = activeNow;
     let rowsShown = rows;
     if (actTab === "now" && !activeNow.length && rows.length) {
@@ -10270,7 +9398,6 @@ try {
     list.innerHTML = cardsHtml + rowsShown.slice(0, 8).map(actRowHtml).join("");
     if (cardsHtml) renderActMaps(cardList);
   }
-
   function renderRun() {
     if (!myData) return;
     const picks = myData.picks || [];    setText("run-count", picks.length);
@@ -10289,7 +9416,6 @@ try {
       </div>`
     ).join("");
   }
-
   function renderPosted() {
     if (!myData) return;
     const posts = myData.posted || [];
@@ -10308,7 +9434,6 @@ try {
       </div>`
     ).join("");
   }
-
   /* v4.5.166 — 돈·환불 내역: 필터 알약(전체·정산·사용·환불·만료) + 큰 잔액(출금 가능·이번 달 수익) */
   var v165LgFilter = "all";
   function v165LedgerPaintPills() {
@@ -10363,12 +9488,10 @@ try {
     ).join("");
   }
 
-  
   function requestPayout(instant) {
     const isInstant = instant === true;
     const bal = Number(String((document.getElementById("pw-balance") || {}).textContent || "0").replace(/[^0-9]/g, "")) || 0;
     if (bal <= 0) { showToast("출금할 수익이 아직 없어요 · 픽을 마치면 쌓여요", "alert"); return; }
-    
     if (!payoutAccountReady()) { openBankLink(isInstant); return; }
     const fee = isInstant ? 500 : 0;
     const linked = linkedAccountLabel();
@@ -10392,9 +9515,7 @@ try {
     });
     announcePick("출금 금액과 받는 계좌를 먼저 확인할게요.");
   }
-
   async function doPayout(isInstant, bal) {
-    
     try {
       const res = await fetch("api/me/payout", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -10411,8 +9532,6 @@ try {
     } catch (e) { showToast("출금 신청이 잠깐 끊겼어요.", "alert"); }
   }
 
-
-
   function toggleNotices(btn) {
     const body = document.getElementById("notice-body");
     const chev = document.getElementById("notice-chev");
@@ -10422,9 +9541,7 @@ try {
     if (chev) chev.classList.toggle("open", open);
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
-
   function calcRevenue() {
-    
     const cntEl = document.getElementById("sim-cnt");
     if (!cntEl) return;
     const feeEl = document.getElementById("sim-fee");
@@ -10449,15 +9566,12 @@ try {
     document.getElementById("sim-day-fee").textContent = dayNet.toLocaleString() + "원";
     document.getElementById("sim-out").textContent = monthNet.toLocaleString() + "원";
   }
-
   function notifyDelay(mins) {
     const msg = `묶음 픽런 경유로 인해 도착 시간이 ${mins}분 늘어납니다.`;
     speakPickrun(msg);
     showToast(msg, "alert");
   }
-
   function openTerms() { document.getElementById("terms-modal").classList.remove("hidden"); }
-  
   function toggleFaqEl(btn) {
     const item = btn && btn.closest ? btn.closest(".faq-item") : null;
     if (!item) return;
@@ -10473,9 +9587,7 @@ try {
     }
   }
 
-  
   const BOT_GREETING = "안녕하세요, 픽런 AI 안내입니다. 여기서 바로 답해 드리고, 사람 확인이 필요하면 앱 내 채팅으로 접수돼요. 아래 버튼을 누르거나 궁금한 점을 적어 주세요.";
-
   const BOT_RULES = [
     {
       keys: ["환불", "취소", "돈 돌려", "반환", "결제 취소"],
@@ -10522,9 +9634,7 @@ try {
       answer: "기본은 문 앞 비대면 '도어픽'이에요.\n· 도어픽: 픽업 사진 → 문 앞 컷 사진을 올리면 벨소리 없이 요청자에게 바로 전송·완료 알림\n· 대면이 필요하면 '안심 픽존'에서 직접 전달(4자리 안심코드 확인)\n· 대면에서 상대가 안 나오면 [도착 호출] → 알림음 + 5분 대기 후 도어픽·경비실 전환 또는 미응답 증빙 완료\n· 경비실·관리실 맡김도 선택할 수 있어요."
     }
   ];
-
   const BOT_FALLBACK = "말씀하신 내용은 제가 바로 확정해 드리기 어려워요.\n한 줄로 더 적어 주시면 픽런 규칙으로 다시 찾아보고,\n앱 내 채팅으로 남겨 주시면 접수 순서대로 안내드려요.";
-
   function botAnswer(text) {
     const q = (text || "").toLowerCase();
     let best = null;
@@ -10539,12 +9649,9 @@ try {
     return best ? best.answer : BOT_FALLBACK;
   }
 
-  
   const PR_AI = { engine: "", left: null, asked: 0 };
   try { window.PR_AI = PR_AI; } catch (e) {}
 
-  
-  
   async function prAiAnswer(q, fallbackFn) {
     PR_AI.asked += 1;
     PR_AI.actions = [];
@@ -10560,7 +9667,6 @@ try {
         if (Array.isArray(d.actions)) PR_AI.actions = d.actions;
         if (d.answer && (d.engine === "chat" || d.engine === "gemini" || d.engine === "local" || d.engine === "guard")) {
           PR_AI.engine = d.engine;
-          
           if (d.chit_chat || prIsSmallTalk(q)) PR_AI.actions = [];
           return d.answer;
         }
@@ -10577,7 +9683,6 @@ try {
     return (typeof fallbackFn === "function") ? fallbackFn(q) : prLocalAnswer(q);
   }
 
-  
   function prLocalAnswer(q) {
     const s = String(q || "");
     if (/케이크|꽃/.test(s)) {
@@ -10585,7 +9690,6 @@ try {
     }
     return "지금 연결이 잠깐 느려요. 바로 하실 수 있는 건 [픽 올리기]예요.\n출발·도착·물건만 넣으면 픽러너가 잡고, 심부름비는 최소 3,400원부터예요.\n안심이용료 500원 · 픽러너 수수료 11%이고 물품 대금은 받지 않아요.";
   }
-
   function appendBotMsg(text, who) {
     const log = document.getElementById("bot-log");
     if (!log) return null;
@@ -10597,12 +9701,10 @@ try {
     log.scrollTop = log.scrollHeight;
     return div;
   }
-
   async function askBot(text) {
     const q = (text || "").trim();
     if (!q) return;
     appendBotMsg(q, "me");
-    
     let pending = null;
     const t = setTimeout(function () {
       pending = appendBotMsg("잠깐만요 · 약관 기준으로 확인하고 있어요…", "bot");
@@ -10612,7 +9714,6 @@ try {
     if (pending && pending.parentNode) pending.parentNode.removeChild(pending);
     appendBotMsg(answer, "bot");
   }
-
   function sendBotMsg() {
     const input = document.getElementById("bot-input");
     if (!input) return;
@@ -10621,14 +9722,12 @@ try {
     input.value = "";
     askBot(q);
   }
-
   function initBot() {
     if (document.getElementById("bot-log") && !document.getElementById("bot-log").dataset.ready) {
       appendBotMsg(BOT_GREETING, "bot");
       document.getElementById("bot-log").dataset.ready = "1";
     }
   }
-  
   function sosSetStep(n) {
     const step = n === 2 ? 2 : 1;
     const s1 = document.getElementById("sos-step-1");
@@ -10680,7 +9779,6 @@ try {
     el.classList.add("hidden");
     if (id === "chat-modal") document.body.classList.remove("chat-on");
     if (id === "bank-link-modal") { bankPick = null; bankCode = ""; }
-    
     if (id === "pick-voice-modal") { try { vpCancel(); } catch (e) {} }
     if (wasOpen && el.classList.contains("modal-backdrop")) {
       el.classList.remove("closing");
@@ -10690,8 +9788,7 @@ try {
       el._closeTimer = setTimeout(() => el.classList.remove("closing"), 240);
     }
   }
-  
-  
+
   (function bindSheetSwipe() {
     const SKIP = { "chat-modal": 1, "addr-full": 1 };
     const DISMISS = 70;
@@ -10701,7 +9798,7 @@ try {
       el.classList.remove("sheet-drag", "sheet-snap", "sheet-out");
       el.style.transform = "";
     };
-    /* v4.5.170 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
+    /* v4.5.171 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
        .modal-sheet.scrollTop 이 언제나 0 이라, 본문을 내려 읽다 손가락을 아래로 쓸어내릴 때마다 닫기 드래그가 잘못 걸렸다.
        터치 지점(e.target)에서 시트까지 거슬러 올라가 '실제로 넘쳐서 스크롤되는 조상'을 찾고, 그 영역이 내려가 있으면 닫기 드래그를 시작하지 않는다. */
     function sheetScroller(sh, target) {
@@ -10728,7 +9825,6 @@ try {
       if (sh.scrollTop > 0) return;
       const sc = sheetScroller(sh, e.target);
       if (sc && sc !== sh && sc.scrollTop > 0) { active = false; decided = false; sheet = null; scrollEl = null; dy = 0; return; }
-      
       if (document.body.classList.contains("kb-on")) return;
       if (sh.scrollHeight - sh.clientHeight > 4 && e.target.closest && e.target.closest("input, textarea, .chat-log")) return;
       sheet = sh; bd = box; scrollEl = sc;
@@ -10783,23 +9879,19 @@ try {
     document.addEventListener("touchend", onEnd, { passive: true });
     document.addEventListener("touchcancel", onEnd, { passive: true });
   })();
-
   function reportEmergency() {
     closeSosModal();
     showToast("현재 위치와 진행 기록이 안전센터로 접수됐어요!", "alert");
   }
-  
-  
+
   function buzz(ms) {
-    
-    
+
     const ua = (typeof navigator !== "undefined") ? navigator.userActivation : null;
     if (navigator.vibrate && (!ua || ua.hasBeenActive !== false)) {
       try { navigator.vibrate(ms || 10); return; } catch (e) {}
     }
   }
 
-  
   function countUp(el, to, opts) {
     if (!el) return;
     const o = opts || {};
@@ -10824,7 +9916,6 @@ try {
     else el.textContent = o.format ? o.format(target) : target.toLocaleString();
   }
 
-  
   function renderLiveStrip() {
     const el = document.getElementById("live-strip");
     if (!el) return;
@@ -10835,13 +9926,11 @@ try {
     const step = Number(mine.step) || 0;
     const mins = Math.max(1, Number(e.mins) || Number(e.remain) || 18);
     let txt;
-    
     if (step === 0) txt = isOwner ? "픽러너가 물건 가지러 가는 중" : "물건 가지러 가는 중";
     else if (step === 1) txt = isOwner ? "픽러너 이동 중" : "내 이동 중";
     else if (step === 2) txt = isOwner ? "픽러너 도착지 근처" : "도착지 근처 · 곧 도착";
     else txt = "전달 완료 · 수령 확인 대기";
     const t = document.getElementById("live-strip-text");
-    
     const now = Date.now();
     const changed = t && t.textContent !== txt;
     const fresh = now - (window.__lsTextAt61 || 0) > 5000;
@@ -10857,7 +9946,6 @@ try {
     else showToast("지금 진행 중인 픽이 없어요");
   }
 
-  
   function mapSeePicks() {
     const head = document.querySelector("#tab-map .section-head");
     const list = document.getElementById("map-call-list");
@@ -10869,8 +9957,6 @@ try {
     if (typeof playPickDing === "function") { try { playPickDing(); } catch (e) {} }
   }
 
-  
-  
   function switchRole(role) {
     const next = role === "owner" ? "request" : "calls";
     const p = document.getElementById("role-btn-picker");
@@ -10881,9 +9967,7 @@ try {
     switchTab(next);
   }
 
-  
-  
-  
+
   function waitActionsHtml(c) {
     if (!c || c.status !== "open" || c.owner_id !== myUid) return "";
     const nowS = Math.floor(Date.now() / 1000);
@@ -10892,8 +9976,7 @@ try {
     const left = Math.max(0, 900 - elapsed);
     const mm = String(Math.floor(left / 60)).padStart(2, "0");
     const ss = String(left % 60).padStart(2, "0");
-    
-    
+
     if (left <= 0 || Number(c.expired)) {
       return `<div class="pr-fail" id="pr-fail">
         <b>아직 픽러너가 담지 않았어요</b>
@@ -10911,7 +9994,6 @@ try {
     </div>`;
   }
 
-  
   function prAskKakao(cid) {
     const text = "픽런에 심부름 하나 맡겼어요 · 가는 길에 3,400원에 맡아 주실 분 있나요? 「픽런」에서 확인해 주세요.";
     try {
@@ -10921,7 +10003,6 @@ try {
     catch (e) { showToast("공유가 안 돼요 · 채팅으로 알려 주세요", "alert"); }
   }
   window.prAskKakao = prAskKakao;
-
   function matchLiveHtml(c) {
     if (!c || c.status !== "open" || c.owner_id !== myUid) return "";
     const labels = ["알림", "수락", "물건 사진", "문 앞 사진"];
@@ -10936,7 +10017,6 @@ try {
       <div class="match-actions"><button type="button" class="ma-up" onclick="boostReoffer('${c.id}')">+1,000원 올려서 다시 알리기</button><button type="button" class="ma-cancel" onclick="askCancelMission80('${c.id}')">바로 무료 취소하기</button></div>
     </div>`;
   }
-
   async function boostReoffer(id) {
     buzz(10);
     try {
@@ -10949,7 +10029,6 @@ try {
     } catch (e) { showToast("잠깐 연결이 끊겼어요. 다시 눌러 주세요.", "alert"); }
   }
 
-  
   function timelineCardHtml(c) {
     if (!c || c.status === "open") return "";
     const step = Number(c.step) || 0;
@@ -10972,7 +10051,6 @@ try {
     return `<div class="talk-timeline" role="list" aria-label="픽 안심 타임라인">${html}</div>${btn}`;
   }
 
-  
   const MANNER_TAGS = ["시간 약속 정확", "물건 조심조심", "사진 꼼꼼"];
   const OWNER_TAGS = ["주소 정확", "포장 깔끔", "빠른 수령 확인"];
   function reviewCardHtml(c) {
@@ -11000,7 +10078,6 @@ try {
     buzz(10);
   }
 
-  
   function feeLineHtml(price) {
     const p = Number(price) || 0;
     const net = v565Net(p);
@@ -11008,7 +10085,6 @@ try {
     return `<div class="fee-line"><svg class="duo sm" aria-hidden="true"><use href="#du-wallet"/></svg>수수료 11%<span class="fl-split">${p.toLocaleString()}원 → 픽러너 ${net.toLocaleString()}원(89%) · 픽런 <i>${fee.toLocaleString()}원(11%)</i></span></div>`;
   }
 
-  
   let favCourses = [];
   try { favCourses = JSON.parse(localStorage.getItem("pickrun_fav_courses") || "[]"); } catch (e) { favCourses = []; }
   function renderFavSlots() {
@@ -11049,7 +10125,6 @@ try {
     showToast(f.name + " 코스를 그대로 넣었어요 · 금액만 확인하세요");
   }
 
-  
   let altPlace = "";
   function pickAltPlace(btn, name) {
     const wrap = document.getElementById("alt-places");
@@ -11061,35 +10136,26 @@ try {
     buzz(10);
   }
 
-  
 
 
-
-  
   function openHelpRequest(id) {
     const c = allCalls.find(x => x.id === id);
     showToast("사진·타임라인 자동 접수 · 정산은 잠시 보류돼요", "alert");
     speakPickrun("도움 요청을 접수했어요. 상담원이 바로 확인할 거예요.");
   }
-
-  // ── 당겨서 새로고침 (v4.5.143 — 애플식 고무줄 저항·골드 링·체크 1개·탄성 접힘) ──────────────
+  // ── 당겨서 새로고침 (v4.5.171 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 · 손 뗀 뒤 최소 1200ms 회전 보장) ──────
   function initPullToRefresh() {
     const main = document.getElementById("app-main");
     const ptr = document.getElementById("ptr");
     if (!main || !ptr || main.dataset.ptr === "1") return;
     main.dataset.ptr = "1";
-    
-    const TRIGGER = 56;           
-    const MAX_PULL = 76;          
-    const RUBBER = 0.45;          
-    const RING_C = 59.06;         
-    const label = ptr.querySelector("b");
-    const ring = ptr.querySelector(".ptr-ring");
-    const setLabel = (t) => { if (label) label.textContent = t; };
-    const setRing = (prog) => {
+    const TRIGGER = 56;           /* 임계 당김(px) */
+    const MAX_PULL = 76;          /* 최대 고무줄(px) */
+    const RUBBER = 0.45;          /* 고무줄 저항 계수 */
+    const MIN_SPIN_MS = 1200;     /* 손 뗀 뒤 최소 회전 시간(ms) */
+    const setProg = (prog) => {
       const p = Math.max(0, Math.min(1, prog));
       ptr.style.setProperty("--ptr-prog", p.toFixed(3));
-      if (ring) ring.style.strokeDashoffset = (RING_C * (1 - p)).toFixed(2);
     };
     const rubber = (d) => {
       const lin = d * RUBBER;
@@ -11102,7 +10168,6 @@ try {
     let rawDist = 0;
     let armed = false;
     let rafId = 0;
-    
     const ENGAGE = 4;
     const setPull = (px) => {
       main.style.setProperty("--ptr-pull", Math.round(px) + "px");
@@ -11111,20 +10176,14 @@ try {
     const paint = () => {
       rafId = 0;
       if (!pulling) return;
-      
       const eased = rawDist <= 0 ? 0 : rubber(rawDist);
-      if (rawDist > 4) {
-        ptr.classList.add("on");
-        if (!armed && label && label.textContent !== "조금 더 당겨 주세요") setLabel("조금 더 당겨 주세요");
-      }
-      
-      setRing(eased / TRIGGER);
+      if (rawDist > 4) ptr.classList.add("on");
+      setProg(eased / TRIGGER);
       setPull(eased);
       const nowArmed = eased >= TRIGGER;
       if (nowArmed !== armed) {
         armed = nowArmed;
         ptr.classList.toggle("armed", armed);
-        setLabel(armed ? "놓으면 새로고침" : "조금 더 당겨 주세요");
         if (armed) { buzz(9); }
       }
     };
@@ -11133,12 +10192,9 @@ try {
       if (rafId) { (window.cancelAnimationFrame || clearTimeout)(rafId); rafId = 0; }
     };
     main.addEventListener("touchstart", (e) => {
-      
       try { if (window.__prPage && window.__prPage !== "calls") return; } catch (err) {}
-      
       if (e.target && e.target.closest && e.target.closest("#map-canvas")) return;
       if (!e.touches.length) return;
-      
       if (main.scrollTop > 0) return;
       clearTimeout(ptr._doneTimer); clearTimeout(ptr._endTimer); clearTimeout(ptr._outTimer);
       startY = e.touches[0].clientY;
@@ -11150,30 +10206,27 @@ try {
       ptr.style.transition = "none";
       ptr.classList.remove("refreshing", "done", "on", "armed", "ptr143-out");
       main.classList.remove("ptr-hold");
-      setRing(0);
+      setProg(0);
       setPull(0);
     }, { passive: true });
     main.addEventListener("touchmove", (e) => {
       if (!pulling || !e.touches.length) return;
-      
       if (main.scrollTop > 0) {
         pulling = false;
         rawDist = 0;
         cancel();
         ptr.classList.remove("on", "armed");
         setPull(0);
-        setRing(0);
+        setProg(0);
         return;
       }
       const dy = e.touches[0].clientY - startY;
       const dx = Math.abs(e.touches[0].clientX - startX);
       if (dy <= 0) {
-        
-        if (rawDist > 0) { rawDist = 0; engaged = false; cancel(); ptr.classList.remove("on", "armed"); setPull(0); setRing(0); }
+        if (rawDist > 0) { rawDist = 0; engaged = false; cancel(); ptr.classList.remove("on", "armed"); setPull(0); setProg(0); }
         return;
       }
-      if (dx > dy) { pulling = false; engaged = false; rawDist = 0; cancel(); ptr.classList.remove("on", "armed"); setPull(0); setRing(0); return; }
-      
+      if (dx > dy) { pulling = false; engaged = false; rawDist = 0; cancel(); ptr.classList.remove("on", "armed"); setPull(0); setProg(0); return; }
       if (!engaged) {
         if (dy < ENGAGE) return;
         engaged = true;
@@ -11190,7 +10243,6 @@ try {
       ptr.classList.remove("on", "armed");
       ptr.style.transition = "";
       ptr.style.transform = "";
-      
       if (rawDist > 0) {
         main.classList.add("ptr-snap");
         setPull(0);
@@ -11198,52 +10250,41 @@ try {
       }
       engaged = false;
       if (wasArmed) {
-        
+        /* 손 뗀 순간부터 최소 MIN_SPIN_MS(1.2초) 회전을 보장한 뒤 목록 갱신 결과를 반영하고 자연스럽게 닫는다 */
         try { if (navigator.vibrate) navigator.vibrate(9); } catch (err) {}
         ptr.classList.add("refreshing");
-        
         main.classList.add("ptr-hold");
-        setRing(1);
-        setLabel("새 픽을 불러오는 중…");
-        
+        setProg(1);
         clearTimeout(ptr._doneTimer);
         clearTimeout(ptr._endTimer);
         clearTimeout(ptr._outTimer);
         const startedAt = (window.performance && performance.now) ? performance.now() : Date.now();
         let finished = false;
-        const showDone = () => {
+        const closeSoon = () => {
           if (finished) return;
           finished = true;
           const nowMs = (window.performance && performance.now) ? performance.now() : Date.now();
-          const wait = Math.max(0, 320 - (nowMs - startedAt));
-          ptr._doneTimer = setTimeout(() => {
+          /* 타이머 오차를 막기 위해 30ms 여유를 둬 실제 회전 시간이 항상 1200ms 이상이 되게 한다 */
+          const wait = Math.max(0, (MIN_SPIN_MS + 30) - (nowMs - startedAt));
+          ptr._endTimer = setTimeout(() => {
             ptr.classList.remove("refreshing");
-            ptr.classList.add("done");
-            if (ring) ring.style.strokeDashoffset = "";
-            setLabel("새 픽을 불러왔어요");
-            ptr._endTimer = setTimeout(() => {
-              
-              ptr.classList.add("ptr143-out");
-              main.classList.remove("ptr-hold");
-              main.classList.add("ptr-snap");
-              ptr._outTimer = setTimeout(() => {
-                ptr.classList.remove("done", "ptr143-out");
-                main.classList.remove("ptr-snap");
-                setRing(0);
-                setLabel("놓으면 새 픽을 불러와요");
-              }, 340);
-            }, 1100);
+            ptr.classList.add("ptr143-out");
+            main.classList.remove("ptr-hold");
+            main.classList.add("ptr-snap");
+            ptr._outTimer = setTimeout(() => {
+              ptr.classList.remove("ptr143-out");
+              main.classList.remove("ptr-snap");
+              setProg(0);
+            }, 340);
           }, wait);
         };
         let req = null;
         try { if (typeof refreshPicks === "function") req = refreshPicks({ silent: true }); } catch (err) { req = null; }
-        if (req && typeof req.then === "function") req.then(showDone, showDone);
-        else setTimeout(showDone, 480);
+        if (req && typeof req.then === "function") req.then(closeSoon, closeSoon);
+        else setTimeout(closeSoon, 0);
       } else if (rawDist > 10) {
         setPull(0);
-        setRing(0);
-        setLabel("조금 더 당겨서 놓아 주세요");
-        setTimeout(() => { if (!ptr.classList.contains("refreshing") && !ptr.classList.contains("done")) setLabel("놓으면 새 픽을 불러와요"); }, 900);
+        setProg(0);
       }
       rawDist = 0;
     }, { passive: true });
@@ -11254,10 +10295,9 @@ try {
       rawDist = 0;
       ptr.classList.remove("on", "armed");
       setPull(0);
-      setRing(0);
+      setProg(0);
     }, { passive: true });
   }
-
   // ── AI '무게·크기 계산 중...' 0.5초 생각 모션 ────────────
   function aiThinking(el, label) {
     if (!el) return;
@@ -11266,23 +10306,19 @@ try {
   function aiAfterThinking(fn, ms) {
     setTimeout(function () { try { fn(); } catch (e) {} }, typeof ms === "number" ? ms : 500);
   }
-
   function showToast(msg, type, holdMs, nearBar) {
     const el = document.getElementById("toast");
     if (el) el.classList.toggle("near-bar", !!nearBar);
     const txt = document.getElementById("toast-msg");
     const ico = document.getElementById("toast-icon");
-    
     const warn = type === "alert" || type === "warn";
     if (ico) ico.innerHTML = warn ? PICKRUN_ICONS.alert : PICKRUN_ICONS.check || duoMarkup("check", "sm");
     // v4.5.62 (b) 기능적 컬러 위계 — 경고는 레드, 완료는 딥틸, 나머지 안내는 블루
     if (el) {
       el.classList.toggle("is-alert", warn);
       el.classList.toggle("is-ok", ["check", "honey", "arrive", "done"].includes(String(type || "")));
-      
       el.classList.toggle("is-add", String(type || "") === "add");
     }
-    
     const raw = String(msg == null ? "" : msg);
     const cut = raw.indexOf(" · ");
     const two = cut > 0 && raw.length >= 22 && cut <= 40
@@ -11297,7 +10333,6 @@ try {
     }
     if (el) el.classList.toggle("two", two);
     if (!el) return;
-    
     el.classList.remove("in", "out");
     void el.offsetWidth;
     el.classList.add("show", "in");
@@ -11313,7 +10348,6 @@ try {
     return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
   }
 
-  
   function emptySignHtml(o) {
     const d = o || {};
     const icon = d.icon || "search";
@@ -11330,30 +10364,25 @@ try {
       ${acts}
     </div>`;
   }
-
   function skeletonCards(n) {
     return Array.from({ length: n || 3 }, () =>
       '<div class="sk-card"><div class="sk-line w40"></div><div class="sk-line w85"></div><div class="sk-line w65"></div></div>'
     ).join("");
   }
 
-  
   const pickWait = ms => new Promise(r => setTimeout(r, ms));
 
-  
   let splashTimer = null;
   let splashSoundOn = false;
   function splashSeen() {
     try { return sessionStorage.getItem("pickrun_splash") === "1"; } catch (e) { return false; }
   }
 
-  
   function closeSplash(instant) {
     const el = document.getElementById("splash");
     if (!el) return;
     clearTimeout(splashTimer);
     try { sessionStorage.setItem("pickrun_splash", "1"); } catch (e) {}
-    
     el.classList.add("out");
     setTimeout(() => el.classList.add("gone"), instant ? 0 : 130);
   }
@@ -11362,15 +10391,13 @@ try {
     const el = document.getElementById("splash");
     if (!el) return;
     if (splashSeen()) { el.classList.add("gone"); return; }
-    
-    
+
     let reduce = false;
     try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
     if (reduce) {
       splashTimer = setTimeout(() => closeSplash(true), 350);
       return;
     }
-    
     const mark = el.querySelector(".splash-mark");
     if (mark && mark.addEventListener) {
       mark.addEventListener("animationend", () => closeSplash(true), { once: true });
@@ -11378,7 +10405,6 @@ try {
     splashTimer = setTimeout(() => closeSplash(true), 1650);
   }
 
-  
   const WELCOME_KEY = "pickrun_welcome_seen";
   const WELCOME_SNOOZE = "pickrun_welcome_snooze";
   function welcomeTodayKey() {
@@ -11415,7 +10441,6 @@ try {
     try { switchTab("calls"); } catch (e) {}
     setTimeout(function () { try { goMyRoutePicks(); } catch (e) {} }, 220);
   }
-  
   function welcomeVoicePick() {
     closeWelcome(true);
     try { switchTab("request"); } catch (e) {}
@@ -11423,17 +10448,14 @@ try {
   }
   function welcomeBoot() {
     if (!welcomeShouldShow()) return;
-    
     setTimeout(() => showWelcome(), 1450);
   }
 
-  
   function flipCommute() {
     if (typeof courseLocked === "function" && courseLocked()) {
       showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
       return false;
     }
-    
     var flipFrom84 = String((myRoute && myRoute.from) || "").trim();
     var flipTo84 = String((myRoute && myRoute.to) || "").trim();
     if (!flipFrom84 || !flipTo84) {
@@ -11448,8 +10470,7 @@ try {
     try { if (typeof window.prAddrLoading143 === "function") window.prAddrLoading143("flip"); } catch (e) {}
     renderCalls();
     renderMap();
-    
-    
+
     try {
       document.querySelectorAll(".kro-swap, .kr-flip").forEach(function (b) {
         b.classList.remove("spin74");
@@ -11464,7 +10485,6 @@ try {
     return true;
   }
 
-  
   function syncFlipNote74() {
     var box = document.getElementById("kr-flipnote74");
     var t = document.getElementById("kr-flipnote74-t");
@@ -11483,7 +10503,6 @@ try {
     box.classList.toggle("hidden", !show);
   }
 
-  
   function toggleFlash(force) {
     flashPick = typeof force === "boolean" ? force : !flashPick;
     const box = document.getElementById("flash-box");
@@ -11497,14 +10516,12 @@ try {
     if (flashPick) showToast("번개픽 켬 · +1,000원 (픽러너 +800원)", "fast");
     return flashPick;
   }
-
   function toggleWaterproof(on) {
     waterproofPick = typeof on === "boolean" ? on : !waterproofPick;
     const box = document.getElementById("wet-box");
     if (box) box.classList.toggle("on", waterproofPick);
     const cb = document.getElementById("req-waterproof");
     if (cb) cb.checked = waterproofPick;
-    
     if (waterproofPick) { wetWeatherMode = true; wetWeatherAuto = true; }
     else if (wetWeatherAuto) { wetWeatherMode = false; wetWeatherAuto = false; }
     renderWetTip();
@@ -11512,12 +10529,10 @@ try {
     return waterproofPick;
   }
 
-  
   function wetWeatherOn() {
     return !!(waterproofPick || wetWeatherMode);
   }
 
-  
   function activeWeatherTip() {
     const tip = Number(weatherTipAmt) || 0;
     if (!tip) return 0;
@@ -11529,7 +10544,6 @@ try {
     }
     return tip;
   }
-
   function renderWetTip() {
     const bar = document.getElementById("wet-tip");
     if (bar) bar.classList.toggle("hidden", !wetWeatherOn());
@@ -11554,13 +10568,12 @@ try {
     }
     return tip;
   }
-
   function pickWeatherTip(amount) {
     const n = Number(amount);
     const want = n === 1000 ? 1000 : (n === 500 ? 500 : 0);
     const cur = activeWeatherTip();
     const base = cur ? Number(weatherTipBase) : Math.max(3000, Number(selectedPrice) || 3000);
-    const next = (cur === want) ? 0 : want;   
+    const next = (cur === want) ? 0 : want;
     const target = base + next;
     if (target > 500000) {
       showToast("심부름비는 최대 500,000원까지 올릴 수 있어요.", "alert");
@@ -11580,7 +10593,6 @@ try {
     return next;
   }
 
-  
   function toggleWetWeather(force) {
     wetWeatherMode = typeof force === "boolean" ? force : !wetWeatherMode;
     wetWeatherAuto = false;
@@ -11588,9 +10600,7 @@ try {
     if (wetWeatherMode) showToast("오늘 비·눈 · 방수·비닐 포장과 차량 픽을 권해요", "depart");
     return wetWeatherMode;
   }
-
   function pickContact(mode, el) {
-    
     contactMode = (mode === "채팅만" || mode === "조용히 문 앞") ? mode : "부재 시 050 안심통화";
     document.querySelectorAll("#contact-pick-top .cp72-opt, #contact-pick .contact-opt, [data-contact]").forEach(b => {
       const on = b.dataset.contact === contactMode;
@@ -11613,7 +10623,6 @@ try {
     return contactMode;
   }
 
-  
   const PAY_ICON = { pickpay: "bolt", kakaopay: "chat", naverpay: "chat", tosspay: "phone", card: "wallet", bank: "ledger", phone: "device" };
   const PAY_DESC = {
     "신용·체크카드": "카드 결제 1종"
@@ -11635,14 +10644,12 @@ try {
   }
   function renderPayCard() {
     const linked = (payInfo && payInfo.linked) || null;
-    
     setText("pp-method-name", "카드 결제");
     setText("pp-method-sub", "신용·체크카드 1종");
     setText("pw-linked", linked ? linked.masked : "정산 계좌 연결 전");
     renderPayAmounts();
   }
 
-  
   function payDisplayName(name) {
     const n = String(name || "신용·체크카드");
     if (n.indexOf("신용") >= 0 || n.indexOf("카드") >= 0) return "카드 결제";
@@ -11661,7 +10668,6 @@ try {
   function renderPayAmounts() {
     if (typeof requestPayTotal !== "function") return;
     const total = requestPayTotal();
-    
     try { renderPayCouponRow(); } catch (e) {}
     const tip = typeof activeWeatherTip === "function" ? activeWeatherTip() : 0;
     const fee = Math.max(0, Number(selectedPrice) - tip);
@@ -11672,7 +10678,6 @@ try {
     setText("pay-total", won(total));
     setText("confirm-row-fee", won(fee));
     setText("pay-row-fee", won(fee));
-    
     try {
       const comm = Math.round(Number(selectedPrice) * 0.11);
       const net = Number(selectedPrice) - comm;
@@ -11751,7 +10756,6 @@ try {
     renderPayAmounts();
     const row = document.getElementById("pp-link-row");
     if (row) row.classList.add("hidden");
-    
     const t = document.getElementById("pay-terms");
     if (t) t.checked = false;
     syncPayAgree();
@@ -11787,7 +10791,6 @@ try {
       onConfirm: () => doLinkPayAccount(last4, method)
     });
   }
-
   async function doLinkPayAccount(last4, method) {
     const inp = document.getElementById("pp-link-last4");
     try {
@@ -11824,11 +10827,9 @@ try {
     showToast(`결제 수단을 ${payDisplayName(selectedPay)}로 정했어요 · ${payInfo ? "카드 결제창 연결됨" : "카드 결제창 준비 중"}`, "depart");
   }
 
-  
   function openScanPick() {
     const pv = document.getElementById("scan-preview");
     if (pv) { pv.innerHTML = ""; pv.classList.add("hidden"); }
-    
     const ph = document.getElementById("scan-photo-preview");
     if (ph) { ph.removeAttribute("src"); ph.hidden = true; ph.classList.add("hidden"); }
     const fi = document.getElementById("scan-image");
@@ -11852,7 +10853,6 @@ try {
   function scanFromImage(inp) {
     const f = inp && inp.files && inp.files[0];
     if (!f) return;
-    
     const pv = document.getElementById("scan-photo-preview");
     if (pv && /^image\//.test(f.type || "")) {
       const reader = new FileReader();
@@ -11865,7 +10865,6 @@ try {
   async function runScanPick() {
     const ta = document.getElementById("scan-text");
     const text = String((ta && ta.value) || "").trim();
-    
     let imageData = "";
     const pv48 = document.getElementById("scan-photo-preview");
     if (!text && pv48 && !pv48.hidden && /^data:image\//.test(pv48.getAttribute("src") || "")) {
@@ -11907,7 +10906,6 @@ try {
     showToast("캡처에서 채웠어요 · [픽 올리기]만 누르면 돼요", "depart");
     speakPickrun("채팅·거래 캡처로 픽을 채웠어요.");
   }
-  
   function prPasteScan(ev) {
     try {
       const dt = ev && ev.clipboardData;
@@ -11935,7 +10933,6 @@ try {
       }
     } catch (e) {}
   }
-
   async function prScanFromPastedImage(file) {
     if (!file) return;
     const reader = new FileReader();
@@ -11980,7 +10977,6 @@ try {
     };
     reader.readAsDataURL(file);
   }
-
   function applyScanFields(f) {
     if (!f) return;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
@@ -12003,11 +10999,9 @@ try {
       updateFeeGuide();
     }
     updatePriceGuide();
-    
     try { pr48ShowFillNote("scan"); } catch (e) {}
   }
 
-  
   function renderVideoCheck(state) {
     const box = document.getElementById("chat-vc");
     if (!box) return;
@@ -12068,7 +11062,6 @@ try {
     } catch (e) { showToast("확정이 잠깐 끊겼어요.", "alert"); }
   }
 
-  
   function convertToPickPay() {
     const bal = Number(String((document.getElementById("pw-balance") || {}).textContent || "0").replace(/[^0-9]/g, "")) || 0;
     if (bal <= 0) { showToast("전환할 수익이 없어요.", "alert"); return; }
@@ -12088,7 +11081,6 @@ try {
       onConfirm: () => doConvertToPickPay(bal)
     });
   }
-
   async function doConvertToPickPay(bal) {
     try {
       const res = await fetch("api/me/pay-convert", {
@@ -12101,7 +11093,6 @@ try {
     } catch (e) { showToast("전환이 잠깐 끊겼어요.", "alert"); }
   }
 
-  
   function loadNotifSettings() {
     try {
       const raw = localStorage.getItem("pickrun_notif_settings");
@@ -12109,6 +11100,7 @@ try {
         const s = JSON.parse(raw);
         notifSettings = Object.assign(notifSettings, s || {});
       }
+      if (!notifSettings.mode171) notifSettings.mode171 = (notifSettings.push === false ? "off" : (notifSettings.sound === false ? "silent" : "all"));
     } catch (e) {}
     applyNotifSettings();
   }
@@ -12116,10 +11108,8 @@ try {
     try { localStorage.setItem("pickrun_notif_settings", JSON.stringify(notifSettings)); } catch (e) {}
     applyNotifSettings();
   }
-  
   let pickrunAudio = null;
 
-  
   let prAudioUnlocked = false;
   function prUnlockAudio() {
     // v4.5.71 — 앱 전체 100% 무음: AudioContext 생성·무음 버퍼 재생도 하지 않습니다.
@@ -12153,7 +11143,6 @@ try {
     prAudioUnlocked = (pickrunAudio && pickrunAudio.state === "running");
     return prAudioUnlocked;
   }
-  
   (function bindPrAudioUnlock() {
     const EVS = ["pointerdown", "touchstart", "mousedown", "keydown", "click"];
     const opt = { capture: true, passive: true };
@@ -12163,7 +11152,6 @@ try {
     };
     EVS.forEach(function (ev) { try { document.addEventListener(ev, handler, opt); } catch (e) {} });
   })();
-  
   window.PR_SOUND_MASTER71 = false;
   function notifSoundAllowed() {
     if (!window.PR_SOUND_MASTER71) return false;
@@ -12173,15 +11161,12 @@ try {
     return true;
   }
   function pickrunSound(kind) {
-    
     if (window.PR_SOUND_MASTER71 !== true) return false;
     if (!notifSoundAllowed()) return false;
     try { prUnlockAudio(); } catch (e) {}
-    
-    
+
     const plans = {
       pick: { sweep: 0.15, notes: [[880.0, 0.1, 0.075, "triangle"], [1174.66, 0.2, 0.07, "triangle"]], vib: 12 },
-      
       alert: { notes: [[783.99, 0, 0.085], [1046.5, 0.12, 0.07]], vib: 12 },
       tap: { notes: [[880.0, 0, 0.05]], vib: 10 },
       tick: { notes: [[1180.0, 0, 0.016]], vib: 0 },
@@ -12194,7 +11179,6 @@ try {
       if (!pickrunAudio) pickrunAudio = new Ctx();
       if (pickrunAudio.state === "suspended" && pickrunAudio.resume) pickrunAudio.resume();
       const t0 = pickrunAudio.currentTime + 0.01;
-      
       if (plan.sweep) {
         const dur = plan.sweep;
         const len = Math.max(1, Math.floor(pickrunAudio.sampleRate * dur));
@@ -12235,20 +11219,17 @@ try {
       return true;
     } catch (e) { return false; }
   }
-  
-  
-  function playPickDing() { buzz(12); return false; }   
-  function playTalkDing() { buzz(8); return false; }    
-  function playAlertTone() { return false; }  
+
+  function playPickDing() { buzz(12); return false; }
+  function playTalkDing() { buzz(8); return false; }
+  function playAlertTone() { return false; }
   function toggleSoundSetting() {
-    
     window.PR_SOUND_MASTER71 = false;
     notifSettings.sound = false;
     saveNotifSettings();
     if (typeof updateSfxRow === "function") updateSfxRow();
     showToast("소리 없는 버전이에요 · 진동만 울려요", "honey");
   }
-
   function notifQuietNow() {
     if (!notifSettings.dnd) return false;
     const now = new Date();
@@ -12297,7 +11278,6 @@ try {
     setText("sound-sub", notifSettings.sound !== false
       ? "최종 완료·중요 알림 소리와 진동을 켜요"
       : "효과음·진동을 껐어요");
-    
     const pb = document.getElementById("pick-noti-box");
     if (pb) { pb.classList.toggle("on", notifSettings.pick !== false); pb.setAttribute("aria-checked", notifSettings.pick !== false ? "true" : "false"); }
     const cb = document.getElementById("chat-noti-box");
@@ -12309,6 +11289,45 @@ try {
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     updateSfxRow();
+    paintNotifMode171(nsPendingMode171 || notifMode171());
+  }
+  /* v4.5.171 — 알림 설정 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) */
+  let nsPendingMode171 = "";
+  function notifMode171(st) {
+    st = st || (typeof notifSettings !== "undefined" ? notifSettings : null) || {};
+    if (!st.push) return "off";
+    return st.sound === false ? "silent" : "all";
+  }
+  function paintNotifMode171(mode) {
+    const cur = mode || nsPendingMode171 || notifMode171();
+    document.querySelectorAll("#notif-mode-group .ns171-mode").forEach(function (b) {
+      const on = b.getAttribute("data-mode") === cur;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+  }
+  function pickNotifMode171(mode) {
+    if (!/^(all|silent|off)$/.test(String(mode || ""))) return;
+    nsPendingMode171 = mode;
+    paintNotifMode171(mode);
+    buzz(8);
+  }
+  function saveNotifMode171() {
+    const mode = nsPendingMode171 || notifMode171();
+    notifSettings.push = mode !== "off";
+    notifSettings.sound = mode === "all";
+    notifSettings.mode171 = mode;
+    saveNotifSettings();
+    nsPendingMode171 = mode;
+    paintNotifMode171(mode);
+    try {
+      fetch("api/me/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ notif_mode: mode }) }).catch(function () {});
+    } catch (e) {}
+    const msg = mode === "all" ? "알림을 받아요 · 소리와 진동을 함께 울려요"
+      : (mode === "silent" ? "조용히 알림을 받아요 · 소리와 진동을 껐어요" : "알림을 껐어요 · 알림함에는 계속 쌓여요");
+    showToast(msg, mode === "off" ? "depart" : "honey");
+    try { closeModal("notif-settings-modal"); } catch (e) {}
+    buzz(10);
   }
   function toggleNotifSettings() {
     const body = document.getElementById("notif-settings-body");
@@ -12337,15 +11356,39 @@ try {
   }
   function openNotifSettings() { openNotifSettingsModal(); }
 
-  
   function openNotifSettingsModal() {
+    nsPendingMode171 = notifMode171();
     renderKeywordChips();
     applyNotifSettings();
     const m = document.getElementById("notif-settings-modal");
     if (m) m.classList.remove("hidden");
+    /* v4.5.171 — 3단 원탭 선택과 저장 버튼을 시트 맨 위로 (기존 조건·상한 설정은 그 아래 보조 섹션으로) */
+    try {
+      const sb = m && m.querySelector(".sheet-body");
+      const grp = document.getElementById("notif-mode-group");
+      const sv = document.getElementById("ns-save-btn");
+      if (sb && grp && sb.firstChild !== grp) {
+        sb.insertBefore(grp, sb.firstChild);
+        if (sv && sv.parentNode === sb) sb.insertBefore(sv, grp.nextSibling);
+      }
+    } catch (e) {}
     buzz(8);
+    /* v4.5.171 — 서버에 저장된 알림 모드가 있으면 로컬 기록이 없는 첫 방문에만 맞춘다 */
+    try {
+      fetch("api/me/prefs").then(function (r) { return r.json(); }).then(function (d) {
+        const sm = d && d.ok && d.prefs && d.prefs.notif_mode;
+        if (!sm || !/^(all|silent|off)$/.test(String(sm))) return;
+        if (notifSettings && notifSettings.mode171) return;
+        if (sm === notifMode171()) return;
+        notifSettings.push = sm !== "off";
+        notifSettings.sound = sm === "all";
+        notifSettings.mode171 = sm;
+        saveNotifSettings();
+        nsPendingMode171 = sm;
+        paintNotifMode171(sm);
+      }).catch(function () {});
+    } catch (e) {}
   }
-
   function notifKeywords() {
     try {
       const a = JSON.parse(localStorage.getItem("pickrun_notif_keywords") || "[]");
@@ -12426,7 +11469,6 @@ try {
       const data = await res.json();
       if (!data || !data.ok) return;
       const unreadNow = Number(data.unread || 0);
-      
       if (lastUnreadCount >= 0 && unreadNow > lastUnreadCount) {
         try { playAlertTone(); } catch (e) {}
       }
@@ -12445,7 +11487,6 @@ try {
       badge.textContent = n > 99 ? "99+" : String(n);
     }
     if (btn) btn.classList.toggle("has-unread", n > 0);
-    
     setText("notif-sub", n > 0
       ? `읽지 않은 알림 ${n}건${notifSettings.dnd && notifQuietNow() ? " · 방해금지 시간이라 조용히 보관 중" : ""}`
       : "새로운 알림이 오면 바로 알려드릴게요");
@@ -12497,7 +11538,6 @@ try {
     } catch (e) { showToast("잠깐 끊겼어요. 다시 눌러 주세요.", "alert"); }
   }
 
-  
   let faqItems = [];
   async function loadFaq() {
     try {
@@ -12582,7 +11622,6 @@ try {
     loadInquiries();
   }
 
-  
   function checkAuthReady() {
     const age = document.getElementById("auth-age");
     const terms = document.getElementById("auth-terms");
@@ -12594,7 +11633,6 @@ try {
     }
     return ready;
   }
-  
   function markAuthPicked(btn, name) {
     document.querySelectorAll("#auth-modal .auth-3s, #auth-modal .auth-social").forEach(b => b.classList.remove("picked"));
     if (btn && btn.classList) btn.classList.add("picked");
@@ -12609,7 +11647,6 @@ try {
     }
     showToast(`${name} 준비 완료 · [동의하고 입장하기]를 눌러요`, "honey");
   }
-
   function startWithKakao(btn) {
     const age = document.getElementById("auth-age");
     const terms = document.getElementById("auth-terms");
@@ -12644,7 +11681,6 @@ try {
     buzz(14);
   }
 
-  
   let myPrefs = { marketing: false, location: true };
   async function loadPrefs() {
     try {
@@ -12677,7 +11713,6 @@ try {
       myPrefs[kind] ? "honey" : "depart");
   }
   async function openAccountSheet() {
-    
     var accOn84 = !!(myUser && myUser.nickname);
     setText("acc-nick", accOn84 ? myUser.nickname : "로그인 전");
     var accModal84 = document.getElementById("account-modal");
@@ -12691,7 +11726,6 @@ try {
     loadPrefs();
   }
   async function logoutAccount() {
-    
     var req80 = null;
     try {
       req80 = fetch("api/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", keepalive: true });
@@ -12742,7 +11776,6 @@ try {
     } catch (e) { showToast("탈퇴 처리가 잠깐 끊겼어요.", "alert"); }
   }
 
-  
   async function loadBlocks() {
     try {
       const res = await fetch("api/blocks");
@@ -12767,7 +11800,6 @@ try {
     document.getElementById("blocks-modal").classList.remove("hidden");
     loadBlocks();
   }
-  
   let pendingBlock = null;
   function askBlockUser(targetId, nick) {
     if (!targetId) { showToast("차단할 상대를 찾지 못했어요.", "alert"); return; }
@@ -12809,9 +11841,11 @@ try {
     } catch (e) { showToast("해제가 잠깐 끊겼어요.", "alert"); }
   }
 
-  
   const NOTICE_ITEMS = [
-    { t: "v4.5.170 업데이트 · 픽 상세 시트 스크롤 끊김 수정 · 맨 위에서만 당겨 닫기", d: "2026.12.26", n: true,
+    { t: "v4.5.171 업데이트 · 알림 3단 선택 · 무문구 스피너 · 실도로 경로 · 상세·모션 다듬기", d: "2026.12.26", n: true,
+      b: "1) 알림 설정을 알림 받기 · 소리·진동만 끄기 · 알림 끄기 3단 원탭 선택으로 바꿨습니다 — 누른 항목 오른쪽에 체크가 표시되고 아래 저장 버튼으로 한 번에 저장돼요. 방해금지 시간과 키워드 알림은 아래 보조 영역에 그대로 있습니다. 2) 홈 픽 카드의 번개픽 배지를 글자 폭에 딱 맞게 줄여 오늘 중·내일 배지와 같은 비율로 맞췄습니다. 3) 당겨서 새로고침에서 문구와 흰 띠를 없애고 노란 12갈래 방사형 스피너 하나만 돌아가게 했습니다 — 손을 뗀 뒤 1.2초 이상 회전한 다음 목록을 새로 불러오고 자연스럽게 닫힙니다. 4) 도보·300m·가까운순 드롭다운 세 개의 열고 닫는 속도를 0.38초·0.24초 실크 곡선으로 맞추고, 정렬 메뉴는 버튼 오른쪽 모서리에서 펴지게 했습니다. 5) 픽 상세의 마감 시각 상자를 흰 바탕과 얇은 테두리·왼쪽 노란 포인트 띠로 정리하고, 본인인증·안전결제·사진 인증 원형 아이콘 세 개를 연회색 바탕에 차콜 선 아이콘으로 통일했습니다. 6) 탭을 바꿀 때 화면이 34px 아래에서 0.82초 동안 등속에 가깝게 천천히 올라오도록 조정하고, 하단 알약도 0.62초에 맞췄습니다. 7) 픽존 지도에서 건물을 가로지르던 출발·도착 가짜 선을 없앴습니다 — 내 주변 픽에서는 선과 핀을 숨기고 내 위치 점과 반경 원만 보여 주며, 가는 길 픽에서는 무료 실제 도로 경로를 따라 골목을 꺾어 그립니다. 8) 지도 도보 드롭업 메뉴를 더 슬림하게 줄여 지도를 덜 가리게 했습니다.",
+      k: ["알림 3단 선택", "무문구 스피너", "번개픽 배지 축소", "실도로 경로", "상세 톤 통일", "스르륵 탭 모션"] },
+    { t: "v4.5.170 업데이트 · 픽 상세 시트 스크롤 끊김 수정 · 맨 위에서만 당겨 닫기", d: "2026.12.26", n: false,
       b: "1) 픽 상세 시트를 아래로 내려 읽다가 다시 위로 올리려고 손가락을 밑으로 쓸어내릴 때 화면이 툭툭 끊기고 시트가 닫혀 버리던 문제를 고쳤습니다 — 시트가 실제 스크롤 영역이 아니라 바깥 상자만 보고 스크롤 위치를 판단해, 스크롤 대신 닫기 드래그가 함께 걸리던 것이 원인이었습니다. 2) 이제 본문 스크롤이 내려가 있는 동안에는 닫기 드래그가 시작되지 않고 손가락을 따라 본문만 매끄럽게 움직입니다. 3) 맨 위에 올라와 있을 때만 손잡이를 잡고 아래로 당기면 시트가 닫히고, 스크롤이 바깥 화면으로 넘쳐 흔들리지 않도록 고정했습니다. 4) 색·모션·배치·문구는 이전 판과 똑같습니다.",
       k: ["상세 시트 스크롤 수정", "툭툭 끊김 제거", "실수로 닫힘 방지", "맨 위에서만 당겨 닫기", "스크롤 고정", "색·모션 그대로"] },
     { t: "v4.5.169 업데이트 · 홈 카드 배지 떨림 수정 · 멈춤 없는 픽 목록", d: "2026.12.26", n: false,
@@ -13171,7 +12205,6 @@ try {
     document.getElementById("policy-modal").classList.remove("hidden");
   }
 
-  
   let inqPhotoData = "";
   function renderInqFields(fields) {
     const el = document.getElementById("inq-fields");
@@ -13198,13 +12231,10 @@ try {
     reader.readAsDataURL(f);
   }
 
-  
-  
   function heavyHaptic() {
     try { if (navigator.vibrate) navigator.vibrate([15, 45, 22]); } catch (e) {}
   }
 
-  
   function areaOf(text) {
     const s = String(text || "");
     const m = s.match(/([가-힣]{2,4}동)/);
@@ -13217,26 +12247,21 @@ try {
     return s.split(/\s+/).filter(Boolean)[0] || "";
   }
 
-  
   let departPending = null;
   let departRowsBuilder = null;
   let departEtaFn = null;
   let departCarryLock = false;
-
   function departRowHtml(k, v, sub) {
-    
     const isFrom = /출발/.test(String(k || ""));
     const isTo = /도착/.test(String(k || ""));
     const dot = (isFrom || isTo) ? `<i class="dp-dot ${isTo ? "to" : "from"}" aria-hidden="true"></i>` : "";
     return `<div class="dp-row"><span class="dp-k">${dot}${esc(k)}</span><span class="dp-v">${esc(v)}${sub ? `<em>${esc(sub)}</em>` : ""}</span></div>`;
   }
 
-  
   function departEtaNow() {
     const n = typeof departEtaFn === "function" ? Number(departEtaFn()) : 0;
     return Math.max(1, Math.round(n || 0));
   }
-
   function syncDepartTransit() {
     const box = document.getElementById("depart-transit");
     if (!box) return;
@@ -13248,14 +12273,11 @@ try {
       btn.classList.toggle("on", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.disabled = !!departCarryLock && btn.dataset.dtmode !== "car";
-      
       btn.hidden = false;
     });
-    
     const motoNote = document.getElementById("depart-moto-note");
     if (motoNote) motoNote.hidden = transitMode !== "moto";
   }
-
   function setDepartTransit(mode) {
     if (!departPending || !TRANSITS[mode]) return;
     if (departCarryLock && mode !== "car") {
@@ -13268,13 +12290,11 @@ try {
     renderDepartRows();
     buzz(8);
   }
-
   function renderDepartRows() {
     const box = document.getElementById("depart-rows");
     if (!box || typeof departRowsBuilder !== "function") return;
     box.innerHTML = departRowsBuilder().map(r => departRowHtml(r[0], r[1], r[2])).join("");
   }
-
   function openDepartSheet(pending, rows, net, sub, opts) {
     departPending = pending;
     departRowsBuilder = typeof rows === "function" ? rows : () => rows;
@@ -13282,12 +12302,10 @@ try {
     departEtaFn = o.etaMin || null;
     departCarryLock = !!o.carry;
     renderDepartRows();
-    
     const viaEl = document.getElementById("depart-via");
     const viaTxt = document.getElementById("depart-via-text");
     const via = String(o.via || "").trim();
     if (viaTxt) viaTxt.textContent = via;
-    
     if (viaEl) viaEl.hidden = true;
     setText("depart-net", Number(net || 0).toLocaleString() + "원");
     if (sub) setText("depart-sub", sub);
@@ -13298,9 +12316,7 @@ try {
     buzz(8);
   }
 
-  
-  
-  
+
   function courseViaText(list) {
     const items = (list || []).filter(Boolean);
     if (items.length < 2) return "";
@@ -13312,7 +12328,6 @@ try {
       return `${i + 1}. ${pair}`;
     }).join(" → ");
   }
-
   function askDepartPick(id) {
     const c = allCalls.find(x => x.id === id);
     if (!c) return;
@@ -13321,7 +12336,6 @@ try {
     if (guardHighValue(c)) return;
     const p = callParts(c);
     const carry = Number(c.level_carry) === 1;
-    
     if (carry && transitMode !== "car") setTransit("car");
     const net = v565Net(c.price) + (Number(c.flash) ? Number(c.flash_bonus || 800) : 0);
     setText("depart-from-area", shortPlace(c.from_loc));
@@ -13333,7 +12347,6 @@ try {
     ], net, "출발하기 전에 한 번만 확인할게요. 출발하면 경로·순서가 잠겨요.",
       { etaMin: () => pickEtaMinutes(c), carry: carry, via: "" });
   }
-
   function askDepartCourse() {
     const list = courseCalls();
     if (!list.length) { showToast("코스에 담은 픽이 없어요 · + 같이 담기로 담아요", "alert"); return; }
@@ -13355,7 +12368,6 @@ try {
     ], t.net, `${list.length}건 코스로 출발할까요? 출발하면 순서를 바꿀 수 없어요.`,
       { etaMin: () => courseMinutes(transitMode, list), carry: carry, via: courseViaText(list) });
   }
-
   function confirmDepart() {
     const p = departPending;
     if (!p) { closeModal("depart-modal"); return; }
@@ -13363,7 +12375,6 @@ try {
     const go = () => {
       departPending = null;
       closeModal("depart-modal");
-      
       if (p.kind === "course") {
         const cids = Array.isArray(p.ids) ? p.ids.slice() : [];
         startCourse().then(ok => { if (ok === true) showRunnerUndoBar(cids, "course"); });
@@ -13373,7 +12384,6 @@ try {
       acceptCall(p.id).then(ok => { if (ok === true) showRunnerUndoBar([p.id], "pick"); });
       enterDepartLive();
     };
-    
     if (p.kind === "course" && typeof gatherOnDepart61 === "function") {
       let moved = false;
       const t = setTimeout(() => { if (!moved) { moved = true; go(); } }, 420);
@@ -13382,16 +12392,13 @@ try {
     }
     go();
   }
-
   function cancelDepart() {
     departPending = null;
     closeModal("depart-modal");
     showToast("출발을 잠깐 멈췄어요. 준비되면 다시 눌러 주세요.");
   }
 
-  
   let moneyPending = null;
-
   function openMoneyConfirm(cfg) {
     moneyPending = cfg || null;
     if (!cfg) return;
@@ -13404,14 +12411,12 @@ try {
     setText("money-caution", cfg.caution || "누르면 바로 처리돼요. 처리 후에는 되돌릴 수 없어요.");
     const btn = document.getElementById("money-confirm-btn");
     if (btn) btn.textContent = cfg.confirmText || "확인했어요, 진행할게요";
-    
     const linkRow = document.getElementById("money-link-row");
     if (linkRow) linkRow.classList.toggle("hidden", typeof cfg.onLink !== "function");
     const m = document.getElementById("money-modal");
     if (m) m.classList.remove("hidden");
     buzz(8);
   }
-
   function moneyChangeAccount() {
     const cfg = moneyPending || {};
     const link = cfg.onLink;
@@ -13419,13 +12424,11 @@ try {
     closeModal("money-modal");
     if (typeof link === "function") setTimeout(link, 120);
   }
-
   function cancelMoney() {
     moneyPending = null;
     closeModal("money-modal");
     showToast("금액 없이 멈췄어요 · 언제든 다시 신청해요");
   }
-
   function confirmMoney() {
     const cfg = moneyPending;
     moneyPending = null;
@@ -13435,10 +12438,8 @@ try {
     if (cfg && typeof cfg.onConfirm === "function") cfg.onConfirm();
   }
 
-  
   let recentPicks = [];
   let repeatPicked = null;
-
   async function openRepeatPicker() {
     let items = [];
     try {
@@ -13463,7 +12464,6 @@ try {
     const m = document.getElementById("recent-pick-modal");
     if (m) m.classList.remove("hidden");
   }
-
   function pickRecentPick(i) {
     const p = recentPicks[i];
     if (!p) return;
@@ -13471,7 +12471,6 @@ try {
     applyRepeatPick(p);
     closeModal("recent-pick-modal");
   }
-
   function applyRepeatPick(p) {
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
     set("req-from", p.from_loc); set("req-to", p.to_loc); set("req-item", p.item);
@@ -13496,7 +12495,6 @@ try {
     showRepeatConfirm(p);
     brandPulse();
   }
-
   function showRepeatConfirm(p) {
     const el = document.getElementById("repeat-confirm");
     if (!el || !p) return;
@@ -13504,16 +12502,13 @@ try {
     el.classList.add("on");
     try { document.getElementById("route-hero").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
   }
-
   function focusRepeatFields() {
     const el = document.getElementById("req-from");
     try { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); } catch (e) {}
     showToast("출발지·도착지·물품을 고치고 [픽 올리기]를 눌러요");
   }
 
-  
   let publicRoute = { on: false, mine: null, waiting: [] };
-
   function applyPublicRoute(d) {
     publicRoute = Object.assign({ on: false, mine: null, waiting: [] }, d || {});
     const sw = document.getElementById("pub-route-switch");
@@ -13529,7 +12524,6 @@ try {
       : "켜면 동네 단위로만 보여요 · 상세 주소 비공개");
     renderWaitingRunner();
   }
-
   async function loadPublicRoute() {
     try {
       const res = await fetch("api/route/public");
@@ -13537,7 +12531,6 @@ try {
       applyPublicRoute(d);
     } catch (e) {}
   }
-
   async function togglePublicRoute() {
     const wantOn = !publicRoute.on;
     buzz(10);
@@ -13559,16 +12552,13 @@ try {
         : "내가 가는 길 공개를 껐어요. 바로 지웠습니다.");
     } catch (e) { showToast("연결이 잠깐 끊겼어요.", "alert"); }
   }
-
   function nextDepartTime() {
     const d = new Date(Date.now() + 60 * 60 * 1000);
     const hh = String(d.getHours()).padStart(2, "0");
     const mm = String(d.getMinutes() < 30 ? 30 : 0).padStart(2, "0");
     return `${hh}:${mm}`;
   }
-
   let waitingApply = null;
-
   function renderWaitingRunner() {
     const el = document.getElementById("waiting-runner");
     if (!el) return;
@@ -13590,14 +12580,12 @@ try {
     el.dataset.areaTo = best.to_area;
     el.dataset.depart = best.depart || "";
   }
-
   function useWaitingRunner() {
     const el = document.getElementById("waiting-runner");
     if (!el) return;
     const f = el.dataset.areaFrom || "";
     const t = el.dataset.areaTo || "";
     if (!f || !t) return;
-    
     const depart = el.dataset.depart || "";
     waitingApply = { from: f, to: t, depart: depart };
     setText("wr-confirm-sub", `${depart ? "오늘 " + depart + " " : ""}출발 픽러너 동선(${f} → ${t})으로 채울까요?`);
@@ -13616,7 +12604,6 @@ try {
     buzz(10);
   }
 
-  
   function applyWaitingRunner() {
     const p = waitingApply;
     waitingApply = null;
@@ -13634,9 +12621,7 @@ try {
     showToast(`${p.depart ? "오늘 " + p.depart + " " : ""}동선으로 출발·도착 채움 · 주소만 더해요`, "depart");
   }
 
-  
   let favFirstState = null;
-
   function renderFavFirst(cfg) {
     const el = document.getElementById("fav-first");
     if (!el) return;
@@ -13654,7 +12639,6 @@ try {
       : "3분 동안 단골이 먼저 보고, 그 뒤 이웃에게 알려요");
     tickFavFirst();
   }
-
   function tickFavFirst() {
     const el = document.getElementById("fav-first");
     if (!el) return;
@@ -13668,14 +12652,12 @@ try {
     }
     setText("ff-time", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
   }
-
   function syncFavFirstFromCalls() {
     const c = allCalls.find(x => x.owner_id === myUid && x.status === "open" && Number(x.fav_first_until) > 0
       && Number(x.fav_first_until) * 1000 > Date.now());
     if (c) renderFavFirst({ count: Number(c.fav_first_count) || 1, until: Number(c.fav_first_until), nicks: [] });
   }
 
-  
   function toggleTrustAcc() {
     const box = document.getElementById("trust-acc");
     const btn = document.getElementById("trust-acc-btn");
@@ -13686,7 +12668,6 @@ try {
     buzz(8);
     if (open) fillTrustAcc();
   }
-
   function fillTrustAcc() {
     const prof = (myData && myData.profile) || {};
     const bat = prof.battery == null ? 40 : Number(prof.battery);
@@ -13696,14 +12677,12 @@ try {
     setText("ta-match", "3분");
     setText("ta-line", `기본 ${bat}%에서 시작해요. 경고 0~2회는 정상, 3~4회는 주의, 5회를 넘으면 감액 단계예요. 가는 길에 맞는 픽을 위쪽으로 모아 보여 드려요.`);
   }
-
   function goMyPickgo() {
     const box = document.getElementById("trust-acc");
     if (box) box.classList.remove("open");
     switchTab("mypickgo");
   }
 
-  
   const __busyKeys = Object.create(null);
   function busyStart(key) {
     const k = String(key || "default");
@@ -13718,7 +12697,6 @@ try {
     if (on) { el.setAttribute("aria-busy", "true"); el.disabled = true; }
     else { el.removeAttribute("aria-busy"); el.disabled = false; }
   }
-
   const LAST_PICK_KEY = "pickrun_last_sent";
   function saveLastPick(p) {
     if (!p) return;
@@ -13739,8 +12717,7 @@ try {
         }
       }
     } catch (e) {}
-    
-    
+
     const mine = (typeof allCalls !== "undefined" ? allCalls : [])
       .filter(c => c.owner_id === myUid && c.from_loc && c.to_loc);
     if (!mine.length) return null;
@@ -13751,7 +12728,6 @@ try {
       detail_from: c.detail_from || "", detail_to: c.detail_to || ""
     };
   }
-  
   function renderLastPick() {
     const el = document.getElementById("last-pick");
     if (!el) return;
@@ -13766,7 +12742,6 @@ try {
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
     set("req-from", p.from); set("req-to", p.to); set("req-item", p.item);
     set("req-from-detail", p.detail_from); set("req-to-detail", p.detail_to);
-    
     ["req-from-detail-wrap", "req-to-detail-wrap"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.remove("hidden");
@@ -13779,16 +12754,13 @@ try {
     showToast("최근 보낸 픽을 넣었어요 · 금액·시간만 확인해요", "depart");
   }
 
-  
   function bindKeyboardInset() {
     const vv = window.visualViewport;
     if (!vv) return;
-    
-    
+
     let lastKb = -1, raf = 0;
     const apply = () => {
       raf = 0;
-      
       var am = document.getElementById("auth-modal");
       if (am && !am.classList.contains("hidden")) {
         lastKb = 0;
@@ -13806,17 +12778,14 @@ try {
     try { vv.addEventListener("resize", schedule); vv.addEventListener("scroll", schedule); } catch (e) {}
     apply();
   }
-  
-  
-  
+
   function bindFocusScroll() {
     document.addEventListener("focusin", (ev) => {
       const t = ev && ev.target;
       if (!t || !t.tagName) return;
       if (!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-      
       if (t.closest && t.closest("#auth-modal, #consent-modal")) return;
-      if (document.body.classList.contains("kb-open")) return;   
+      if (document.body.classList.contains("kb-open")) return;
       setTimeout(() => {
         try {
           const r = t.getBoundingClientRect();
@@ -13829,9 +12798,7 @@ try {
       }, 260);
     }, true);
   }
-
   document.addEventListener("DOMContentLoaded", () => {
-    
     try { showPage("calls"); } catch (e) {}
     requestAnimationFrame(() => { try { updateTabPill(); } catch (e) {} });
     initSplash();
@@ -13846,17 +12813,12 @@ try {
     renderLiveStrip();
     renderWetTip();
     initPullToRefresh();
-    
     loadPublicRoute();
     try { setInterval(tickFavFirst, 1000); } catch (e) {}
     updateSfxRow();
-    
     if (typeof gpsBoot === "function") setTimeout(gpsBoot, 260);
-    
     if (typeof prPrewarmLocation === "function") prPrewarmLocation();
-    
     if (typeof prStartRunnerSync === "function") setTimeout(prStartRunnerSync, 1200);
-    
     try {
       document.addEventListener("pointermove", trkSlideMove);
       document.addEventListener("pointerup", trkSlideUp);
@@ -13865,27 +12827,21 @@ try {
     bindKeyboardInset();
     bindFocusScroll();
     renderLastPick();
-    
     if (typeof aiTipBoot === "function") aiTipBoot();
-    
     if (typeof welcomeBoot === "function") welcomeBoot();
   });
-
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") { syncMe(); loadNotifications(true); }
   });
 
-  
   let voiceGuideOn = localStorage.getItem("pickrun_voice_guide") === "on";
   let lastVoiceAnswer = "";
   let brandTapTimer = null;
-
   function ttsSupported() {
     return typeof window !== "undefined" && "speechSynthesis" in window
       && typeof window.SpeechSynthesisUtterance === "function";
   }
 
-  
   function brandPulse() {
     const btn = document.getElementById("brand-btn");
     if (!btn || !btn.classList) return;
@@ -13895,7 +12851,6 @@ try {
     clearTimeout(brandTapTimer);
     brandTapTimer = setTimeout(() => btn.classList.remove("tap"), 650);
   }
-
   function speechClean(text) {
     return String(text || "")
       .replace(/<[^>]+>/g, " ")
@@ -13906,8 +12861,6 @@ try {
       .trim();
   }
 
-  
-  
   let koreanVoice = null;
   function pickKoreanVoice() {
     if (koreanVoice) return koreanVoice;
@@ -13924,13 +12877,11 @@ try {
     } catch (e) {}
     return null;
   }
-
   function speakKo(text) {
     if (!text) return false;
     lastVoiceAnswer = String(text);
     if (!voiceGuideOn) return false;
-    
-    
+
     const sheet = document.getElementById("voice-sheet");
     if (sheet) sheet.classList.add("v-speaking");
     speakCloud(text).then(ok => {
@@ -13940,7 +12891,6 @@ try {
     return true;
   }
 
-  
   let ttsCloudCache = null;
   async function speakCloud(text) {
     // v4.5.71 — 앱 전체 100% 무음: 서버 음성(TTS) 재생도 막습니다.
@@ -13964,24 +12914,19 @@ try {
       return true;
     } catch (e) { return false; }
   }
-
   function setVoiceFallbackNote() {
     const note = document.getElementById("v-note");
     if (note) note.textContent = "고급 음성 API 키가 연결되면 자연스러운 음성으로 읽어 드려요. 지금은 글로만 안내합니다(기계음 0).";
   }
-
   function stopVoice() {
     try { if (ttsSupported()) window.speechSynthesis.cancel(); } catch (e) {}
     const sheet = document.getElementById("voice-sheet");
     if (sheet) sheet.classList.remove("v-speaking");
   }
 
-  
-  
   function announcePick(text) {
     return false;
   }
-
   function updateVoiceGuideButton() {
     const btn = document.getElementById("v-mute-btn");
     const st = document.getElementById("v-status");
@@ -13994,7 +12939,6 @@ try {
         : (ttsSupported() ? "음성 안내 켜짐 · 한국어(ko-KR)" : "이 브라우저는 음성 미지원 · 글로 안내해요");
     }
   }
-
   function toggleVoiceGuide() {
     voiceGuideOn = !voiceGuideOn;
     try { localStorage.setItem("pickrun_voice_guide", voiceGuideOn ? "on" : "off"); } catch (e) {}
@@ -14005,7 +12949,6 @@ try {
     brandPulse();
   }
 
-  
   function prEmphasize(text) {
     let html = esc(String(text || ""));
     html = html.replace(/(\d[\d,]*\s?원)/g, "<strong class=\"pr-em\">$1</strong>");
@@ -14016,7 +12959,6 @@ try {
     html = html.replace(/\n/g, "<br>");
     return html;
   }
-
   function appendVoiceMsg(text, who) {
     const log = document.getElementById("voice-log");
     if (!log) return;
@@ -14028,7 +12970,6 @@ try {
     log.scrollTop = log.scrollHeight;
   }
 
-  
   const VOICE_EXTRA_RULES = [
     { keys: ["내가 가는 길만", "내 가는 길만", "내가 가는 길", "골라"], answer: "내가 가는 길만 보기는 픽 잡기 화면 아래 [지금 뜬 픽] 필터 줄의 [내가 가는 길]을 누르면 켜져요.\n내가 가는 길 위에 있는 픽만 남기고, 우회 시간이 짧은(+N분) 순서로 보여드려요. 추천 카드에는 내가 가는 길 추천 배지가 붙어요." },
     { keys: ["신뢰 점수", "신뢰", "경고"], answer: "신뢰 점수는 가입 직후 50점에서 시작해요. 안전하게 전달할수록 올라가고 95점 이상이면 우수 픽러너예요.\n경고가 0~2회면 정상, 3~4회면 주의, 5회를 넘으면 감액 단계로 표시돼요.\n진행 중인 픽의 이동수단·도착 시간은 본인과 그 맡기는 분에게만 보여요." },
@@ -14037,7 +12978,6 @@ try {
     { keys: ["물건값", "착불", "대신 결제", "입금"], answer: "픽런은 물건값·선입금 거래에 전혀 관여하지 않아요. 운송 심부름만 중개해요.\n착불·대신 결제·현금 받아 오기·입금 대기 같은 표현이 들어가면 등록 자체가 차단돼요." },
     { keys: ["음성", "도우미", "말로"], answer: "상단 왼쪽 픽런 로고를 누르면 저를 불러요. 질문 버튼을 누르거나 직접 적으면 한국어 음성으로 바로 안내해요.\n음성 끄기·다시 듣기 버튼도 있고, 음성을 지원하지 않는 브라우저는 글로만 안내해요." }
   ];
-
   function voiceAnswer(q) {
     const s = String(q || "").toLowerCase();
     for (const rule of VOICE_EXTRA_RULES) {
@@ -14045,17 +12985,14 @@ try {
     }
     return botAnswer(q);
   }
-
   function openVoiceHelper() {
     const modal = document.getElementById("voice-modal");
     if (!modal) return;
     modal.classList.remove("hidden");
-    
     const bubble = document.getElementById("brand-bubble");
     if (bubble) bubble.classList.remove("show");
     try { localStorage.setItem("pickrun_ai_tip", "1"); } catch (e) {}
     brandPulse();
-    
     playTalkDing();
     buzz(10);
     const log = document.getElementById("voice-log");
@@ -14068,7 +13005,6 @@ try {
     syncVoiceKeyState();
   }
 
-  
   //  GET /api/tts 가 configured=true 로 답하는 배포에서만 자동으로 다시 보여 줍니다.
   let ttsKeyConfigured = null;
   async function syncVoiceKeyState() {
@@ -14082,7 +13018,6 @@ try {
     }
     applyVoiceKeyState();
   }
-
   function applyVoiceKeyState() {
     const on = ttsKeyConfigured === true;
     ["v-mute-btn", "v-replay-btn", "v-status", "v-note"].forEach(id => {
@@ -14090,14 +13025,12 @@ try {
       if (el) el.classList.toggle("hidden", !on);
     });
   }
-
   function closeVoiceHelper() {
     stopVoice();
     aiFace("idle");
     closeModal("voice-modal");
   }
 
-  
   function renderVoiceActions(actions) {
     const box = document.getElementById("voice-actions");
     if (!box) return;
@@ -14109,7 +13042,6 @@ try {
     }).join("");
     box.hidden = false;
   }
-
   function runAiAction(kind, item) {
     buzz(12);
     closeVoiceHelper();
@@ -14118,7 +13050,6 @@ try {
       setTimeout(function () { try { gotoRoutePicks(); } catch (e) {} }, 260);
       return;
     }
-    
     switchTab("request");
     if (item) {
       setTimeout(function () { prefillAiItem(item); }, 280);
@@ -14126,7 +13057,6 @@ try {
       showToast("출발·도착·물건만 넣으면 픽러너가 바로 잡아요", "fast");
     }
   }
-
   function prefillAiItem(item) {
     const el = document.getElementById("req-item");
     if (!el) return;
@@ -14137,14 +13067,12 @@ try {
       try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
     }
     if (label === "케이크" || label === "꽃" || label === "꽃다발") {
-      
       if (typeof toggleLevelCarry === "function") { try { toggleLevelCarry(true, { silent: true }); } catch (e) {} }
     }
     try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
     if (el.focus) { try { el.focus({ preventScroll: true }); } catch (e) {} }
     showToast(`${label} 픽 올리기 · 출발·도착만 넣으면 돼요`, "fast");
   }
-
   function askVoice(q) {
     const text = String(q || "").trim();
     if (!text) return;
@@ -14157,13 +13085,11 @@ try {
       aiFace("idle");
       renderVoiceActions(PR_AI.actions);
       if (!speakKo(answer)) {
-        
         updateVoiceGuideButton();
       }
     }).catch(function () { aiFace("idle"); });
     brandPulse();
   }
-
   function sendVoiceMsg() {
     const inp = document.getElementById("voice-input");
     if (!inp) return;
@@ -14172,7 +13098,6 @@ try {
     inp.value = "";
     askVoice(q);
   }
-
   function replayVoice() {
     if (!lastVoiceAnswer) { showToast("다시 들려드릴 안내가 없어요. 먼저 질문해 주세요.", "alert"); return; }
     if (!voiceGuideOn) {
@@ -14185,7 +13110,6 @@ try {
     brandPulse();
   }
 
-  
   let aiFaceTimer = 0;
   function aiFace(mode) {
     try {
@@ -14196,11 +13120,9 @@ try {
     if (wave) wave.classList.toggle("on", mode === "listen" || mode === "think");
     setText("v-ai-state", mode === "listen" ? "듣는 중" : (mode === "think" ? "생각하는 중" : ""));
     if (aiFaceTimer) { clearTimeout(aiFaceTimer); aiFaceTimer = 0; }
-    
     if (mode === "think") aiFaceTimer = setTimeout(() => aiFace("idle"), 12000);
   }
 
-  
   function aiTipBoot() {
     const bubble = document.getElementById("brand-bubble");
     if (!bubble) return;
@@ -14216,30 +13138,25 @@ try {
     }, 1800);
   }
 
-  
   let aiRec = null, aiRecStream = null, aiRecChunks = [], aiRecTimer = 0, aiRecCancel = false;
-
   function aiMicPaint(on) {
     const btn = document.getElementById("v-talk-btn");
     if (!btn) return;
     btn.classList.toggle("rec", !!on);
     btn.setAttribute("aria-label", on ? "녹음 끝내기" : "말로 묻기");
   }
-
   function aiRecCleanup() {
     if (aiRecTimer) { clearTimeout(aiRecTimer); aiRecTimer = 0; }
     if (aiRecStream) { try { aiRecStream.getTracks().forEach(t => t.stop()); } catch (e) {} aiRecStream = null; }
     aiRec = null;
     aiMicPaint(false);
   }
-
   function aiNoMic(message) {
     aiFace("idle");
     showToast(message || "마이크를 열 수 없어요 · 아래 입력칸에 글로 적어 주세요", "alert");
     const inp = document.getElementById("voice-input");
     if (inp && inp.focus) { try { inp.focus(); } catch (e) {} }
   }
-
   async function startAiRecording() {
     if (aiRec) { stopAiRecording(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
@@ -14280,7 +13197,6 @@ try {
     showToast("듣고 있어요 · 말을 마치면 [마이크]를 다시 눌러요", "talk");
     aiRecTimer = setTimeout(() => { if (aiRec) stopAiRecording(); }, 12000);
   }
-
   function stopAiRecording() {
     if (!aiRec) return;
     aiFace("think");
@@ -14288,7 +13204,6 @@ try {
     if (aiRecTimer) { clearTimeout(aiRecTimer); aiRecTimer = 0; }
   }
 
-  
   async function blobToWavBase64(blob) {
     const arr = await blob.arrayBuffer();
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -14334,7 +13249,6 @@ try {
     try { ctx.close(); } catch (e) {}
     return out;
   }
-
   async function sendAiRecording(blob) {
     aiFace("think");
     const b64 = await blobToWavBase64(blob);
@@ -14362,13 +13276,10 @@ try {
       showToast("연결이 잠깐 끊겼어요 · 글로 적어 주시면 답해요", "alert");
     }
   }
-
   function startVoiceInput() {
-    
     if (typeof openVoicePill === "function") { openVoicePill("ai"); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      
       startAiRecording();
       return;
     }
@@ -14381,13 +13292,11 @@ try {
       rec.onresult = (e) => {
         const said = e.results[0][0].transcript;
         const inp = document.getElementById("voice-input");
-        
         if (inp) inp.value = "";
         aiFace("think");
         askVoice(said);
       };
       rec.onerror = (ev) => {
-        
         const code = String((ev && ev.error) || "");
         aiFace("idle");
         if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture" || code === "network") {
@@ -14407,7 +13316,6 @@ try {
     }
   }
 
-  
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) brandPulse();
@@ -14418,14 +13326,12 @@ try {
     if (!btn || btn.id === "brand-btn") return;
     brandPulse();
   });
-
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     });
   }
 
-  
   const COMMISSION_RATE = 0.11;
   const PICKER_SHARE_PCT = 89;
   const MIN_FEE = 3000;
@@ -14435,7 +13341,6 @@ try {
     { key: "door", label: "문 앞에 뒀어요" }
   ];
 
-  
   function pickSite(el, kind, value) {
     const map = { handoff: "#handoff-chips", elevator: "#elevator-chips", vehicle: "#vehicle-chips" };
     const cur = kind === "handoff" ? siteHandoff : kind === "elevator" ? siteElevator : siteVehicle;
@@ -14446,10 +13351,7 @@ try {
     else siteVehicle = next;
   }
 
-  
-  
   const PR_PLACE_SUF = /(동|읍|면|리|구|시|아파트|마을|단지|정문|후문|경비실|관리실|역|병원|마트|편의점|약국|카페|식당|학교|은행|빵집|세탁소|출구|입구)$/;
-  
   const PR_KOR_DIGITS = { "영": 0, "공": 0, "일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9 };
   function prKorAmount(token) {
     const t = String(token || "").replace(/[,\s]/g, "");
@@ -14511,14 +13413,12 @@ try {
     work = work.replace(/\s*(?:→|->)\s*/g, " 에서 ");
     work = work.replace(/^(픽런아|픽런|저기|혹시)\s*/, "").trim();
     work = work.replace(/\s*(?:부탁해요|부탁드려요|부탁해|부탁|해주세요|해줘|해 줘|보내줘|보내 줘|전달해줘|전달해 줘|갖다줘|갖다 줘|주세요)$/g, "").trim();
-    
     const m = work.match(/^(.{1,40}?)(?:에서|부터)\s*(.{1,80})$/);
     let rest = work;
     if (m) {
       out.from_loc = prStripItemFromPlace(prStripVerbs(m[1].trim())).slice(0, 40);
       rest = m[2].trim();
     }
-    
     let toPart = "", tail = "";
     const dot = rest.split(/\s*[·ㆍ]\s*/).map(s => s.trim()).filter(Boolean);
     if (dot.length >= 2) {
@@ -14567,19 +13467,16 @@ try {
     if (kg) out.weight_kg = Number(kg[1]);
     return out;
   }
-
   /* ── v4.5.37 음성 픽 — 실시간 파형 · Gemini 정리 · 음성 확인
      v4.5.43 (1) 카톡 인앱 브라우저처럼 SpeechRecognition이 막힌 곳에서도
      마이크 녹음(MediaRecorder) → 16kHz WAV → /api/ai/voice 으로 100% 받아 적습니다.
      열리자마자 띳 시작음 + 실제 마이크 음량 파형 + 1.5초 무음 자동 마감 → 폼 자동 입력. ── */
   let vpRec = null, vpStream = null, vpCtx = null, vpRaf = 0, vpParsed = null, vpUndoId = null, vpUndoTimer = null;
   let vpRecorder = null, vpRecChunks = [], vpSpeechHeard = false, vpLastLoud = 0, vpSilenceTimer = 0, vpBusy = false, vpSrDead = false, vpCancelled = false;
-  
-  
+
   const VP_SILENCE_MS = 3000;
   let vpSrRestarts = 0, vpLastResultAt = 0, vpSrFinal = false;
 
-  
   function vpChime() {
     // v4.5.71 — 앱 전체 100% 무음: 말로 하기 시작음도 재생하지 않습니다.
     return false;
@@ -14603,17 +13500,14 @@ try {
     } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
   }
-
   function vpBuildWave() {
     const w = document.getElementById("vp-wave");
     if (w && w.dataset.built !== "1") {
       w.innerHTML = Array.from({ length: 26 }, () => "<i></i>").join("");
       w.dataset.built = "1";
     }
-    
     try { vpPillBuild(); } catch (e) {}
   }
-
   function vpWaveIdle() {
     const w = document.getElementById("vp-wave");
     if (w) {
@@ -14626,7 +13520,6 @@ try {
       [].forEach.call(pw.children, (b) => { b.style.height = "8px"; });
     }
   }
-
   function vpWaveStop() {
     if (vpRaf) { cancelAnimationFrame(vpRaf); vpRaf = 0; }
     if (vpStream) { try { vpStream.getTracks().forEach((t) => t.stop()); } catch (e) {} vpStream = null; }
@@ -14634,7 +13527,6 @@ try {
     vpWaveIdle();
   }
 
-  
   async function vpWaveStart() {
     vpBuildWave();
     const w = document.getElementById("vp-wave");
@@ -14648,7 +13540,6 @@ try {
         const h = 7 + level * shape * 44 * (0.6 + Math.random() * 0.8);
         b.style.height = Math.max(7, Math.round(h)) + "px";
       });
-      
       try { vpPillPaint(level); } catch (e) {}
     };
     try {
@@ -14666,7 +13557,6 @@ try {
         let sum = 0;
         for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
         const rms = Math.sqrt(sum / buf.length);
-        
         if (rms > 0.012) { vpLastLoud = Date.now(); if (rms > 0.03) vpSpeechHeard = true; }
         paint(Math.min(1, rms * 7.5));
         vpRaf = requestAnimationFrame(tick);
@@ -14682,12 +13572,10 @@ try {
       tick();
     }
   }
-
   function vpSetResult(msg) {
     const el = document.getElementById("pick-voice-result");
     if (el) el.textContent = msg;
   }
-
   function vpSetListening(on) {
     const l = document.getElementById("vp-listen");
     if (l) l.style.display = on ? "flex" : "none";
@@ -14695,7 +13583,6 @@ try {
     if (sp) sp.style.display = on ? "none" : sp.dataset.on === "1" ? "flex" : "none";
   }
 
-  
   function line53Rec61(on) {
     const form = document.getElementById("line53-form");
     const mic = document.getElementById("l53-mic");
@@ -14713,11 +13600,9 @@ try {
     if (on) { try { form.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
   }
   try { window.line53Rec61 = line53Rec61; } catch (e) {}
-
   let vpStopped61 = false;
   function startPickVoice() {
-    
-    
+
     const wrap = document.getElementById("vpill-wrap");
     if (vpPillMode === "pick" && wrap && !wrap.classList.contains("hidden")) {
       if (vpStopped61) { try { vpStopped61 = false; closeVoicePill(true); } catch (e) {} }
@@ -14725,11 +13610,9 @@ try {
       return;
     }
     vpStopped61 = false;
-    
     openVoicePill("pick");
   }
 
-  
   function startPickVoiceSheet() {
     const modal = document.getElementById("pick-voice-modal");
     if (modal) modal.classList.remove("hidden");
@@ -14747,14 +13630,11 @@ try {
     vpSetResult("편하게 말해 보세요 · “마전동에서 마산동 103동 앞으로 케이크 보내줘”");
     const inp = document.getElementById("pick-voice-input");
     if (inp) inp.value = "";
-    
     const doneBtn = document.getElementById("vp-done");
     if (doneBtn) { doneBtn.classList.remove("hidden"); doneBtn.textContent = "말 다 했어요 · 바로 적기"; }
-    
     try { vpChime(); } catch (e) {}
     vpListenStart();
   }
-
   /* v4.5.43 (1) 마이크 녹음(MediaRecorder) → /api/ai/voice 받아쓰기 폴백.
      카톡 인앱 브라우저처럼 SpeechRecognition이 없는 곳에서도 실제로 듣고 적습니다. */
   function vpRecStart() {
@@ -14770,7 +13650,6 @@ try {
     try { vpRecorder.start(); } catch (e) { vpRecorder = null; return false; }
     return true;
   }
-
   function vpRecStop() {
     const rec = vpRecorder;
     vpRecorder = null;
@@ -14788,41 +13667,34 @@ try {
     });
   }
 
-  
   function vpWatchSilence() {
     if (vpSilenceTimer) clearInterval(vpSilenceTimer);
     const t0 = Date.now();
     vpSilenceTimer = setInterval(function () {
       if (vpBusy) return;
       const now = Date.now();
-      
       if (now - t0 > 30000) { vpAutoFinish(); return; }
-      
       if (document.hidden) { vpAutoFinish(); return; }
       if (!vpSpeechHeard) {
         if (now - t0 > 12000) vpAutoFinish();
         return;
       }
-      
-      
+
       const usingSR = !!(vpRec && !vpSrDead);
       const lastSignal = usingSR ? (vpLastResultAt || vpLastLoud) : vpLastLoud;
       if (now - lastSignal > VP_SILENCE_MS) vpAutoFinish();
     }, 180);
   }
-
   function vpHeardText() {
     const inp = document.getElementById("pick-voice-input");
     const t = String((inp && inp.value) || "").trim();
     if (t.indexOf("듣고 있어요") >= 0 || t.indexOf("편하게 말해") >= 0) return "";
     return t;
   }
-
   function vpAutoFinish() {
     if (vpBusy) return;
     vpFinishListening(vpHeardText());
   }
-
   async function vpStopAll() {
     if (vpSilenceTimer) { clearInterval(vpSilenceTimer); vpSilenceTimer = 0; }
     if (vpRec) {
@@ -14835,7 +13707,6 @@ try {
     return blob;
   }
 
-  
   function vpCancel() {
     vpCancelled = true;
     if (vpSilenceTimer) { clearInterval(vpSilenceTimer); vpSilenceTimer = 0; }
@@ -14850,7 +13721,6 @@ try {
     const doneBtn = document.getElementById("vp-done");
     if (doneBtn) doneBtn.classList.add("hidden");
   }
-
   async function vpListenStart() {
     vpSpeechHeard = false;
     vpLastLoud = Date.now();
@@ -14861,7 +13731,6 @@ try {
     vpSrFinal = false;
     const inp0 = document.getElementById("pick-voice-input");
     if (inp0) inp0.value = "";
-    
     try { await vpWaveStart(); } catch (e) {}
     const recording = vpRecStart();
     vpWatchSilence();
@@ -14877,8 +13746,8 @@ try {
       const rec = new SR();
       vpRec = rec;
       rec.lang = "ko-KR";
-      rec.interimResults = true;   
-      rec.continuous = true;       
+      rec.interimResults = true;
+      rec.continuous = true;
       rec.maxAlternatives = 1;
       rec.onresult = (e) => {
         let txt = "";
@@ -14892,7 +13761,6 @@ try {
         const inp = document.getElementById("pick-voice-input");
         if (inp) inp.value = txt;
         vpSetResult(txt || "듣고 있어요…");
-        
         if (txt) {
           try { vpPillCap(txt); } catch (err) {}
           if (vpPillMode === "pick") {
@@ -14903,7 +13771,6 @@ try {
         if (final) vpSrFinal = true;
       };
       rec.onerror = (ev) => {
-        
         const code = String((ev && ev.error) || "");
         vpSrDead = true;
         if (code === "no-speech" || code === "aborted") return;
@@ -14918,7 +13785,6 @@ try {
       };
       rec.onend = () => {
         if (vpBusy || vpParsed) return;
-        
         const sheetEl = document.getElementById("pick-voice-modal");
         const sheetOpen = !!(sheetEl && !sheetEl.classList.contains("hidden"));
         if (vpPillMode === "" && !sheetOpen) return;
@@ -14945,7 +13811,6 @@ try {
     }
   }
 
-  
   function vpManualDone() {
     const clean = vpHeardText();
     if (!clean) {
@@ -14956,7 +13821,6 @@ try {
     buzz(16);
     vpFinishListening(clean);
   }
-
   async function vpFinishListening(text) {
     if (vpBusy) return;
     vpBusy = true;
@@ -14967,18 +13831,15 @@ try {
     let blob = null;
     try { blob = await vpStopAll(); } catch (e) {}
     if (!blob && vpPillBlob) blob = vpPillBlob;
-    
     if (vpCancelled) { vpCancelled = false; vpBusy = false; return; }
     vpSetListening(false);
     vpWaveStop();
     try { playPickDing(); } catch (e) {}
     buzz(12);
-    
     if (vpPillMode) {
       const mode = vpPillMode;
       vpPillBlob = null;
       vpBusy = false;
-      
       await vpPillApply(mode, typed, blob);
       return;
     }
@@ -14990,7 +13851,6 @@ try {
       await applyPickVoiceInput(typed);
       return;
     }
-    
     if (blob && blob.size > 1200) {
       setText("vp-sub", "AI가 받아 적고 있어요…");
       const heard = await vpTranscribe(blob);
@@ -15011,7 +13871,6 @@ try {
     vpSetResult("녹음이 너무 짧았어요 · [다시 말하기]로 한 번 더 말해 주세요");
     showToast("녹음이 너무 짧았어요 · 다시 말해 주세요", "alert");
   }
-
   // 16kHz WAV → /api/ai/voice가 받아 적은 글씨(text)를 돌려줍니다.
   async function vpTranscribe(blob) {
     try {
@@ -15031,11 +13890,9 @@ try {
     }
   }
 
-  
   let vpPillMode = "";
   let vpPillBlob = null;
   let vpPillTyped = "";
-
   function vpPillBuild() {
     const w = document.getElementById("vpill-wave");
     if (!w || w.dataset.built === "1") return;
@@ -15061,7 +13918,6 @@ try {
     const el = document.getElementById(id);
     if (el) el.style.opacity = on ? "1" : "0.42";
   }
-
   function openVoicePill(mode) {
     const wrap = document.getElementById("vpill-wrap");
     if (!wrap) { if (mode === "pick") startPickVoiceSheet(); return; }
@@ -15070,7 +13926,6 @@ try {
     vpPillTyped = "";
     vpPillBuild();
     wrap.classList.remove("hidden");
-    
     vpStopped61 = false;
     if (vpPillMode === "pick") { try { line53Rec61(true); } catch (e) {} }
     const w = document.getElementById("vpill-wave");
@@ -15092,7 +13947,6 @@ try {
     vpListenStart();
     buzz(8);
   }
-
   function closeVoicePill(cancel) {
     const wrap = document.getElementById("vpill-wrap");
     if (wrap) wrap.classList.add("hidden");
@@ -15107,7 +13961,6 @@ try {
     vpPillTyped = "";
   }
 
-  
   async function voicePillStop() {
     if (vpBusy) return;
     buzz(10);
@@ -15122,7 +13975,6 @@ try {
     vpPillCap(typed ? typed : "다 들었어요 · [↑]를 누르면 바로 정리해요");
   }
 
-  
   function voicePillSend() {
     if (vpBusy) return;
     const typed = vpPillTyped || vpHeardText();
@@ -15130,7 +13982,6 @@ try {
     vpFinishListening(typed);
   }
 
-  
   async function vpVoicePickOnce(blob) {
     try {
       const b64 = await blobToWavBase64(blob);
@@ -15146,7 +13997,6 @@ try {
     } catch (e) { return null; }
   }
 
-  
   let vpBusyTimer = 0;
   function vpPillBusy(on) {
     if (typeof prFabBusy === "function") prFabBusy(!!on, "말씀 정리 중");
@@ -15169,7 +14019,6 @@ try {
       if (i >= steps.length - 1 && vpBusyTimer) { clearInterval(vpBusyTimer); vpBusyTimer = 0; }
     }, 400);
   }
-
   async function vpPillApply(mode, typed, blob) {
     let text = String(typed || "").trim();
     let parsed = null;
@@ -15196,11 +14045,9 @@ try {
       }
       return await vpPillApplyRoute(text, parsed);
     } finally {
-      
       if (ok) setTimeout(function () { try { closeVoicePill(false); } catch (e) {} }, 60);
     }
   }
-
   async function vpPillParse(text) {
     try {
       const res = await fetch("api/voice-parse", {
@@ -15211,15 +14058,12 @@ try {
     } catch (e) {}
     try { return voiceParseLocal(text); } catch (e) { return null; }
   }
-
   async function vpPillApplyRoute(text, parsed) {
     const p = parsed || await vpPillParse(text);
-    
-    
+
     const to = String((p && p.to_loc) || "").trim();
     const from = String((p && p.from_loc) || "").trim();
     if (!to) {
-      
       showToast("도착지를 못 알아들었어요 · 직접 골라 주세요", "alert", 2600);
       try { openAddrFull("rto"); } catch (e) {}
       return;
@@ -15229,11 +14073,9 @@ try {
     try { persistRoute(); } catch (e) {}
     try { renderRouteBar(); } catch (e) {}
     try { krSyncHead(); } catch (e) {}
-    
     if (window.prRouteBoost) window.prRouteBoost({ scroll: false });
     else renderCalls();
     buzz(14);
-    
     let n = 0;
     try { n = allCalls.filter(c => c.status === "open").filter(routeMatch).length; } catch (e) { n = 0; }
     const head = (() => {
@@ -15243,7 +14085,6 @@ try {
     if (n > 0) showRouteStrip(`가는 길 픽 ${n}건을 위쪽으로 모았어요`);
     else showRouteStrip(`${head} · 지금은 이 길 위에 픽이 없어요`);
   }
-
   async function vpPillApplyPick(text, parsed) {
     const p = parsed || await vpPillParse(text);
     if (!p || (!p.from_loc && !p.to_loc)) {
@@ -15255,17 +14096,14 @@ try {
     try { switchTab("request"); } catch (e) {}
     setTimeout(function () { try { flashPickFields(); } catch (e) {} }, 140);
     brandPulse();
-    
     showToast("출발·도착·물건 채움 · [픽 올리기]만 누르면 돼요", "honey", 3000);
   }
 
-  
   function startReqVoice(which) {
     window.__vpAddrTarget = which === "from" ? "from" : "to";
     switchTab("request");
     openVoicePill("addr");
   }
-
   async function vpPillApplyAddr(text, parsed) {
     const which = window.__vpAddrTarget === "from" ? "from" : "to";
     const p = parsed || null;
@@ -15283,7 +14121,6 @@ try {
     buzz(12);
     showToast(`${which === "from" ? "출발지" : "도착지"} 후보를 띄웠어요 · 맞는 곳을 눌러 주세요`, "honey", 2600);
   }
-
   function vpCardHtml(p) {
     const when = String(p.when || p.deadline || "").trim() || "지금 바로";
     const recv = String(p.receiver || "").trim() || "본인";
@@ -15293,7 +14130,6 @@ try {
       rows: [p.item || "물건", recv, when, price],
     };
   }
-
   function vpRenderCard(p) {
     vpParsed = p;
     const card = document.getElementById("vp-card");
@@ -15317,7 +14153,6 @@ try {
     if (askEl) askEl.textContent = okRoute ? "가는 길 픽러너에게 부탁할까요?" : "한 번 더 말해 볼까요?";
     const rows = document.getElementById("vp-card-rows");
     if (rows) {
-      
       rows.innerHTML =
         `<div class="vp-chips">` +
         `<button type="button" class="vp-chip" onclick="vpJumpField('from')"><i>출발</i><b>${esc(String(p.from_loc || "못 알아들었어요"))}</b></button>` +
@@ -15331,13 +14166,11 @@ try {
     if (ask) ask.classList.remove("hidden");
     const btns = document.getElementById("vp-btns");
     if (btns) btns.classList.remove("hidden");
-    
     const spoken = `${info.v} · ${info.rows.filter(Boolean).join(", ")}. 가는 길 픽러너에게 부탁할까요?`;
     try { speakPickrun(spoken); } catch (e) {}
     const sp = document.getElementById("vp-speak");
     if (sp) { sp.dataset.on = "1"; sp.style.display = "flex"; }
   }
-
   function retryVoicePick() {
     const card = document.getElementById("vp-card");
     if (card) card.classList.add("hidden");
@@ -15350,7 +14183,6 @@ try {
     vpSetResult("다시 말해 주세요 · 듣고 있어요");
     vpListenStart();
   }
-
   function manualVoicePick() {
     closeModal("pick-voice-modal");
     switchTab("request");
@@ -15358,8 +14190,6 @@ try {
     if (inp) { try { inp.focus(); } catch (e) {} }
   }
 
-  
-  
   function vpFillRequestForm(p) {
     if (!p) return false;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
@@ -15395,9 +14225,7 @@ try {
     } else if (when) {
       pickSpeed(when.indexOf("지금") >= 0 ? "normal" : "daylong");
     }
-    
-    
-    
+
     const v598given = !!(p.price_from_text && Number(p.price) > 0);
     if (v598given) {
       selectedPrice = Math.max(0, Math.min(500000, Math.round(Number(p.price) || 0)));
@@ -15418,11 +14246,9 @@ try {
     if (typeof updateFeeSummary === "function") updateFeeSummary();
     if (typeof updateFeeGuide === "function") updateFeeGuide();
     window.__pickVoiceUsed = true;
-    
     try { pr48ShowFillNote("voice"); } catch (e) {}
     return true;
   }
-
   async function confirmVoicePick() {
     if (!vpParsed) { showToast("먼저 한 마디 말해 주세요", "alert"); return; }
     const p = vpParsed;
@@ -15433,16 +14259,13 @@ try {
     vpFillRequestForm(p);
     closeModal("pick-voice-modal");
     switchTab("request");
-    
     setTimeout(function () { try { flashPickFields(); } catch (e) {} }, 120);
     brandPulse();
-    
     const prepaid = document.getElementById("req-prepaid");
     if (prepaid && !prepaid.checked) prepaid.checked = true;
     const hv = document.getElementById("req-high-value");
     if (hv && !hv.checked) hv.checked = true;
     if (typeof clearConsentError === "function") clearConsentError();
-    
     setTimeout(function () {
       try { pr48ShowFillNote("voice"); } catch (e) {}
       try { flashPickFields(); } catch (e) {}
@@ -15454,7 +14277,6 @@ try {
     showToast("말로 채웠어요 · [픽 올리기]만 누르면 돼요", "honey", 3200);
   }
 
-  
   function vpJumpField(which) {
     closeModal("pick-voice-modal");
     switchTab("request");
@@ -15462,7 +14284,6 @@ try {
   }
   window.vpJumpField = vpJumpField;
 
-  
   function showUndoBar(id) {
     const bar = document.getElementById("undo-bar");
     if (!bar || !id) return;
@@ -15472,7 +14293,6 @@ try {
     if (vpUndoTimer) clearTimeout(vpUndoTimer);
     vpUndoTimer = setTimeout(() => { bar.classList.add("hidden"); vpUndoId = null; }, 60000);
   }
-
   async function undoLastPick() {
     const id = vpUndoId;
     const bar = document.getElementById("undo-bar");
@@ -15492,7 +14312,6 @@ try {
       showToast("취소 완료 · 수수료 0원, 결제금 전액 환불돼요", "alert");
     } catch (e) { showToast("취소하지 못했어요 · 잠시 뒤 다시 눌러 주세요", "alert"); }
   }
-
   async function applyPickVoiceInput(textArg) {
     const inp = document.getElementById("pick-voice-input");
     const text = String(textArg || (inp && inp.value) || "").trim();
@@ -15515,7 +14334,6 @@ try {
       parsed.to_loc = parsed.to_loc || local.to_loc;
       parsed.item = parsed.item || local.item;
     }
-    
     var v598explicit = false;
     try {
       v598explicit = (typeof window.v598TextHasAmount === "function")
@@ -15531,7 +14349,6 @@ try {
     parsed.price_from_text = !!(v598explicit && Number(parsed.price) > 0);
     if (!parsed.price_from_text) {
       if (!parsed.price) {
-        
         try {
           const reco = (typeof recoFeeJs === "function") ? Number(recoFeeJs()) : 0;
           const floor = parsed.level_carry ? 7000 : (Number(parsed.weight_kg) > 3 ? 8000 : 5000);
@@ -15544,20 +14361,15 @@ try {
     }
     setText("vp-sub", "AI가 정리했어요 · 맞는지 한 번만 봐 주세요");
     vpRenderCard(parsed);
-    
     try { vpFillRequestForm(parsed); } catch (e) {}
   }
 
-  
   async function repeatLastPick() {
-    
     await openRepeatPicker();
   }
 
-  
   function openSafeLink(cid) { makeSafeLink(cid); }
 
-  
   async function quickSafeLink(cid) {
     try {
       const res = await fetch(`api/calls/${cid}/safe-link`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -15573,7 +14385,6 @@ try {
       document.getElementById("safe-link-modal").classList.remove("hidden");
     } catch (e) { showToast("안심 링크를 만들지 못했어요.", "alert"); }
   }
-
   /* v4.5.50 [받는 분께 위치 공유] — 읽기전용 /track/<token> 링크.
      상세 동·호수·전화번호·이름·물건 이름·금액·사진 없이 동 단위 위치·단계·도착 예정만. */
   async function shareTrackLink(cid) {
@@ -15596,7 +14407,6 @@ try {
     } catch (e) { showToast("위치 공유 링크를 만들지 못했어요.", "alert"); }
   }
   window.shareTrackLink = shareTrackLink;
-
   async function makeSafeLink(cid) {
     try {
       const res = await fetch(`api/calls/${cid}/safe-link`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -15609,11 +14419,9 @@ try {
       document.getElementById("safe-link-modal").classList.remove("hidden");
     } catch (e) { showToast("안심 링크를 만들지 못했어요.", "alert"); }
   }
-
   function safeShareText() {
     return `픽런 배송 현황 · 받는 분은 앱 없이 사진과 도착 예정을 볼 수 있어요\n${safeLinkUrl || ""}`;
   }
-
   function copySafeLink() {
     if (!safeLinkUrl) { showToast("먼저 안심 링크를 만들어 주세요.", "alert"); return; }
     const done = () => showToast("안심 링크 복사됨 · 카톡·문자에 붙여넣어 보내세요", "arrive");
@@ -15621,20 +14429,17 @@ try {
       navigator.clipboard.writeText(safeLinkUrl).then(done).catch(() => { showToast(safeLinkUrl); });
     } else { showToast(safeLinkUrl); }
   }
-
   function shareSafeKakao() {
     if (!safeLinkUrl) { showToast("먼저 안심 링크를 만들어 주세요.", "alert"); return; }
     if (navigator.share) { navigator.share({ title: "픽런 배송 현황", text: safeShareText().replace("\n" + safeLinkUrl, ""), url: safeLinkUrl }).catch(() => {}); return; }
     copyText(safeLinkUrl);
     showToast("카카오톡에 붙여넣을 링크를 복사했어요", "honey");
   }
-
   function shareSafeSms() {
     if (!safeLinkUrl) { showToast("먼저 안심 링크를 만들어 주세요.", "alert"); return; }
     try { location.href = "sms:?body=" + encodeURIComponent(safeShareText()); }
     catch (e) { copyText(safeLinkUrl); showToast("문자에 붙여넣을 링크를 복사했어요", "honey"); }
   }
-
   function shareSafeMore() {
     if (!safeLinkUrl) { showToast("먼저 안심 링크를 만들어 주세요.", "alert"); return; }
     if (navigator.share) { navigator.share({ title: "픽런 배송 현황", text: safeShareText().replace("\n" + safeLinkUrl, ""), url: safeLinkUrl }).catch(() => {}); return; }
@@ -15642,7 +14447,6 @@ try {
     showToast("안심 링크를 복사했어요 · 메신저에 붙여넣기", "honey");
   }
 
-  
   async function raiseTip(cid, simulate) {
     try {
       const res = await fetch(`api/calls/${cid}/tip`, {
@@ -15657,7 +14461,6 @@ try {
     } catch (e) { showToast("팁을 올리지 못했어요.", "alert"); }
   }
 
-  
   async function reassignPicker(cid, simulate) {
     try {
       const res = await fetch(`api/calls/${cid}/reassign`, {
@@ -15671,7 +14474,6 @@ try {
       showToast(d.message, "fast");
     } catch (e) { showToast("다시 찾기를 하지 못했어요.", "alert"); }
   }
-
   async function favoritePicker(cid) {
     try {
       const res = await fetch(`api/calls/${cid}/favorite`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -15681,13 +14483,11 @@ try {
     } catch (e) { showToast("단골로 찜하지 못했어요.", "alert"); }
   }
 
-  
   function quickTalkHtml(c, extraClass) {
     if (!c || c.status === "open") return "";
     return `<div class="quick-talk${extraClass ? " " + extraClass : ""}" role="group" aria-label="원터치 한마디">${QUICK_TALK.map(q =>
       `<button type="button" onclick="quickTalk('${c.id}','${q.key}')">${q.label}</button>`).join("")}</div>`;
   }
-
   async function quickTalk(cid, key) {
     try {
       const res = await fetch(`api/calls/${cid}/quick-chat`, {
@@ -15700,16 +14500,13 @@ try {
     } catch (e) { showToast("한마디를 보내지 못했어요.", "alert"); }
   }
 
-  
   function pickupCutHtml(c) {
-    
     return "";
   }
   function doorCutHtml(c) {
     return "";
   }
 
-  
   async function openAccessInfo(cid) {
     accessCallId = cid;
     try {
@@ -15732,14 +14529,12 @@ try {
       document.getElementById("access-modal").classList.remove("hidden");
     } catch (e) { showToast("출입 정보를 볼 수 없어요.", "alert"); }
   }
-
   function openVehicleModal(cid) {
     vehicleCallId = cid;
     const inp = document.getElementById("vehicle-plate");
     if (inp) inp.value = "";
     document.getElementById("vehicle-modal").classList.remove("hidden");
   }
-
   async function sendVehicleRequest() {
     const plate = String((document.getElementById("vehicle-plate") || {}).value || "").trim();
     if (!plate) { showToast("방문차량 번호판을 적어 주세요.", "alert"); return; }
@@ -15754,7 +14549,6 @@ try {
     } catch (e) { showToast("방문차량 등록을 요청하지 못했어요.", "alert"); }
   }
 
-  
   async function openEvidence(cid) {
     try {
       const res = await fetch(`api/calls/${cid}/evidence`);
@@ -15777,7 +14571,6 @@ try {
       document.getElementById("evidence-modal").classList.remove("hidden");
     } catch (e) { showToast("확인증을 볼 수 없어요.", "alert"); }
   }
-
   function openEvidenceLast() {
     const mine = allCalls.filter(c => c.owner_id === myUid || c.picker_id === myUid);
     const done = mine.filter(c => c.status === "done");
@@ -15786,11 +14579,9 @@ try {
     openEvidence(target.id);
   }
 
-  
   function boundaryLabel(m) {
     return m >= 1000 ? (m / 1000).toFixed(m % 1000 ? 1 : 0) + "km" : m + "m";
   }
-
   function renderBoundaryCircle() {
     const layer = document.getElementById("map-boundary-layer");
     if (!layer) return;
@@ -15798,18 +14589,14 @@ try {
     layer.innerHTML = `<circle cx="130" cy="279" r="${r.toFixed(1)}" style="transition:r .14s linear" fill="rgba(254,188,11,0.14)" stroke="#B88600" stroke-width="1.4" stroke-dasharray="4 4"/>
       <text x="130" y="${(279 - r - 4).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="800" fill="#A4690A">내 반경 ${boundaryLabel(boundaryRadius)}</text>`;
   }
-
   let bpTickMark = 0;
   const BP_TICKS = [200, 300, 500, 1000, 2000, 3000, 5000];
-
   function bpGrab(on) {
     const sl = document.getElementById("bp-slider");
     if (sl) sl.classList.toggle("grab", !!on);
   }
-
   function onBoundarySlider(v) {
     boundaryRadius = Math.max(200, Math.min(5000, Number(v) || 300));
-    
     boundaryRadius = Math.round(boundaryRadius / 100) * 100;
     setText("bp-label", boundaryLabel(boundaryRadius));
     setText("bp-val", `200m ─ 5km · 지금 ${boundaryLabel(boundaryRadius)}`);
@@ -15818,7 +14605,6 @@ try {
       const pct = ((boundaryRadius - 200) / (5000 - 200)) * 100;
       sl.style.setProperty("--bp-fill", Math.max(0, Math.min(100, pct)).toFixed(2) + "%");
     }
-    
     let near = 0;
     BP_TICKS.forEach(m => { if (Math.abs(boundaryRadius - m) <= 20) near = m; });
     if (near && near !== bpTickMark) { bpTickMark = near; buzz(10); }
@@ -15832,7 +14618,6 @@ try {
       b.classList.toggle("active", m === boundaryRadius);
     });
     renderBoundaryCircle();
-    
     if (typeof updateBoundaryRadius === "function") {
       if (!prBoundaryCircle) {
         if (kakaoOn() && prKMap && typeof paintKakaoBoundary === "function") paintKakaoBoundary();
@@ -15840,13 +14625,10 @@ try {
       }
       updateBoundaryRadius(true);
     }
-    
     scheduleMapRadiusRender();
   }
 
-  
   let mapRadiusTimer = 0;
-  
   function prFitRadius(anim) {
     const c = boundaryCenterGeo();
     const r = Math.max(100, Number(boundaryRadius) || 500);
@@ -15865,8 +14647,7 @@ try {
         prFitting = true;
         prMap.fitBounds([[c[0] - dLat, c[1] - dLng], [c[0] + dLat, c[1] + dLng]],
           { padding: [26, 26], animate: !!anim });
-        
-        
+
         setTimeout(function () { prFitting = false; }, 540);
       } catch (e) { prFitting = false; }
     }
@@ -15879,7 +14660,6 @@ try {
       mapRadiusTimer = 0;
       try { renderMap(); } catch (e) {}
     }, 250);
-    
     if (!mapFitTimer) {
       mapFitTimer = setTimeout(function () {
         mapFitTimer = 0;
@@ -15887,14 +14667,12 @@ try {
       }, 260);
     }
   }
-
   function setBoundaryPreset(el, m) {
     const sl = document.getElementById("bp-slider");
     if (sl) sl.value = String(m);
     onBoundarySlider(m);
     saveBoundary(m);
   }
-
   async function saveBoundary(m) {
     try {
       const res = await fetch("api/boundary", {
@@ -15902,11 +14680,9 @@ try {
         body: JSON.stringify({ radius_m: Number(m) || boundaryRadius, commute_from: myRoute.from, commute_to: myRoute.to })
       });
       const d = await res.json();
-      
       if (res.ok && !window.__prQuietBoundary) showToast(d.message, "honey");
     } catch (e) {  }
   }
-
   async function loadBoundary() {
     try {
       const res = await fetch("api/boundary");
@@ -15919,15 +14695,12 @@ try {
     } catch (e) { renderBoundaryCircle(); }
   }
 
-  
   function openCardModal() { document.getElementById("card-modal").classList.remove("hidden"); }
-
   function pickCardBrand(el, brand) {
     selectedCardBrand = brand;
     document.querySelectorAll("#card-brand-chips button").forEach(b => b.classList.toggle("active", b === el));
     setText("card-brand-label", brand);
   }
-
   async function saveCard() {
     const last4 = String((document.getElementById("card-last4") || {}).value || "").replace(/\D/g, "").slice(-4);
     if (!selectedCardBrand) { showToast("카드 브랜드를 골라 주세요.", "alert"); return; }
@@ -15944,14 +14717,12 @@ try {
       showToast(d.message, "honey");
     } catch (e) { showToast("카드를 등록하지 못했어요.", "alert"); }
   }
-
   function renderCardRow(card) {
     if (!card) return;
     setText("card-row-title", `${card.brand} ****${card.last4}`);
     setText("card-row-sub", "자동결제 켜짐 · 다음 픽부터 원터치 결제");
     setText("card-row-btn", "변경");
   }
-
   async function loadCard() {
     try {
       const res = await fetch("api/me/card");
@@ -15960,37 +14731,29 @@ try {
     } catch (e) {  }
   }
 
-  
-  
   let inviteLink = "";
   let pendingInviteCode = "";
   const INVITE_REWARD_TEXT = "안심이용료 3회 무료(총 1,500원)";
-
   function openInviteQuick() {
-    
     if (!prLoggedIn69()) { try { openAuthModal(); } catch (e) {} return; }
     openInviteModal();
     playTalkDing();
     if (!inviteLink) createInvite();
   }
-
   function openInviteModal() {
     const m = document.getElementById("invite-modal");
     if (m) m.classList.remove("hidden");
     loadInviteStatus();
   }
-
   function inviteUrl(code) {
     const base = (typeof location !== "undefined" && location.origin) ? location.origin : "";
     return `${base}/?invite=${encodeURIComponent(code)}`;
   }
-
   function setInviteLink(url) {
     inviteLink = url;
     const el = document.getElementById("invite-code");
     if (el) el.textContent = String(url || "").replace(/^https?:\/\//, "");
   }
-
   async function createInvite() {
     try {
       const res = await fetch("api/invite/new", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -16004,14 +14767,12 @@ try {
       return url;
     } catch (e) { showToast("초대 링크를 만들지 못했어요.", "alert"); return ""; }
   }
-
   function copyText(text) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); return true; }
     } catch (e) {}
     return false;
   }
-
   function copyInviteLink() {
     if (!inviteLink) { createInvite(); return; }
     copyText(inviteLink);
@@ -16019,11 +14780,9 @@ try {
     setText("invite-status", "링크를 복사했어요 · 붙여넣기만 하면 돼요");
     showToast("초대 링크를 복사했어요", "honey");
   }
-
   function inviteShareText() {
     return `픽런(PickRun) 같이 해요 · 가는 길에 동네 심부름\n친구가 첫 픽을 완료하면 둘 다 ${INVITE_REWARD_TEXT}\n${inviteLink || ""}`;
   }
-
   function shareInviteMore() {
     if (!inviteLink) { createInvite(); return; }
     if (navigator.share) {
@@ -16033,10 +14792,8 @@ try {
     copyText(inviteShareText());
     showToast("공유 문구를 복사했어요 · 메신저에 붙여넣기", "honey");
   }
-
   function shareInviteKakao() {
     if (!inviteLink) { createInvite(); return; }
-    
     if (navigator.share) {
       navigator.share({ title: "픽런 친구추천", text: inviteShareText().replace("\n" + inviteLink, ""), url: inviteLink }).catch(() => {});
       return;
@@ -16044,15 +14801,12 @@ try {
     copyText(inviteShareText());
     showToast("카카오톡에 붙여넣을 문구를 복사했어요", "honey");
   }
-
   function shareInviteSms() {
     if (!inviteLink) { createInvite(); return; }
     try { location.href = "sms:?body=" + encodeURIComponent(inviteShareText()); }
     catch (e) { copyText(inviteShareText()); showToast("문자 문구를 복사했어요", "honey"); }
   }
 
-  
-  
   async function inviteFromContacts() {
     if (!inviteLink) { createInvite(); return; }
     if (!(navigator.contacts && typeof navigator.contacts.select === "function")) {
@@ -16093,7 +14847,6 @@ try {
     }
   }
 
-  
   function shareInviteInsta() {
     if (!inviteLink) { createInvite(); return; }
     copyText(inviteShareText());
@@ -16104,7 +14857,6 @@ try {
     }, 260);
   }
 
-  
   function setInviteBadge(nick, code) {
     const name = String(nick || "이웃").trim() || "이웃";
     const banner = document.getElementById("ref-banner");
@@ -16119,7 +14871,6 @@ try {
     if (txt) txt.textContent = `${name}님이 보낸 초대장 · 첫 픽을 완료하면 둘 다 ${INVITE_REWARD_TEXT}`;
     if (code) pendingInviteCode = code;
   }
-
   async function claimInviteCode(code) {
     try {
       const res = await fetch("api/invite/claim", {
@@ -16136,7 +14887,6 @@ try {
       return false;
     } catch (e) { return false; }
   }
-
   function initInviteFromUrl() {
     let code = "";
     try {
@@ -16149,7 +14899,7 @@ try {
       if (!code) code = sessionStorage.getItem("pickrun_invite_code") || "";
     } catch (e) { code = ""; }
     code = String(code || "").toUpperCase().slice(0, 16);
-    if (code.indexOf("{") >= 0) code = "";   
+    if (code.indexOf("{") >= 0) code = "";
     if (!code) { syncBenefitStatus(); return; }
     pendingInviteCode = code;
     setInviteBadge("이웃", code);
@@ -16164,7 +14914,6 @@ try {
       .catch(() => { claimInviteCode(code); });
     syncBenefitStatus();
   }
-
   async function createBuddy() {
     try {
       const res = await fetch("api/buddy/invite", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -16177,7 +14926,6 @@ try {
       showToast("짝꿍 초대 링크를 복사했어요", "honey");
     } catch (e) { showToast("짝꿍 초대를 만들지 못했어요.", "alert"); }
   }
-
   async function loadInviteStatus() {
     try {
       const res = await fetch("api/invite/status");
@@ -16191,7 +14939,6 @@ try {
       }
     } catch (e) {  }
   }
-
   function shareEarnCard() {
     const m = (myData && myData.earnings && myData.earnings.month) || 0;
     const calls = (myData && myData.earnings && myData.earnings.calls) || 0;
@@ -16200,26 +14947,20 @@ try {
     else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => showToast("수익 자랑 카드 복사됨 · 메신저·맘카페에 붙여넣기", "honey")).catch(() => showToast(text)); }
     else showToast(text);
   }
-
   function showNeighborBadge() {
     const el = document.getElementById("neighbor-badge");
     if (el) el.style.outline = "2px solid #191F28";
     showToast("진짜 이웃 인증 배지 · 프로필과 픽 카드에 표시돼요", "honey");
   }
-
   function shareSafeLinkHint() {
     showToast("하단 [나도 동네 심부름 올리기]로 바로 유입돼요", "fast");
   }
-
   function openQrPoster() {
-    
     if (typeof openQrSheet === "function") { openQrSheet(); return; }
     location.href = "/shop/qr?name=" + encodeURIComponent("우리 가게");
   }
 
-  
 
-  
   const PR_AREA_GEO = [
     ["구래", 37.6451, 126.6287], ["마산", 37.6373, 126.6383], ["장기", 37.6437, 126.6125],
     ["운양", 37.6538, 126.6394], ["걸포", 37.6340, 126.6280], ["사우", 37.6227, 126.6280],
@@ -16227,10 +14968,8 @@ try {
     ["원당", 37.5890, 126.6905], ["불로", 37.5900, 126.6850], ["완정", 37.5938, 126.6731],
     ["검단", 37.6018, 126.6570], ["김포", 37.6320, 126.6480]
   ];
-  
-  
-  const PR_DEFAULT_GEO = { lat: 37.6120, lng: 126.7326 };   
-  
+
+  const PR_DEFAULT_GEO = { lat: 37.6120, lng: 126.7326 };
   function prLastGeo() {
     try {
       const d = JSON.parse(localStorage.getItem("pickrun_last_geo") || "null");
@@ -16249,14 +14988,12 @@ try {
     if (last) return last;
     return PR_DEFAULT_GEO;
   }
-  
   function prPrewarmLocation() {
     if (typeof requestGps !== "function") return;
     setTimeout(function () { try { requestGps({ silent: true }); } catch (e) {} }, 200);
   }
   let prGeoCache = {};
   try { prGeoCache = JSON.parse(localStorage.getItem("pickrun_geo_cache") || "{}") || {}; } catch (e) { prGeoCache = {}; }
-
   function prHash(s) {
     const t = String(s || "");
     let h = 7;
@@ -16264,7 +15001,6 @@ try {
     return h;
   }
 
-  
   function prAnchorGeo() {
     try {
       if (typeof mapCenterOverride !== "undefined" && mapCenterOverride && mapCenterOverride.length === 2) {
@@ -16282,13 +15018,11 @@ try {
     return { lat: PR_DEFAULT_GEO.lat, lng: PR_DEFAULT_GEO.lng };
   }
 
-  
   function geoForPlace(name) {
     const key = String(name || "").trim();
     const anchor = prAnchorGeo();
     if (!key) return { lat: anchor.lat, lng: anchor.lng };
     if (prGeoCache[key] && typeof prGeoCache[key].lat === "number") return prGeoCache[key];
-    
     var FIX82_GEO = [
       ["풍무역 1번 출구 빵집", 210, 35],
       ["드림디포", 270, 205],
@@ -16306,14 +15040,12 @@ try {
     }
     const idx = PR_AREA_GEO.findIndex(a => key.indexOf(a[0]) >= 0);
     const h = prHash(key);
-    
     const rad = (idx >= 0 ? 140 : 70) + (h % 321);
     const ang = (idx >= 0 ? idx * 0.9 : 2.1) + ((h % 41) / 41) * Math.PI * 2;
     const dLat = (rad * Math.cos(ang)) / 111320;
     const dLng = (rad * Math.sin(ang)) / (111320 * Math.cos(anchor.lat * Math.PI / 180));
     return { lat: +(anchor.lat + dLat).toFixed(6), lng: +(anchor.lng + dLng).toFixed(6) };
   }
-
   function rememberGeo(name, lat, lng) {
     const key = String(name || "").trim();
     if (!key || typeof lat !== "number" || typeof lng !== "number") return;
@@ -16321,16 +15053,13 @@ try {
     try { localStorage.setItem("pickrun_geo_cache", JSON.stringify(prGeoCache)); } catch (e) {}
   }
 
-  
   let prMap = null;
   let prMapLayers = null;
   let prUserMoved = false;
   let prFitting = false;
 
-  
   const PR_GPS = { state: "idle", lat: null, lng: null, acc: null, at: 0, watch: null, askAt: 0, told: "" };
   try { window.PR_GPS = PR_GPS; } catch (e) {}
-
   function gpsSupported() {
     return !!(navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === "function");
   }
@@ -16341,14 +15070,12 @@ try {
     return PR_GPS.at ? Math.max(0, Math.round((Date.now() - PR_GPS.at) / 1000)) : null;
   }
 
-  
   function gpsTell(msg, kind, force) {
     if (!force && PR_GPS.told === msg) return;
     PR_GPS.told = msg;
     try { showToast(msg, kind || "fast"); } catch (e) {}
   }
 
-  
   function prIsIOS() {
     const ua = navigator.userAgent || "";
     if (/iPhone|iPad|iPod/i.test(ua)) return true;
@@ -16360,7 +15087,6 @@ try {
     if (/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(ua)) return "이 앱";
     return "";
   }
-  
   function gpsManualGuide(err) {
     const code = err && err.code;
     const inapp = prInAppBrowser();
@@ -16380,7 +15106,6 @@ try {
     }
     gpsTell(msg, "alert", true);
   }
-
   function gpsStateLabel() {
     if (PR_GPS.state === "ok") {
       const a = PR_GPS.acc ? ` ±${Math.round(PR_GPS.acc)}m` : "";
@@ -16392,7 +15117,6 @@ try {
     return { on: false, text: "내 위치" };
   }
 
-  
   function gpsPaintUi() {
     const s = gpsStateLabel();
     const chip = document.getElementById("map-gps-state");
@@ -16406,35 +15130,28 @@ try {
     const live = document.querySelector(".live-map-wrap .lm-gps");
     if (live) live.classList.toggle("hidden", !s.on);
   }
-
   function gpsApplyFix(lat, lng, acc) {
     if (typeof lat !== "number" || typeof lng !== "number") return;
     const prev = (PR_GPS.lat != null && PR_GPS.lng != null) ? { lat: PR_GPS.lat, lng: PR_GPS.lng } : null;
     PR_GPS.lat = lat; PR_GPS.lng = lng; PR_GPS.acc = acc == null ? null : Number(acc);
     PR_GPS.state = "ok"; PR_GPS.at = Date.now(); PR_GPS.told = "";
-    
     rememberGeo("현재 위치", lat, lng);
     try { prRememberGeo(lat, lng); } catch (e) {}
     gpsPaintUi();
-    
     try {
       if (typeof renderRouteBar === "function" && (!myRoute.from || myRoute.from === "현재 위치")) renderRouteBar();
     } catch (e) {}
-    
     const moved = !prev || gpsDistanceM(prev.lat, prev.lng, lat, lng) > 25;
     if (!moved) return;
     if ((prMap || prKMap) && typeof renderRealMap === "function") { try { renderRealMap((allCalls || []).filter(c => c.status === "open")); } catch (e) {} }
     const trk = document.getElementById("trk-map");
     if (trk && trk.dataset.pair) { trk.dataset.pair = ""; try { renderActiveMission(); } catch (e) {} }
-    
     if (typeof prShareRunnerLocation === "function") { try { prShareRunnerLocation(false); } catch (e) {} }
   }
-
   function gpsFail(err, opts) {
     const code = err && err.code;
     PR_GPS.state = (code === 1) ? "denied" : "error";
     gpsPaintUi();
-    
     if (opts && opts.manual) { gpsManualGuide(err); return; }
     if (code === 1) {
       gpsTell("위치 권한이 꺼져 있어 기본 위치로 보여 드려요", "alert");
@@ -16444,7 +15161,6 @@ try {
       gpsTell("지금은 위치를 받을 수 없어 기본 위치(김포 구래)로 보여 드려요");
     }
   }
-
   function gpsWatch() {
     if (!gpsSupported() || PR_GPS.watch != null) return;
     try {
@@ -16455,14 +15171,12 @@ try {
       );
     } catch (e) {}
   }
-
   function gpsStopWatch() {
     if (PR_GPS.watch == null || !gpsSupported()) return;
     try { navigator.geolocation.clearWatch(PR_GPS.watch); } catch (e) {}
     PR_GPS.watch = null;
   }
 
-  
   function requestGps(opts) {
     const o = opts || {};
     if (!gpsSupported()) {
@@ -16501,7 +15215,6 @@ try {
     }
   }
 
-  
   function gpsBoot() {
     gpsPaintUi();
     if (!gpsSupported()) { PR_GPS.state = "unsupported"; gpsPaintUi(); return; }
@@ -16525,21 +15238,17 @@ try {
     }
   }
 
-  
   function prGoMyLocation() {
-    
     try { if (PR_GPS.state === "asking") return; } catch (e) {}
     const go = function () {
       const f = gpsFix();
       if (!f) return;
-      
       mapCenterOverride = null;
       const locBtn = document.getElementById("map-locate");
       if (locBtn) locBtn.classList.add("on");
       const cl = document.getElementById("map-center-label");
       if (cl) cl.textContent = "내 위치";
       // v4.5.71 — [내 위치] 나침반을 명시적으로 누른 순간이 잠금(prUserMoved)을 푸는 유일한 곳입니다.
-      
       prUserMoved = false;
       window.__prMapFit57 = false;
       prFitting = true;
@@ -16557,7 +15266,6 @@ try {
     requestGps({ then: go, manual: true });
   }
 
-  
   function gpsUseAsFrom() {
     const apply = function () {
       const f = gpsFix();
@@ -16575,22 +15283,17 @@ try {
     requestGps({ then: apply, manual: true });
   }
 
-
-  
   const PR_RUNNER_LOC = { at: 0, okAt: 0, lat: null, lng: null, callId: "", sent: 0, err: 0 };
   try { window.PR_RUNNER_LOC = PR_RUNNER_LOC; } catch (e) {}
-
   function prActivePickerCall() {
     const list = (typeof allCalls !== "undefined" && allCalls) ? allCalls : [];
     return list.find(c => c && c.status === "active" && c.picker_id && c.picker_id === myUid) || null;
   }
-
   function prOwnerTrackingCall() {
     const list = (typeof allCalls !== "undefined" && allCalls) ? allCalls : [];
     return list.find(c => c && c.status === "active" && c.owner_id === myUid && c.picker_id) || null;
   }
 
-  
   function prShareRunnerLocation(force) {
     const c = prActivePickerCall();
     if (!c) return;
@@ -16620,14 +15323,12 @@ try {
       }).catch(() => { PR_RUNNER_LOC.err += 1; });
     } catch (e) { PR_RUNNER_LOC.err += 1; }
   }
-
   function prRunnerOpt(c) {
     if (!c) return null;
     const lat = Number(c.runner_lat || 0), lng = Number(c.runner_lng || 0);
     if (!lat || !lng) return null;
     return { lat: lat, lng: lng, age: c.runner_loc_age, fresh: true };
   }
-
   function prRunnerAgeText(sec) {
     if (sec == null) return "";
     if (sec < 20) return "방금 전";
@@ -16635,7 +15336,6 @@ try {
     return `${Math.max(1, Math.round(sec / 60))}분 전`;
   }
 
-  
   function prRunnerRemain(c, rp) {
     if (!c || !rp || !rp.lat || !rp.lng) return null;
     const dest = geoForPlace(c.to_loc);
@@ -16650,13 +15350,11 @@ try {
     const dist = m >= 1000 ? ((m / 1000).toFixed(1) + "km") : (m + "m");
     return { m: m, min: min, dist: dist };
   }
-
   function prRunnerBadgeHtml(rp, remain) {
     const tail = remain ? ` · 남은 ${remain.dist} · 약 ${remain.min}분` : "";
     return `<svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg>픽러너 위치 공유 중 · <b>${prRunnerAgeText(rp.age_sec) || "방금 전"}</b>${tail}`;
   }
 
-  
   let prRunnerPollT = null;
   async function prPollRunnerLocation() {
     const c = prOwnerTrackingCall();
@@ -16691,7 +15389,6 @@ try {
       });
     }
   }
-
   function prStartRunnerSync() {
     if (prRunnerPollT) return;
     prRunnerPollT = setInterval(() => {
@@ -16700,21 +15397,17 @@ try {
     }, 5000);
     try { prPollRunnerLocation(); } catch (e) {}
   }
-
   function leafletOn() {
     return !!(window.L && typeof window.L.map === "function" && typeof window.L.tileLayer === "function");
   }
-
   function prTileLayer() {
-    
-    
+
     return window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap contributors",
       crossOrigin: true
     });
   }
-
   function initPrMap() {
     if (prMap || !leafletOn()) return prMap;
     const el = document.getElementById("leaflet-map");
@@ -16733,7 +15426,6 @@ try {
       try { window.L.control.scale({ position: "bottomleft", imperial: false, maxWidth: 80 }).addTo(prMap); } catch (e) {}
       prMap.on("dragstart", function () { prUserMoved = true; });
       prMap.on("zoomstart", function () { if (!prFitting) prUserMoved = true; });
-      
       prMap.on("click", function (e) {
         if (e && e.latlng) setMapCenter(e.latlng.lat, e.latlng.lng, true);
       });
@@ -16753,7 +15445,6 @@ try {
     return prMap;
   }
 
-  
   function prCssVar(name, fallback) {
     try {
       const v = getComputedStyle(document.documentElement).getPropertyValue(name);
@@ -16765,31 +15456,23 @@ try {
   function prRouteColor() { return "#032456"; }
   function prHotColor() { return prCssVar("--pr-hot", "#B3123F"); }
   function prInkColor() { return prCssVar("--pr-ink", "#191F28"); }
-
   function prDivIcon(html, cls) {
     return window.L.divIcon({ className: cls || "", html: html, iconSize: [0, 0] });
   }
 
-  
-  
   let prBoundaryCircle = null;
-  
   let mapCenterOverride = null;
   function boundaryCenterGeo() {
-    
     if (mapCenterOverride && mapCenterOverride.length === 2) return mapCenterOverride;
     const a = prAnchorGeo();
     return [a.lat, a.lng];
   }
 
-  
-  
   function mapRadiusState() {
     return { center: boundaryCenterGeo(), radius: Math.max(200, Number(boundaryRadius) || 500) };
   }
   function distanceOfCall(c, center) {
     try {
-      
       if (c && typeof c.lat === "number" && typeof c.lng === "number") {
         return gpsDistanceM(center[0], center[1], c.lat, c.lng);
       }
@@ -16797,13 +15480,10 @@ try {
       return gpsDistanceM(center[0], center[1], g.lat, g.lng);
     } catch (e) { return 0; }
   }
-  
   function nearMetersOf(c, center) {
-    
-    
+
     try { return distanceOfCall(c, center || boundaryCenterGeo()); } catch (e) { return 0; }
   }
-
   function paintLeafletBoundary() {    if (!prMapLayers || !prMapLayers.boundary || !window.L) return null;
     const L_ = window.L;
     const center = boundaryCenterGeo();
@@ -16816,7 +15496,6 @@ try {
     return prBoundaryCircle;
   }
 
-  
   function updateBoundaryRadius(animate) {
     if (!prBoundaryCircle || !prBoundaryCircle.setRadius) return;
     const target = Number(boundaryRadius) || 1000;
@@ -16835,7 +15514,6 @@ try {
     step();
   }
 
-  
   function prFitCircle57(map) {
     // v4.5.71 — 사용자가 지도를 옮겼으면 절대 시야를 다시 맞추지 않습니다.
     if (prUserMoved) return false;
@@ -16846,8 +15524,7 @@ try {
       if (!hb.height || !hb.width) return false;
       var sheet = document.getElementById("m46-sheet");
       var sb = sheet ? sheet.getBoundingClientRect() : null;
-      var coverB = sb ? Math.max(0, hb.bottom - sb.top) : 0;   
-      
+      var coverB = sb ? Math.max(0, hb.bottom - sb.top) : 0;
       var padTop = 58, padBottom = coverB + 20, padLeft = 34, padRight = 34;
       var innerH = hb.height - padTop - padBottom;
       if (innerH < 120) { padTop = 10; padBottom = 10 + Math.min(coverB, 40); }
@@ -16855,7 +15532,7 @@ try {
       var pad = window.L.point(padLeft + padRight, padTop + padBottom);
       var z = Math.min(16, map.getBoundsZoom(b, false, pad));
       var cp = map.project(b.getCenter(), z);
-      cp.y += (padBottom - padTop) / 2;   
+      cp.y += (padBottom - padTop) / 2;
       prFitting = true;
       map.setView(map.unproject(cp, z), z, { animate: false });
       setTimeout(function () { prFitting = false; }, 420);
@@ -16864,7 +15541,6 @@ try {
   }
   window.prFitCircle57 = prFitCircle57;
 
-  
   var PR_PIN_MAX_IN_CIRCLE = 3;
   var PR_PIN_MERGE_M = 45;
   function prPinCenter() {
@@ -16880,13 +15556,11 @@ try {
       return { c: c, lat: Number(g.lat), lng: Number(g.lng), d: d };
     });
     const inC = [], outC = [];
-    
     items.forEach(it => { (it.d <= 300 ? inC : outC).push(it); });
     inC.sort((a, b) => a.d - b.d);
-    const maxKeep = Math.min(6, inC.length);   
+    const maxKeep = Math.min(6, inC.length);
     const keep = inC.slice(0, maxKeep);
     const restIn = inC.slice(maxKeep);
-    
     const cGeo = (typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null;
     keep.forEach(it => {
       if (!cGeo) return;
@@ -16897,8 +15571,7 @@ try {
         it.lng = cGeo[1] + (it.lng - cGeo[1]) * k;
       }
     });
-    
-    
+
     if (cGeo && keep.length >= 3 && inC.length >= 4) {
       const mPerLat89 = 1 / 111320;
       const mPerLng89 = 1 / (111320 * Math.cos(cGeo[0] * Math.PI / 180));
@@ -16916,7 +15589,6 @@ try {
       let clat = 0, clng = 0;
       restIn.forEach(it => { clat += it.lat; clng += it.lng; });
       clat /= restIn.length; clng /= restIn.length;
-      
       const minDistTo = (la, ln, pts) => pts.reduce((m, p) => Math.min(m, gpsDistanceM(p.lat, p.lng, la, ln)), 9999);
       const insideCircle = (la, ln) => !cGeo || gpsDistanceM(cGeo[0], cGeo[1], la, ln) <= 185;
       const centerPt = cGeo ? [{ lat: cGeo[0], lng: cGeo[1] }] : [];
@@ -16936,7 +15608,6 @@ try {
       if (bestSpot) { clat = bestSpot.lat; clng = bestSpot.lng; }
       out.push({ kind: "cluster", calls: restIn.map(x => x.c), lat: clat, lng: clng, n: restIn.length });
     }
-    
     const groups = [];
     outC.forEach(it => {
       const g = groups.find(gr => gpsDistanceM(gr.lat, gr.lng, it.lat, it.lng) < PR_PIN_MERGE_M);
@@ -16956,14 +15627,12 @@ try {
     return out;
   }
   try { window.prPinSet = prPinSet; } catch (e) {}
-
   function openMapCluster(ids) {
     const list = (ids || []).map(id => allCalls.find(c => c.id === id)).filter(Boolean);
     if (!list.length) return;
     const box = document.getElementById("cluster-list");
     setText("cluster-n", list.length);
     if (box) {
-      
       const fs = list.map(c => fare59(c.price).client);
       let topIdx = 0;
       fs.forEach((v, i) => { if (Number(v) > Number(fs[topIdx])) topIdx = i; });
@@ -16986,11 +15655,9 @@ try {
     if (cm) cm.classList.remove("hidden");
   }
   try { window.openMapCluster = openMapCluster; } catch (e) {}
-
   function renderLeafletMap(open) {
     const map = initPrMap();
     if (!map || !prMapLayers) return false;
-    
     try {
       if (typeof window.prMapSig105 === "function" && window.prMapLastSig105) {
         var sig105l = window.prMapSig105(open, "leaflet");
@@ -17004,22 +15671,25 @@ try {
     if (prMapLayers.boundary) prMapLayers.boundary.clearLayers();
     prBoundaryCircle = null;
 
-    
     prBoundaryCircle = paintLeafletBoundary();
 
-    
-    if (myRoute.from && myRoute.to) {
+    /* v4.5.171 — 내 주변 픽 탭: 출발·도착 선/핀 0 (내 위치 점 + 반경 점선 원만) · 가는 길 픽 탭: OSRM 실도로 경로 */
+    if (myRoute.from && myRoute.to && (window.__mapSheetTab || "near") === "route") {
       const a = geoForPlace(myRoute.from);
       const b = geoForPlace(myRoute.to);
-      
-      const prPath70v = prPath70([[a.lat, a.lng], [b.lat, b.lng]]);
-      L_.polyline(prPath70v, { color: "#FFFFFF", weight: 9, opacity: 0.92, interactive: false }).addTo(prMapLayers.route);
-      L_.polyline(prPath70v, { color: "#032456", weight: 5, opacity: 1, interactive: false }).addTo(prMapLayers.route);
+      const road70 = pr70CachedRoute([a.lat, a.lng], [b.lat, b.lng]);
+      if (road70 && road70.length >= 2) {
+        L_.polyline(road70, { color: "#FFFFFF", weight: 8, opacity: 0.95, interactive: false }).addTo(prMapLayers.route);
+        L_.polyline(road70, { color: "#032456", weight: 4, opacity: 1, interactive: false }).addTo(prMapLayers.route);
+      } else {
+        /* 실도로 경로를 받기 전·실패 시에만 얇고 은은한 점선 (건물을 가로지르는 뚱뚱한 곡선 금지) */
+        L_.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#032456", weight: 2.5, dashArray: "4 6", opacity: 0.65, interactive: false }).addTo(prMapLayers.route);
+        try { pr70EnsureRoute(true); } catch (e) {}
+      }
       L_.marker([a.lat, a.lng], { icon: prDivIcon('<div class="pr-bub from"><b>출발</b></div>'), interactive: false, keyboard: false }).addTo(prMapLayers.me);
       L_.marker([b.lat, b.lng], { icon: prDivIcon('<div class="pr-bub to"><b>도착</b></div>'), interactive: false, keyboard: false }).addTo(prMapLayers.me);
     }
 
-    
     const fix = gpsFix();
     if (fix) {
       const acc = Math.max(25, Math.min(600, Number(fix.acc) || 45));
@@ -17033,7 +15703,6 @@ try {
       }).addTo(prMapLayers.me);
     }
 
-    
     if (showSafeZones) {
       (MAP_SAFE_SPOTS || []).forEach(s => {
         const g = geoForPlace(s.label);
@@ -17044,12 +15713,10 @@ try {
       });
     }
 
-    
     const placedGeo = [];
     prPinSet(open).forEach(entry => {
       const g = { lat: entry.lat, lng: entry.lng };
       if (entry.kind === "pin") {
-        
         let guard = 0;
         while (placedGeo.some(p => gpsDistanceM(p.lat, p.lng, g.lat, g.lng) < 60) && guard < 6) {
           guard++;
@@ -17082,9 +15749,9 @@ try {
         if (el) {
           el.dataset.price = String(Number(c.price || 0));
           el.dataset.place = String(c.from_loc || "");
-          el.dataset.lat = String(g.lat);   
+          el.dataset.lat = String(g.lat);
           el.dataset.lng = String(g.lng);
-          el.dataset.callId = String(c.id || "");   
+          el.dataset.callId = String(c.id || "");
         }
       });
       mk.on("click", () => focusMapCall(c.id));
@@ -17096,30 +15763,24 @@ try {
       }
     });
 
-    
 
-    
-    
     const tighten = function () {
       try {
         const placed = [];
-        
         try {
           const fx = gpsFix();
           const dg = fx ? [fx.lat, fx.lng] : ((typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null);
           if (dg) { const dp = map.latLngToContainerPoint([dg[0], dg[1]]); placed.push({ x: dp.x, y: dp.y }); }
         } catch (e) {}
-        
         Array.prototype.slice.call(document.querySelectorAll("#leaflet-map .pp-cluster")).forEach(cl => {
           const pin = cl.closest(".pr-pin") || cl;
           const la = Number(pin.dataset.lat), ln = Number(pin.dataset.lng);
           if (!isFinite(la) || !isFinite(ln) || !la) return;
           const cp = map.latLngToContainerPoint([la, ln]);
-          placed.push({ x: cp.x, y: cp.y + 24 });   
+          placed.push({ x: cp.x, y: cp.y + 24 });
         });
         const pins = Array.prototype.slice.call(document.querySelectorAll("#leaflet-map .pr-pin"));
         pins.sort((a, b) => Number(b.dataset.price || 0) - Number(a.dataset.price || 0));
-        
         const hostEl = map.getContainer();
         const cw = Number(hostEl.clientWidth) || 390, ch = Number(hostEl.clientHeight) || 400;
         pins.forEach(p => {
@@ -17154,9 +15815,7 @@ try {
     setTimeout(tighten, 320);
     try { map.once("moveend", tighten); } catch (e) {}
 
-    
-    
-    
+
     if (!prUserMoved && (window.__prMapFit57 || !window.__prMapFitted105)) {
       try {
         map.invalidateSize();
@@ -17184,7 +15843,6 @@ try {
     return true;
   }
 
-  
   function gpsDistanceM(lat1, lng1, lat2, lng2) {
     const R = 6371000, rad = Math.PI / 180;
     const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
@@ -17192,11 +15850,9 @@ try {
       + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
   }
-
   function renderMiniMap(el, from, to, opts) {
     if (!el) return;
     const o = opts || {};
-    
     if (!el.clientWidth || !el.clientHeight) {
       el._prPendingRender = function () { try { renderMiniMap(el, from, to, o); } catch (e) {} return true; };
       el.innerHTML = '<div class="tm-fallback"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">' +
@@ -17206,13 +15862,10 @@ try {
         '</svg></div>';
       return;
     }
-    
     if (kakaoOn() && renderKakaoMini(el, from, to, o)) { el._prPendingRender = null; return; }
     const fix = gpsFix();
     const fromGeo = geoForPlace(from);
-    
     const gpsNear = (fix && fromGeo && gpsDistanceM(fix.lat, fix.lng, fromGeo.lat, fromGeo.lng) < 5000) ? fix : null;
-    
     const runner = (o.runner && (o.runner.lat || o.runner.lng)) ? o.runner : null;
     const baseKey = `${from}|${to}|${gpsNear ? gpsNear.lat.toFixed(4) + "," + gpsNear.lng.toFixed(4) : "nogps"}|r${prRouteVer70()}`;
     const pair = baseKey
@@ -17227,14 +15880,12 @@ try {
         '<circle cx="272" cy="84" r="6" fill="#111111" stroke="#FFFFFF" stroke-width="3"/>' +
         '</svg></div>';
     };
-    
     if (!leafletOn()) {
       el._prPendingRender = function () { try { renderMiniMap(el, from, to, o); } catch (e) {} return true; };
       fallback();
       return;
     }
-    
-    
+
     if (el._prMap && el._prBase === baseKey) {
       el.dataset.pair = pair;
       try { el._prMap.invalidateSize(); } catch (e) {}
@@ -17257,7 +15908,6 @@ try {
       const map = window.L.map(el, {
         zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false,
         doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
-        
         zoomSnap: 1
       });
       prTileLayer().addTo(map);
@@ -17266,14 +15916,12 @@ try {
       const prPath70m = prPath70([[a.lat, a.lng], [b.lat, b.lng]]);
       window.L.polyline(prPath70m, { color: "#FFFFFF", weight: 9, opacity: 0.92 }).addTo(map);
       window.L.polyline(prPath70m, { color: prRouteColor(), weight: 5, opacity: 1, dashArray: o.dash ? "7 6" : null, className: o.dash ? "pr-flow" : "" }).addTo(map);
-      
       window.L.marker([a.lat, a.lng], { icon: prDivIcon('<div class="pr-bub from"><b>출발</b></div>'), interactive: false }).addTo(map);
       window.L.marker([b.lat, b.lng], {
         icon: prDivIcon('<div class="pr-bub to"><b>도착</b></div>'),
         interactive: false
       }).addTo(map);
       const bounds = window.L.latLngBounds([[a.lat, a.lng], [b.lat, b.lng]]);
-      
       if (gpsNear) {
         window.L.marker([gpsNear.lat, gpsNear.lng], {
           icon: prDivIcon('<div class="pr-gps"><i></i></div>'), interactive: false, zIndexOffset: 900
@@ -17285,7 +15933,6 @@ try {
         }
         bounds.extend([gpsNear.lat, gpsNear.lng]);
       }
-      
       if (runner) {
         el._prRunnerMarker = window.L.marker([runner.lat, runner.lng], {
           icon: prDivIcon('<div class="pr-runner"><i></i></div>', 'pr-runner-icon'),
@@ -17299,14 +15946,12 @@ try {
         }
         bounds.extend([runner.lat, runner.lng]);
       }
-      
       const fitOpts = {
         paddingTopLeft: [26, Number(o.padTop) || 22],
         paddingBottomRight: [26, Number(o.padBottom) || 54],
         maxZoom: 16
       };
-      
-      
+
       const waitView592 = !!o.waitRadar;
       const fitMini = function () {
         if (!el.isConnected || !el.clientWidth || !el.clientHeight) return false;
@@ -17316,7 +15961,6 @@ try {
         } else {
           try { map.fitBounds(bounds, fitOpts); } catch (e) { return false; }
         }
-        
         try {
           map.eachLayer(function (l) { if (l && typeof l.redraw === "function") l.redraw(); });
           map.panBy([0, 0], { animate: false });
@@ -17334,13 +15978,11 @@ try {
     } catch (e) { fallback(); }
   }
 
-  
   let prKMap = null;
   let prKOverlays = { pins: [], route: [], safe: [], me: [] };
   let prKCircle = null;
   let prKReady = false;
   window.PR_KAKAO_FAILED = false;
-
   function kakaoSdkScriptOn() {
     return !!(window.kakao && window.kakao.maps && typeof window.kakao.maps.load === "function");
   }
@@ -17353,11 +15995,9 @@ try {
   function mapEngine() {
     if (!window.PR_KAKAO_KEY) return "leaflet";
     if (kakaoOn()) return "kakao";
-    
     if (window.PR_KAKAO_FAILED && !kakaoSdkScriptOn()) return "leaflet";
     return "kakao-wait";
   }
-  
   function kakaoWatchdog() {
     if (!window.PR_KAKAO_KEY || window.__prKakaoWatch) return;
     window.__prKakaoWatch = true;
@@ -17369,7 +16009,6 @@ try {
     }, 4000);
   }
   function kakaoBoot(cb) {
-    
     if (!kakaoSdkScriptOn()) { if (cb) cb(false); return; }
     if (prKReady && kakaoSdkOn()) { if (cb) cb(true); return; }
     try {
@@ -17382,12 +16021,10 @@ try {
   function kLatLng(lat, lng) { return new window.kakao.maps.LatLng(Number(lat), Number(lng)); }
   function kMapEl() { return document.getElementById("kakao-map"); }
 
-  
   function prHomeLevel() {
     const r = Number(boundaryRadius) || 1000;
     return r <= 520 ? 5 : 6;
   }
-
   function prKClear() {
     ["pins", "route", "safe", "me"].forEach(function (k) {
       (prKOverlays[k] || []).forEach(function (o) { try { o.setMap(null); } catch (e) {} });
@@ -17396,26 +16033,21 @@ try {
     if (prKCircle) { try { prKCircle.setMap(null); } catch (e) {} }
     prKCircle = null;
   }
-
   function initPrKakaoMap() {
     if (prKMap) return prKMap;
     const el = kMapEl();
     if (!el || !kakaoOn()) return null;
     try {
-      
       const canvas0 = document.getElementById("map-canvas");
       if (canvas0) { canvas0.classList.add("kk-on"); canvas0.classList.remove("lf-on"); }
       const home = prMapHomeGeo();
-      
       prKMap = new window.kakao.maps.Map(el, {
         center: kLatLng(home.lat, home.lng),
         level: prHomeLevel()
       });
-      
       window.kakao.maps.event.addListener(prKMap, "dragstart", function () { if (!prFitting) prUserMoved = true; });
       window.kakao.maps.event.addListener(prKMap, "zoomstart", function () { if (!prFitting) prUserMoved = true; });
       window.kakao.maps.event.addListener(prKMap, "zoom_changed", function () { if (!prFitting) prUserMoved = true; });
-      
       var _lockEl = kMapEl() || el;
       if (_lockEl && !_lockEl.dataset.prLock71) {
         _lockEl.dataset.prLock71 = "1";
@@ -17426,7 +16058,6 @@ try {
           }
         });
       }
-      
       window.kakao.maps.event.addListener(prKMap, "click", function (mouseEvent) {
         if (!mouseEvent || !mouseEvent.latLng) return;
         try { setMapCenter(mouseEvent.latLng.getLat(), mouseEvent.latLng.getLng(), true); } catch (e) {}
@@ -17439,7 +16070,6 @@ try {
     return prKMap;
   }
 
-  
   function kOverlay(latlng, html, cls, onClick, zIndex) {
     const box = document.createElement("div");
     box.className = "pr-ov " + (cls || "");
@@ -17458,7 +16088,6 @@ try {
     return ov;
   }
 
-  
   function kFitCircle57() {
     // v4.5.71 — 사용자가 지도를 옮겼으면 절대 setBounds/setCenter를 부르지 않습니다.
     if (prUserMoved) return false;
@@ -17481,7 +16110,6 @@ try {
       const sheet = document.getElementById("m46-sheet");
       const sb = sheet ? sheet.getBoundingClientRect() : null;
       const coverB = sb ? Math.max(0, hb.bottom - sb.top) : 0;
-      
       const padTop = 14, padBottom = coverB + 30, padLR = 22;
       prFitting = true;
       prKMap.setBounds(b, padTop, padLR, padBottom, padLR);
@@ -17489,7 +16117,6 @@ try {
       return true;
     } catch (e) { prFitting = false; return false; }
   }
-
   function paintKakaoBoundary() {
     if (!prKMap) return null;
     if (prKCircle) { try { prKCircle.setMap(null); } catch (e) {} prKCircle = null; }
@@ -17505,15 +16132,32 @@ try {
       fillOpacity: 0.06
     });
     prKCircle.setMap(prKMap);
-    prBoundaryCircle = prKCircle;   
+    prBoundaryCircle = prKCircle;
     return prKCircle;
   }
 
-  
-  var PR70_ROUTES = {};              
+  var PR70_ROUTES = {};              /* 실제 도로 경로 캐시(메모리) */
   var PR70_ROUTE_TTL = 6 * 60 * 60 * 1000;
   var PR70_ROUTE_WAIT = {};
-  var PR70_ROUTE_VER = 0;            
+  var PR70_ROUTE_VER = 0;            /* 경로 캐시가 갱신될 때마다 +1 (지도 서명) */
+  var PR70_ROUTE_LS = "pickrun_route70_v1";
+  /* v4.5.171 — 새로고침·재방문에도 실제 도로 경로를 바로 쓰도록 localStorage 캐시를 얹는다 */
+  try {
+    var _ls70 = JSON.parse(localStorage.getItem(PR70_ROUTE_LS) || "{}");
+    if (_ls70 && typeof _ls70 === "object") {
+      Object.keys(_ls70).forEach(function (k) {
+        var it = _ls70[k];
+        if (it && it.pts && it.pts.length >= 2 && (Date.now() - Number(it.at || 0)) <= PR70_ROUTE_TTL) PR70_ROUTES[k] = it;
+      });
+    }
+  } catch (e) {}
+  function pr70SaveLS() {
+    try {
+      var out = {}, keys = Object.keys(PR70_ROUTES).slice(-8);
+      keys.forEach(function (k) { out[k] = PR70_ROUTES[k]; });
+      localStorage.setItem(PR70_ROUTE_LS, JSON.stringify(out));
+    } catch (e) {}
+  }
   function prRouteVer70() { return PR70_ROUTE_VER; }
   function pr70Key(a, b) {
     return Number(a[0]).toFixed(5) + "," + Number(a[1]).toFixed(5) + ">" +
@@ -17533,14 +16177,13 @@ try {
       for (var i = 0; i < g.length; i++) {
         var la = Number(g[i][1]), ln = Number(g[i][0]);
         if (!isFinite(la) || !isFinite(ln)) continue;
-        if (last && gpsDistanceM(last[0], last[1], la, ln) < 0.3) continue;   
+        if (last && gpsDistanceM(last[0], last[1], la, ln) < 0.3) continue;
         pts.push([la, ln]);
         last = [la, ln];
       }
       return pts.length >= 2 ? pts : null;
     } catch (e) { return null; }
   }
-  
   function pr70Route(a, b, mode, cb) {
     if (!a || !b) { if (cb) cb(null); return null; }
     var key = pr70Key(a, b);
@@ -17561,6 +16204,7 @@ try {
       if (pts && pts.length >= 2) {
         PR70_ROUTES[key] = { pts: pts, at: Date.now() };
         PR70_ROUTE_VER += 1;
+        pr70SaveLS();
       }
       var wait = PR70_ROUTE_WAIT[key] || [];
       delete PR70_ROUTE_WAIT[key];
@@ -17576,7 +16220,6 @@ try {
     } catch (e) { finish(null); }
     return null;
   }
-  
   function prPath70(pair) {
     try {
       if (!pair || pair.length < 2) return pair;
@@ -17587,7 +16230,6 @@ try {
   window.prPath70 = prPath70; window.pr70Route = pr70Route; window.prRouteVer70 = prRouteVer70;
   window.pr70CachedRoute = pr70CachedRoute;
 
-  
   function pointToSegmentMeters(p, a, b) {
     var latRef = ((p[0] + a[0] + b[0]) / 3) * Math.PI / 180;
     var mx = 111320 * Math.cos(latRef), my = 110540;
@@ -17614,7 +16256,6 @@ try {
   }
   window.pr70PathDistM = pr70PathDistM;
 
-  
   function pr70RouteEnds() {
     try {
       var to = String((myRoute && myRoute.to) || "").trim();
@@ -17631,11 +16272,10 @@ try {
       var gb = geoForPlace(to);
       var b = [gb.lat, gb.lng];
       if (!isFinite(a[0]) || !isFinite(b[0])) return null;
-      if (gpsDistanceM(a[0], a[1], b[0], b[1]) < 15) return null;   
+      if (gpsDistanceM(a[0], a[1], b[0], b[1]) < 15) return null;
       return { a: a, b: b };
     } catch (e) { return null; }
   }
-  
   function pr70RoutePath() {
     var ends = pr70RouteEnds();
     if (!ends) return null;
@@ -17643,10 +16283,8 @@ try {
   }
   window.pr70RoutePath = pr70RoutePath;
 
-  
   var pr70EnsureTimer = 0;
   var pr70LastRenderSig = "";
-  
   function pr70Sig71(key, pts) {
     if (!pts || !pts.length) return "";
     var mid = pts[Math.floor(pts.length / 2)] || pts[0];
@@ -17660,8 +16298,7 @@ try {
     if (!ends) { pr70LastRenderSig = ""; return; }
     var mode = (typeof transitMode !== "undefined") ? transitMode : "walk";
     var key = pr70Key(ends.a, ends.b) + "|" + mode;
-    
-    
+
     var hit = pr70CachedRoute(ends.a, ends.b);
     if (hit) {
       var sig0 = pr70Sig71(key, hit);
@@ -17683,7 +16320,6 @@ try {
     pr70EnsureTimer = setTimeout(run, force ? 0 : 180);
   }
   window.pr70EnsureRoute = pr70EnsureRoute;
-
   function kLine(points, opt) {
     if (!prKMap || !points || points.length < 2) return null;
     const line = new window.kakao.maps.Polyline({
@@ -17697,7 +16333,6 @@ try {
     line.setMap(prKMap);
     return line;
   }
-
   function kMarkerCircle(latlng, radius, opt) {
     if (!prKMap) return null;
     const c = new window.kakao.maps.Circle({
@@ -17709,7 +16344,6 @@ try {
     return c;
   }
 
-  
   function prNearPts(pts, maxM) {
     const home = prMapHomeGeo();
     const lim = maxM || 3000;
@@ -17723,7 +16357,6 @@ try {
     });
     return span > 4000 ? near.slice(0, 1) : near;
   }
-
   function kFitPoints(pts, padding) {
     if (prUserMoved) return;
     if (!prKMap || !pts || !pts.length) return;
@@ -17737,12 +16370,10 @@ try {
     } catch (e) { prFitting = false; }
   }
 
-  
   function renderKakaoMap(open) {
     const map = initPrKakaoMap();
     if (!map) return false;
     try {
-      
       try {
         if (typeof window.prMapSig105 === "function" && window.prMapLastSig105) {
           var sig105k = window.prMapSig105(open, "kakao");
@@ -17755,16 +16386,21 @@ try {
       prBoundaryCircle = null;
       prKCircle = paintKakaoBoundary();
 
-      
-      if (myRoute.from && myRoute.to) {
+      /* v4.5.171 — 내 주변 픽 탭은 선/핀 숨김 · 가는 길 픽 탭만 OSRM 실도로 경로(실패 시 얇은 점선) */
+      if (myRoute.from && myRoute.to && (window.__mapSheetTab || "near") === "route") {
         const a = geoForPlace(myRoute.from);
         const b = geoForPlace(myRoute.to);
-        const prPath70v = prPath70([[a.lat, a.lng], [b.lat, b.lng]]);
-        const white = kLine(prPath70v, { color: "#FFFFFF", weight: 9, opacity: 0.92, z: 2 });
-        if (white) prKOverlays.route.push(white);
-        
-        const dark = kLine(prPath70v, { color: "#032456", weight: 5, opacity: 1, z: 3 });
-        if (dark) prKOverlays.route.push(dark);
+        const road70 = pr70CachedRoute([a.lat, a.lng], [b.lat, b.lng]);
+        if (road70 && road70.length >= 2) {
+          const white = kLine(road70, { color: "#FFFFFF", weight: 8, opacity: 0.95, z: 2 });
+          if (white) prKOverlays.route.push(white);
+          const dark = kLine(road70, { color: "#032456", weight: 4, opacity: 1, z: 3 });
+          if (dark) prKOverlays.route.push(dark);
+        } else {
+          const thin = kLine([[a.lat, a.lng], [b.lat, b.lng]], { color: "#032456", weight: 2.5, opacity: 0.65, dash: true, z: 3 });
+          if (thin) prKOverlays.route.push(thin);
+          try { pr70EnsureRoute(true); } catch (e) {}
+        }
         const meOv = kOverlay(kLatLng(a.lat, a.lng), '<div class="pr-bub from"><b>출발</b></div>', "", null, 4);
         meOv.setMap(map);
         prKOverlays.me.push(meOv);
@@ -17773,7 +16409,6 @@ try {
         prKOverlays.me.push(toOv);
       }
 
-      
       const fix = gpsFix();
       if (fix) {
         const acc = Math.max(25, Math.min(600, Number(fix.acc) || 45));
@@ -17784,7 +16419,6 @@ try {
         prKOverlays.me.push(gpsOv);
       }
 
-      
       if (showSafeZones) {
         (MAP_SAFE_SPOTS || []).forEach(function (s) {
           const g = geoForPlace(s.label);
@@ -17794,7 +16428,6 @@ try {
         });
       }
 
-      
       const placedGeo = [];
       const pinEls = [];
       const clusterPts = [];
@@ -17838,7 +16471,6 @@ try {
         );
         ov.setMap(map);
         try {
-          
           const _bx = ov.getContent();
           if (_bx) { _bx.dataset.callId = String(c.id || ""); _bx.dataset.lat = String(g.lat); _bx.dataset.lng = String(g.lng); }
         } catch (e) {}
@@ -17856,12 +16488,10 @@ try {
         }
       });
 
-      
       const tightenK = function () {
         try {
           const proj = map.getProjection();
           const placed = [];
-          
           clusterPts.forEach(function (cp) {
             try {
               const pt = proj.containerPointFromCoords(kLatLng(cp.lat, cp.lng));
@@ -17873,7 +16503,6 @@ try {
             const dg = fx ? [fx.lat, fx.lng] : ((typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null);
             if (dg) { const dp = proj.containerPointFromCoords(kLatLng(dg[0], dg[1])); placed.push({ x: dp.x, y: dp.y }); }
           } catch (e) {}
-          
           let kHost = null; try { kHost = document.getElementById("kakao-map"); } catch (e) {}
           const kcw = Number(kHost && kHost.clientWidth) || 390, kch = Number(kHost && kHost.clientHeight) || 400;
           pinEls.slice().sort(function (a, b) { return b.price - a.price; }).forEach(function (p) {
@@ -17900,14 +16529,11 @@ try {
         } catch (e) {}
       };
       setTimeout(tightenK, 320);
-
       // 화면 맞춤 — v4.5.71: 사용자가 지도를 한 번이라도 옮기면(prUserMoved) 카메라를 절대 건드리지 않습니다.
       // v4.5.105 — 탭 진입·첫 렌더 때만 맞춥니다. GPS·경로 갱신 같은 재렌더에서 카메라가 튕기지 않게.
       if (!prUserMoved && (window.__prMapFit57 || !window.__prMapFitted105)) {
         if (kFitCircle57()) {
-          
         } else if (myRoute.from && myRoute.to && open.length) {
-          
           const near = prNearPts(open.map(function (c) { const g = (typeof callGeo59 === "function") ? callGeo59(c) : geoForPlace(c.from_loc); return [g.lat, g.lng]; }), 3000);
           if (near.length >= 2) kFitPoints(near, 40);
           else {
@@ -17915,8 +16541,7 @@ try {
             try { prKMap.setLevel(prHomeLevel()); prKMap.setCenter(kLatLng(h.lat, h.lng)); } catch (e) {}
           }
         } else {
-          
-          
+
           const el = kMapEl();
           if (el && el.clientWidth > 10 && el.clientHeight > 10) {
             const h = prMapHomeGeo();
@@ -17930,9 +16555,7 @@ try {
         try { map.relayout(); } catch (e) {}
         prHomeGuard();
       }, 80);
-      
-      
-      
+
       prKAuditPins(map, 120);
       prKAuditPins(map, 520);
       prKAuditPins(map, 1400);
@@ -17942,7 +16565,6 @@ try {
     }
   }
 
-  
   function prKAuditPins(map, delay) {
     setTimeout(function () {
       try {
@@ -17960,7 +16582,6 @@ try {
     }, delay || 120);
   }
 
-  
   function prHomeGuard() {
     if (!prKMap || prUserMoved) return;
     try {
@@ -17977,7 +16598,6 @@ try {
     } catch (e) {}
   }
 
-  
   function renderRealMap(open) {
     const engine = mapEngine();
     if (engine === "kakao") {
@@ -17987,7 +16607,6 @@ try {
     }
     if (engine === "kakao-wait") {
       kakaoWatchdog();
-      
       kakaoBoot(function (ok) { if (ok) { try { renderMap(); } catch (e) {} } });
       return true;
     }
@@ -17995,7 +16614,6 @@ try {
     return renderLeafletMap(open);
   }
 
-  
   function renderKakaoMini(el, from, to, opts) {
     const o = opts || {};
     if (!kakaoOn() || !el) return false;
@@ -18007,7 +16625,6 @@ try {
     const pair = baseKey + `|${runner ? Number(runner.lat).toFixed(4) + "," + Number(runner.lng).toFixed(4) : "norunner"}`;
     const a = geoForPlace(from);
     const b = geoForPlace(to);
-    
     if (el._prKMap && el._prBase === baseKey) {
       el.dataset.pair = pair;
       try { el._prKMap.relayout(); } catch (e) {}
@@ -18064,13 +16681,11 @@ try {
         }
         b2.extend(kLatLng(runner.lat, runner.lng));
       }
-      
-      
+
       if (o.waitRadar) {
         try { map.setCenter(kLatLng(a.lat, a.lng)); map.setLevel(Math.max(3, Math.min(6, Number(o.waitLevel) || 4))); } catch (e) {}
       } else {
       try { map.setBounds(b2, 26, 24, 26, 56); } catch (e) {}
-      
       try {
         var keepBelow = 64;
         var ptA = map.getProjection().containerPointFromCoords(kLatLng(a.lat, a.lng));
@@ -18085,8 +16700,6 @@ try {
     }
   }
 
-  
-  
   function prTrackSvg(count, opts) {
     const N = Math.max(0, Math.min(3, Number(count) || 0));
     if (!N) return "";
@@ -18097,7 +16710,6 @@ try {
     for (let i = 0; i < N; i++) {
       beads += `<circle class="pr-bead${i === N - 1 ? " last" : ""}${anim ? " pr-anim" : ""}" style="--i:${i}" cx="${x0 + i * gap}" cy="10" r="7"/>`;
     }
-    
     const line = N === 1 ? "" : `<path class="pr-line${anim ? " pr-anim" : ""}" d="M${x0} 10H${xEnd}" pathLength="100"/>`;
     return `<svg viewBox="0 0 ${w} 20" width="${w}" height="20" aria-hidden="true">${line}${beads}</svg>`;
   }
@@ -18107,7 +16719,6 @@ try {
     if (el.innerHTML !== html) el.innerHTML = html;
   }
   try { window.prTrackPaint = prTrackPaint; window.prTrackSvg = prTrackSvg; } catch (e) {}
-
   function renderCourseFloat() {
     const bar = document.getElementById("course-float");
     if (!bar) return;
@@ -18116,7 +16727,6 @@ try {
     const prevCount = Number(bar.dataset.count || 0);
     const heroVoice = document.getElementById("pr-voice-btn");
     if (!list.length || !onCallsTab) {
-      
       if (prevCount > 0 && bar.classList.contains("show") && !bar.classList.contains("hold")) {
         bar.classList.remove("is-in", "is-first");
         bar.classList.add("is-out");
@@ -18135,18 +16745,15 @@ try {
       return;
     }
     const t = courseTotals(list);
-    
     prTrackPaint(document.getElementById("prTrack"), list.length);
     setText("cf-k", `${Number(t.net || 0).toLocaleString()}원 받기`);
     setText("cf-v", `${list.length}건 · ${transitLabel()} ${courseMinutes(transitMode, list)}분`);
     try { document.body.classList.toggle("has-tray", true); } catch (e) {}
-    
     bar.classList.toggle("hold", courseStartBtnVisible());
     clearTimeout(bar._exitT);
     bar.classList.remove("is-out");
     bar.classList.add("show");
     if (prevCount === 0) {
-      
       bar.classList.remove("is-in", "is-first");
       void bar.offsetWidth;
       (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
@@ -18156,7 +16763,6 @@ try {
       bar._firstT = setTimeout(function () { bar.classList.remove("is-first"); }, 760);
     } else {
       bar.classList.add("is-in");
-      
       if (list.length > prevCount) {
         bar.classList.remove("is-bump");
         void bar.offsetWidth;
@@ -18166,11 +16772,9 @@ try {
       }
     }
     bar.dataset.count = String(list.length);
-    
     if (heroVoice) heroVoice.classList.toggle("is-2nd", list.length > 0);
     try { document.body.classList.toggle("has-tray", !bar.classList.contains("hold")); } catch (e) {}
   }
-
   function courseStartBtnVisible() {
     const btn = document.getElementById("course-start-btn");
     const main = document.getElementById("app-main");
@@ -18185,7 +16789,6 @@ try {
     } catch (e) { return false; }
   }
 
-  
   function gotoRoutePicks() {
     const el = document.getElementById("call-list");
     const goBtn = document.getElementById("route-go-btn");
@@ -18195,7 +16798,6 @@ try {
     const head = document.getElementById("live-feed-title");
     if (!el) return;
     try {
-      
       const main = document.getElementById("app-main");
       const top = document.getElementById("kr-top");
       const stickyH = top ? top.getBoundingClientRect().height : 64;
@@ -18206,14 +16808,12 @@ try {
     setTimeout(function () { if (head) head.classList.remove("flash"); }, 900);
   }
 
-  
   function courseCarOnlyTip(ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     if (ev && ev.preventDefault) ev.preventDefault();
     buzz(14);
     showToast(WALK_ONLY_MESSAGE, "alert");
   }
-
   function scrollCoursePanel() {
     coursePanelPinned = true;
     const panel = document.getElementById("course-panel");
@@ -18222,11 +16822,8 @@ try {
     try { panel.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
   }
 
-  
   window.prMissionLockUntil = 0;
 
-  
-  
   function prLockMissionTop(opts) {
     const o = opts || {};
     const main = document.getElementById("app-main");
@@ -18234,7 +16831,6 @@ try {
     if (!main || !area) return false;
     const card = area.querySelector(".mission-card") || area.firstElementChild;
     if (!card) return false;
-    
     const mapWrap = card.querySelector(".live-map-wrap");
     const anchor = (o.mapFirst === false || !mapWrap) ? card : mapWrap;
     if (typeof main.getBoundingClientRect !== "function" || typeof anchor.getBoundingClientRect !== "function") return false;
@@ -18251,14 +16847,11 @@ try {
     if (o.smooth === false) main.scrollTop = target;
     return true;
   }
-
   function prReleaseMissionTop() {
     const wrap = document.querySelector(".mission-wrap.at-top");
     if (wrap && !wrap.querySelector(".mission-card")) wrap.classList.remove("at-top");
   }
-
   function enterDepartLive() {
-    
     const card = document.getElementById("route-card");
     if (card) {
       card.classList.add("collapsed");
@@ -18267,7 +16860,6 @@ try {
       const body = document.getElementById("rc-body");
       if (body) body.style.display = "none";
     }
-    
     if (typeof requestGps === "function") {
       requestGps({
         silent: PR_GPS && PR_GPS.state === "ok",
@@ -18275,7 +16867,6 @@ try {
       });
     }
     try { prStartRunnerSync(); } catch (e) {}
-    
     window.prMissionLockUntil = Date.now() + 7000;
     [0, 60, 220, 520, 900, 1500, 2600].forEach(function (ms) {
       setTimeout(function () {
@@ -18285,10 +16876,8 @@ try {
     });
   }
 
-  
   let addrSearchTarget = "from";
   let addrEmbedded = false;
-
   function openAddrSearch(which) {
     addrSearchTarget = which === "to" ? "to" : "from";
     const wrap = document.getElementById("addr-frame-wrap");
@@ -18329,7 +16918,6 @@ try {
     if (q) { q.value = ""; setTimeout(() => { try { q.focus(); } catch (e) {} }, 120); }
   }
 
-  
   function onAddrPicked(data) {
     const road = (data && (data.roadAddress || data.jibunAddress || data.address)) || "";
     const extra = (data && data.bname) ? "" : "";
@@ -18340,7 +16928,6 @@ try {
     if (input) input.value = road || "";
     const isRoute = (which === "rfrom" || which === "rto");
     const wrap = document.getElementById(t.wrap);
-    
     if (wrap && !isRoute) wrap.classList.remove("hidden");
     const box = document.getElementById(t.sugg);
     if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
@@ -18351,7 +16938,6 @@ try {
     }
     const detail = document.getElementById(t.detail);
     if (detail && !isRoute) { detail.setAttribute("placeholder", "상세 주소 (동·호수, 층 등)"); try { detail.focus(); } catch (e) {} }
-    
     if (isRoute) {
       if (which === "rfrom") myRoute = { from: road, to: myRoute.to };
       else myRoute = { from: myRoute.from, to: road };
@@ -18359,7 +16945,6 @@ try {
       persistRoute();
       renderCalls();
     }
-    
     if (data && data.autoJibunAddress) {  }
     /* v4.5.152 — 주소 검색 결과의 좌표를 바로 기억한다. 좌표가 없을 때만 외부 지오코딩을 기다리고,
        좌표가 들어오면 거리·요금·위 3단계 지도 문구를 바로 다시 계산한다. */
@@ -18385,7 +16970,6 @@ try {
     showToast(`${which === "from" ? "출발지" : "도착지"} 주소 확정 · 상세 주소(동·호수)만 더해요`, "arrive");
     brandPulse();
   }
-
   function osmGeocode(query) {
     const q = String(query || "").trim();
     if (!q || typeof fetch !== "function") return Promise.resolve(null);
@@ -18394,7 +16978,6 @@ try {
       .then(list => (list && list.length) ? { lat: Number(list[0].lat), lng: Number(list[0].lon) } : null)
       .catch(() => null);
   }
-
   let osmTimer = 0;
   function osmSearch(value) {
     const q = String(value || "").trim();
@@ -18422,7 +17005,6 @@ try {
       }
     }, 320);
   }
-
   function pickOsmAddr(i) {
     const listEl = document.getElementById("addr-osm-list");
     const arr = (listEl && listEl._list) || [];
@@ -18450,7 +17032,6 @@ try {
     brandPulse();
   }
 
-  
   function openQrSheet() {
     const m = document.getElementById("qr-modal");
     if (!m) return;
@@ -18458,7 +17039,6 @@ try {
     const el = document.getElementById("qr-shop-name");
     if (el) { el.value = ""; setTimeout(() => { try { el.focus(); } catch (e) {} }, 140); }
   }
-
   function makeQrPoster() {
     const el = document.getElementById("qr-shop-name");
     const name = String((el && el.value) || "").trim();
@@ -18468,7 +17048,6 @@ try {
     catch (e) { location.href = "/shop/qr?name=" + encodeURIComponent(name); }
   }
 
-  
   if (document.addEventListener) document.addEventListener("keydown", function (ev) {
     if (ev.key !== "Escape" && ev.key !== "Esc") return;
     const open = Array.prototype.slice.call(document.querySelectorAll(".modal-backdrop:not(.hidden)"));
@@ -18478,7 +17057,6 @@ try {
     if (last && last.id) closeModal(last.id);
   });
 
-  
   const _mapZoomStepBase = mapZoomStep;
   mapZoomStep = function (dir) {
     if (prMap) {
@@ -18494,10 +17072,8 @@ try {
     }
     return _mapZoomStepBase(dir);
   };
-
   const _mapZoomResetBase = mapZoomReset;
   mapZoomReset = function () {
-    
     if (prKMap && (typeof kakaoOn !== "function" || kakaoOn())) {
       try {
         const h = prMapHomeGeo();
@@ -18521,9 +17097,7 @@ try {
     return _mapZoomResetBase();
   };
 
-  
   function trkStepsHtml(step) {
-    
     const labels = ["픽업지 이동", "물건 픽업", "전달 중", "완료"];
     const now = Math.max(0, Math.min(3, Number(step) || 0));
     return `<div class="trk-steps" aria-hidden="true">` + labels.map((lb, i) => {
@@ -18532,15 +17106,10 @@ try {
     }).join("") + `</div>`;
   }
 
-  
   function bindChatViewport() {
-    
-    
-    
-    
-    
-    
-    
+
+
+
     document.body.classList.add("chat-on");
     const sc = document.getElementById("chat-scroll");
     if (!sc) return;
@@ -18548,13 +17117,11 @@ try {
     toBottom();
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(toBottom);
   }
-
   function closeChatRoom() {
     document.body.classList.remove("chat-on");
     closeModal("chat-modal");
   }
 
-  
   (function bindCourseFloatScroll() {
     const main = document.getElementById("app-main");
     if (!main || main.dataset.cfScroll === "1") return;
@@ -18569,9 +17136,7 @@ try {
       });
     }, { passive: true });
   })();
-
   loadPayoutAccount();
-
   initInviteFromUrl();
   checkReservedReminder();
   if (typeof setInterval === "function") setInterval(checkReservedReminder, 60000);
@@ -18595,13 +17160,11 @@ try {
   startPickPolling();
   startArrivalTicker();
 
-  
   (function openTabFromUrl() {
     const t = new URLSearchParams(location.search).get("tab");
     if (t && ["calls", "map", "request", "talk", "mypickgo"].includes(t)) switchTab(t);
   })();
 /*@@PR147:SCRIPT:14:@@*/
-  
   var GP68 = { type: "상품권", price: 4900, cond: "새것 같음 (미구김)" };
   function gp165Cond(el) {
     GP68.cond = (el && el.getAttribute("data-v")) || "새것 같음 (미구김)";
@@ -18697,7 +17260,6 @@ try {
     }
   }
 /*@@PR147:SCRIPT:15:@@*/
-  
   document.addEventListener("DOMContentLoaded", function () {
     try {
       var m = document.getElementById("ecoupon-modal");
@@ -18706,15 +17268,12 @@ try {
     } catch (e) {}
   });
 /*@@PR147:SCRIPT:16:@@*/
-
 (function () {
   "use strict";
 
-  
   function krRouteSet() {
     return !!String((myRoute && myRoute.to) || "").trim();
   }
-  
   var KR_REGION = /(특별시|광역시|특별자치시|특별자치도|시|도|구|군)$/;
   var KR_METRO = { "서울": 1, "인천": 1, "부산": 1, "대구": 1, "광주": 1, "대전": 1, "울산": 1, "세종": 1,
                    "경기": 1, "강원": 1, "충북": 1, "충남": 1, "전북": 1, "전남": 1, "경북": 1, "경남": 1, "제주": 1 };
@@ -18722,7 +17281,6 @@ try {
     raw = String(raw || "").trim();
     if (!raw || raw === "현재 위치") {
       var lab = (typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치";
-      
       var m = lab.match(/^(.*)\s내 위치$/);
       return m ? m[1] : lab;
     }
@@ -18732,7 +17290,6 @@ try {
     if (out.length > 22) out = out.slice(0, 21) + "…";
     return out || raw;
   }
-  
   function krFromIsNow() {
     var raw = String((myRoute && myRoute.from) || "").trim();
     return !raw || raw === "현재 위치";
@@ -18746,7 +17303,6 @@ try {
     if (!to) return "어디로 갈까요?";
     return (typeof routeSummaryName === "function") ? routeSummaryName(to) : to;
   }
-
   function krSyncHead() {
     var set = krRouteSet();
     if (typeof setText === "function") {
@@ -18754,7 +17310,6 @@ try {
       setText("kr-edit-from", krFromText());
       setText("kr-edit-to", krToText());
     }
-    
     var isNow = krFromIsNow();
     var fromTxt = krFromText();
     ["kr-one-from-now", "kr-edit-from-now"].forEach(function (id) {
@@ -18764,7 +17319,6 @@ try {
       b.classList.toggle("hidden", !show);
       b.setAttribute("aria-hidden", show ? "false" : "true");
     });
-    
     var fullFrom = String((myRoute && myRoute.from) || "").trim() ||
       ((typeof liveFromLabel === "function") ? liveFromLabel() : "현재 위치");
     ["kr-from", "kr-edit-from"].forEach(function (id) {
@@ -18783,7 +17337,6 @@ try {
       bar.setAttribute("aria-label", set
         ? "가는 길 바꾸기 · " + krFromText() + " → " + krToText()
         : "도착지 검색 · 출발지는 내 위치");
-      
       bar.classList.toggle("is-fixed", set);
     }
     var t = (typeof TRANSITS !== "undefined" && TRANSITS[transitMode]) || null;
@@ -18794,16 +17347,13 @@ try {
     if (ro && typeof currentFilter !== "undefined") {
       var routeOn = currentFilter === "route";
       ro.setAttribute("aria-checked", routeOn ? "true" : "false");
-      
       var rot = document.getElementById("kr-route-only-t");
       /* v4.5.159 — 켜짐/꺼짐과 상관없이 라벨 고정 */
       if (rot) rot.textContent = "가는 길만";
     }
-    
     var go = document.getElementById("kr-go");
     if (go) {
       go.classList.remove("hidden");
-      
       var nGo = 0;
       try {
         if (typeof window.prFeed128 === "function") nGo = window.prFeed128({ routeOnly: true }).length;
@@ -18819,7 +17369,6 @@ try {
         ? '<svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>' + goLabel + ' <span aria-hidden="true">↓</span>'
         : '<svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>도착지 고르고 픽 보기 <span aria-hidden="true">›</span>';
       go.setAttribute("aria-label", set ? "이 길 위 " + goLabel : "도착지를 고르고 가는 길 픽 보기");
-      
       var oneFrom = document.getElementById("kr-one-from");
       if (oneFrom) {
         var ofTxt159 = krFromText();
@@ -18842,12 +17391,9 @@ try {
       chips[i].classList.toggle("is-on", on);
       chips[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
-    
     try { paintFavRoutes(); } catch (e) {}
-    
     try { if (typeof syncFlipNote74 === "function") syncFlipNote74(); } catch (e) {}
   }
-
   function krEditOpen() {
     var box = document.getElementById("kr-edit");
     return !!(box && !box.classList.contains("hidden"));
@@ -18862,10 +17408,8 @@ try {
     if (typeof buzz === "function") buzz(open ? 10 : 6);
     return open;
   }
-  
-  
+
   function krBarTap(which) {
-    
     if (which === "from") { openAddrFull("rfrom"); return; }
     if (which === "to") { openAddrFull("rto"); return; }
     if (krEditOpen()) { krEditToggle(false); return; }
@@ -18873,7 +17417,6 @@ try {
     krEditToggle(true);
   }
 
-  
   function addrShowFav() {
     var box = document.getElementById("addr-full-list");
     if (!box) return;
@@ -18891,21 +17434,16 @@ try {
     if (typeof buzz === "function") buzz(6);
   }
 
-  
-  
   var VP_FAB_PAGES = {};
-
   function vpFabSync(page) {
     var wrap = document.getElementById("vp-fab-wrap");
     if (!wrap) return;
     var on = !!VP_FAB_PAGES[page];
     wrap.classList.toggle("is-off", !on);
-    
     wrap.classList.toggle("is-map", page === "map");
     wrap.setAttribute("aria-hidden", on ? "false" : "true");
     if (!on) vpFabClose();
   }
-
   function vpFabOpen() {
     var menu = document.getElementById("vp-menu");
     var fab = document.getElementById("vp-fab");
@@ -18918,7 +17456,6 @@ try {
     fab.setAttribute("aria-label", "말로 픽 닫기");
     if (typeof buzz === "function") buzz(10);
   }
-
   function vpFabClose() {
     var menu = document.getElementById("vp-menu");
     var fab = document.getElementById("vp-fab");
@@ -18931,22 +17468,18 @@ try {
       fab.setAttribute("aria-label", "말로 픽");
     }
   }
-
   function vpFabToggle() {
     var menu = document.getElementById("vp-menu");
     if (menu && !menu.hidden) vpFabClose();
     else vpFabOpen();
   }
-
   function vpFabAct(act) {
     vpFabClose();
     if (act === "route") {
-      
       try { startVoiceRoute(); } catch (e) {}
       return;
     }
     if (act === "pick") {
-      
       try { startPickVoice(); } catch (e) {}
       return;
     }
@@ -18960,10 +17493,8 @@ try {
     }
   }
 
-  
   var CHAT_RE = /(밥|식사|점심|저녁|아침|야식|안녕|하이|반가|잘 ?지내|뭐 ?해|뭐하|심심|사랑|예뻐|멋있|고마워|고맙|수고|힘내|놀자|날씨|기분|졸려|배고파|커피|생일|칭찬|잘했|대단|최고|누구야|누구세요|몇 ?살|로봇|사람이야|이름이)/;
   var SVC_RE = /(픽|심부름|배달|보내|전달|가져다|수거|올리|맡기|수수료|요금|정산|환불|취소|안전|신고|계좌|출금|가입|로그인|앱|픽런|가는 ?길|경로|동선|출발|도착|물건|무게|크기|차량|도보|자전거|픽존|매칭|픽러너|결제|영수증|약관|문의|고객센터|이용|주문|반품|교환)/;
-
   function prIsSmallTalk(q) {
     var s = String(q || "").replace(/\s+/g, " ").trim();
     if (!s || s.length > 40) return false;
@@ -18988,9 +17519,6 @@ try {
   }
 
 
-  
-
-  
   function syncHomeMode(mode) {
     const seg = document.getElementById("hseg");
     if (!seg) return;
@@ -19013,7 +17541,6 @@ try {
     switchTab("calls");
   }
 
-  
   function callKgLabel(c) {
     let kg = Number(c && c.weight_kg) || 0;
     const w = String((c && c.weight) || "");
@@ -19048,11 +17575,9 @@ try {
     showToast("한 번에 3건까지 · 하나를 빼고 담아 주세요", "alert", 2600, true);
   }
 
-  
   function goMyRoutePicks() {
     if (typeof krRouteSet === "function" && !krRouteSet()) { openAddrFull("rto"); return; }
     document.querySelectorAll("#kr-filters .kr-fchip").forEach(function (b) { b.classList.remove("active"); });
-    
     if (window.prRouteBoost) window.prRouteBoost({ scroll: true }); else renderCalls();
     let n = 0;
     try { n = allCalls.filter(c => c.status === "open").filter(routeMatch).length; } catch (e) { n = 0; }
@@ -19065,11 +17590,9 @@ try {
     if (typeof krSyncHead === "function") { try { krSyncHead(); } catch (e) {} }
   }
 
-  
   var favRoutes = [];
   try { favRoutes = JSON.parse(localStorage.getItem("pickrun_saved_routes") || "[]") || []; } catch (e) { favRoutes = []; }
   if (!Array.isArray(favRoutes)) favRoutes = [];
-
   function persistFavRoutes() {
     try { localStorage.setItem("pickrun_saved_routes", JSON.stringify(favRoutes.slice(0, 5))); } catch (e) {}
   }
@@ -19082,7 +17605,6 @@ try {
     return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  
   function paintFavRoutes() {
     var row = document.getElementById("fav-route-row");
     if (!row) return;
@@ -19103,7 +17625,6 @@ try {
     }
     row.innerHTML = html;
   }
-
   function useSavedRoute(i) {
     var r = favRoutes[i];
     if (!r || !r.to) return;
@@ -19117,7 +17638,6 @@ try {
     showToast(favRouteLabel(r) + " · 가는 길 픽을 모았어요", "depart");
     paintFavRoutes();
   }
-
   function saveCurrentFavRoute() {
     var from = String((myRoute && myRoute.from) || "").trim();
     var to = String((myRoute && myRoute.to) || "").trim();
@@ -19133,7 +17653,6 @@ try {
     buzz(14);
     showToast("이 길 저장했어요 · 다음부터 1탭으로", "honey");
   }
-
   function removeSavedRoute(i) {
     var r = favRoutes[i];
     if (!r) return;
@@ -19144,7 +17663,6 @@ try {
     showToast(favRouteLabel(r) + " 지웠어요", "alert");
   }
 
-  
   function bindFavRouteLongPress() {
     var row = document.getElementById("fav-route-row");
     if (!row || row.dataset.lp === "1") return;
@@ -19164,7 +17682,6 @@ try {
     row.addEventListener("touchcancel", clear, { passive: true });
   }
 
-  
   function useHomeWorkRoute() {
     const h = (typeof savedPlaceOf === "function") ? savedPlaceOf("home") : null;
     const w = (typeof savedPlaceOf === "function") ? savedPlaceOf("work") : null;
@@ -19195,7 +17712,6 @@ try {
     try { openFavPlaces(); } catch (e) {}
   }
 
-  
   function startVoiceRoute() {
     if (typeof openVoicePill === "function") { openVoicePill("route"); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -19212,7 +17728,6 @@ try {
         buzz(14);
         showToast(`${shortPlace(p.from_loc)} → ${shortPlace(p.to_loc)} · 가는 길 픽을 모았어요`, "depart");
         setTimeout(function () {
-          
           if (typeof goMyRoutePicks === "function") { try { goMyRoutePicks(); } catch (e) {} }
         }, 260);
       } else {
@@ -19238,7 +17753,6 @@ try {
     } catch (e) { openAddrFull("rto"); }
   }
 
-  
   function departListNow() {
     if (!departPending) return [];
     if (departPending.kind === "course") return courseCalls();
@@ -19268,7 +17782,6 @@ try {
       </div>`;
     }).join("");
   }
-  
   function fullAddr68(place, detail) {
     const base = String(place || "").trim();
     const d = String(detail || "").trim();
@@ -19312,7 +17825,6 @@ try {
     showToast("가장 빠른 순서로 정리 · 첫 출발지가 바뀌었어요", "depart");
   }
 
-  
   function setMapCenter(lat, lng, fromTap) {
     mapCenterOverride = [Number(lat), Number(lng)];
     if (fromTap) {
@@ -19320,14 +17832,12 @@ try {
       if (lb) lb.classList.remove("on");
       const cl = document.getElementById("map-center-label");
       if (cl) cl.textContent = "지도에서 찍은 지점";
-      
       showToast(`이 지점 기준 ${boundaryLabel(mapRadiusState().radius)}로 맞췄어요`, "fast", 1800);
     }
     if (typeof scheduleMapRadiusRender === "function") scheduleMapRadiusRender();
   }
-  
   function prMapFocusGps(animate) {
-    if (prUserMoved) return false;   
+    if (prUserMoved) return false;
     const f = gpsFix();
     if (!f) return false;
     mapCenterOverride = null;
@@ -19357,7 +17867,6 @@ try {
     const lb = document.getElementById("map-locate");
     if (lb) lb.classList.add("on");
     const c = boundaryCenterGeo();
-    
     if (!prUserMoved) {
       // v4.5.146 — 여백 없는 setLevel/setCenter로 먼저 그린 뒤 뒤늦게 setBounds로 튕기던 이중 이동 제거.
       // 검색바 아래 ~ 시트 위 가시 영역 패딩에 맞춘 최종 줌·중심을 진입 즉시 한 번에 잡는다.
@@ -19374,7 +17883,6 @@ try {
         try { prMap.setView([c[0], c[1]], z, { animate: false }); } catch (e) {}
       }
     }
-    
     if (!gpsFix() && typeof requestGps === "function" && typeof gpsSupported === "function" && gpsSupported()
         && PR_GPS.state !== "denied") {
       try {
@@ -19385,12 +17893,11 @@ try {
     }
     renderMap();
   }
-  
   function initMapTapFallback() {
     const cv = document.getElementById("map-canvas");
     if (!cv) return;
     cv.addEventListener("click", function (ev) {
-      if (prKMap || prMap) return;                    
+      if (prKMap || prMap) return;
       const t = ev.target;
       if (t && t.closest && t.closest("button")) return;
       const box = cv.getBoundingClientRect();
@@ -19403,7 +17910,6 @@ try {
     }, true);
   }
 
-  
   function initVoiceWave() {
     const bars = document.getElementById("vw-bars");
     if (!bars) return;
@@ -19434,7 +17940,6 @@ try {
     });
   }
 
-  
   var authArea = "";
   function authReset() {
     authArea = "";
@@ -19452,7 +17957,6 @@ try {
     });
     const sub = document.getElementById("auth-sub");
     if (sub) sub.textContent = "아이디·비밀번호 없이 30초면 끝나요.";
-    
     try {
       const f = gpsFix();
       if (f && typeof prAreaNameOf === "function") {
@@ -19509,7 +18013,6 @@ try {
     if (btn) { btn.textContent = "30초 만에 인증하기"; btn.disabled = false; }
   }
 
-  
   function vpScrollSync() {
     const wrap = document.getElementById("vp-fab-wrap");
     if (!wrap) return;
@@ -19519,7 +18022,6 @@ try {
     wrap.classList.toggle("at-top", top < 48);
   }
 
-  
   window.krBarTap = krBarTap;
   window.krEditToggle = krEditToggle;
   window.krSyncHead = krSyncHead;
@@ -19531,7 +18033,6 @@ try {
   window.prIsSmallTalk = prIsSmallTalk;
   window.prSmallTalkReply = prSmallTalkReply;
 
-  
   window.syncHomeMode = syncHomeMode;
   window.setHomeMode = setHomeMode;
   window.callKgLabel = callKgLabel;
@@ -19540,7 +18041,6 @@ try {
   window.goMyRoutePicks = goMyRoutePicks;
   window.useHomeWorkRoute = useHomeWorkRoute;
   window.useRecentRoute = useRecentRoute;
-  
   window.useSavedRoute = useSavedRoute;
   window.saveCurrentFavRoute = saveCurrentFavRoute;
   window.removeSavedRoute = removeSavedRoute;
@@ -19564,16 +18064,12 @@ try {
   window.authVerify = authVerify;
   window.welcomeVoicePick = welcomeVoicePick;
   window.vpScrollSync = vpScrollSync;
-  
   window.krRouteSet = krRouteSet;
 
-  
-  
   function addSheetCloseButtons() {
     const boxes = document.querySelectorAll(".modal-backdrop .modal-sheet");
     for (let i = 0; i < boxes.length; i++) {
       const sh = boxes[i];
-      
       if (sh.querySelector(".sheet-x, .welcome-x, [aria-label='닫기']")) continue;
       const bd = sh.closest(".modal-backdrop");
       if (!bd || !bd.id || bd.id === "chat-modal") continue;
@@ -19586,18 +18082,13 @@ try {
       sh.insertBefore(btn, sh.firstChild);
     }
   }
-
   function boot() {
-    
     try { if (/KAKAOTALK/i.test(navigator.userAgent || "")) document.body.classList.add("inapp-kakao"); } catch (e) {}
     try { krSyncHead(); } catch (e) {}
-    
     try { addSheetCloseButtons(); } catch (e) {}
-    
     try { paintFavRoutes(); } catch (e) {}
     try { bindFavRouteLongPress(); } catch (e) {}
     try { vpFabSync("calls"); } catch (e) {}
-    
     try { syncHomeMode("earn"); } catch (e) {}
     try { setHomeRadius(homeRadius); } catch (e) {}
     try { initVoiceWave(); } catch (e) {}
@@ -19620,7 +18111,6 @@ try {
       if (e.key === "Escape" && krEditOpen()) krEditToggle(false);
     });
     document.addEventListener("click", function (e) {
-      
       var wrap = document.getElementById("vp-fab-wrap");
       var menu = document.getElementById("vp-menu");
       if (!wrap || !menu || menu.hidden) return;
@@ -19631,7 +18121,6 @@ try {
   else boot();
 })();
 /*@@PR147:SCRIPT:17:@@*/
-
 (function () {
   "use strict";
   var ddKind = "";
@@ -19642,7 +18131,6 @@ try {
   }
   function radiusText(m) { return m >= 1000 ? (m / 1000) + "km" : m + "m"; }
   var CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg>';
-
   function closeKrDD() {
     ddKind = "";
     var pop = q("kr-pop");
@@ -19651,7 +18139,6 @@ try {
       var b = q(id); if (b) b.setAttribute("aria-expanded", "false");
     });
   }
-
   window.toggleKrDD = function (kind, ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     if (ddKind === kind) { closeKrDD(); return; }
@@ -19663,13 +18150,12 @@ try {
     if (kind === "mode") {
       var cur = (typeof transitMode !== "undefined") ? transitMode : "walk";
       var modeList = SHOW_TRANSITS.slice();
-      if (modeList.indexOf(cur) < 0) modeList.push(cur);   
+      if (modeList.indexOf(cur) < 0) modeList.push(cur);
       modeList.forEach(function (m) {
         rows += '<button type="button" role="option" data-v="' + m + '" class="' + (m === cur ? "on" : "") + '" aria-selected="' + (m === cur) + '" onclick="pickKrDD(\'mode\',\'' + m + '\')">' + tlabel(m) + CK + '</button>';
       });
     } else {
       var cr = (typeof homeRadius !== "undefined") ? homeRadius : 300;
-      
       [200, 300, 500, 1000, 2000, 99999].forEach(function (m) {
         rows += '<button type="button" role="option" data-v="' + m + '" class="' + (m === cr ? "on" : "") + '" aria-selected="' + (m === cr) + '" onclick="pickKrDD(\'radius\',' + m + ')">' + (m >= 99999 ? "전체 거리" : radiusText(m)) + CK + '</button>';
       });
@@ -19684,7 +18170,6 @@ try {
     ddKind = kind;
     if (typeof buzz === "function") buzz(6);
   };
-
   window.pickKrDD = function (kind, val) {
     closeKrDD();
     if (kind === "mode") { try { setTransit(val); } catch (e) {} }
@@ -19692,7 +18177,6 @@ try {
     if (typeof buzz === "function") buzz(8);
   };
 
-  
   window.toggleRouteOnly = function () {
     var el = q("kr-route-only");
     var on = !!(el && el.getAttribute("aria-checked") === "true");
@@ -19701,8 +18185,7 @@ try {
       try { openAddrFull("rto"); } catch (e) {}
       return;
     }
-    
-    
+
     try { setFilter(on ? "all" : "route"); } catch (e) {}
     if (el) el.setAttribute("aria-checked", on ? "false" : "true");
     var t = q("kr-route-only-t");
@@ -19710,10 +18193,8 @@ try {
     if (t) t.textContent = "가는 길만";
     if (typeof buzz === "function") buzz(10);
   };
-
   var SORT_LABEL = { near: "가까운순", pay: "금액순", new: "최신순", light: "가벼운순" };
   try { window.__homeSort = window.__homeSort || "near"; } catch (e) {}
-
   window.toggleSortPop = function (ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     var pop = q("sort-pop");
@@ -19724,7 +18205,6 @@ try {
     if (btn) btn.setAttribute("aria-expanded", open ? "false" : "true");
     if (!open && typeof buzz === "function") buzz(6);
   };
-
   window.setHomeSort = function (v) {
     window.__homeSort = SORT_LABEL[v] ? v : "near";
     var lt = q("lt-sort-t");
@@ -19743,7 +18223,6 @@ try {
     try { renderCalls(); } catch (e) {}
     if (typeof buzz === "function") buzz(8);
   };
-
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
@@ -19757,16 +18236,13 @@ try {
       }
     }
   }, true);
-
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeKrDD();
   });
 })();
 /*@@PR147:SCRIPT:18:@@*/
-  
   var mapSheetTab = "near";
 
-  
   window.prRouteBoost = function (opts) {
     var o = opts || {};
     try { currentFilter = "all"; } catch (e) {}
@@ -19789,7 +18265,6 @@ try {
     }
   };
 
-  
   function showRouteStrip(msg) {
     var top = document.getElementById("kr-top");
     if (!top) { showToast(msg, "depart"); return; }
@@ -19813,7 +18288,6 @@ try {
   }
   window.showRouteStrip = showRouteStrip;
 
-  
   function prIsTypingField(el) {
     if (!el) return false;
     var tag = String(el.tagName || "").toUpperCase();
@@ -19839,7 +18313,6 @@ try {
     window.addEventListener("orientationchange", function () { setTimeout(prKbSync, 220); });
   }
 
-  
   function toggleAddrDetail46(which) {
     var wrap = document.getElementById(which === "from" ? "req-from-detail-wrap" : "req-to-detail-wrap");
     var chip = document.getElementById(which === "from" ? "req-from-detail-chip" : "req-to-detail-chip");
@@ -19859,7 +18332,6 @@ try {
   }
   window.toggleAddrDetail46 = toggleAddrDetail46;
 
-  
   function toggleReqAcc(force) {
     var box = document.getElementById("req-acc");
     var btn = document.getElementById("req-acc-btn");
@@ -19874,7 +18346,6 @@ try {
   }
   window.toggleReqAcc = toggleReqAcc;
 
-  
   function reqBarSync() {
     var bar = document.getElementById("req-bar");
     if (!bar) return;
@@ -19897,7 +18368,6 @@ try {
       if (whenTxt) bits.push(whenTxt);
       metaEl.textContent = bits.length ? bits.join(" · ") : "물건 · 금액을 채우면 바로 맡길 수 있어요";
     }
-    
     var warn = document.getElementById("v567-req-warn");
     if (!warn) {
       var hero = document.getElementById("route-hero");
@@ -19938,9 +18408,7 @@ try {
     }
     var goT = document.getElementById("req-bar-go-t");
     var go = document.getElementById("req-bar-go");
-    
     if (goT) {
-      
       if (!fromRaw || !toRaw) {
         goT.textContent = "도착지를 정해 주세요";
       } else if (!item) {
@@ -19962,7 +18430,6 @@ try {
     }
   }
   window.reqBarSync = reqBarSync;
-
   function reqFocusField(id, msg) {
     try { if (window.__prPage !== "request") switchTab("request"); } catch (e) {}
     setTimeout(function () {
@@ -19976,7 +18443,6 @@ try {
     if (msg) showToast(msg, "alert", 2400);
   }
 
-  
   function submitFromBar() {
     var val = function (id) { var el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; };
     if (!val("req-from")) { reqFocusField("req-from", "출발지를 먼저 골라 주세요"); return; }
@@ -19985,7 +18451,6 @@ try {
     try { submitRequest(); } catch (e) {}
   }
   window.submitFromBar = submitFromBar;
-
   function reqBarJump() {
     var val = function (id) { var el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; };
     if (!val("req-from")) return reqFocusField("req-from");
@@ -20000,7 +18465,6 @@ try {
   }
   window.reqBarJump = reqBarJump;
 
-  
   if (!window.__prReqBound) {
     window.__prReqBound = true;
     document.addEventListener("input", function (e) {
@@ -20014,7 +18478,6 @@ try {
     }, true);
   }
 
-  
   function prFabBusy(on, label) {
     var fab = document.getElementById("vp-fab");
     if (!fab) return;
@@ -20024,7 +18487,6 @@ try {
   }
   window.prFabBusy = prFabBusy;
 
-  
   function chatMoreCall() {
     var id = window.activeChatCallId || activeChatCallId;
     try { return (typeof allCalls !== "undefined" ? allCalls : []).find(function (c) { return c && c.id === id; }) || null; }
@@ -20035,7 +18497,6 @@ try {
     var b = document.getElementById("chat-more-dim"); if (b) b.remove();
   }
   window.closeChatMore = closeChatMore;
-
   function openChatMore() {
     closeChatMore();
     var dim = document.createElement("div");
@@ -20058,7 +18519,6 @@ try {
     try { buzz(8); } catch (e) {}
   }
   window.openChatMore = openChatMore;
-
   function chatMorePeer() {
     var c = chatMoreCall();
     var me = (typeof myUid !== "undefined") ? myUid : "";
@@ -20079,7 +18539,6 @@ try {
     try { buzz(8); } catch (e) {}
   }
   window.chatMoreReportStep1 = chatMoreReportStep1;
-
   function chatMoreReportConfirm() {
     var id = window.activeChatCallId || activeChatCallId;
     closeChatMore();
@@ -20087,7 +18546,6 @@ try {
     else showToast("신고 접수 준비됨 · 고객센터에서 이어서 도와요", "alert");
   }
   window.chatMoreReportConfirm = chatMoreReportConfirm;
-
   function chatMoreBlock() {
     var peer = chatMorePeer();
     closeChatMore();
@@ -20099,7 +18557,6 @@ try {
   }
   window.chatMoreBlock = chatMoreBlock;
 
-  
   function setMapSheetTab(t) {
     mapSheetTab = t === "route" ? "route" : "near";
     window.__mapSheetTab = mapSheetTab;
@@ -20113,7 +18570,6 @@ try {
     buzz(8);
   }
   window.setMapSheetTab = setMapSheetTab;
-
   function m46SyncCounts() {
     try {
       var open = allCalls.filter(function (c) { return c.status === "open"; }).filter(walkReady);
@@ -20124,7 +18580,6 @@ try {
       var n1 = document.getElementById("m46-near-n");
       var n2 = document.getElementById("m46-route-n");
       if (n1) n1.textContent = near.length;
-      
       if (n2) {
         var rn74 = 0;
         try {
@@ -20136,7 +18591,6 @@ try {
       }
       var rt = document.getElementById("m46-radius-t");
       if (rt) rt.textContent = boundaryLabel(rs.radius);
-      
       var set = (typeof krRouteSet === "function") ? krRouteSet() : !!(myRoute && myRoute.from && myRoute.to);
       var routeTab = document.querySelector('.m46-tab[data-mt="route"]');
       if (routeTab) {
@@ -20155,7 +18609,6 @@ try {
     } catch (e) {}
   }
   window.m46SyncCounts = m46SyncCounts;
-
   var m46SugTimer = 0;
   var m46SugSeq = 0;
   var m46FilterTimer = 0;
@@ -20169,7 +18622,6 @@ try {
   }
   window.m46Search = m46Search;
 
-  
   function m46PaintSug(list, q, searched) {
     var box = document.getElementById("m46-sug");
     if (!box) return;
@@ -20189,7 +18641,6 @@ try {
     box.classList.remove("hidden");
   }
 
-  
   var M46_CITY_PREFIX = ["인천", "서울", "경기", "부산", "대구", "광주", "대전", "울산", "세종",
     "김포", "부천", "시흥", "안양", "광명", "수원", "성남", "고양", "파주", "의정부", "검단", "강화", "옹진"];
   function m46SpaceQuery(q) {
@@ -20201,7 +18652,6 @@ try {
     }
     return s;
   }
-
   function m46Suggest(q) {
     var box = document.getElementById("m46-sug");
     if (!box) return;
@@ -20236,7 +18686,6 @@ try {
     }, 320);
   }
   window.m46Suggest = m46Suggest;
-
   function m46PickPlace(i) {
     var box = document.getElementById("m46-sug");
     var list = (box && box._list) || [];
@@ -20269,7 +18718,6 @@ try {
     buzz(10);
   }
   window.m46PickPlace = m46PickPlace;
-
   function m46BindSearchKeys() {
     var inp = document.getElementById("m46-q");
     if (!inp || inp.dataset.sugKey === "1") return;
@@ -20300,7 +18748,6 @@ try {
     m46Search("");
   }
   window.m46ClearSearch = m46ClearSearch;
-
   function m46OpenRadius() {
     var sheet = document.getElementById("m46-sheet");
     var panel = document.getElementById("boundary-panel");
@@ -20313,7 +18760,6 @@ try {
   }
   window.m46OpenRadius = m46OpenRadius;
 
-  
   function m46GripDown(ev) {
     var sheet = document.getElementById("m46-sheet");
     if (!sheet) return;
@@ -20331,7 +18777,6 @@ try {
     function up() {
       sheet.classList.remove("dragging");
       sheet.style.removeProperty("--sheet-h");
-      
       if (moved > 70) {
         var expanded = startH > window.innerHeight * 0.6;
         sheet.classList.toggle("expanded", !expanded);
@@ -20351,7 +18796,6 @@ try {
 (function () {
   "use strict";
 
-  
   function prFixMaps() {
     var els = document.querySelectorAll(".tm-map");
     for (var i = 0; i < els.length; i++) {
@@ -20359,14 +18803,12 @@ try {
       if (!el.clientWidth || !el.clientHeight) continue;
       if (el._prMap) { try { el._prMap.invalidateSize(); } catch (e) {} }
       if (el._prKMap) { try { el._prKMap.relayout(); } catch (e) {} }
-      
       if (el._prPendingRender && leafletOn()) {
         var pr0 = el._prPendingRender;
         el._prPendingRender = null;
         try { pr0(); } catch (e) {}
         continue;
       }
-      
       if (el._prPendingFit) { try { if (el._prPendingFit()) el._prPendingFit = null; } catch (e) { el._prPendingFit = null; } }
       if (!el._prRO && window.ResizeObserver) {
         try {
@@ -20382,7 +18824,6 @@ try {
     }
   }
   window.prFixMaps = prFixMaps;
-
   var prMapTimer = null;
   function prFixMapsSoon() {
     clearTimeout(prMapTimer);
@@ -20391,14 +18832,12 @@ try {
     setTimeout(prFixMaps, 900);
   }
 
-  
   try {
     var area = document.getElementById("active-mission-area");
     if (area && window.MutationObserver) {
       new MutationObserver(prFixMapsSoon).observe(area, { childList: true, subtree: true });
     }
   } catch (e) {}
-  
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (t && t.closest && t.closest(".tab-btn, .tabbar, .golla-strip, .newpick-btn")) {
@@ -20409,23 +18848,18 @@ try {
   window.addEventListener("resize", prFixMapsSoon);
   window.addEventListener("orientationchange", prFixMapsSoon);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) prFixMapsSoon(); });
-  
   setInterval(prFixMaps, 2500);
   setTimeout(prFixMaps, 400);
   setTimeout(prFixMaps, 1200);
 
-  
   function prTrkSync() {
     try {
       var sec = document.getElementById("tab-calls");
       var callsOn = !!sec && !sec.classList.contains("hidden");
       var live = document.querySelector("#active-mission-area .mission-card.live");
-      
       document.body.classList.toggle("trk-on", !!(live && callsOn));
-      
       if (!(live && callsOn)) { try { window.prParkNavBar57 && window.prParkNavBar57(); } catch (e) {} }
       else { try { window.prRestoreNavBar57 && window.prRestoreNavBar57(); } catch (e) {} }
-      
       var hd = document.querySelector(".app-header");
       if (hd && hd.offsetHeight) document.documentElement.style.setProperty("--pr-trk-toast-top", (hd.offsetHeight + 8) + "px");
     } catch (e) {}
@@ -20441,22 +18875,18 @@ try {
   } catch (e) {}
   setTimeout(prTrkSync, 500);
   setTimeout(prTrkSync, 1600);
-  
   document.addEventListener("paste", prPasteScan);
 })();
-
 
 (function () {
   "use strict";
   function markDemo() {
     try {
       var d = (typeof myData !== "undefined" && myData) ? myData : null;
-      
       var demo = (window.__pickMode59 === "demo");
       var guestDemo = !!(d && d.demo);
       var chip = document.getElementById("lt-demo");
       if (chip) { chip.textContent = "예시 화면"; chip.classList.toggle("hidden", !demo); }
-      
       var sub = document.getElementById("live-feed-sub");
       if (sub) sub.textContent = demo ? "예시 화면입니다 · 실제 픽이 아니에요" : "1건만 담아도 바로 출발!";
       var note = document.getElementById("my-demo-note");
@@ -20471,7 +18901,6 @@ try {
   setTimeout(markDemo, 2000);
 })();
 /*@@PR147:SCRIPT:20:@@*/
-
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -20521,10 +18950,8 @@ try {
     return null;
   }
 
-  
   var MP_HISTORY = [];
   var mpLoading = false;
-
   function mpStatusText(c) {
     try {
       if (c.status === "open") return "주변 픽러너에게 알리는 중";
@@ -20552,7 +18979,6 @@ try {
     var extra = (s.cautions && s.cautions.length) ? " · " + s.cautions[0] : "";
     return way + extra;
   }
-
   function mpLiveCard(c) {
     var p = callParts(c);
     var pos = num(c.course_pos);
@@ -20581,7 +19007,6 @@ try {
           '<button type="button" class="mp-open" onclick="event.stopPropagation();mpOpenLive(\'' + esc2(c.id) + '\')">상세 보기</button>' +
           "</div></div>");
   }
-
   function mpPastRow(c) {
     var p = callParts(c);
     var done = c.status === "done";
@@ -20597,7 +19022,6 @@ try {
       " · " + esc2(hhmm((when || 0) * 1000)) + "</span></span>" +
       '<span class="mp-pamt">' + (done ? fmt(c.price) + "원" : "취소") + '<span class="v165-go">상세 보기 ›</span></span></button></div>';
   }
-
   /* v4.5.166 — 내 픽 알약 필터(진행중·완료·숨김·취소) + 카드별 한 줄 액션 */
   var v165MpFilter = "";
   function v165HiddenIdsLocal() {
@@ -20621,7 +19045,6 @@ try {
       '<span class="v165-hr-r"><b>' + (done ? fmt(c.price) + "원" : "취소") + '</b><i>' + (isHidden ? "숨김" : "취소") + ' · 상세 보기 ›</i></span>' +
       '</button>';
   }
-
   function v165ReceiptHtml(receipt) {
     var rp = callParts(receipt);
     return '<div class="mp-sec"><div class="mp-sec-t"><b>이용 확인증</b><span>사진·시각·금액</span></div>' +
@@ -20638,7 +19061,6 @@ try {
       '<button type="button" class="mp-call" onclick="mpOpenIssue(\'' + esc2(receipt.id) + '\')">문제 해결</button></div>' +
       "</div></div>";
   }
-
   function paintMyPicks() {
     var box = $("mp-body");
     if (!box) return;
@@ -20673,12 +19095,10 @@ try {
     var cancelVis = history.filter(function (c) { return c.status !== "done" && c.status !== "open" && c.status !== "active" && c.status !== "reserved" && !actIds[String(c.id)] && hid.indexOf(String(c.id)) < 0; });
     var hiddenAll = history.filter(function (c) { return hid.indexOf(String(c.id)) >= 0; });
     var nAct = act.length, nDone = doneVis.length + (receipt ? 1 : 0), nHid = cancelVis.length + hiddenAll.length;
-
     var filt = v165MpFilter;
     if (!filt) filt = nAct ? "active" : (nDone ? "done" : (nHid ? "hidden" : "active"));
     if (filt === "done" && !nDone) filt = nAct ? "active" : (nHid ? "hidden" : "active");
     if (filt === "hidden" && !nHid) filt = nAct ? "active" : "done";
-
     var html = "";
     if (nAct || nDone || nHid) {
       html += '<div class="v165-mp-pills" role="group" aria-label="내 픽 분류">' +
@@ -20687,7 +19107,6 @@ try {
         '<button type="button" class="v165-mp-pill' + (filt === "hidden" ? " on" : "") + '" aria-pressed="' + (filt === "hidden") + '" onclick="v165SetMpFilter(\'hidden\')">숨김·취소 <b>' + nHid + '</b></button>' +
         '</div>';
     }
-
     if (filt === "active") {
       if (act.length) {
         html += '<div class="mp-sec"><div class="mp-sec-t"><b>진행 중 ' + act.length + "건</b><span>누르면 실시간으로 봐요</span></div>" +
@@ -20725,7 +19144,6 @@ try {
     }
     box.innerHTML = html;
 
-    
     act.forEach(function (c) {
       var el = $("mp-thumb-" + c.id);
       if (!el) return;
@@ -20738,7 +19156,6 @@ try {
       } catch (e) { logErr("mp_thumb", e && e.message); }
     });
   }
-
   function loadMyPicks(force) {
     if (mpLoading) return;
     mpLoading = true;
@@ -20749,13 +19166,11 @@ try {
       paintTabDot();
     }).catch(function () { mpLoading = false; });
   }
-
   function paintTabDot() {
     var dot = $("mypick-tab-dot");
     var act = activeMine();
     var n = act.length;
     var on = n > 0;
-    
     if (dot) {
       dot.textContent = on ? String(n) : "";
       dot.classList.toggle("hidden", !on);
@@ -20770,7 +19185,6 @@ try {
     var head = $("mp-head-live");
     if (head) head.className = "pr-live" + (on ? "" : " still");
   }
-
   window.mpOpenLive = function (id) {
     try {
       switchTab("calls");
@@ -20780,7 +19194,6 @@ try {
     } catch (e) { logErr("mp_open_live", e && e.message); }
   };
 
-  
   function ensureSheet(id) {
     var el = $(id);
     if (el) return el;
@@ -20793,7 +19206,6 @@ try {
   }
   function closeSheet(id) { var el = $(id); if (el) el.classList.add("hidden"); }
   window.closeSheet = closeSheet;
-
   window.mpOpenReceipt = function (id) {
     var back = ensureSheet("mp-receipt-back");
     back.innerHTML = '<div class="pbag-sheet"><div class="pbag-grip"></div><div class="pbag-h"><b>이용 확인증</b></div>' +
@@ -20845,7 +19257,6 @@ try {
     });
   };
 
-  
   var ISSUE_KINDS53 = ["주소를 찾을 수 없어요", "혼자 옮기기 어려워요", "받는 분이 없어요",
     "물건이 다르거나 파손됐어요", "요청과 다른 전달", "지연·사고"];
   window.mpOpenIssue = function (id, kind) {
@@ -20882,13 +19293,11 @@ try {
     }).catch(function () { toast("접수하지 못했어요 · 잠시 뒤 다시", "alert"); });
   };
 
-  
   function bagCount() { try { return (courseBasket || []).length; } catch (e) { return 0; } }
   function paintBagTrack() {
     var el = $("prTrack");
     if (!el) return;
     var n = bagCount();
-    
     var html = '<span class="pr-mate" id="pr-mate-tray" aria-hidden="true" style="width:18px;height:18px;flex:0 0 18px;margin-right:4px;">' + prMateSvg(18) + '</span>';
     for (var i = 0; i < 3; i++) {
       if (i) html += '<span class="pb-line' + (n >= i + 1 ? " on" : "") + '"></span>';
@@ -20899,13 +19308,11 @@ try {
     el.innerHTML = html;
   }
   function paintBagNumbers() {
-    
     $$("#call-list .cc-add2 .cc-num, .map-calls .cc-add2 .cc-num").forEach(function (b) { b.remove(); });
   }
   function bagItems() {
     try { return courseCalls(); } catch (e) { return []; }
   }
-
   window.openBagSheet = function () {
     var back = ensureSheet("pbag-back");
     var items = bagItems();
@@ -20926,7 +19333,6 @@ try {
       '<button type="button" class="pri" onclick="closeSheet(\'pbag-back\');switchTab(\'calls\')">픽 더 담기</button></div></div>';
     back.classList.remove("hidden");
   };
-
   function suggestCandidates(justAdded) {
     try {
       var center = (typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null;
@@ -20967,7 +19373,6 @@ try {
     closeSheet("pbag-sug-back");
     toast("픽 가방에 담았어요", "depart");
   };
-
   function bagAddFromSheet(id) {
     if ((courseBasket || []).indexOf(id) >= 0) { removeFromCourse(id); paintBagTrack(); paintBagNumbers(); toast("픽 가방에서 뺐어요"); return; }
     var before = bagCount();
@@ -20975,7 +19380,6 @@ try {
     if (bagCount() === before) return;
     closeModal("call-sheet");
     paintBagTrack(); paintBagNumbers();
-    
     var beads = $$("#prTrack .pb-bead.on");
     var last = beads[beads.length - 1];
     if (last) { last.classList.add("pop"); setTimeout(function () { last.classList.remove("pop"); }, 260); }
@@ -20983,8 +19387,6 @@ try {
     maybeSuggestExtra(id);
   }
 
-
-  
   function birthDigits(v) { return String(v || "").replace(/\D/g, ""); }
   function ageOfYmd(d8) {
     if (d8.length !== 8) return -1;
@@ -21042,7 +19444,6 @@ try {
     };
   }
 
-  
   if (typeof window.showToast === "function") {
     var origToast53 = window.showToast;
     window.showToast = function (msg, kind, ms) {
@@ -21062,7 +19463,6 @@ try {
     };
   }
 
-  
   var qcTimer = null, qcId = null;
   window.showUndoBar = function (id) {
     if (!id) return;
@@ -21080,7 +19480,6 @@ try {
       toast("픽을 맡겼어요 · 픽러너에게 알리는 중", "depart");
     }, 5000);
   };
-  
   var qc62Timer = null, qc62Ids = null;
   window.showRunnerUndoBar = function (ids, kind) {
     var list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
@@ -21113,7 +19512,6 @@ try {
       toast("출발 취소 · 감점 없이 원래 픽으로 돌려놨어요", "arrive", 2800);
     }).catch(function () { toast("출발을 되돌리지 못했어요 · 잠시 뒤 다시", "alert"); });
   };
-
   window.qcCancel = function () {
     var id = qcId;
     var bar = $("qc53");
@@ -21130,7 +19528,6 @@ try {
     }).catch(function () { toast("취소하지 못했어요 · 잠시 뒤 다시", "alert"); });
   };
 
-  
   window.line53Focus = function () {
     try { switchTab("request"); } catch (e) {}
     setTimeout(function () {
@@ -21145,7 +19542,6 @@ try {
   };
   window.line53Go = function () {
     var form = $("line53-form");
-    
     if (form && form.classList.contains("rec")) { try { voicePillSend(); } catch (e) {} return; }
     var inp = $("line53-input");
     var text = String((inp && inp.value) || "").trim();
@@ -21189,7 +19585,6 @@ try {
   }
   window.hideCapres = function () { var el = $("capres53"); if (el) el.classList.add("hidden"); };
 
-  
   if (typeof window.applyScanFields === "function") {
     var origApplyScan = window.applyScanFields;
     window.applyScanFields = function (f) {
@@ -21220,17 +19615,13 @@ try {
     };
   }
 
-
-  
   window.__v53NoSR = true;
-  
   function pr56HasSR() {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var hasRec = typeof MediaRecorder !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     return !!SR || hasRec;
   }
   if (!pr56HasSR()) { try { document.body.classList.add("no-sr"); } catch (e) {} }
-  
   function pr56HasFillNote() {
     var n = document.getElementById("req-fill-note");
     return !!(n && !n.classList.contains("hidden"));
@@ -21257,7 +19648,6 @@ try {
     if (!window.isSecureContext) return "denied";
     return "";
   }
-  
   if (typeof window.vpListenStart === "function") {
     var origVPListen = window.vpListenStart;
     var origVPStop = window.vpListenStop;
@@ -21283,9 +19673,7 @@ try {
       }
     };
   }
-  
   function pr57MicUsable() {
-    
     var hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
     var hasRec = typeof MediaRecorder !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     if (!hasSR && !hasRec) return false;
@@ -21318,7 +19706,6 @@ try {
     };
   }
   if (typeof window.startVoiceRoute === "function") {
-    
     var origStartRoute = window.startVoiceRoute;
     window.startVoiceRoute = function () {
       if (pr57MicUsable()) {
@@ -21329,11 +19716,9 @@ try {
     };
   }
 
-  
   var SIG_SVG = '<svg class="sig-p" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M7 20V4h6.2a4.6 4.6 0 010 9.2H10" fill="none" stroke="#191F28" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<path d="M15.4 17.4h5M18.2 14.6l2.8 2.8-2.8 2.8" fill="none" stroke="#191F28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
   function paintSigMarker(root) {
     var box = root || document;
     $$(".pr-runner", box).forEach(function (m) {
@@ -21343,7 +19728,6 @@ try {
       m.style.setProperty("--brg", "0deg");
     });
   }
-
   function v53TrackPaint() {
     var area = $("active-mission-area");
     if (!area) return;
@@ -21366,7 +19750,6 @@ try {
       } catch (e) {}
     }
 
-    
     try {
       var top = card.querySelector(".mc44-top");
       if (top && !card.querySelector(".v53-eta")) {
@@ -21379,7 +19762,6 @@ try {
         try {
           if (startTs && Date.now() > startTs + num(c.eta_min) * 60000) early = '<span class="ve-late">예정보다 늦어지고 있어요</span>';
         } catch (e3) {}
-        
         var lateN = 0;
         try {
           var planned = (typeof plannedDoneAt60 === "function") ? plannedDoneAt60(c) : 0;
@@ -21396,7 +19778,6 @@ try {
         top.remove();
       }
     } catch (e) { logErr("eta", e && e.message); }
-
     /* v4.5.60 P0-4 — 지연 보상 배너는 카드 맨 위(도착 예정 바로 아래)에 한 번만.
        renderActiveMission이 카드를 다시 그려도 여기서 자리를 잡아, 60분이 넘으면 바로 눈에 들어옵니다. */
     try {
@@ -21416,15 +19797,12 @@ try {
       }
     } catch (e) { logErr("delay_banner", e && e.message); }
 
-    
     $$(".lm-top, .lm-runner, #lm-chip", card).forEach(function (el) { el.style.display = "none"; });
 
-    
     try {
       var mode = (c.transit || c.course_mode || (typeof transitMode !== "undefined" ? transitMode : "walk"));
       var label = (typeof transitLabel === "function") ? transitLabel(mode) : "도보";
       var step = num(c.step);
-      
       var word = step <= 0 ? "픽러너가 맡았어요"
         : (step === 1 ? "물건 가지러 가는 중" : (step === 2 ? "물건 전달하러 가는 중" : "전달 완료"));
       if (c.status === "open") word = "주변 픽러너에게 알리는 중";
@@ -21447,7 +19825,6 @@ try {
         else (card.querySelector(".mc44") || card).insertAdjacentHTML("beforebegin", rc);
         rcEl = card.querySelector(".v53-runner-card");
       }
-      
       if (rcEl) {
         var bEl = rcEl.querySelector(".vrc-b b");
         if (bEl && bEl.textContent !== word) bEl.textContent = word;
@@ -21456,7 +19833,6 @@ try {
       }
     } catch (e) { logErr("runner_card", e && e.message); }
 
-    
     try {
       if (!card.querySelector(".v53-reqcard")) {
         var s = snapOf(c);
@@ -21477,14 +19853,10 @@ try {
       }
     } catch (e) { logErr("reqcard", e && e.message); }
 
-    
     $$(".mc44-settle span", card).forEach(function (s) { s.style.color = ""; });
 
-    
     try { paintNavCtl(card, c); } catch (e) { logErr("navctl", e && e.message); }
-    
     try { placeNavBar57(card); } catch (e) { logErr("navplace", e && e.message); }
-    
     try { prRepairTrkMap(card, c); } catch (e) { logErr("mapfix", e && e.message); }
     setTimeout(function () {
       paintSigMarker(card);
@@ -21494,7 +19866,6 @@ try {
       } catch (e) {}
     }, 120);
 
-    
     [80, 260, 480, 900, 1500].forEach(function (t) {
       setTimeout(function () {
         paintSigMarker(card);
@@ -21503,8 +19874,6 @@ try {
     });
   }
 
-
-  
   /* v4.5.57 C2 — 수단 매핑표는 이 한 곳만 씁니다(이중 매핑 제거).
      앱 원본 코드 → {앱 스킴 값, 네이버 웹 길찾기 값}
        · 네이버지도 앱 스킴 : nmap://route/{car|walk|bicycle|public}
@@ -21515,10 +19884,8 @@ try {
     kick:    { app: "bicycle", web: "bicycle" },
     transit: { app: "public",  web: "transit" },
     car:     { app: "car",     web: "car" },
-    
     moto:    { app: "car",     web: "car" }
   };
-  
   var NAV_ALIAS53 = { bicycle: "bike", public: "transit", driving: "car", kickboard: "kick" };
   function navCode53(mode) {
     var m = String(mode || "walk");
@@ -21563,8 +19930,7 @@ try {
       window.open(web, "_blank", "noopener");
       return;
     }
-    
-    
+
     var t0 = Date.now();
     var fallback = setTimeout(function () {
       if (Date.now() - t0 < 1600) {
@@ -21597,7 +19963,6 @@ try {
     $$(".v53-mapctl button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-view") === kind); });
   };
 
-  
   var coneState = {};
   function paintCone(el, runner) {
     if (!el || !runner || !el._prMap) return;
@@ -21626,7 +19991,6 @@ try {
     } catch (e) {}
   }
 
-  
   function fixMiniZoom(el, c) {
     if (!el || !c) return;
     try {
@@ -21644,7 +20008,6 @@ try {
       }
     } catch (e) {}
   }
-
   function paintNavCtl(card, c) {
     if (!card || !c) return;
     var wrap = card.querySelector(".live-map-wrap");
@@ -21654,8 +20017,7 @@ try {
         '<button type="button" class="on" data-view="all" onclick="v53MapView(\'all\')">전체경로</button>' +
         '<button type="button" data-view="follow" onclick="v53MapView(\'follow\')">내 위치</button></div>');
     }
-    
-    
+
     try {
       var navBar = navBar57();
       if (c.owner_id !== myUid) paintNavCta57(c);
@@ -21663,7 +20025,6 @@ try {
     } catch (e) {}
   }
 
-  
   var _navBar57 = null;
   function navBar57() {
     var el = document.getElementById("nav-cta57");
@@ -21685,7 +20046,6 @@ try {
     bar.classList.add("hidden");
   }
   try { window.prParkNavBar57 = parkNavBar57; } catch (e) {}
-  
   function restoreNavBar57() {
     var card = document.querySelector("#active-mission-area .mission-card.live");
     var c = null;
@@ -21693,14 +20053,12 @@ try {
     if (!card || !c) return;
     var bar = navBar57();
     if (c.owner_id === myUid) { if (bar) bar.classList.add("hidden"); return; }
-    
     if (bar && bar.parentNode === card && !bar.classList.contains("hidden")) return;
     try { paintNavCta57(c); } catch (e) {}
     try { placeNavBar57(card); } catch (e) {}
   }
   try { window.prRestoreNavBar57 = restoreNavBar57; } catch (e) {}
 
-  
   function prRepairTrkMap(card, c) {
     if (!card || !c) return;
     var tries = 0;
@@ -21725,7 +20083,6 @@ try {
     }
     setTimeout(tick, 350);
   }
-
   function paintNavCta57(c) {
     var bar = navBar57();
     if (!bar || !c) return;
@@ -21742,7 +20099,6 @@ try {
   }
   window.paintNavCta57 = paintNavCta57;
 
-  
   var MODE_MAX_M53 = { walk: 3500, bike: 9000, kick: 7000, transit: 20000, car: 60000, moto: 60000 };
   function routeLenOf(c) {
     try {
@@ -21769,14 +20125,12 @@ try {
     var m = (typeof transitMode !== "undefined" ? transitMode : "walk");
     var label = (typeof transitLabel === "function") ? transitLabel(m) : "도보";
     var max = modeMax53() >= 1000 ? (modeMax53() / 1000).toFixed(1).replace(/\.0$/, "") + "km" : modeMax53() + "m";
-    
     var _last = String(label || "").slice(-1);
     var _code = _last.charCodeAt(0) - 0xAC00;
     var _josa = (_code >= 0 && _code <= 11171 && _code % 28 !== 0) ? "은" : "는";
     note.textContent = label + "로 가기엔 너무 먼 픽 " + hidden + "건은 뺐어요 · " + label + _josa + " 약 " + max + "까지";
   }
 
-  
   function mapModeLabels() {
     var near = document.querySelector('.m46-tab[data-mt="near"]');
     var route = document.querySelector('.m46-tab[data-mt="route"]');
@@ -21807,8 +20161,6 @@ try {
     } catch (e) {}
   }
 
-  
-  
   function mapEmptyClear57() {
     var el = document.getElementById("m46-empty57");
     if (el) el.classList.add("hidden");
@@ -21839,7 +20191,6 @@ try {
     setTimeout(function () { try { if (typeof krEditToggle === "function") krEditToggle(true); } catch (e) {} }, 260);
   }
   window.mapEmptyGo57 = mapEmptyGo57;
-  
   if (typeof window.switchTab === "function" && !window.__prTabWrap57) {
     window.__prTabWrap57 = true;
     (function () {
@@ -21887,7 +20238,6 @@ try {
     setTimeout(function () { clearInterval(tick); }, 60000);
   } catch (e) {}
 
-  
   function addrChipsHtml() {
     return '<div class="af53-chips" id="af53-chips">' +
       '<button type="button" class="af53-chip" onclick="af53Pick(\'home\')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-home"/></svg>집</button>' +
@@ -21902,7 +20252,6 @@ try {
       var saved = (typeof savedPlaceOf === "function") ? savedPlaceOf(kind) : null;
       if (!saved) { toast(kind === "home" ? "집 주소를 먼저 저장해 주세요" : "회사 주소를 먼저 저장해 주세요"); if (typeof openPlacesModal === "function") openPlacesModal(); return; }
       var addr = saved.addr || saved.name || "";
-      
       if (typeof applyAddrToTarget === "function") applyAddrToTarget(addr, kind === "home" ? "집" : "회사", addrFullTarget);
       closeAddrFull();
       if (!addrFullIsRoute(addrFullTarget)) {
@@ -21915,7 +20264,6 @@ try {
     var label = "";
     try { label = (typeof liveFromLabel === "function") ? liveFromLabel() : ""; } catch (e) {}
     if (!label) label = "내 현재 위치";
-    
     try { if (typeof applyAddrToTarget === "function") applyAddrToTarget(label, "현위치", addrFullTarget); } catch (e) {}
     closeAddrFull();
     if (typeof requestGps === "function") { try { requestGps({ silent: true }); } catch (e) {} }
@@ -21926,7 +20274,6 @@ try {
     try { switchTab("map"); } catch (e) {}
     toast("지도를 탭하면 그곳으로 주소를 채워요", "depart", 2600);
   };
-
   function requestDefaultFrom() {
     /* v4.5.70 (7) 출발지에 [현재 위치]를 자동으로 박지 않습니다 — 가게·지인처럼 제3자끼리 보내는
        심부름도 그대로 적을 수 있게 빈 검색 상태로 둡니다. 나침반 1탭으로 원할 때만 채웁니다. */
@@ -21950,8 +20297,6 @@ try {
   }
 
 
-
-  
   var WALLET_PAY53 = "픽머니 (픽런 수익금)";
   var walletCache53 = null;
   function loadWallet53() {
@@ -21994,7 +20339,6 @@ try {
       return origSelectPay.apply(this, arguments);
     };
   }
-  
   var QUICK_PAY53 = [
     { key: "kakaopay", name: "카카오페이", mark: "K" },
     { key: "naverpay", name: "네이버페이", mark: "N" },
@@ -22029,7 +20373,6 @@ try {
     });
   }
 
-  
   var origFetch53 = window.fetch;
   window.fetch = function (url, opts) {
     try {
@@ -22050,7 +20393,6 @@ try {
     }, 240);
   };
 
-  
   function urlB64ToU8(base64) {
     var pad = "=".repeat((4 - (base64.length % 4)) % 4);
     var b = (base64 + pad).replace(/-/g, "+").replace(/_/g, "/");
@@ -22100,7 +20442,6 @@ try {
   }
   wrap("openMySettings", injectPushRow);
 
-  
   function wrap(name, after) {
     try {
       var orig = window[name];
@@ -22115,7 +20456,6 @@ try {
     } catch (e) {}
   }
 
-  
   wrap("switchTab", function (name) {
     if (name === "talk") { paintMyPicks(); loadMyPicks(); paintTabDot(); }
     if (name === "request") { requestDefaultFrom(); }
@@ -22124,9 +20464,7 @@ try {
       setTimeout(radiusDefault, 400); setTimeout(radiusDefault, 1100);
     }
   });
-  
   wrap("refreshCallsQuiet", function () { paintMyPicks(); paintTabDot(); paintBagNumbers(); });
-  
   var origWalkReady53 = window.walkReady;
   var distReady53 = function (c) {
     try {
@@ -22138,7 +20476,6 @@ try {
   };
   window.walkReady = distReady53;
   window.v53DistReady = distReady53;
-
   function syncAddrCta() {
     try {
       var go = $("req-bar-go"), t = $("req-bar-go-t");
@@ -22173,14 +20510,12 @@ try {
       return origSubmitBar.apply(this, arguments);
     };
   }
-
   wrap("renderCalls", function () {
     paintBagNumbers(); paintTabDot();
     try {
       var hidden = (allCalls || []).filter(function (c) {
         return c && c.status === "open" && c.owner_id !== myUid && origWalkReady53 && origWalkReady53(c) && !distReady53(c);
       }).length;
-      
       var visibleNow = document.querySelectorAll("#call-list .call-card.v2").length;
       paintDistNote(visibleNow > 0 ? hidden : 0);
     } catch (e) {}
@@ -22193,13 +20528,11 @@ try {
     if (bar && n > 0) {
       bar.classList.add("show");
       var k = $("cf-k"), v = $("cf-v");
-      
-      
+
       if (k) { try { k.textContent = fmt(courseTotals(bagItems()).net) + "원 받기"; } catch (e) {} }
       if (v) {
         var mins = "";
         try { if (typeof window.traySub69 === "function") mins = String(window.traySub69() || ""); } catch (e) { mins = ""; }
-        
         v.innerHTML = "픽 가방 " + n + "/3" + (mins ? '<span class="cf-v2"> · ' + mins + "</span>" : "");
       }
     }
@@ -22209,12 +20542,10 @@ try {
   wrap("renderReceiptCard", function () { setTimeout(v53TrackPaint, 0); });
   wrap("renderWaitingCard", function () { setTimeout(v53TrackPaint, 0); });
   wrap("paintAddrHome", function () {
-    
   });
   wrap("applyScanFields", function () {});
   wrap("renderMyPickgo", function () {
     try {
-      
       var logged = !!((myData && myData.user && myData.user.nickname) ||
         (typeof myUser !== "undefined" && myUser && myUser.nickname));
       var guest = !logged;
@@ -22227,8 +20558,7 @@ try {
         card.id = "my-guest-card53";
         card.className = "mp-card";
         card.style.margin = "0 0 12px";
-        
-        
+
         card.innerHTML = '<div class="my71-prof">' +
           '<span class="my71-av" aria-hidden="true"><svg class="ln-ic" aria-hidden="true"><use href="#du-user"/></svg></span>' +
           '<span class="my71-pb"><b>로그인하고 시작하세요</b><span>내 픽 · 정산 · 신뢰 점수를 확인할 수 있어요</span></span>' +
@@ -22240,14 +20570,12 @@ try {
     } catch (e) {}
   });
 
-  
   wrap("openCallSheet", function (id) {
     try {
       var body = $("call-sheet-body");
       if (!body) return;
       var c = (allCalls || []).filter(function (x) { return x.id === id; })[0];
       if (!c || c.owner_id === myUid || c.status !== "open") return;
-      
       var isDemo = isSeed77(c);
       if (isDemo) {
         if (body.querySelector(".sheet-go-cta") || body.querySelector(".demo-lead59")) return;
@@ -22261,7 +20589,6 @@ try {
       var inBag = (courseBasket || []).indexOf(id) >= 0;
       var n = bagCount();
       var net = Math.max(0, v565Net(c.price));
-      
       var html = '<button type="button" class="sheet-bag-cta' + (inBag ? " added" : "") + '" onclick="sheetBagAdd(\'' + esc2(id) + '\')">' +
         (inBag ? '<b class="ck70" aria-hidden="true">✓</b> 가는 길에 담김' : "+ 가는 길에 더 담기") + '<span class="sbc-n">' + n + "/3</span></button>" +
         '<div class="delay-note60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span>약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 정산에서 25%(최대 30%)를 덜어 내고 그 금액을 올리신 분께 <b>전액 환급</b>해요. 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" onclick="openDelayRule()">자세히</button></span></div>' +
@@ -22278,19 +20605,15 @@ try {
   });
   window.sheetBagAdd = function (id) { bagAddFromSheet(id); };
 
-  
-  
   document.addEventListener("click", function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest("#course-float .cf-body") : null;
     if (b) { ev.preventDefault(); ev.stopPropagation(); openBagSheet(); }
   }, true);
 
-  
   setInterval(function () {
     try { paintTabDot(); } catch (e) {}
   }, 4000);
 
-  
   function boot() {
     try { paintBagTrack(); } catch (e) {}
     try { paintSigMarker(document); } catch (e) {}
@@ -22303,9 +20626,7 @@ try {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else setTimeout(boot, 120);
 })();
-
 /*@@PR147:SCRIPT:21:IGlkPSJ2NTY1LXNjcmlwdCI=@@*/
-
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -22320,7 +20641,6 @@ try {
   function toast(m, k, ms) { try { showToast(m, k, ms); } catch (e) {} }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
   function rows() {
-    
     try { if (typeof allCalls !== "undefined" && allCalls) return allCalls; } catch (e) {}
     return window.allCalls || [];
   }
@@ -22328,14 +20648,12 @@ try {
   function myCount() { try { return myUid; } catch (e) { return ""; } }
   function itemName(c) { try { return callParts(c).name; } catch (e) { return (c && c.item) || "픽"; } }
 
-  
   window.v565Net = function (price) {
     var p = Math.max(0, Math.round(Number(price) || 0));
     var v = p - p * 0.11;
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   };
 
-  
   function frameBottom() {
     var d = document.querySelector(".device");
     if (!d) return 0;
@@ -22349,7 +20667,6 @@ try {
   window.addEventListener("orientationchange", paintFrame);
   paintFrame();
 
-  
   function moveMissionArea() {
     var wrap = document.querySelector("#tab-calls .mission-wrap");
     var mpWrap = document.querySelector("#tab-talk .mp-wrap");
@@ -22359,7 +20676,6 @@ try {
     mpWrap.insertBefore(wrap, mpBody);
   }
 
-  
   var origLiveStrip = window.renderLiveStrip;
   window.renderLiveStrip = function () {
     if (typeof origLiveStrip === "function") { try { origLiveStrip.apply(this, arguments); } catch (e) {} }
@@ -22373,7 +20689,6 @@ try {
       var cnt = $("live-strip-count");
       if (cnt) cnt.textContent = (act.length ? "" : "대기 ") + (n || 1) + "건";
       if (!act.length && !open.length) { el.classList.add("hidden"); document.body.classList.remove("v565-live-strip"); return; }
-      
       el.classList.remove("hidden");
       document.body.classList.add("v565-live-strip");
       if (!act.length) {
@@ -22382,7 +20697,6 @@ try {
       }
     } catch (e) {}
   };
-
   function activePair() {
     try {
       var course = (typeof getMyCourseCalls === "function") ? getMyCourseCalls() : [];
@@ -22394,14 +20708,12 @@ try {
     return null;
   }
 
-  
   window.v565OpenTrack = function () {
     try {
       var doneBox = $("v565-done");
       if (doneBox) doneBox.classList.add("hidden");
       switchTab("talk");
       document.body.classList.add("trk-view");
-      
       var main = $("app-main");
       if (main) main.scrollTop = 0;
       var reset74 = function () { if (main) main.scrollTop = 0; };
@@ -22411,7 +20723,6 @@ try {
     } catch (e) {}
   };
 
-  
   function syncTrkOn() {
     try {
       var live = document.querySelector("#tab-talk .mission-card.live");
@@ -22421,7 +20732,6 @@ try {
     } catch (e) {}
   }
   window.v565SyncTrkOn = syncTrkOn;
-  
   var origPark = window.prParkNavBar57;
   if (typeof origPark === "function") {
     window.prParkNavBar57 = function () {
@@ -22444,15 +20754,12 @@ try {
     };
   }
 
-  
-  
   function sizeTrkBody68() {
     var card = document.querySelector("#active-mission-area .mission-card.live");
     if (!card) return;
     var dock = card.querySelector(".trk-dock");
     var body = card.querySelector(".trk-body");
     if (!dock || !body) return;
-    
     Array.prototype.slice.call(card.children).forEach(function (ch) {
       if (ch !== body && ch !== dock) {
         if (ch.classList.contains("v565-addr") || ch.classList.contains("st48") || ch.classList.contains("st72")) return;
@@ -22463,7 +20770,6 @@ try {
     var bodyTop = body.getBoundingClientRect().top;
     var dockTop = dock.getBoundingClientRect().top;
     var h = Math.max(180, Math.round(dockTop - bodyTop - 2));
-    
     try {
       var cr = card.getBoundingClientRect();
       dock.style.left = Math.round(cr.left) + "px";
@@ -22478,7 +20784,6 @@ try {
   }
   window.sizeTrkBody68 = sizeTrkBody68;
   try { window.addEventListener("resize", function () { setTimeout(sizeTrkBody68, 60); }); } catch (e) {}
-
   function tidyCard() {
     var area = $("active-mission-area");
     if (!area) return;
@@ -22489,8 +20794,6 @@ try {
     var one = pair.one;
     document.body.classList.add("v565-live");
 
-    
-    
     var dockEl = card.querySelector(".trk-dock");
     if (dockEl) {
       var bodyEl = card.querySelector(".trk-body");
@@ -22504,7 +20807,6 @@ try {
       });
     }
     if (dockEl) { setTimeout(sizeTrkBody68, 0); setTimeout(sizeTrkBody68, 120); setTimeout(sizeTrkBody68, 400); }
-
     var addr = card.querySelector(".v565-addr");
     if (!addr) {
       addr = document.createElement("div");
@@ -22517,12 +20819,10 @@ try {
     if (st && addr.nextElementSibling !== st) {
       addr.insertAdjacentElement("afterend", st);
     }
-    
     [".lm-top", ".mc44-tag", ".lm-eta-line", ".mission-route"].forEach(function (sel) {
       var el = card.querySelector(sel);
       if (el) el.remove();
     });
-    
     var uid = myCount();
     var k1 = short(one.from_loc), k2 = short(one.to_loc);
     var same = rows().filter(function (c) {
@@ -22541,7 +20841,6 @@ try {
       else card.appendChild(line);
     }
     line.innerHTML = '<span>같은 길 픽 ' + same.length + "개</span><span class=\"v565-same-go\">보기 ›</span>";
-    
     if (pair.course.length > 1) {
       var cur = pair.course.filter(function (c) { return num(c.course_current) === 1 || c.status === "active"; })[0];
       if (cur) {
@@ -22560,19 +20859,15 @@ try {
       }, 120);
     } catch (e) {}
   };
-
   var origMission = window.renderActiveMission;
   window.renderActiveMission = function () {
     if (typeof origMission === "function") { try { origMission.apply(this, arguments); } catch (e) { throw e; } }
     try { tidyCard(); } catch (e) {}
-    
     setTimeout(function () { try { tidyCard(); } catch (e) {} }, 60);
     setTimeout(function () { try { tidyCard(); } catch (e) {} }, 360);
   };
-
   var origMpLive = window.mpOpenLive;
   window.mpOpenLive = function () {
-    
     try {
       switchTab("talk");
       document.body.classList.add("trk-view");
@@ -22585,7 +20880,6 @@ try {
     } catch (e) { if (typeof origMpLive === "function") { try { origMpLive(); } catch (e2) {} } }
   };
 
-  
   var waitTimer = null;
   function mmss(sec) {
     var s = Math.max(0, Math.floor(num(sec)));
@@ -22624,7 +20918,6 @@ try {
       return;
     }
     var elapsed = Math.max(0, nowS - num(c.created_at || nowS));
-    
     var dial592 = "";
     (function () {
       var cx = 120, cy = 120, i, a, r1, r2, x1, y1, x2, y2;
@@ -22669,7 +20962,6 @@ try {
         '<button type="button" class="v565-wait-cancel" onclick="v565CancelWaiting(\'' + esc(c.id) + '\')">취소하기</button>' +
         '<p class="v565-wait-tip">15분 안에 수락이 없으면 자동 취소되고, 그 전에 취소하면 청구되지 않아요</p>' +
       "</div>";
-    
     try { if (window.prLoadMaps89) window.prLoadMaps89(false); } catch (e) {}
     try { renderMiniMap($("trk-map"), c.from_loc, c.to_loc, { dash: true, waitRadar: true }); } catch (e) {}
     try {
@@ -22689,7 +20981,6 @@ try {
     startWaitTimer();
     maybeNudge(c, elapsed);
   };
-  
   function tidyWait() {
     var area = $("active-mission-area");
     if (!area) return;
@@ -22703,7 +20994,6 @@ try {
     var line = card.querySelector(".v565-wait-line");
     if (map && line && line.previousElementSibling !== map) map.insertAdjacentElement("afterend", line);
     document.body.classList.add("v565-waiting");
-    
     document.body.classList.add("v565-live");
   }
   window.v565CancelWaiting = function (id) {
@@ -22719,7 +21009,6 @@ try {
     }
   };
 
-  
   var MATCH = { nudge: 300, max: 2 };
   var matchState = { cid: "", base: 0, delta: 0, used: 0, chips: [500, 1000, 2000] };
   var nudgeShown = {};
@@ -22733,7 +21022,6 @@ try {
       }).catch(function () {});
     } catch (e) {}
   })();
-
   function maybeNudge(c, elapsed) {
     if (!c) return;
     var used = num(c.raise_count);
@@ -22836,7 +21124,6 @@ try {
     if (box) box.classList.add("hidden");
   };
 
-  
   var doneState = { id: "", timer: null };
   function showDone(c) {
     var box = $("v565-done");
@@ -22885,7 +21172,6 @@ try {
     }).catch(function () { if (btn) btn.disabled = false; toast("취소하지 못했어요 · 잠시 뒤 다시 눌러 주세요", "alert"); });
   };
 
-  
   var origPost = window.postRequest;
   window.postRequest = function () {
     var uid = myCount();
@@ -22910,7 +21196,6 @@ try {
   var origSwitchTab = window.switchTab;
   window.switchTab = function (name) {
     if (window.__v565SuppressTab && name === "calls") {
-      
       try { document.body.classList.remove("trk-view"); } catch (e) {}
       return;
     }
@@ -22921,7 +21206,6 @@ try {
       if (name === "talk") {
         moveMissionArea();
         try { renderActiveMission(); } catch (e) {}
-        
         setTimeout(syncTrkOn, 120);
       } else { document.body.classList.remove("trk-on"); }
       paintFrame();
@@ -22931,13 +21215,11 @@ try {
   var origToast = window.showToast;
   window.showToast = function (m, k, ms) {
     var msg = String(m || "");
-    
     if (document.body.classList.contains("v565-done-on") && msg.indexOf("픽러너에게 알리는 중") >= 0) return;
     if (window.__v565SuppressTab && msg.indexOf("픽을 맡겼어요") >= 0) return;
     return origToast.apply(this, arguments);
   };
 
-  
   var origSubmit = window.submitRequest;
   window.submitRequest = function () {
     var r = origSubmit.apply(this, arguments);
@@ -22966,7 +21248,6 @@ try {
     return r;
   };
 
-  
   function conflictBox() { return $("v565-conflict"); }
   function showConflict(names, all) {
     var box = conflictBox();
@@ -23034,7 +21315,6 @@ try {
     setTimeout(function () { var n = $("v565-topnote"); if (n) n.remove(); }, 9000);
   };
 
-  
   function tidyForm() {
     try {
       var more = $("req-more");
@@ -23054,10 +21334,8 @@ try {
     });
   }
 
-  
   function boot() {
     moveMissionArea();
-    
     try {
       var cf = $("v565-conflict");
       var zone = document.querySelector("#tab-calls .zone-mine");
@@ -23069,9 +21347,7 @@ try {
     try { renderActiveMission(); } catch (e) {}
     try { renderLiveStrip(); } catch (e) {}
     document.body.classList.add("home-view");
-    
     setInterval(syncDetailChips, 1000);
-    
     setInterval(function () { try { renderLiveStrip(); } catch (e) {} }, 4000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
@@ -23084,22 +21360,19 @@ try {
   function say(m, k) { try { if (typeof showToast === "function") showToast(m, k); } catch (e) {} }
   function ping(n) { try { if (typeof window.buzz === "function") window.buzz(n); } catch (e) {} }
 
-  
   var SHOP66 = /(지하철|[가-힣]역(\s|$|\d)|출구|마트|편의점|카페|커피|병원|의원|약국|은행|ATM|학교|학원|식당|음식점|분식|치킨|PC방|주차장|공원|도서관|주민센터|파출소|경찰서|소방서|터미널|정류장|백화점|아울렛|플라자|사무실|공장|창고|빌딩|상가|마켓|슈퍼|노래방|헬스|필라테스|미용실|부동산)/;
   var APT66 = /(아파트|빌라|오피스텔|맨션|래미안|자이|힐스테이트|푸르지오|더샵|주공|e편한|롯데캐슬|한신|두산위브|휴먼시아|호반|반도유보라|동\s?\d|\d+동|\d+호|호\b)/;
   window.prUnitNeed66 = function (text) {
     var s = String(text || "").trim();
     if (!s) return false;
     if (/^(현재 위치|내 위치|현 위치|집|회사)$/.test(s)) return false;
-    if (/(내 위치|현 위치)$/.test(s)) return false;   
+    if (/(내 위치|현 위치)$/.test(s)) return false;
     if (APT66.test(s) && !SHOP66.test(s)) return true;
     if (SHOP66.test(s)) return false;
-    
     if (/^[가-힣\s]+(동|읍|면|리)$/.test(s.replace(/\d+/g, "").trim())) return false;
     return true;   // 모르면 보여 준다
   };
 
-  
   window.syncDetailChips66 = function () {
     [["req-from", "req-from-detail-chip"], ["req-to", "req-to-detail-chip"]].forEach(function (pair) {
       var inp = el(pair[0]), chip = el(pair[1]);
@@ -23109,7 +21382,6 @@ try {
     });
   };
 
-  
   var aimSeq = 0;
   function aimLabel() {
     var lab = "";
@@ -23152,7 +21424,7 @@ try {
     aimPut(w, first);
     if (!(navigator.geolocation && navigator.geolocation.getCurrentPosition)) return;
     navigator.geolocation.getCurrentPosition(function (pos) {
-      if (seq !== aimSeq) return;                     
+      if (seq !== aimSeq) return;
       try {
         if (typeof gpsApplyFix === "function") gpsApplyFix(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
       } catch (e) {}
@@ -23163,7 +21435,6 @@ try {
     });
   };
 
-  
   function paintNear66() {
     var box = el("kro-near66");
     if (!box) return;
@@ -23172,7 +21443,6 @@ try {
     if (!to) { box.classList.add("hidden"); box.innerHTML = ""; return; }
     var n = 0, near = Infinity;
     try {
-      
       var list128 = (typeof window.prFeed128 === "function") ? window.prFeed128({ routeOnly: (typeof currentFilter !== "undefined" && currentFilter === "route") }) : [];
       n = list128.length;
       list128.forEach(function (c) {
@@ -23188,7 +21458,6 @@ try {
     try { routeOnly66 = (typeof currentFilter !== "undefined" && currentFilter === "route"); } catch (e) {}
     var label66 = routeOnly66 ? "내 길 위 픽" : ("반경 " + hrTxt66 + " 안 픽");
     if (!n) {
-      
       if (typeof window.prHideEx102 === "function" && window.prHideEx102()) {
         box.innerHTML = '<svg class="duo" aria-hidden="true"><use href="#du-pin"/></svg>' + label66 + ' <b>0건</b>';
         box.classList.remove("hidden");
@@ -23201,7 +21470,6 @@ try {
   }
   window.paintNear66 = paintNear66;
 
-  
   function needTarget66() {
     var cands = [["to", "req-to", "req-to-detail"], ["from", "req-from", "req-from-detail"]];
     for (var i = 0; i < cands.length; i++) {
@@ -23234,7 +21502,6 @@ try {
     }, 280);
   };
 
-  
   function hook(name, after) {
     try {
       var orig = window[name];
@@ -23253,7 +21520,6 @@ try {
   hook("renderRouteBar", function () { paintNear66(); });
   hook("submitRequest", function () { setTimeout(paintNeed66, 30); });
   hook("updateFeeSummary", function () { syncDetailChips66(); });
-
   function boot66() {
     try { syncDetailChips66(); } catch (e) {}
     try { paintNear66(); } catch (e) {}
@@ -23268,7 +21534,6 @@ try {
   else setTimeout(boot66, 220);
 })();
 /*@@PR147:SCRIPT:23:IGlkPSJ2NTcwLXNjcmlwdCI=@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -23276,10 +21541,8 @@ try {
   function ping(n) { try { if (window.buzz) window.buzz(n); } catch (e) {} }
   function logIt(where, e) { try { if (typeof logErr === "function") logErr("v570_" + where, e && e.message); } catch (err) {} }
 
-  
   var MATCH_CACHE = {};
   function homeRadiusM() {
-    
     if (window.__prRadiusUserSet) {
       var r = 0;
       try { r = Number(homeRadius) || 0; } catch (e) { r = 0; }
@@ -23288,7 +21551,6 @@ try {
     return 200;
   }
   window.pr70CorridorRadius = homeRadiusM;
-
   function callPoints(c) {
     var pick = null, drop = null;
     try {
@@ -23303,7 +21565,6 @@ try {
     return { pick: pick, drop: drop };
   }
 
-  
   function corridorHit(c, path, radius) {
     if (!c || !path || path.length < 2) return false;
     var pt = callPoints(c);
@@ -23323,7 +21584,6 @@ try {
     return Math.min(pd, dd);
   }
   window.pr70CorridorMeters = corridorMeters;
-
   var origRouteMatch = window.routeMatch;
   window.routeMatch = function (c) {
     try {
@@ -23344,14 +21604,12 @@ try {
   };
   try { window.pr70ClearMatchCache = function () { MATCH_CACHE = {}; }; } catch (e) {}
 
-  
   window.m46SyncCounts = function () {
     try {
       var open = allCalls.filter(function (c) { return c.status === "open"; }).filter(walkReady);
       if (typeof window.prFilterCalls102 === "function") open = window.prFilterCalls102(open);
       var rs = mapRadiusState();
       var near = [], route = [];
-      
       if (typeof window.prFeed128 === "function") {
         near = window.prFeed128({ routeOnly: false });
         route = window.prFeed128({ routeOnly: true });
@@ -23391,7 +21649,6 @@ try {
     } catch (e) { logIt("m46SyncCounts", e); }
   };
 
-  
   var HERE = { key: "", label: "", road: "", jibun: "", at: 0, busy: false, wait: [] };
   var HERE_TTL = 90 * 1000;
   function hereKey() {
@@ -23422,7 +21679,6 @@ try {
       var w = HERE.wait || []; HERE.wait = [];
       w.forEach(function (fn) { try { fn(v); } catch (e) {} });
     };
-    
     var server = function () {
       try {
         fetch("api/reverse-geocode?lat=" + encodeURIComponent(f.lat) + "&lng=" + encodeURIComponent(f.lng), { credentials: "same-origin" })
@@ -23455,7 +21711,6 @@ try {
   }
   window.pr70HereAddr = hereAddr;
 
-  
   var origLiveFromLabel = window.liveFromLabel;
   window.liveFromLabel = function () {
     try {
@@ -23473,7 +21728,6 @@ try {
     }
   };
 
-  
   var aimSeq70 = 0;
   function aimPut70(which, label, silent) {
     var lab = String(label || "").trim() || "현재 위치";
@@ -23593,7 +21847,6 @@ try {
       if (btn && btn.classList) {
         btn.classList.add("is-ping");
         setTimeout(function () { btn.classList.remove("is-ping"); }, 460);
-        
         btn.classList.remove("v112-aim-spin");
         void btn.offsetWidth;
         btn.classList.add("v112-aim-spin");
@@ -23603,7 +21856,7 @@ try {
       ping(12);
     }
     var fail = function (err) {
-      if (seq !== aimSeq70) return;   
+      if (seq !== aimSeq70) return;
       aimBusyStop149();
       try {
         if (typeof gpsFail === "function") gpsFail(err || { code: 2 }, { manual: true });
@@ -23611,7 +21864,6 @@ try {
       } catch (e) {}
     };
     if (!(navigator.geolocation && navigator.geolocation.getCurrentPosition)) { fail({ code: 0 }); return; }
-
     window.__v137Aim = { seq: seq, which: w, at: Date.now() };
     var gotFix = false, lastAcc = null, refining = false, shownLabel = "";
     var shownNorm149 = "", shownLat149 = null, shownLng149 = null, nextLat149 = null, nextLng149 = null, toast149 = false;
@@ -23646,10 +21898,9 @@ try {
       try { if (nextLat149 != null && nextLng149 != null && typeof rememberGeo === "function") rememberGeo(lab, Number(nextLat149), Number(nextLng149)); } catch (e) {}
       if (nextLat149 != null && nextLng149 != null) { shownLat149 = nextLat149; shownLng149 = nextLng149; }
       if (changed149) {
-        aimPut70(w, lab, !!silent);                 
+        aimPut70(w, lab, !!silent);
         try { if (typeof window.v149AimFade === "function") window.v149AimFade(w); } catch (e) {}
         if (!silent) {
-          
           try { if (typeof window.v112AimLand === "function") window.v112AimLand(w); } catch (e) {}
         }
       } else if (!silent && !quietSame159) {
@@ -23673,7 +21924,6 @@ try {
           .then(function (d) {
             if (seq !== aimSeq70) return;
             if (!d || !d.ok || !d.label) { if (!silent) fallback(); return; }
-            
             try {
               HERE.label = d.label; HERE.road = d.road || ""; HERE.jibun = d.jibun || "";
               HERE.key = lat.toFixed(4) + "," + lng.toFixed(4);
@@ -23705,7 +21955,6 @@ try {
           if (seq !== aimSeq70) return;
           var c = pos.coords;
           var acc = (c.accuracy == null) ? null : Number(c.accuracy);
-          
           if (acc != null && (lastAcc == null || acc < lastAcc)) {
             var lat = Number(c.latitude), lng = Number(c.longitude);
             if (isFinite(lat) && isFinite(lng)) {
@@ -23725,18 +21974,16 @@ try {
         }, function () { refining = false; }, HIGH_OPTS137);
       } catch (e) { refining = false; }
     }
-    
     try {
       navigator.geolocation.getCurrentPosition(function (pos) {
         if (seq !== aimSeq70) return;
         if (!take(pos, false)) { refine(); return; }
         gotFix = true;
-        refine();                                   
+        refine();
       }, function (err) {
         if (seq !== aimSeq70) return;
-        if (err && err.code === 1) { fail(err); return; }       
+        if (err && err.code === 1) { fail(err); return; }
         if (gotFix) return;
-        
         try {
           navigator.geolocation.getCurrentPosition(function (pos) {
             if (seq !== aimSeq70 || gotFix) return;
@@ -23747,7 +21994,6 @@ try {
       }, FAST_OPTS137);
     } catch (e) { fail({ code: 2 }); }
   };
-
   /* 주소 검색창 최상단 [현재 내 위치 쓰기] */
   window.aimWriteHere70 = function () {
     var w = (typeof addrFullTarget === "string" && addrFullTarget) ? addrFullTarget : "to";
@@ -23776,10 +22022,8 @@ try {
   };
   window.af53Current = function () { return window.aimWriteHere70(); };
 
-  
   window.requestDefaultFrom = function () { return; };
 
-  
   function micHint70(show, msg) {
     var el = $("l53-michint");
     if (!el) return;
@@ -23811,7 +22055,6 @@ try {
     try { return origLine53Go ? origLine53Go.apply(this, arguments) : undefined; }
     catch (e) { logIt("line53Go", e); }
   };
-
   var origStartPickVoice = window.startPickVoice;
   window.startPickVoice = function () {
     var form = $("line53-form");
@@ -23840,7 +22083,6 @@ try {
       }
     } catch (e) {}
     var r = origStartPickVoice ? origStartPickVoice.apply(this, arguments) : undefined;
-    
     setTimeout(function () {
       try {
         var f2 = $("line53-form");
@@ -23854,7 +22096,6 @@ try {
     return r;
   };
 
-  
   var LAST_CHAT_ID = "";
   var origOpenChat = window.openChat;
   if (typeof origOpenChat === "function") {
@@ -23883,7 +22124,6 @@ try {
     }, 70);
   };
 
-  
   function ensureRoute() {
     try { if (typeof pr70EnsureRoute === "function") pr70EnsureRoute(); } catch (e) {}
   }
@@ -23915,15 +22155,13 @@ try {
     };
   }
 
-  
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.170") + " · 캐시 pickrun-shell-v170";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.171") + " · 캐시 pickrun-shell-v171";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
-    
     var lastFix = "";
     setInterval(function () {
       try {
@@ -23951,7 +22189,6 @@ try {
   else setTimeout(boot70, 260);
 })();
 /*@@PR147:SCRIPT:26:@@*/
-
 (function () {
   function boot72Contact() {
     try {
@@ -23965,10 +22202,8 @@ try {
   else setTimeout(boot72Contact, 0);
 })();
 /*@@PR147:SCRIPT:30:@@*/
-
 (function () {
   "use strict";
-  
   window.fabLaunch74 = function (btn) {
     try {
       if (!btn) { switchTab("request"); return; }
@@ -23986,7 +22221,6 @@ try {
       try { switchTab("request"); } catch (e2) {}
     }
   };
-  
   function keepSeg74() {
     try {
       var near = document.querySelector('.m46-tab[data-mt="near"]');
@@ -24003,10 +22237,8 @@ try {
   else keepSeg74();
 })();
 /*@@PR147:SCRIPT:33:@@*/
-
 (function () {
   "use strict";
-
   function $75(id) { return document.getElementById(id); }
   function esc75(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -24016,7 +22248,6 @@ try {
   function buzz75(ms) { try { if (typeof buzz === "function") buzz(ms); } catch (e) {} }
   function toast75(msg, kind) { try { showToast(msg, kind || "arrive"); } catch (e) {} }
 
-  
   (function () {
     var prev = window.switchTab;
     if (typeof prev === "function") {
@@ -24029,7 +22260,6 @@ try {
     try { document.body.setAttribute("data-tab75", "calls"); } catch (e) {}
   })();
 
-  
   function mirror75(inpId, spanId, detailId, which) {
     var inp = $75(inpId);
     if (!inp) return;
@@ -24057,7 +22287,6 @@ try {
       sp.classList.remove("is-empty");
       inp.classList.add("rt-hid75");
     }
-    
     try {
       var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
       if (desc && desc.get && desc.set) {
@@ -24086,7 +22315,6 @@ try {
   else paintFields75();
   try { window.paintFields75 = paintFields75; } catch (e) {}
 
-  
   var AF = {
     target: "rfrom", screen: "home",
     rows: [], sel: -1, q: "", seq: 0, timer: null,
@@ -24099,12 +22327,9 @@ try {
     from: "req-from-detail", to: "req-to-detail",
     rfrom: "route-in-from-detail", rto: "route-in-to-detail", pf: null
   };
-
   function af75IsOpen() { var el = $75("af75"); return !!(el && el.classList.contains("open")); }
-
   function af75Open(which) {
     var key = which;
-    
     try {
       var _h93 = document.querySelector("#af75-s-home .af75-top h2");
       if (_h93) {
@@ -24126,7 +22351,6 @@ try {
     });
     var el = $75("af75");
     if (!el) { try { return window.__af75OldOpen && window.__af75OldOpen(which); } catch (e) { return; } }
-    
     var alreadyOpen = el.classList.contains("open") && !el.__v120T;
     if (el.__v120T) { clearTimeout(el.__v120T); el.__v120T = 0; }
     if (el.__v120Raf) { cancelAnimationFrame(el.__v120Raf); el.__v120Raf = 0; }
@@ -24136,7 +22360,7 @@ try {
     var dim = document.getElementById("af75-dim");
     if (!alreadyOpen) {
       el.classList.remove("open");
-      void el.offsetWidth; 
+      void el.offsetWidth;
       el.__v120Raf = requestAnimationFrame(function () {
         el.__v120Raf = requestAnimationFrame(function () {
           el.__v120Raf = 0;
@@ -24154,7 +22378,6 @@ try {
     try { if (window.v591AddrReset) window.v591AddrReset(); } catch (e) {}
     buzz75(8);
   }
-
   function af75Close() {
     var el = $75("af75");
     var dim = document.getElementById("af75-dim");
@@ -24165,7 +22388,6 @@ try {
       if (dim) dim.classList.remove("v120-on");
       var hadOpen = el.classList.contains("open");
       if (!hadOpen && el.__v120T) {
-        
       } else if (hadOpen) {
         el.classList.remove("open");
         if (el.__v120T) clearTimeout(el.__v120T);
@@ -24175,7 +22397,7 @@ try {
           if (!el.classList.contains("open")) el.classList.add("hidden");
         }, reduced ? 30 : 240);
       } else if (!el.classList.contains("hidden")) {
-        el.classList.add("hidden"); 
+        el.classList.add("hidden");
       }
     }
     try { document.body.classList.remove("addr-full-on"); } catch (e) {}
@@ -24183,7 +22405,6 @@ try {
     try { if (window.v591AddrReset) window.v591AddrReset(); } catch (e) {}
     var q = $75("af75-q"); if (q && q.blur) { try { q.blur(); } catch (e) {} }
   }
-
   function af75Show(screen) {
     AF.screen = screen;
     ["home", "detail", "pin"].forEach(function (k) {
@@ -24192,9 +22413,7 @@ try {
     });
     if (screen !== "pin") { var d = $75("af75-dlg"); if (d) d.hidden = true; }
   }
-
   function af75ClearBtn(on) { var b = $75("af75-clear"); if (b) b.hidden = !on; }
-
   function af75TargetLabel() {
     if (AF.target === "from") return "출발지";
     if (AF.target === "to") return "도착지";
@@ -24202,7 +22421,6 @@ try {
     return AF.target === "rfrom" ? "출발지" : "도착지";
   }
 
-  
   function af75Cur() {
     try {
       if (AF.target === "rfrom") return String((window.myRoute && myRoute.from) || "").trim();
@@ -24214,7 +22432,6 @@ try {
     } catch (e) {}
     return "";
   }
-
   var AF_ICON = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 10.7 12 3.6l8.2 7.1v9.2a1.5 1.5 0 0 1-1.5 1.5H5.3a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M9.7 21.4v-5.6h4.6v5.6"/></svg>',
     work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.4" y="7.2" width="15.2" height="13.2" rx="1.6"/><path d="M9 7.2V4.6h6v2.6"/><path d="M9.4 12h5.2"/></svg>',
@@ -24223,7 +22440,6 @@ try {
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h4.1L19 9.1a2.5 2.5 0 0 0-3.5-3.5L5.2 15.3v4.1Z"/><path d="M14.3 6.8l2.9 2.9"/></svg>'
   };
 
-  
   function af75PaintHome() {
     if (window.v591PaintAddrHome) { try { return window.v591PaintAddrHome(); } catch (e) {} }
     var box = $75("af75-list");
@@ -24268,7 +22484,6 @@ try {
     box.innerHTML = html;
   }
 
-  
   function af75Dong(name) {
     var q = $75("af75-q");
     if (q) q.value = name;
@@ -24276,7 +22491,6 @@ try {
     try { var inp = $75("af75-q"); if (inp && inp.focus) inp.focus(); } catch (e) {}
   }
   try { window.af75Dong = af75Dong; } catch (e) {}
-
   function af75Input(v) {
     var q = String(v || "").trim();
     AF.q = q;
@@ -24287,7 +22501,6 @@ try {
     var stationQ = (typeof prStationQuery68 === "function") && prStationQuery68(q);
     var local = [];
     try { local = (typeof addrMatches === "function") ? addrMatches(q).slice(0, 3) : []; } catch (e) {}
-    
     try {
       var drows = (typeof prAddrFind === "function") ? prAddrFind(q) : [];
       (drows || []).slice(0, 3).forEach(function (r) {
@@ -24298,7 +22511,6 @@ try {
       });
     } catch (e) {}
     if (local.length) {
-      
       try {
         var _qqL93 = q.replace(/\s+/g, "").toLowerCase();
         var _rkL93 = function (o) {
@@ -24342,7 +22554,6 @@ try {
             if (out.some(function (o) { return o.name === p.name; })) return;
             out.push(p);
           });
-          
           var isRoad = function (o) { return /(로|길)\s*\d|번길|대로/.test(String((o && (o.road || o.addr)) || "")) ? 0 : 1; };
           var stRank = function (o) {
             if (!stationQ) return 0;
@@ -24367,19 +22578,16 @@ try {
             return stRank(a) - stRank(b) || nameRank93(a) - nameRank93(b) || isRoad(a) - isRoad(b);
           });
           AF.rows = out.slice(0, 8);
-          
           AF.state = out.length ? "ok" : (osmFailed ? "error" : "empty");
           af75PaintResults(q, AF.state);
         };
         if (!out.length || !out.some(function (o) { return o.kakao || o.osm; })) {
-          
           af75OsmSearch(q, function (list, failed) { paint(list, failed); });
           return;
         }
         paint(null, false);
       };
       try {
-        
         if (typeof window.prPlaceSearch142 === "function") { window.prPlaceSearch142(q, done); return; }
         if (typeof prPlacesSearch68 !== "function") { done(null); return; }
         af75KakaoReady(function (ok) {
@@ -24390,7 +22598,6 @@ try {
     }, 130);
   }
 
-  
   function af75OsmSearch(q, cb) {
     var done = false;
     var fin = function (v, failed) { if (!done) { done = true; cb(v || [], !!failed); } };
@@ -24414,14 +22621,11 @@ try {
         .catch(function () { fin([], true); });
     } catch (e) { fin([], true); }
   }
-
   window.af75Retry = function () { try { af75Input(AF.q || (($75("af75-q") || {}).value) || ""); } catch (e) {} };
-
   function af75PaintResults(q, state) {
     var box = $75("af75-list");
     if (!box) return;
     if (!AF.rows.length) {
-      
       if (state === "error") {
         box.innerHTML = '<div class="af75-empty-wrap" data-state="error"><b>검색 오류</b>지금 주소 검색이 잠깐 안 돼요.<br>잠시 뒤 다시 시도하거나 아래 우편번호로 찾아보세요.</div>' +
           '<button type="button" class="af75-zip" onclick="af75Retry()">다시 시도</button>' +
@@ -24447,7 +22651,6 @@ try {
     }).join("");
     box.innerHTML = html;
   }
-
   function af75Clear() {
     var q = $75("af75-q");
     if (q) { q.value = ""; try { q.focus(); } catch (e) {} }
@@ -24456,14 +22659,11 @@ try {
     af75PaintHome();
     buzz75(6);
   }
-
   function af75First() {
     if (AF.rows.length) { af75PickRow(0); return; }
     af75Input($75("af75-q") ? $75("af75-q").value : "");
   }
-
   function af75ZipSearch() {
-    
     var t = AF.target;
     af75Close();
     setTimeout(function () {
@@ -24471,7 +22671,6 @@ try {
     }, 200);
   }
 
-  
   function af75PickRow(i) {
     if (window.v591PickRow) { try { return window.v591PickRow(i); } catch (e) {} }
     var c = AF.rows[i];
@@ -24492,7 +22691,6 @@ try {
     $75("af75-guide").value = "";
     var kinds = document.querySelectorAll(".af75-kind");
     Array.prototype.forEach.call(kinds, function (b) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
-    
     if (c.saved) {
       Array.prototype.forEach.call(kinds, function (b) {
         if (b.getAttribute("data-kind") === c.name) { b.classList.add("on"); b.setAttribute("aria-pressed", "true"); }
@@ -24506,25 +22704,21 @@ try {
     else af75MiniMap();
     buzz75(10);
   }
-
   function af75EditRow(i) {
     var c = AF.rows[i];
     if (!c) return;
     af75PickRow(i);
   }
-
   function af75ToSearch() {
     af75Show("home");
     af75PaintHome();
     var q = $75("af75-q");
     if (q) { try { q.focus(); } catch (e) {} }
   }
-
   function af75Back() {
     if (AF.screen === "detail") { af75ToSearch(); return; }
     af75Close();
   }
-
   function af75Kind(btn) {
     var on = btn.classList.contains("on");
     Array.prototype.forEach.call(document.querySelectorAll(".af75-kind"), function (b) {
@@ -24534,11 +22728,9 @@ try {
     buzz75(6);
   }
 
-  
   function af75KakaoReady(cb) {
     var done = false;
     var fin = function (ok) { if (!done) { done = true; cb(!!ok); } };
-    
     var ready = function () {
       return !!(window.kakao && kakao.maps &&
         (typeof kakao.maps.Map === "function" ||
@@ -24549,7 +22741,6 @@ try {
     var tick = function () {
       tries += 1;
       if (ready()) { fin(true); return; }
-      
       if (window.kakao && kakao.maps && typeof kakao.maps.load === "function") {
         try {
           kakao.maps.load(function () { fin(ready()); });
@@ -24563,7 +22754,6 @@ try {
     tick();
   }
 
-  
   function af75LeafletOn() {
     return !!(window.L && typeof L.map === "function" && typeof L.tileLayer === "function");
   }
@@ -24605,7 +22795,6 @@ try {
         .catch(function () { fin(null); });
     } catch (e) { fin(null); }
   }
-
   function af75MakeMap(elId, lat, lng, level) {
     var el = $75(elId);
     if (!el) return null;
@@ -24626,7 +22815,6 @@ try {
       return map;
     } catch (e) { return null; }
   }
-
   function af75Fallback(elId, text) {
     var el = $75(elId);
     if (!el) return;
@@ -24634,7 +22822,6 @@ try {
     if (!f) { f = document.createElement("div"); f.className = "af75-map-fallback"; el.appendChild(f); }
     f.textContent = text || "지도를 불러오지 못했어요 · 주소는 그대로 쓸 수 있어요";
   }
-
   function af75MiniMap() {
     var lat = AF.pin ? AF.pin.lat : 37.6123, lng = AF.pin ? AF.pin.lng : 126.7123;
     af75KakaoReady(function (ok) {
@@ -24647,11 +22834,9 @@ try {
     });
   }
 
-  
   function af75CleanAddr(text) {
     return String(text || "").split("·")[0].split(",")[0].trim();
   }
-  
   function af75AreaGeo(text) {
     try {
       var t = String(text || "");
@@ -24666,7 +22851,6 @@ try {
     return null;
   }
 
-  
   function af75GeoNominatim(text, cb) {
     var done = false;
     var fin = function (v) { if (!done) { done = true; cb(v); } };
@@ -24682,7 +22866,6 @@ try {
         .catch(function () { fin(null); });
     } catch (e) { fin(null); }
   }
-
   function af75GeocodePlace(text, cb) {
     text = af75CleanAddr(text);
     var svc = (window.kakao && kakao.maps && kakao.maps.services) ? kakao.maps.services : null;
@@ -24694,7 +22877,6 @@ try {
     try {
       new svc.Geocoder().addressSearch(String(text), function (res, status) {
         if (status !== kakao.maps.services.Status.OK || !res || !res.length) {
-          
           try {
             if (typeof prPlacesSearch68 === "function") {
               prPlacesSearch68(text, function (list) {
@@ -24711,7 +22893,6 @@ try {
       });
     } catch (e) { fin(null); }
   }
-
   function af75RevGeo(lat, lng, cb) {
     var svc = (window.kakao && kakao.maps && kakao.maps.services) ? kakao.maps.services : null;
     if (!svc || !svc.Geocoder) { af75LeafletRev(lat, lng, cb); return; }
@@ -24730,7 +22911,6 @@ try {
     } catch (e) { fin(null); }
   }
 
-  
   function af75PinOpen() {
     if (!AF.pin) {
       af75GeocodePlace(AF.road || AF.placeName, function (g) {
@@ -24741,7 +22921,6 @@ try {
     }
     af75PinShow();
   }
-
   function af75PinShow() {
     af75Show("pin");
     $75("af75-pin-place").textContent = AF.placeName || "—";
@@ -24752,7 +22931,6 @@ try {
       var m = af75MakeMap("af75-pin-map", lat, lng, 4);
       if (!m) { af75PinLeaflet(lat, lng); return; }
       try { m.relayout(); m.setCenter(new kakao.maps.LatLng(lat, lng)); } catch (e) {}
-      
       af75RevGeo(lat, lng, function (g0) {
         if (!g0) return;
         AF.lastRev = g0;
@@ -24760,7 +22938,6 @@ try {
         if (nm0) $75("af75-pin-place").textContent = nm0;
         if (g0.road || g0.jibun) $75("af75-pin-road").textContent = g0.road || g0.jibun;
       });
-      
       if (!m.__idle75) {
         m.__idle75 = true;
         kakao.maps.event.addListener(m, "idle", function () {
@@ -24781,7 +22958,6 @@ try {
       }
     });
   }
-
   function af75PinLeaflet(lat, lng) {
     var el = $75("af75-pin-map");
     if (!el) return;
@@ -24801,10 +22977,8 @@ try {
         });
       });
     }
-    
     af75LeafletRev(lat, lng, function (g) { if (g) AF.lastRev = g; });
   }
-
   function af75PinSet() {
     var el = $75("af75-pin-map");
     var mk = el && el.__map75;
@@ -24833,11 +23007,9 @@ try {
     af75MiniMap();
     buzz75(10);
   }
-
   function af75PinBack() { af75Show("detail"); af75MiniMap(); }
   function af75PinSearchAgain() { af75Show("home"); af75PaintHome(); }
 
-  
   function af75Here() {
     var go = function (fix) {
       if (!fix || fix.lat == null) {
@@ -24872,8 +23044,6 @@ try {
     go(typeof prHere68 === "function" ? prHere68() : null);
   }
 
-  
-  
   function af75JumpM84(a, b) {
     if (!a || !b) return 0;
     var R = 6371000, toR = Math.PI / 180;
@@ -24883,13 +23053,11 @@ try {
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
   }
   var AF75_MAX_JUMP84 = 6000;
-
   function af75Complete() {
     var detail = String(($75("af75-detail") || {}).value || "").trim();
     var guide = String(($75("af75-guide") || {}).value || "").trim();
     if (detail.length >= 2 && AF.pin) {
       var pin = { lat: AF.pin.lat, lng: AF.pin.lng };
-      
       var baseAddr84 = af75CleanAddr(AF.road || AF.placeName || "");
       var query84 = (baseAddr84 && String(detail).indexOf(baseAddr84) < 0) ? (baseAddr84 + " " + detail) : detail;
       var finished = false;
@@ -24900,7 +23068,6 @@ try {
         af75Apply(detail, guide);
       };
       setTimeout(function () { fin(null); }, 2600);
-      
       var nom = function () {
         af75GeoNominatim(query84, function (g) {
           fin(g ? { lat: g.lat, lng: g.lng, name: detail, addr: baseAddr84 || detail } : null);
@@ -24925,7 +23092,6 @@ try {
     }
     af75Apply(detail, guide);
   }
-
   function af75Far(a, b) {
     if (!a || !b) return false;
     var R = 6371000, toR = Math.PI / 180;
@@ -24933,9 +23099,8 @@ try {
     var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     var m = 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
-    return m > 150;   
+    return m > 150;
   }
-
   function af75Mismatch(other, detail) {
     AF.other = other;
     AF.detailText = detail;
@@ -24953,7 +23118,6 @@ try {
         b.extend(new kakao.maps.LatLng(other.lat, other.lng));
         m.setBounds(b);
         setTimeout(function () { try { m.relayout(); m.setBounds(b); } catch (e) {} }, 90);
-        
         setTimeout(function () {
           try {
             var pA = m.getProjection().containerPointFromCoords(new kakao.maps.LatLng(other.lat, other.lng));
@@ -24969,7 +23133,6 @@ try {
       } catch (e) {}
     });
   }
-
   function af75MismatchLeaflet(other) {
     var el = $75("af75-dlg-map");
     if (!el) return;
@@ -24993,17 +23156,14 @@ try {
       } catch (e) {}
     }, 260);
   }
-
   function af75KeepPin() {
     var d = $75("af75-dlg"); if (d) d.hidden = true;
     af75Apply(AF.detailText || "", String(($75("af75-guide") || {}).value || "").trim());
   }
-
   function af75UseDetail() {
     var other = AF.other;
     var d = $75("af75-dlg"); if (d) d.hidden = true;
     if (other) {
-      
       var keep84 = AF.pin ? af75JumpM84(AF.pin, other) <= AF75_MAX_JUMP84 : true;
       if (keep84) {
         AF.pin = { lat: other.lat, lng: other.lng, road: other.addr || AF.road, name: other.name || AF.placeName };
@@ -25015,13 +23175,10 @@ try {
     }
     af75Apply(AF.detailText || "", String(($75("af75-guide") || {}).value || "").trim());
   }
-
   function af75Apply(detail, guide) {
     var road = String(AF.road || AF.placeName || "").trim();
-    
     var placeN93 = String(AF.placeName || "").trim();
     if (road && /^[가-힣0-9]+(?:동|읍|면|리)$/.test(road) && placeN93.length > road.length && placeN93.indexOf(road) >= 0) road = placeN93;
-    
     if (/^[가-힣\s]+(?:특별시|광역시|도|시|군|구)$/.test(road) && placeN93 && placeN93.indexOf(road) < 0 && /(동|읍|면|리|로|길)/.test(placeN93)) road = road + " " + placeN93;
     if (!road) { toast75("주소를 먼저 골라 주세요", "alert"); return; }
     var name = String(AF.placeName || road).trim();
@@ -25029,7 +23186,6 @@ try {
     var detailLine = [detail, guide].filter(Boolean).join(" · ");
     var fullAddr93 = road + (detailLine ? " " + detailLine : "");
 
-    
     var dId = AF_TARGET_DETAIL[AF.target];
     if (dId) {
       var de = $75(dId);
@@ -25037,7 +23193,6 @@ try {
     }
     var kindBtn = document.querySelector(".af75-kind.on");
     var kind = kindBtn ? kindBtn.getAttribute("data-kind") : "";
-
     if (AF.target === "pf") {
       var idx = Number(window.__placeAddrIdx);
       var rows = document.querySelectorAll("#place-rows .place-row");
@@ -25054,12 +23209,10 @@ try {
       buzz75(12);
       return;
     }
-
     var payload = { name: name, addr: road, val: fullAddr93, kind: "place", lat: lat, lng: lng };
     try { window.__af75Quiet = true; } catch (e) {}
     try { addrApply(AF.target, payload); } catch (e) {}
     try { window.__af75Quiet = false; } catch (e) {}
-    
     try {
       ["req-from-sugg", "req-to-sugg"].forEach(function (id) {
         var box = $75(id);
@@ -25073,7 +23226,6 @@ try {
     toast75(shortName + (detailLine ? " · " + detailLine : "") + " 주소를 넣었어요", "arrive");
     try { window.__af75Last = payload; } catch (e) {}
 
-    
     if (kind === "집" || kind === "회사") {
       try {
         var arr = [];
@@ -25094,7 +23246,6 @@ try {
     setTimeout(function () { if (typeof paintFields75 === "function") paintFields75(); }, 60);
   }
 
-  
   try {
     window.__af75OldOpen = window.openAddrFull;
     window.openAddrFull = function (which) {
@@ -25109,7 +23260,6 @@ try {
     };
   } catch (e) {}
 
-  
   window.fabLaunch74 = function (btn) {
     try {
       if (!btn) { switchTab("request"); return; }
@@ -25125,7 +23275,6 @@ try {
     } catch (e) { try { switchTab("request"); } catch (e2) {} }
   };
 
-  
   function qcPaint75(bar, html) {
     if (!bar) return;
     var isRunner = bar.id === "qc62";
@@ -25156,7 +23305,6 @@ try {
     return r;
   };
 
-  
   try {
     window.af75Open = af75Open; window.af75Close = af75Close; window.af75Input = af75Input;
     window.af75Clear = af75Clear; window.af75First = af75First; window.af75PickRow = af75PickRow;
@@ -25170,7 +23318,6 @@ try {
   } catch (e) {}
 })();
 /*@@PR147:SCRIPT:35:IGlkPSJ2NDU3Ni1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $76(id) { return document.getElementById(id); }
@@ -25184,7 +23331,6 @@ try {
     });
   }
 
-  
   window.prHome576 = function () {
     try { document.body.classList.remove("trk-view"); } catch (e) {}
     try { var brand = $76("brand-btn"); if (brand) { brand.classList.add("tap"); setTimeout(function () { brand.classList.remove("tap"); }, 560); } } catch (e) {}
@@ -25195,7 +23341,6 @@ try {
     buzz76(8);
   };
 
-  
   window.welcomePaste576 = function () {
     try { if (typeof closeWelcome === "function") closeWelcome(true); } catch (e) {}
     try { if (typeof switchTab === "function") switchTab("request"); } catch (e) {}
@@ -25223,7 +23368,6 @@ try {
     }, 280);
   };
 
-  
   function untyping76() {
     try { document.body.classList.remove("kb-on"); } catch (e) {}
   }
@@ -25250,7 +23394,6 @@ try {
     }
   }, true);
 
-  
   function filterSync76() {
     try {
       var m = $76("kr-dd-mode-t"), r = $76("kr-dd-radius-t");
@@ -25266,13 +23409,10 @@ try {
     if (t.closest("#kr-dd-mode, #kr-dd-radius, #kr-pop")) setTimeout(filterSync76, 70);
   }, true);
 
-  
   function versionMove76() {
-    
     try { var old = q76(".my76-ver"); if (old && old.parentNode) old.parentNode.removeChild(old); } catch (e) {}
   }
 
-  
   function demoBadge76() {
     try {
       qa76(".mcall.demo59").forEach(function (row) {
@@ -25290,7 +23430,6 @@ try {
     } catch (e) {}
   }
 
-  
   function hhmm76(d) {
     var ap = d.getHours() < 12 ? "오전" : "오후";
     var h = d.getHours() % 12 || 12;
@@ -25303,9 +23442,7 @@ try {
       if (e && e.baseTs) baseTs = Number(e.baseTs);
       if (e && typeof e.remain === "number") remain = Number(e.remain);
     } catch (e2) { baseTs = 0; }
-    
     var start = new Date(Math.max(baseTs || (now + 12 * 60000), now + 60000));
-    
     var span = remain <= 4 ? 10 : 12;
     var to = new Date(start.getTime() + span * 60000);
     var a1 = hhmm76(start), a2 = hhmm76(to);
@@ -25314,7 +23451,6 @@ try {
   }
   window.pr76EtaRange = etaRange76;
 
-  
   function artSvg76() {
     var s = [];
     s.push('<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">');
@@ -25335,7 +23471,6 @@ try {
     s.push('<clipPath id="m76-clipBox"><path d="M26 52h44l-3 26a5 5 0 0 1-5 4.4H34a5 5 0 0 1-5-4.4L26 52z"/></clipPath>');
     s.push('</defs>');
 
-    
     s.push('<g class="m76-scene m76-s0">');
     s.push('<ellipse cx="48" cy="83" rx="23" ry="4.2" fill="#0B1220" opacity="0.10"/>');
     s.push('<g class="m76-badge">');
@@ -25355,7 +23490,6 @@ try {
     s.push('<g class="m76-sp2"><circle cx="19" cy="66" r="3.2" fill="#FEBC0B"/></g>');
     s.push('</g>');
 
-    
     s.push('<g class="m76-scene m76-s1">');
     s.push('<ellipse cx="48" cy="85" rx="25" ry="4.2" fill="#0B1220" opacity="0.10"/>');
     s.push('<g class="m76-item">');
@@ -25380,7 +23514,6 @@ try {
     s.push('</g>');
     s.push('</g>');
 
-    
     s.push('<g class="m76-scene m76-s2">');
     s.push('<ellipse class="m76-shadow" cx="48" cy="79" rx="19" ry="3.6" fill="#0B1220" opacity="0.18"/>');
     s.push('<g class="m76-w1"><path d="M16 40h14" stroke="#9AA3AE" stroke-width="2.8" stroke-linecap="round"/></g>');
@@ -25413,7 +23546,6 @@ try {
     s.push('</g>');
     s.push('</g>');
 
-    
     s.push('<g class="m76-scene m76-s3">');
     s.push('<ellipse cx="48" cy="84" rx="25" ry="4.2" fill="#0B1220" opacity="0.10"/>');
     s.push('<path d="M18 78h60" stroke="#191F28" stroke-opacity="0.12" stroke-width="3" stroke-linecap="round"/>');
@@ -25431,14 +23563,12 @@ try {
     s.push('<g class="m76-sp3"><path d="M24 22l1.9 4.4 4.4 1.9-4.4 1.9L24 34.6l-1.9-4.4L17.7 28.3l4.4-1.9z" fill="#FEBC0B"/></g>');
     s.push('<g class="m76-sp4"><path d="M77 48l1.7 4 4 1.7-4 1.7L77 59.4l-1.7-4-4-1.7 4-1.7z" fill="#1B64DA"/></g>');
     s.push('</g>');
-
     s.push('</svg>');
     return s.join("");
   }
   var ART76 = "";
   function artStep76(card, c) {
     try {
-      
       var addr = q76(".v565-addr", card);
       var art = q76(".m76-art", card);
       if (art && (!addr || art.parentNode !== addr)) { try { art.parentNode.removeChild(art); } catch (e) {} art = null; }
@@ -25458,7 +23588,6 @@ try {
     } catch (e) {}
   }
 
-  
   function trackCall76() {
     try {
       var course = (typeof getMyCourseCalls === "function") ? (getMyCourseCalls() || []) : [];
@@ -25493,7 +23622,6 @@ try {
     } catch (e) {}
   }
   window.pr76Paint = paintMission76;
-
   var _ram76 = window.renderActiveMission;
   if (typeof _ram76 === "function") {
     window.renderActiveMission = function () {
@@ -25530,7 +23658,6 @@ try {
     };
   }
 
-  
   function pinGlyph76() {
     try {
       qa76(".tm-map .pr-runner").forEach(function (p) {
@@ -25559,7 +23686,6 @@ try {
     return _PIN76;
   }
 
-  
   var CHEV76 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg>';
   function makeAcc76(id, title, getter, node) {
     try {
@@ -25629,7 +23755,6 @@ try {
     if (!t || !t.closest) return;
     if (t.closest("#people-presets, #weight-presets, #photo-chips, #weight-kg-row")) setTimeout(paintAcc76, 40);
   }, true);
-  
   function watchWeightErr76() {
     try {
       var err = $76("weight-err");
@@ -25642,7 +23767,6 @@ try {
     } catch (e) {}
   }
 
-  
   function boot76() {
     try { buildAcc76(); } catch (e) {}
     try { watchWeightErr76(); } catch (e) {}
@@ -25651,10 +23775,8 @@ try {
     try { versionMove76(); } catch (e) {}
     try { paintMission76(); } catch (e) {}
     try { pinGlyph76(); } catch (e) {}
-    
     setTimeout(function () { try { pinGlyph76(); demoBadge76(); } catch (e) {} }, 1200);
     setTimeout(function () { try { pinGlyph76(); versionMove76(); filterSync76(); } catch (e) {} }, 2600);
-    
     setInterval(function () { try { paintMission76(); } catch (e) {} }, 20000);
     setInterval(function () { try { pinGlyph76(); } catch (e) {} }, 3000);
   }
@@ -25663,7 +23785,6 @@ try {
   else boot76();
 })();
 /*@@PR147:SCRIPT:37:IGlkPSJ2NDU3Ny1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -25676,9 +23797,7 @@ try {
   }
   function toast77(msg, kind) { try { if (typeof showToast === "function") showToast(msg, kind || "arrive"); } catch (e) {} }
 
-  
   function geoOff() {
-    
     try {
       var st = window.PR_GPS && window.PR_GPS.state;
       return st === "denied" || st === "error" || st === "unsupported";
@@ -25741,7 +23860,6 @@ try {
     });
   }
 
-  
   (function () {
     if (typeof window.showToast !== "function") return;
     var orig = window.showToast;
@@ -25763,9 +23881,7 @@ try {
     }
     window.showToast = function (msg, type, holdMs) {
       var text = String(msg == null ? "" : msg);
-      
       if (AMBIENT.test(text)) return;
-      
       var ambient = (Date.now() - lastTap) > 1400;
       if (ambient) {
         try {
@@ -25774,7 +23890,6 @@ try {
           sessionStorage.setItem(key, "1");
         } catch (e) {}
       }
-      
       try {
         var ae = document.activeElement;
         if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) {
@@ -25798,18 +23913,15 @@ try {
       try {
         document.documentElement.style.setProperty("--v577-toast-bottom", bottomPx() + "px");
       } catch (e) {}
-      
       try {
         var qc = document.getElementById("qc53");
         if (qc && !qc.classList.contains("hidden")) return;
       } catch (e) {}
-      
       var hold = 2000;
       return orig.call(this, msg, type, hold);
     };
   })();
 
-  
   var INK = "#191F28", YEL = "#FEBC0B", BLU = "#1B64DA", WHT = "#FFFFFF";
   function person(extra, cls) {
     return '<g class="m77-body ' + (cls || "") + '">'
@@ -25825,7 +23937,6 @@ try {
   function art77() {
     var s = [];
     s.push('<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">');
-    
     s.push('<g class="m77-scene m77-s0">');
     s.push(person(
       '<g class="m77-arm"><path d="M42 36.6 50 29.4" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/></g>'
@@ -25833,7 +23944,6 @@ try {
       + '<g><rect x="48" y="12" width="18" height="14" rx="6" fill="' + BLU + '"/>'
       + '<path d="M54.6 19.2l2.6 2.6 4.4-5" fill="none" stroke="' + WHT + '" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>'));
     s.push('</g>');
-    
     s.push('<g class="m77-scene m77-s1">');
     s.push(person(
       '<path d="M30 37 27 42" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>'
@@ -25842,7 +23952,6 @@ try {
       + '<path d="M36 41v16" stroke="' + YEL + '" stroke-width="3.4"/>'
       + '<path d="M24 46h24" stroke="' + INK + '" stroke-opacity=".16" stroke-width="2"/></g>'));
     s.push('</g>');
-    
     s.push('<g class="m77-scene m77-s2">');
     s.push('<g class="m77-body">'
       + '<ellipse cx="36" cy="64" rx="13" ry="3" fill="rgba(25,31,40,.16)"/>'
@@ -25858,7 +23967,6 @@ try {
       + '<circle cx="40.4" cy="17.4" r="1.15" fill="' + INK + '"/>'
       + '</g>');
     s.push('</g>');
-    
     s.push('<g class="m77-scene m77-s3">');
     s.push(person(
       '<path d="M30 37 25 42" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>'
@@ -25880,7 +23988,6 @@ try {
       art.innerHTML = ART77;
       art.setAttribute("data-art77", "1");
     }
-    
     var step = 0;
     try { step = (typeof pr48Cur === "function") ? pr48Cur(Number((c && c.step) || 0), c && c.status === "done") : Number((c && c.step) || 0); } catch (e) { step = Number((c && c.step) || 0); }
     if (!c || c.status === "open") step = 0;
@@ -25888,7 +23995,6 @@ try {
     if (art.getAttribute("data-step77") !== String(step)) art.setAttribute("data-step77", String(step));
   }
 
-  
   function stampStepTimes77(card, c) {
     try {
       var labs = qa(".st72 .s72-labs b", card);
@@ -25924,7 +24030,6 @@ try {
     } catch (e) {}
   }
 
-  
   function buildFold77() {
     var sec = $("tab-request");
     if (!sec || sec.getAttribute("data-fold77") === "1") return;
@@ -25948,7 +24053,6 @@ try {
     step.style.display = "none";
     card.id = card.id || "req-basic-card";
     card.classList.add("v577-collapsed");
-    
     var toEl = $("req-to");
     if (toEl) {
       var open = function () { if (String(toEl.value || "").trim()) openFold77(true); };
@@ -25971,7 +24075,6 @@ try {
   }
   window.v577Fold = openFold77;
 
-  
   function homeTidy77() {
     var filt = $("kr-filters"), sortBtn = $("lt-sort"), pop = $("sort-pop");
     if (filt && sortBtn && sortBtn.parentNode !== filt) {
@@ -25987,13 +24090,11 @@ try {
     var fav = $("fav-route-row"), list = $("call-list");
     if (fav && list && fav.parentNode && list.parentNode
       && fav.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING) {
-      
       list.parentNode.insertBefore(fav, list.nextSibling);
       fav.style.margin = "10px 16px 0";
     }
   }
 
-  
   function copy77() {
     var hero = q("#tab-calls .pr-hero .ph-copy b");
     if (hero && hero.textContent !== "5초면 올려요") hero.textContent = "5초면 올려요";
@@ -26009,7 +24110,6 @@ try {
         ar.textContent = "›";
         vbtn.appendChild(ar);
       }
-
     }
     qa("#line53-form .l53-go").forEach(function (b) {
       if (b.textContent.trim() !== "글 붙여넣기") b.textContent = "글 붙여넣기";
@@ -26019,7 +24119,6 @@ try {
     if (login && login.textContent.trim() !== "로그인하고 시작하기") login.textContent = "로그인하고 시작하기";
   }
 
-  
   function map77() {
     qa('.m46-tab[data-mt="route"] b, .m46-tab[data-mt="near"] b').forEach(function (b) {
       b.classList.toggle("zero77", String(b.textContent).trim() === "0");
@@ -26031,7 +24130,6 @@ try {
     });
   }
 
-  
   function demoSheet77() {
     var lead = q("#call-sheet-body .demo-lead59");
     if (lead && lead.textContent.indexOf("실제 픽") >= 0) {
@@ -26039,7 +24137,6 @@ try {
     }
   }
 
-  
   function paintMission77() {
     var card = q("#active-mission-area .mission-card.live, #tab-talk .mission-card.live");
     if (!card) return;
@@ -26049,7 +24146,6 @@ try {
     if (!c) return;
     paintArt77(card, c);
     stampStepTimes77(card, c);
-    
     var step = 0;
     try { step = (typeof pr48Cur === "function") ? pr48Cur(Number(c.step) || 0, c.status === "done") : (Number(c.step) || 0); } catch (e) { step = Number(c.step) || 0; }
     step = Math.max(0, Math.min(3, step));
@@ -26059,7 +24155,6 @@ try {
   }
   window.v577Paint = paintMission77;
 
-  
   function boot77() {
     try { copy77(); } catch (e) {}
     try { homeTidy77(); } catch (e) {}
@@ -26068,7 +24163,6 @@ try {
     try { paintMission77(); } catch (e) {}
     try { map77(); } catch (e) {}
     try { demoSheet77(); } catch (e) {}
-    
     var mo = new MutationObserver(function () {
       try { copy77(); } catch (e) {}
       try { homeTidy77(); } catch (e) {}
@@ -26086,14 +24180,12 @@ try {
       try { paintGeo(); } catch (e) {}
       try { paintMission77(); } catch (e) {}
     }, 2500);
-    
     setInterval(function () { try { paintGeo(); } catch (e) {} }, 4000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot77);
   else boot77();
 })();
 /*@@PR147:SCRIPT:39:IGlkPSJ2NDU3OC1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -26102,14 +24194,12 @@ try {
     try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
   }
 
-  
   document.addEventListener("click", function (e) {
     try {
       if (e.isTrusted && e.target && e.target.closest && e.target.closest(".tabbar")) window.__prTabTouched = 1;
     } catch (err) {}
   }, true);
 
-  
   var NATIVE_VIBE = null;
   try { if (window.__prVibeEarly) NATIVE_VIBE = window.__prVibeEarly; else if (typeof navigator !== "undefined" && navigator.vibrate) NATIVE_VIBE = navigator.vibrate.bind(navigator); } catch (e) {}
   window.__prVibe = function (ms) {
@@ -26125,7 +24215,6 @@ try {
     try { navigator.vibrate = function () { return false; }; } catch (e2) {}
   }
 
-  
   window.showWelcome = function () { return false; };
   window.welcomeBoot = function () {};
   window.closeWelcome = function () {
@@ -26137,7 +24226,6 @@ try {
     if (wm) wm.classList.add("hidden");
   } catch (e) {}
 
-  
   function bindRefresh78() {
     var b = $("m46-refresh");
     if (!b || b.__v78Refresh) return;
@@ -26151,7 +24239,6 @@ try {
     }, true);
   }
 
-  
   window.syncBag78 = function (n) {
     var b = $("tab-bag78");
     var talk = q('.tab-btn[data-tab="talk"]');
@@ -26170,7 +24257,6 @@ try {
     setTimeout(function () { b.classList.remove("pop78"); }, 480);
   }
 
-  
   window.flyToMyPick78 = function (srcBtn, id) {
     var talk = q('.tab-btn[data-tab="talk"]');
     if (!talk || !srcBtn) { popBag78(); return; }
@@ -26207,7 +24293,6 @@ try {
     }
   };
 
-  
   function trailFrom(el, dir) {
     try {
       var r = el.getBoundingClientRect();
@@ -26225,15 +24310,11 @@ try {
     } catch (e) {}
   }
   function bindCallTab78() {
-    
   }
 
-  
   function bindFab78() {
-    
   }
 
-  
   function slogan78() {
     var head = q("#tab-request .page-head.compact") || q("#tab-request .page-head");
     if (!head || q("#tab-request .req-slogan78")) return;
@@ -26243,7 +24324,6 @@ try {
     if (head.parentNode) head.parentNode.insertBefore(p, head.nextSibling);
   }
 
-  
   function syncTrustRing78() {
     var v = $("my46-bat");
     var ring = $("my46-ring");
@@ -26281,7 +24361,6 @@ try {
     window.loadMyPickgo.__v78 = 1;
   }
 
-  
   function boot78() {
     bindRefresh78();
     bindCallTab78();
@@ -26290,7 +24369,6 @@ try {
     slogan78();
     window.syncBag78(0);
     syncTrustRing78();
-    
     try {
       var zone = document.querySelector("#tab-calls .zone-live");
       var keep = [document.getElementById("ref-banner"), document.querySelector("#tab-calls .home-biz-link")];
@@ -26300,7 +24378,6 @@ try {
         });
       }
     } catch (e) {}
-    
     setTimeout(function () {
       try {
         [document.getElementById("ref-banner"), document.querySelector("#tab-calls .home-biz-link"), document.getElementById("fav-route-row")].forEach(function (el) {
@@ -26308,7 +24385,6 @@ try {
         });
       } catch (e) {}
     }, 1400);
-    
     try {
       var list = $("call-list");
       if (list && !list.__v78MinH) {
@@ -26318,7 +24394,6 @@ try {
         clearMin();
       }
     } catch (e) {}
-    
     setTimeout(function () {
       var list = $("call-list");
       if (!list || !q(".sk78", list)) return;
@@ -26327,12 +24402,10 @@ try {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot78);
   else boot78();
-  
   setTimeout(boot78, 600);
   setTimeout(boot78, 1600);
 })();
 /*@@PR147:SCRIPT:42:IGlkPSJ2NDU3OS1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -26343,7 +24416,6 @@ try {
   function toast79(msg, kind, ms) { try { if (typeof showToast === "function") showToast(msg, kind || "fast", ms || 2400); } catch (e) {} }
   function buzz79(ms) { try { if (typeof window.__prVibe === "function") window.__prVibe(ms || 10); else if (typeof buzz === "function") buzz(ms || 10); } catch (e) {} }
 
-  
   function loginGate79(msg) {
     try { if (typeof prLoggedIn69 === "function" && prLoggedIn69()) return true; } catch (e) {}
     try { toast79(msg || "로그인하고 시작해 주세요", "alert"); } catch (e) {}
@@ -26374,7 +24446,6 @@ try {
   wrapGate79("askDepartPick", "로그인하면 픽을 잡을 수 있어요");
   wrapGate79("submitRequest", "로그인하면 픽을 올릴 수 있어요");
 
-  
   function addTrail79(cls, left, top, w, h, frames, dur) {
     try {
       if (reduce79()) return;
@@ -26452,7 +24523,6 @@ try {
     window.playLift79(tab);
     try { buzz79(10); } catch (e) {}
     if (!active) {
-      
       try { switchTab("request"); } catch (e) {}
       slideUp79();
       try { if (window.w79GoStep) window.w79GoStep(window.__w79Step || 1); } catch (e) {}
@@ -26488,7 +24558,6 @@ try {
     var tab = $("tab-calls-btn");
     if (!tab || tab.__v79Bound) return;
     tab.__v79Bound = 1;
-    
     tab.__v78Run = 1;
     tab.addEventListener("click", function () {
       var active = tab.getAttribute("aria-selected") === "true";
@@ -26497,7 +24566,6 @@ try {
       if (!active) {
         try { switchTab("calls"); } catch (e) {}
       } else {
-        
         try {
           var main = $("app-main");
           if (main && main.scrollTo) main.scrollTo({ top: 0, behavior: "smooth" });
@@ -26507,7 +24575,6 @@ try {
     });
   }
 
-  
   function prHaversine79(a, b) {
     var R = 6371000, rad = function (d) { return d * Math.PI / 180; };
     var dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
@@ -26557,7 +24624,6 @@ try {
     if (!fv || !tv) { window.__prDist79 = out; return out; }
     out.band = 4;
     var a = prAddrGeo79(fv), b = prAddrGeo79(tv);
-    
     if (!a) { try { a = prFallbackGeo88(fv); if (a) rememberGeo(fv, a.lat, a.lng); } catch (e) {} }
     if (!b) { try { b = prFallbackGeo88(tv); if (b) rememberGeo(tv, b.lat, b.lng); } catch (e) {} }
     if (a && b) {
@@ -26704,7 +24770,6 @@ try {
     return r;
   };
 
-  
   var STEP_INFO = [
     { n: 1, t: "어디서 → 어디로", sub: "출발·도착을 먼저 정해요" },
     { n: 2, t: "무슨 물건 · 언제까지", sub: "물건·사진·시간" },
@@ -26727,12 +24792,10 @@ try {
     var page = document.createElement("div");
     page.id = "w79-page";
 
-    
     var head = q(".page-head.compact", sec);
     var slogan = q(".req-slogan78", sec);
     if (head) page.appendChild(head);
     if (slogan) page.appendChild(slogan);
-
     var wizard = document.createElement("div");
     wizard.id = "w79-wizard";
     var prog = document.createElement("div");
@@ -26740,12 +24803,10 @@ try {
     prog.innerHTML = '<div class="w79-bars" aria-hidden="true"><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i></div>' +
       '<div id="w79-prog-t"><b id="w79-prog-step">1/3 · 어디서 → 어디로</b><span id="w79-prog-sub">출발·도착을 먼저 정해요</span></div>';
     wizard.appendChild(prog);
-
     var p1 = document.createElement("div"); p1.className = "w79-panel"; p1.id = "w79-step1";
     var p2 = document.createElement("div"); p2.className = "w79-panel w79-off"; p2.id = "w79-step2";
     var p3 = document.createElement("div"); p3.className = "w79-panel w79-off"; p3.id = "w79-step3";
 
-    
     var fillNote = $("req-fill-note");
     var capres = $("capres53");
     if (fillNote) page.appendChild(fillNote);
@@ -26756,7 +24817,6 @@ try {
     if (line53) p1.appendChild(line53);
     if (michint) p1.appendChild(michint);
     if (gp68) p1.appendChild(gp68);
-
     var steps = qa(".req-step", sec);
     var step1Head = steps[0];
     var routeHero = $("route-hero");
@@ -26767,7 +24827,6 @@ try {
     if (repeatC) p1.appendChild(repeatC);
     if (favFirst) p1.appendChild(favFirst);
 
-    
     var foldHead = $("v577-foldhead");
     if (foldHead) foldHead.remove();
     var itemCard = $("req-basic-card");
@@ -26783,7 +24842,6 @@ try {
     if (step2Head) { step2Head.style.display = ""; p2.appendChild(step2Head); }
     if (itemCard) p2.appendChild(itemCard);
 
-    
     if (itemCard && !$("v579-exrow")) {
       var ex = document.createElement("div");
       ex.id = "v579-exrow"; ex.className = "v579-exrow";
@@ -26794,7 +24852,6 @@ try {
       var itemField = q(".field", itemCard);
       if (itemField) itemField.appendChild(ex);
     }
-    
     if (itemCard && !$("v579-capbtn")) {
       var capField = document.createElement("div");
       capField.className = "field v579-capfield";
@@ -26808,7 +24865,6 @@ try {
     if (whenHead) p2.appendChild(whenHead);
     var whenCard = q(".req-when-card", sec);
     if (whenCard) p2.appendChild(whenCard);
-    
     if (!$("v87-quickitems")) {
       var quickItems = ["케이크", "꽃", "서류", "열쇠"];
       var qi = document.createElement("div");
@@ -26819,7 +24875,6 @@ try {
       p2.appendChild(qi);
     }
 
-    
     var step3Head = document.createElement("div");
     step3Head.className = "req-step";
     step3Head.setAttribute("aria-hidden", "true");
@@ -26848,14 +24903,11 @@ try {
     if (acc) p3.appendChild(acc);
     var guardOne = q(".pay-guard-one", sec); if (guardOne) p3.appendChild(guardOne);
     var submitCard = q(".req-submit-card", sec); if (submitCard) p3.appendChild(submitCard);
-
     wizard.appendChild(p1); wizard.appendChild(p2); wizard.appendChild(p3);
     page.appendChild(wizard);
-
     var bar = $("req-bar");
     if (bar && bar.parentNode === sec) sec.insertBefore(page, bar);
     else sec.appendChild(page);
-
     if (bar && !$("w79-back")) {
       var back = document.createElement("button");
       back.type = "button"; back.id = "w79-back"; back.className = "w79-back";
@@ -26865,16 +24917,13 @@ try {
       bar.insertBefore(back, bar.firstChild);
     }
 
-    
     window.v577Fold = function () {
       try { var c = $("req-basic-card"); if (c) c.classList.remove("v577-collapsed"); } catch (e) {}
     };
     goStep79(window.__w79Step || 1);
   }
-
   function goStep79(n) {
     n = Math.max(1, Math.min(3, Number(n) || 1));
-    
     if (n === 3 && typeof window.v597Step2Blocked === "function" && window.v597Step2Blocked()) return;
     var prevStep130 = Number(window.__w79Step) || 1;
     window.__w79Step = n;
@@ -26902,7 +24951,6 @@ try {
       try { if (typeof prWalkLimitNote === "function") prWalkLimitNote(); } catch (e) {}
     }
     if (n === 3) {
-      
       if (prevStep130 !== 3) {
         try {
           var minEntry130 = Number(currentMinFee()) || 3400;
@@ -26916,7 +24964,6 @@ try {
       }
       try { if (typeof updatePriceGuide === "function") updatePriceGuide(); } catch (e) {}
       try { if (typeof updateFeeGuide === "function") updateFeeGuide(); } catch (e) {}
-      
       try { window.__v589Raise89 = null; } catch (e) {}
       try { if (typeof window.v598SyncFee === "function") setTimeout(window.v598SyncFee, 0); } catch (e) {}
       try { if (typeof updateFeeSummary === "function") updateFeeSummary(); } catch (e) {}
@@ -26926,7 +24973,6 @@ try {
   window.w79GoStep = goStep79;
   function w79Prev() { var n = window.__w79Step || 1; if (n > 1) goStep79(n - 1); }
   window.w79Prev = w79Prev;
-
   function paintWizard79() {
     var st = window.__w79Step || 1;
     var from = val("req-from"), to = val("req-to"), item = val("req-item");
@@ -26962,7 +25008,6 @@ try {
     var back = $("w79-back"); if (back) back.classList.toggle("on", st > 1);
     var noteT = $("v579-paynote-t"), noteS = $("v579-paynote-s");
     if (noteT) {
-      
       var info2 = info || { known: false, distance_m: 0, band: 0 };
       var minF = 3400, recoF = 3400;
       try { minF = Number(window.minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, info2.band || 0, peopleNeeded)) || 3400; } catch (e) {}
@@ -26985,7 +25030,6 @@ try {
   }
   window.paintWizard79 = paintWizard79;
 
-  
   var origReqBarSync79 = window.reqBarSync;
   window.reqBarSync = function () {
     var r;
@@ -26994,7 +25038,6 @@ try {
     return r;
   };
 
-  
   var origSubmitFromBar79 = window.submitFromBar;
   window.submitFromBar = function () {
     var st = window.__w79Step || 1;
@@ -27015,7 +25058,6 @@ try {
         try { var it = $("req-item"); if (it) { it.scrollIntoView({ block: "center", behavior: "smooth" }); it.focus({ preventScroll: true }); } } catch (e) {}
         return;
       }
-      
       if (typeof window.v597Step2Blocked === "function" && window.v597Step2Blocked()) return;
       if (typeof weightMode !== "undefined" && weightMode === "direct" && !(Number(selectedWeightKg) > 0)) {
         toast79("무게(kg)를 1kg 이상 입력해 주세요", "alert");
@@ -27029,13 +25071,11 @@ try {
     return origSubmitFromBar79.apply(this, arguments);
   };
 
-  
   var origPost79 = window.postRequest;
   if (typeof origPost79 === "function" && !origPost79.__v79Wrap) {
     var postWrap79 = async function () {
       var r = await origPost79.apply(this, arguments);
       try {
-        
         if (window.__prPage === "calls"
           || (!val("req-from") && !val("req-to") && !val("req-item") && window.__v565SuppressTab)) goStep79(1);
       } catch (e) {}
@@ -27044,7 +25084,6 @@ try {
     postWrap79.__v79Wrap = 1;
     window.postRequest = postWrap79;
   }
-
   function refreshFromInput79() {
     try { if (typeof updatePriceGuide === "function") updatePriceGuide(); } catch (e) {}
     try { if (typeof updateFeeGuide === "function") updateFeeGuide(); } catch (e) {}
@@ -27060,7 +25099,6 @@ try {
     if (e.target && e.target.closest && e.target.closest("#tab-request")) setTimeout(function () { paintWizard79(); }, 80);
   }, true);
 
-  
   function boot79() {
     try { buildWizard79(); } catch (e) {}
     try { bindCallsTab79(); } catch (e) {}
@@ -27085,12 +25123,10 @@ try {
 })();
 /*@@PR147:SCRIPT:43:IGlkPSJ2NDU4MC1zY3JpcHQi@@*/
 (function () {
-  
   function $80(id) { return document.getElementById(id); }
   function q80(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
   function qa80(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
 
-  
   window.prSyncQuickAmt80 = function () {
     var minNow = 3400;
     try { minNow = Number(currentMinFee()) || 3400; } catch (e) {}
@@ -27117,7 +25153,6 @@ try {
       if (!kept) btns.forEach(function (b) { if (!b.disabled && Number(b.getAttribute("data-amt")) === cur) b.classList.add("active"); });
     }
     if (Number(selectedPrice) < minNow) btns.forEach(function (b) { b.classList.remove("active"); });
-    
     if (!btns.some(function (b) { return b.classList.contains("active"); })) {
       var hit = btns.filter(function (b) { return !b.disabled && Number(b.getAttribute("data-amt")) === Number(selectedPrice); })[0];
       if (hit) hit.classList.add("active");
@@ -27128,7 +25163,6 @@ try {
     } catch (e) {}
   };
 
-  
   window.__v580Cancel = null;
   window.prAskCancel = function (opts) {
     opts = opts || {};
@@ -27161,7 +25195,6 @@ try {
     });
   };
 
-  
   window.v565CancelWaiting = function (id) {
     window.prAskCancel({
       title: "픽을 내릴까요?",
@@ -27202,7 +25235,6 @@ try {
     };
   }
 
-  
   function bindAf80() {
     var d = $80("af75-detail"), g = $80("af75-guide");
     if (d && !d.__v80) {
@@ -27227,7 +25259,6 @@ try {
       });
     }
   }
-
   function afterBoot80() {
     try { bindAf80(); } catch (e) {}
     try { if (typeof window.prSyncQuickAmt80 === "function") window.prSyncQuickAmt80(); } catch (e) {}
@@ -27242,7 +25273,6 @@ try {
   else afterBoot80();
   setTimeout(afterBoot80, 400);
   setTimeout(afterBoot80, 1500);
-
   document.addEventListener("focusin", function (e) {
     try {
       if (e.target && (e.target.id === "af75-detail" || e.target.id === "af75-guide")) {
@@ -27255,21 +25285,18 @@ try {
   }, true);
 })();
 /*@@PR147:SCRIPT:45:IGlkPSJ2NDU4MS1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
   function q(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
   function qa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
 
-  
   window.v565Net = function (price) {
     var p = Math.max(0, Math.round(Number(price) || 0));
     var v = p - p * 0.11;
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   };
 
-  
   function styleBoundary81(c) {
     try { if (c && c.setStyle) c.setStyle({ weight: 1.5, opacity: 0.78, fillOpacity: 0.06 }); } catch (e) {}
     try { if (c && c.setOptions) c.setOptions({ strokeWeight: 1.5, strokeOpacity: 0.78, fillOpacity: 0.06 }); } catch (e) {}
@@ -27286,7 +25313,6 @@ try {
     window[name] = wrapped;
   });
 
-  
   function countNear81(radius) {
     try {
       var center = boundaryCenterGeo();
@@ -27313,8 +25339,7 @@ try {
         var userSet = !!window.__prRadiusUserSet;
         var centerFixed = (typeof mapCenterOverride !== "undefined") && !!mapCenterOverride;
         var cur = (typeof boundaryRadius !== "undefined") ? Number(boundaryRadius) : 0;
-        
-        
+
         if (!userSet && !centerFixed && !window.__m81Expanding && window.__v82Allow81Expand === 1 && (cur === 500 || window.__m81AutoRadius === cur)) {
           if (countNear81(cur) < 3) {
             var target = countNear81(1000) >= 3 ? 1000 : (countNear81(2000) >= 3 ? 2000 : 1000);
@@ -27336,7 +25361,6 @@ try {
     window.renderMap = wrappedMap;
   }
 
-  
   function placeKrPop81(kind) {
     var pop = $("kr-pop");
     var btn = $(kind === "mode" ? "kr-dd-mode" : "kr-dd-radius");
@@ -27360,7 +25384,6 @@ try {
       var r = origToggleKr.apply(this, arguments);
       try { if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e) {}
       if (kind && ev !== undefined) {
-        
         var pop = $("kr-pop");
         if (pop && !pop.classList.contains("hidden")) placeKrPop81(kind);
       }
@@ -27374,7 +25397,6 @@ try {
     try { var c = $("kr-dd-radius"); if (c && c.getAttribute("aria-expanded") === "true") placeKrPop81("radius"); } catch (e) {}
   });
 
-  
   var origOpenAuth = window.openAuthModal;
   if (typeof origOpenAuth === "function" && !origOpenAuth.__v81) {
     var wrappedAuth = function () {
@@ -27391,17 +25413,14 @@ try {
     window.openAuthModal = wrappedAuth;
   }
 
-  
   function buildStep2_81() {
     var p2 = $("w79-step2");
     if (!p2 || $("v581-extra")) return true;
     var itemCard = $("req-basic-card");
     if (!itemCard || !itemCard.closest("#w79-step2")) return false;
 
-    
     var exrow = $("v579-exrow"); if (exrow && exrow.parentNode) exrow.parentNode.removeChild(exrow);
 
-    
     var whenCard = q(".req-when-card", p2);
     var toggle = document.createElement("button");
     toggle.type = "button"; toggle.id = "v581-extra-toggle"; toggle.className = "v581-extra-toggle";
@@ -27423,14 +25442,11 @@ try {
       p2.appendChild(toggle); p2.appendChild(extra);
     }
 
-    
     var capfield = q("#w79-step2 .v579-capfield") || $("v579-capfield");
     if (capfield) extra.appendChild(capfield);
-    
     var accPhoto = $("acc76-photo"), accWeight = $("acc76-weight");
     if (accPhoto) extra.appendChild(accPhoto);
     else { var chips = $("photo-chips"); if (chips) extra.appendChild(chips); }
-    
     if (accWeight) extra.appendChild(accWeight);
     else {
       var weightField = null;
@@ -27438,11 +25454,9 @@ try {
       if (weightField) extra.appendChild(weightField);
     }
     var pre = q("#w79-step2 .prepaid-note"); if (pre) extra.appendChild(pre);
-    
     var gp = q("#w79-step2 .gp78-link"); if (gp) extra.appendChild(gp);
     var living = q("#w79-step2 .living-strip") || q("#tab-request .living-strip");
     if (living) extra.appendChild(living);
-    
     var itemField = null;
     qa("#w79-step2 #req-basic-card > .field").forEach(function (f) { if (f.querySelector("#req-item")) itemField = f; });
     var photoField = q("#w79-step2 .ai-photo-field", itemCard) || q(".ai-photo-field", itemCard);
@@ -27452,7 +25466,6 @@ try {
     });
     return true;
   }
-
   function boot81() {
     try { buildStep2_81(); } catch (e) {}
   }
@@ -27477,14 +25490,12 @@ try {
   function q(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
   function qa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
 
-  
   window.v565Net = function (price) {
     var p = Math.max(0, Math.round(Number(price) || 0));
     var v = p - p * 0.11;
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   };
 
-  
   function arrangeCards82() {
     qa("#call-list .call-card.v2").forEach(function (card) {
       var main = q(".cc-main", card); if (!main) return;
@@ -27511,7 +25522,6 @@ try {
     window.renderCalls = wrappedRC82;
   }
 
-  
   var ocrLoading = null;
   function scanProgress(on, msg) {
     var pg = $("scan-progress"); if (!pg) return;
@@ -27525,7 +25535,6 @@ try {
     else { e.textContent = ""; e.classList.add("hidden"); }
   }
   function wait82(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
-
   var origOpenScan82 = window.openScanPick;
   window.openScanPick = function () {
     try { if (typeof origOpenScan82 === "function") origOpenScan82.apply(this, arguments); } catch (e) {}
@@ -27533,7 +25542,6 @@ try {
     var prev = $("scan-preview"); if (prev) { prev.innerHTML = ""; prev.classList.add("hidden"); }
     return undefined;
   };
-
   function loadTesseract82() {
     return new Promise(function (resolve, reject) {
       if (window.Tesseract) { resolve(window.Tesseract); return; }
@@ -27553,7 +25561,6 @@ try {
       p.then(resolve, reject);
     });
   }
-
   function prepOcrImage82(dataUrl) {
     return new Promise(function (resolve) {
       try {
@@ -27581,7 +25588,6 @@ try {
       } catch (e) { resolve(dataUrl); }
     });
   }
-
   async function ocrImage82(dataUrl, onMsg) {
     var T = await loadTesseract82();
     if (onMsg) onMsg("한글 읽기 준비 중...");
@@ -27607,7 +25613,6 @@ try {
       try { await worker.terminate(); } catch (e) {}
     }
   }
-
   function tryServerVision82(imageData) {
     return new Promise(function (resolve) {
       var done = false;
@@ -27624,7 +25629,6 @@ try {
       } catch (e) { fin(null); }
     });
   }
-
   function scanSummaryHtml82(fields) {
     return [
       ["출발", fields.from_loc || "-"], ["도착", fields.to_loc || "-"],
@@ -27635,7 +25639,6 @@ try {
       return '<div class="sp-row"><span>' + r[0] + "</span><b>" + (typeof esc === "function" ? esc(r[1]) : r[1]) + "</b></div>";
     }).join("");
   }
-
   function finishScan82(fields, engine) {
     try { if (typeof applyScanFields === "function") applyScanFields(fields); } catch (e) {}
     var pv = $("scan-preview");
@@ -27650,7 +25653,6 @@ try {
     } catch (e) {}
     try { if (typeof speakPickrun === "function") speakPickrun("채팅·거래 캡처로 픽을 채웠어요."); } catch (e) {}
   }
-
   async function runScanImage82(imageData) {
     if (!imageData) return;
     scanErr("");
@@ -27682,12 +25684,10 @@ try {
       scanErr(msg);
       try { if (typeof showToast === "function") showToast("사진 글자를 못 읽었어요 · 대화를 붙여넣어 주세요", "alert"); } catch (er) {}
     } finally {
-      
       scanProgress(false);
     }
   }
   window.pr82RunScanImage = runScanImage82;
-
   window.runScanPick = async function () {
     scanErr("");
     var ta = $("scan-text");
@@ -27721,7 +25721,6 @@ try {
       scanProgress(false);
     }
   };
-
   window.scanFromImage = function (inp) {
     var f = inp && inp.files && inp.files[0];
     if (!f) return;
@@ -27733,12 +25732,10 @@ try {
       var dataUrl = String(reader.result || "");
       if (pv) { pv.src = dataUrl; pv.hidden = false; pv.classList.remove("hidden"); }
       var ta = $("scan-text"); if (ta) ta.value = "";
-      
       setTimeout(function () { runScanImage82(dataUrl); }, 60);
     };
     reader.readAsDataURL(f);
   };
-
   window.prScanFromPastedImage = function (file) {
     if (!file) return;
     var reader = new FileReader();
@@ -27755,7 +25752,6 @@ try {
     reader.readAsDataURL(file);
   };
 
-  
   function boot82() {
     try { arrangeCards82(); } catch (e) {}
     try { if (typeof paintBagNumbers === "function") paintBagNumbers(); } catch (e) {}
@@ -27767,7 +25763,6 @@ try {
   setTimeout(boot82, 1800);
 })();
 /*@@PR147:SCRIPT:49:IGlkPSJ2NDU4My1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function boot83() {
@@ -27779,7 +25774,6 @@ try {
   setTimeout(boot83, 1200);
 })();
 /*@@PR147:SCRIPT:51:IGlkPSJ2NDU4NC1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -27814,7 +25808,6 @@ try {
   }
   function svgFor84(c, title) { return EX_ICONS84[iconKey84(c, title)] || EX_ICONS84.box; }
   window.exIcon84 = svgFor84;
-
   function findCall84(id) {
     try {
       return (window.allCalls || []).filter(function (x) { return x && x.id === id; })[0] || null;
@@ -27828,7 +25821,6 @@ try {
   function isPungmu84(el) { return /^call_pungmu_/.test(idFromCard84(el)); }
   function hasExChip84(el) { return !!(el && el.querySelector && el.querySelector(".cc-exchip77")); }
 
-  
   function decorateIcons84() {
     qa("#call-list .call-card.v2").forEach(function (card) {
       if (card.querySelector(".cc-ico84")) return;
@@ -27856,7 +25848,6 @@ try {
     });
   }
 
-  
   function collapseState84() { return !!window.__v84ExCollapsed; }
   function decorateExamples84() {
     var list = $("call-list");
@@ -27869,7 +25860,6 @@ try {
     var collapsed = collapseState84();
     var firstEx = exCards[0];
 
-    
     var head = document.createElement("div");
     head.className = "v84-exhead";
     head.innerHTML = '<div><b>예시 픽</b><span>실제 거래가 아니에요 · 테스트·둘러보기용</span></div>' +
@@ -27881,7 +25871,6 @@ try {
       try { decorateExamples84(); } catch (e) {}
     });
 
-    
     var firstSeed = exCards.filter(function (c) { return !isPungmu84(c); })[0];
     var lastPungmu = exCards.filter(isPungmu84).pop();
     var sub = null;
@@ -27897,7 +25886,6 @@ try {
     }
   }
 
-  
   function decorateMap84() {
     qa("#map-call-list .mcall").forEach(function (row) {
       if (!isPungmu84(row)) return;
@@ -27910,14 +25898,12 @@ try {
       l1.appendChild(chip);
     });
   }
-
   function decorateHome84() {
     try { decorateIcons84(); } catch (e) {}
     try { decorateExamples84(); } catch (e) {}
     try { decorateMap84(); } catch (e) {}
   }
   window.pr84Decorate = decorateHome84;
-
   var origRenderCalls84 = window.renderCalls;
   if (typeof origRenderCalls84 === "function" && !origRenderCalls84.__v84) {
     var wrappedRC84 = function () {
@@ -27939,7 +25925,6 @@ try {
     window.renderMap = wrappedRM84;
   }
 
-  
   function gradeText84(pct) {
     if (pct >= 95) return "우수 픽러너";
     if (pct >= 80) return "성실 픽러너";
@@ -27954,7 +25939,6 @@ try {
     if (g.textContent !== t) g.textContent = t;
   }
   window.pr84Grade = updateGrade84;
-
   function boot84() {
     try { decorateHome84(); } catch (e) {}
     try { updateGrade84(); } catch (e) {}
@@ -27974,7 +25958,6 @@ try {
   }, true);
 })();
 /*@@PR147:SCRIPT:53:IGlkPSJ2NDU4NS1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -27993,7 +25976,6 @@ try {
   function fmt85(n) { try { return Number(n || 0).toLocaleString("ko-KR"); } catch (e) { return String(n); } }
   var NAVY = "#032456", YEL = "#FEBC0B";
 
-  
   function ic85(inner, vb) {
     return '<svg viewBox="' + (vb || "0 0 24 24") + '" fill="none" aria-hidden="true" focusable="false">' + inner + '</svg>';
   }
@@ -28062,7 +26044,6 @@ try {
     }, 260);
   };
 
-  
   function tileSvg85(seed) {
     var v = Math.abs(Number(seed) || 0) % 3;
     var p1 = ["M11 46 C 20 44, 22 22, 44 16", "M10 40 C 22 40, 26 30, 45 22", "M12 44 C 24 38, 28 34, 44 14"][v];
@@ -28083,7 +26064,6 @@ try {
   function distText85(c) {
     var d = 0, m = 2;
     try { d = (typeof prWalkM100 === "function" && prWalkM100(c)) ? prWalkM100(c) : (Number(typeof callDist59 === "function" ? callDist59(c) : (c && c.near_m)) || 0); } catch (e) { d = Number(c && c.near_m) || 0; }
-    
     try { m = Number(typeof modeMin59 === "function" ? modeMin59(c) : (typeof walkMin59 === "function" ? walkMin59(c) : Math.max(2, Math.round(d / 70)))) || 2; } catch (e) { m = Math.max(2, Math.round(d / 70)); }
     var dt = d > 0 ? (d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m") : "거리 계산 중";
     var lab = (typeof transitLabel === "function") ? transitLabel() : "도보";
@@ -28096,7 +26076,6 @@ try {
     try {
       var list = $("call-list");
       if (!list) return;
-      
       qa(".cc-ico84", list).forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
       qa(".v84-exhead, .v84-exsub", list).forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
       var cards = qa(".call-card.v2", list);
@@ -28104,7 +26083,7 @@ try {
         var m = String(card.getAttribute("onclick") || "").match(/openCallSheet\('([^']+)'\)/);
         var id = m ? m[1] : "";
         var c = findCall85(id);
-        /* v4.5.170 — v151 슬림 카드는 v85 타일을 장식으로 지우므로(v151 junk) 아예 만들지 않는다.
+        /* v4.5.171 — v151 슬림 카드는 v85 타일을 장식으로 지우므로(v151 junk) 아예 만들지 않는다.
            매 1.8초 추가 → 매 1.5초 삭제를 되풀이하던 DOM thrashing 차단(화면은 그대로 · CSS도 숨김). */
         if (!card.querySelector(".v85-tile") && !card.classList.contains("v151-slim")) {
           var tile = document.createElement("span");
@@ -28113,7 +26092,6 @@ try {
           tile.innerHTML = tileSvg85(idx + 1);
           card.insertBefore(tile, card.firstChild);
         }
-        
         var mt = card.querySelector(".cc-l2m, .v85-dist");
         if (mt && !mt.classList.contains("v85-dist")) {
           mt.classList.add("v85-dist");
@@ -28124,7 +26102,6 @@ try {
           var t = c ? distText85(c) : (mt.textContent || "");
           if (mt.textContent !== t) mt.textContent = t;
         }
-        
         if (isSeed85(id) && !card.querySelector(".cc-exchip77")) {
           var title = card.querySelector(".cc-title");
           if (title) {
@@ -28159,7 +26136,6 @@ try {
   }
   window.pr85Decorate = decorateHome85;
 
-  
   var STEP85 = ["어디서 어디로", "무엇을", "얼마에"];
   function ensureStepper85() {
     var prog = $("w79-progress");
@@ -28208,7 +26184,6 @@ try {
       return;
     }
     box.classList.remove("is-empty");
-    
     var oof85 = false;
     try { oof85 = (typeof window.prOutArea88 === "function") && (window.prOutArea88(fv) || window.prOutArea88(tv)); } catch (e) { oof85 = false; }
     if (oof85) {
@@ -28221,7 +26196,6 @@ try {
     if (info && info.known && info.m > 0) {
       var d = info.m;
       var dt = d >= 1000 ? (d / 1000).toFixed(d >= 10000 ? 0 : 1) + "km" : d + "m";
-      
       var baseMin93 = Math.max(2, Math.round(d / 70));
       var mFac93 = 1, mLab93 = "도보";
       try {
@@ -28294,7 +26268,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45170", "네이버페이": "/static/banks/naverpay.svg?v=45170", "토스페이": "/static/banks/tosspay.svg?v=45170" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45171", "네이버페이": "/static/banks/naverpay.svg?v=45171", "토스페이": "/static/banks/tosspay.svg?v=45171" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -28304,7 +26278,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45170";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45171";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -28324,12 +26298,10 @@ try {
         el.classList.toggle("done", Number(el.getAttribute("data-line")) < step);
       });
       paintRouteMap85();
-      
       var pay = $("fs-pay"), net = $("fs-net"), total = $("v85-total-pay"), netEl = $("v85-total-net"), brk = $("v85-total-break");
       if (total && pay && pay.textContent.trim()) total.textContent = pay.textContent.trim();
       if (netEl && net && net.textContent.trim()) netEl.textContent = net.textContent.trim();
       if (brk) {
-        
         var bt = "";
         if (typeof requestPayBreakText === "function") { bt = requestPayBreakText(); }
         else {
@@ -28341,7 +26313,6 @@ try {
         if (brk.textContent !== bt) brk.textContent = bt;
       }
       paintPayRow85();
-      
       var go = $("req-bar-go");
       if (go && step === 3) {
         var cb = $("req-prepaid");
@@ -28352,7 +26323,6 @@ try {
       } else if (go) {
         go.classList.remove("off");
       }
-      
       var sub3 = q("#w79-step3 .req-step .rs-sub");
       if (sub3) {
         var bits = [];
@@ -28361,7 +26331,6 @@ try {
           if (info && info.known && info.m > 0) {
             var dd = info.m;
             bits.push(dd >= 1000 ? (dd / 1000).toFixed(1) + "km" : dd + "m");
-            
             var bm93 = Math.max(2, Math.round(dd / 70)), mf93 = 1, ml93 = "도보";
             try {
               if (typeof TRANSITS !== "undefined" && TRANSITS[transitMode]) {
@@ -28380,7 +26349,6 @@ try {
   }
   window.v85PaintWizard = paintWizard85;
 
-  
   function polishSheet85(id) {
     var body = $("call-sheet-body");
     if (!body) return;
@@ -28388,10 +26356,8 @@ try {
     var mine = false;
     try { mine = !!(c && c.owner_id === myUid); } catch (e) {}
     var demo = isSeed85(id);
-    
     var th = q(".sh-thumb", body);
     if (th) th.classList.toggle("v85-real", !!q("img", th));
-    
     if (demo) {
       var nm = q(".sh-name", body);
       if (nm && !q(".v85-sheet-ex", nm)) {
@@ -28401,22 +26367,19 @@ try {
         nm.appendChild(chip);
       }
     }
-    
     var lead = q(".demo-lead59", body);
     if (lead) lead.innerHTML = "예시 픽이에요 · 실제 거래가 아니에요 · 화면과 금액을 미리 보는 용도예요.";
-    
     if (!q(".v85-trust3", body)) {
       var t3 = document.createElement("div");
       t3.className = "v85-trust3";
       t3.innerHTML =
-        '<div>' + ic85('<path d="M12 2.8 5 5.6v5.2c0 4.5 3 8.4 7 10.5 4-2.1 7-6 7-10.5V5.6L12 2.8Z" fill="#2563EB"/><path d="M8.8 12.2 11 14.4l4.2-4.6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>') + '<b>본인인증</b><span>완료한 이웃</span></div>' +
-        '<div>' + ic85('<rect x="3" y="5.4" width="18" height="13.2" rx="2.6" fill="none" stroke="#2563EB" stroke-width="1.9"/><path d="M3 9.8h18" stroke="#2563EB" stroke-width="1.9"/><rect x="6" y="13" width="5" height="2.4" rx="1.2" fill="#2563EB"/>') + '<b>안전결제</b><span>완료 전 보관</span></div>' +
-        '<div>' + ic85('<rect x="3.2" y="6.6" width="17.6" height="12.8" rx="2.6" fill="none" stroke="#2563EB" stroke-width="1.9"/><circle cx="12" cy="13" r="3.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.7"/><path d="M8 6.6 9.4 4.6h5.2L16 6.6" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round"/>') + '<b>사진 인증</b><span>2장 기록</span></div>';
+        '<div>' + ic85('<path d="M12 3 5.4 5.7v5c0 4.3 2.8 8 6.6 10 3.8-2 6.6-5.7 6.6-10v-5L12 3Z" fill="none" stroke="#191F28" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.9 12 11 14.1l4.2-4.5" fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>') + '<b>본인인증</b><span>완료한 이웃</span></div>' +
+        '<div>' + ic85('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.6" fill="none" stroke="#191F28" stroke-width="1.8"/><path d="M3.2 9.6h17.6" fill="none" stroke="#191F28" stroke-width="1.8"/><path d="M6.4 14.4h4.2" fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round"/>') + '<b>안전결제</b><span>완료 전 보관</span></div>' +
+        '<div>' + ic85('<path d="M3.4 8.6h3.4l1.5-2.3h7.4l1.5 2.3h3.4v10.9H3.4Z" fill="none" stroke="#191F28" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.9" r="3.2" fill="none" stroke="#191F28" stroke-width="1.8"/>') + '<b>사진 인증</b><span>2장 기록</span></div>';
       var heroEl = q(".sheet-hero", body);
       if (heroEl && heroEl.parentNode) heroEl.parentNode.insertBefore(t3, heroEl.nextSibling);
       else body.insertBefore(t3, body.firstChild);
     }
-    
     if (c && c.status === "open" && !q(".v85-wait-card", body) && !mine) {
       var wc = document.createElement("div");
       wc.className = "v85-wait-card";
@@ -28427,7 +26390,6 @@ try {
       var hero = q(".sheet-hero", body);
       if (hero && hero.parentNode) hero.parentNode.insertBefore(wc, hero.nextSibling);
     }
-    
     var dn = q(".delay-note60", body);
     if (dn && dn.getAttribute("data-v85") !== "1") {
       var price = c ? Number(c.price) || 3400 : 3400;
@@ -28439,7 +26401,6 @@ try {
       var di = q("#v85-dn-i", dn);
       if (di) di.addEventListener("click", function () { dn.classList.toggle("v85-open"); });
     }
-    
     var cta = q(".sheet-go-cta", body);
     if (cta) {
       cta.classList.add("v85-sticky");
@@ -28455,14 +26416,12 @@ try {
       }
       body.appendChild(cta);
     }
-    
     var report = q(".sheet-report-divider", body);
     if (report) body.appendChild(report);
     var rlink = q(".sheet-report-link", body);
     if (rlink) body.appendChild(rlink);
   }
 
-  
   function todayKey85(ts) {
     try {
       var d = new Date(Number(ts) * 1000);
@@ -28481,7 +26440,6 @@ try {
       dash.id = "v85-runner-dash";
       root.insertBefore(dash, $("mp-body"));
     }
-    
     var picks = [];
     try { picks = (typeof MP_HISTORY !== "undefined" && MP_HISTORY) ? MP_HISTORY : []; } catch (e) { picks = []; }
     var today = todayKey85(Date.now() / 1000);
@@ -28498,18 +26456,15 @@ try {
       try { net = Number(v565Net(pr)) || 0; } catch (e) { net = 0; }
       earned += net; cnt += 1;
     });
-    
     var score = 50;
     var bat = $("my46-bat");
     if (bat) { var mm = String(bat.textContent || "").replace(/[^0-9.]/g, ""); if (mm) score = Math.round(Number(mm)); }
     var grade = "새싹 픽러너";
     var ge = $("my84-grade");
     if (ge && ge.textContent) grade = ge.textContent.trim();
-    
     var bag = 0;
     try { bag = (typeof courseBasket !== "undefined" && courseBasket) ? courseBasket.length : 0; } catch (e) { bag = 0; }
     bag = Math.max(0, Math.min(3, Number(bag) || 0));
-    
     var active = null;
     try {
       active = (allCalls || []).filter(function (x) {
@@ -28551,7 +26506,6 @@ try {
   }
   window.pr85Runner = paintRunner85;
 
-  
   window.v85MapBag = function (id) {
     try {
       if (typeof addToCourseFromMap === "function") addToCourseFromMap(id);
@@ -28581,7 +26535,6 @@ try {
       }
       var list = [];
       try { list = (allCalls || []).filter(function (x) { return x && x.status === "open"; }); } catch (e) { list = []; }
-      
       try { if (typeof window.prFilterCalls102 === "function") list = window.prFilterCalls102(list); } catch (e) {}
       var rad86 = 300;
       try { rad86 = (typeof boundaryRadius === "number" && boundaryRadius > 0) ? boundaryRadius : 300; } catch (e) { rad86 = 300; }
@@ -28596,7 +26549,6 @@ try {
       var id = c.id;
       var nm = (typeof shortPlace === "function" ? shortPlace(c.from_loc) : c.from_loc) || "출발";
       var nt = (typeof shortPlace === "function" ? shortPlace(c.to_loc) : c.to_loc) || "도착";
-      
       var mins = Math.max(2, Math.round(d / 70));
       var mLab86 = "도보", mFac86 = 1;
       try {
@@ -28626,7 +26578,6 @@ try {
     } catch (e) {}
   }
 
-  
   function enhanceAuth85() {
     var modal = $("auth-modal");
     if (!modal || $("v85-auth-login")) return;
@@ -28708,9 +26659,7 @@ try {
     window.authStartNick = w;
   }
 
-  
   function enhanceBot85() {
-    
     var box = $("cs-bot");
     if (!box || box.getAttribute("data-v85") === "1") return;
     box.setAttribute("data-v85", "1");
@@ -28725,14 +26674,12 @@ try {
     else if (!q(".v85-ai-badge", box)) box.insertBefore(badge, box.firstChild);
   }
   function wrapAskBot85() {
-    
     var log = $("bot-log") || $("voice-log");
     if (!log || log.getAttribute("data-v85obs") === "1") return;
     log.setAttribute("data-v85obs", "1");
     new MutationObserver(function () { queueSweep85(); }).observe(log, { childList: true });
   }
   function enhanceVoiceModal85() {
-    
     var sheet = $("voice-sheet");
     if (!sheet || sheet.getAttribute("data-v85") === "1") return;
     sheet.setAttribute("data-v85", "1");
@@ -28757,16 +26704,14 @@ try {
     }
   }
 
-  
   function decoratePayLogos85() {
-    
     qa(".v53-payquick .v53-pq").forEach(function (b) {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45170"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45170"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45170" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45171"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45171"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45171" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -28777,25 +26722,23 @@ try {
         mk.innerHTML = '<span class="v85-pq-p">P</span>';
       }
     });
-    
     qa("#pp-list .pp-row").forEach(function (row) {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45170") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45171") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
         ico.innerHTML = '<img class="payu-logo" src="' + want + '" alt="">';
       }
     });
-    
     var pm = q("#pay-modal .pm-ico");
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45170", "네이버페이": "/static/banks/naverpay.svg?v=45170", "토스페이": "/static/banks/tosspay.svg?v=45170" };
-      var src = map[nm] || "/static/logo.svg?v=45170";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45171", "네이버페이": "/static/banks/naverpay.svg?v=45171", "토스페이": "/static/banks/tosspay.svg?v=45171" };
+      var src = map[nm] || "/static/logo.svg?v=45171";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -28828,7 +26771,6 @@ try {
     }
   }
 
-  
   var sweepQueued85 = false;
   function sweepLegibility85() {
     try {
@@ -28839,7 +26781,7 @@ try {
       for (var k = 0; k < n; k++) {
         var el = els[k];
         if (el.closest && el.closest("svg")) continue;
-        if (el.closest && el.closest(".v118-kind-pill")) continue; 
+        if (el.closest && el.closest(".v118-kind-pill")) continue;
         if (el.children && el.children.length > 0 && el.textContent && el.textContent.length > 60) continue;
         var st = window.getComputedStyle(el);
         if (!st || st.display === "none" || st.visibility === "hidden") continue;
@@ -28862,14 +26804,12 @@ try {
     setTimeout(function () { sweepQueued85 = false; try { sweepLegibility85(); } catch (e) {} }, 180);
   }
 
-  
   function syncBodyClasses85() {
     try {
       document.body.classList.toggle("v85-sheet-open", !!(function () { var s = $("call-sheet"); return s && !s.classList.contains("hidden"); })());
       var modals = ["auth-modal", "pay-modal", "invite-modal", "deposit-modal", "my-settings-modal", "coupon-modal", "policy-modal"];
       var open = modals.some(function (id) { var m = $(id); return m && !m.classList.contains("hidden"); });
       document.body.classList.toggle("v85-modal-open", !!open);
-      
       document.body.classList.toggle("v85-ai-open", !!(function () { var v = $("voice-modal"); return v && !v.classList.contains("hidden"); })());
     } catch (e) {}
   }
@@ -28944,7 +26884,6 @@ try {
       window.switchTab = w;
     }
   }
-
   function boot85() {
     try { buildHomeTop(); } catch (e) {}
     try { decorateHome85(); } catch (e) {}
@@ -28960,7 +26899,6 @@ try {
     try { sweepLegibility85(); } catch (e) {}
   }
 
-  
   function startObservers85() {
     try {
       var list = $("call-list");
@@ -28981,14 +26919,12 @@ try {
       if (req) new MutationObserver(function () { try { ensureStepper85(); ensureRouteMap85(); ensureTotalBox85(); ensureNoteRow85(); ensureConsent85(); } catch (e) {} queueSweep85(); }).observe(req, { childList: true, subtree: true });
     } catch (e) {}
   }
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot85);
   else boot85();
   setTimeout(boot85, 350);
   setTimeout(boot85, 900);
   setTimeout(function () { buildHomeTop(); decorateHome85(); paintWizard85(); paintRunner85(); enhanceBot85(); enhanceVoiceModal85(); wrapAuth85(); wrapAuthStart85(); wrapPaySheets85(); wrapAskBot85(); wrapRender85(); wrapOpenSheet85(); wrapSubmit85(); wrapSwitchTab85(); startObservers85(); queueSweep85(); }, 1600);
   setTimeout(function () { buildHomeTop(); decorateHome85(); paintRunner85(); enhanceBot85(); startObservers85(); queueSweep85(); }, 2600);
-
   setInterval(function () {
     try { paintWizard85(); } catch (e) {}
     try { syncBodyClasses85(); } catch (e) {}
@@ -29014,9 +26950,7 @@ try {
   }, true);
   window.addEventListener("resize", function () { setTimeout(function () { try { sweepLegibility85(); } catch (e) {} }, 200); });
 })();
-
 /*@@PR147:SCRIPT:55:IGlkPSJ2NDU4Ni1zY3JpcHQi@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -29035,7 +26969,6 @@ try {
   var PEN = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4.5 19.5l3.6-.8L19 7.8a1.6 1.6 0 0 0 0-2.3l-1.5-1.5a1.6 1.6 0 0 0-2.3 0L4.7 14.9l-.2 4.6Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M13.8 5.5l3.7 3.7" stroke="currentColor" stroke-width="1.9"/></svg>';
   var BOLT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M13.4 2.8 5.8 13.2h4.3L9.8 21.2 18.2 10.4h-4.6Z" fill="#FEBC0B"/></svg>';
 
-  
   function upgradeHome86() {
     var top = $("v85-home-top");
     if (!top) return;
@@ -29069,7 +27002,6 @@ try {
     setTimeout(function () { try { if (typeof w79GoStep === "function") w79GoStep(1); } catch (e) {} }, 180);
   };
 
-  
   function syncMapDupe86() {
     try {
       var list = $("map-call-list");
@@ -29098,7 +27030,6 @@ try {
     } catch (e) {}
   }
 
-  
   function polishSheet86() {
     try {
       var sheet = $("call-sheet");
@@ -29118,7 +27049,6 @@ try {
     } catch (e) {}
   }
 
-  
   function compactStep2_86() {
     try {
       var extra = $("v581-extra");
@@ -29138,7 +27068,6 @@ try {
     } catch (e) {}
   }
 
-  
   function scanSetProgress(on, msg) {
     var pg = $("scan-progress");
     if (!pg) return;
@@ -29180,7 +27109,6 @@ try {
     try { switchTab("request"); } catch (e) {}
     setTimeout(function () { try { if (typeof w79GoStep === "function") w79GoStep(1); } catch (e) {} }, 180);
   };
-
   function loadTesseract86() {
     return new Promise(function (resolve, reject) {
       if (window.Tesseract) { resolve(window.Tesseract); return; }
@@ -29201,7 +27129,6 @@ try {
     });
   }
 
-  
   function prepOcrImage86(dataUrl) {
     return new Promise(function (resolve) {
       try {
@@ -29218,7 +27145,7 @@ try {
             c.width = w; c.height = h;
             var g = c.getContext("2d");
             g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-            g.drawImage(im, 0, 0, w, h);   
+            g.drawImage(im, 0, 0, w, h);
             try {
               var d = g.getImageData(0, 0, w, h), a = d.data;
               for (var i = 0; i < a.length; i += 4) {
@@ -29236,7 +27163,6 @@ try {
       } catch (e) { resolve({ dataUrl: dataUrl, w: 0, h: 0 }); }
     });
   }
-
   async function ocrImage86(dataUrl, onMsg) {
     var T = await loadTesseract86();
     if (onMsg) onMsg("글자 읽기 준비 중...");
@@ -29261,7 +27187,6 @@ try {
       try { await worker.terminate(); } catch (e) {}
     }
   }
-
   async function runScanImage86(dataUrl) {
     if (!dataUrl) return;
     scanSetErr("");
@@ -29273,7 +27198,7 @@ try {
       scanSetProgress(true, "사진 속 글자를 읽는 중... 잠깐만요");
       var text = await ocrImage86(prep.dataUrl, function (msg) { scanSetProgress(true, msg); });
       try { if (window.__v86Debug) window.__v86OcrText = text; } catch (e) {}
-      prep = null;                                 
+      prep = null;
       disposeScanImage86();
       var compact = String(text || "").replace(/\s+/g, "");
       if (compact.length < 6) throw new Error("ocr-empty");
@@ -29296,7 +27221,6 @@ try {
     }
   }
   window.pr86RunScanImage = runScanImage86;
-
   window.openScanPick = function () {
     try {
       var modal = $("scan-modal");
@@ -29307,7 +27231,6 @@ try {
     var fb = $("v86-scan-fallback"); if (fb && fb.parentNode) fb.parentNode.removeChild(fb);
     var pv = $("scan-preview"); if (pv) { pv.innerHTML = ""; pv.classList.add("hidden"); }
   };
-
   window.scanFromImage = function (inp) {
     var f = inp && inp.files && inp.files[0];
     if (!f) return;
@@ -29324,7 +27247,6 @@ try {
     };
     reader.readAsDataURL(f);
   };
-
   window.runScanPick = async function () {
     scanSetErr("");
     var ta = $("scan-text");
@@ -29355,7 +27277,6 @@ try {
       showScanFallback86("글에서 요청을 찾지 못했어요 · 아래에 한 줄로 다시 붙여넣거나 직접 입력해 주세요.");
     }
   };
-
   window.prScanFromPastedImage = function (file) {
     if (!file) return;
     var reader = new FileReader();
@@ -29370,7 +27291,6 @@ try {
     reader.readAsDataURL(file);
   };
 
-  
   function v86CleanQ(s) {
     return String(s || "")
       .replace(/[(){}\[\],·~!?]/g, " ")
@@ -29415,7 +27335,6 @@ try {
     out.push(qv.replace(/\s*\d+\s*번\s*출구/g, "").trim());
     out.push(qv.replace(/\s*\d+\s*동.*$/, "").trim());
     out.push(qv.replace(/\s*(?:앞|근처|쪽|입구|정문|후문)$/g, "").trim());
-    
     var core = (typeof prCorePlace88 === "function") ? prCorePlace88(qv) : qv;
     if (core && core !== qv) out.push(core);
     var cNo = c.replace(/\d+번출구/g, "").replace(/\d+동.*$/, "");
@@ -29423,7 +27342,6 @@ try {
     keys.forEach(function (k) {
       if (c.indexOf(k) === 0 && c.length > k.length + 1) out.push(k + " " + c.slice(k.length));
     });
-    
     function coreVariants(txt) {
       var t = String(txt || "").trim();
       if (!t) return;
@@ -29465,7 +27383,7 @@ try {
       var qv = v86CleanQ(raw);
       if (!qv) { resolve({ status: "empty", cands: [] }); return; }
       var collected = [], seen = {};
-      var netFailed86 = false;   
+      var netFailed86 = false;
       function add(c) {
         if (!c || !c.name) return;
         var lat = Number(c.lat), lng = Number(c.lng);
@@ -29475,7 +27393,6 @@ try {
         seen[k] = 1;
         var name = String(c.name).trim().slice(0, 60);
         var addr = String(c.addr || "").trim().slice(0, 90);
-        
         var inArea = v86InAreaLL(lat, lng);
         if (inArea !== true) {
           var badReg = /(경상남도|경상북도|전라남도|전라북도|충청남도|충청북도|강원특별자치도|강원도|제주특별자치도|제주도|부산|대구|울산|광주|대전|세종|서울특별시|서울시|경기도\s*(?!김포))/.test(addr);
@@ -29496,7 +27413,7 @@ try {
         });
       }
       function nomi(qq) {
-        if ((window.__v86NomiFail || 0) >= 2) return Promise.resolve();   
+        if ((window.__v86NomiFail || 0) >= 2) return Promise.resolve();
         var url = "https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=kr&accept-language=ko&viewbox=126.48,37.50,126.80,37.72&bounded=0&q=" + encodeURIComponent(qq);
         var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
         var timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 3500);
@@ -29514,7 +27431,7 @@ try {
           }).catch(function () { clearTimeout(timer); window.__v86NomiFail = (window.__v86NomiFail || 0) + 1; netFailed86 = true; });
       }
       (async function () {
-        var baseNomi = nomi(qv);          
+        var baseNomi = nomi(qv);
         await kakaoStep();
         await baseNomi;
         var vs = v86QueryVariants(qv), tried = {};
@@ -29529,7 +27446,6 @@ try {
         }
         if (countIn() === 0) await tryNomi(qv + " 김포");
         if (countIn() === 0) await tryNomi(qv + " 검단");
-        
         if (!collected.length || countIn() === 0) {
           var key = areaKeyword86(qv);
           if (key) { var geo = areaGeo86(key); if (geo) add({ name: v86CleanQ(raw), addr: geo.addr, lat: geo.lat, lng: geo.lng, approx: true }); }
@@ -29555,7 +27471,7 @@ try {
         collected.sort(function (a, b) { return b.rank - a.rank || ((a.dist || 9e9) - (b.dist || 9e9)) || String(a.name).localeCompare(String(b.name), "ko"); });
         var inAreaAll = collected.filter(function (c) { return c.inArea; });
         var named = inAreaAll.filter(function (c) { return v86Compact(c.name) === qn && !c.approx; });
-        if (named.length === 1) { resolve({ status: "ok", cands: [named[0]] }); return; }   
+        if (named.length === 1) { resolve({ status: "ok", cands: [named[0]] }); return; }
         var exacts = inAreaAll.filter(function (c) { return !c.approx; }).slice(0, 3);
         if (exacts.length === 1) { resolve({ status: "ok", cands: exacts }); return; }
         if (exacts.length > 1) {
@@ -29563,17 +27479,14 @@ try {
           if (ex.length === 1) { resolve({ status: "ok", cands: [ex[0]] }); return; }
           resolve({ status: "ambiguous", cands: exacts }); return;
         }
-        if (inAreaAll.length) { resolve({ status: "ambiguous", cands: inAreaAll.slice(0, 3) }); return; }   
+        if (inAreaAll.length) { resolve({ status: "ambiguous", cands: inAreaAll.slice(0, 3) }); return; }
         if (collected.length) { resolve({ status: "outside", cands: collected.slice(0, 2) }); return; }
-        
         resolve({ status: netFailed86 ? "error" : "none", cands: [] });
       })();
     });
   }
-
   try { window.v86Resolve = v86Resolve; } catch (e) {}
 
-  
   var CF_FIELDS = [
     { k: "from_loc", label: "출발", ph: "출발지를 적어 주세요", addr: "from" },
     { k: "to_loc", label: "도착", ph: "도착지를 적어 주세요", addr: "to" },
@@ -29582,7 +27495,6 @@ try {
     { k: "memo", label: "요청메모", ph: "전할 한 줄 (예: 문 앞에 놔주세요)" }
   ];
   var CF = { f: null, edit: null, chosen: { from: null, to: null }, res: { from: { status: "idle", cands: [] }, to: { status: "idle", cands: [] } }, seq: 0 };
-
   function ensureConfirm86() {
     if ($("v86-confirm")) return;
     var d = document.createElement("div");
@@ -29604,7 +27516,6 @@ try {
   window.v86CloseConfirm = function () {
     try { if (typeof closeModal === "function") closeModal("v86-confirm"); else { var m = $("v86-confirm"); if (m) m.classList.add("hidden"); } } catch (e) {}
   };
-
   window.v86OpenConfirm = function (fields, opts) {
     ensureConfirm86();
     var f = {};
@@ -29617,7 +27528,6 @@ try {
     f.masked = !!src.masked;
     f.gate_detected = !!src.gate_detected;
     f.blocked = !!src.blocked;
-    
     f.weight_num = Number(src.weight_kg) || 0;
     f.weight_kg = f.weight_num > 0 ? (String(f.weight_num).replace(/\.0$/, "") + "kg") : "";
     f.unsure = Array.isArray(src.unsure) ? src.unsure.slice() : [];
@@ -29635,7 +27545,6 @@ try {
     if (f.from_loc) resolveAndApply86("from", f.from_loc, seq);
     if (f.to_loc) resolveAndApply86("to", f.to_loc, seq);
   };
-
   function resolveAndApply86(addr, qv, seq) {
     CF.res[addr] = { status: "searching", cands: [] };
     renderConfirm86();
@@ -29643,7 +27552,6 @@ try {
       if (seq !== CF.seq) return;
       CF.res[addr] = r;
       if (r.status === "ok" && r.cands && r.cands.length === 1) CF.chosen[addr] = r.cands[0];
-      
       else if (r.status === "ambiguous" && r.cands && r.cands.length === 1) CF.chosen[addr] = r.cands[0];
       else CF.chosen[addr] = null;
       renderConfirm86();
@@ -29662,7 +27570,6 @@ try {
     buzz(10);
     renderConfirm86();
   };
-
   function haversine86(a, b) {
     var R = 6371000, rad = function (d) { return d * Math.PI / 180; };
     var dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
@@ -29691,15 +27598,13 @@ try {
     var a = CF.chosen.from, b = CF.chosen.to;
     if (!a || !b) return null;
     var m = Math.max(1, Math.round(haversine86(a, b)));
-    if (a.approx && b.approx && m < 150) return null;   
-    
+    if (a.approx && b.approx && m < 150) return null;
     var distFee = round10(feeForMeters86(m));
     var cap = (CF.f && CF.f.price_from_text && Number(CF.f.price)) ? round10(CF.f.price) : 0;
     var fee = Math.max(distFee, cap);
     var safe = 500;
     return { m: m, approx: !!(a.approx || b.approx), fee: fee, distFee: distFee, cap: cap, safe: safe, total: round10(fee + safe) };
   }
-
   function dispName86(c) {
     if (!c) return "";
     var nm = String(c.name || "").trim();
@@ -29711,7 +27616,6 @@ try {
     if (g && nm.indexOf(g[1]) < 0) return nm + " (" + g[1] + ")";
     return nm;
   }
-  
   function resPanel86(addr) {
     var r = CF.res[addr] || { status: "empty", cands: [] };
     var chosen = CF.chosen[addr];
@@ -29729,7 +27633,6 @@ try {
     return "";
   }
 
-  
   function guideLines86(f, fare) {
     var out = [];
     var tone = "ok";
@@ -29766,7 +27669,6 @@ try {
         return '<div class="gl-row gl-' + l.t + '"><span class="gl-ic" aria-hidden="true">' + ic + '</span><span class="gl-t">' + l.html + '</span></div>';
       }).join("") + '</div>';
   }
-
   function rowHtml86(fd) {
     var val = String(CF.f[fd.k] || "").trim();
     var low = !val || CF.f.unsure.indexOf(fd.k) >= 0;
@@ -29787,21 +27689,18 @@ try {
     if (fd.addr) h += resPanel86(fd.addr);
     return h;
   }
-
   function renderConfirm86() {
     var body = $("v86-cf-body");
     if (!body || !CF.f) return;
     var f = CF.f;
     var h = "";
     var fare = fare86();
-    
     h += guideBox86(f, fare);
     CF_FIELDS.forEach(function (fd) { h += rowHtml86(fd); });
     if (f.weight_num > 0) {
       h += '<div class="v86-cf-row" data-k="weight_kg"><span class="k">무게</span><span class="v">' + esc(f.weight_kg) + '</span><span class="edit" aria-hidden="true"></span></div>';
     }
 
-    
     if (fare) {
       h += '<div class="v86-cf-fare" id="v86-cf-fare">' +
         '<span class="fl">' + (fare.approx ? '약 ' : '') + '거리 ' + distText86(fare.m) + ' · 출발·도착 확정</span>' +
@@ -29811,7 +27710,6 @@ try {
       '</div>';
     }
 
-    
     var needFb = !f.from_loc || !f.to_loc || CF.res.from.status === "none" || CF.res.from.status === "error" || CF.res.to.status === "none" || CF.res.to.status === "error";
     if (needFb) {
       h += '<div class="v86-cf-fallback" id="v86-cf-fallback"><b>주소를 못 찾았어요 · 이렇게 해보세요</b>' +
@@ -29820,7 +27718,6 @@ try {
         '<div class="btns"><button type="button" class="paste-go" onclick="v86ReparsePaste()">한 줄 붙여넣기로 다시 읽기</button>' +
         '<button type="button" class="manual-go" onclick="v86ManualGo()">직접 입력</button></div></div>';
     }
-
     var foot = $("v86-cf-foot");
     if (foot) {
       var outside86 = CF.res.from.status === "outside" || CF.res.to.status === "outside";
@@ -29841,7 +27738,6 @@ try {
       try { body.scrollTop = 0; } catch (e) {}
     }
   }
-
   window.v86EditRow = function (k) {
     if (CF.edit === k) { v86CommitEdit(); return; }
     CF.edit = k;
@@ -29869,7 +27765,6 @@ try {
     renderConfirm86();
   };
   window.v86CancelEdit = function () { CF.edit = null; renderConfirm86(); };
-
   window.v86ReparsePaste = async function () {
     var ta = $("v86-cf-paste");
     var text = String((ta && ta.value) || "").trim();
@@ -29882,7 +27777,6 @@ try {
     if (ta) ta.value = "";
     toast("아직 못 읽었어요 · [직접 입력]을 눌러 넣어 주세요", "alert");
   };
-
   window.v86ManualGo = function () {
     var f = CF.f || {};
     var a = CF.chosen.from, b = CF.chosen.to;
@@ -29902,7 +27796,6 @@ try {
       try { if (typeof showToast === "function") showToast("직접 입력으로 왔어요 · 칸을 눌러 마저 적어 주세요", "fast"); } catch (e) {}
     }, 220);
   };
-
   window.v86SaveFav = function () {
     var f = CF.f || {};
     var list = [];
@@ -29924,7 +27817,6 @@ try {
     if (added) toast("자주 가는 곳에 " + added + "곳을 저장했어요", "depart");
     else toast("이미 자주 가는 곳에 있어요", "fast");
   };
-
   function applyWantTime86(f) {
     var w = String(f.want_time || "").trim();
     if (!w) return;
@@ -29951,11 +27843,9 @@ try {
       try { applyDeadline(w, true); } catch (e) {}
     }
   }
-
   window.v86ConfirmOK = function () {
     var f = CF.f || {};
     if (f.blocked) { toast(f.blocked_reason || "착오·대신 결제·입금 요청은 등록할 수 없어요", "alert"); return; }
-    
     if (CF.res.from.status === "outside" || CF.res.to.status === "outside") {
       toast("김포·검단(인천 서구)에서만 이용할 수 있어요", "alert", 3200);
       return;
@@ -29978,7 +27868,6 @@ try {
       try { if (f.doorpick) { var mb = q("#mode-presets .preset-btn"); if (mb && typeof pickMode === "function") pickMode("도어픽(문 앞 비대면)", mb); } } catch (e) {}
       try { if (f.memo) { var nt = $("req-note"); if (nt) { nt.value = f.memo; nt.dispatchEvent(new Event("input", { bubbles: true })); } var nt2 = $("v85-note-input"); if (nt2) nt2.value = f.memo; } } catch (e) {}
       try { applyWantTime86(f); } catch (e) {}
-      
       try { if (f.reserve_flex && typeof window.v589SetReserve === "function") window.v589SetReserve(f.reserve_flex, f.want_time || ""); } catch (e) {}
       try {
         if (f.weight_num > 0) {
@@ -29992,7 +27881,6 @@ try {
         }
       } catch (e) {}
       try {
-        
         if (fare) {
           selectedPrice = Math.max(3400, Math.min(500000, round10(fare.fee)));
           var pin2 = $("req-price"); if (pin2) pin2.value = selectedPrice.toLocaleString();
@@ -30013,7 +27901,6 @@ try {
     }, 240);
   };
 
-  
   function v86AiGo() {
     try { if (typeof closeModal === "function") closeModal("voice-modal"); } catch (e) {}
     try { if (typeof closeModal === "function") closeModal("voice-sheet"); } catch (e) {}
@@ -30042,7 +27929,6 @@ try {
     } catch (e) {}
   }
 
-  
   function wrapOpenSheet86() {
     var prev = window.openCallSheet;
     if (typeof prev === "function" && !prev.__v86) {
@@ -30104,7 +27990,6 @@ try {
       if (bl && !bl.__v86obs) { bl.__v86obs = 1; new MutationObserver(function () { scanBotUnknown86(); }).observe(bl, { childList: true, subtree: true }); }
     } catch (e) {}
   }
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot86);
   else boot86();
   setTimeout(boot86, 350);
@@ -30112,7 +27997,6 @@ try {
   setTimeout(boot86, 1600);
   setTimeout(function () { boot86(); startObs86(); }, 2200);
   setTimeout(function () { boot86(); startObs86(); }, 3200);
-
   setInterval(function () {
     try { upgradeHome86(); } catch (e) {}
     try { syncMapDupe86(); } catch (e) {}
@@ -30129,7 +28013,6 @@ try {
   function qa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function num(v) { var n = Number(String(v == null ? "" : v).replace(/[^0-9]/g, "")); return isFinite(n) ? n : 0; }
 
-  
   window.v87HideToast = function () {
     try {
       var el = $("toast"); if (!el) return;
@@ -30138,7 +28021,6 @@ try {
     } catch (e) {}
   };
 
-  
   window.v87QuickItem = function (btn) {
     try {
       var name = String((btn && btn.textContent) || "").trim();
@@ -30152,7 +28034,6 @@ try {
     } catch (e) {}
   };
 
-  
   function minFee87() {
     try { var m = Number(currentMinFee()); if (isFinite(m) && m > 0) return m; } catch (e) {}
     try { var a = Number(window.minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, 0, peopleNeeded)); if (isFinite(a) && a > 0) return a; } catch (e) {}
@@ -30194,7 +28075,6 @@ try {
           why.hidden = true; why.textContent = "";
         }
       }
-      
       var go = $("req-bar-go"), bar = $("req-bar");
       if (go && step === 3) {
         var selP = 0; try { selP = Number(selectedPrice) || 0; } catch (e) {}
@@ -30234,7 +28114,6 @@ try {
   }
   window.syncPriceReason87 = syncPriceReason87;
 
-  
   var lastStep87 = 0;
   function watchWizard87() {
     try {
@@ -30251,7 +28130,6 @@ try {
       }).observe(w, { attributes: true, attributeFilter: ["class"], subtree: true });
     } catch (e) {}
   }
-
   function boot87() {
     try { watchWizard87(); } catch (e) {}
     try { syncPriceReason87(); } catch (e) {}
@@ -30267,7 +28145,6 @@ try {
 /*@@PR147:SCRIPT:59:IGlkPSJ2NDU4OC1zY3JpcHQi@@*/
 (function () {
   "use strict";
-  
   function inAreaText88(s) {
     return /(김포|검단|서해구|인천\s*서구|마전|당하|불로|원당|왕길|오류|풍무|구래|장기|운양|사우|마산|감정|걸포|북변|고촌|양촌|통진|대곶|월곶|하성|완정)/.test(String(s || ""));
   }
@@ -30343,7 +28220,6 @@ try {
   window.prFallbackGeo88 = fallbackGeo88;
   window.prOutArea88 = outArea88;
 
-  
   function aiKb88() {
     var m = document.getElementById("ai-modal");
     if (!m) return;
@@ -30376,7 +28252,6 @@ try {
     } catch (e) {}
   }, 500);
 
-  
   var lastAuto88 = "";
   function autoEmptyScroll88() {
     /* v4.5.89 — 결과 0건일 때 아래로 강제 스크롤하던 로직 제거. 첫 화면은 항상 맨 위부터. */
@@ -30432,7 +28307,6 @@ try {
   function haptic(ms) { try { if (typeof buzz === "function") buzz(ms || 8); } catch (e) {} }
   function toast(msg, kind, ms) { try { showToast(msg, kind || "", ms || 2400); } catch (e) {} }
 
-  
   var loadSt = { leaflet: 0, kakao: 0, postcode: 0, terms: 0, faq: 0 };
   var waiters = { leaflet: [], kakao: [], postcode: [] };
   function flushWaiters(key, ok) {
@@ -30475,7 +28349,6 @@ try {
     if (cb) waiters.kakao.push(cb);
     if (loadSt.kakao === 1) return;
     loadSt.kakao = 1;
-    
     window.PR_KAKAO_FAILED = false;
     function finish(ok) {
       loadSt.kakao = ok ? 2 : 0;
@@ -30533,7 +28406,6 @@ try {
         try { if (typeof kakaoWatchdog === "function") kakaoWatchdog(); } catch (e) {}
         try { if (typeof renderMap === "function") renderMap(); } catch (e) {}
       } else {
-        
         leafletFallback();
       }
     });
@@ -30555,9 +28427,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45170", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45170", $("faq-list"), cb); };
-
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45171", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45171", $("faq-list"), cb); };
   function wrapGlobal(name, before) {
     try {
       var orig = window[name];
@@ -30591,7 +28462,6 @@ try {
   wrapGlobal("openAddrFull", function () { window.prLoadPostcode89(); window.prLoadMaps89(false); });
   wrapGlobal("af75Open", function () {
     window.prLoadPostcode89(); window.prLoadMaps89(false);
-    
     setTimeout(function () {
       try {
         var af = $("af75");
@@ -30604,7 +28474,6 @@ try {
     if (id === "af75" || id === "addr-modal" || id === "map") { window.prLoadPostcode89(); window.prLoadMaps89(false); }
   });
 
-  
   function catSvg89(key) {
     if (key === "doc") return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.6h7.6l4 4v12.2a1.2 1.2 0 0 1-1.2 1.2H6.2A1.2 1.2 0 0 1 5 19.8V4.8a1.2 1.2 0 0 1 1.2-1.2Z" fill="#FFF3CC" stroke="#191F28" stroke-width="1.9" stroke-linejoin="round"/><path d="M13.8 3.6v4h4M8.6 12h6.4M8.6 15.4h4.2" fill="none" stroke="#191F28" stroke-width="1.7" stroke-linecap="round"/></svg>';
     if (key === "key") return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="8.2" r="4.1" fill="#FFF3CC" stroke="#191F28" stroke-width="1.9"/><path d="M11.2 11.2 19.6 19.6M16.2 16.2l2.2-2.2M13.8 13.8l1.9-1.9" fill="none" stroke="#191F28" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -30644,12 +28513,11 @@ try {
     /* v4.5.133 — 손잡이·제목 줄 쓸어내려 닫기 바인딩 + 이전 드래그 잔류(transform·딤 변수) 없이 깨끗하게 열기 */
     v133Bind(m);
     v133Reset(m);
-    
     if (m.__v115T) { clearTimeout(m.__v115T); m.__v115T = 0; }
     var seq = (m.__v115Seq = (m.__v115Seq || 0) + 1);
     m.classList.remove("hidden");
     m.classList.remove("v115-open");
-    void m.offsetWidth; 
+    void m.offsetWidth;
     document.body.classList.add("v589-lock");
     haptic(8);
     requestAnimationFrame(function () {
@@ -30664,10 +28532,10 @@ try {
   window.closeStart89 = function () {
     var m = $("v589-start");
     if (!m) { document.body.classList.remove("v589-lock"); return; }
-    m.__v115Seq = (m.__v115Seq || 0) + 1; 
+    m.__v115Seq = (m.__v115Seq || 0) + 1;
     if (m.classList.contains("hidden")) { document.body.classList.remove("v589-lock"); return; }
     if (!m.classList.contains("v115-open") && m.__v115T) return; /* 이미 닫히는 중 */
-    v133Reset(m); 
+    v133Reset(m);
     m.classList.remove("v115-open");
     document.body.classList.remove("v589-lock");
     if (m.__v115T) clearTimeout(m.__v115T);
@@ -30700,17 +28568,14 @@ try {
       else switchTab("request");
     } catch (e) {}
   };
-  
   window.fabLaunch74 = function () { window.openStart89(); return false; };
 
-  
-  var V133_CLOSE_PX = 70;    
-  var V133_FLICK_PX = 28;    
-  var V133_FLICK_V = 0.45;   
-  var V133_SLOP = 8;         
-  var V133_UP_CAP = 12;      
-  var V133_V_WIN = 70;       
-
+  var V133_CLOSE_PX = 70;
+  var V133_FLICK_PX = 28;
+  var V133_FLICK_V = 0.45;
+  var V133_SLOP = 8;
+  var V133_UP_CAP = 12;
+  var V133_V_WIN = 70;
   function v133Reset(m) {
     if (!m) return;
     try {
@@ -30723,17 +28588,15 @@ try {
     m.__v133Drag = null;
   }
   window.v133Reset = v133Reset;
-
   function v133Bind(m) {
     if (!m || m.__v133Bound) return;
     var sh = m.querySelector(".v589-sh");
     if (!sh) return;
     m.__v133Bound = true;
     var st = null;
-
     function dyOf(rawY) {
       var d = rawY - st.y0;
-      if (d < 0) return -Math.min(V133_UP_CAP, Math.pow(-d, 0.72) * 1.15); 
+      if (d < 0) return -Math.min(V133_UP_CAP, Math.pow(-d, 0.72) * 1.15);
       return d;
     }
     function drop() {
@@ -30743,7 +28606,6 @@ try {
       try { if (st && sh.hasPointerCapture && sh.hasPointerCapture(st.id)) sh.releasePointerCapture(st.id); } catch (e) {}
     }
     function snapBack() {
-      
       v133Reset(m);
     }
     function onDown(ev) {
@@ -30751,7 +28613,7 @@ try {
       if (!m.classList.contains("v115-open") || m.classList.contains("hidden")) return;
       var t = ev.target;
       if (!t || !t.closest) return;
-      if (t.closest(".v589-x, button, a, input, textarea, select")) return; 
+      if (t.closest(".v589-x, button, a, input, textarea, select")) return;
       if (!t.closest(".v589-grip, .v589-head")) return;
       st = {
         id: ev.pointerId, y0: ev.clientY,
@@ -30767,7 +28629,7 @@ try {
       if (!st || ev.pointerId !== st.id || !m.classList.contains("v115-open")) return;
       var rawD = ev.clientY - st.y0;
       if (!st.active) {
-        if (Math.abs(rawD) < V133_SLOP) return; 
+        if (Math.abs(rawD) < V133_SLOP) return;
         st.active = true;
         m.classList.add("v133-drag");
         try { if (sh.setPointerCapture) sh.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -30779,7 +28641,6 @@ try {
       st.hist.push({ y: ev.clientY, t: now });
       while (st.hist.length > 2 && now - st.hist[0].t > V133_V_WIN) st.hist.shift();
       sh.style.transform = "translate3d(0, " + (Math.round(dy * 100) / 100) + "px, 0)";
-      
       var h = sh.offsetHeight || 420;
       var dim = dy > 0 ? Math.max(0, 1 - dy / h) : 1;
       m.style.setProperty("--v133-dim", dim.toFixed(3));
@@ -30789,7 +28650,7 @@ try {
       var a = st.hist[0], b = st.hist[st.hist.length - 1];
       var dt = b.t - a.t;
       if (dt < 8) return 0;
-      return (b.y - a.y) / dt; 
+      return (b.y - a.y) / dt;
     }
     function onUp(ev) {
       if (!st || ev.pointerId !== st.id) return;
@@ -30805,12 +28666,11 @@ try {
       var v = recentV();
       var dy = cur.dy;
       drop();
-      if (!cur.active) { st = null; m.__v133Drag = null; return; } 
+      if (!cur.active) { st = null; m.__v133Drag = null; return; }
       var closeNow = dy >= V133_CLOSE_PX || (v > V133_FLICK_V && dy >= V133_FLICK_PX);
       try { window.__v133Last = { dy: Math.round(dy * 100) / 100, v: Math.round(v * 1000) / 1000, close: closeNow }; } catch (e) {}
       st = null; m.__v133Drag = null;
       if (closeNow) {
-        
         v133Reset(m);
         if (typeof window.closeStart89 === "function") window.closeStart89();
       } else {
@@ -30829,7 +28689,6 @@ try {
   }
   window.v133BindSheetDrag = v133Bind;
 
-  
   window.resetDraft89 = function () {
     try {
       ["req-from", "req-to", "req-item", "req-from-detail", "req-to-detail", "req-note",
@@ -30894,7 +28753,6 @@ try {
     try { if (typeof window.w79GoStep === "function") window.w79GoStep(1); } catch (e) {}
   };
 
-  
   var RESERVE_LABELS89 = {
     any: "내일 아무 때나",
     commute_pm: "6시 이후 퇴근길 아무 때나",
@@ -30915,8 +28773,7 @@ try {
     var tog = $("v581-extra-toggle");
     var box = $("v589-reserve");
     if (box) {
-      
-      
+
       if (tog && tog.parentNode && box.previousElementSibling !== tog) tog.parentNode.insertBefore(box, tog.nextSibling);
       return;
     }
@@ -30990,7 +28847,6 @@ try {
     try { if (typeof window.v85PaintWizard === "function") window.v85PaintWizard(); } catch (e) {}
     haptic(8);
     if (!same) {
-      
       var _elig93 = true;
       try { _elig93 = (typeof window.flexEligible91 === "function") ? !!window.flexEligible91() : true; } catch (e) { _elig93 = true; }
       var m = 3400;
@@ -31000,7 +28856,6 @@ try {
     }
   };
 
-  
   function paintRaise89() {
     var info = window.__v589Raise89;
     var box = $("v589-raise");
@@ -31048,7 +28903,6 @@ try {
   }
   window.v598SyncFee = syncFee89;
 
-  
   function paintStep2Btn89() {
     if (Number(window.__w79Step) !== 2) return;
     var go = $("req-bar-go"), goT = $("req-bar-go-t");
@@ -31071,7 +28925,6 @@ try {
   window.submitFromBar = function () {
     var st = Number(window.__w79Step) || 1;
     if (st === 2) {
-      
       if (typeof window.v597Step2Blocked === "function" && window.v597Step2Blocked()) return;
       var broken = false;
       try { broken = (typeof walkLimitBroken === "function") && walkLimitBroken(); } catch (e) {}
@@ -31093,7 +28946,6 @@ try {
     return r;
   };
 
-  
   function refreshAfterFlip89() {
     try { if (typeof updatePriceGuide === "function") updatePriceGuide(); } catch (e) {}
     try { if (typeof updateFeeGuide === "function") updateFeeGuide(); } catch (e) {}
@@ -31105,7 +28957,6 @@ try {
   wrapGlobal("flipCommute", function () { setTimeout(refreshAfterFlip89, 0); });
   wrapGlobal("updateFeeSummary", function () { setTimeout(function () { try { if (typeof window.v85PaintWizard === "function") window.v85PaintWizard(); } catch (e) {} }, 0); });
 
-  
   function fixGuideInput89() {
     var g = $("af75-guide");
     if (!g || g.__v589) return;
@@ -31154,7 +29005,6 @@ try {
     if (e.target && e.target.closest && e.target.closest("#af75")) setTimeout(syncAfKb89, 140);
   });
 
-  
   function reserveKindOf(c) {
     if (!c) return "";
     var k = String(c.reserve_flex || "").toLowerCase();
@@ -31246,12 +29096,10 @@ try {
     }
   };
 
-  
   var lastResSig89 = "";
   function paintReserved89(force) {
     var area = $("active-mission-area");
-    
-    
+
     var host = q("#tab-calls .zone-mine") || (area && area.parentElement);
     if (!host) return;
     if (typeof allCalls === "undefined" || !allCalls) return;
@@ -31292,13 +29140,11 @@ try {
       host.insertBefore(old, host.firstChild);
     }
     old.innerHTML = html;
-    
     if (zone) zone.classList.remove("is-empty");
   }
   window.paintReserved89 = paintReserved89;
   wrapGlobal("renderActiveMission", function () { setTimeout(function () { try { paintReserved89(false); } catch (e) {} }, 0); });
 
-  
   function ensureEtaModal89() {
     if ($("v589-eta")) return;
     var chips = [10, 15, 20, 30, 45, 60].map(function (n) {
@@ -31408,7 +29254,6 @@ try {
     }
   };
 
-  
   function patchCallSheet89(id) {
     try {
       var body = $("call-sheet-body");
@@ -31417,7 +29262,6 @@ try {
       var c = (typeof allCalls !== "undefined" ? allCalls : []).find(function (x) { return x.id === id; });
       if (!c || c.owner_id === (typeof myUid !== "undefined" ? myUid : "") || c.status !== "open") return;
       if (!isReserveCall89(c)) return;
-      
       var cta = (sheet || body).querySelector(".sheet-go-cta");
       if (cta) {
         var net = Math.max(0, Number(v565Net(c.price || 0)) || 0);
@@ -31437,7 +29281,6 @@ try {
   }
   wrapGlobal("openCallSheet", function (id) { setTimeout(function () { patchCallSheet89(id); }, 0); });
 
-  
   function boot89() {
     ensureReserve89();
     fixGuideInput89();
@@ -31447,14 +29290,12 @@ try {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot89);
   else boot89();
-
   document.addEventListener("keydown", function (ev) {
     if (ev.key !== "Escape") return;
     if ($("v589-start") && !$("v589-start").classList.contains("hidden")) window.closeStart89();
     if ($("v589-reserve-modal") && !$("v589-reserve-modal").classList.contains("hidden")) window.closeReserveAsk89();
     if ($("v589-eta") && !$("v589-eta").classList.contains("hidden")) window.closeEta89();
   });
-
   setInterval(function () {
     try {
       var req = $("tab-request");
@@ -31480,13 +29321,11 @@ try {
   function qa90(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
   function esc90(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
-  
   try {
     var vm0 = $90("voice-modal");
     if (vm0 && vm0.classList.contains("hidden")) document.body.classList.remove("v85-ai-open");
   } catch (e) {}
 
-  
   var RK90 = "pickgo_recent_addr_v2", RK90_OLD = "pickgo_recent_addr";
   function migrateRecent90() {
     var out = [];
@@ -31523,7 +29362,6 @@ try {
     }
   } catch (e) {}
 
-  
   try {
     if (typeof window.paintReserve89 === "function") {
       var _paintR90 = window.paintReserve89;
@@ -31550,7 +29388,6 @@ try {
     }
   } catch (e) {}
 
-  
   function hideRequesterNet90() {
     try {
       var sub = q90("#v85-total-box .v85-tb-sub");
@@ -31568,7 +29405,6 @@ try {
     } catch (e) {}
   }
 
-  
   function syncMapZoom90() {
     try {
       var zin = $90("mz-in"), zout = $90("mz-out"), rst = $90("mz-reset");
@@ -31587,7 +29423,6 @@ try {
         }
         return;
       }
-      
       zout.disabled = false; zout.setAttribute("aria-disabled", "false");
     } catch (e) {}
   }
@@ -31600,7 +29435,6 @@ try {
     } catch (e) {}
   }, true);
 
-  
   function syncMapCounts90() {
     try {
       var tabmap = $90("tab-map");
@@ -31621,7 +29455,6 @@ try {
           ? '<b id="map-center-label">검색</b> ' + esc90(q) + ' 결과 <b>' + n + '건</b>'
           : '<b id="map-center-label">검색</b> ' + esc90(q) + ' 결과가 없어요';
       }
-      
       var mc = $90("v85-map-card");
       if (mc) {
         var rt90 = (window.__mapSheetTab || "near") === "route";
@@ -31656,7 +29489,6 @@ try {
     }
   } catch (e) {}
 
-  
   function anchorKey90() {
     try {
       var c = (typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null;
@@ -31680,7 +29512,6 @@ try {
     } catch (e) {}
   }
 
-  
   function decorateCapture90() {
     try {
       var body = $90("v86-cf-body");
@@ -31715,7 +29546,6 @@ try {
     }
   } catch (e) {}
 
-  
   setInterval(function () {
     try { hideRequesterNet90(); } catch (e) {}
     try { syncMapZoom90(); } catch (e) {}
@@ -31748,7 +29578,6 @@ try {
   function allCalls91() { try { return (typeof allCalls !== "undefined" && Array.isArray(allCalls)) ? allCalls : []; } catch (e) { return []; } }
   function setAllCalls91(list) { try { if (Array.isArray(list)) allCalls = list; } catch (e) {} }
 
-  
   function flexEligible91(band) {
     if (!window.__prReserve89) return false;
     try {
@@ -31756,11 +29585,10 @@ try {
       if (!info) { try { if (typeof computeDist79 === "function") info = computeDist79(); } catch (e) {} }
       if (info && info.known && Number(info.m) > 0) return Number(info.m) >= 1000;
       var b = (band != null) ? Number(band) : (info ? Number(info.band) : 0);
-      return isFinite(b) && b >= 5;   
+      return isFinite(b) && b >= 5;
     } catch (e) { return false; }
   }
   window.flexEligible91 = flexEligible91;
-
   var _minFee91 = window.minFeeJs;
   window.minFeeJs = function (kg, large, two, band, people) {
     var saved = window.__prReserve89;
@@ -31781,7 +29609,6 @@ try {
     }
     return Number(_recoFee91.apply(this, arguments)) || 3400;
   };
-
   var saleSig91 = "";
   function syncSaleChip91() {
     var chip = q91("#price-presets .quick-amt.v590-sale");
@@ -31795,7 +29622,6 @@ try {
     if (sig === saleSig91) return;
     saleSig91 = sig;
     if (elig && dupReady) {
-      
       chip.style.display = "none";
       chip.classList.add("v591-sale-off");
       chip.setAttribute("data-amt", String(min));
@@ -31837,7 +29663,6 @@ try {
     } catch (e) {}
   }
   try { window.syncSaleChip91 = syncSaleChip91; } catch (e) {}
-
   var _updateFeeGuide91 = window.updateFeeGuide;
   if (typeof _updateFeeGuide91 === "function") {
     window.updateFeeGuide = function () {
@@ -31876,7 +29701,6 @@ try {
       return r;
     };
   }
-  
   setInterval(function () {
     try {
       if (Number(window.__w79Step) === 3) syncSaleChip91();
@@ -31884,7 +29708,6 @@ try {
     } catch (e) {}
   }, 450);
 
-  
   var FAV_KEY91 = "pickgo_favs_v91";
   var favs91 = (function () {
     try {
@@ -31895,7 +29718,6 @@ try {
   function saveFavs91() { try { localStorage.setItem(FAV_KEY91, JSON.stringify(favs91.slice(0, 20))); } catch (e) {} }
   var AF91 = { selected: null, kindPreset: "" };
   window.__v591Favs = favs91;
-
   function nowRecents91() {
     try { return (typeof recentAddrs !== "undefined" && Array.isArray(recentAddrs)) ? recentAddrs.slice(0, 6) : []; } catch (e) { return []; }
   }
@@ -31910,7 +29732,6 @@ try {
     } catch (e) {}
     return "";
   }
-
   function clockSvg91() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.4V12l3.2 1.9"/></svg>';
   }
@@ -31918,7 +29739,6 @@ try {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 10.7 12 3.6l8.2 7.1v9.2a1.5 1.5 0 0 1-1.5 1.5H5.3a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M9.7 21.4v-5.6h4.6v5.6"/></svg>';
   }
 
-  
   window.v591PaintAddrHome = function () {
     var AF = afState91();
     var box = $91("af75-list");
@@ -31964,7 +29784,6 @@ try {
       b.classList.toggle("on", b.getAttribute("data-fk") === AF91.kindPreset);
     });
   };
-
   window.v591AddrReset = function () {
     AF91.selected = null;
     AF91.kindPreset = "";
@@ -31973,7 +29792,6 @@ try {
     if (q) q.placeholder = "도로명, 건물명 또는 지번으로 검색";
     qa91("#v591-af-chips .v591-af-chip").forEach(function (b) { b.classList.remove("on"); });
   };
-
   function pickKind91(kind) {
     qa91(".af75-kind").forEach(function (b) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
     if (!kind) return;
@@ -31994,12 +29812,10 @@ try {
     pickKind91(AF91.kindPreset || "");
     try { window.af75Complete(); } catch (e) {}
   }
-
   window.v591PickRow = function (i) {
     var AF = afState91(); if (!AF) return;
     var c = (AF.rows || [])[i]; if (!c) return;
     if (c.v591 === "fav" || c.v591 === "recent") { quickApply91(c); buzz91(10); return; }
-    
     AF.sel = i;
     AF.placeName = c.name || c.addr || "";
     AF.road = cleanRoad91(c.road || c.addr || c.name || "");
@@ -32021,7 +29837,6 @@ try {
     }
     buzz91(8);
   };
-
   window.v591ConfirmApply = function () {
     var AF = afState91(); var sel = AF91.selected; if (!AF || !sel) return;
     var d = String(($91("v591-cb-detail") || {}).value || "").trim();
@@ -32031,7 +29846,6 @@ try {
     pickKind91(AF91.kindPreset || "");
     try { window.af75Complete(); } catch (e) {}
   };
-
   window.v591AfChip = function (kind) {
     if (kind === "fav") {
       var AF = afState91();
@@ -32055,7 +29869,6 @@ try {
     toast91("검색해서 " + kind + " 주소로 저장할 곳을 골라 주세요", "honey", 2200);
   };
 
-  
   window.v591FavOpen = function (mode) {
     var m = $91("v591-fav-modal"); if (!m) return;
     var nm = $91("v591-fav-name"), ad = $91("v591-fav-addr"), t = $91("v591-fav-t");
@@ -32114,7 +29927,6 @@ try {
   };
   function buzz91(ms) { try { if (typeof buzz === "function") buzz(ms); } catch (e) { if (typeof haptic === "function") haptic(ms); } }
 
-  
   try {
     var _afInput91 = window.af75Input;
     if (typeof _afInput91 === "function") {
@@ -32126,7 +29938,6 @@ try {
     }
   } catch (e) {}
 
-  
   window.shareTrackLink = async function (cid) {
     if (!cid) return;
     try {
@@ -32218,7 +30029,6 @@ try {
       window.quickSafeLink = function () { try { restoreSafeModal91(); } catch (e) {} return _quickSafe91.apply(this, arguments); };
     }
   } catch (e) {}
-
   function activeParty91() {
     var uid = myUid91();
     return allCalls91().filter(function (c) { return c && c.status === "active" && (c.owner_id === uid || c.picker_id === uid); })[0] || null;
@@ -32240,14 +30050,12 @@ try {
       schedulePatchActive91();
     } catch (e) { toast91("위치 공유 설정을 바꾸지 못했어요", "alert"); }
   };
-
   function patchActive91() {
     var m = activeParty91(); if (!m) return;
     var area = $91("active-mission-area"); if (!area) return;
     var uid = myUid91();
     var ownerView = m.owner_id === uid;
     var card = q91(".mission-card", area); if (!card) return;
-
     if (ownerView) {
       var btn = q91(".trk-safelink", card);
       if (btn) {
@@ -32261,7 +30069,6 @@ try {
             : "픽러너가 [공유 허용]을 누르면 보낼 수 있어요";
         }
       }
-      
       var rowO = $91("v591-tr-row");
       if (!rowO) {
         rowO = document.createElement("div");
@@ -32309,7 +30116,6 @@ try {
   } catch (e) {}
   setInterval(function () { try { if (activeParty91()) patchActive91(); } catch (e) {} }, 700);
 
-  
   function ensureNudge91() {
     if ($91("v591-nudge-modal")) return;
     document.body.insertAdjacentHTML("beforeend",
@@ -32379,7 +30185,6 @@ try {
       if (modal) qa91(".v591-nd-chip", modal).forEach(function (b) { b.disabled = false; });
     }
   };
-  
   window.v591Simulate5Min = function () {
     var uid = myUid91();
     var c = allCalls91().filter(function (x) { return x && x.status === "open" && x.owner_id === uid; })[0];
@@ -32388,7 +30193,6 @@ try {
     return true;
   };
 
-  
   (function () {
     var ow = window.renderWaitingCard;
     if (typeof ow !== "function") return;
@@ -32423,14 +30227,12 @@ try {
     };
   })();
 
-  
   document.addEventListener("keydown", function (ev) {
     if (ev.key !== "Escape") return;
     var fm = $91("v591-fav-modal"); if (fm && !fm.classList.contains("hidden")) window.v591FavClose();
     var nm = $91("v591-nudge"); if (nm && !nm.classList.contains("hidden")) window.v591NudgeClose();
   });
 
-  
   function boot91() {
     try { syncSaleChip91(); } catch (e) {}
     try { schedulePatchActive91(); } catch (e) {}
@@ -32445,7 +30247,6 @@ try {
   "use strict";
   function q(s, r) { return (r || document).querySelector(s); }
 
-  
   function homeEmptyCheck() {
     try {
       var list = q("#call-list");
@@ -32469,7 +30270,6 @@ try {
   setTimeout(homeEmptyCheck, 1600);
   setInterval(homeEmptyCheck, 1500);
 
-  
   window.v592WaitMapTick = function (c) {
     try {
       if (!c) return;
@@ -32491,7 +30291,6 @@ try {
   function $93(id) { return document.getElementById(id); }
   function txt93(id, v) { var e = $93(id); if (e) e.textContent = v; }
 
-  
   function syncFillNote93() {
     try {
       var note = $93("req-fill-note");
@@ -32521,7 +30320,6 @@ try {
     if (e.target && e.target.closest && e.target.closest("#tab-request")) setTimeout(syncFillNote93, 30);
   }, true);
 
-  
   function clearDraftExtras93() {
     try {
       var li = $93("line53-input"); if (li) li.value = "";
@@ -32553,14 +30351,12 @@ try {
       };
     }
   } catch (e) {}
-  
   window.v86HeroManual = function () {
     try { if (typeof window.resetDraft89 === "function") window.resetDraft89(); } catch (e) {}
     try { switchTab("request"); } catch (e) {}
     setTimeout(function () { try { if (typeof w79GoStep === "function") w79GoStep(1); } catch (e) {} }, 180);
   };
 
-  
   function tpIsTomorrow93() {
     try {
       if (window.__tpMode && window.__tpMode !== "deadline") return false;
@@ -32629,7 +30425,6 @@ try {
     }
   } catch (e) {}
 
-  
   try {
     var _v591Reset93 = window.v591AddrReset;
     if (typeof _v591Reset93 === "function") {
@@ -32646,7 +30441,6 @@ try {
     }
   } catch (e) {}
 
-  
   try {
     var _goStep93 = window.w79GoStep;
     if (typeof _goStep93 === "function") {
@@ -32686,7 +30480,6 @@ try {
     return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   }
 
-  
   function waitCall94() {
     try {
       var me = myId94();
@@ -32798,7 +30591,6 @@ try {
     }
   };
 
-  
   function decorateWaitPins94(el, nMin) {
     if (!el) return;
     var n = Number(nMin) || 5;
@@ -32817,7 +30609,6 @@ try {
     }
   }
 
-  
   var cancelState94 = { id: "", reason: "", custom: false };
   function ensureCancel94() {
     if ($("v594-cancel")) return;
@@ -32838,7 +30629,6 @@ try {
           reasons.map(function (r) { return '<button type="button" class="v594-cs-chip" onclick="v594PickReason(this)">' + r + '</button>'; }).join("") +
           '<button type="button" class="v594-cs-chip v594-cs-direct" id="v594-cs-direct" data-direct="1" onclick="v594PickReason(this)">직접 입력</button>' +
         '</div>' +
-        
         '<div class="v594-cs-custom" id="v594-cs-custom">' +
           '<input type="text" id="v594-cs-custom-input" maxlength="40" autocomplete="off" placeholder="취소 사유를 2자 이상 적어 주세요" oninput="v594CustomInput(this)">' +
           '<div class="v594-cs-custom-err hidden" id="v594-cs-custom-err">취소 사유를 2자 이상 적어 주세요</div>' +
@@ -32884,7 +30674,6 @@ try {
     var go = $("v594-cs-go"); if (go) go.disabled = cancelState94.reason.length < 2;
     buzz94(8);
   };
-  
   window.v594CustomInput = function (inp) {
     if (!inp || !cancelState94.custom) return;
     var txt = String(inp.value || "").trim();
@@ -32922,7 +30711,6 @@ try {
     }
   };
 
-  
   function currentCallByRunner94(runner) {
     try {
       var list = rows94();
@@ -33007,7 +30795,6 @@ try {
     };
   }
 
-  
   var rejected94 = {};
   function cardId94(card) {
     var m = String(card.getAttribute("onclick") || "").match(/openCallSheet\('([^']+)'\)/);
@@ -33049,7 +30836,6 @@ try {
         var min = 0;
         try { min = (typeof modeMin59 === "function") ? modeMin59(c) : Math.max(2, Math.round(dist / 70)); } catch (e) { min = Math.max(2, Math.round(dist / 70)); }
         var distTxt = dist > 0 ? (dist >= 1000 ? (dist / 1000).toFixed(1) + "km" : (dist >= 100 ? Math.round(dist / 10) * 10 + "m" : Math.round(dist) + "m")) : "거리 계산 중";
-        
         var di100 = null;
         try { di100 = (typeof window.prDist100 === "function") ? window.prDist100(c) : null; } catch (e) { di100 = null; }
         var headShort = (di100 && di100.m) ? di100.short : (distTxt + " · " + min + "분");
@@ -33126,7 +30912,6 @@ try {
     } catch (e) { restore(); }
   };
 
-  
   function hideEx94() { return document.body.classList.contains("v594-hide-ex"); }
   function paintExhide94() {
     var b = $("v594-exhide");
@@ -33139,7 +30924,6 @@ try {
     document.body.classList.toggle("v594-hide-ex", next);
     try { localStorage.setItem("pickrun_hide_examples", next ? "1" : "0"); } catch (e) {}
     paintExhide94();
-    
     try { if (typeof window.renderCalls === "function") window.renderCalls(); } catch (e) {}
     try { if (typeof window.renderMap === "function") window.renderMap(); } catch (e) {}
     try { if (typeof window.syncA5102 === "function") window.syncA5102(); } catch (e) {}
@@ -33153,7 +30937,6 @@ try {
     }).catch(function () {});
   } catch (e) {}
 
-  
   var REPORT_REASONS94 = ["욕설·비하", "노쇼·연락 두절", "부적절한 요구·사진", "직거래·계좌 유도", "위협·불쾌감", "허위 정보", "기타"];
   var rpState94 = { target: "", nick: "", call: "", reason: "", mode: "report" };
   function ensureReport94() {
@@ -33272,7 +31055,6 @@ try {
     window.v594OpenReport({ target_id: p.id, target_nick: p.nick, call_id: p.call, mode: "block" });
   };
 
-  
   function injectSheetSafety94() {
     var sheet = $("call-sheet");
     if (!sheet || sheet.classList.contains("hidden")) return;
@@ -33309,7 +31091,6 @@ try {
     };
   }
 
-  
   /* v4.5.159 — 메뉴 순서: 도보 · 자전거 · 오토바이 · 자동차 · 대중교통 */
   var MAP_MODES94 = ["walk", "bike", "moto", "car", "transit"];
   function modeLabel94(m) {
@@ -33395,7 +31176,6 @@ try {
       var b = $("m46-mode"); if (b) b.setAttribute("aria-expanded", "false");
     }
   }, true);
-
   function applyRadius94(r, opts) {
     r = Math.max(200, Math.min(5000, Math.round((Number(r) || 300) / 100) * 100));
     if (window.__v594InSync) return;
@@ -33455,7 +31235,6 @@ try {
     };
   }
 
-  
   var EMPTY_LABEL94 = { from_loc: "출발지 입력", to_loc: "도착지 입력", item: "물건 입력", want_time: "희망시간 입력", memo: "요청메모 입력" };
   function decorateConfirm94() {
     var body = $("v86-cf-body"); if (!body) return;
@@ -33520,7 +31299,6 @@ try {
     };
   }
 
-  
   function copy94(t) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () {}); return; }
@@ -33607,7 +31385,6 @@ try {
     } catch (e) { toast94("위치 공유 링크를 만들지 못했어요.", "alert"); }
   };
 
-  
   function shieldSvg94() {
     return '<svg class="duo" aria-hidden="true"><use href="#du-shield"/></svg>';
   }
@@ -33655,7 +31432,6 @@ try {
     }
   }
 
-  
   function currentTrackCall94() {
     try {
       var me = myId94();
@@ -33748,7 +31524,6 @@ try {
       if (btn) btn.disabled = false;
     }
   };
-
   function v594NmapUrl(mode, g1, g2, n1, n2) {
     var m = String(mode || "walk");
     if (m === "moto" || m === "자동차" || m === "오토바이" || m === "driving") m = "car";
@@ -33866,7 +31641,6 @@ try {
     };
   }
 
-  
   function ensurePermModal94() {
     if ($("v594-perm")) return;
     var d = document.createElement("div");
@@ -33904,7 +31678,6 @@ try {
     if (anchor && anchor.parentNode) body.insertBefore(b, anchor); else body.appendChild(b);
   }
 
-  
   function isMobile94() {
     try { return window.innerWidth <= 700 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""); } catch (e) { return false; }
   }
@@ -34010,7 +31783,6 @@ try {
     } catch (e) {}
   })();
 
-  
   function ensureAll94() {
     try { ensureMapMode94(); } catch (e) {}
     try { decorateCards94(); } catch (e) {}
@@ -34109,7 +31881,6 @@ try {
   function refresh595() { try { if (typeof window.refreshPicks === "function") window.refreshPicks({ silent: true }); } catch (e) {} }
   function closeAny595(id) { try { closeModal(id); } catch (e) { var m = $595(id); if (m) m.classList.add("hidden"); } }
 
-  
   function radiusTouched595() { try { return localStorage.getItem("prRadiusTouched") === "1"; } catch (e) { return false; } }
   function markRadiusTouched595() { try { localStorage.setItem("prRadiusTouched", "1"); } catch (e) {} }
   (function fixRadius595() {
@@ -34135,7 +31906,6 @@ try {
           var keep = radiusTouched595();
           var prev = Number(window.homeRadius) || 300;
           var r = _tr.apply(this, arguments);
-          
           if (keep && prev) {
             try { window.homeRadius = prev; if (typeof window.setHomeRadius === "function") window.setHomeRadius(prev); } catch (e) {}
           }
@@ -34151,7 +31921,6 @@ try {
     } catch (e) {}
   })();
 
-  
   function ensureDisclaimer595() {
     if ($595("v595-disclaimer")) return;
     var d = document.createElement("div");
@@ -34190,7 +31959,6 @@ try {
     try { if (typeof openAccountSheet === "function") openAccountSheet(); } catch (e) {}
   };
 
-  
   function isHideEx595() { return document.body.classList.contains("v594-hide-ex"); }
   function syncExamples595() {
     var list = $595("call-list"); if (!list) return;
@@ -34208,7 +31976,6 @@ try {
     if (counts.innerHTML !== want) counts.innerHTML = want;
   }
 
-  
   var QP_DEFAULT595 = ["문 앞에 뒀어요", "도착 5분 전이에요", "공동현관 비번 알려주세요"];
   function qpList595() {
     try {
@@ -34298,7 +32065,6 @@ try {
     w.classList.toggle("hidden", !bad);
   }, true);
 
-  
   var prefs595 = { route_alert: { on: false, from: "", to: "", radius_m: 1000 }, daily_cap: 10, fee_consent_at: 0 };
   function loadPrefs595() {
     return api595("GET", "api/me/prefs").then(function (r) {
@@ -34416,12 +32182,11 @@ try {
     } catch (e) {}
   }
 
-  
   function decorateFastRun595(card, c) {
     if (!card || !c) return;
     if (Number(c.urgent) || Number(c.fast_run)) {
       var l3 = card.querySelector(".cc-l3");
-      /* v4.5.170 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
+      /* v4.5.171 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
       if (l3 && !card.classList.contains("v151-slim") && !l3.querySelector(".v595-fastprice")) {
         var sp = document.createElement("span"); sp.className = "v595-fastprice";
         sp.textContent = "기본 " + fmt595(c.price) + "원 + 패스트런 1,000원";
@@ -34490,7 +32255,6 @@ try {
     } catch (e) {}
   })();
 
-  
   (function bagNotice595() {
     try {
       var _add = window.addToCourse;
@@ -34509,10 +32273,8 @@ try {
     } catch (e) {}
   })();
 
-  
   function walkInfo595(c) {
     if (!c) return null;
-    
     var i = null;
     try { i = (typeof window.prDist100 === "function") ? window.prDist100(c) : null; } catch (e) { i = null; }
     if (i && i.m) {
@@ -34522,7 +32284,6 @@ try {
     var d = 0;
     try { d = (typeof callDist59 === "function") ? Number(callDist59(c)) : Number(c.near_m) || 0; } catch (e) { d = Number(c.near_m) || 0; }
     if (!d || d <= 0) return null;
-    
     var wm = Math.max(10, Math.round((d * 1.28) / 10) * 10);
     var wmin = Math.max(1, Math.round(wm / 67));
     var mTxt = wm >= 1000 ? (wm / 1000).toFixed(1) + "km" : wm + "m";
@@ -34552,7 +32313,6 @@ try {
     });
   }
 
-  
   function ageText595(sec) {
     if (sec == null || isNaN(sec)) return "";
     if (sec < 60) return "방금 전";
@@ -34594,7 +32354,6 @@ try {
     if (age != null && age >= 180) showStale595(c); else hideStale595();
   }
 
-  
   var SITE_REASONS595 = ["물건 없음/사진과 다름", "연락 두절/문 안 열림", "현장 취소 요청", "기타(날씨·안전)"];
   var siteState595 = { id: "", reason: "", sub: "", photo: "", custom: false };
   function ensureSite595() {
@@ -34610,7 +32369,6 @@ try {
         '<div class="v595-site-refund"><b>신뢰점수 변동 없음 · 중개 수수료 0원</b><span>현장 사유로 거래가 취하되면 픽러너에게 불이익이 없고, 요청자 결제는 전액 환불되며 중개 수수료는 부과되지 않아요. 자동 재매칭으로 다른 픽러너에게 바로 이어집니다.</span></div>' +
         '<div class="v594-cs-label v595-pad">현장 사유를 하나 골라 주세요</div>' +
         '<div class="v595-sc-chips" role="group" aria-label="현장 사유">' + SITE_REASONS595.map(function (r) { return '<button type="button" class="v595-sc-chip" onclick="v595PickSite(this)">' + r + '</button>'; }).join("") + '<button type="button" class="v595-sc-chip" id="v595-sc-direct" data-direct="1" onclick="v595PickSite(this)">직접 입력</button>' + '</div>' +
-        
         '<div class="v594-cs-custom" id="v595-sc-custom">' +
           '<input type="text" id="v595-sc-custom-input" maxlength="40" autocomplete="off" placeholder="현장 사유를 2자 이상 적어 주세요" oninput="v595CustomInput(this)">' +
           '<div class="v594-cs-custom-err hidden" id="v595-sc-custom-err">현장 사유를 2자 이상 적어 주세요</div>' +
@@ -34661,7 +32419,6 @@ try {
     var go = $595("v595-sc-go"); if (go) go.disabled = siteState595.reason.length < 2;
     buzz595(8);
   };
-  
   window.v595CustomInput = function (inp) {
     if (!inp || !siteState595.custom) return;
     var txt = String(inp.value || "").trim();
@@ -34707,7 +32464,6 @@ try {
     refresh595();
   };
 
-  
   var UNRECV_REASONS595 = ["문 앞에 물건이 없어요", "다른 물건이 와 있어요", "파손·누락됐어요", "기타"];
   var urState595 = { id: "", reason: "", note: "", photo: "" };
   function ensureUnrecv595() {
@@ -34806,7 +32562,6 @@ try {
     });
   };
   function decorateActive595() {
-    
     var rcard = document.querySelector("#active-mission-area .receipt-card");
     if (rcard) {
       var cid0 = "";
@@ -34839,7 +32594,6 @@ try {
         }
       }
     }
-    
     var live = document.querySelector("#active-mission-area .mission-card.live");
     if (live) {
       var oc = live.getAttribute("data-cid") || "";
@@ -34859,7 +32613,6 @@ try {
     }
   }
 
-  
   function feeCheckHtml() {
     return '<label class="v595-fee-check"><input type="checkbox" class="v595-fee-ok" onchange="v595FeeChecked(this)"><span>안심이용료 500원은 중개 이용료이며, 아래 경우 이용료 일부 감면·쿠폰 환급(최대 500원)이 적용될 수 있음을 확인했어요 <button type="button" class="v595-fee-more" onclick="v595OpenFeeDetail()">내용 보기</button></span></label>';
   }
@@ -34941,7 +32694,6 @@ try {
       }
     } catch (e) {}
   })();
-  
   function ensurePayLiab595() {
     ["confirm-modal", "pay-modal"].forEach(function (id) {
       var modal = $595(id); if (!modal) return;
@@ -34953,7 +32705,6 @@ try {
     });
   }
 
-  
   function paintTopLines595() {
     var tab = $595("tab-calls"); if (!tab) return;
     var host = tab.querySelector(".list-tools"); if (!host) return;
@@ -34966,7 +32717,6 @@ try {
     var hr = Number(window.homeRadius) || 300;
     var hrTxt = hr >= 99999 ? "전체" : (hr >= 1000 ? (hr / 1000) + "km" : hr + "m");
     var near = 0, best = 0, via = 0, direct = 0;
-    
     var list100 = (window.__v100HomeList && typeof window.__v100HomeList.length === "number") ? window.__v100HomeList : null;
     var src100 = list100 || a;
     for (var i = 0; i < src100.length; i++) {
@@ -34984,11 +32734,9 @@ try {
       try { onway = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
       if (onway) via++; else direct++;
     }
-    
     var line1 = '<div class="v595-route-line"><span class="v595-tr-k">동선 추천</span> · 지금 <b>' + hrTxt + '</b> 안 <b>' + near + '건</b></div>';
     var line2 = near ? '<div class="v595-top-sub">가는 길 경유 <b>' + via + '건</b> · 목적지 직행 <b>' + direct + '건</b></div>' : '';
     var bestHtml = best ? '<div class="v595-top-best"><span class="v595-best-k">최고 실수령</span><b class="v595-best-v"><span class="v595-best-n">' + fmt595(best) + '</span><span class="v595-best-won">원</span></b></div>' : '';
-    
     var today = new Date(); var y = today.getFullYear(), mo = today.getMonth(), da = today.getDate();
     var t0 = Math.floor(new Date(y, mo, da, 0, 0, 0).getTime() / 1000);
     var cnt = 0, sum = 0;
@@ -34997,7 +32745,6 @@ try {
       if (Number(x.done_at || 0) < t0) continue;
       cnt++; sum += Number(x.net != null ? x.net : v565Net(x.price || 0)) || 0;
     }
-    
     var logged595 = false;
     try { logged595 = !!(typeof myUser !== "undefined" && myUser && myUser.nickname); } catch (e) { logged595 = false; }
     var todayTxt = logged595 ? ("오늘 " + cnt + "건 · 실수령 " + fmt595(sum) + "원 (화면상 합계 · 입금액과 다를 수 있음)") : "";
@@ -35005,7 +32752,6 @@ try {
     if (box.getAttribute("data-v595") !== html) { box.innerHTML = html; box.setAttribute("data-v595", html); }
   }
 
-  
   function decorateActivity595() {
     var list = $595("act-list"); if (!list) return;
     qsa595(".act-row", list).forEach(function (row) {
@@ -35028,7 +32774,6 @@ try {
     } catch (e) {}
   })();
 
-  
   function clearRecoNote595() {
     var n = $595("v595-reco-note"); if (n) { n.classList.remove("on"); n.classList.remove("is-low"); }
     var card = document.querySelector("#tab-request .amount-card"); if (card) card.classList.remove("v595-reco");
@@ -35051,7 +32796,6 @@ try {
     box.n.innerHTML = "말씀에 금액이 없어 추천 금액 <b>" + esc595(String(price).trim()) + "원</b>으로 채웠어요 · 추천값이라 바꿀 수 있어요";
     box.n.classList.add("on"); box.card.classList.add("v595-reco");
   }
-  
   function markGivenPrice595(priceN, minN) {
     var box = ensureRecoNote595(); if (!box) return;
     priceN = Number(priceN) || 0; minN = Number(minN) || 3400;
@@ -35096,7 +32840,6 @@ try {
     } catch (e) {}
   })();
 
-  
   function tick595() {
     try { syncExamples595(); } catch (e) {}
     try { decorateCards595(); } catch (e) {}
@@ -35126,7 +32869,6 @@ try {
       var m = $595(id); if (m && !m.classList.contains("hidden")) m.classList.add("hidden");
     });
   });
-  
   window.prPaintTop102 = function () {
     try { syncExamples595(); } catch (e) {}
     try { paintTopLines595(); } catch (e) {}
@@ -35135,7 +32877,6 @@ try {
 /*@@PR147:SCRIPT:76:IGlkPSJ2NDU5OC1zY3JpcHQi@@*/
 (function () {
   "use strict";
-  
   function v598TextHasAmount(text) {
     var s = String(text || "").replace(/\s+/g, " ");
     if (!s) return false;
@@ -35147,7 +32888,6 @@ try {
   }
   window.v598TextHasAmount = v598TextHasAmount;
 
-  
   window.v598RaiseToMin = function () {
     try {
       var minNow = 3400;
@@ -35172,7 +32912,6 @@ try {
 /*@@PR147:SCRIPT:78:IGlkPSJ2NDU5OS1zY3JpcHQi@@*/
 (function () {
   "use strict";
-  
   window.v599CloseAi = function (ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     if (ev && ev.preventDefault) ev.preventDefault();
@@ -35181,7 +32920,6 @@ try {
       if (m) m.classList.add("hidden");
     }
   };
-  
   function dedupeAiX99() {
     var sheet = document.getElementById("ai-sheet");
     if (!sheet) return;
@@ -35194,7 +32932,6 @@ try {
   else dedupeAiX99();
 })();
 /*@@PR147:SCRIPT:80:IGlkPSJ2NDUxMDItc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   function hideOn() { try { return document.body.classList.contains("v594-hide-ex"); } catch (e) { return false; } }
@@ -35223,7 +32960,6 @@ try {
     }
     return false;
   };
-  
   window.syncA5102 = function () {
     try { if (typeof window.krSyncHead === "function") window.krSyncHead(); } catch (e) {}
     try { if (typeof window.m46SyncCounts === "function") window.m46SyncCounts(); } catch (e) {}
@@ -35234,7 +32970,6 @@ try {
 /*@@PR147:SCRIPT:83:IGlkPSJ2NDUxMDMtc2NyaXB0Ig==@@*/
 (function () {
   "use strict";
-  
   function syncSort103() {
     try {
       var b = document.getElementById("lt-sort"); if (!b) return;
@@ -35264,7 +32999,6 @@ try {
 /*@@PR147:SCRIPT:85:IGlkPSJ2NDUxMDQtc2NyaXB0Ig==@@*/
 (function () {
   "use strict";
-  
   var busy104 = false;
   function decoCard104(card) {
     if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
@@ -35272,16 +33006,13 @@ try {
     while (list && list.id !== "call-list") list = list.parentNode;
     if (!list) return;
     if (window.__v151Slim) return;  /* v4.5.152 초슬림 2줄 카드 — 옛 상단 뱃지 띠·경유 뱃지 이동을 하지 않는다 */
-    
     var tiles = card.querySelectorAll(".v85-tile");
     for (var i = 0; i < tiles.length; i++) {
       if (!tiles[i].querySelector("img") && tiles[i].parentNode) tiles[i].parentNode.removeChild(tiles[i]);
     }
-    
     var directs = card.querySelectorAll(".v594-way.direct");
     for (var j = 0; j < directs.length; j++) { if (directs[j].parentNode) directs[j].parentNode.removeChild(directs[j]); }
     var main = card.querySelector(".cc-main"); if (!main) return;
-    
     var fast = card.querySelector(".v595-fastline");
     var via = card.querySelector(".v594-way.via");
     var tag = card.querySelector(".cc-tagtxt.route");
@@ -35338,11 +33069,9 @@ try {
 /*@@PR147:SCRIPT:87:IGlkPSJ2NDUxMDUtc2NyaXB0Ig==@@*/
 (function () {
   "use strict";
-  
   var $ = function (id) { return document.getElementById(id); };
   window.prMapLastSig105 = window.prMapLastSig105 || {};
 
-  
   window.prMapSig105 = function (open, eng) {
     try {
       var f = (typeof gpsFix === "function") ? gpsFix() : null;
@@ -35353,6 +33082,7 @@ try {
       return JSON.stringify([
         eng, rows,
         (typeof selectedMapCall !== "undefined") ? selectedMapCall : "",
+        (typeof window.__mapSheetTab === "undefined" ? "near" : window.__mapSheetTab),
         mr.from || "", mr.to || "",
         (typeof prRouteVer70 === "function") ? prRouteVer70() : 0,
         f ? [Number(f.lat).toFixed(4), Number(f.lng).toFixed(4), Math.round(Number(f.acc || 0) / 25)] : null,
@@ -35363,7 +33093,6 @@ try {
       ]);
     } catch (e) { return ""; }
   };
-
   function clearSelOv105() {
     try { (window.__v105SelOv || []).forEach(function (o) { try { o.setMap(null); } catch (e) {} }); } catch (e) {}
     window.__v105SelOv = [];
@@ -35384,7 +33113,6 @@ try {
     } catch (e) { return []; }
   }
 
-  
   window.prLightSelect105 = function (id) {
     try {
       if (typeof prKMap === "undefined" || !prKMap) return false;
@@ -35419,7 +33147,6 @@ try {
       return true;
     } catch (e) { return false; }
   };
-
   var _focusMapCall = window.focusMapCall;
   if (typeof _focusMapCall === "function") {
     window.focusMapCall = function (id) {
@@ -35432,7 +33159,6 @@ try {
     };
   }
 
-  
   var _renderMap = window.renderMap;
   if (typeof _renderMap === "function") {
     window.renderMap = function () {
@@ -35445,7 +33171,6 @@ try {
     };
   }
 
-  
   var _setMapSheetTab = window.setMapSheetTab;
   if (typeof _setMapSheetTab === "function") {
     window.setMapSheetTab = function (t) {
@@ -35462,7 +33187,6 @@ try {
     };
   }
 
-  
   function isMapTabVisible105() {
     var t = $("tab-map");
     return !!(t && !t.classList.contains("hidden"));
@@ -35479,7 +33203,6 @@ try {
     if (e.target && e.target.id === "m46-q") setTimeout(kbGuard105, 0);
   }, true);
 
-  
   function blurMapSearch105() {
     try {
       var q = $("m46-q");
@@ -35500,7 +33223,6 @@ try {
     }
   } catch (e) {}
 
-  
   var liftClasses = ["v105-lift1", "v105-lift2", "v105-lift3", "v105-lift4"];
   var guardTimer = 0;
   function rectsOverlap105(a, b, pad) {
@@ -35540,7 +33262,6 @@ try {
   }
   window.scheduleLocateGuard105 = scheduleLocateGuard105;
 
-  
   var _mapZoomStep = window.mapZoomStep;
   if (typeof _mapZoomStep === "function") {
     window.mapZoomStep = function () {
@@ -35558,7 +33279,6 @@ try {
     };
   }
 
-  
   function seedId105(id) {
     try {
       var c = (allCalls || []).find(function (x) { return x.id === id; });
@@ -35588,7 +33308,6 @@ try {
     mcObs105(); setTimeout(mcObs105, 600); setTimeout(mcObs105, 1500); setTimeout(mcObs105, 3000);
   } catch (e) {}
 
-  
   var _switchTab105 = window.switchTab;
   if (typeof _switchTab105 === "function") {
     window.switchTab = function (name) {
@@ -35601,7 +33320,6 @@ try {
     };
   }
 
-  
   setInterval(function () {
     try {
       kbGuard105();
@@ -35614,22 +33332,18 @@ try {
   setTimeout(function () { try { kbGuard105(); markMapCardDemo105(); } catch (e) {} }, 1200);
 })();
 /*@@PR147:SCRIPT:89:IGlkPSJ2NDUxMDctc2NyaXB0Ig==@@*/
-
 (function () {
   var nav = document.querySelector(".tabbar");
   var pill = document.getElementById("tab-pill");
   if (!nav || !pill) return;
   pill.classList.add("v107-tab-pill");
-
   var reduce = false;
   try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
-
   var st = {
     x: -1, w: -1, initialized: false, dragging: false,
     suppressClick: false, endTimer: 0, jellyTimer: 0, drag: null
   };
-  var SLIDE_MS = 520;
-
+  var SLIDE_MS = 620;
   function regularBtns() {
     return Array.prototype.slice.call(nav.querySelectorAll(".tab-btn")).filter(function (b) {
       return !b.classList.contains("center");
@@ -35638,13 +33352,11 @@ try {
   function isCenter(btn) { return !!(btn && btn.classList.contains("center")); }
   function activeRegular() { return nav.querySelector(".tab-btn.active:not(.center)"); }
   function targetFor(btn) {
-    
     var nr = nav.getBoundingClientRect(), br = btn.getBoundingClientRect();
     var w = Math.max(br.width - 8, 0);
     var x = (br.left - nr.left - nav.clientLeft) + (br.width - w) / 2;
     return { x: x, w: w };
   }
-
   function clearJelly() {
     clearTimeout(st.jellyTimer);
     pill.classList.remove("v107-jelly");
@@ -35672,9 +33384,7 @@ try {
     var tgt = targetFor(btn);
     var same = st.initialized && Math.abs(tgt.x - st.x) < 0.5 && Math.abs(tgt.w - st.w) < 0.5;
     if (same && !opts.force) {
-      
-      
-      
+
       var curW = parseFloat(pill.style.width), curX = parseFloat(pill.style.getPropertyValue("--v107-x"));
       if (!(Math.abs(curW - tgt.w) <= 0.01 && Math.abs(curX - tgt.x) <= 0.01)) applyTarget(tgt);
       if (!pill.classList.contains("on")) pill.classList.add("on");
@@ -35698,7 +33408,7 @@ try {
     clearJelly();
     pill.classList.add("on");
     pill.classList.toggle("v107-long", Math.abs(tgt.x - st.x) > 80);
-    applyTarget(tgt);           
+    applyTarget(tgt);
     st.initialized = true;
     st.endTimer = setTimeout(function () {
       pill.classList.remove("v107-long");
@@ -35706,7 +33416,6 @@ try {
     }, SLIDE_MS);
   }
 
-  
   window.updateTabPill = function () {
     var btn = nav.querySelector(".tab-btn.active");
     if (!btn || isCenter(btn) || !btn.offsetWidth) { pill.classList.remove("on"); return; }
@@ -35715,7 +33424,6 @@ try {
   };
   window.v107PlaceTabPill = function () { window.updateTabPill(); };
 
-  
   function reposition() {
     if (st.dragging) return;
     var btn = activeRegular();
@@ -35738,7 +33446,6 @@ try {
     setTimeout(function () { try { window.updateTabPill(); } catch (e) {} }, ms);
   });
 
-  
   function nearestRegular(clientX) {
     var list = regularBtns(), best = null, bestD = 1e9;
     list.forEach(function (b) {
@@ -35756,7 +33463,6 @@ try {
     clearHot();
     if (btn) btn.classList.add("v107-hot");
   }
-
   function onDown(e) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (st.drag) return;
@@ -35768,7 +33474,7 @@ try {
     var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
     if (!d.active) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if (Math.abs(dy) >= Math.abs(dx)) { st.drag = null; return; }  
+      if (Math.abs(dy) >= Math.abs(dx)) { st.drag = null; return; }
       if (Math.abs(dx) < 8) return;
       d.active = true;
       st.dragging = true;
@@ -35802,7 +33508,7 @@ try {
     clearHot();
     st.suppressClick = true;
     setTimeout(function () { st.suppressClick = false; }, 380);
-    void pill.offsetWidth;  
+    void pill.offsetWidth;
     var cur, btn;
     if (cancelled) {
       cur = activeRegular();
@@ -35837,7 +33543,6 @@ try {
     if (!st.drag || e.pointerId !== st.drag.id) return;
     finishDrag(true);
   }
-
   nav.addEventListener("pointerdown", onDown);
   window.addEventListener("pointermove", onMove, { passive: false });
   window.addEventListener("pointerup", onUp);
@@ -35850,7 +33555,6 @@ try {
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
   }, true);
 
-  
   var _sw107 = window.switchTab;
   if (typeof _sw107 === "function" && !_sw107.__v107) {
     var _w107 = function () {
@@ -35862,11 +33566,9 @@ try {
     window.switchTab = _w107;
   }
 
-  
   try { window.updateTabPill(); } catch (e) {}
 })();
 /*@@PR147:SCRIPT:92:IGlkPSJ2NDUxMTItc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   var AIM_SEL = "#tab-calls .kr-one .kro-aim66, #tab-request .rt66-aim";
@@ -35891,7 +33593,6 @@ try {
     } catch (e) {}
   });
 
-  
   window.v112AimLand = function (which) {
     var w = String(which || "");
     if (w !== "rfrom" && w !== "from") return;
@@ -35912,7 +33613,6 @@ try {
 /*@@PR147:SCRIPT:95:IGlkPSJ2NDUxMTgtc2NyaXB0Ig==@@*/
 (function () {
   "use strict";
-  
   var KIND118 = {
     doc: { label: "서류" },
     key: { label: "열쇠" },
@@ -35947,7 +33647,6 @@ try {
   }
   window.v118KindOf = kindOf118;
   window.v118KindPill = pillHtml118;
-
   function findCall118(id) {
     if (!id) return null;
     try {
@@ -35964,7 +33663,6 @@ try {
     var el = card ? card.querySelector("[data-cid]") : null;
     return el ? (el.getAttribute("data-cid") || "") : "";
   }
-
   var busy118 = false;
   function decoCard118(card) {
     var l3 = card.querySelector(".cc-l3");
@@ -35990,7 +33688,6 @@ try {
       for (var i = 0; i < cards.length; i++) decoCard118(cards[i]);
     } finally { busy118 = false; }
   }
-
   var sheetId118 = "";
   function decoSheet118(id) {
     if (id) sheetId118 = id;
@@ -36009,7 +33706,6 @@ try {
     lab.innerHTML = pillHtml118(kind);
     shb.insertBefore(lab, shb.firstChild);
   }
-
   function hook118() {
     try {
       var list = document.getElementById("call-list");
@@ -36275,19 +33971,16 @@ try {
 /*@@PR147:SCRIPT:100:IGlkPSJ2NDUxMjItc2NyaXB0Ig==@@*/
 (function () {
   "use strict";
-  
   var HIDE_KEY = "pickrun_past_hidden_v122";
   var ACTION_W = 74;
   var reduceMotion = false;
   try { reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
-
   function $(id) { return document.getElementById(id); }
   function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function toast(msg, kind) { try { if (typeof showToast === "function") showToast(msg, kind || "fast"); } catch (e) {} }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
 
-  
   var chatModal = $("chat-modal");
   function chatRoom() { return chatModal ? chatModal.querySelector(".chat-room") : null; }
   function syncChatMetrics() {
@@ -36353,7 +34046,6 @@ try {
       chatModal._v122Closing = false;
     }, Math.round(dur * 1000) + 50);
   }
-
   if (typeof window.openChat === "function" && !window.openChat.__v122) {
     var __origOpenChat = window.openChat;
     var __wOpenChat = function (cid) {
@@ -36377,7 +34069,6 @@ try {
     __wOpenChat.__v122 = 1;
     window.openChat = __wOpenChat;
   }
-
   if (typeof window.closeModal === "function" && !window.closeModal.__v122) {
     var __origCloseModal122 = window.closeModal;
     var __wCloseModal = function (id) {
@@ -36391,11 +34082,9 @@ try {
     window.closeModal = __wCloseModal;
   }
 
-  
   var chatDrag = null;
   var chatSuppressClick = 0;
   window.v122ChatLast = null;
-
   function chatPointerDown(e) {
     if (!chatModal || chatModal.classList.contains("hidden") || chatModal._v122Closing) return;
     if (chatDrag) return;
@@ -36497,7 +34186,6 @@ try {
     if (chatModal && !chatModal.classList.contains("hidden")) syncChatMetrics();
   });
 
-  
   var selMode = false;
   var selMap = {};
   var openRow = null;
@@ -36507,13 +34195,11 @@ try {
   var decoT = 0;
   var CHECK_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M5.2 12.6 10 17.4 18.8 7.4" fill="none" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var TRASH_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 7h14M9.5 7V5.4h5V7M7.2 7l.8 11a1.7 1.7 0 0 0 1.7 1.6h4.6a1.7 1.7 0 0 0 1.7-1.6L16.8 7" fill="none" stroke="#FEBC0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
   function hiddenIds() {
     try { var a = JSON.parse(localStorage.getItem(HIDE_KEY) || "[]"); return Array.isArray(a) ? a.map(String) : []; }
     catch (e) { return []; }
   }
   function saveHiddenIds(a) { try { localStorage.setItem(HIDE_KEY, JSON.stringify(a.slice(-300))); } catch (e) {} }
-
   function ensureWrap(el, isAct) {
     if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("v122-swipe")) return el.parentNode;
     var id = el.getAttribute("data-call") || "";
@@ -36542,7 +34228,6 @@ try {
     wrap.appendChild(el);
     return wrap;
   }
-
   function decorateMp() {
     var body = $("mp-body");
     if (!body) return;
@@ -36559,7 +34244,6 @@ try {
         if (wraps.indexOf(r.parentNode) < 0) wraps.push(r.parentNode);
       }
     });
-    
     Array.prototype.slice.call(card.querySelectorAll(":scope > .v122-swipe")).forEach(function (w) {
       if (wraps.indexOf(w) < 0) wraps.push(w);
     });
@@ -36618,7 +34302,6 @@ try {
       wraps.forEach(function (w) { w.classList.toggle("v122-on", !!selMap[w.getAttribute("data-call") || ""]); });
     }
   }
-
   function decorateAct() {
     var list = $("act-list");
     if (!list) return;
@@ -36672,7 +34355,6 @@ try {
     if (del) del.disabled = !(showSel && selN > 0);
     bar.setAttribute("aria-hidden", showSel ? "false" : "true");
   }
-
   function decorateAll() {
     if (decorating) return;
     decorating = true;
@@ -36685,7 +34367,6 @@ try {
     decoT = setTimeout(function () { decoT = 0; try { decorateAll(); } catch (e) {} }, 30);
   }
   window.v122Decorate = decorateAll;
-
   function closeRowAnim(row, wrap) {
     if (!row) return;
     row.style.transition = reduceMotion ? "none" : "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
@@ -36702,7 +34383,6 @@ try {
   function syncSelectionUI() {
     try { decorateAll(); } catch (e) {}
   }
-
   window.v122ToggleSelect = function () {
     if (!selMode) {
       var anyVis = document.querySelectorAll("#mp-body .mp-past .v122-swipe:not(.v122-hid), #act-list .v122-swipe:not(.v122-hid)").length;
@@ -36716,7 +34396,6 @@ try {
     decorateAll();
     buzz(8);
   };
-
   function hideIds(ids) {
     if (!ids || !ids.length) return 0;
     var h = hiddenIds();
@@ -36759,7 +34438,6 @@ try {
     selected: function () { return Object.keys(selMap); }
   };
 
-  
   document.addEventListener("click", function (ev) {
     var target = ev.target;
     if (!target || !target.closest) return;
@@ -36803,7 +34481,6 @@ try {
     }
   }, true);
 
-  
   document.addEventListener("pointerdown", function (e) {
     if (selMode) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -36824,7 +34501,6 @@ try {
       samples: [{ x: e.clientX, t: nowMs() }]
     };
   }, { passive: true });
-
   document.addEventListener("pointermove", function (e) {
     var d = rowDrag;
     if (!d || e.pointerId !== d.id) return;
@@ -36848,7 +34524,6 @@ try {
     d.samples.push({ x: e.clientX, t: nowMs() });
     if (d.samples.length > 8) d.samples.shift();
   }, { passive: false });
-
   function rowPointerEnd(e) {
     var d = rowDrag;
     if (!d || (e && e.pointerId !== d.id)) return;
@@ -36875,7 +34550,6 @@ try {
   document.addEventListener("pointerup", rowPointerEnd);
   document.addEventListener("pointercancel", rowPointerEnd);
 
-  
   var mo = null;
   try { mo = new MutationObserver(function () { if (!decorating) scheduleDecorate(); }); } catch (e) { mo = null; }
   function observeList(id) {
@@ -36889,7 +34563,6 @@ try {
     var tabsEl = document.querySelector(".act-tabs");
     if (tabsEl && mo) mo.observe(tabsEl, { childList: true });
   } catch (e) {}
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { decorateAll(); } catch (e) {} });
   else { try { decorateAll(); } catch (e) {} }
   setTimeout(function () { try { decorateAll(); } catch (e) {} }, 600);
@@ -36899,11 +34572,9 @@ try {
 /*@@PR147:SCRIPT:104:IGlkPSJ2NDUxMjMtc2NyaXB0Ig==@@*/
 (function () {
   "use strict";
-  
   function $(id) { return document.getElementById(id); }
   function list123() { return $("call-list"); }
 
-  
   function weightParts123(c) {
     if (!c) return [];
     var parts = [];
@@ -36943,7 +34614,6 @@ try {
   }
   window.v123WeightParts = weightParts123;
   window.v123WeightText = function (c) { return weightParts123(c).join(" · "); };
-
   function findCall123(id) {
     if (!id) return null;
     try {
@@ -36959,12 +34629,10 @@ try {
     var el = card ? card.querySelector("[data-cid]") : null;
     return el ? (el.getAttribute("data-cid") || "") : "";
   }
-
   function paintPill123(pill, parts) {
     if (!pill) return;
     var key = parts.join(" · ");
     if ((pill.getAttribute("data-wt") || "") === key) return;
-    
     var kids = Array.prototype.slice.call(pill.childNodes);
     for (var i = 0; i < kids.length; i++) {
       var n = kids[i];
@@ -36990,7 +34658,6 @@ try {
     }
     if (key) pill.setAttribute("data-wt", key); else pill.removeAttribute("data-wt");
   }
-
   function decoCard123(card) {
     if (!card) return;
     var pill = card.querySelector(".v118-kind-pill");
@@ -36999,7 +34666,6 @@ try {
     paintPill123(pill, weightParts123(c));
   }
 
-  
   function markTop123() {
     var list = list123();
     if (!list) return null;
@@ -37021,7 +34687,6 @@ try {
     return window.__v123Top;
   }
   window.v123MarkTop = markTop123;
-
   var busy123 = false;
   function runAll123() {
     if (busy123) return;
@@ -37038,7 +34703,6 @@ try {
   }
   window.v123Decorate = runAll123;
 
-  
   var sheetId123 = "";
   function decoSheet123() {
     var body = $("call-sheet-body");
@@ -37052,7 +34716,6 @@ try {
     paintPill123(pill, weightParts123(c));
   }
 
-  
   var prevRender123 = window.renderCalls;
   if (typeof prevRender123 === "function" && !prevRender123.__v123) {
     var wrappedRC123 = function () {
@@ -37078,7 +34741,6 @@ try {
     wrappedOpen123.__v123 = 1;
     window.openCallSheet = wrappedOpen123;
   }
-
   function hook123() {
     try {
       var list = list123();
@@ -37109,13 +34771,11 @@ try {
   setTimeout(function () { try { runAll123(); } catch (e) {} }, 2800);
 })();
 /*@@PR147:SCRIPT:107:IGlkPSJ2NDUxMjgtc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
   function toast128(msg, kind, ms) { try { showToast(msg, kind || "honey", ms || 2200); } catch (e) {} }
 
-  
   window.prExcludeRejected128 = function (arr) {
     var rej = {};
     try { rej = window.__v594Rejected || {}; } catch (e) { rej = {}; }
@@ -37154,14 +34814,12 @@ try {
     try { if (typeof window.paintNear66 === "function") window.paintNear66(); } catch (e) {}
     try { if (typeof krRouteSet === "function" && krRouteSet() && typeof window.mapEmptyClear57 === "function") window.mapEmptyClear57(); } catch (e) {}
   };
-  
   var _v594Reject128 = window.v594Reject;
   window.v594Reject = function (id) {
     var r = (typeof _v594Reject128 === "function") ? _v594Reject128.apply(this, arguments) : undefined;
     try { window.prRefresh128(); } catch (e) {}
     return r;
   };
-  
   window.prHideMapEmptyIfRouted128 = function () {
     try {
       var set = (typeof krRouteSet === "function") ? krRouteSet() : !!(myRoute && myRoute.to);
@@ -37211,14 +34869,12 @@ try {
       return r;
     };
   }
-
   /* ══════════════════════════════════════════════════════════════════
      ④) 픽존 지도 — 줌 상·하한(minZoom/maxZoom) · 반경 변경 시 중심 유지 · 내 위치 복귀
      ══════════════════════════════════════════════════════════════════ */
   function prZoomLimits128() {
     var r = 500;
     try { r = Number(boundaryRadius) || 500; } catch (e) { r = Number(window.boundaryRadius) || 500; }
-    
     var maxLv = 6;
     if (r <= 520) maxLv = 6;
     else if (r <= 1100) maxLv = 7;
@@ -37254,7 +34910,6 @@ try {
     } catch (e) {}
   }
   window.prSyncZoomButtons128 = prSyncZoomButtons128;
-  
   function prGuardZoomBtn128(id, kind) {
     var b = $(id);
     if (!b || b.__v128guard) return;
@@ -37291,7 +34946,6 @@ try {
   window.prGuardZoomBtn128 = prGuardZoomBtn128;
   prGuardZoomBtn128("mz-out", "out");
   prGuardZoomBtn128("mz-in", "in");
-  
   document.addEventListener("click", function (ev) {
     try {
       var t = ev.target;
@@ -37353,7 +35007,6 @@ try {
           try {
             var lv = Number(prKMap.getLevel()) || 5;
             if (lv > lim.maxK) { prKMap.setLevel(lim.maxK); prKMap.setCenter(kLatLng(c[0], c[1])); }
-            
             try {
               var cc0 = prKMap.getCenter();
               if (gpsDistanceM(cc0.getLat(), cc0.getLng(), c[0], c[1]) > 30) prKMap.setCenter(kLatLng(c[0], c[1]));
@@ -37377,7 +35030,6 @@ try {
     }
   }
   window.prFitRadius = function (anim) { try { prFitRadius128(anim); } catch (e) {} };
-  
   function prHomeGuard128() {
     try {
       if (typeof prKMap === "undefined" || !prKMap) return;
@@ -37400,11 +35052,9 @@ try {
   }
   try { prHomeGuard = prHomeGuard128; } catch (e) {}
   window.prHomeGuard = prHomeGuard128;
-
   var _onBounds128 = window.onBoundarySlider;
   if (typeof _onBounds128 === "function") {
     window.onBoundarySlider = function (v) {
-      
       try { prUserMoved = false; } catch (e) {}
       try { window.__prAuto50078 = 1; } catch (e) {}
       try { if (typeof mapFitTimer !== "undefined" && mapFitTimer) { clearTimeout(mapFitTimer); mapFitTimer = 0; } } catch (e) {}
@@ -37475,7 +35125,6 @@ try {
       return r;
     };
   }
-  
   var _locate128 = window.prGoMyLocation;
   if (typeof _locate128 === "function") {
     window.prGoMyLocation = function () {
@@ -37520,7 +35169,6 @@ try {
     };
   }
 
-  
   var DRAFT_KEY128 = "pickrun_req_draft_v128";
   var DRAFT_FIELDS128 = ["req-from", "req-to", "req-item", "req-from-detail", "req-to-detail", "req-note", "req-weight-kg", "req-recv", "req-gate-code", "req-entry-hint", "req-price"];
   function prDraftSnapshot128() {
@@ -37547,7 +35195,6 @@ try {
   function prDraftHasContent128(d) {
     d = d || prDraftSnapshot128();
     var st = d.state || {};
-    
     return !!(String(d["req-from"] || "").trim() || String(d["req-to"] || "").trim() || String(d["req-item"] || "").trim()
       || String(d["req-note"] || "").trim() || String(d["req-from-detail"] || "").trim() || String(d["req-to-detail"] || "").trim()
       || Number(st.selectedPrice || 0) > 3400 || Number(st.selectedWeightKg || 0) > 0
@@ -37611,7 +35258,6 @@ try {
   window.prDraftClear128 = prDraftClear128;
   window.prDraftRead128 = prDraftRead128;
   window.prDraftHasContent128 = function () { return prDraftHasContent128(); };
-
   var draftTimer128 = 0;
   function prDraftSchedule128() {
     if (draftTimer128) clearTimeout(draftTimer128);
@@ -37627,7 +35273,6 @@ try {
     });
   } catch (e) {}
   setInterval(function () { try { if (draftTimer128) return; var cur = JSON.stringify(prDraftSnapshot128()); if (cur !== window.__lastDraftSig128) { window.__lastDraftSig128 = cur; prDraftSave128(); } } catch (e) {} }, 900);
-  
   var _resetDraft128 = window.resetDraft89;
   if (typeof _resetDraft128 === "function") {
     window.resetDraft89 = function () {
@@ -37636,7 +35281,6 @@ try {
       return r;
     };
   }
-  
   function prOpenWithDraft128(fallback, args) {
     var d = prDraftRead128();
     if (!d) return false;
@@ -37666,7 +35310,6 @@ try {
       return _heroManual128.apply(this, arguments);
     };
   }
-  
   function ensureDraftModal128() {
     var m = $("v128-draft-modal");
     if (m) return m;
@@ -37722,7 +35365,6 @@ try {
     if (xbtn) xbtn.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); window.prReqClose128(); return false; };
   } catch (e) {}
 
-  
   function boot128() {
     try { prGuardZoomBtn128("mz-out", "out"); prGuardZoomBtn128("mz-in", "in"); } catch (e) {}
     try { prSyncZoomButtons128(); } catch (e) {}
@@ -37737,12 +35379,10 @@ try {
   setInterval(function () { try { prEnsureKakaoBounds128(); } catch (e) {} try { prSyncZoomButtons128(); } catch (e) {} }, 1200);
 })();
 /*@@PR147:SCRIPT:109:IGlkPSJ2NDUxMjktc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
 
-  
   var prSplashStarted129 = false;
   function prSplashGo129() {
     if (prSplashStarted129) return;
@@ -37755,7 +35395,7 @@ try {
     if (!el) return;
     var lock = el.querySelector(".v129-splash-lockup");
     if (!lock) return;
-    if (el.classList.contains("gone")) return;      
+    if (el.classList.contains("gone")) return;
     var reduce = false;
     try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
     if (reduce) { prSplashGo129(); return; }
@@ -37765,7 +35405,6 @@ try {
         try { if (typeof closeSplash === "function") closeSplash(true); } catch (e) {}
       });
     } catch (e) {}
-    
     prSplashGo129();
     try {
       if (typeof splashTimer !== "undefined") clearTimeout(splashTimer);
@@ -37783,12 +35422,11 @@ try {
     };
   }
 
-  
   var PR_TAB_ORDER129 = { calls: 0, map: 1, request: 2, talk: 3, mypickgo: 4 };
   function prTabEnter129(prev, name) {
     if (!name || name === prev) return;
     if (!(name in PR_TAB_ORDER129)) return;
-    if (name === "request") return;                
+    if (name === "request") return;
     var el = $("tab-" + name);
     if (!el) return;
     var dir = "r";
@@ -37824,7 +35462,6 @@ try {
   }
 })();
 /*@@PR147:SCRIPT:111:IGlkPSJ2NDUxMzAtc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   function boot130() {
@@ -37843,18 +35480,15 @@ try {
   window.addEventListener("load", function () { setTimeout(boot130, 60); });
 })();
 /*@@PR147:SCRIPT:114:IGlkPSJ2NDUxMzUtc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   var curId = "";
   var NEAR_KEY = "pickrun_near_alert_v135";
   var resizeT = null;
-
   function $135(id) { return document.getElementById(id); }
   function qsa135(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
   function esc135(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]; }); }
   function buzz135(ms) { try { if (typeof buzz === "function") buzz(ms); } catch (e) {} }
-
   function findCall135(id) {
     try {
       var a = (typeof allCalls !== "undefined" && allCalls) ? allCalls : (window.allCalls || []);
@@ -37879,7 +35513,6 @@ try {
   }
   function fmt135(n) { return Number(n || 0).toLocaleString("ko-KR"); }
 
-  
   function distInfo135(c) {
     var i = null;
     try { if (typeof prDist100 === "function") i = prDist100(c); } catch (e) {}
@@ -37901,7 +35534,6 @@ try {
     return "내 위치에서 출발지까지 약 " + i.mTxt + " · 도보 " + i.walkMin + "분";
   }
 
-  
   var IC = {
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.2V4.2"/><path d="M8.2 7.6 12 3.8l3.8 3.8"/><path d="M5.4 12.6v5.6c0 .9.7 1.6 1.6 1.6h10c.9 0 1.6-.7 1.6-1.6v-5.6"/></svg>',
     more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.6" r="1.9"/></svg>',
@@ -37919,7 +35551,6 @@ try {
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.2-5.4 6.2-10.8a6.2 6.2 0 1 0-12.4 0C5.8 15.6 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.2"/></svg>'
   };
 
-  
   function toast135(msg, kind) {
     var el = $135("v135-toast");
     if (!el) {
@@ -37938,7 +35569,6 @@ try {
   }
   window.v135Toast = toast135;
 
-  
   function fallbackCopy135(text) {
     try {
       var ta = document.createElement("textarea");
@@ -37976,7 +35606,6 @@ try {
     buzz135(8);
   };
 
-  
   function rng135(seed) {
     var h = 2166136261 >>> 0;
     for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -38066,7 +35695,6 @@ try {
       '<circle cx="' + x + '" cy="' + (y - 13.4).toFixed(1) + '" r="3" fill="' + dot + '"/>';
   }
   function bubble135(x, y, text, kind, fs, W, H) {
-    
     var hgt = fs + 15, padX = 13;
     var bw = Math.min(W - 10, tw135(text, fs) + padX * 2);
     var bx = Math.max(5, Math.min(x - bw / 2, W - 5 - bw));
@@ -38086,7 +35714,6 @@ try {
     return s;
   }
   function meDot135(x, y, label, fs, W, H) {
-    
     var s = '<circle class="v138-me-halo" cx="' + x + '" cy="' + y + '" r="15" fill="rgba(37,99,235,0.14)"/>' +
       '<circle class="v138-me-wave" cx="' + x + '" cy="' + y + '" r="10" fill="none" stroke="#2563EB" stroke-width="1.8" opacity="0.55"/>' +
       '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#FFFFFF" stroke="rgba(37,99,235,0.40)" stroke-width="1.2"/>' +
@@ -38127,7 +35754,6 @@ try {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none" role="img" aria-label="내 위치에서 출발지와 도착지까지 경로 지도">' + out + '</svg>';
   }
 
-  
   function callGeo135(c) {
     if (!c) return null;
     try { if (typeof c.lat === "number" && typeof c.lng === "number" && c.lat && c.lng) return { lat: c.lat, lng: c.lng }; } catch (e) {}
@@ -38195,7 +35821,6 @@ try {
     try { openCallSheet(id); } catch (e) {}
   };
 
-  
   function loadNear135() {
     try { var raw = localStorage.getItem(NEAR_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") return o; } } catch (e) {}
     return null;
@@ -38251,7 +35876,6 @@ try {
     paintNear135();
   };
 
-  
   function ensureOverlays135() {
     if (!$135("v135-more")) {
       var m = document.createElement("div");
@@ -38327,7 +35951,6 @@ try {
   };
   window.v135CloseMap = function () { var b = $135("v135-fullmap"); if (b) b.classList.remove("on"); window.__v135MapOpen = false; };
 
-  
   window.v135Accept = function () {
     var c = findCall135(curId); if (!c) return;
     var me = meUid135();
@@ -38365,7 +35988,6 @@ try {
     btn.classList.toggle("is-in", inBag);
     btn.setAttribute("aria-pressed", inBag ? "true" : "false");
   }
-
   function topActsHtml135() {
     return '<div class="v135-topacts">' +
       '<button type="button" class="v135-topbtn" id="v135-share" aria-label="공유" title="공유" onclick="window.v135Share()">' + IC.share + '</button>' +
@@ -38383,7 +36005,6 @@ try {
       '</div>';
   }
 
-  
   function enhance135(id) {
     var sheet = $135("call-sheet"), body = $135("call-sheet-body");
     if (!sheet || !body || sheet.classList.contains("hidden")) return;
@@ -38394,7 +36015,6 @@ try {
     var me = meUid135(), mine = c.owner_id === me, seed = isSeed135(c);
     var canAccept = !mine && c.status === "open" && !seed;
 
-    
     if (!modal.querySelector(".v135-topscrim")) {
       var sc = document.createElement("div");
       sc.className = "v135-topscrim";
@@ -38407,7 +36027,7 @@ try {
     }
     if (!body.__v135ScrollHook) {
       body.__v135ScrollHook = 1;
-      /* v4.5.170 — 스크롤 이벤트마다 querySelector·classList 를 다시 하지 않고, 시트 참조는 한 번만 찾아 두고
+      /* v4.5.171 — 스크롤 이벤트마다 querySelector·classList 를 다시 하지 않고, 시트 참조는 한 번만 찾아 두고
          경계(6px)를 넘나들 때만 v135-scrolled 를 토글한다. */
       body.addEventListener("scroll", function () {
         try {
@@ -38420,7 +36040,6 @@ try {
     }
     modal.classList.toggle("v135-scrolled", body.scrollTop > 6);
 
-    
     var hero = body.querySelector(".sheet-hero");
     var wrap = body.querySelector(".v135-routewrap");
     if (!wrap || wrap.getAttribute("data-cid") !== c.id) {
@@ -38432,14 +36051,12 @@ try {
     } else if (hero && hero.parentNode === body && wrap.parentNode === body && wrap.previousElementSibling !== hero) {
       body.insertBefore(wrap, hero.nextSibling);
     }
-    
     var ex = body.querySelector(".v595-detail-extras");
     if (ex) {
       var wks = Array.prototype.slice.call(ex.children).filter(function (n) { return n.classList && n.classList.contains("v595-walkline"); });
       if (wks.length && !/패스트런/.test(wks[0].textContent || "")) wks[0].classList.add("v135-oldwalk");
     }
 
-    
     qsa135(".fc59-row", body).forEach(function (row) {
       if (row.classList.contains("v135-addr")) return;
       var k = row.querySelector(".fc59-k"), kt = k ? String(k.textContent || "").trim() : "";
@@ -38457,7 +36074,6 @@ try {
       }
     });
 
-    
     var bottom = body.querySelector(".v135-bottom");
     if (!bottom || bottom.getAttribute("data-cid") !== c.id) {
       if (bottom && bottom.parentNode) bottom.parentNode.removeChild(bottom);
@@ -38475,7 +36091,6 @@ try {
     }
     paintNear135();
 
-    
     var dock = modal.querySelector(".v135-dock");
     if (canAccept) {
       if (!dock) {
@@ -38496,7 +36111,6 @@ try {
   }
   window.v135Enhance = enhance135;
 
-  
   (function wrapOpen135() {
     var prev = window.openCallSheet;
     if (typeof prev !== "function" || prev.__v135) return;
@@ -38549,7 +36163,6 @@ try {
     }, 160);
   });
 
-  
   (function pickFromUrl135() {
     var want = "";
     try { want = new URLSearchParams(location.search).get("pick") || ""; } catch (e) { want = ""; }
@@ -38564,7 +36177,6 @@ try {
       } else if (tries > 48) clearInterval(t);
     }, 250);
   })();
-
   function boot135() { try { ensureOverlays135(); } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot135);
   else boot135();
@@ -38572,11 +36184,9 @@ try {
   setTimeout(boot135, 1500);
 })();
 /*@@PR147:SCRIPT:116:IGlkPSJ2NDUxMzYtc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
 
-  
   function v136List() { return document.getElementById("call-list"); }
   function v136Visible(card) {
     if (!card || !card.isConnected) return false;
@@ -38613,7 +36223,6 @@ try {
     return window.__v136Top;
   }
   window.v136MarkTop = v136MarkTop;
-
   var busy136 = false;
   function run136() {
     if (busy136) return;
@@ -38622,7 +36231,6 @@ try {
     finally { busy136 = false; }
   }
 
-  
   try {
     var _rc136 = window.renderCalls;
     if (typeof _rc136 === "function" && !_rc136.__v136) {
@@ -38636,7 +36244,6 @@ try {
       window.renderCalls = wrapped136;
     }
   } catch (e) {}
-
   function hook136() {
     try {
       var list = v136List();
@@ -38657,11 +36264,9 @@ try {
   setTimeout(run136, 2400);
   setTimeout(run136, 3600);
 
-  
   var FAST_OPTS136 = { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 };
   var HIGH_OPTS136 = { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 };
   function fn136(name) { try { return (typeof window[name] === "function") ? window[name] : null; } catch (e) { return null; } }
-
   function requestGps136(opts) {
     var o = opts || {};
     var gpsSupported136 = fn136("gpsSupported");
@@ -38692,7 +36297,6 @@ try {
     P.state = "asking";
     P.askAt = Date.now();
     if (gpsPaintUi136) gpsPaintUi136();
-
     var thenDone = false, gotFix = false, lastAcc = null, refining = false;
     function callThen() {
       if (thenDone) return;
@@ -38700,7 +36304,7 @@ try {
       if (typeof o.then === "function") { try { o.then(gpsFix136 ? gpsFix136() : null); } catch (e) {} }
     }
     function callFail(err) {
-      if (gotFix) return;           
+      if (gotFix) return;
       if (gpsFail136) gpsFail136(err || { code: 2 }, o);
       if (typeof o.fail === "function") { try { o.fail(err || { code: 2 }); } catch (e) {} }
     }
@@ -38724,19 +36328,17 @@ try {
             if (!pos || !pos.coords) return;
             var c = pos.coords;
             var acc = (c.accuracy == null) ? null : Number(c.accuracy);
-            
             if (acc != null && (lastAcc == null || acc < lastAcc)) {
               lastAcc = acc;
               if (gpsApplyFix136) gpsApplyFix136(Number(c.latitude), Number(c.longitude), c.accuracy);
             }
             if (gpsWatch136) gpsWatch136();
           },
-          function () { refining = false; },   
+          function () { refining = false; },
           HIGH_OPTS136
         );
       } catch (e) { refining = false; }
     }
-    
     function failFallback(err) {
       if (gotFix) return;
       try {
@@ -38752,7 +36354,6 @@ try {
         );
       } catch (e2) { callFail(err); }
     }
-
     try {
       navigator.geolocation.getCurrentPosition(
         function (pos) {
@@ -38763,7 +36364,7 @@ try {
         },
         function (err) {
           if (gotFix) return;
-          if (err && err.code === 1) { callFail(err); return; }   
+          if (err && err.code === 1) { callFail(err); return; }
           failFallback(err || { code: 2 });
         },
         FAST_OPTS136
@@ -38775,7 +36376,6 @@ try {
   window.__v136Gps = { fast: FAST_OPTS136, high: HIGH_OPTS136 };
 })();
 /*@@PR147:SCRIPT:118:IGlkPSJ2NDUxMzctc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   function wrapNet137() {
@@ -38823,13 +36423,11 @@ try {
   setTimeout(function () { try { wrapNet137(); } catch (e) {} }, 600);
 })();
 /*@@PR147:SCRIPT:120:IGlkPSJ2NDUxMzgtc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   function $138(id) { return document.getElementById(id); }
   function qsa138(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
 
-  
   window.v138SetDetailStep = function (step) {
     var wc = document.querySelector("#call-sheet .v85-wc-steps");
     if (!wc) return false;
@@ -38880,7 +36478,6 @@ try {
     window.openCallSheet = w;
   })();
 
-  
   window.__v138AutoFilled = false;
   function v138ReqVals() {
     var v = function (id) { var e = $138(id); return e ? String(e.value || "").trim() : ""; };
@@ -38927,7 +36524,6 @@ try {
     window.switchTab = w;
   })();
 
-  
   var lastStepperStep138 = 0;
   function v138SyncStepper() {
     try {
@@ -38951,7 +36547,6 @@ try {
     window.w79GoStep = w;
   })();
   setInterval(v138SyncStepper, 180);
-
   function boot138() {
     try { v138ReqSumNormalize(); } catch (e) {}
   }
@@ -38960,7 +36555,6 @@ try {
   setTimeout(boot138, 500);
 })();
 /*@@PR147:SCRIPT:122:IGlkPSJ2NDUxMzktc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   function $139(id) { return document.getElementById(id); }
@@ -38987,7 +36581,6 @@ try {
     try { if (typeof window.toast94 === "function") window.toast94(msg, kind || "fast", 1800); } catch (e2) {}
   }
 
-  
   document.addEventListener("animationend", function (ev) {
     var t = ev.target; if (!t || !t.classList) return;
     var nm = ev.animationName || "";
@@ -39003,7 +36596,6 @@ try {
     } catch (e) {}
   }, { passive: true });
 
-  
   (function v139OpenWatch() {
     var mo = null;
     function clearDone(b) {
@@ -39023,7 +36615,6 @@ try {
             var m = muts[i];
             if (m.type === "attributes") {
               var t = m.target;
-              
               if (t && t.classList && t.classList.contains("modal-backdrop")) clearDone(t);
             } else if (m.type === "childList") {
               for (var j = 0; j < m.addedNodes.length; j++) {
@@ -39043,10 +36634,8 @@ try {
     if (document.body) boot(); else document.addEventListener("DOMContentLoaded", boot);
   })();
 
-  
   window.prTapConfirmHaptic = function () {
     try {
-      
       var v = window.__prVibeEarly;
       if (typeof v !== "function") {
         try { v = (typeof navigator !== "undefined" && navigator && typeof navigator.vibrate === "function") ? navigator.vibrate.bind(navigator) : null; } catch (e0) { v = null; }
@@ -39059,7 +36648,6 @@ try {
     } catch (e) { return false; }
   };
 
-  
   var IC139 = {
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1 10.4-10.4a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="M13.8 7.4l2.8 2.8"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 15.6V8.6"/><path d="M8.9 11.6 12 8.5l3.1 3.1"/></svg>',
@@ -39093,7 +36681,6 @@ try {
     }
   }
 
-  
   var prevCloseMore139 = null;
   function bindMoreDrag139(box) {
     var sh = box ? box.querySelector(".v135-more-sheet") : null;
@@ -39174,7 +36761,6 @@ try {
       try { window.__v139MoreDrag = { dy: Math.round(dy * 100) / 100, v: Math.round(v * 1000) / 1000, active: false, close: closeNow }; } catch (e) {}
       st = null;
       if (closeNow) {
-        
         sh.classList.remove("v139-drag");
         sh.classList.add("v139-out");
         box.classList.add("v139-leaving");
@@ -39203,14 +36789,12 @@ try {
     }
     box.addEventListener("pointerdown", onDown, { passive: true });
   }
-
   (function wrapMore139() {
     var prevOpen = window.v135OpenMore;
     prevCloseMore139 = window.v135CloseMore;
     if (typeof prevOpen !== "function" || typeof prevCloseMore139 !== "function") return;
     if (window.__v139MoreWrapped) return;
     window.__v139MoreWrapped = 1;
-
     window.v135CloseMore = function () {
       var b = $139("v135-more");
       if (!b || !b.classList.contains("on")) return;
@@ -39223,7 +36807,6 @@ try {
         try { prevCloseMore139(); } catch (e) {}
       }, 210);
     };
-
     window.v135OpenMore = function () {
       var r = prevOpen.apply(this, arguments);
       var box = $139("v135-more"); if (!box) return r;
@@ -39240,7 +36823,6 @@ try {
     };
   })();
 
-  
   function ensureEdit139() {
     if ($139("v139-edit-modal")) return;
     var d = document.createElement("div");
@@ -39330,7 +36912,6 @@ try {
     setTimeout(function () { try { window.v139OpenEdit(id); } catch (e) {} }, 90);
   };
 
-  
   window.v139MoreRaise = function () {
     var id = (typeof window.__v135Cur !== "undefined") ? String(window.__v135Cur || "") : "";
     var c = findCall139(id);
@@ -39354,7 +36935,6 @@ try {
     }, 110);
   };
 
-  
   window.v139MoreHide = function () {
     var id = (typeof window.__v135Cur !== "undefined") ? String(window.__v135Cur || "") : "";
     var c = findCall139(id);
@@ -39365,7 +36945,6 @@ try {
       try { if (typeof renderCalls === "function") renderCalls(); } catch (e) {}
       try { if (typeof renderMap === "function") renderMap(); } catch (e) {}
     };
-    
     setTimeout(function () { try { closeModal("call-sheet"); } catch (e) {} }, 40);
     setTimeout(function () {
       if (typeof window.prAskCancel === "function") {
@@ -39383,13 +36962,11 @@ try {
     }, 300);
   };
 
-  
   window.v139MoreDelete = function () {
     var id = (typeof window.__v135Cur !== "undefined") ? String(window.__v135Cur || "") : "";
     var c = findCall139(id);
     window.v135CloseMore();
     if (!c) return;
-    
     setTimeout(function () { try { closeModal("call-sheet"); } catch (e) {} }, 40);
     setTimeout(function () {
       try {
@@ -39399,11 +36976,9 @@ try {
       toast139("삭제 확인 창을 못 열었어요 · 잠시 뒤 다시 시도해요", "alert");
     }, 300);
   };
-
   function boot139() {
     try {
       if (typeof window.v135OpenMore === "function" && !$139("v135-more")) {
-        
       }
     } catch (e) {}
   }
@@ -39411,7 +36986,6 @@ try {
   else boot139();
 })();
 /*@@PR147:SCRIPT:124:IGlkPSJ2NDUxNDAtc2NyaXB0Ig==@@*/
-
 (function () {
   function v140Apply() {
     try {
@@ -39440,7 +37014,6 @@ try {
   else v140Apply();
 })();
 /*@@PR147:SCRIPT:126:IGlkPSJ2NDUxNDEtc2NyaXB0Ig==@@*/
-
 (function () {
   function v141Mark() {
     try {
@@ -39452,15 +37025,12 @@ try {
   else v141Mark();
 })();
 /*@@PR147:SCRIPT:128:IGlkPSJ2NDUxNDItc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-v142", "1"); window.__v142Ready = true; } catch (e) {}
-
   function $142(id) { return document.getElementById(id); }
   function rLabel142(m) { var n = Number(m) || 0; return n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + "km" : n + "m"; }
 
-  
   var _chipOv142 = null;
   function chipHtml142() {
     return '<div class="v142-radius-chip" id="v142-radius-chip" aria-live="polite">' +
@@ -39498,7 +37068,6 @@ try {
     } catch (e) {}
   }
   window.prPaintRadiusChip142 = paintRadiusChip142;
-
   function mapVisible142() {
     var el = document.getElementById("kakao-map") || document.getElementById("map-canvas");
     var hb = el ? el.getBoundingClientRect() : null;
@@ -39516,7 +37085,6 @@ try {
       padLR: 16, usableH: Math.round(Math.max(40, bottom - top))
     };
   }
-
   var fitTimer142 = 0;
   function prFitRadius142(anim) {
     try {
@@ -39567,7 +37135,6 @@ try {
   window.prFitRadius142 = prFitRadius142;
   window.__prFit142Old = window.prFitRadius;
   window.prFitRadius = function (anim) { try { return prFitRadius142(anim); } catch (e) {} };
-
   try {
     var _onB142 = window.onBoundarySlider;
     if (typeof _onB142 === "function") {
@@ -39584,7 +37151,6 @@ try {
       };
     }
   } catch (e) {}
-
   function styleCircle142() {
     try {
       if (typeof prKCircle !== "undefined" && prKCircle && prKCircle.setOptions) {
@@ -39603,7 +37169,6 @@ try {
       };
     }
   } catch (e) {}
-
   try {
     var _enter142 = window.prMapEnter;
     if (typeof _enter142 === "function") {
@@ -39617,7 +37182,6 @@ try {
   } catch (e) {}
   styleCircle142();
 
-  
   document.addEventListener("animationend", function (ev) {
     var t = ev.target;
     if (!t || !t.classList || !t.classList.contains("modal-sheet")) return;
@@ -39644,7 +37208,6 @@ try {
     }
   } catch (e) {}
 
-  
   function authLock142() {
     try {
       var m = $142("auth-modal");
@@ -39682,11 +37245,10 @@ try {
     }
   } catch (e) {}
 
-  
   var PL_KEY = "pickrun_near_places_v142";
   var PL_IDX = null;
   var PL_CATS = ["FD6", "CE7", "CS2", "MT1", "HP8", "PM9", "AC5", "PS3", "BK9", "OL7", "AG2", "SC4", "PO3"];
-  var PL_CATS2 = { "FD6": 1, "CE7": 1, "CS2": 1, "MT1": 1, "HP8": 1, "PM9": 1, "AC5": 1, "PS3": 1 };  
+  var PL_CATS2 = { "FD6": 1, "CE7": 1, "CS2": 1, "MT1": 1, "HP8": 1, "PM9": 1, "AC5": 1, "PS3": 1 };
   function norm142(s) { return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase(); }
   function placeHere142() {
     try {
@@ -39818,7 +37380,6 @@ try {
     }
     try { if (window.af75State) window.af75State.__v142Note = ""; } catch (e) {}
     if (q.length < 2) { finished = true; try { done(null); } catch (e2) {} return; }
-
     function viaKakao(qq, cb) {
       try {
         if (typeof prPlacesSearch68 !== "function") { cb(null); return; }
@@ -39883,7 +37444,6 @@ try {
     });
   }
   window.prPlaceSearch142 = placeSearch142;
-
   try {
     var _afIn142 = window.af75Input;
     if (typeof _afIn142 === "function") {
@@ -39895,7 +37455,6 @@ try {
   } catch (e) {}
 })();
 /*@@PR147:SCRIPT:130:IGlkPSJ2NDUxNDMtc2NyaXB0Ig==@@*/
-
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-v143", "1"); window.__v143Ready = true; } catch (e) {}
@@ -39903,7 +37462,6 @@ try {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]; });
   }
   function now143() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
-  
   window.v143LoadHtml = function (msg) {
     return '<div class="v143-load" id="v143-load" role="status" aria-live="polite">' +
       '<div class="v143-load-head"><span class="v143-spin" aria-hidden="true"></span>' +
@@ -39911,7 +37469,6 @@ try {
       '<div class="v143-shims" aria-hidden="true"><div class="v143-shim"></div><div class="v143-shim s2"></div></div>' +
       '</div>';
   };
-  
   window.prAddrLoading143 = function (kind) {
     try {
       var st = window.__v143Load || (window.__v143Load = { until: 0, timer: 0, msg: "" });
@@ -39936,7 +37493,7 @@ try {
           msg = /주변$/.test(area) ? (area + " 픽 찾는 중…") : (area + " 주변 픽 찾는 중…");
         }
       } catch (e) { msg = "주변 픽 찾는 중…"; }
-      st.until = now143() + 300;   
+      st.until = now143() + 300;
       st.msg = msg;
       if (st.timer) clearTimeout(st.timer);
       st.timer = setTimeout(function () {
@@ -39960,15 +37517,12 @@ try {
 })();
 /*@@PR147:SCRIPT:134:IGlkPSJ2NDUxNDUtc2NyaXB0Ig==@@*/
 /* 픽런 v4.5.145 — 내 동네 2곳 빠른 전환 · 채팅 꾹 누르기 리액션 시트 · 전달 완료 만족도 카드 */
-
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-v145", "1"); window.__v145Ready = true; } catch (e) {}
-
   var DONG_KEY = "pr_my_dongs_v1";
   var RATE_KEY = "pr_rate_card_v145";
   var REACT_KEY = "pr_chat_react_v145";
-
   function $145(id) { return document.getElementById(id); }
   function esc145(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]; }); }
   function toast145(msg, kind, ms) { try { if (typeof showToast === "function") showToast(msg, kind || "honey", ms || 2200); } catch (e) {} }
@@ -39981,12 +37535,10 @@ try {
     if (c < 0xAC00 || c > 0xD7A3) return "를";
     return ((c - 0xAC00) % 28) ? "을" : "를";
   }
-
   /* ═════════ 1. 내 동네 2곳 빠른 전환 ═════════ */
   var DONG_GEO145 = { "풍무동": [37.6120, 126.7326], "구래동": [37.6451, 126.6287], "마전동": [37.5981, 126.6665],
     "사우동": [37.6227, 126.6280], "장기동": [37.6437, 126.6125], "검단동": [37.6018, 126.6570],
     "운양동": [37.6538, 126.6394], "마산동": [37.6373, 126.6383], "원당동": [37.5890, 126.6905], "당하동": [37.5860, 126.6790] };
-
   function dongGeo145(name) {
     var n = String(name || "").replace(/\s+/g, "");
     var keys = Object.keys(DONG_GEO145);
@@ -40158,7 +37710,6 @@ try {
     paintDongList145(); paintDongBtn145();
     toast145((removed ? removed.name + "를 지우고 " : "") + it.name + eulReul145(it.name) + " 저장했어요", "honey", 2200);
   };
-
   /* ═════════ 2. 채팅 말풍선 꾹 누르기 시트 + 픽런 손그림 SVG 리액션 5종 ═════════ */
   var RX145 = [
     { k: "ok", label: "알겠어요", svg: '<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M11.2 12.6V22.2H7.6a1.6 1.6 0 0 1-1.6-1.6v-6.4a1.6 1.6 0 0 1 1.6-1.6h3.6Z" fill="#FEBC0B" stroke="#032456" stroke-width="2" stroke-linejoin="round"/><path d="M11.2 12.6 14.4 5.2c1.7.2 2.6 1.3 2.3 3l-.7 4.1h5.2c1.5 0 2.4 1 2.1 2.5l-1.4 6.1c-.2 1-1.1 1.6-2.1 1.6h-8.6" stroke="#032456" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' },
@@ -40200,7 +37751,6 @@ try {
     }
   }
   window.prChatDecor145 = prChatDecor145;
-
   var crState = { idx: null, text: "", place: "" };
   function bindDrag145(sheetId, gripId, closeFn, isOpenFn) {
     var sheet = $145(sheetId), grip = $145(gripId);
@@ -40454,7 +38004,6 @@ try {
       window.sendChat = _wSend145;
     }
   } catch (e) {}
-
   /* ═════════ 3. 전달 완료 1줄 플로팅 만족도 카드 ═════════ */
   var rateState = { id: "", net: 0, shown: false, rated: false };
   function readRateSeen145() { var a = jread145(RATE_KEY, []); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(0, 30) : []; }
@@ -40523,7 +38072,6 @@ try {
       window.closeLuxDone = _wCloseLux;
     }
   } catch (e) {}
-
   function init145() {
     try { paintDongBtn145(); } catch (e) {}
     try { initChat145(); } catch (e) {}
@@ -40540,15 +38088,12 @@ try {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init145); else init145();
 })();
-
 /*@@PR147:SCRIPT:136:IGlkPSJ2NDUxNDYtc2NyaXB0Ig==@@*/
-
 /* 픽런 v4.5.146 — 픽존 지도 첫 진입 튕김 제거 (레이아웃·카메라 1회 확정) */
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-v146", "1"); window.__v146Ready = true; } catch (e) {}
   function $146(id) { return document.getElementById(id); }
-
   // ① 진입 0.6초 동안은 시트·지도 높이 전환이 자리를 밀지 않도록 고정 클래스
   var enterClsTimer146 = 0;
   function markEnter146() {
@@ -40560,7 +38105,6 @@ try {
       enterClsTimer146 = setTimeout(function () { try { tm.classList.remove("v146-enter"); } catch (e) {} }, 600);
     } catch (e) {}
   }
-
   // ② 홈 → 픽존 지도 전환 직후, 같은 태스크에서 가시 영역 패딩 맞춤을 한 번에 적용
   //    → 탭이 처음 그려지는 첫 프레임부터 최종 줌·중심(검색바 아래 ~ 시트 위)이라 늦게 맞추며 위로 튀지 않는다.
   try {
@@ -40582,7 +38126,6 @@ try {
       window.switchTab.__v146 = true;
     }
   } catch (e) {}
-
   // ③ 진입 직후 잔여 타이머(120ms 진입 맞춤·260ms 지연 맞춤 등)는 같은 자리·같은 반경이면 0px —
   //    prFitRadius142 안의 상태 서명(__v146FitState)으로 중복 setBounds를 건너뛴다.
   window.__v146MapEnterFit = function () {
@@ -40595,14 +38138,11 @@ try {
   };
 })();
 
-
 /* v4.5.159 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
 (function () {
   "use strict";
-
   /* v4.5.149 — 옛 '둥~' 탄성 바운스(v112AimLand)는 이 전환에서 쓰지 않습니다. 주소는 v149AddrIn 페이드 한 번으로만 바뀝니다. */
   window.v112AimLand = function () {};
-
   window.v149AimFade = function (which) {
     var w = String(which || "");
     var ids = (w === "rfrom") ? ["kr-one-from", "kr-edit-from", "kr-from"]
@@ -40618,10 +38158,8 @@ try {
       el.__v149FadeT = setTimeout(function () { try { el.classList.remove("v149-addr-fade"); } catch (e) {} }, 240);
     });
   };
-
   var MANUAL_PANEL_T149 = 0, MANUAL_OUT_T149 = 0, MANUAL_TOAST_T149 = 0;
   function byId149(id) { return document.getElementById(id); }
-
   /* 무엇을 맡길까요? 시트에서 직접 올리기:
      시트가 아직 화면을 덮고 있는 동안 초안 복원·탭 전환·1단계를 전부 동기로 끝내고(전환 중 레이아웃 흔들림 0),
      시트 닫힘과 게시 화면 1단계 등장을 같은 0.24s cubic-bezier(0.22, 1, 0.36, 1) GPU 전환 한 번으로 묶습니다. */
@@ -40629,7 +38167,6 @@ try {
     var m = byId149("v589-start");
     var body = document.body;
     try { body.classList.add("v149-manual-enter"); } catch (e) {}
-
     var d = null;
     try { d = (typeof window.prDraftRead128 === "function") ? window.prDraftRead128() : null; } catch (e) { d = null; }
     if (d) {
@@ -40648,7 +38185,6 @@ try {
     try { if (typeof reqBarSync === "function") reqBarSync(); } catch (e) {}
     try { if (typeof window.v85PaintWizard === "function") window.v85PaintWizard(); } catch (e) {}
     try { if (typeof window.paintWizard79 === "function") window.paintWizard79(); } catch (e) {}
-
     /* goStep79가 다시 붙인 w79-in(두 번째 w79In)은 떼고, 지금 단계 패널에 딱 한 번의 v149ManualIn만 겁니다. */
     var stepN149 = Math.max(1, Math.min(3, Number(window.__w79Step) || 1));
     var panel149 = null;
@@ -40669,14 +38205,12 @@ try {
     /* 준비 과정·클릭 버블(document click → brandPulse)로 로고가 팝하지 않도록 tap를 바로 걷어 냅니다. */
     try { var brand149 = document.getElementById("brand-btn"); if (brand149 && brand149.classList) brand149.classList.remove("tap"); } catch (e) {}
     setTimeout(function () { try { var brand149b = document.getElementById("brand-btn"); if (brand149b && brand149b.classList) brand149b.classList.remove("tap"); } catch (e) {} }, 0);
-
     try {
       if (m) m.classList.add("v149-manual-out");
       window.closeStart89();
       clearTimeout(MANUAL_OUT_T149);
       MANUAL_OUT_T149 = setTimeout(function () { try { if (m) m.classList.remove("v149-manual-out"); } catch (e) {} }, 300);
     } catch (e) {}
-
     /* 초안 안내는 전환이 끝난 뒤 한 번만 띄웁니다(전환 중 토스트가 튀어나오지 않게). */
     if (d) {
       clearTimeout(MANUAL_TOAST_T149);
@@ -40686,13 +38220,11 @@ try {
     }
   };
 })();
-
 /* v4.5.159 — 올리기 화면 5건 정리 (1단계 경고·단계바·거리 / 빠른 카테고리 배지 / 5분 안내 시트 / 한 줄 토스트 / 반경 막대) */
 (function () {
   "use strict";
   function $150(id) { return document.getElementById(id); }
   function q150(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
-
   /* ── 2) 빠른 카테고리 → 2단계 기본값(이름·무게·1명) + 1단계 위쪽 '선택한 물건' 배지 ── */
   var CAT150 = {
     doc: { label: "서류", item: "서류 봉투", kg: 0.5 },
@@ -40701,7 +38233,6 @@ try {
     grocery: { label: "장보기", item: "장보기", kg: 3 }
   };
   var cur150 = null;
-
   function hideBadge150() {
     var b = $150("v150-item-badge");
     if (b) {
@@ -40729,9 +38260,7 @@ try {
     b.classList.remove("hidden");
     b.setAttribute("aria-hidden", "false");
   }
-
   window.v150CatState = function () { return cur150 ? { key: cur150.key, label: cur150.label, item: cur150.item, kg: cur150.kg } : null; };
-
   window.__v150Cat = function (key) {
     var c = CAT150[key];
     if (!c) return false;
@@ -40753,7 +38282,6 @@ try {
     showBadge150();
     return true;
   };
-
   window.v150BadgeClear = function () {
     var c = cur150;
     cur150 = null;
@@ -40777,13 +38305,11 @@ try {
     try { if (typeof window.paintWizard79 === "function") window.paintWizard79(); } catch (e) {}
     try { if (typeof window.showToast === "function") window.showToast("선택한 물건을 비웠어요 · 직접 적거나 다시 골라요", "honey", 1800); } catch (e) {}
   };
-
   /* 직접 적어 물건 이름이 달라지면 배지는 조용히 사라진다. */
   document.addEventListener("input", function (e) {
     if (!e.target || e.target.id !== "req-item" || !cur150) return;
     if (String(e.target.value || "").trim() !== cur150.item) { cur150 = null; hideBadge150(); }
   }, true);
-
   /* 직접 올리기·홈 픽 올리기·초기화(등록 완료)에서는 배지를 숨긴다. */
   ["v589StartManual", "v85GoPost", "resetDraft89", "v589AfterPost"].forEach(function (fnName) {
     try {
@@ -40796,7 +38322,6 @@ try {
       };
     } catch (e) {}
   });
-
   /* ── 1) 단계가 바뀔 때마다 경고·버튼 상태를 다시 맞춘다 (1단계 경고 0 · 2·3단계만) ── */
   try {
     var origGo150 = window.w79GoStep;
@@ -40808,7 +38333,6 @@ try {
       };
     }
   } catch (e) {}
-
   /* 주소가 확정(addrApply)되면 위 3단계 지도 줄(paintRouteMap85)·거리·요금을 바로 다시 계산한다. */
   try {
     var origAddr150 = window.addrApply;
@@ -40826,7 +38350,6 @@ try {
       };
     }
   } catch (e) {}
-
   /* 내부 goStep79 호출까지 모두 잡도록 200ms마다 단계가 바뀐 순간 한 번만 다시 맞춘다(가벼운 확인). */
   try {
     var lastStep150 = 0;
@@ -40846,13 +38369,11 @@ try {
     else stepWatch150();
   } catch (e) {}
 })();
-
 /*@@PR147:SCRIPT:138:IGlkPSJ2NDUxNTEtc2NyaXB0Ig==@@*/
 /* v4.5.159 — ① 홈 픽 카드 초슬림 2줄(제목·금액 / 거리·경로 + 작은 경유 칩, 버튼 0개) ② 픽존 지도 반경 막대 활성 즉시 표시 */
 (function () {
   "use strict";
   window.__v151Slim = true;
-
   function esc151(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -40911,7 +38432,6 @@ try {
         try { if (junk[i] && junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]); } catch (e) {}
       }
       if (!card.classList.contains("v151-slim")) card.classList.add("v151-slim");
-
       var c = callOfCard151(idOfCard151(card));
       var metaEl = null;
       for (var k = 0; k < main.children.length; k++) {
@@ -40944,7 +38464,6 @@ try {
     } catch (e) {}
   }
   window.prDeco151 = decoAll151;
-
   try {
     var _rc151 = window.renderCalls;
     if (typeof _rc151 === "function" && !_rc151.__v151) {
@@ -40959,7 +38478,6 @@ try {
       window.renderCalls = wrap151;
     }
   } catch (e) {}
-
   function hook151() {
     try {
       var list = document.getElementById("call-list");
@@ -40980,7 +38498,6 @@ try {
   setTimeout(decoAll151, 1500);
   setTimeout(decoAll151, 2600);
   setInterval(decoAll151, 1500);
-
   /* ── 2) 픽존 지도 반경 막대 — 처음 들어가자마자 지금 반경에 active(#032456) 표시 ── */
   function syncRadius151() {
     try {
@@ -41004,7 +38521,6 @@ try {
     } catch (e) {}
   }
   window.prSyncRadius151 = syncRadius151;
-
   try {
     var _st151 = window.switchTab;
     if (typeof _st151 === "function" && !_st151.__v151) {
@@ -41048,7 +38564,6 @@ try {
   setTimeout(syncRadius151, 2000);
   setInterval(syncRadius151, 500);
 })();
-
 /*@@PR147:SCRIPT:140:IGlkPSJ2NDUxNTQtc2NyaXB0Ig==@@*/
 /* v4.5.159 — ① 친절한 4장 이용 가이드(첫 방문 1회 · 건너뛰기 · 내 정보 다시 보기 · 스와이프)
    ② 위치 권한 사전 안내 시트(시작하기·첫 나침반 탭 전 1회) ③ 올리기 2단계 정리(무엇을 보낼까요? 제목 · 입력칸 아래 빠른 버튼 · 사진 추가(선택) · 자세히 설정 1줄 접기 · 조용한 경고) */
@@ -41057,17 +38572,14 @@ try {
   var OB_KEY = "pickrun_onboard_v152_done";
   var LP_KEY = "pickrun_loc_preperm_v152_done";
   var SLIDES = 4;
-
   function $(id) { return document.getElementById(id); }
   function qa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
   function storeGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function param(k) { try { return new URLSearchParams(location.search).get(k) || ""; } catch (e) { return ""; } }
   function buzz152(ms) { try { if (typeof buzz === "function") buzz(ms || 8); } catch (e) {} }
-
   /* ═══════════════════════ ① 친절한 4장 이용 가이드 ═══════════════════════ */
   var obIdx = 0, obOpen = false, obDrag = null;
-
   function paintOb() {
     var track = $("v152-ob-track");
     var dots = qa("#v152-ob-dots i");
@@ -41136,7 +38648,6 @@ try {
     paintOb();
   }
   function skipOb() { finishOb(); }
-
   function bindObSwipe152() {
     var view = $("v152-ob-view");
     var el = $("v152-onboard");
@@ -41179,14 +38690,12 @@ try {
     view.addEventListener("pointerup", endDrag);
     view.addEventListener("pointercancel", endDrag);
   }
-
   document.addEventListener("keydown", function (ev) {
     if (!obOpen) return;
     if (ev.key === "ArrowRight") { ev.preventDefault(); nextOb(); }
     else if (ev.key === "ArrowLeft") { ev.preventDefault(); prevOb(); }
     else if (ev.key === "Escape") { ev.preventDefault(); skipOb(); }
   });
-
   window.prOnboard152 = {
     open: function () { showOb(0); },
     go: function (i) { showOb(i); },
@@ -41197,7 +38706,6 @@ try {
     index: function () { return obIdx; },
     isOpen: function () { return obOpen; }
   };
-
   /* 첫 방문 1회 — 자동 스모크(webdriver) · ?skip_onboard=1 · 로그인한 기존 이용자는 건너뛴다. ?onboard=1 은 강제로 띄운다. */
   var OB_FORCED = param("onboard") === "1";
   function waitSplashThenShow152() {
@@ -41230,7 +38738,6 @@ try {
         .catch(function () { waitSplashThenShow152(); });
     } catch (e) { waitSplashThenShow152(); }
   }
-
   /* ═══════════════════════ ② 위치 권한 사전 안내 시트 ═══════════════════════ */
   var lpPending = null;
   var permState152 = "unknown";
@@ -41246,7 +38753,6 @@ try {
       }
     } catch (e) { permState152 = "unknown"; }
   })();
-
   function needLocPerm152() {
     if (storeGet(LP_KEY) === "1") return false;
     if (permState152 === "granted") return false;
@@ -41287,7 +38793,6 @@ try {
     open: openLocPerm152,
     pending: function () { return lpPending ? lpPending.kind : ""; }
   };
-
   /* 첫 나침반 탭도 브라우저 위치 팝업 전에 안내 시트를 한 번 먼저 거친다. */
   (function wrapAim152() {
     var orig = window.prAim66Tap;
@@ -41302,11 +38807,9 @@ try {
     w.__v152 = true;
     window.prAim66Tap = w;
   })();
-
   /* ═══════════════════════ ③ 올리기 2단계 정리 ═══════════════════════ */
   var tryItem152 = false;      /* [다음]을 실제로 눌렀을 때만 true */
   var lastStep152 = 0;
-
   function makeS2Head152() {
     var p2 = $("w79-step2");
     if (!p2 || $("v152-s2-head")) return;
@@ -41316,7 +38819,6 @@ try {
     h.innerHTML = '<h2 class="v152-s2-title">무엇을 보낼까요?</h2><p class="v152-s2-sub">간단히 적거나 아래 버튼을 눌러 보세요</p>';
     p2.insertBefore(h, p2.firstChild);
   }
-
   function fixQuickChips152() {
     var qi = $("v87-quickitems");
     var it = $("req-item");
@@ -41338,7 +38840,6 @@ try {
     var field = it.closest ? it.closest(".field") : null;
     if (field && qi.parentNode !== field) field.insertBefore(qi, it.nextSibling);
   }
-
   window.v152QuickItem = function (btn) {
     try {
       var key = btn && btn.getAttribute ? btn.getAttribute("data-cat") : "";
@@ -41360,7 +38861,6 @@ try {
       buzz152(8);
     } catch (e) {}
   };
-
   function syncChipsOn152() {
     var it = $("req-item");
     var v = it ? String(it.value || "").trim() : "";
@@ -41372,7 +38872,6 @@ try {
       b.classList.toggle("on", on);
     });
   }
-
   function syncToggle152() {
     var tog = $("v581-extra-toggle");
     var extra = $("v581-extra");
@@ -41386,7 +38885,6 @@ try {
     var exp = open ? "true" : "false";
     if (tog.getAttribute("aria-expanded") !== exp) tog.setAttribute("aria-expanded", exp);
   }
-
   function collapseExtra152() {
     var extra = $("v581-extra");
     var tog = $("v581-extra-toggle");
@@ -41403,7 +38901,6 @@ try {
       if (h) h.setAttribute("aria-expanded", "false");
     });
   }
-
   function hideWarn152() {
     var warn = $("v567-req-warn");
     if (!warn) return;
@@ -41419,7 +38916,6 @@ try {
     var hasItem = !!(it && String(it.value || "").trim());
     if (!(tryItem152 && !hasItem)) warn.classList.add("hidden");
   }
-
   function buildStep2_152() {
     var p2 = $("w79-step2");
     if (!p2) return;
@@ -41428,7 +38924,6 @@ try {
     fixQuickChips152();
     syncToggle152();
   }
-
   function onStepChanged152() {
     var st = Number(window.__w79Step) || 1;
     if (st === lastStep152) return;
@@ -41440,7 +38935,6 @@ try {
       buildStep2_152();
     }
   }
-
   (function wrapReqBarSync152() {
     var orig = window.reqBarSync;
     if (typeof orig !== "function" || orig.__v152) return;
@@ -41452,7 +38946,6 @@ try {
     w.__v152 = true;
     window.reqBarSync = w;
   })();
-
   (function wrapSubmit152() {
     var orig = window.submitFromBar;
     if (typeof orig !== "function" || orig.__v152) return;
@@ -41468,7 +38961,6 @@ try {
     w.__v152 = true;
     window.submitFromBar = w;
   })();
-
   (function wrapGoStep152() {
     var orig = window.w79GoStep;
     if (typeof orig !== "function" || orig.__v152) return;
@@ -41481,7 +38973,6 @@ try {
     w.__v152 = true;
     window.w79GoStep = w;
   })();
-
   document.addEventListener("input", function (e) {
     if (!e.target || e.target.id !== "req-item") return;
     tryItem152 = false;
@@ -41494,7 +38985,6 @@ try {
     if (t.closest("#v87-quickitems .v87-qi")) setTimeout(function () { tryItem152 = false; hideWarn152(); syncChipsOn152(); }, 0);
     if (t.closest("#v581-extra-toggle")) setTimeout(function () { syncToggle152(); }, 0);
   }, true);
-
   /* 상태가 바뀔 때마다 조용히 맞춘다(가벼운 확인). */
   function tick152() {
     try { buildStep2_152(); } catch (e) {}
@@ -41518,7 +39008,6 @@ try {
     }
   } catch (e) {}
 })();
-
 /* v4.5.159 — 공식 색 토큰 단일 진실 원천 + 지도 겹침/경로선/도착 핀 통일
    1) 색 토큰을 window.PR_COLOR_TOKENS_154로 노출 2) 숨긴 중복 반경 칩(m46-radius) 접근성 정리
    3) 지도 경로선 색은 prRouteColor()가 #032456 한 곳에서 내려줍니다(4곳 모두 weight 5 + 흰 외곽 2px). */
@@ -41535,7 +39024,6 @@ try {
   } catch (e) {}
   try { document.documentElement.setAttribute("data-color-unity", "154"); } catch (e) {}
 })();
-
 /* v4.5.159 — 대기업 디테일 마감 · 색 규칙 완성
    1) 홈·올리기 1단계 출발/도착 색 규칙 통일 — 미리보기 지도 경로선 #032456 + 흰 외곽 · 도착 핀 골드 + 네이비 1.5px 외곽선
    2) 상세 미니 지도(v135 SVG) 도착 말풍선 1.5px #032456 외곽선  3) 선택한 물건 배지 점 #032456
@@ -41577,7 +39065,6 @@ try {
   };
 })();
 
-
 /* v4.5.159 — 핀포인트 마감 4건
    1) 픽존 지도 선택 핀 딱 1개만 골드 말풍선 강조 (클릭·전환 때 sel 1개 유지)
    2) 하단 선택 카드 [상세 보기] 딥네이비 바탕 + 흰 글씨  3) [빠름] 배지 골드 강조
@@ -41591,7 +39078,6 @@ try {
     surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
   };
 })();
-
 /* v4.5.159 — 공유창·지도대청소·애플모션·화살표
    1) 지도 마커 겹침 분리 — 선택 핀 우선 · 출발/도착/내 위치/반경 칩/묶음 핀 회피 · 최소 간격 배치(--pp-ox/--pp-oy)
    2) 반경 칩 최상단 — Kakao overlay 1005 · Leaflet zIndexOffset 3000 (+ CSS 1200)
@@ -41605,7 +39091,6 @@ try {
     cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
     surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
   };
-
   /* ═══════════ 1) 지도 마커 겹침 분리 (반경 칩 · 출발/도착 · 내 위치 파란 점과 최소 간격) ═══════════ */
   var PAD157 = 4;
   var CAND157 = [
@@ -41616,12 +39101,10 @@ try {
     [-198, -32], [198, -32], [-198, 0], [198, 0], [-198, 32], [198, 32],
     [0, -128], [0, 128], [-66, -96], [66, -96], [-66, 96], [66, 96]
   ];
-
   function rectHit157(a, b, pad) {
     pad = pad || 0;
     return !(a.r + pad <= b.l || a.l >= b.r + pad || a.b + pad <= b.t || a.t >= b.b + pad);
   }
-
   window.prLayoutPins157 = function () {
     try {
       var tab = document.getElementById("tab-map");
@@ -41637,7 +39120,6 @@ try {
       if (cw < 40 || ch < 40) return false;
       var bodies = Array.prototype.slice.call(host.querySelectorAll(".pr-pin:not(.pp-cluster) .pp-body"));
       if (!bodies.length) return false;
-
       /* 피해야 할 것: 출발·도착 말풍선, 내 위치 파란 점, 반경 300m 칩, 묶음 핀 */
       var obstacles = [];
       Array.prototype.slice.call(host.querySelectorAll(".pr-bub, .pr-gps")).forEach(function (el) {
@@ -41657,7 +39139,6 @@ try {
         if (r.width < 2 || r.height < 2) return;
         obstacles.push({ l: r.left - hr.left, t: r.top - hr.top, r: r.right - hr.left, b: r.bottom - hr.top });
       });
-
       var pins = [];
       bodies.forEach(function (body) {
         var pinEl = body.closest ? body.closest(".pr-pin") : body.parentElement;
@@ -41678,7 +39159,6 @@ try {
         if (a.sel !== b.sel) return a.sel ? -1 : 1;
         return b.price - a.price;
       });
-
       var placed = obstacles.slice();
       function pinRect(p, ox, oy) {
         var s = p.sel ? 1.08 : 1;
@@ -41723,14 +39203,12 @@ try {
       return true;
     } catch (e) { return false; }
   };
-
   function scheduleLayout157() {
     try { window.prLayoutPins157(); } catch (e) {}
     try { setTimeout(window.prLayoutPins157, 60); } catch (e) {}
     try { setTimeout(window.prLayoutPins157, 340); } catch (e) {}
     try { setTimeout(window.prLayoutPins157, 820); } catch (e) {}
   }
-
   (function hookMap157() {
     var prev = window.renderMap;
     if (typeof prev === "function" && !prev.__v157) {
@@ -41755,7 +39233,6 @@ try {
     try { window.addEventListener("resize", function () { setTimeout(scheduleLayout157, 80); }); } catch (e) {}
     try { setTimeout(scheduleLayout157, 600); setTimeout(scheduleLayout157, 1800); } catch (e) {}
   })();
-
   /* ═══════════ 2) m46 하단 시트 — GPU translate3d 드래그 (height 고정 · velocity flick · rubber-band · 0.28s 스냅) ═══════════ */
   function syncExpanded157() {
     try {
@@ -41770,10 +39247,8 @@ try {
     if (_sh157 && window.MutationObserver) new MutationObserver(syncExpanded157).observe(_sh157, { attributes: true, attributeFilter: ["class"] });
     syncExpanded157();
   } catch (e) {}
-
   var snapTimer157 = 0;
   var drag157 = null;
-
   function m46Geom157() {
     var sheet = document.getElementById("m46-sheet");
     var tab = document.getElementById("tab-map");
@@ -41786,7 +39261,6 @@ try {
     if (!(He > Hc + 24)) He = Hc + 120;
     return { sheet: sheet, tab: tab, tabH: tabH, tabB: tabB, Hc: Hc, He: He, travel: Math.round(He - Hc) };
   }
-
   function invalidateMap157() {
     try {
       var lm = document.getElementById("leaflet-map");
@@ -41794,7 +39268,6 @@ try {
     } catch (e) {}
     try { setTimeout(scheduleLayout157, 30); } catch (e) {}
   }
-
   window.m46GripDown = function (ev) {
     try {
       if (!ev) return;
@@ -41814,11 +39287,9 @@ try {
       var startY = ev.clientY, startT = Date.now();
       var lastY = startY, lastT = startT, vel = 0, movedMax = 0, curDy = 0;
       drag157 = { sheet: sheet, travel: travel, startExpanded: startExpanded, y0: y0 };
-
       /* height 는 고정, transform: translate3d(0, Ypx, 0) 만 움직인다 */
       sheet.style.height = h0 + "px";
       sheet.classList.add("v157-dragging", "v157-fill");
-
       function apply(cy) {
         var dy = cy - startY;
         if (Math.abs(dy) > movedMax) movedMax = Math.abs(dy);
@@ -41866,7 +39337,6 @@ try {
         else if (Math.abs(vel) > 0.32) want = vel < 0;
         else want = progress >= 0.5;
         try { window.__v157Sheet = { vel: Math.round(vel * 1000) / 1000, progress: Math.round(progress * 100) / 100, moved: Math.round(movedMax), want: want, was: was, at: Date.now() }; } catch (e) {}
-
         if (want === was) {
           sheet.style.transform = "translate3d(0, " + curDy.toFixed(2) + "px, 0)";
           void sheet.offsetHeight;
@@ -41906,7 +39376,6 @@ try {
     } catch (e) {}
   };
 })();
-
 /* v4.5.159 — 홈·지도 중복 대청소 · 토스트 잘림·지도 핀 겹침 수정 · 탭바 정리
    1) 홈 상단 중복 3줄 숨김(CSS) · 도착지 라벨 건수 표기 제거 → 목록 머리 실제 N건과 100% 일치
    2) 지도 반경 넓힘 토스트 — 지도에서는 빈 카드와 같은 실제 반경 숫자(boundaryLabel)로 한 줄 표기
@@ -41920,7 +39389,6 @@ try {
     cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
     surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
   };
-
   /* 지도 출발·도착 말풍선과 내 위치 점이 서로 겹치지 않는지 실측 확인 */
   window.prPinSep158 = function () {
     try {
@@ -41940,7 +39408,6 @@ try {
       return !res.toGps && !res.fromGps && !res.fromTo;
     } catch (e) { return false; }
   };
-
   function watch158() { try { window.prPinSep158(); } catch (e) {} }
   try {
     var prevRender158 = window.renderMap;
@@ -41957,7 +39424,6 @@ try {
   } catch (e) {}
   try { setTimeout(watch158, 700); setTimeout(watch158, 1800); } catch (e) {}
 })();
-
 /*@@PR147:SCRIPT:142:@@*/
 /* v4.5.160 — 100억 시그니처 카드 판 (스쿨님 2026-12-23~24 확정 · 최소 변경)
    ① 홈 픽 카드: 왼쪽 68px 시그니처 썸네일 + 오른쪽 3줄 위계 (거리 · 올라온 시간 · 출발 → 도착)
@@ -41967,7 +39433,6 @@ try {
 (function () {
   "use strict";
   window.__v160Sig = true;
-
   function esc160(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -41990,7 +39455,6 @@ try {
     } catch (e2) {}
     return null;
   }
-
   /* ── ① 시그니처 썸네일 종류: 한 손 / 두 손 / 차량 / 차량·수평 ── */
   function kg160(c) {
     var kg = n160(c && c.weight_kg);
@@ -42035,7 +39499,6 @@ try {
     car: '<svg class="v160-svg" viewBox="0 0 32 32" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M4.2 19.8v-4.6l2.5-.9 2.8-4.5h9.3l3.4 4.6 4.6.8a1.5 1.5 0 0 1 1.2 1.5v3.1"/><path d="M12.6 10.1v4.2M19.9 10.1l2.7 4.2"/><circle cx="10" cy="20.1" r="2.3" fill="#F4F6F8"/><circle cx="22.4" cy="20.1" r="2.3" fill="#F4F6F8"/></svg>'
   };
   var BOLT_SVG = '<svg class="v160-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 2.8 5.8 13.2h4.3L9.8 21.2 18.2 10.4h-4.6Z"/></svg>';
-
   /* ── ② 배지 · 담음 N · 올라온 시간 ── */
   function isFast160(c) { return !!(c && (n160(c.flash) || n160(c.fast_run) || n160(c.urgent))); }
   function target160(c) { var t = n160(c && c.fast_target_min); if (t > 0) return t; return isFast160(c) ? 15 : 0; }
@@ -42101,7 +39564,6 @@ try {
     } catch (e3) {}
     return '<span class="v151-mtxt">' + (bits || "주변 픽") + '</span>' + via;
   }
-
   /* ── ① 카드 장식 (v151 초슬림 카드 위에 썸네일 · 3줄 · 배지 · 담음 N을 얹는다) ── */
   function cardId160(card) {
     try {
@@ -42153,7 +39615,7 @@ try {
         var r = l3.querySelector(".v160-r");
         if (!r) { r = document.createElement("span"); r.className = "v160-r"; l3.appendChild(r); }
         var b = badge160(c);
-        /* v4.5.170 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
+        /* v4.5.171 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
            data-sig 와 다를 때만 한 번 쓰고, 같으면 DOM을 절대 다시 그리지 않는다. */
         var rh = badgeHtml160(b);
         if (r.getAttribute("data-sig") !== rh) {
@@ -42176,7 +39638,6 @@ try {
     } catch (e) {}
   }
   window.prDeco160 = decoAll160;
-
   try {
     var _rc160 = window.renderCalls;
     if (typeof _rc160 === "function" && !_rc160.__v160) {
@@ -42193,7 +39654,6 @@ try {
       window.renderCalls = wrap160;
     }
   } catch (e) {}
-
   /* ── ③ 번개픽 500m · 목표 시간 가드 (클라) ── */
   function dist160(c) {
     try { var d = (typeof window.prDist100 === "function") ? window.prDist100(c) : null; if (d && d.m) return d.m; } catch (e) {}
@@ -42226,11 +39686,9 @@ try {
     return "";
   }
   window.v160FastBlock = fastBlock160;
-
   function guardIcon160() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.4v5.4"/><path d="M12 16.4h.01"/></svg>';
   }
-
   /* ── ④ 진행중 픽 — 누르면 '알림 받기' 팝업 ── */
   var progId160 = "";
   function ensureProgress160() {
@@ -42272,7 +39730,6 @@ try {
     } catch (e) {}
     try { showToast("알림 받을게요 · 픽업 전 취소되면 바로 알려드려요", "honey", 2600); } catch (e2) {}
   };
-
   /* ── ② 담음 N — 담기/빼기 순간 서버 카운트에 반영 ── */
   function sendBag160(id, on) {
     if (!id) return;
@@ -42288,7 +39745,6 @@ try {
     } catch (e) {}
   }
   window.v160SendBag = sendBag160;
-
   /* ── ③④ 상세 시트 · 수락 시트 장식 ── */
   function runUid160(c) { try { return String(window.__v135Cur || c.id || ""); } catch (e) { return String(c.id || ""); } }
   function enhanceSheet160(id) {
@@ -42362,7 +39818,6 @@ try {
       }
     } catch (e4) {}
   }
-
   /* 수락 확인 시트(출발할까요?) — 픽러너 고지 1줄 + 늦을 수단이면 출발 버튼 차단 */
   function syncDepart160() {
     try {
@@ -42398,7 +39853,6 @@ try {
     } catch (e2) {}
   }
   window.prSyncDepart160 = syncDepart160;
-
   /* ── 기존 흐름 래핑 (원래 동작은 그대로, 가드·장식만 얹는다) ── */
   try {
     var _open160 = window.openCallSheet;
@@ -42419,7 +39873,6 @@ try {
       window.openCallSheet = wOpen160;
     }
   } catch (e) {}
-
   try {
     var _v135acc160 = window.v135Accept;
     if (typeof _v135acc160 === "function" && !_v135acc160.__v160) {
@@ -42435,7 +39888,6 @@ try {
       window.v135Accept = wAcc160;
     }
   } catch (e) {}
-
   try {
     var _accSheet160 = window.acceptFromSheet;
     if (typeof _accSheet160 === "function" && !_accSheet160.__v160) {
@@ -42451,7 +39903,6 @@ try {
       window.acceptFromSheet = wAccSheet160;
     }
   } catch (e) {}
-
   try {
     var _ask160 = window.askDepartPick;
     if (typeof _ask160 === "function" && !_ask160.__v160) {
@@ -42471,7 +39922,6 @@ try {
       window.askDepartPick = wAsk160;
     }
   } catch (e) {}
-
   try {
     var _acc160 = window.acceptCall;
     if (typeof _acc160 === "function" && !_acc160.__v160) {
@@ -42487,7 +39937,6 @@ try {
       window.acceptCall = wAccCall160;
     }
   } catch (e) {}
-
   try {
     var _confDep160 = window.confirmDepart;
     if (typeof _confDep160 === "function" && !_confDep160.__v160) {
@@ -42506,7 +39955,6 @@ try {
       window.confirmDepart = wConfDep160;
     }
   } catch (e) {}
-
   try {
     var _setDT160 = window.setDepartTransit;
     if (typeof _setDT160 === "function" && !_setDT160.__v160) {
@@ -42520,7 +39968,6 @@ try {
       window.setDepartTransit = wSetDT160;
     }
   } catch (e) {}
-
   try {
     var _v135bag160 = window.v135Bag;
     if (typeof _v135bag160 === "function" && !_v135bag160.__v160) {
@@ -42537,7 +39984,6 @@ try {
       window.v135Bag = wBag160;
     }
   } catch (e) {}
-
   /* ── 감시 타이머: 카드 장식 · 상세/수락 시트 가드 ── */
   function tick160() {
     try {
@@ -42570,14 +40016,12 @@ try {
   setTimeout(decoAll160, 1500);
   setTimeout(decoAll160, 2600);
   setInterval(tick160, 450);
-
   /* 색 통일 토큰 160 */
   try {
     if (window.PR_COLOR_TOKENS_159) window.PR_COLOR_TOKENS_160 = window.PR_COLOR_TOKENS_159;
     document.documentElement.setAttribute("data-color-unity", "160");
   } catch (e) {}
 })();
-
 /*@@PR147:SCRIPT:144:@@*/
 /* v4.5.161 — 홈 픽 카드 3줄 · 가방 표시 · 배지 4색 · 두 손 SVG · 숫자 자간 · 지도 빈 시트 · 탭 재탭 · 예시 보기 (스쿨님 2026-12-24 확정 · 최소 변경)
    ① 카드 장식 보강: 메타 순서(출발→도착·거리·시간) · 두 손 SVG 교체 · 오른쪽 아래 가방 SVG+숫자(읽기 전용)
@@ -42618,10 +40062,8 @@ try {
   function inBag161(id) {
     try { return (typeof courseBasket !== "undefined" && courseBasket && courseBasket.indexOf(id) >= 0); } catch (e) { return false; }
   }
-
   /* ── ① 두 손: 큰 택배 상자 + 아래에서 두 손바닥이 받치는 단색 선 SVG (C자 고리 제거) ── */
   var TWO_SVG161 = '<svg class="v160-svg" viewBox="0 0 32 32" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><rect x="9.2" y="6.2" width="13.6" height="11.8" rx="1.6"/><path d="M9.4 10.4h13.2M16 6.4v3.8"/><path d="M2.9 22.6c0-2 1.6-3.6 3.6-3.6h5.1c1.6 0 2.9 1.3 2.9 2.9v.7c0 2-1.6 3.6-3.6 3.6H6.5a3.6 3.6 0 0 1-3.6-3.6Z"/><path d="M5.2 19.2v-2.6M7.8 19.2v-3M10.4 19.2v-2.6"/><path d="M29.1 22.6c0-2-1.6-3.6-3.6-3.6h-5.1c-1.6 0-2.9 1.3-2.9 2.9v.7c0 2 1.6 3.6 3.6 3.6h4.4a3.6 3.6 0 0 0 3.6-3.6Z"/><path d="M26.8 19.2v-2.6M24.2 19.2v-3M21.6 19.2v-2.6"/></svg>';
-
   /* ── ② 가방 SVG + 숫자 (안 담음: 연회색 선 / 내가 담음: 네이비 채움) ── */
   var BAG_OUT161 = '<svg class="v161-bag-svg" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l1 10.2a1.9 1.9 0 0 1-1.9 2.1H6.5a1.9 1.9 0 0 1-1.9-2.1l1-10.2Z"/><path d="M9 8.2V6.5a3 3 0 0 1 6 0v1.7"/></svg>';
   var BAG_IN161 = '<svg class="v161-bag-svg" viewBox="0 0 24 24" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l1 10.2a1.9 1.9 0 0 1-1.9 2.1H6.5a1.9 1.9 0 0 1-1.9-2.1l1-10.2Z" fill="#032456"/><path d="M9 8.2V6.5a3 3 0 0 1 6 0v1.7"/></svg>';
@@ -42629,7 +40071,6 @@ try {
     var cnt = Math.max(0, Math.round(Number(n) || 0));
     return (inBag ? BAG_IN161 : BAG_OUT161) + '<b class="v161-bag-n">' + cnt + '</b>';
   };
-
   function decoCard161(card) {
     try {
       if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
@@ -42637,7 +40078,6 @@ try {
       var id = cardId161(card);
       var c = findCall161(id);
       if (!c) return;
-
       /* 두 손 SVG 교체 */
       if (card.getAttribute("data-kind") === "two") {
         var thumb = card.querySelector(".v160-thumb");
@@ -42651,7 +40091,6 @@ try {
           }
         }
       }
-
       /* 메타 순서: 출발 → 도착 · 거리 · 시간 */
       var meta = card.querySelector(".v151-meta");
       var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
@@ -42677,10 +40116,8 @@ try {
           mtxt.setAttribute("data-order161", "1");
         }
       }
-
-      /* v4.5.170 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
+      /* v4.5.171 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
          매 260ms 삭제 → MutationObserver → 배지 전체 재삽입으로 이어지던 무한 루프를 끊는다. */
-
       /* 오른쪽 아래 가방 SVG + 숫자 (읽기 전용 · 카드 탭 = 상세 열림) */
       var bagEl = card.querySelector(".v161-bag");
       if (!bagEl) {
@@ -42723,7 +40160,6 @@ try {
       window.renderCalls = wrap161;
     }
   } catch (e) {}
-
   /* ── ③ 픽존 지도 빈 시트(P0) — 픽 0건이면 빈 카드 끝까지만 낮게 + 진입 시 높이 리셋 ── */
   var empty161 = null;
   function mapVisible161() {
@@ -42814,7 +40250,6 @@ try {
       window.renderMap = rm161;
     }
   } catch (e) {}
-
   /* 지도 탭 진입 시: 이전 드래그 높이 리셋 + relayout/invalidateSize · 재탭 시: 내 위치 복귀 + 새로고침 */
   try {
     var _sw161 = window.switchTab;
@@ -42845,7 +40280,6 @@ try {
       window.switchTab = sw161;
     }
   } catch (e) {}
-
   /* ── ④ 하단 탭 재탭: 픽 잡기 = 맨 위로(기존 v79) + 새로고침 ── */
   var callsWas161 = false;
   try {
@@ -42861,7 +40295,6 @@ try {
       }, false);
     }
   } catch (e) {}
-
   /* ── ⑤ [예시 보기] — 현재 반경에서 예시 픽 0건이면 반경 전체로 넓혀 바로 보여 드린다 ── */
   try {
     var _tog161 = window.v594ToggleExamples;
@@ -42899,20 +40332,17 @@ try {
       window.v594ToggleExamples = tg161;
     }
   } catch (e) {}
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { decoAll161(); } catch (e) {} });
   else { try { decoAll161(); } catch (e) {} }
   setTimeout(decoAll161, 350);
   setTimeout(decoAll161, 900);
   setInterval(function () { try { if (document.body && !document.body.classList.contains("req-on")) decoAll161(); } catch (e) {} }, 260);
-
   /* 색 통일 토큰 161 */
   try {
     if (window.PR_COLOR_TOKENS_160) window.PR_COLOR_TOKENS_161 = window.PR_COLOR_TOKENS_160;
     document.documentElement.setAttribute("data-color-unity", "161");
   } catch (e) {}
 })();
-
 /*@@PR147:SCRIPT:146:@@*/
 /* v4.5.162 — 가방 시그니처 썸네일 · 카드 3줄 위계 · 눈 아이콘 · 노랑 1포인트 · 자동입력 수정
    · 경로선 곡선 · 이동수단 순서/화살표 ↑ · 드롭다운 모션 · 탭 페이드 · 재탭 가드 · 주소 정리
@@ -42920,7 +40350,6 @@ try {
 (function () {
   "use strict";
   window.__v162 = true;
-
   function byId(id) { return document.getElementById(id); }
   function esc162(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -42948,7 +40377,6 @@ try {
       return card.getAttribute("data-cid") || "";
     } catch (e) { return ""; }
   }
-
   /* ══ ① 썸네일 SVG 패밀리 — 차분한 먹색 #333D4B · stroke 1.8 · round ══
      한 손 = 가방 1개 · 두 손 = 가방 2개 나란히 · 차량(·수평) = 자동차 */
   var SVG162 = {
@@ -42959,7 +40387,6 @@ try {
   /* 오른쪽 아래 — 연회색 #8B95A1 눈 선 SVG (읽기 전용) */
   var EYE162 = '<svg class="v162-eye-svg" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M2.7 12S6.1 5.9 12 5.9 21.3 12 21.3 12 17.9 18.1 12 18.1 2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   window.v162EyeSvg = EYE162;
-
   function decoCard162(card) {
     try {
       if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
@@ -42982,7 +40409,7 @@ try {
       /* 2줄 메타: 출발 → 도착 · 여기서 100m (올라온 시간 삭제) */
       var meta = card.querySelector(".v151-meta");
       var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
-      /* v4.5.170 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
+      /* v4.5.171 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
          처리한 mtxt에는 data-order162=1을 남기고, 거리가 늦게 붙으면 meta data-sig160이 바뀌며 mtxt가 새로 그려진다. */
       if (mtxt && mtxt.getAttribute("data-order162") !== "1" && !mtxt.querySelector(".v162-here") && !mtxt.querySelector(".v162-dist")) {
         var fromEl = mtxt.querySelector(".v151-from");
@@ -43084,7 +40511,6 @@ try {
       window.renderCalls = wrap162;
     }
   } catch (e) {}
-
   /* ══ ② [P0 801] 픽 올리기 1단계 빈 입력칸에서 [글 붙여넣기] 탭 — 자판 강제 호출 금지 ══ */
   try {
     var _l53go162 = window.line53Go;
@@ -43105,7 +40531,6 @@ try {
       window.line53Go = w53;
     }
   } catch (e) {}
-
   /* ══ ③ 지도 경로선 — 출발 → 도착 두 점만 부드러운 곡선(arc) · 내 위치 점 분리 ══ */
   function distM162(a, b) {
     try { if (typeof gpsDistanceM === "function") return gpsDistanceM(a[0], a[1], b[0], b[1]); } catch (e) {}
@@ -43180,7 +40605,6 @@ try {
   try {
     if (typeof window.renderKakaoMini === "function" && !window.renderKakaoMini.__v162) window.renderKakaoMini = noGps162(window.renderKakaoMini);
   } catch (e) {}
-
   /* 상세·전체 지도 간이 SVG( buildMap135 ) — 내 위치→출발 점선 제거 + 출발→도착 곡선 교체 */
   function svgNS162(tag) { return document.createElementNS("http://www.w3.org/2000/svg", tag); }
   function arcifySvg162() {
@@ -43239,7 +40663,8 @@ try {
     if (!tab) return;
     var near = false;
     try {
-      if (typeof myRoute !== "undefined" && myRoute && myRoute.from && myRoute.to) {
+      /* v4.5.171 — 내 주변 픽 탭에서는 경로 핀이 없으니 내 위치 파란 점을 절대 숨기지 않는다 */
+      if ((window.__mapSheetTab || "near") === "route" && typeof myRoute !== "undefined" && myRoute && myRoute.from && myRoute.to) {
         var f = (typeof gpsFix === "function") ? gpsFix() : null;
         if (f && f.lat != null) {
           var a = geoForPlace(myRoute.from), b = geoForPlace(myRoute.to);
@@ -43249,7 +40674,6 @@ try {
     } catch (e) {}
     if (tab.classList.contains("v162-gps-near") !== near) tab.classList.toggle("v162-gps-near", near);
   }
-
   /* ══ ④ 지도 이동수단 드롭다운 — 도보 → 자동차 → 대중교통 → 오토바이 → 자전거 ══ */
   var MODE_ORDER162 = ["walk", "car", "transit", "moto", "bike"];
   function reorderModePop162() {
@@ -43287,7 +40711,6 @@ try {
       window.toggleKrDD = wkr;
     }
   } catch (e) {}
-
   /* 809 — 지도 이동수단 드롭다운이 위로 열리면(드롭업) 버튼 화살표 180° 회전 */
   function syncDropup162() {
     var btn = byId("m46-mode"), pop = byId("m46-mode-pop");
@@ -43303,7 +40726,6 @@ try {
     }
     if (btn.classList.contains("v162-dropup") !== (open && up)) btn.classList.toggle("v162-dropup", open && up);
   }
-
   /* 드롭다운 닫힘 0.15s 페이드아웃 — hidden 이 붙는 순간 잠깐 붙잡아 재생 */
   var reduce162 = false;
   try { reduce162 = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
@@ -43326,7 +40748,7 @@ try {
             pop.classList.remove("v162-pop-out");
             pop.classList.add("hidden");
             pop.__v162Closing = false;
-          }, 150);
+          }, 240);   /* v4.5.171 — 닫힘 실크 모션 0.24s 와 동기화 */
         }
       });
       mo.observe(pop, { attributes: true, attributeFilter: ["class"] });
@@ -43337,7 +40759,6 @@ try {
     watchPop162(byId("sort-pop"));
     watchPop162(byId("m46-mode-pop"));
   }
-
   /* ══ ⑤ [810] 픽존 지도 탭 재탭 — 900ms 쿨타임 · 이미 내 위치 50m 안이면 토스트·시트 리셋 금지 ══ */
   var lastMapReTap162 = 0;
   try {
@@ -43387,7 +40808,6 @@ try {
       window.switchTab = sw162;
     }
   } catch (e) {}
-
   /* ══ ⑥ 역지오코딩 주소 영문 찌꺼기 필터 ('1033 Wee 28828' → '1033') ══ */
   function cleanAddr162(s) {
     return String(s || "").replace(/\s+/g, " ").trim().split(" ").filter(function (t) {
@@ -43412,7 +40832,6 @@ try {
       window.af75LeafletRev = wrev;
     }
   } catch (e) {}
-
   /* ══ 감시 타이머 ══ */
   function tick162() {
     try { if (document.body && !document.body.classList.contains("req-on")) decoAll162(); } catch (e) {}
@@ -43428,14 +40847,12 @@ try {
   setTimeout(tick162, 900);
   setTimeout(tick162, 1800);
   setInterval(tick162, 260);
-
   /* 색 통일 토큰 162 */
   try {
     if (window.PR_COLOR_TOKENS_161) window.PR_COLOR_TOKENS_162 = window.PR_COLOR_TOKENS_161;
     document.documentElement.setAttribute("data-color-unity", "162");
   } catch (e) {}
 })();
-
 /*@@PR147:SCRIPT:148:@@*/
 /* v4.5.163 — 2톤 입체 썸네일 · 금액 왼쪽 칼정렬 · 경유 한 줄 · 초대 혜택 안심이용료 3회 무료
    (기존 승인 화면·기능은 그대로 두고 이번 판의 확정 4건만 반영) */
@@ -43465,7 +40882,6 @@ try {
     document.documentElement.setAttribute("data-color-unity", "163");
   } catch (e) {}
 })();
-
 /* v4.5.164 — 최종 색 시스템(무채색 90% · 시그니처 노랑 9% · 포인트 1%) + 구글 설정 스타일 파스텔 원형 아이콘
    · 색은 app.v45164.css 끝의 v4.5.164 블록이 담당 · 기능·배치·손맛·애플 유리 탭바 0줄 변경 */
 (function () {
@@ -43476,10 +40892,9 @@ try {
     document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
 })();
-
-/* v4.5.170 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.171 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45170.css 끝의 v4.5.170 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45171.css 끝의 v4.5.171 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
   "use strict";
   window.__v165 = true;
@@ -43487,9 +40902,7 @@ try {
     if (window.PR_COLOR_TOKENS_164) window.PR_COLOR_TOKENS_165 = window.PR_COLOR_TOKENS_164;
     document.documentElement.setAttribute("data-color-unity", "166");
   } catch (e) {}
-
   function gv(id) { return document.getElementById(id); }
-
   /* ── ① + 올리기 2단 카드 메뉴 — 일반 픽 올리기 / 기프트픽 (기존 3단계 마법사 진입은 그대로) ── */
   window.v165OpenPlusMenu = function () {
     var m = gv("v165-plus");
@@ -43513,7 +40926,6 @@ try {
       if (typeof window.openStart89 === "function") window.openStart89();
     } catch (e) {} finally { window.__v165FromMenu = false; }
   };
-
 
   /* ⑤ + 올리기 2단 카드 메뉴 · 환불·출금 안내 시트 마크업 (전송 HTML 경량 유지 — 스크립트로 부착) */
   try {
@@ -43540,7 +40952,6 @@ try {
     </div>
   </div>
 </div>
-
 <!-- v4.5.166 환불·출금 안내 시트 -->
 <div id="v165-refund-guide" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('v165-refund-guide')">
   <div class="modal-sheet">
@@ -43558,17 +40969,14 @@ try {
     </div>
   </div>
 </div>
-
 `);
     }
   } catch (e) {}
-
   /* ── ② 환불·출금 안내 시트 ── */
   window.v165RefundGuide = function () {
     var m = gv("v165-refund-guide");
     if (m) m.classList.remove("hidden");
   };
-
   /* ── ③ [금액 올리기] 뒤 내 픽 카드·알약 숫자도 바로 새로 그리기 ── */
   try {
     if (typeof window.boostReoffer === "function" && !window.boostReoffer.__v165) {
@@ -43582,27 +40990,23 @@ try {
       window.boostReoffer = wb165;
     }
   } catch (e) {}
-
   /* ── ④ Esc로 + 올리기 메뉴 닫기 ── */
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") { try { window.v165ClosePlusMenu(); } catch (e) {} }
   });
 })();
-
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.170 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   v4.5.171 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
    (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   try { window.__v166 = true; } catch (e) {}
   try { document.documentElement.setAttribute("data-color-unity", "166"); } catch (e) {}
-
   /* ── ④ 도착 예정 15분 범위 + 지연 알림 조절기 [- ] 5분 [ + ] [알림 보내기] (0~30분·5분 단위) ── */
   window.__v166EtaDelay = window.__v166EtaDelay || {};
   window.__v166DelaySel = window.__v166DelaySel || {};
   window.__v166DelaySent = window.__v166DelaySent || {};
-
   function v166Toast166(msg, kind, ms) {
     try { if (typeof window.showToast === "function") { window.showToast(msg, kind || "fast", ms || 2400); return; } } catch (e) {}
     try { if (typeof window.toast === "function") window.toast(msg, kind || "fast", ms || 2400); } catch (e2) {}
@@ -43641,7 +41045,6 @@ try {
     if (c) { try { var e = etaInfo(c); return { raw: Number(e.rawBaseTs) || Date.now(), c: c }; } catch (e0) {} }
     return { raw: Date.now(), c: null };
   }
-
   window.v166DelayBarHtml = function (c) {
     var cid = String(c.id).replace(/[^a-zA-Z0-9_\-]/g, "");
     return '<div class="v166-dl-top">' +
@@ -43655,7 +41058,6 @@ try {
       '</div>' +
       '<div class="v166-dl-state" id="v166-dl-state" aria-live="polite"></div>';
   };
-
   window.v166DelaySync = function (cid) {
     var cidS = String(cid || "");
     var val = delayPick_166(cidS);
@@ -43682,7 +41084,6 @@ try {
     if (minusBtn) minusBtn.disabled = (val <= 0);
     if (plusBtn) plusBtn.disabled = (val >= 30);
   };
-
   window.v166DelayStep = function (cid, delta) {
     var cidS = String(cid || "");
     var cur = delayPick_166(cidS);
@@ -43692,7 +41093,6 @@ try {
     try { buzz(8); } catch (e) {}
     window.v166DelaySync(cidS);
   };
-
   window.v166DelaySend = async function (cid, btn) {
     if (window.__v166Sending) return;
     var cidS = String(cid || "");
@@ -43731,9 +41131,8 @@ try {
     }
   };
 })();
-
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.170 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.171 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    (CSS 중심 판: 기존 승인 화면·기능·흐름은 그대로 두고, 바뀐 탭바 높이에 맞춰 탭 알약 위치만 다시 잡습니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -43749,10 +41148,9 @@ try {
   } catch (e) {}
 })();
 
-
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.170 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
-   (곡선·시간은 app.v45170.css 끝의 v4.5.170 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
+   v4.5.171 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
+   (곡선·시간은 app.v45171.css 끝의 v4.5.171 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -43765,9 +41163,8 @@ try {
   } catch (e) {}
 })();
 
-
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.170 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
+   v4.5.171 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
    (v160·v161·v162·v85·v151·v595·v118 장식이 서로 지우고 다시 넣던 반복을 끊음 · 색·모션·배치 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -43776,9 +41173,8 @@ try {
   try { document.documentElement.setAttribute("data-color-unity", "169"); } catch (e) {}
 })();
 
-
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.170 — 픽 상세 시트 스크롤 끊김 수정
+   v4.5.171 — 픽 상세 시트 스크롤 끊김 수정
    (bindSheetSwipe 가 .modal-sheet.scrollTop 대신 터치 지점에서 찾은 실제 스크롤 영역(#call-sheet-body 등)을 판정 ·
     스크롤이 내려가 있으면 닫기 드래그를 시작하지 않음 · 색·모션·배치·문구 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
@@ -43786,4 +41182,15 @@ try {
   "use strict";
   try { window.__v170 = true; } catch (e) {}
   try { document.documentElement.setAttribute("data-color-unity", "170"); } catch (e) {}
+})();
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.171 — 8대 디테일 개편
+   (알림 3단 선택 · 번개픽 배지 폭 · 무문구 12갈래 스피너 · 드롭다운 실크 모션 ·
+    상세 마감·신뢰 아이콘 톤 · 탭 스르륵 · 실도로 경로 · 슬림 드롭업)
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  try { window.__v171 = true; } catch (e) {}
+  try { document.documentElement.setAttribute("data-color-unity", "171"); } catch (e) {}
 })();
