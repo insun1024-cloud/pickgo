@@ -50,14 +50,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45169") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45170") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45169") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45170") format("woff2");
   }
   
 
@@ -21536,7 +21536,7 @@ body.req-on .req-bar .rb-go.off, body.req-on .req-bar .rb-go[aria-disabled="true
 
 
 #call-sheet .modal-sheet { display: flex !important; flex-direction: column !important; max-height: 90dvh !important; }
-#call-sheet-body { overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; }
+#call-sheet-body { overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; overscroll-behavior-y: contain !important; }
 #call-sheet-body .sh-thumb { display: none !important; }
 #call-sheet-body .sh-thumb.v85-real { display: block !important; }
 #call-sheet-body .sheet-hero { padding-left: 0 !important; padding-right: 0 !important; align-items: flex-start !important; }
@@ -28224,7 +28224,7 @@ body:has(#tab-map:not(.hidden)):not(.v85-sheet-open):not(.v85-modal-open) #toast
   transform: rotate(180deg) !important;
 }
 
-/* ── ⑥ 메인 탭 전환 — v4.5.169 애플 iOS 실크 슬라이드업 (단일 규칙 · GPU translate3d(0, 16px, 0) → translate3d(0, 0, 0) + opacity · 0.62s cubic-bezier(0.32, 0.72, 0, 1)) ── */
+/* ── ⑥ 메인 탭 전환 — v4.5.170 애플 iOS 실크 슬라이드업 (단일 규칙 · GPU translate3d(0, 16px, 0) → translate3d(0, 0, 0) + opacity · 0.62s cubic-bezier(0.32, 0.72, 0, 1)) ── */
 @keyframes prPageSlideUp {
   from { opacity: 0; transform: translate3d(0, 16px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -28769,7 +28769,7 @@ button.il-copy, .il-copy,
    v4.5.164 끝
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ═══ v4.5.169 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
+/* ═══ v4.5.170 — 탭 슬라이드업 복구 · 홈 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 · 계좌 등록 모달 · 내 픽 알약 · + 올리기 2단 메뉴 ═══ */
 
 /* ① 홈 픽 잡기 — 본문·거리 무채색, 핵심 상태 배지만 연한 틴트 + 쨍한 글씨 (연민트·연녹·진녹 0%) */
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card .v151-meta .v151-mtxt .v162-dist { font-weight: 600 !important; }
@@ -28896,7 +28896,7 @@ button.il-copy, .il-copy,
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.169 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 도착 범위와 지연 알림
+   v4.5.170 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 도착 범위와 지연 알림
    · 100%·1000% 확대 선명도(반투명 글씨·정지 레이어·필터 제거)
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -29043,10 +29043,10 @@ html { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: 
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.169 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.170 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ① 메인 탭 전환 — v4.5.169 실크 슬라이드업 교체(translate3d 16px · 0.62s cubic-bezier(0.32, 0.72, 0, 1)) · 종료 뒤 정지 상태 선명도 유지 */
+/* ① 메인 탭 전환 — v4.5.170 실크 슬라이드업 교체(translate3d 16px · 0.62s cubic-bezier(0.32, 0.72, 0, 1)) · 종료 뒤 정지 상태 선명도 유지 */
 .app-main > section.page-in,
 .app-main > section.v129-tab-r,
 .app-main > section.v129-tab-l {
@@ -29154,7 +29154,7 @@ html { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: 
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.169 — 애플 iOS 실크 모션 (탭 전환 · 하단 탭바 알약)
+   v4.5.170 — 애플 iOS 실크 모션 (탭 전환 · 하단 탭바 알약)
    단일 곡선 cubic-bezier(0.32, 0.72, 0, 1) · 탭 전환 0.62s / 16px · 알약 0.52s · 종료 뒤 선명도 유지
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -29185,3 +29185,5 @@ html { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: 
   .app-main > section.page-in, .app-main > section.v129-tab-r, .app-main > section.v129-tab-l { animation: none !important; }
   .tabbar .tab-pill, .tabbar #tab-pill.tab-pill, .tabbar #tab-pill.v107-tab-pill, .tabbar #tab-pill.v107-tab-pill.on { transition: none !important; animation: none !important; }
 }
+
+/* ═══ v4.5.170 — 픽 상세 시트 스크롤 끊김 수정: #call-sheet-body overscroll-behavior-y: contain (실제 스크롤 영역은 #call-sheet-body · .modal-sheet 는 overflow:hidden 유지) ═══ */
