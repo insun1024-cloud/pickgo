@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.172"
+APP_VERSION = "4.5.173"
 
 # v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
 #   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
@@ -1644,7 +1644,8 @@ AI_RULE_TOPICS = (
      "요금은 심부름비(최소 3,400원 · 맡기는 분이 정함) + 안심이용료 500원 = 총 3,900원부터예요.\n"
      "· 거리 할증(심부름비): 500m~1km 3,500원 · 1~2km 4,000원 · 2~3km 5,000원 · 3km 이상 6,000원부터(500m마다 +500원) — 요청자 부담은 여기에 안심이용료 500원을 더해 4,000 · 4,500 · 5,500 · 6,500원부터\n"
      "· 픽러너 수수료는 심부름비의 11%(10원 단위 반올림) — 3,400원이면 수수료 374원 · 실수령 3,030원 · 5,000원이면 550원 · 4,450원\n"
-     "· 번개픽 +1,000원(픽러너 +800원) · 비·눈 팁은 맡기는 분이 선택해요. 물건값은 픽런이 받지 않아요."),
+     "· 긴급 할증: 패스트런 · 급해요 +1,000원(맨 위 우선 노출) · 번개픽 +1,000원(픽러너 +800원 추가 지급) / 오늘 중·내일 중은 긴급 할증 없음\n"
+     "· 비·눈 팁은 맡기는 분이 선택해요. 물건값은 픽런이 받지 않아요."),
     ("정산", ("정산", "입금", "출금", "받을", "돈 들어", "수령", "계좌"),
      "맡기는 분이 [픽 받았어요]를 누르면 바로 정산돼요.\n"
      "· 요청자가 이의 없이 완료사진 2컷(문 앞 호수 포함 1컷·건물 입구 1컷) 확인 후 2시간 지난 경우에만 자동 확정\n"
@@ -1893,7 +1894,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v172";
+const CACHE_NAME = "pickrun-shell-v173";
 const SHELL = [
   "/",
   "/terms",
@@ -2014,7 +2015,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45172"
+SEED_VERSION = "45173"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -2401,6 +2402,15 @@ SEED_TEXT_4578 = {
     "call_seed_7": "반찬 3팩 보냉 봉투",
     "call_seed_8": "초등 준비물 문구점 픽업",
 }
+
+# v4.5.173 P0-8 — 예시 픽 id 접두어. call_pungmu_*(풍무동 고정 테스트 픽 5건)도 예시 픽으로 단일화합니다.
+DEMO_CALL_PREFIXES = ("call_seed_", "call_pungmu_")
+
+
+def is_demo_call_id(cid):
+    """v4.5.173 P0-8 — 예시 픽 여부 단일 판정(서버 demo 플래그·만료 제외·심사 계정 필터가 모두 이 기준)."""
+    return str(cid or "").startswith(DEMO_CALL_PREFIXES)
+
 
 # v4.5.62 (e) 풍무동 실사용 테스트 픽 5건 — 예시(call_seed_*)가 아닌 실제 접수 픽입니다.
 # Render가 재배포되어 SQLite가 새로 만들어져도 이 5건은 자동으로 다시 들어가,
@@ -3594,7 +3604,7 @@ def serialize_calls(conn, uid=None):
         if blocked_ids and d.get("status") == "open" and d.get("owner_id") in blocked_ids:
             continue
         # v4.5.94 심사 계정은 예시 픽(call_seed_*)을 빼고 실제 거래만 봅니다.
-        if uid in REVIEW_UIDS and str(d.get("id") or "").startswith("call_seed_"):
+        if uid in REVIEW_UIDS and is_demo_call_id(d.get("id")):
             continue
         # 진행 중인 남의 픽은 위 쿼리에서 이미 빠지지만, 한 번 더 상태로 확인합니다.
         if d.get("status") != "open" and uid and d.get("owner_id") != uid and d.get("picker_id") != uid:
@@ -3605,7 +3615,7 @@ def serialize_calls(conn, uid=None):
         d["expired"] = 0
         # v4.5.62 풍무동 고정 테스트 픽(call_pungmu_*)도 화면용 고정 픽이라 만료시키지 않습니다.
         # v4.5.89 출퇴근·예약 픽(reserve_flex)은 미리 올려 두는 픽이라 15분 미수락 만료에서 제외합니다.
-        if (d.get("status") == "open" and not str(d.get("id") or "").startswith(("call_seed_", "call_pungmu_"))
+        if (d.get("status") == "open" and not is_demo_call_id(d.get("id"))
                 and not str(d.get("reserve_flex") or "")):
             try:
                 if int(time.time()) - int(d.get("created_at") or 0) >= OPEN_EXPIRE_SEC:
@@ -3640,7 +3650,7 @@ def serialize_calls(conn, uid=None):
         # v4.5.59 금액 3분해 — 요청자 부담 · 픽러너 실수령 · 픽런 몫(중개 11% + 안심이용료 500)
         d["fare"] = fare_breakdown(d.get("price") or 0)
         # v4.5.59 예시 픽 구분 · 좌표 — 지도 핀과 목록이 같은 좌표 하나를 씁니다.
-        d["demo"] = 1 if str(d.get("id") or "").startswith("call_seed_") else 0
+        d["demo"] = 1 if is_demo_call_id(d.get("id")) else 0  # v4.5.173 P0-8 — call_seed_·call_pungmu_ 모두 예시
         seed_geo = SEED_GEO.get(d.get("id"))
         if seed_geo:
             d["lat"], d["lng"] = seed_geo["from"]
@@ -3941,7 +3951,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45172.css", "/static/app.v45172.js",
+        _gz_bundle = request.path in ("/static/app.v45173.css", "/static/app.v45173.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -7710,7 +7720,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45172') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45173') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7769,7 +7779,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45172">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45173">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -10512,7 +10522,7 @@ def build_notifications(conn, uid, reads=None):
                 "AND created_at >= ? ORDER BY created_at DESC LIMIT 10",
                 (uid, int(time.time()) - 6 * 3600),
             ).fetchall():
-                if str(r["id"]).startswith(("call_seed_", "call_pungmu_")):
+                if is_demo_call_id(r["id"]):
                     continue
                 _fr = str(r["from_loc"] or ""); _to = str(r["to_loc"] or "")
                 if _qf and _qf not in _fr and _qf not in _to:

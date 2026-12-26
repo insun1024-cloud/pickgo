@@ -39,7 +39,33 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.172");
+  /* v4.5.173 P0-1 — 할증(번개픽 픽러너 +800원)까지 포함한 최종 실수령 단일 계산.
+     홈 카드·지도 핀·지도 목록·상세·집계·정렬이 모두 이 함수 하나만 씁니다.
+     · 심부름비에서 수수료 11%를 뺀 금액을 10원 단위 반올림(v565Net) + 번개픽이면 픽러너 +800원. */
+  function prFinalNet(c) {
+    var isObj = !!(c && typeof c === "object");
+    var price = isObj ? (Number(c.price) || 0) : (Number(c) || 0);
+    var base = 0;
+    try { base = Number(window.v565Net(price)) || 0; }
+    catch (e) { base = Math.max(0, Math.floor((price - price * 0.11) / 10 + 0.5) * 10); }
+    var bonus = 0;
+    if (isObj && Number(c.flash)) bonus = Number(c.flash_bonus || 800) || 800;
+    return Math.max(0, base + bonus);
+  }
+  window.prFinalNet = prFinalNet;
+  /* v4.5.173 P0-1 — 요청자 부담 총액 단일 계산: 심부름비 + 안심이용료 500원 + 번개픽 1,000원 + 패스트런 1,000원 */
+  function prFinalClient(c) {
+    var isObj = !!(c && typeof c === "object");
+    var price = isObj ? (Number(c.price) || 0) : (Number(c) || 0);
+    var extra = 0;
+    if (isObj) {
+      if (Number(c.flash)) extra += 1000;
+      if (Number(c.urgent)) extra += 1000;
+    }
+    return Math.max(0, price + 500 + extra);
+  }
+  window.prFinalClient = prFinalClient;
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.173");
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -1153,7 +1179,7 @@
     const b = guideIndex(to);
     const distance = (a !== null && b !== null) ? Math.abs(a - b) : 4;
     guideBand = guideBandFor(distance);
-    txt.textContent = `이 구간 추천 금액 ${guideBand[0].toLocaleString()}원 ~ ${guideBand[1].toLocaleString()}원 · 무게·부피에 따라 조정 (참고 금액)`;
+    txt.textContent = `이 구간 추천 심부름비 ${guideBand[0].toLocaleString()}원 ~ ${guideBand[1].toLocaleString()}원 · 무게·부피에 따라 조정 (참고 금액)`;
     el.classList.remove("hidden");
     updateFeeGuide();
     computeNearPick();
@@ -1166,7 +1192,7 @@
     bumpAmount();
     updateFeeSummary();
     updateFeeGuide();
-    showToast(`추천 금액 ${mid.toLocaleString()}원을 채웠어요.`, "honey");
+    showToast(`추천 심부름비 ${mid.toLocaleString()}원을 채웠어요.`, "honey");
   }
 
 
@@ -1952,12 +1978,13 @@
     setText("total-pay-label", requestPayTotal().toLocaleString() + "원");
     setText("sum-note", "중개 11% + 안심이용료 500원" + (boost ? " + 패스트런 1,000원" : "")
       + (flashPick ? " + 번개픽 1,000원(픽러너 +800)" : ""));
-    const baseNet = selectedPrice - fee;
+    /* v4.5.173 P0-3 — 실수령은 10원 단위 반올림(v565Net) · 수수료는 심부름비의 11% */
+    const baseNet = Number(v565Net(selectedPrice)) || 0;
     const extra = boost + flashFee;
-    setText("as-oneline", `${requestPayTotal().toLocaleString()}원 = 픽러너 ${baseNet.toLocaleString()}원 + 중개 ${fee.toLocaleString()}원 + 안심이용료 500원`
+    setText("as-oneline", `총액 ${requestPayTotal().toLocaleString()}원 = 심부름비 ${Number(selectedPrice).toLocaleString()}원 + 안심이용료 500원 · 픽러너 실수령 ${baseNet.toLocaleString()}원(수수료 11% ${fee.toLocaleString()}원 · 10원 단위 반올림)`
       + (boost ? ` + 패스트런 ${boost.toLocaleString()}원` : "") + (flashFee ? ` + 번개픽 ${flashFee.toLocaleString()}원` : ""));
-    setText("req-submit-text", requestPayTotal().toLocaleString() + "원 · 픽 올리기");
-    setText("req-bar-go-t", requestPayTotal().toLocaleString() + "원 · 픽 올리기");
+    setText("req-submit-text", "총 " + requestPayTotal().toLocaleString() + "원 · 픽 올리기");
+    setText("req-bar-go-t", "총 " + requestPayTotal().toLocaleString() + "원 · 픽 올리기");
     renderPayAmounts();
     renderPrice();
     renderWetTip();
@@ -2311,8 +2338,8 @@
   }
 
   var prPgOn = false;
-  var PR_PAY_NOTE102 = "정식 오픈 후 결제금은 픽 완료 확인 때까지 안전하게 보관 후 정산해요";
-  var PR_PAY_STAGE102 = "지금은 결제 연동 준비 중이며, 정식 오픈 후에는 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요.";
+  var PR_PAY_NOTE102 = "지금은 결제 연동 준비 중이에요 · 정식 오픈 후 카드 결제 1종으로 결제금을 픽 완료 확인 때까지 안전하게 보관 후 정산해요";
+  var PR_PAY_STAGE102 = "지금은 결제 연동 준비 중이며, 정식 오픈 후에는 카드 결제 1종으로 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요.";
   function pgCardSub() {
     return prPgOn ? "카드 결제창 연결됨" : "결제 연동 준비 중";
   }
@@ -2323,7 +2350,7 @@
       escs[i].textContent = PR_PAY_NOTE102;
     }
     var beta = document.querySelector(".beta-inline59");
-    if (beta) beta.innerHTML = "<b>결제 안내</b> · 결제 연동 준비 중 · 자세히";
+    if (beta) beta.innerHTML = "<b>결제·인증 안내</b> · 자세히";
     var stripT = document.getElementById("beta-strip-t");
     if (stripT) stripT.textContent = "결제 연동 준비 중";
     var stageNote = document.getElementById("pg-stage-note");
@@ -3061,7 +3088,7 @@
     if (nextCourse) {
       speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
       luxComplete({
-        net: doneOne ? v565Net(Number(doneOne.price || 0)) : 0,
+        net: doneOne ? prFinalNet(doneOne) : 0,
         title: "1건 완료!",
         sub: `다음은 ${callParts(nextCourse).name} 픽이에요`,
         amtLabel: "이 건 정산 예정",
@@ -3069,7 +3096,7 @@
       });
     } else if (doneOne) {
       const asOwner = doneOne.owner_id === myUid;
-      const oneNet = v565Net(Number(doneOne.price || 0));
+      const oneNet = prFinalNet(doneOne);
       luxComplete({
         net: oneNet,
         title: "오늘의 픽 모두 완수했어요!",
@@ -3398,7 +3425,7 @@
           <div class="mc44-settle" id="settle-hero">
             <span>${ownerView ? "결제 예정" : "정산 예정"}</span>
             <b id="settle-hero-v" data-count-from="0">${(ownerView ? totals.gross : totals.net).toLocaleString()}원</b>
-            <em>${list.length}건 · ${ownerView ? "안심이용료 포함" : "수수료 11% 제외"}</em>
+            <em>${list.length}건 · ${ownerView ? "안심이용료 500원 포함" : "수수료 11% · 10원 단위 반올림"}</em>
           </div>
         </div>
         ${delayBannerHtml60(cur, ownerView)}
@@ -3558,7 +3585,7 @@
     const w = stepWords(step, ownerView, face);
     const etaM = etaInfo(m);
     const pct = step === 0 ? 15 : step === 1 ? 45 : step === 2 ? 78 : 100;
-    const pickerNet = v565Net(m.price);
+    const pickerNet = prFinalNet(m);
     const waited = Math.floor(Date.now() / 1000) - Number(m.started_at || 0);
     const delayOpen = waited >= 900;
 
@@ -3597,7 +3624,7 @@
           <div class="mc44-settle" id="settle-hero">
             <span>${ownerView ? "결제 완료" : "정산 예정"}</span>
             <b id="settle-hero-v" data-count-from="0">${(ownerView ? Number(m.price || 0) : pickerNet).toLocaleString()}원</b>
-            <em>1건 · ${ownerView ? "안심이용료 포함" : "수수료 11% 제외"}</em>
+            <em>1건 · ${ownerView ? "안심이용료 500원 포함" : "수수료 11% · 10원 단위 반올림"}</em>
           </div>
         </div>
         ${delayBannerHtml60(m, ownerView)}
@@ -3755,13 +3782,13 @@
       const courseAll = courseId ? allCalls.filter(c => c.course_id === courseId) : [];
       const courseDone = courseAll.filter(c => c.status === "done");
       const courseLeft = courseAll.filter(c => c.status === "active" || c.status === "open");
-      const donePicks = courseDone.map(c => ({ name: callParts(c).name, net: v565Net(Number(c.price || 0)) }));
+      const donePicks = courseDone.map(c => ({ name: callParts(c).name, net: prFinalNet(c) }));
       if (updated && updated.status === "done" && courseId && courseLeft.length) {
         const pos = Number(updated.course_pos) || courseDone.length;
         const nextC = courseLeft[0];
         speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
         luxComplete({
-          net: v565Net(Number(updated.price || 0)),
+          net: prFinalNet(updated),
           title: `${pos}번째 전달 완료 · 남은 픽 ${courseLeft.length}건`,
           sub: `다음은 ${callParts(nextC).name} 픽이에요`,
           amtLabel: "방금 쌓인 금액",
@@ -3770,7 +3797,7 @@
         });
         showToast(`${pos}번째 전달 완료 · 남은 픽 ${courseLeft.length}건`, "depart");
       } else if (updated && updated.status === "done" && courseId && courseDone.length > 1) {
-        const netSum = courseDone.reduce((s, c) => s + v565Net(Number(c.price || 0)), 0);
+        const netSum = courseDone.reduce((s, c) => s + prFinalNet(c), 0);
         speakPickrun(`코스 ${courseDone.length}건을 모두 마쳤어요. 정산은 도착 확인 후에 확정됩니다.`);
         luxComplete({
           net: netSum,
@@ -3785,7 +3812,7 @@
       } else if (updated && updated.status === "done" && nextCourse) {
         speakPickrun("한 건 마쳤어요. 다음 픽으로 이동할게요.");
         luxComplete({
-          net: v565Net(Number(updated.price || 0)),
+          net: prFinalNet(updated),
           title: "1건 완료!",
           sub: `다음은 ${callParts(nextCourse).name} 픽이에요`,
           amtLabel: "이 건 정산 예정",
@@ -3802,7 +3829,7 @@
           speakPickrun(face ? "대면 전달을 마쳤어요. 수령 확인만 남았습니다."
             : "문 앞 컷 사진을 남겼어요. 정산은 잠시 뒤 확정됩니다.");
         }
-        const oneNet = v565Net(Number(updated.price || 0));
+        const oneNet = prFinalNet(updated);
         luxComplete({
           net: oneNet,
           title: "오늘의 픽 모두 완수했어요!",
@@ -3815,7 +3842,7 @@
         });
         showToast(asOwner
           ? (face ? "대면 전달이 완료됐어요 · 수령 확인을 기다릴게요"
-            : `문 앞 컷 사진이 도착했어요 · 조용히 전달 완료 (${v565Net(updated.price).toLocaleString()}원 정산 예정)`)
+            : `문 앞 컷 사진이 도착했어요 · 조용히 전달 완료 (${prFinalNet(updated).toLocaleString()}원 정산 예정)`)
           : (face ? "대면 전달을 완료했어요 · 정산은 2시간 안에 확정돼요"
             : "문 앞 컷 사진을 전송했어요 · 벨소리 없이 조용히 전달 완료"), "arrive");
       } else if (updated && updated.step === 1) {
@@ -4234,6 +4261,7 @@
     const fee = Math.round(gross * 0.11);
     const net = items.reduce((s, c) => {
       const p = Math.round(Number(c.price) || 0);
+      try { if (typeof prFinalNet === "function") return s + prFinalNet(c); } catch (e) {}
       try { if (typeof v565Net === "function") return s + v565Net(p); } catch (e) {}
       return s + Math.round((p - Math.round(p * 0.11)) / 10) * 10;
     }, 0);
@@ -5544,7 +5572,7 @@
       setText("rs-from", from);
       setText("rs-to", to);
       setText("rs-item", item);
-      setText("rs-price", priceN ? priceN.toLocaleString() + "원" : "추천 금액");
+      setText("rs-price", priceN ? priceN.toLocaleString() + "원" : "추천 심부름비");
       const el = document.getElementById("req-fill-note");
       if (el) el.classList.remove("hidden");
       try { pr56ReqFilled(true); } catch (e) {}
@@ -5830,7 +5858,7 @@
         return Number(c.weight_kg) || (m ? Number(m[1]) : 99);
       };
       calls = calls.slice().sort((a, b) =>
-        (hs === "pay" ? (Number(b.price) || 0) - (Number(a.price) || 0)
+        (hs === "pay" ? ((prFinalNet(b) - prFinalNet(a)) || ((b.created_at || 0) - (a.created_at || 0))) /* v4.5.173 P0-2 — 화면에 보이는 최종 실수령(번개픽 할증 포함) 내림차순 */
           : hs === "new" ? (b.created_at || 0) - (a.created_at || 0)
             : (kgOf(a) - kgOf(b)) || (b.created_at || 0) - (a.created_at || 0)));
     }
@@ -5979,7 +6007,7 @@
       const f59 = fare59(c.price);
       const wait59 = 0;
       const clientTotal59 = f59.client + wait59 + (flash ? 1000 : 0);
-      const runnerNet59 = f59.runner + wait59 + (flash ? 800 : 0);
+      const runnerNet59 = prFinalNet(c); /* v4.5.173 P0-1 — 홈·지도·핀·집계 공용 최종 실수령(번개픽 +800 포함) */
       const fromLab59 = placeLabel59(c.from_loc);
       const toLab59 = placeLabel59(c.to_loc);
       const geoOff77 = (() => { try { return !(window.PR_GPS && window.PR_GPS.state === "ok"); } catch (e) { return true; } })();
@@ -6144,8 +6172,8 @@
     const comm59s = Math.round(fee59s * 0.11);
     const wait59s = 0;
     const flash59s = Number(c.flash) ? 800 : 0;
-    const client59s = f59s.client + wait59s + (Number(c.flash) ? 1000 : 0);
-    const net59s = f59s.runner + wait59s + flash59s;
+    const client59s = prFinalClient(c); /* v4.5.173 P0-1 — 요청자 부담 총액 단일 계산 */
+    const net59s = prFinalNet(c); /* v4.5.173 P0-1 — 최종 실수령 단일 계산 */
     const dist59s = (function () {
       try { const i = (typeof prDist100 === "function") ? prDist100(c) : null; if (i && i.m) return i.m; } catch (e) {}
       return callDist59(c);
@@ -6204,7 +6232,7 @@
           <div class="fc59-row"><span class="fc59-k">전달 방식</span><b class="fc59-v">${esc(modeShort(c.mode))}${c.contact_mode ? ` · ${esc(c.contact_mode)}` : ""}</b></div>
           ${spec.length ? `<div class="fc59-row"><span class="fc59-k">무게 · 포장</span><b class="fc59-v">${esc(spec.join(" · "))}</b></div>` : ""}
           <div class="fc59-row nowreq"><span class="fc59-k">현재 의뢰 금액</span><b class="fc59-v">${fee59s.toLocaleString()}원 <em>요청자가 정한 심부름비</em></b></div>
-          ${mine ? "" : `<div class="fc59-row net"><span class="fc59-k">픽러너 실수령</span><b class="fc59-v">${net59s.toLocaleString()}원 <em>수수료 11% ${comm59s.toLocaleString()}원 제외</em></b></div>`}
+          ${mine ? `<div class="fc59-row"><span class="fc59-k">요청자 부담 총액</span><b class="fc59-v">${client59s.toLocaleString()}원 <em>심부름비 ${fee59s.toLocaleString()}원 + 안심이용료 500원${Number(c.flash) ? " + 번개픽 1,000원" : ""}</em></b></div>` : `<div class="fc59-row net"><span class="fc59-k">픽러너 실수령</span><b class="fc59-v">${net59s.toLocaleString()}원 <em>수수료 11% ${comm59s.toLocaleString()}원 제외 · 10원 단위 반올림${Number(c.flash) ? " · 번개픽 +800원 포함" : ""}</em></b></div>`}
           ${sur59s ? `<div class="fc59-row sur"><span class="fc59-k">할증</span><b class="fc59-v">${esc(sur59s)}</b></div>` : ""}
         </div>
       </div>
@@ -6953,7 +6981,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45172", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45173", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -7515,7 +7543,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45172" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45173" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
     const sel = document.getElementById("v165-bank-extra");
     const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -8451,9 +8479,9 @@ try {
         const sel = c.id === selectedMapCall ? " sel" : "";
         const acc = Number(c.urgent) ? " acc-coral" : (Number(c.nearby) ? " acc-emerald" : "");
         return `<button type="button" class="map-pin${sel}${acc}" style="left:${pos.x.toFixed(2)}%;top:${pos.y.toFixed(2)}%" ` +
-          `onclick="focusMapCall('${c.id}')" aria-label="${esc(c.from_loc)} 픽러너 실수령 ${v565Net(c.price).toLocaleString()}원">` +
+          `onclick="focusMapCall('${c.id}')" aria-label="${esc(c.from_loc)} 픽러너 실수령 ${prFinalNet(c).toLocaleString()}원">` +
           `<span class="foot"></span>` +
-          `<span class="cap${lb.show ? "" : " hide"}" style="left:${lb.cx.toFixed(1)}px;top:${lb.cy.toFixed(1)}px">${v565Net(c.price).toLocaleString()}원</span></button>`;
+          `<span class="cap${lb.show ? "" : " hide"}" style="left:${lb.cx.toFixed(1)}px;top:${lb.cy.toFixed(1)}px">${prFinalNet(c).toLocaleString()}원</span></button>`;
       }).join("");
     }
     if (countEl) countEl.textContent = shown.length + "건";
@@ -8499,7 +8527,7 @@ try {
                 <span class="mc-l1"><b class="mc-title">${esc(c.item)}</b>${(c.speed === "tomorrow" || c.speed === "daylong" || c.speed === "today") ? `<span class="cc-whenchip">${esc(String(c.deadline || "").trim() || (c.speed === "tomorrow" ? "내일 중" : "오늘 중"))}</span>` : ""}</span>
                 <span class="mc-l2"><span class="mc-route75">${esc(meta74)}</span></span>
                 <span class="mc-l3">
-                  <span class="cc-net74"><b class="num">${f59m.runner.toLocaleString()}</b><b class="won">원</b></span>
+                  <span class="cc-net74"><b class="num">${prFinalNet(c).toLocaleString()}</b><b class="won">원</b></span>
                   <span class="cc-l2m cc-l2m75">${esc(dist75t)}</span>
                 </span>
               </span>
@@ -8569,7 +8597,7 @@ try {
       `<span class="pc-thumb">${thumbHtml(c)}</span>
       <button type="button" class="pc-body" onclick="openFromPinCard('${c.id}')" aria-label="픽 상세 열기">
         <span class="pc-route">${esc(c.from_loc)}<svg class="duo ic" aria-hidden="true"><use href="#du-arrow"/></svg>${esc(c.to_loc)}</span>
-        <span class="pc-meta">픽러너 실수령 ${v565Net(c.price).toLocaleString()}원 · 상세 보기</span>
+        <span class="pc-meta">픽러너 실수령 ${prFinalNet(c).toLocaleString()}원 · 상세 보기</span>
       </button>
       <button type="button" class="pc-add${courseBasket.includes(c.id) ? " added" : (courseLocked() ? " locked" : "")}" onclick="addToCourseFromMap('${c.id}')">${courseBasket.includes(c.id) ? "담김 ✓" : (courseLocked() ? "출발 중" : "+ 같이 담기")}</button>
       <button type="button" class="pc-close" onclick="closePinCard()" aria-label="닫기"><svg class="duo ic" aria-hidden="true"><use href="#du-close"/></svg></button>`;
@@ -9261,7 +9289,7 @@ try {
       seen[c.id] = 1;
       now.push({
         role: mine, call_id: c.id, item: c.item, from: c.from_loc, to: c.to_loc,
-        price: c.price, net: v565Net(Number(c.price || 0)), at: c.started_at || c.created_at,
+        price: c.price, net: prFinalNet(c), at: c.started_at || c.created_at,
         date: "오늘", photo: "", status: "가는 중"
       });
     });
@@ -9269,7 +9297,7 @@ try {
   }
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45172" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45173" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -9606,7 +9634,7 @@ try {
     },
     {
       keys: ["수수료", "요금", "얼마", "가격", "비용", "이용료"],
-      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 3,400원부터(맡기는 분이 정한) + 안심이용료 500원 = 총 3,900원부터\n· 거리 할증(심부름비): 500m~1km 3,500원 · 1~2km 4,000원 · 2~3km 5,000원 · 3km 이상 6,000원부터(500m마다 +500원)\n· 픽러너 중개수수료: 심부름비의 11%(10원 단위 반올림) — 3,400원 픽 → 수수료 374원 · 실수령 3,030원 / 예: 7,000원 픽 → 770원 차감, 6,230원 수령\n지금은 결제 연동 준비 중이고, 정식 오픈 후 결제금은 픽 완료 확인 전까지 안전하게 보관된 뒤 정산돼요."
+      answer: "요금은 이렇게 계산돼요.\n· 심부름비: 기본 3,400원부터(맡기는 분이 정한) + 안심이용료 500원 = 총 3,900원부터\n· 거리 할증(심부름비): 500m~1km 3,500원 · 1~2km 4,000원 · 2~3km 5,000원 · 3km 이상 6,000원부터(500m마다 +500원)\n· 픽러너 중개수수료: 심부름비의 11%(10원 단위 반올림) — 3,400원 픽 → 수수료 374원 · 실수령 3,030원 / 예: 7,000원 픽 → 770원 차감, 6,230원 수령\n· 긴급 할증: 패스트런 · 급해요 +1,000원(맨 위 우선 노출) · 번개픽 +1,000원(픽러너 +800원 추가 지급) / 오늘 중·내일 중은 긴급 할증 없음\n지금은 결제 연동 준비 중이고, 정식 오픈 후 결제금은 픽 완료 확인 전까지 안전하게 보관된 뒤 정산돼요."
     },
     {
       keys: ["정산", "입금", "출금", "받을", "돈 들어"],
@@ -9797,7 +9825,7 @@ try {
       el.classList.remove("sheet-drag", "sheet-snap", "sheet-out");
       el.style.transform = "";
     };
-    /* v4.5.172 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
+    /* v4.5.173 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
        .modal-sheet.scrollTop 이 언제나 0 이라, 본문을 내려 읽다 손가락을 아래로 쓸어내릴 때마다 닫기 드래그가 잘못 걸렸다.
        터치 지점(e.target)에서 시트까지 거슬러 올라가 '실제로 넘쳐서 스크롤되는 조상'을 찾고, 그 영역이 내려가 있으면 닫기 드래그를 시작하지 않는다. */
     function sheetScroller(sh, target) {
@@ -10079,9 +10107,9 @@ try {
 
   function feeLineHtml(price) {
     const p = Number(price) || 0;
-    const net = v565Net(p);
-    const fee = p - net;
-    return `<div class="fee-line"><svg class="duo sm" aria-hidden="true"><use href="#du-wallet"/></svg>수수료 11%<span class="fl-split">${p.toLocaleString()}원 → 픽러너 ${net.toLocaleString()}원(89%) · 픽런 <i>${fee.toLocaleString()}원(11%)</i></span></div>`;
+    const net = v565Net(p); /* 10원 단위 반올림 실수령 */
+    const comm = Math.round(p * 0.11); /* v4.5.173 P0-3 — 수수료 = 심부름비의 11% (3,400 → 374, 실수령 3,026 → 3,030) */
+    return `<div class="fee-line"><svg class="duo sm" aria-hidden="true"><use href="#du-wallet"/></svg>수수료 11%<span class="fl-split">${p.toLocaleString()}원 → 픽러너 실수령 ${net.toLocaleString()}원(89% · 10원 단위 반올림) · 픽런 <i>${comm.toLocaleString()}원(11%)</i></span></div>`;
   }
 
   let favCourses = [];
@@ -10142,7 +10170,7 @@ try {
     showToast("사진·타임라인 자동 접수 · 정산은 잠시 보류돼요", "alert");
     speakPickrun("도움 요청을 접수했어요. 상담원이 바로 확인할 거예요.");
   }
-  // ── 당겨서 새로고침 (v4.5.172 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 · 손 뗀 뒤 최소 1200ms 회전 보장) ──────
+  // ── 당겨서 새로고침 (v4.5.173 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 · 손 뗀 뒤 최소 1200ms 회전 보장) ──────
   function initPullToRefresh() {
     const main = document.getElementById("app-main");
     const ptr = document.getElementById("ptr");
@@ -10332,7 +10360,7 @@ try {
     }
     if (el) el.classList.toggle("two", two);
     if (!el) return;
-    /* v4.5.172 — 지도 탭 토스트는 .show를 붙이기 전에 검색창 아래 실측 top을 먼저 세팅해 위치가 튀지 않게 합니다. */
+    /* v4.5.173 — 지도 탭 토스트는 .show를 붙이기 전에 검색창 아래 실측 top을 먼저 세팅해 위치가 튀지 않게 합니다. */
     try { if (typeof window.prToastTop155 === "function") window.prToastTop155(); } catch (e) {}
     el.classList.remove("in", "out");
     void el.offsetWidth;
@@ -10681,9 +10709,9 @@ try {
     setText("pay-row-fee", won(fee));
     try {
       const comm = Math.round(Number(selectedPrice) * 0.11);
-      const net = Number(selectedPrice) - comm;
+      const net = Number(v565Net(selectedPrice)) || 0; /* v4.5.173 P0-3 — 10원 단위 반올림 실수령 */
       const extra = tip + urgent + flash;
-      setText("confirm-oneline", `${won(total)} = 이웃 ${won(net)} + 중개 ${won(comm)} + 이용료 ${won(SAFE_FEE)}`
+      setText("confirm-oneline", `총액 ${won(total)} = 심부름비 ${won(selectedPrice)} + 안심이용료 ${won(SAFE_FEE)} · 픽러너 실수령 ${won(net)}(수수료 11% ${won(comm)} · 10원 단위 반올림)`
         + (extra ? ` + 추가 ${won(extra)}` : ""));
     } catch (e) {}
     setText("confirm-row-tip", "+" + won(tip));
@@ -10698,10 +10726,9 @@ try {
     ["confirm-row-tip-wrap", "pay-row-tip-wrap"].forEach(id => showRow(id, !!tip));
     ["confirm-row-urgent-wrap", "pay-row-urgent-wrap"].forEach(id => showRow(id, !!urgent));
     ["confirm-row-flash-wrap", "pay-row-flash-wrap"].forEach(id => showRow(id, !!flash));
-    ["confirm-pay-btn", "pp-pay-btn"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = won(total) + " 결제하기";
-    });
+    /* v4.5.173 P0-4 — 결제 수단 시트 버튼은 '이 카드로 정하기'(실제 결제 아님). 최종 확인 버튼은 '예, 올리기 · N원' 유지 */
+    var ppb = document.getElementById("pp-pay-btn");
+    if (ppb) ppb.textContent = "이 카드로 정하기";
     renderPayMethodLine();
   }
   function togglePayList(force) {
@@ -11843,7 +11870,10 @@ try {
   }
 
   const NOTICE_ITEMS = [
-    { t: "v4.5.172 업데이트 · 도보 메뉴 초슬림 · 실제 공유 4종 · 시트 슬로우 모션 · 기프트픽 e쿠폰 4단계 · 한 장 올리기 시트", d: "2026.12.26", n: true,
+    { t: "v4.5.173 업데이트 · 실수령 금액 통일 · 금액 높은순 정렬 · 예시 픽 구분 · 기프트픽 색 위계", d: "2026.12.26", n: true,
+      b: "1) 홈 카드·지도 핀·지도 목록·상세·집계의 픽러너 실수령을 번개픽 할증(+800원)까지 포함한 하나의 계산으로 통일해, 같은 픽이 어디서 보든 같은 금액으로 보여요. 2) [금액 높은순] 정렬을 화면에 보이는 최종 실수령 금액 기준 내림차순으로 고쳤어요. 3) 수수료 11% 실수령은 10원 단위 반올림(3,400원 → 3,030원)임을 숫자 옆에 적고, 심부름비·안심이용료 500원·총액·실수령 라벨을 화면마다 같게 맞췄어요. 4) 결제·본인인증·사업자 안내를 지금의 베타 동작과 정식 오픈 예정 기능으로 나눠 한 곳에서만 알려 드려요. 5) 패스트런(급해요)과 번개픽, 오늘 중·내일 중의 할증 기준을 한 가지 문장으로 맞췄어요. 6) 기프트픽 공개 사진은 바코드 자동 인식을 지원하지 않는 브라우저에서도 확인 체크 없이는 올라가지 않게 막았어요. 7) 기프트픽 시트를 화면 아래 끝까지 붙이고 [기프트픽 올리기] 버튼을 하단 고정 푸터로 빼서 스크롤 없이 항상 누를 수 있게 했으며, 노랑 포인트를 최종 버튼과 1단계에만 아껴 썼어요. 8) 예시 픽은 모두 [예시] 표시로 구분하고 수락·쓱 담기 같은 거래 버튼을 띄우지 않아요.",
+      k: ["실수령 금액 통일", "금액 높은순 정렬", "10원 단위 반올림", "결제 안내 정리", "할증 기준 통일", "바코드 확인 차단", "기프트픽 하단 고정", "예시 픽 구분"] },
+    { t: "v4.5.172 업데이트 · 도보 메뉴 초슬림 · 실제 공유 4종 · 시트 슬로우 모션 · 기프트픽 e쿠폰 4단계 · 한 장 올리기 시트", d: "2026.12.26", n: false,
       b: "1) 픽존 지도 도보 위 화살표 메뉴를 폭 102px 초슬림 세로 메뉴로 줄여 오른쪽 상세 보기 버튼 가림을 최소화했습니다. 2) 친구에게 픽런 추천하기 창의 똑같은 가짜 공유 버튼을 걷어내고 실제로 열리는 링크 복사·카톡·문자·공유 4개만 남겼습니다 — 카톡은 카톡 공유 창을 바로 열고 실패하면 초대 문구를 복사해 안내해요. 3) 플러스 올리기 창을 포함한 바텀 시트가 0.56초 동안 마지막 구간에서 길고 차분하게 안착하는 곡선으로 올라오고, 닫힘은 0.32초로 통일했습니다. 4) 기프트픽에 e쿠폰 4단계 등록 흐름을 넣었습니다 — 공개 대표 사진은 바코드가 찍히면 자동으로 막고, 비공개 쿠폰·바코드 원본 사진은 바코드 자동 인식·유효기간 달력 선택 뒤 서버에 비공개로 보관하며 화면에는 끝 4자리 마스킹만 보여요. 상단 3단계 라벨과 닫기 버튼·하단 버튼 여백 잘림 3곳도 고쳤습니다. 5) 가운데 플러스 버튼을 한 번 누르면 사진 캡처로 올리기·직접 올리기·기프트픽(상품권·쿠폰)과 빠른 카테고리를 한 장 시트에서 바로 고릅니다. 6) 픽 잡기 목록을 위로 쓸어올릴 때 화면이 드드드드 떨리던 무한 루프를 만든 스크롤 숨김 규칙을 없앴습니다. 7) 픽존 지도 상단 토스트가 먼저 뜬 뒤 위치를 바꿔 튀던 문제를 고쳐 검색창 바로 아래에서 부드럽게 나타나도록 고정했습니다.",
       k: ["초슬림 도보 메뉴", "실제 공유 4종", "시트 슬로우 모션", "기프트픽 e쿠폰 4단계", "한 장 올리기 시트", "드드드드 박멸", "지도 토스트 고정"] },
     { t: "v4.5.171 업데이트 · 알림 3단 선택 · 무문구 스피너 · 실도로 경로 · 상세·모션 다듬기", d: "2026.12.26", n: false,
@@ -12341,7 +12371,7 @@ try {
     const p = callParts(c);
     const carry = Number(c.level_carry) === 1;
     if (carry && transitMode !== "car") setTransit("car");
-    const net = v565Net(c.price) + (Number(c.flash) ? Number(c.flash_bonus || 800) : 0);
+    const net = prFinalNet(c);
     setText("depart-from-area", shortPlace(c.from_loc));
     setText("depart-to-area", shortPlace(c.to_loc));
     openDepartSheet({ kind: "pick", id: id }, () => [
@@ -14128,7 +14158,7 @@ try {
   function vpCardHtml(p) {
     const when = String(p.when || p.deadline || "").trim() || "지금 바로";
     const recv = String(p.receiver || "").trim() || "본인";
-    const price = Number(p.price) >= 3000 ? `${Number(p.price).toLocaleString()}원` : "추천 금액으로";
+    const price = Number(p.price) >= 3000 ? `${Number(p.price).toLocaleString()}원` : "추천 심부름비로";
     return {
       v: `${p.from_loc || "출발지"} → ${p.to_loc || "도착지"}`,
       rows: [p.item || "물건", recv, when, price],
@@ -14139,7 +14169,7 @@ try {
     const card = document.getElementById("vp-card");
     if (!card) return;
     const info = vpCardHtml(p);
-    const priceTxt = Number(p.price) >= 3000 ? `${Number(p.price).toLocaleString()}원` : "추천 금액";
+    const priceTxt = Number(p.price) >= 3000 ? `${Number(p.price).toLocaleString()}원` : "추천 심부름비";
     const itemTxt = String(p.item || "물건").trim();
     const dest = String(p.to_loc || "도착지").trim();
     const detailRaw = String(p.to_detail || "").trim();
@@ -14795,7 +14825,7 @@ try {
     copyText(inviteShareText());
     showToast("공유 문구를 복사했어요 · 메신저에 붙여넣기", "honey");
   }
-  /* v4.5.172 — 카카오톡은 카카오 JS SDK(앱 1687855) Kakao.Share.sendDefault로 공유 창을 열고, 실패하면 문구를 복사해 안내합니다. */
+  /* v4.5.173 — 카카오톡은 카카오 JS SDK(앱 1687855) Kakao.Share.sendDefault로 공유 창을 열고, 실패하면 문구를 복사해 안내합니다. */
   let kakaoSdk172 = null;
   function loadKakaoSdk172() {
     if (window.Kakao && window.Kakao.Share) {
@@ -15783,7 +15813,7 @@ try {
       if (!c) return;
       const sel = c.id === selectedMapCall;
       const cls = "pr-pin" + (sel ? " sel" : "") + (c.owner_id === myUid ? " owner" : "");
-      const icon = prDivIcon(`<span class="pp-body"><span class="pp-dot"></span><b>${v565Net(c.price || 0).toLocaleString()}원</b></span>`, cls);
+      const icon = prDivIcon(`<span class="pp-body"><span class="pp-dot"></span><b>${prFinalNet(c).toLocaleString()}원</b></span>`, cls);
       const mk = L_.marker([g.lat, g.lng], { icon: icon, keyboard: false, riseOnHover: true });
       mk.on("add", function () {
         const el = mk.getElement && mk.getElement();
@@ -16505,7 +16535,7 @@ try {
         const cls = "pr-pin" + (sel ? " sel" : "") + (c.owner_id === myUid ? " owner" : "");
         const ov = kOverlay(
           kLatLng(g.lat, g.lng),
-          '<span class="' + cls + '" data-call-id="' + esc(c.id || '') + '"><span class="pp-body"><span class="pp-dot"></span><b>' + v565Net(c.price || 0).toLocaleString() + '원</b></span></span>',
+          '<span class="' + cls + '" data-call-id="' + esc(c.id || '') + '"><span class="pp-body"><span class="pp-dot"></span><b>' + prFinalNet(c).toLocaleString() + '원</b></span></span>',
           "pr-pin-ov",
           function () { focusMapCall(c.id); },
           sel ? 9 : 6
@@ -17228,8 +17258,13 @@ try {
     gp68Sync();
   }
   function gp68Sync() {
+    /* v4.5.173 P0-3 — 기프트픽도 심부름비 + 안심이용료 500원 = 총액을 분명히 */
+    var gpFee = Number(GP68.price || 0);
+    var gpTotal = gpFee + 500;
     var go = document.getElementById("gp68-go");
-    if (go) go.textContent = "기프트픽 올리기 · " + Number(GP68.price || 0).toLocaleString() + "원";
+    if (go) go.textContent = "기프트픽 올리기 · " + gpTotal.toLocaleString() + "원";
+    var gt = document.getElementById("gp68-total");
+    if (gt) gt.textContent = "심부름비 " + gpFee.toLocaleString() + "원 + 안심이용료 500원 = 총 " + gpTotal.toLocaleString() + "원";
     var btn = document.getElementById("gp68-addr-btn");
     var to = (document.getElementById("req-to") || {}).value || "";
     if (btn) {
@@ -17267,7 +17302,12 @@ try {
     if (!to) { gp68Toast("받는 분 주소를 골라 주세요", "alert"); gp68PickAddr(); return; }
     if (!from) { from = "현재 위치"; }
     var _g172 = window.GP172 || {};
-    if (!_g172.pubData) { gp68Toast("공개 대표 사진을 올려 주세요 (바코드 없는 앞면 사진)", "alert"); return; }
+    if (!_g172.pubData) {
+      gp68Toast((_g172.pubPending && !_g172.pubConfirmed)
+        ? "공개 대표 사진의 '바코드가 없는 앞면 사진임을 확인했어요' 체크를 먼저 해 주세요"
+        : "공개 대표 사진을 올려 주세요 (바코드 없는 앞면 사진)", "alert");
+      return;
+    }
     if (!_g172.coupon || !_g172.coupon.token) { gp68Toast("쿠폰·바코드 정보를 먼저 입력해 주세요", "alert"); try { window.gp172OpenCouponFlow(); } catch (e0) {} return; }
     var go = document.getElementById("gp68-go");
     if (go) { go.disabled = true; }
@@ -18145,7 +18185,7 @@ try {
       scrollRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
         scrollRaf = 0;
         vpScrollSync();
-        /* v4.5.172 — 스크롤 때 높이를 줄이던 .scrolled(display:none) 토글 제거: scrollTop 56px 왕복 진동(드드드드) 원인 박멸 */
+        /* v4.5.173 — 스크롤 때 높이를 줄이던 .scrolled(display:none) 토글 제거: scrollTop 56px 왕복 진동(드드드드) 원인 박멸 */
         var go = document.getElementById("kr-go");
         if (go) go.classList.toggle("hidden", !krRouteSet());
       });
@@ -18458,7 +18498,7 @@ try {
       } else {
         var total = 3900;
         try { total = requestPayTotal(); } catch (e) {}
-        goT.textContent = Number(total || 0).toLocaleString() + "원 · 픽 올리기";
+        goT.textContent = "총 " + Number(total || 0).toLocaleString() + "원 · 픽 올리기";
       }
     }
     if (go) {
@@ -19369,7 +19409,7 @@ try {
           '<span class="pbr-amt">' + fmt(c.price) + "원</span>" +
           '<button type="button" class="pbr-x" onclick="removeFromCourse(\'' + esc2(c.id) + '\');openBagSheet()" aria-label="빼기">×</button></div>';
       }).join("") || '<div class="pbag-row"><div class="pbr-b"><b>담은 픽이 없어요</b></div></div>') + "</div>" +
-      '<div class="pbag-sum"><span>받을 금액 (수수료 11% 제외)</span><b>' + fmt(tot.net) + "원</b></div>" +
+      '<div class="pbag-sum"><span>받을 금액 (수수료 11% · 10원 단위 반올림)</span><b>' + fmt(tot.net) + "원</b></div>" +
       '<button type="button" class="pbag-cta" onclick="closeSheet(\'pbag-back\');askDepartCourse()">출발하기 ›</button>' +
       '<div class="pbag-2btn"><button type="button" class="ghost" onclick="closeSheet(\'pbag-back\')">닫기</button>' +
       '<button type="button" class="pri" onclick="closeSheet(\'pbag-back\');switchTab(\'calls\')">픽 더 담기</button></div></div>';
@@ -20629,7 +20669,7 @@ try {
       if (body.querySelector(".sheet-bag-cta")) return;
       var inBag = (courseBasket || []).indexOf(id) >= 0;
       var n = bagCount();
-      var net = Math.max(0, v565Net(c.price));
+      var net = prFinalNet(c);
       var html = '<button type="button" class="sheet-bag-cta' + (inBag ? " added" : "") + '" onclick="sheetBagAdd(\'' + esc2(id) + '\')">' +
         (inBag ? '<b class="ck70" aria-hidden="true">✓</b> 가는 길에 담김' : "+ 가는 길에 더 담기") + '<span class="sbc-n">' + n + "/3</span></button>" +
         '<div class="delay-note60"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg><span>약속한 완료 시각보다 <b>60분</b> 넘게 늦으면 정산에서 25%(최대 30%)를 덜어 내고 그 금액을 올리신 분께 <b>전액 환급</b>해요. 이 픽을 맡으면 이 규칙에 동의한 것으로 봐요. <button type="button" onclick="openDelayRule()">자세히</button></span></div>' +
@@ -22198,7 +22238,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.172") + " · 캐시 pickrun-shell-v172";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.173") + " · 캐시 pickrun-shell-v173";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -24774,7 +24814,7 @@ try {
           var min = window.minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, info.band, peopleNeeded);
           var reco = window.recoFeeJs(selectedWeightKg, selectedLarge, selectedTwo, info.band, peopleNeeded);
           var km = info.m >= 1000 ? (info.m / 1000).toFixed(info.m >= 10000 ? 0 : 1) + "km" : info.m + "m";
-          txt.textContent = "이 구간 약 " + km + " · 최소 " + min.toLocaleString() + "원 ~ 추천 " + reco.toLocaleString() + "원 (거리 비례)";
+          txt.textContent = "이 구간 약 " + km + " · 심부름비 최소 " + min.toLocaleString() + "원 ~ 추천 " + reco.toLocaleString() + "원 (거리 비례)";
           try { guideBand = [min, reco]; } catch (e) { window.__guideBand79 = [min, reco]; }
           el.classList.remove("hidden");
         } else {
@@ -24813,7 +24853,7 @@ try {
   var STEP_INFO = [
     { n: 1, t: "어디서 → 어디로", sub: "출발·도착을 먼저 정해요" },
     { n: 2, t: "무슨 물건 · 언제까지", sub: "물건·사진·시간" },
-    { n: 3, t: "금액 · 결제", sub: "100% 선결제 · 카드 결제" }
+    { n: 3, t: "금액 · 결제", sub: "심부름비 + 안심이용료 500원" }
   ];
   window.w79ExFill = function (btn) {
     var txt = btn ? String(btn.textContent || "").trim() : "";
@@ -24923,7 +24963,7 @@ try {
     var payNote = document.createElement("div");
     payNote.className = "v579-paynote"; payNote.id = "v579-paynote";
     payNote.innerHTML = '<b id="v579-paynote-t">추천 총 3,900원 이상 · 거리·무게에 따라 올라가요</b>' +
-      '<span id="v579-paynote-s">심부름비 3,400원 + 안심이용료 500원 = 3,900원부터 · 100% 선결제</span>';
+      '<span id="v579-paynote-s">심부름비 + 안심이용료 500원 = 총액 · 지금은 결제 연동 준비 중(실제 결제 없음)</span>';
     p3.appendChild(payNote);
     var priceGuide = $("price-guide");
     if (priceGuide) p3.appendChild(priceGuide);
@@ -24933,8 +24973,8 @@ try {
     if (!$("v579-payinfo")) {
       var payinfo = document.createElement("div");
       payinfo.id = "v579-payinfo"; payinfo.className = "v579-payinfo";
-      payinfo.innerHTML = '<b><svg class="duo" aria-hidden="true" style="width:16px;height:16px;"><use href="#du-shield"/></svg>결제 안내 · 결제 연동 준비 중</b>' +
-        '<span>정식 오픈 후 결제금은 픽 완료 확인 때까지 안전하게 보관 후 정산해요 · 결제 전 금액을 다시 확인해요</span>';
+      payinfo.innerHTML = '<b><svg class="duo" aria-hidden="true" style="width:16px;height:16px;"><use href="#du-shield"/></svg>결제 안내 · 지금은 결제 연동 준비 중</b>' +
+        '<span>정식 오픈 후 카드 결제 1종으로 결제금을 픽 완료 확인 때까지 안전하게 보관 후 정산해요 · 지금은 실제 금액이 청구되지 않아요</span>';
       p3.appendChild(payinfo);
     }
     var cp72 = q(".cp72", sec); if (cp72) p3.appendChild(cp72);
@@ -25040,7 +25080,7 @@ try {
         go.setAttribute("aria-disabled", d2 ? "false" : "true");
       } else {
         var total = 3900; try { total = requestPayTotal(); } catch (e) {}
-        goT.textContent = Number(total || 0).toLocaleString() + "원 결제하기";
+        goT.textContent = "총 " + Number(total || 0).toLocaleString() + "원 · 픽 올리기"; /* v4.5.173 P0-4 — 결제 연동 전에는 실제 결제가 없어 [픽 올리기]로 정직하게 */
         go.classList.toggle("ready", true);
         go.setAttribute("aria-disabled", "false");
       }
@@ -25060,11 +25100,11 @@ try {
           ? (info.distance_m / 1000).toFixed(info.distance_m >= 10000 ? 0 : 1) + "km"
           : info.distance_m + "m";
       }
-      noteT.textContent = (kmTxt ? "약 " + kmTxt + " · " : "") + "최소 " + Number(minF).toLocaleString() + "원 ~ 추천 " + Number(recoF).toLocaleString() + "원";
-      if (noteS) noteS.textContent = "총 " + Number(minF + 500).toLocaleString() + "원 이상 결제 · 심부름비 + 안심이용료 500원 · 100% 선결제";
+      noteT.textContent = (kmTxt ? "약 " + kmTxt + " · " : "") + "심부름비 최소 " + Number(minF).toLocaleString() + "원 ~ 추천 " + Number(recoF).toLocaleString() + "원";
+      if (noteS) noteS.textContent = "총 " + Number(minF + 500).toLocaleString() + "원 이상 · 심부름비 + 안심이용료 500원 · 지금은 결제 연동 준비 중";
       try {
         var sub3 = document.querySelector("#w79-step3 .req-step .rs-sub");
-        if (sub3) sub3.textContent = "최소 " + Number(minF).toLocaleString() + "원 ~ 추천 " + Number(recoF).toLocaleString() + "원";
+        if (sub3) sub3.textContent = "심부름비 최소 " + Number(minF).toLocaleString() + "원 ~ 추천 " + Number(recoF).toLocaleString() + "원";
       } catch (e) {}
     }
   }
@@ -26263,8 +26303,8 @@ try {
     d.className = "v85-total-box";
     d.innerHTML =
       '<div class="v85-tb-top"><span>요청자 부담 총액</span><b id="v85-total-pay">4,500원</b></div>' +
-      '<div class="v85-tb-sub"><span id="v85-total-break">심부름비 4,000원 + 안심이용료 500원</span><span>픽러너 실수령 <b id="v85-total-net">3,560원</b></span><button type="button" class="v85-tb-info" id="v85-tb-info" aria-label="금액 자세히 보기">i</button></div>' +
-      '<div class="v85-tb-detail" id="v85-tb-detail">요청자 부담 총액 = 심부름비 + 안심이용료 500원. 픽러너 실수령은 심부름비에서 수수료 11%를 뺀 금액이에요. 지금은 결제 연동 준비 중이고, 정식 오픈 후 결제금은 픽 완료 확인 때까지 안전하게 보관돼요.</div>';
+      '<div class="v85-tb-sub"><span id="v85-total-break">심부름비 4,000원 + 안심이용료 500원</span><span>픽러너 실수령 <b id="v85-total-net">3,560원</b><em class="v85-tb-round">10원 단위 반올림</em></span><button type="button" class="v85-tb-info" id="v85-tb-info" aria-label="금액 자세히 보기">i</button></div>' +
+      '<div class="v85-tb-detail" id="v85-tb-detail">총액 = 심부름비 + 안심이용료 500원. 픽러너 실수령은 심부름비에서 수수료 11%를 뺀 뒤 10원 단위로 반올림한 금액이에요(예: 심부름비 3,400원 → 수수료 374원 · 실수령 3,030원).</div>';
     ac.parentNode.insertBefore(d, ac.nextSibling);
     var b = $("v85-tb-info");
     if (b) b.addEventListener("click", function () { d.classList.toggle("open"); });
@@ -26307,7 +26347,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45172", "네이버페이": "/static/banks/naverpay.svg?v=45172", "토스페이": "/static/banks/tosspay.svg?v=45172" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45173", "네이버페이": "/static/banks/naverpay.svg?v=45173", "토스페이": "/static/banks/tosspay.svg?v=45173" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -26317,7 +26357,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45172";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45173";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -26358,7 +26398,7 @@ try {
         var ok = !!(cb && cb.checked);
         go.classList.toggle("off", !ok);
         go.setAttribute("aria-disabled", ok ? "false" : "true");
-        if (!ok && /결제하기/.test(go.textContent || "")) go.classList.add("off");
+        if (!ok && /결제하기|픽 올리기/.test(go.textContent || "")) go.classList.add("off");
       } else if (go) {
         go.classList.remove("off");
       }
@@ -26449,7 +26489,7 @@ try {
         if (!logged) {
           cta.innerHTML = "로그인하고 수락하기";
         } else if (!/실수령|원/.test(cta.textContent || "")) {
-          var net = c ? Math.max(0, Number(v565Net(c.price || 0)) || 0) : 0;
+          var net = c ? prFinalNet(c) : 0;
           cta.innerHTML = "이 픽 맡을게요 · " + fmt85(net) + "원<span class=\"sgc-tail\">실수령</span>";
         }
       }
@@ -26521,7 +26561,7 @@ try {
       var stNames = ["픽업", "이동", "전달"];
       npHtml = '<div class="v85-np-head"><b>지금 할 픽</b><span>진행 중</span></div>' +
         '<div class="v85-np-title">' + esc((typeof shortPlace === "function" ? shortPlace(active.from_loc) : active.from_loc) || "출발지") + ' → ' + esc((typeof shortPlace === "function" ? shortPlace(active.to_loc) : active.to_loc) || "도착지") + '</div>' +
-        '<div class="v85-np-sub">' + esc(active.item || "물건") + (active.picker_id === myUid ? " · 실수령 " + fmt85(Math.max(0, Number(v565Net(active.price || 0)) || 0)) + "원" : "") + '</div>' +
+        '<div class="v85-np-sub">' + esc(active.item || "물건") + (active.picker_id === myUid ? " · 실수령 " + fmt85(prFinalNet(active)) + "원" : "") + '</div>' +
         '<div class="v85-prog3" role="group" aria-label="진행 단계 ' + cur + '/3 · ' + stNames[cur - 1] + '">' +
         [1, 2, 3].map(function (n) {
           var cls = n < cur ? "done" : (n === cur ? "on" : "");
@@ -26534,7 +26574,7 @@ try {
     }
     var html =
       '<div class="v85-dash-head"><h1>내 픽</h1><p>진행 중인 픽과 지난 기록을 한곳에서</p></div>' +
-      '<div class="v85-earn-card"><span class="v85-earn-k">오늘 번 돈</span><b class="v85-earn-v" id="v85-earn-v">' + fmt85(earned) + '<small>원</small></b><span class="v85-earn-sub">완료 ' + cnt + '건 · 건당 실수령 3,030원 기준 · 수수료 11% 제외</span></div>' +
+      '<div class="v85-earn-card"><span class="v85-earn-k">오늘 번 돈</span><b class="v85-earn-v" id="v85-earn-v">' + fmt85(earned) + '<small>원</small></b><span class="v85-earn-sub">완료 ' + cnt + '건 · 건당 실수령 3,030원 기준 · 수수료 11% 제외(10원 단위 반올림)</span></div>' +
       '<div class="v85-trust-card"><span class="v85-trust-l"><b>픽러너 신뢰 점수</b><span>' + esc(grade) + ' · 50점에서 시작해요</span></span><span class="v85-trust-r"><b id="v85-trust-score">' + fmt85(score) + '</b><span>점</span></span></div>' +
       '<div class="v85-bag-card"><div class="v85-bag-head"><b>픽 가방</b><span>' + bag + '/3</span></div><div class="v85-bag-slots">' + slots + '</div></div>' +
       '<div class="v85-nowpick">' + npHtml + '</div>';
@@ -26600,7 +26640,7 @@ try {
       mins = (mFac86 === 1) ? mins : Math.max(1, Math.round(mins * mFac86));
       var dt = d >= 1000 ? (d / 1000).toFixed(1) + "km" : d + "m";
       var price = Number(c.price) || 0;
-      var net = Math.max(0, Number(v565Net(price)) || 0);
+      var net = prFinalNet(c);
       var added = inBag85(id);
       var ex = isSeed85(id) ? '<span class="cc-exchip77">예시</span>' : "";
       var html = '<div class="v85-mc-top"><div class="v85-mc-l"><div class="v85-mc-title">' + esc(c.item || "픽") + ex + '</div>' +
@@ -26748,9 +26788,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45172"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45172"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45172" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45173"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45173"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45173" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -26765,7 +26805,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45172") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45173") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -26776,8 +26816,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45172", "네이버페이": "/static/banks/naverpay.svg?v=45172", "토스페이": "/static/banks/tosspay.svg?v=45172" };
-      var src = map[nm] || "/static/logo.svg?v=45172";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45173", "네이버페이": "/static/banks/naverpay.svg?v=45173", "토스페이": "/static/banks/tosspay.svg?v=45173" };
+      var src = map[nm] || "/static/logo.svg?v=45173";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -28137,8 +28177,8 @@ try {
           var selP2 = 0; try { selP2 = Number(selectedPrice) || 0; } catch (e) {}
           var cb2 = $("req-prepaid");
           var consentOff = cb2 && cb2.type === "checkbox" && !cb2.checked;
-          if (selP2 > 0 && selP2 < minNow) txt = "최소 " + minNow.toLocaleString() + "원 이상이어야 결제할 수 있어요";
-          else if (consentOff) txt = "아래 [필수 동의]를 체크하면 결제할 수 있어요";
+          if (selP2 > 0 && selP2 < minNow) txt = "최소 " + minNow.toLocaleString() + "원 이상이어야 픽을 올릴 수 있어요";
+          else if (consentOff) txt = "아래 [필수 동의]를 체크하면 픽을 올릴 수 있어요";
           else txt = "지금은 결제할 수 없어요 · 아래 안내를 확인해 주세요";
         }
         paywhy.textContent = txt;
@@ -28466,8 +28506,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45172", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45172", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45173", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45173", $("faq-list"), cb); };
   function wrapGlobal(name, before) {
     try {
       var orig = window[name];
@@ -28940,7 +28980,7 @@ try {
     box.setAttribute("data-v598", sig);
     box.classList.remove("hidden");
     box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.2" fill="currentColor"/></svg>' +
-      '<span class="v598-raise-t">입력하신 <b>' + Number(below.was || 0).toLocaleString() + '원</b>은 이 거리·무게의 최소 심부름비 <b>' + Number(below.now || 0).toLocaleString() + '원</b>보다 낮아요 · 최소 금액 이상으로 올려야 결제할 수 있어요.</span>' +
+      '<span class="v598-raise-t">입력하신 <b>' + Number(below.was || 0).toLocaleString() + '원</b>은 이 거리·무게의 최소 심부름비 <b>' + Number(below.now || 0).toLocaleString() + '원</b>보다 낮아요 · 최소 금액 이상으로 올려야 픽을 올릴 수 있어요.</span>' +
       '<button type="button" class="v598-min-fit" onclick="window.v598RaiseToMin()">최소 ' + Number(below.now || 0).toLocaleString() + '원으로 맞추기</button>';
   }
   function syncFee89() {
@@ -29099,7 +29139,7 @@ try {
     ensureReserveModal89();
     window.__v589ReserveId = id;
     var it = $("v589-rm-item"), info = $("v589-rm-info");
-    if (it) it.textContent = (c.item || "예약 픽") + " · " + Math.max(0, Number(v565Net(c.price || 0)) || 0).toLocaleString() + "원 실수령";
+    if (it) it.textContent = (c.item || "예약 픽") + " · " + prFinalNet(c).toLocaleString() + "원 실수령";
     if (info) info.textContent = (c.deadline || RESERVE_LABELS89[reserveKindOf(c)] || "예정 시각") + " 출발 · 픽러너가 미리 잡아두는 예약 픽이에요";
     var m = $("v589-reserve-modal");
     if (m) m.classList.remove("hidden");
@@ -29314,7 +29354,7 @@ try {
       if (!isReserveCall89(c)) return;
       var cta = (sheet || body).querySelector(".sheet-go-cta");
       if (cta) {
-        var net = Math.max(0, Number(v565Net(c.price || 0)) || 0);
+        var net = prFinalNet(c);
         cta.innerHTML = '예약 픽으로 잡아두기 · ' + net.toLocaleString() + '원<span class="sgc-tail">실수령</span>';
         cta.setAttribute("onclick", "window.v589AskReserve('" + String(c.id).replace(/'/g, "") + "')");
         cta.classList.add("v589-reserve-cta");
@@ -29446,7 +29486,7 @@ try {
       });
       var det = $90("v85-tb-detail");
       if (det && /픽러너\s*실수령/.test(det.textContent || "")) {
-        det.textContent = "요청자 부담 총액 = 심부름비 + 안심이용료 500원. 지금은 결제 연동 준비 중이고, 정식 오픈 후 결제금은 픽 완료 확인 때까지 안전하게 보관돼요.";
+        det.textContent = "총액 = 심부름비 + 안심이용료 500원. 픽러너 실수령은 심부름비에서 수수료 11%를 뺀 뒤 10원 단위로 반올림한 금액이에요.";
       }
       var fsn = $90("fs-net");
       if (fsn) { var row = fsn.closest ? fsn.closest(".as-row") : null; if (row) row.style.display = "none"; }
@@ -30353,7 +30393,7 @@ try {
       txt93("rs-from", short(val("req-from")) || "미입력");
       txt93("rs-to", short(val("req-to")) || "미입력");
       txt93("rs-item", val("req-item") || "미입력");
-      txt93("rs-price", priceN ? priceN.toLocaleString() + "원" : "추천 금액");
+      txt93("rs-price", priceN ? priceN.toLocaleString() + "원" : "추천 심부름비");
     } catch (e) {}
   }
   try {
@@ -32236,10 +32276,10 @@ try {
     if (!card || !c) return;
     if (Number(c.urgent) || Number(c.fast_run)) {
       var l3 = card.querySelector(".cc-l3");
-      /* v4.5.172 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
+      /* v4.5.173 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
       if (l3 && !card.classList.contains("v151-slim") && !l3.querySelector(".v595-fastprice")) {
         var sp = document.createElement("span"); sp.className = "v595-fastprice";
-        sp.textContent = "기본 " + fmt595(c.price) + "원 + 패스트런 1,000원";
+        sp.textContent = (Number(c.flash) ? "기본 " + fmt595(c.price) + "원 + 번개픽 1,000원(픽러너 +800원)" : "기본 " + fmt595(c.price) + "원 + 패스트런 1,000원");
         l3.insertBefore(sp, l3.firstChild);
       }
     }
@@ -32263,7 +32303,9 @@ try {
     if (Number(c.elevator_none) || /계단/.test(md)) chips.push("엘리베이터 없음");
     var chipsHtml = "";
     if (chips.length) chipsHtml = '<div class="v595-chips-line"><span class="v595-chip-k">요청자 입력:</span>' + chips.map(function (x) { return '<span class="v595-chip">' + esc595(x) + '</span>'; }).join("") + '</div>';
-    var fastHtml = (Number(c.urgent) || Number(c.fast_run)) ? '<div class="v595-walkline">기본 ' + fmt595(c.price) + '원 + 패스트런 1,000원</div>' : "";
+    /* v4.5.173 P0-5 — 번개픽(+1,000원 · 픽러너 +800원)과 패스트런(+1,000원 · 우선 노출)을 구분해 표기 */
+    var fastHtml = Number(c.flash) ? '<div class="v595-walkline">기본 ' + fmt595(c.price) + '원 + 번개픽 1,000원(픽러너 +800원)</div>'
+      : ((Number(c.urgent) || Number(c.fast_run)) ? '<div class="v595-walkline">기본 ' + fmt595(c.price) + '원 + 패스트런 1,000원</div>' : "");
     var liab = '<div class="v595-liab">픽런은 배송만 중개하며, 중고거래 물품 대금·3자 사기·앱 밖 계좌이체/대납 분쟁에는 책임지지 않습니다.</div>';
     box.innerHTML = bits.join("") + fastHtml + chipsHtml + liab;
     var hero = body.querySelector(".sheet-hero");
@@ -32778,7 +32820,7 @@ try {
         try { if (typeof walkReady === "function" && !walkReady(c)) continue; } catch (e) {}
       }
       near++;
-      var net = Number(c.net != null ? c.net : v565Net(c.price || 0)) || 0;
+      var net = Number(prFinalNet(c)) || 0; /* v4.5.173 P0-1 — 집계도 같은 최종 실수령 */
       if (net > best) best = net;
       var onway = false;
       try { onway = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
@@ -32793,7 +32835,7 @@ try {
     for (var j = 0; j < a.length; j++) {
       var x = a[j]; if (!x || x.status !== "done" || x.picker_id !== uid) continue;
       if (Number(x.done_at || 0) < t0) continue;
-      cnt++; sum += Number(x.net != null ? x.net : v565Net(x.price || 0)) || 0;
+      cnt++; sum += Number(prFinalNet(x)) || 0; /* v4.5.173 P0-1 — 집계도 같은 최종 실수령 */
     }
     var logged595 = false;
     try { logged595 = !!(typeof myUser !== "undefined" && myUser && myUser.nickname); } catch (e) { logged595 = false; }
@@ -32843,7 +32885,7 @@ try {
     var box = ensureRecoNote595(); if (!box) return;
     var price = ($595("req-price") || {}).value || "";
     box.n.classList.remove("is-low");
-    box.n.innerHTML = "말씀에 금액이 없어 추천 금액 <b>" + esc595(String(price).trim()) + "원</b>으로 채웠어요 · 추천값이라 바꿀 수 있어요";
+    box.n.innerHTML = "말씀에 금액이 없어 추천 심부름비 <b>" + esc595(String(price).trim()) + "원</b>으로 채웠어요 · 추천값이라 바꿀 수 있어요";
     box.n.classList.add("on"); box.card.classList.add("v595-reco");
   }
   function markGivenPrice595(priceN, minN) {
@@ -35556,8 +35598,9 @@ try {
     return String(window.myUid || "");
   }
   function net135(c) {
+    /* v4.5.173 P0-1 — 홈·지도와 같은 최종 실수령 단일 계산(번개픽 +800 포함) */
+    try { if (typeof prFinalNet === "function") return Math.max(0, Number(prFinalNet(c)) || 0); } catch (e) {}
     var p = Number(c && c.price) || 0, net = Math.max(0, Number(v565Net(p)) || 0);
-    try { if (typeof fare59 === "function") { var f = fare59(p); if (f && f.runner != null) net = Number(f.runner) || net; } } catch (e) {}
     if (c && Number(c.flash)) net += 800;
     return net;
   }
@@ -39100,7 +39143,7 @@ try {
   window.prToastTop155 = syncMapToastTop155;
   try {
     syncMapToastTop155();
-    /* v4.5.172 — 300ms 주기 재계산 제거(토스트가 뜬 뒤 top이 바뀌어 튀던 원인) · 탭 전환 중복 호출은 v172 가드 */
+    /* v4.5.173 — 300ms 주기 재계산 제거(토스트가 뜬 뒤 top이 바뀌어 튀던 원인) · 탭 전환 중복 호출은 v172 가드 */
     window.addEventListener("resize", syncMapToastTop155);
     var _te = document.getElementById("toast");
     if (_te && window.MutationObserver) new MutationObserver(function () { if (window.prToastTop155) window.prToastTop155(); }).observe(_te, { attributes: true, attributeFilter: ["class"] });
@@ -39490,7 +39533,7 @@ try {
   function byId(id) { return document.getElementById(id); }
   function myUid160() { try { return String(myUid || ""); } catch (e) { return ""; } }
   function calls160() { try { return allCalls || []; } catch (e) { return []; } }
-  function seed160(c) { return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
+  function seed160(c) { /* v4.5.173 P0-8 — 서버 demo 플래그 단일 기준 */ try { if (typeof window.isSeed77 === "function") return !!window.isSeed77(c); } catch (e) {} return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
   function findCall160(id) {
     var want = String(id || "");
     if (!want) return null;
@@ -39664,7 +39707,7 @@ try {
         var r = l3.querySelector(".v160-r");
         if (!r) { r = document.createElement("span"); r.className = "v160-r"; l3.appendChild(r); }
         var b = badge160(c);
-        /* v4.5.172 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
+        /* v4.5.173 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
            data-sig 와 다를 때만 한 번 쓰고, 같으면 DOM을 절대 다시 그리지 않는다. */
         var rh = badgeHtml160(b);
         if (r.getAttribute("data-sig") !== rh) {
@@ -40161,7 +40204,7 @@ try {
           mtxt.setAttribute("data-order161", "1");
         }
       }
-      /* v4.5.172 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
+      /* v4.5.173 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
          매 260ms 삭제 → MutationObserver → 배지 전체 재삽입으로 이어지던 무한 루프를 끊는다. */
       /* 오른쪽 아래 가방 SVG + 숫자 (읽기 전용 · 카드 탭 = 상세 열림) */
       var bagEl = card.querySelector(".v161-bag");
@@ -40451,7 +40494,7 @@ try {
       
       var meta = card.querySelector(".v151-meta");
       var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
-      /* v4.5.172 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
+      /* v4.5.173 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
          처리한 mtxt에는 data-order162=1을 남기고, 거리가 늦게 붙으면 meta data-sig160이 바뀌며 mtxt가 새로 그려진다. */
       if (mtxt && mtxt.getAttribute("data-order162") !== "1" && !mtxt.querySelector(".v162-here") && !mtxt.querySelector(".v162-dist")) {
         var fromEl = mtxt.querySelector(".v151-from");
@@ -40934,9 +40977,9 @@ try {
     document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
 })();
-/* v4.5.172 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.173 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45172.css 끝의 v4.5.172 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45173.css 끝의 v4.5.173 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
   "use strict";
   window.__v165 = true;
@@ -40946,7 +40989,7 @@ try {
   } catch (e) {}
   function gv(id) { return document.getElementById(id); }
   
-  /* v4.5.172 — 2단 메뉴를 없애고 + 한 번에 한 장 시트(사진 캡처·직접 올리기·기프트픽·빠른 카테고리)를 엽니다. */
+  /* v4.5.173 — 2단 메뉴를 없애고 + 한 번에 한 장 시트(사진 캡처·직접 올리기·기프트픽·빠른 카테고리)를 엽니다. */
   window.v165OpenPlusMenu = function () {
     try { if (typeof window.openStart89 === "function") { window.openStart89(); return true; } } catch (e) {}
     return false;
@@ -41007,7 +41050,7 @@ try {
   });
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   v4.5.173 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
    (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41143,7 +41186,7 @@ try {
   };
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.173 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    (CSS 중심 판: 기존 승인 화면·기능·흐름은 그대로 두고, 바뀐 탭바 높이에 맞춰 탭 알약 위치만 다시 잡습니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41160,8 +41203,8 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
-   (곡선·시간은 app.v45172.css 끝의 v4.5.172 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
+   v4.5.173 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
+   (곡선·시간은 app.v45173.css 끝의 v4.5.173 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -41175,7 +41218,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
+   v4.5.173 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
    (v160·v161·v162·v85·v151·v595·v118 장식이 서로 지우고 다시 넣던 반복을 끊음 · 색·모션·배치 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41185,7 +41228,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 — 픽 상세 시트 스크롤 끊김 수정
+   v4.5.173 — 픽 상세 시트 스크롤 끊김 수정
    (bindSheetSwipe 가 .modal-sheet.scrollTop 대신 터치 지점에서 찾은 실제 스크롤 영역(#call-sheet-body 등)을 판정 ·
     스크롤이 내려가 있으면 닫기 드래그를 시작하지 않음 · 색·모션·배치·문구 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41196,7 +41239,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 — 8대 디테일 개편
+   v4.5.173 — 8대 디테일 개편
    (알림 3단 선택 · 번개픽 배지 폭 · 무문구 12갈래 스피너 · 드롭다운 실크 모션 ·
     상세 마감·신뢰 아이콘 톤 · 탭 스르륵 · 실도로 경로 · 슬림 드롭업)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41208,7 +41251,7 @@ try {
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 — 7대 수정 및 버그 박멸
+   v4.5.173 — 7대 수정 및 버그 박멸
    (도보 메뉴 초슬림 · 실제 공유 4종 · 시트 슬로우 모션 · 기프트픽 e쿠폰 4단계 ·
     한 장 올리기 시트 · 픽 잡기 드드드드 박멸 · 지도 토스트 고정)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41219,7 +41262,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.172 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
+   v4.5.173 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
    ③ 바텀 시트 종료 뒤 transform:none · will-change:auto ④ + 시트 열림 완료 정리
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41280,7 +41323,8 @@ try {
   /* ── ① 기프트픽 e쿠폰 4단계 등록(공개 대표 사진 · 비공개 쿠폰 원본 · 유효기간 달력 · 마스킹) ── */
   var G = window.GP172 = {
     pubData: "", coupon: null, photoData: "", expiry: "", expiryISO: "",
-    busy: false, calY: 0, calM: 0, barcodeAuto: false
+    busy: false, calY: 0, calM: 0, barcodeAuto: false,
+    pubPending: "", pubConfirmed: false
   };
   function gpReadFile(file, cb) {
     try {
@@ -41290,31 +41334,32 @@ try {
       fr.readAsDataURL(file);
     } catch (e) { cb(""); }
   }
-  function gpDetectBarcode(dataUrl) {
+  /* v4.5.173 P0-6 — 지원 여부까지 돌려줍니다: { ok: false } = 미지원/인식 실패(무경고 통과 금지), { ok: true, code } = 인식 성공 */
+  function gpDetectBarcodeEx(dataUrl) {
     return new Promise(function (resolve) {
       try {
-        if (typeof window.BarcodeDetector !== "function") { resolve(""); return; }
+        if (typeof window.BarcodeDetector !== "function") { resolve({ ok: false, code: "" }); return; }
         var im = new Image();
         im.onload = function () {
           var done = false;
-          function fin(v) { if (!done) { done = true; resolve(String(v || "").replace(/\s+/g, "")); } }
+          function fin(v, ok) { if (!done) { done = true; resolve({ ok: ok !== false, code: String(v || "").replace(/\s+/g, "") }); } }
           try {
             var BD = window.BarcodeDetector;
             var want = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "codabar", "qr_code", "pdf417"];
             function run(formats) {
               var det = null;
               try { det = (formats && formats.length) ? new BD({ formats: formats }) : new BD(); }
-              catch (e0) { try { det = new BD(); } catch (e1) { fin(""); return; } }
+              catch (e0) { try { det = new BD(); } catch (e1) { fin("", false); return; } }
               try {
                 var pr = det.detect(im);
                 if (pr && pr.then) {
                   pr.then(function (arr) {
                     var hit = arr && arr[0];
                     var val = hit ? (hit.rawValue != null ? hit.rawValue : (hit.rawValue === 0 ? "0" : "")) : "";
-                    fin(val);
-                  }).catch(function () { fin(""); });
-                } else fin("");
-              } catch (e2) { fin(""); }
+                    fin(val, true);
+                  }).catch(function () { fin("", false); });
+                } else fin("", false);
+              } catch (e2) { fin("", false); }
             }
             if (typeof BD.getSupportedFormats === "function") {
               try {
@@ -41324,14 +41369,18 @@ try {
                 }).catch(function () { run(null); });
               } catch (e3) { run(null); }
             } else run(null);
-          } catch (e4) { fin(""); }
+          } catch (e4) { fin("", false); }
         };
-        im.onerror = function () { resolve(""); };
+        im.onerror = function () { resolve({ ok: false, code: "" }); };
         im.src = dataUrl;
-      } catch (e) { resolve(""); }
+      } catch (e) { resolve({ ok: false, code: "" }); }
     });
   }
+  function gpDetectBarcode(dataUrl) {
+    return gpDetectBarcodeEx(dataUrl).then(function (r) { return r.code; });
+  }
   window.gp172DetectBarcode = gpDetectBarcode;
+  window.gp172DetectBarcodeEx = gpDetectBarcodeEx;
 
   /* ① 공개 대표 사진 — 바코드가 찍힌 사진은 자동 감지해 등록 차단 */
   window.gp172PickPublic = function () {
@@ -41340,24 +41389,50 @@ try {
     inp.value = "";
     inp.click();
   };
+  function gpClearPublicPreview() {
+    G.pubData = "";
+    var th = gid("gp172-pub-thumb"); if (th) th.classList.add("hidden");
+    var btn = gid("gp172-pub-btn"); if (btn) btn.classList.remove("has");
+    var im = gid("gp172-pub-img"); if (im) im.removeAttribute("src");
+  }
+  function gpShowPubConfirm(on) {
+    var box = gid("gp172-pub-confirm");
+    if (box) box.classList.toggle("hidden", !on);
+  }
   window.gp172OnPublicFile = function (input) {
     var f = input && input.files && input.files[0];
     if (!f) return;
     var warn = gid("gp172-pub-warn");
+    var okBox = gid("gp172-pub-ok");
     gpReadFile(f, function (dataUrl) {
       input.value = "";
       if (!dataUrl) { gtoast("사진을 읽지 못했어요 · 다른 사진으로 다시 시도해 주세요", "alert"); return; }
-      gpDetectBarcode(dataUrl).then(function (code) {
-        if (code) {
-          G.pubData = "";
-          var th = gid("gp172-pub-thumb"); if (th) th.classList.add("hidden");
-          var btn = gid("gp172-pub-btn"); if (btn) btn.classList.remove("has");
-          var im = gid("gp172-pub-img"); if (im) im.removeAttribute("src");
-          if (warn) warn.classList.remove("hidden");
+      G.pubPending = ""; G.pubConfirmed = false;
+      if (okBox) okBox.checked = false;
+      gpShowPubConfirm(false);
+      gpDetectBarcodeEx(dataUrl).then(function (res) {
+        var code = res && res.code ? res.code : "";
+        if (res && res.ok && code) {
+          /* 바코드 감지 — 등록 차단 경고 */
+          G.pubPending = "";
+          gpClearPublicPreview();
+          if (warn) { warn.textContent = "바코드가 감지됐어요! 다른 사람이 쓸 수 있으니 가린 사진이나 앞면 사진을 올려 주세요."; warn.classList.remove("hidden"); }
           try { if (typeof buzz === "function") buzz(18); } catch (e) {}
           return;
         }
+        if (!res || !res.ok) {
+          /* v4.5.173 P0-6 — 자동 인식을 지원하지 않거나 확인하지 못한 브라우저: 무경고 통과 금지.
+             사용자가 '바코드가 없는 앞면 사진임을 확인했어요'를 체크해야 대표 사진으로 등록됩니다. */
+          G.pubPending = dataUrl;
+          G.pubConfirmed = false;
+          gpClearPublicPreview();
+          if (warn) { warn.textContent = "이 브라우저에서는 바코드를 자동으로 확인할 수 없어요. 아래 확인을 체크해야 대표 사진으로 올라가요."; warn.classList.remove("hidden"); }
+          gpShowPubConfirm(true);
+          try { if (typeof buzz === "function") buzz(8); } catch (e) {}
+          return;
+        }
         if (warn) warn.classList.add("hidden");
+        gpShowPubConfirm(false);
         G.pubData = dataUrl;
         var img = gid("gp172-pub-img"); if (img) img.src = dataUrl;
         var th2 = gid("gp172-pub-thumb"); if (th2) th2.classList.remove("hidden");
@@ -41365,13 +41440,41 @@ try {
       });
     });
   };
-  window.gp172RemovePublic = function () {
-    G.pubData = "";
-    var th = gid("gp172-pub-thumb"); if (th) th.classList.add("hidden");
-    var btn = gid("gp172-pub-btn"); if (btn) btn.classList.remove("has");
-    var im = gid("gp172-pub-img"); if (im) im.removeAttribute("src");
-    var warn = gid("gp172-pub-warn"); if (warn) warn.classList.add("hidden");
+  window.gp172PubConfirm = function (cb) {
+    var ok = !!(cb && cb.checked);
+    G.pubConfirmed = ok;
+    var warn = gid("gp172-pub-warn");
+    if (ok && G.pubPending) {
+      if (warn) warn.classList.add("hidden");
+      G.pubData = G.pubPending;
+      var img = gid("gp172-pub-img"); if (img) img.src = G.pubPending;
+      var th2 = gid("gp172-pub-thumb"); if (th2) th2.classList.remove("hidden");
+      var btn2 = gid("gp172-pub-btn"); if (btn2) btn2.classList.add("has");
+      try { if (typeof buzz === "function") buzz(10); } catch (e) {}
+    } else if (G.pubPending) {
+      gpClearPublicPreview();
+      if (warn) { warn.textContent = "확인 체크를 해야 공개 대표 사진으로 올라가요. 사진에 바코드가 보이면 가린 사진으로 바꿔 주세요."; warn.classList.remove("hidden"); }
+    }
   };
+  window.gp172RemovePublic = function () {
+    G.pubPending = ""; G.pubConfirmed = false;
+    var okBox = gid("gp172-pub-ok"); if (okBox) okBox.checked = false;
+    gpClearPublicPreview();
+    gpShowPubConfirm(false);
+    var warn = gid("gp172-pub-warn"); if (warn) { warn.classList.add("hidden"); warn.textContent = "바코드가 감지됐어요! 다른 사람이 쓸 수 있으니 가린 사진이나 앞면 사진을 올려 주세요."; }
+  };
+  /* v4.5.173 P0-6 — 안내 문구를 지원/미지원 동작과 정직하게 일치 */
+  function gpPaintNote() {
+    var t = gid("gp172-note-t");
+    if (!t) return;
+    var ok = (typeof window.BarcodeDetector === "function");
+    t.textContent = ok
+      ? "바코드 자동 인식 · 도용 방지 비공개 보관 — 원본 바코드는 게시글과 픽러너에게 보이지 않아요"
+      : "이 브라우저는 바코드 자동 인식을 지원하지 않아요 · 바코드 숫자는 직접 입력 · 도용 방지 비공개 보관 — 원본 바코드는 게시글과 픽러너에게 보이지 않아요";
+    var sub = document.querySelector("#giftpick-modal .gp172-sec .gp172-sub");
+    if (sub && ok) sub.textContent = "바코드 없는 앞면 사진 · 목록에 보여요";
+  }
+  window.gp172PaintNote = gpPaintNote;
 
   /* ② 비공개 쿠폰·바코드 원본 — 안내 팝업 → 원본 사진 선택 → 인식 로딩 → 바코드/이용 정보 */
   window.gp172OpenCouponFlow = function () {
@@ -41467,6 +41570,20 @@ try {
     }
   };
 
+  /* v4.5.173 P0-6 — 기프트픽 시트를 열 때마다 지원 여부에 맞는 안내 문구 적용 */
+  try {
+    if (typeof window.openGiftpick === "function" && !window.openGiftpick.__v173note) {
+      var _gpOpen173 = window.openGiftpick;
+      window.openGiftpick = function () {
+        var r = _gpOpen173.apply(this, arguments);
+        try { gpPaintNote(); } catch (e) {}
+        return r;
+      };
+      window.openGiftpick.__v173note = 1;
+    }
+  } catch (e) {}
+  try { document.addEventListener("DOMContentLoaded", function () { try { gpPaintNote(); } catch (e) {} }); } catch (e) {}
+
   /* 유효기간 달력 바텀 시트 */
   function gp2(n) { return (n < 10 ? "0" : "") + n; }
   window.gp172OpenCal = function () {
@@ -41511,7 +41628,9 @@ try {
   };
   window.gp172Reset = function () {
     try { window.gp172RemovePublic(); } catch (e) {}
-    G.pubData = ""; G.coupon = null; G.photoData = ""; G.expiry = ""; G.expiryISO = ""; G.busy = false; G.calY = 0; G.calM = 0; G.barcodeAuto = false;
+    G.pubData = ""; G.coupon = null; G.photoData = ""; G.expiry = ""; G.expiryISO = ""; G.busy = false; G.calY = 0; G.calM = 0; G.barcodeAuto = false; G.pubPending = ""; G.pubConfirmed = false;
+    var okBoxR = gid("gp172-pub-ok"); if (okBoxR) okBoxR.checked = false;
+    var cfR = gid("gp172-pub-confirm"); if (cfR) cfR.classList.add("hidden");
     var done = gid("gp172-coupon-done"); if (done) { done.classList.add("hidden"); done.textContent = ""; }
     var txt = gid("gp172-coupon-txt"); if (txt) txt.classList.remove("hidden");
     var row = gid("gp172-coupon-btn"); if (row) row.classList.remove("done");
@@ -41522,4 +41641,16 @@ try {
     var memo = gid("gp172-memo"); if (memo) memo.value = "";
     var hint = gid("gp172-cs-hint"); if (hint) hint.textContent = "바코드 숫자를 직접 입력해 주세요";
   };
+})();
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.173 — P0 8건 집중 수정
+   (실수령 단일 계산 · 금액 높은순 정렬 · 반올림·라벨 통일 · 결제·인증 문구 ·
+    할증 기준 통일 · 바코드 확인 차단 · 기프트픽 하단 고정·색 위계 · 예시 픽 구분)
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  try { window.__v173 = true; } catch (e) {}
+  try { document.documentElement.setAttribute("data-color-unity", "173"); } catch (e) {}
 })();
