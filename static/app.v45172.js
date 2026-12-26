@@ -31,16 +31,15 @@
           });
         })();
 /*@@PR147:SCRIPT:11:@@*/
-  /* v4.5.65 10원 단위 — 서버 round10과 같은 규칙(3,471→3,470 · 3,115→3,120).
-     본 스크립트보다 먼저 정의해 두어 첫 렌더에서도 1원 단위가 나오지 않습니다. */
-  /* v4.5.159 — 픽러너 실수령 단일 계산 함수(서버 _net = round10(price - price*0.11)와 1원까지 동일 · half-up) */
+  
+  
   function v565Net(price) {
     var p = Math.max(0, Math.round(Number(price) || 0));
     var v = p - p * 0.11;
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.171");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.172");
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -797,7 +796,7 @@
     const ro = document.getElementById("kr-route-only");
     if (ro) ro.setAttribute("aria-checked", currentFilter === "route" ? "true" : "false");
     const rot = document.getElementById("kr-route-only-t");
-    /* v4.5.159 — 토글 라벨은 항상 '가는 길만' 고정 (켜짐=골드 스위치, 꺼짐=회색 스위치) */
+    
     if (rot) rot.textContent = "가는 길만";
     renderCalls();
   }
@@ -3104,14 +3103,14 @@
     const mins = Number(c.eta_min) || pickEtaMinutes(c);
     const started = Number(c.started_at) || 0;
     const passed = started ? Math.floor((Date.now() / 1000 - started) / 60) : 0;
-    /* v4.5.166 — 픽러너 지연 알림(0~30분·5분 단위)을 도착 예정 범위에 반영 */
+    
     const dly166 = (window.__v166EtaDelay && c && c.id) ? Math.min(30, Math.max(0, Number(window.__v166EtaDelay[String(c.id)]) || 0)) : 0;
     const remain = (started ? Math.max(0, mins - passed) : mins) + dly166;
     const rawBase = started ? (started + mins * 60) * 1000 : Date.now() + mins * 60000;
     const base = rawBase + dly166 * 60000;
     const d = new Date(base);
     const arriveText = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    /* v4.5.166 — 도착 예정 시간은 항상 15분 범위(예: 오후 10:05~10:20) */
+    
     const hhmm = (t) => {
       const ap = t.getHours() < 12 ? "오전" : "오후";
       const h = t.getHours() % 12 || 12;
@@ -6277,7 +6276,7 @@
     const el = document.getElementById(id);
     if (el) el.textContent = text;
   }
-  /* ── v4.5.8 주소·장소 검색 (김포·검단·서해구 주요 역·아파트·상가·지점) ── */
+  
   // 외부 지도 API 없이도 바로 후보를 띄우는 동네 주소 사전입니다.
   const ADDR_DB = [
     { name: "김포 구래역 1번 출구", addr: "김포시 구래동 · 김포골드라인", kind: "역", pt: { x: 0, y: 0 } },
@@ -6328,7 +6327,7 @@
       if (!score) return;
       if (item.name.indexOf(s) === 0) score += 3;
       else if (item.name.indexOf(s) > 0) score += 1;
-      /* v4.5.87 역명 검색 — 지하철역·출구를 상호(…역점)·아파트보다 먼저 */
+      
       if (stationQ) {
         if (item.kind === "역") score += 9;
         else if (/역점$/.test(item.name) || /아파트|상가|편의점/.test(item.kind)) score -= 2;
@@ -6954,7 +6953,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45171", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45172", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -7439,7 +7438,7 @@ try {
     { n: "새마을", f: "saemaul.png" },
     { n: "우체국", f: "post.svg" }
   ];
-  /* v4.5.166 — 공식 로고가 있는 10곳 외에 시중은행·인터넷은행·증권사 목록을 드롭다운으로 확장 */
+  
   const PAYOUT_BANKS_MORE = [
     { n: "케이뱅크", g: "인터넷은행" },
     { n: "수협은행", g: "시중은행" },
@@ -7516,7 +7515,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45171" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45172" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
     const sel = document.getElementById("v165-bank-extra");
     const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -7533,7 +7532,7 @@ try {
     bankStepsPaint(1);
     buzz(8);
   }
-  /* v4.5.166 — 드롭다운에서 고른 그 외 은행·인터넷은행·증권사 */
+  
   function v165PickExtraBank(sel) {
     const v = sel && sel.value ? String(sel.value) : "";
     if (!v) { renderBankTiles(); return; }
@@ -7543,7 +7542,7 @@ try {
     try { buzz(8); } catch (e) {}
   }
   window.v165PickExtraBank = v165PickExtraBank;
-  /* v4.5.166 — 계좌번호 옆 [확인]. 실명 조회 API 미연동을 솔직하게 안내합니다. */
+  
   function v165BankCheck() {
     const note = document.getElementById("v165-bank-check-note");
     const acc = document.getElementById("bank-account");
@@ -9021,7 +9020,7 @@ try {
     saveBoundary(next);
     try { window.__prQuietBoundary = false; } catch (e) {}
     const lab = nextHome >= 99999 ? "전체" : (nextHome >= 1000 ? (nextHome / 1000) + "km" : nextHome + "m");
-    /* v4.5.159 — 토스트 한 줄 잘림 수정 + 지도에서는 빈 카드와 같은 실제 반경 숫자(boundaryLabel)로 표기 */
+    
     var onMapTab158 = false;
     try { var tm158 = document.getElementById("tab-map"); onMapTab158 = !!(tm158 && !tm158.classList.contains("hidden")); } catch (e) {}
     var lab158 = onMapTab158 ? boundaryLabel(boundaryRadius) : lab;
@@ -9270,7 +9269,7 @@ try {
   }
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45171" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45172" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -9300,7 +9299,7 @@ try {
     return Math.max(0, Math.min(3, Number(c.step || 0)));
   }
   function actEtaText(c) {
-    /* v4.5.166 — 도착 예정 시간 15분 범위(오후 10:05~10:20) */
+    
     try {
       const e = etaInfo(c);
       return `${e.windowText || e.arriveText} 도착 예정`;
@@ -9434,7 +9433,7 @@ try {
       </div>`
     ).join("");
   }
-  /* v4.5.166 — 돈·환불 내역: 필터 알약(전체·정산·사용·환불·만료) + 큰 잔액(출금 가능·이번 달 수익) */
+  
   var v165LgFilter = "all";
   function v165LedgerPaintPills() {
     const box = document.getElementById("v165-lg-pills");
@@ -9785,7 +9784,7 @@ try {
       void el.offsetWidth;
       el.classList.add("closing");
       if (el._closeTimer) clearTimeout(el._closeTimer);
-      el._closeTimer = setTimeout(() => el.classList.remove("closing"), 240);
+      el._closeTimer = setTimeout(() => el.classList.remove("closing"), 340);
     }
   }
 
@@ -9798,7 +9797,7 @@ try {
       el.classList.remove("sheet-drag", "sheet-snap", "sheet-out");
       el.style.transform = "";
     };
-    /* v4.5.171 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
+    /* v4.5.172 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
        .modal-sheet.scrollTop 이 언제나 0 이라, 본문을 내려 읽다 손가락을 아래로 쓸어내릴 때마다 닫기 드래그가 잘못 걸렸다.
        터치 지점(e.target)에서 시트까지 거슬러 올라가 '실제로 넘쳐서 스크롤되는 조상'을 찾고, 그 영역이 내려가 있으면 닫기 드래그를 시작하지 않는다. */
     function sheetScroller(sh, target) {
@@ -10143,16 +10142,16 @@ try {
     showToast("사진·타임라인 자동 접수 · 정산은 잠시 보류돼요", "alert");
     speakPickrun("도움 요청을 접수했어요. 상담원이 바로 확인할 거예요.");
   }
-  // ── 당겨서 새로고침 (v4.5.171 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 · 손 뗀 뒤 최소 1200ms 회전 보장) ──────
+  // ── 당겨서 새로고침 (v4.5.172 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 · 손 뗀 뒤 최소 1200ms 회전 보장) ──────
   function initPullToRefresh() {
     const main = document.getElementById("app-main");
     const ptr = document.getElementById("ptr");
     if (!main || !ptr || main.dataset.ptr === "1") return;
     main.dataset.ptr = "1";
-    const TRIGGER = 56;           /* 임계 당김(px) */
-    const MAX_PULL = 76;          /* 최대 고무줄(px) */
-    const RUBBER = 0.45;          /* 고무줄 저항 계수 */
-    const MIN_SPIN_MS = 1200;     /* 손 뗀 뒤 최소 회전 시간(ms) */
+    const TRIGGER = 56;           
+    const MAX_PULL = 76;          
+    const RUBBER = 0.45;          
+    const MIN_SPIN_MS = 1200;     
     const setProg = (prog) => {
       const p = Math.max(0, Math.min(1, prog));
       ptr.style.setProperty("--ptr-prog", p.toFixed(3));
@@ -10250,7 +10249,7 @@ try {
       }
       engaged = false;
       if (wasArmed) {
-        /* 손 뗀 순간부터 최소 MIN_SPIN_MS(1.2초) 회전을 보장한 뒤 목록 갱신 결과를 반영하고 자연스럽게 닫는다 */
+        
         try { if (navigator.vibrate) navigator.vibrate(9); } catch (err) {}
         ptr.classList.add("refreshing");
         main.classList.add("ptr-hold");
@@ -10264,7 +10263,7 @@ try {
           if (finished) return;
           finished = true;
           const nowMs = (window.performance && performance.now) ? performance.now() : Date.now();
-          /* 타이머 오차를 막기 위해 30ms 여유를 둬 실제 회전 시간이 항상 1200ms 이상이 되게 한다 */
+          
           const wait = Math.max(0, (MIN_SPIN_MS + 30) - (nowMs - startedAt));
           ptr._endTimer = setTimeout(() => {
             ptr.classList.remove("refreshing");
@@ -10333,6 +10332,8 @@ try {
     }
     if (el) el.classList.toggle("two", two);
     if (!el) return;
+    /* v4.5.172 — 지도 탭 토스트는 .show를 붙이기 전에 검색창 아래 실측 top을 먼저 세팅해 위치가 튀지 않게 합니다. */
+    try { if (typeof window.prToastTop155 === "function") window.prToastTop155(); } catch (e) {}
     el.classList.remove("in", "out");
     void el.offsetWidth;
     el.classList.add("show", "in");
@@ -11291,7 +11292,7 @@ try {
     updateSfxRow();
     paintNotifMode171(nsPendingMode171 || notifMode171());
   }
-  /* v4.5.171 — 알림 설정 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) */
+  
   let nsPendingMode171 = "";
   function notifMode171(st) {
     st = st || (typeof notifSettings !== "undefined" ? notifSettings : null) || {};
@@ -11362,7 +11363,7 @@ try {
     applyNotifSettings();
     const m = document.getElementById("notif-settings-modal");
     if (m) m.classList.remove("hidden");
-    /* v4.5.171 — 3단 원탭 선택과 저장 버튼을 시트 맨 위로 (기존 조건·상한 설정은 그 아래 보조 섹션으로) */
+    
     try {
       const sb = m && m.querySelector(".sheet-body");
       const grp = document.getElementById("notif-mode-group");
@@ -11373,7 +11374,7 @@ try {
       }
     } catch (e) {}
     buzz(8);
-    /* v4.5.171 — 서버에 저장된 알림 모드가 있으면 로컬 기록이 없는 첫 방문에만 맞춘다 */
+    
     try {
       fetch("api/me/prefs").then(function (r) { return r.json(); }).then(function (d) {
         const sm = d && d.ok && d.prefs && d.prefs.notif_mode;
@@ -11842,7 +11843,10 @@ try {
   }
 
   const NOTICE_ITEMS = [
-    { t: "v4.5.171 업데이트 · 알림 3단 선택 · 무문구 스피너 · 실도로 경로 · 상세·모션 다듬기", d: "2026.12.26", n: true,
+    { t: "v4.5.172 업데이트 · 도보 메뉴 초슬림 · 실제 공유 4종 · 시트 슬로우 모션 · 기프트픽 e쿠폰 4단계 · 한 장 올리기 시트", d: "2026.12.26", n: true,
+      b: "1) 픽존 지도 도보 위 화살표 메뉴를 폭 102px 초슬림 세로 메뉴로 줄여 오른쪽 상세 보기 버튼 가림을 최소화했습니다. 2) 친구에게 픽런 추천하기 창의 똑같은 가짜 공유 버튼을 걷어내고 실제로 열리는 링크 복사·카톡·문자·공유 4개만 남겼습니다 — 카톡은 카톡 공유 창을 바로 열고 실패하면 초대 문구를 복사해 안내해요. 3) 플러스 올리기 창을 포함한 바텀 시트가 0.56초 동안 마지막 구간에서 길고 차분하게 안착하는 곡선으로 올라오고, 닫힘은 0.32초로 통일했습니다. 4) 기프트픽에 e쿠폰 4단계 등록 흐름을 넣었습니다 — 공개 대표 사진은 바코드가 찍히면 자동으로 막고, 비공개 쿠폰·바코드 원본 사진은 바코드 자동 인식·유효기간 달력 선택 뒤 서버에 비공개로 보관하며 화면에는 끝 4자리 마스킹만 보여요. 상단 3단계 라벨과 닫기 버튼·하단 버튼 여백 잘림 3곳도 고쳤습니다. 5) 가운데 플러스 버튼을 한 번 누르면 사진 캡처로 올리기·직접 올리기·기프트픽(상품권·쿠폰)과 빠른 카테고리를 한 장 시트에서 바로 고릅니다. 6) 픽 잡기 목록을 위로 쓸어올릴 때 화면이 드드드드 떨리던 무한 루프를 만든 스크롤 숨김 규칙을 없앴습니다. 7) 픽존 지도 상단 토스트가 먼저 뜬 뒤 위치를 바꿔 튀던 문제를 고쳐 검색창 바로 아래에서 부드럽게 나타나도록 고정했습니다.",
+      k: ["초슬림 도보 메뉴", "실제 공유 4종", "시트 슬로우 모션", "기프트픽 e쿠폰 4단계", "한 장 올리기 시트", "드드드드 박멸", "지도 토스트 고정"] },
+    { t: "v4.5.171 업데이트 · 알림 3단 선택 · 무문구 스피너 · 실도로 경로 · 상세·모션 다듬기", d: "2026.12.26", n: false,
       b: "1) 알림 설정을 알림 받기 · 소리·진동만 끄기 · 알림 끄기 3단 원탭 선택으로 바꿨습니다 — 누른 항목 오른쪽에 체크가 표시되고 아래 저장 버튼으로 한 번에 저장돼요. 방해금지 시간과 키워드 알림은 아래 보조 영역에 그대로 있습니다. 2) 홈 픽 카드의 번개픽 배지를 글자 폭에 딱 맞게 줄여 오늘 중·내일 배지와 같은 비율로 맞췄습니다. 3) 당겨서 새로고침에서 문구와 흰 띠를 없애고 노란 12갈래 방사형 스피너 하나만 돌아가게 했습니다 — 손을 뗀 뒤 1.2초 이상 회전한 다음 목록을 새로 불러오고 자연스럽게 닫힙니다. 4) 도보·300m·가까운순 드롭다운 세 개의 열고 닫는 속도를 0.38초·0.24초 실크 곡선으로 맞추고, 정렬 메뉴는 버튼 오른쪽 모서리에서 펴지게 했습니다. 5) 픽 상세의 마감 시각 상자를 흰 바탕과 얇은 테두리·왼쪽 노란 포인트 띠로 정리하고, 본인인증·안전결제·사진 인증 원형 아이콘 세 개를 연회색 바탕에 차콜 선 아이콘으로 통일했습니다. 6) 탭을 바꿀 때 화면이 34px 아래에서 0.82초 동안 등속에 가깝게 천천히 올라오도록 조정하고, 하단 알약도 0.62초에 맞췄습니다. 7) 픽존 지도에서 건물을 가로지르던 출발·도착 가짜 선을 없앴습니다 — 내 주변 픽에서는 선과 핀을 숨기고 내 위치 점과 반경 원만 보여 주며, 가는 길 픽에서는 무료 실제 도로 경로를 따라 골목을 꺾어 그립니다. 8) 지도 도보 드롭업 메뉴를 더 슬림하게 줄여 지도를 덜 가리게 했습니다.",
       k: ["알림 3단 선택", "무문구 스피너", "번개픽 배지 축소", "실도로 경로", "상세 톤 통일", "스르륵 탭 모션"] },
     { t: "v4.5.170 업데이트 · 픽 상세 시트 스크롤 끊김 수정 · 맨 위에서만 당겨 닫기", d: "2026.12.26", n: false,
@@ -14385,8 +14389,7 @@ try {
       document.getElementById("safe-link-modal").classList.remove("hidden");
     } catch (e) { showToast("안심 링크를 만들지 못했어요.", "alert"); }
   }
-  /* v4.5.50 [받는 분께 위치 공유] — 읽기전용 /track/<token> 링크.
-     상세 동·호수·전화번호·이름·물건 이름·금액·사진 없이 동 단위 위치·단계·도착 예정만. */
+  
   async function shareTrackLink(cid) {
     try {
       const res = await fetch(`api/calls/${cid}/track-link`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -14792,19 +14795,66 @@ try {
     copyText(inviteShareText());
     showToast("공유 문구를 복사했어요 · 메신저에 붙여넣기", "honey");
   }
+  /* v4.5.172 — 카카오톡은 카카오 JS SDK(앱 1687855) Kakao.Share.sendDefault로 공유 창을 열고, 실패하면 문구를 복사해 안내합니다. */
+  let kakaoSdk172 = null;
+  function loadKakaoSdk172() {
+    if (window.Kakao && window.Kakao.Share) {
+      try { if (!window.Kakao.isInitialized()) window.Kakao.init("1687855"); } catch (e) {}
+      return Promise.resolve(true);
+    }
+    if (kakaoSdk172) return kakaoSdk172;
+    kakaoSdk172 = new Promise(function (resolve) {
+      let done = false;
+      const fin = function (ok) { if (!done) { done = true; resolve(!!ok); } };
+      try {
+        const sc = document.createElement("script");
+        sc.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
+        sc.async = true;
+        sc.onload = function () {
+          try {
+            if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init("1687855");
+            fin(!!(window.Kakao && window.Kakao.Share));
+          } catch (e) { fin(false); }
+        };
+        sc.onerror = function () { fin(false); };
+        (document.head || document.documentElement).appendChild(sc);
+        setTimeout(function () { fin(!!(window.Kakao && window.Kakao.Share)); }, 4000);
+      } catch (e) { fin(false); }
+    });
+    return kakaoSdk172;
+  }
   function shareInviteKakao() {
     if (!inviteLink) { createInvite(); return; }
-    if (navigator.share) {
-      navigator.share({ title: "픽런 친구추천", text: inviteShareText().replace("\n" + inviteLink, ""), url: inviteLink }).catch(() => {});
-      return;
-    }
-    copyText(inviteShareText());
-    showToast("카카오톡에 붙여넣을 문구를 복사했어요", "honey");
+    const fallback = function () {
+      copyText(inviteShareText());
+      setText("invite-status", "카카오톡 공유를 열 수 없어 초대 문구를 복사했어요 · 카톡에 붙여넣기만 하면 돼요");
+      showToast("초대 문구를 복사했어요 · 카카오톡에 붙여넣어 주세요", "honey");
+    };
+    loadKakaoSdk172().then(function (ok) {
+      if (!ok) { fallback(); return; }
+      try {
+        window.Kakao.Share.sendDefault({
+          objectType: "feed",
+          content: {
+            title: "픽런(PickRun) · 가는 길에 동네 심부름",
+            description: "친구가 첫 픽을 완료하면 둘 다 " + INVITE_REWARD_TEXT,
+            imageUrl: location.origin + "/static/og-image.png",
+            link: { mobileWebUrl: inviteLink, webUrl: inviteLink }
+          },
+          buttons: [{ title: "픽런 같이 하기", link: { mobileWebUrl: inviteLink, webUrl: inviteLink } }]
+        });
+      } catch (e) { fallback(); }
+    });
   }
   function shareInviteSms() {
     if (!inviteLink) { createInvite(); return; }
-    try { location.href = "sms:?body=" + encodeURIComponent(inviteShareText()); }
-    catch (e) { copyText(inviteShareText()); showToast("문자 문구를 복사했어요", "honey"); }
+    try {
+      location.href = "sms:?body=" + encodeURIComponent(inviteShareText());
+      setText("invite-status", "문자 앱을 열었어요 · 문구를 확인하고 보내 주세요");
+    } catch (e) {
+      copyText(inviteShareText());
+      showToast("문자 문구를 복사했어요", "honey");
+    }
   }
 
   async function inviteFromContacts() {
@@ -14847,15 +14897,6 @@ try {
     }
   }
 
-  function shareInviteInsta() {
-    if (!inviteLink) { createInvite(); return; }
-    copyText(inviteShareText());
-    buzz(12);
-    showToast("인스타 DM에 붙여넣을 문구와 링크를 복사했어요", "honey");
-    setTimeout(() => {
-      try { window.open("https://www.instagram.com/direct/inbox/", "_blank", "noopener"); } catch (e) {}
-    }, 260);
-  }
 
   function setInviteBadge(nick, code) {
     const name = String(nick || "이웃").trim() || "이웃";
@@ -15673,7 +15714,7 @@ try {
 
     prBoundaryCircle = paintLeafletBoundary();
 
-    /* v4.5.171 — 내 주변 픽 탭: 출발·도착 선/핀 0 (내 위치 점 + 반경 점선 원만) · 가는 길 픽 탭: OSRM 실도로 경로 */
+    
     if (myRoute.from && myRoute.to && (window.__mapSheetTab || "near") === "route") {
       const a = geoForPlace(myRoute.from);
       const b = geoForPlace(myRoute.to);
@@ -15682,7 +15723,7 @@ try {
         L_.polyline(road70, { color: "#FFFFFF", weight: 8, opacity: 0.95, interactive: false }).addTo(prMapLayers.route);
         L_.polyline(road70, { color: "#032456", weight: 4, opacity: 1, interactive: false }).addTo(prMapLayers.route);
       } else {
-        /* 실도로 경로를 받기 전·실패 시에만 얇고 은은한 점선 (건물을 가로지르는 뚱뚱한 곡선 금지) */
+        
         L_.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#032456", weight: 2.5, dashArray: "4 6", opacity: 0.65, interactive: false }).addTo(prMapLayers.route);
         try { pr70EnsureRoute(true); } catch (e) {}
       }
@@ -16136,12 +16177,12 @@ try {
     return prKCircle;
   }
 
-  var PR70_ROUTES = {};              /* 실제 도로 경로 캐시(메모리) */
+  var PR70_ROUTES = {};              
   var PR70_ROUTE_TTL = 6 * 60 * 60 * 1000;
   var PR70_ROUTE_WAIT = {};
-  var PR70_ROUTE_VER = 0;            /* 경로 캐시가 갱신될 때마다 +1 (지도 서명) */
+  var PR70_ROUTE_VER = 0;            
   var PR70_ROUTE_LS = "pickrun_route70_v1";
-  /* v4.5.171 — 새로고침·재방문에도 실제 도로 경로를 바로 쓰도록 localStorage 캐시를 얹는다 */
+  
   try {
     var _ls70 = JSON.parse(localStorage.getItem(PR70_ROUTE_LS) || "{}");
     if (_ls70 && typeof _ls70 === "object") {
@@ -16386,7 +16427,7 @@ try {
       prBoundaryCircle = null;
       prKCircle = paintKakaoBoundary();
 
-      /* v4.5.171 — 내 주변 픽 탭은 선/핀 숨김 · 가는 길 픽 탭만 OSRM 실도로 경로(실패 시 얇은 점선) */
+      
       if (myRoute.from && myRoute.to && (window.__mapSheetTab || "near") === "route") {
         const a = geoForPlace(myRoute.from);
         const b = geoForPlace(myRoute.to);
@@ -16946,8 +16987,7 @@ try {
       renderCalls();
     }
     if (data && data.autoJibunAddress) {  }
-    /* v4.5.152 — 주소 검색 결과의 좌표를 바로 기억한다. 좌표가 없을 때만 외부 지오코딩을 기다리고,
-       좌표가 들어오면 거리·요금·위 3단계 지도 문구를 바로 다시 계산한다. */
+    
     (function () {
       var dx = data && data.x != null ? Number(data.x) : NaN;
       var dy = data && data.y != null ? Number(data.y) : NaN;
@@ -17226,6 +17266,9 @@ try {
     if (!name) { gp68Toast("어떤 쿠폰인지 적어 주세요 (예: 5만원 상품권)", "alert"); return; }
     if (!to) { gp68Toast("받는 분 주소를 골라 주세요", "alert"); gp68PickAddr(); return; }
     if (!from) { from = "현재 위치"; }
+    var _g172 = window.GP172 || {};
+    if (!_g172.pubData) { gp68Toast("공개 대표 사진을 올려 주세요 (바코드 없는 앞면 사진)", "alert"); return; }
+    if (!_g172.coupon || !_g172.coupon.token) { gp68Toast("쿠폰·바코드 정보를 먼저 입력해 주세요", "alert"); try { window.gp172OpenCouponFlow(); } catch (e0) {} return; }
     var go = document.getElementById("gp68-go");
     if (go) { go.disabled = true; }
     try {
@@ -17240,7 +17283,7 @@ try {
           mode: "기프트픽(미개봉 안심 전달) · 픽런페이",
           price: Number(GP68.price) || 4900,
           urgent: false, people_needed: 1, near_m: 0, speed: "normal", deadline: "",
-          living_type: "", level_carry: 0, photo: null, prepaid_ok: true, high_value_ok: true,
+          living_type: "", level_carry: 0, photo: _g172.pubData || null, gift_token: _g172.coupon.token, prepaid_ok: true, high_value_ok: true,
           voice_input: false, flash: false, contact_mode: "", waterproof: true, pay_method: "신용·체크카드"
         })
       });
@@ -17250,6 +17293,7 @@ try {
       try { if (typeof setRows === "function") setRows(d.calls); } catch (e) {}
       try { renderActiveMission(); renderCalls(); } catch (e) {}
       closeModal("giftpick-modal");
+      try { if (typeof window.gp172Reset === "function") window.gp172Reset(); } catch (e7) {}
       gp68Toast("기프트픽을 맡겼어요 · 픽러너가 미개봉 확인 사진을 남기고 전달해요", "depart", 3000);
       try { buzz(16); } catch (e) {}
       try { switchTab("talk"); renderActiveMission(); } catch (e) {}
@@ -17348,7 +17392,7 @@ try {
       var routeOn = currentFilter === "route";
       ro.setAttribute("aria-checked", routeOn ? "true" : "false");
       var rot = document.getElementById("kr-route-only-t");
-      /* v4.5.159 — 켜짐/꺼짐과 상관없이 라벨 고정 */
+      
       if (rot) rot.textContent = "가는 길만";
     }
     var go = document.getElementById("kr-go");
@@ -17372,13 +17416,13 @@ try {
       var oneFrom = document.getElementById("kr-one-from");
       if (oneFrom) {
         var ofTxt159 = krFromText();
-        /* v4.5.159 — 같은 글씨면 textContent를 다시 쓰지 않는다(나침반 재탭 시 글씨 깜빡임·재입력 0) */
+        
         if (oneFrom.textContent !== ofTxt159) oneFrom.textContent = ofTxt159;
       }
       var oneTo = document.getElementById("kr-one-to");
       if (oneTo) {
         var oneLabel = set ? krToText() : "도착지 검색";
-        /* v4.5.159 — 도착지 라벨 건수 제거: 목록 머리의 실제 N건과 숫자 혼선 0 */
+        
         if (oneTo.textContent !== oneLabel) oneTo.textContent = oneLabel;
         oneTo.classList.toggle("is-empty", !set);
       }
@@ -18101,8 +18145,7 @@ try {
       scrollRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
         scrollRaf = 0;
         vpScrollSync();
-        var callsTab = document.getElementById("tab-calls");
-        if (callsTab) callsTab.classList.toggle("scrolled", mainEl.scrollTop > 56);
+        /* v4.5.172 — 스크롤 때 높이를 줄이던 .scrolled(display:none) 토글 제거: scrollTop 56px 왕복 진동(드드드드) 원인 박멸 */
         var go = document.getElementById("kr-go");
         if (go) go.classList.toggle("hidden", !krRouteSet());
       });
@@ -18189,7 +18232,7 @@ try {
     try { setFilter(on ? "all" : "route"); } catch (e) {}
     if (el) el.setAttribute("aria-checked", on ? "false" : "true");
     var t = q("kr-route-only-t");
-    /* v4.5.159 — 라벨은 항상 '가는 길만' 고정 */
+    
     if (t) t.textContent = "가는 길만";
     if (typeof buzz === "function") buzz(10);
   };
@@ -18380,8 +18423,7 @@ try {
       }
     }
     if (warn) {
-      /* v4.5.152 — 1단계(어디서→어디로)에는 물건 입력칸이 없다. 경고는 1단계에서 절대 띄우지 않고,
-         2단계(무엇을)·3단계(결제 확인)에서 물건이 실제로 비었을 때만 보여 준다. */
+      
       var wiz150w = document.getElementById("w79-wizard");
       var prog150w = document.getElementById("w79-progress");
       if (wiz150w && prog150w && prog150w.parentNode === wiz150w && warn.parentNode !== wiz150w) {
@@ -19022,7 +19064,7 @@ try {
       " · " + esc2(hhmm((when || 0) * 1000)) + "</span></span>" +
       '<span class="mp-pamt">' + (done ? fmt(c.price) + "원" : "취소") + '<span class="v165-go">상세 보기 ›</span></span></button></div>';
   }
-  /* v4.5.166 — 내 픽 알약 필터(진행중·완료·숨김·취소) + 카드별 한 줄 액션 */
+  
   var v165MpFilter = "";
   function v165HiddenIdsLocal() {
     try { var a = JSON.parse(localStorage.getItem("pickrun_past_hidden_v122") || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; }
@@ -19755,7 +19797,7 @@ try {
       if (top && !card.querySelector(".v53-eta")) {
         var e = etaInfo(c);
         var remain = Math.max(0, num(e.remain));
-        var arrive = e.windowText || e.arriveText;   /* v4.5.166 — 도착 예정 15분 범위(오후 10:05~10:20) */
+        var arrive = e.windowText || e.arriveText;   
         var right = remain <= 2 ? "곧 도착" : "약 " + remain + "분 남음";
         var startTs = num(c.started_at) * 1000;
         var early = "";
@@ -19778,8 +19820,7 @@ try {
         top.remove();
       }
     } catch (e) { logErr("eta", e && e.message); }
-    /* v4.5.60 P0-4 — 지연 보상 배너는 카드 맨 위(도착 예정 바로 아래)에 한 번만.
-       renderActiveMission이 카드를 다시 그려도 여기서 자리를 잡아, 60분이 넘으면 바로 눈에 들어옵니다. */
+    
     try {
       var bHtml = (typeof delayBannerHtml60 === "function") ? delayBannerHtml60(c, ownerView) : "";
       var bEl = card.querySelector(".delay-banner60");
@@ -21756,7 +21797,7 @@ try {
      2단계: 뒤에서 고정밀(enableHighAccuracy:true · timeout 8000 · maximumAge 0)을 한 번 조용히 시도해
              정확도가 좋아졌을 때만 갱신합니다(중복 토스트 0). 빠른 위치가 실패(권한 거부 제외)하면 고정밀 폴백 1회.
      90초 캐시는 건너뛰고 항상 새 좌표를 받으며, 권한 거부·최종 실패 때만 안내 토스트를 띄웁니다. */
-  /* v4.5.149 — 위치를 찾는 동안 나침반 바늘이 부드럽게 계속 회전하고, 주소 글씨는 글자 폭·빈칸 깜빡임 없이 제자리에서 한 번만 스르륵 바뀝니다. */
+  
   var aimBusyBtn149 = null, aimBusyT149 = 0;
   function aimBusySet149(btn) {
     if (aimBusyT149) { clearTimeout(aimBusyT149); aimBusyT149 = 0; }
@@ -21828,13 +21869,12 @@ try {
       w = (typeof addrFullTarget === "string" && addrFullTarget) ? addrFullTarget : "to";
     }
     var seq = ++aimSeq70;
-    /* v4.5.159 — 이미 같은 위치/주소일 때 다시 누르면: 스피너·진동·'맞췄어요' 없이 아이콘만 '툭' + 조용한 안내 1회.
-       뒤에서는 조용히 위치를 다시 확인해, 실제로 다른 주소가 되면 그때만 정상 갱신한다. */
+    
     var quietSame159 = false;
     try {
       var cur159 = aimNorm159(aimCurText159(w));
       var last159 = aimLastGet159(w);
-      /* 홈 출발지가 지금 GPS 기준 위치 글씨와 같으면 첫 탭부터 '이미 현재 위치' — 스피너·링·진동 없이 아이콘만 '툭' */
+      
       var live159 = "";
       if (w === "rfrom" && typeof liveFromLabel === "function") live159 = aimNorm159(aimDisp159("rfrom", liveFromLabel()));
       if (cur159 && ((live159 && live159 === cur159) || (last159 && last159.dispNorm === cur159 && last159.norm))) {
@@ -21873,7 +21913,7 @@ try {
       lab = String(lab || "").trim();
       if (!lab) return;
       var nl149 = norm149(lab);
-      /* v4.5.149 — 고정밀 보정이 같은 주소이거나 이미 보여 준 자리에서 30m 안이면 글자·토스트를 다시 건드리지 않습니다(투둑 0). */
+      
       if (silent) {
         if (shownNorm149 && nl149 === shownNorm149) return;
         if (shownLat149 != null && shownLng149 != null && nextLat149 != null && nextLng149 != null) {
@@ -21886,7 +21926,7 @@ try {
       var dispNow159 = norm149(aimDisp159(w, lab));
       var lastNow159 = aimLastGet159(w);
       var sameNow159 = false;
-      /* v4.5.159 — 지금 칸에 보이는 글씨가 이 주소와 같으면(짧게 줄여 보여 주는 주소 포함) 주소를 다시 쓰지 않는다. */
+      
       if (curNow159 && (curNow159 === nl149 || curNow159 === dispNow159)) sameNow159 = true;
       if (!sameNow159 && lastNow159 && lastNow159.norm === nl149 && curNow159 && curNow159 === lastNow159.dispNorm) sameNow159 = true;
       if (!sameNow159 && shownNorm149 && nl149 === shownNorm149) sameNow159 = true;
@@ -21894,7 +21934,7 @@ try {
       if (!silent) { if (toast149) silent = true; else toast149 = true; }
       shownLabel = lab;
       shownNorm149 = nl149;
-      /* v4.5.152 — 나침반이 찾은 주소의 실제 좌표를 기억해, 도착지를 넣는 즉시 거리·요금이 계산되게 한다(거리 계산 중 고착 방지). */
+      
       try { if (nextLat149 != null && nextLng149 != null && typeof rememberGeo === "function") rememberGeo(lab, Number(nextLat149), Number(nextLng149)); } catch (e) {}
       if (nextLat149 != null && nextLng149 != null) { shownLat149 = nextLat149; shownLng149 = nextLng149; }
       if (changed149) {
@@ -21959,7 +21999,7 @@ try {
             var lat = Number(c.latitude), lng = Number(c.longitude);
             if (isFinite(lat) && isFinite(lng)) {
               lastAcc = acc;
-              /* v4.5.149 — 이미 보여 준 자리에서 30m 안이면 같은 주소로 보고 지도·글씨를 다시 그리지 않습니다(투둑 0). */
+              
               var nearFix149 = false;
               if (shownLat149 != null && shownLng149 != null) {
                 try { nearFix149 = (typeof gpsDistanceM === "function") && gpsDistanceM(shownLat149, shownLng149, lat, lng) <= 30; } catch (e) { nearFix149 = false; }
@@ -22158,7 +22198,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.171") + " · 캐시 pickrun-shell-v171";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.172") + " · 캐시 pickrun-shell-v172";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -26039,7 +26079,7 @@ try {
         try { it.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
       }
       try { if (typeof w79GoStep === "function") w79GoStep(1); } catch (e) {}
-      /* v4.5.152 — 빠른 카테고리는 2단계 기본값(이름·무게)까지 채우고 1단계 위쪽에 '선택한 물건' 배지를 보여 준다. */
+      
       try { if (typeof window.__v150Cat === "function") window.__v150Cat(key); } catch (e) {}
     }, 260);
   };
@@ -26083,8 +26123,7 @@ try {
         var m = String(card.getAttribute("onclick") || "").match(/openCallSheet\('([^']+)'\)/);
         var id = m ? m[1] : "";
         var c = findCall85(id);
-        /* v4.5.171 — v151 슬림 카드는 v85 타일을 장식으로 지우므로(v151 junk) 아예 만들지 않는다.
-           매 1.8초 추가 → 매 1.5초 삭제를 되풀이하던 DOM thrashing 차단(화면은 그대로 · CSS도 숨김). */
+        
         if (!card.querySelector(".v85-tile") && !card.classList.contains("v151-slim")) {
           var tile = document.createElement("span");
           tile.className = "v85-tile";
@@ -26207,7 +26246,7 @@ try {
       var mins = (mFac93 === 1) ? baseMin93 : Math.max(1, Math.round(baseMin93 * mFac93));
       if (main) main.textContent = "약 " + dt + " · " + mLab93 + " " + mins + "분";
     } else if (main) {
-      /* v4.5.152 — 좌표를 아직 못 찾았어도 추천 금액 구간을 알고 있으면 '거리 계산 중'에 멈추지 않고 그 구간을 보여 준다. */
+      
       var pig150 = "";
       try { pig150 = String((($("price-guide-text") || {}).textContent) || ""); } catch (e) { pig150 = ""; }
       var pigM150 = pig150.match(/([0-9][0-9,]*원\s*~\s*[0-9][0-9,]*원)/);
@@ -26268,7 +26307,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45171", "네이버페이": "/static/banks/naverpay.svg?v=45171", "토스페이": "/static/banks/tosspay.svg?v=45171" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45172", "네이버페이": "/static/banks/naverpay.svg?v=45172", "토스페이": "/static/banks/tosspay.svg?v=45172" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -26278,7 +26317,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45171";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45172";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -26709,9 +26748,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45171"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45171"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45171" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45172"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45172"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45172" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -26726,7 +26765,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45171") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45172") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -26737,8 +26776,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45171", "네이버페이": "/static/banks/naverpay.svg?v=45171", "토스페이": "/static/banks/tosspay.svg?v=45171" };
-      var src = map[nm] || "/static/logo.svg?v=45171";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45172", "네이버페이": "/static/banks/naverpay.svg?v=45172", "토스페이": "/static/banks/tosspay.svg?v=45172" };
+      var src = map[nm] || "/static/logo.svg?v=45172";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -28427,8 +28466,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45171", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45171", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45172", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45172", $("faq-list"), cb); };
   function wrapGlobal(name, before) {
     try {
       var orig = window[name];
@@ -28501,13 +28540,17 @@ try {
           '<span class="v589-txt"><b>직접 올리기</b><span class="v589-sub">출발·도착·물건 직접 입력</span></span>' +
           '<span class="v589-go" aria-hidden="true">›</span>' +
         '</button>' +
+        '<button type="button" class="v589-big v589-gift" id="v589-start-gift" onclick="window.v589StartGift()">' +
+          '<span class="v589-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 9h18v3.4H3zM12 9v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9c-1.6-3.6-6-3.7-6-.9 0 1.7 2.5 2.4 6 .9 3.5 1.5 6 .8 6-.9 0-2.8-4.4-2.7-6 .9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>' +
+          '<span class="v589-txt"><b>기프트픽 (상품권·쿠폰)</b><span class="v589-sub">상품권·커피쿠폰을 미개봉 그대로 안심 전달</span></span>' +
+          '<span class="v589-go" aria-hidden="true">›</span>' +
+        '</button>' +
         '<div class="v589-cats-label">빠른 카테고리</div>' +
         '<div class="v589-cats">' + cats + '</div>' +
       '</div>' +
     '</div>';
   }
   window.openStart89 = function () {
-    if (!window.__v165FromMenu && typeof window.v165OpenPlusMenu === "function" && window.v165OpenPlusMenu()) return;
     var m = $("v589-start");
     if (!m) { document.body.insertAdjacentHTML("beforeend", startSheetHtml89()); m = $("v589-start"); }
     /* v4.5.133 — 손잡이·제목 줄 쓸어내려 닫기 바인딩 + 이전 드래그 잔류(transform·딤 변수) 없이 깨끗하게 열기 */
@@ -28537,12 +28580,14 @@ try {
     if (!m.classList.contains("v115-open") && m.__v115T) return; /* 이미 닫히는 중 */
     v133Reset(m);
     m.classList.remove("v115-open");
+    var _sh172 = m.querySelector ? m.querySelector(".v589-sh") : null;
+    if (_sh172) _sh172.classList.remove("v172-open-done");
     document.body.classList.remove("v589-lock");
     if (m.__v115T) clearTimeout(m.__v115T);
     m.__v115T = setTimeout(function () {
       m.__v115T = 0;
       if (!m.classList.contains("v115-open")) m.classList.add("hidden");
-    }, 260);
+    }, 340);
   };
   window.v589StartScan = function () {
     window.closeStart89();
@@ -28559,6 +28604,11 @@ try {
     try { window.resetDraft89(); } catch (e) {}
     try { switchTab("request"); } catch (e) {}
     setTimeout(function () { try { if (typeof window.w79GoStep === "function") window.w79GoStep(1); } catch (e) {} }, 120);
+  };
+  window.v589StartGift = function () {
+    window.closeStart89();
+    try { window.resetDraft89(); } catch (e) {}
+    setTimeout(function () { try { if (typeof window.openGiftpick === "function") window.openGiftpick(); } catch (e) {} }, 70);
   };
   window.v589Cat = function (key) {
     window.closeStart89();
@@ -29877,7 +29927,7 @@ try {
     if (ad) ad.value = cleanRoad91((sel && (sel.road || sel.addr)) ? String(sel.road || sel.addr) : "");
     if (nm) nm.value = "";
     m.classList.remove("hidden");
-    /* v4.5.159 — 열림 직후 동기 포커스로 Android 키보드 리사이즈와 부딪히지 않게 260ms 뒤 한 번만 포커스 */
+    
     try { if (m.__v159FocusT) clearTimeout(m.__v159FocusT); } catch (e) {}
     m.__v159FocusT = setTimeout(function () {
       try { if (!m.classList.contains("hidden") && nm) nm.focus({ preventScroll: true }); } catch (e) {}
@@ -30828,7 +30878,7 @@ try {
       for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) { c = arr[i]; break; }
       if (!c) return;
       if (c.owner_id === me || c.status !== "open") return;
-      if (window.__v151Slim) return;  /* v4.5.152 초슬림 2줄 카드 — 홈 카드에는 3줄 헤드·거절/수락 버튼을 만들지 않는다(상세 시트에서 동작) */
+      if (window.__v151Slim) return;  
       if (!card.querySelector(".v594-callhead")) {
         var main = card.querySelector(".cc-main"); if (!main) return;
         var dist = 0;
@@ -31091,7 +31141,7 @@ try {
     };
   }
 
-  /* v4.5.159 — 메뉴 순서: 도보 · 자전거 · 오토바이 · 자동차 · 대중교통 */
+  
   var MAP_MODES94 = ["walk", "bike", "moto", "car", "transit"];
   function modeLabel94(m) {
     var L = { walk: "도보", car: "자동차", transit: "대중교통", bike: "자전거", moto: "오토바이" };
@@ -31129,7 +31179,7 @@ try {
     if (show) {
       var r = btn.getBoundingClientRect();
       pop.classList.remove("hidden");
-      /* v4.5.159 — 오른쪽 끝 잘림 0(화면 오른쪽에서 최소 12px 안쪽) + 바닥 탭바와 여유 간격 확보(아래가 좁으면 버튼 위로 펼침) */
+      
       var pw = pop.offsetWidth || 120, ph = pop.offsetHeight || 200;
       var vw = window.innerWidth || document.documentElement.clientWidth || 390;
       var vh = window.innerHeight || document.documentElement.clientHeight || 800;
@@ -32186,7 +32236,7 @@ try {
     if (!card || !c) return;
     if (Number(c.urgent) || Number(c.fast_run)) {
       var l3 = card.querySelector(".cc-l3");
-      /* v4.5.171 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
+      /* v4.5.172 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
       if (l3 && !card.classList.contains("v151-slim") && !l3.querySelector(".v595-fastprice")) {
         var sp = document.createElement("span"); sp.className = "v595-fastprice";
         sp.textContent = "기본 " + fmt595(c.price) + "원 + 패스트런 1,000원";
@@ -33005,7 +33055,7 @@ try {
     var list = card.parentNode;
     while (list && list.id !== "call-list") list = list.parentNode;
     if (!list) return;
-    if (window.__v151Slim) return;  /* v4.5.152 초슬림 2줄 카드 — 옛 상단 뱃지 띠·경유 뱃지 이동을 하지 않는다 */
+    if (window.__v151Slim) return;  
     var tiles = card.querySelectorAll(".v85-tile");
     for (var i = 0; i < tiles.length; i++) {
       if (!tiles[i].querySelector("img") && tiles[i].parentNode) tiles[i].parentNode.removeChild(tiles[i]);
@@ -36027,8 +36077,7 @@ try {
     }
     if (!body.__v135ScrollHook) {
       body.__v135ScrollHook = 1;
-      /* v4.5.171 — 스크롤 이벤트마다 querySelector·classList 를 다시 하지 않고, 시트 참조는 한 번만 찾아 두고
-         경계(6px)를 넘나들 때만 v135-scrolled 를 토글한다. */
+      
       body.addEventListener("scroll", function () {
         try {
           var md = body.__v135Modal || (body.__v135Modal = body.closest ? body.closest(".modal-sheet") : document.querySelector("#call-sheet .modal-sheet"));
@@ -37510,13 +37559,13 @@ try {
   };
 })();
 /*@@PR147:SCRIPT:132:IGlkPSJ2NDUxNDQtc2NyaXB0Ig==@@*/
-/* 픽런 v4.5.144 — 죽은 코드 안전 대청소 · 버전 표시 마커 (화면·동작 변경 0) */
+
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-v144", "1"); window.__v144Ready = true; } catch (e) {}
 })();
 /*@@PR147:SCRIPT:134:IGlkPSJ2NDUxNDUtc2NyaXB0Ig==@@*/
-/* 픽런 v4.5.145 — 내 동네 2곳 빠른 전환 · 채팅 꾹 누르기 리액션 시트 · 전달 완료 만족도 카드 */
+
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-v145", "1"); window.__v145Ready = true; } catch (e) {}
@@ -37535,7 +37584,7 @@ try {
     if (c < 0xAC00 || c > 0xD7A3) return "를";
     return ((c - 0xAC00) % 28) ? "을" : "를";
   }
-  /* ═════════ 1. 내 동네 2곳 빠른 전환 ═════════ */
+  
   var DONG_GEO145 = { "풍무동": [37.6120, 126.7326], "구래동": [37.6451, 126.6287], "마전동": [37.5981, 126.6665],
     "사우동": [37.6227, 126.6280], "장기동": [37.6437, 126.6125], "검단동": [37.6018, 126.6570],
     "운양동": [37.6538, 126.6394], "마산동": [37.6373, 126.6383], "원당동": [37.5890, 126.6905], "당하동": [37.5860, 126.6790] };
@@ -37710,7 +37759,7 @@ try {
     paintDongList145(); paintDongBtn145();
     toast145((removed ? removed.name + "를 지우고 " : "") + it.name + eulReul145(it.name) + " 저장했어요", "honey", 2200);
   };
-  /* ═════════ 2. 채팅 말풍선 꾹 누르기 시트 + 픽런 손그림 SVG 리액션 5종 ═════════ */
+  
   var RX145 = [
     { k: "ok", label: "알겠어요", svg: '<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M11.2 12.6V22.2H7.6a1.6 1.6 0 0 1-1.6-1.6v-6.4a1.6 1.6 0 0 1 1.6-1.6h3.6Z" fill="#FEBC0B" stroke="#032456" stroke-width="2" stroke-linejoin="round"/><path d="M11.2 12.6 14.4 5.2c1.7.2 2.6 1.3 2.3 3l-.7 4.1h5.2c1.5 0 2.4 1 2.1 2.5l-1.4 6.1c-.2 1-1.1 1.6-2.1 1.6h-8.6" stroke="#032456" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' },
     { k: "go", label: "출발", svg: '<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 14h12.4" stroke="#032456" stroke-width="2.4" stroke-linecap="round"/><path d="M11.4 8.2 17.4 14l-6 5.8" stroke="#032456" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.4 8.6h3.4M21.4 14h2.6M20.4 19.4h3.4" stroke="#FEBC0B" stroke-width="2.3" stroke-linecap="round"/><circle cx="5.6" cy="19" r="1.5" fill="#FEBC0B" stroke="#032456" stroke-width="1.3"/></svg>' },
@@ -38004,7 +38053,7 @@ try {
       window.sendChat = _wSend145;
     }
   } catch (e) {}
-  /* ═════════ 3. 전달 완료 1줄 플로팅 만족도 카드 ═════════ */
+  
   var rateState = { id: "", net: 0, shown: false, rated: false };
   function readRateSeen145() { var a = jread145(RATE_KEY, []); return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(0, 30) : []; }
   function markRateSeen145(id) { if (!id) return; var a = readRateSeen145(); if (a.indexOf(id) < 0) { a.push(id); jwrite145(RATE_KEY, a.slice(-30)); } }
@@ -38089,7 +38138,7 @@ try {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init145); else init145();
 })();
 /*@@PR147:SCRIPT:136:IGlkPSJ2NDUxNDYtc2NyaXB0Ig==@@*/
-/* 픽런 v4.5.146 — 픽존 지도 첫 진입 튕김 제거 (레이아웃·카메라 1회 확정) */
+
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-v146", "1"); window.__v146Ready = true; } catch (e) {}
@@ -38141,7 +38190,7 @@ try {
 /* v4.5.159 — 나침반 주소 페이드 + 직접 올리기 한 번의 GPU 전환 */
 (function () {
   "use strict";
-  /* v4.5.149 — 옛 '둥~' 탄성 바운스(v112AimLand)는 이 전환에서 쓰지 않습니다. 주소는 v149AddrIn 페이드 한 번으로만 바뀝니다. */
+  
   window.v112AimLand = function () {};
   window.v149AimFade = function (which) {
     var w = String(which || "");
@@ -38181,7 +38230,7 @@ try {
       try { switchTab("request"); } catch (e) {}
       try { if (typeof window.w79GoStep === "function") window.w79GoStep(1); } catch (e) {}
     }
-    /* switchTab 뒤 60ms·80ms에 예약되는 보정을 지금 미리 한 번 돌려 둡니다. */
+    
     try { if (typeof reqBarSync === "function") reqBarSync(); } catch (e) {}
     try { if (typeof window.v85PaintWizard === "function") window.v85PaintWizard(); } catch (e) {}
     try { if (typeof window.paintWizard79 === "function") window.paintWizard79(); } catch (e) {}
@@ -38202,16 +38251,16 @@ try {
       }
     } catch (e) {}
     try { body.classList.remove("v149-manual-enter"); } catch (e) {}
-    /* 준비 과정·클릭 버블(document click → brandPulse)로 로고가 팝하지 않도록 tap를 바로 걷어 냅니다. */
+    
     try { var brand149 = document.getElementById("brand-btn"); if (brand149 && brand149.classList) brand149.classList.remove("tap"); } catch (e) {}
     setTimeout(function () { try { var brand149b = document.getElementById("brand-btn"); if (brand149b && brand149b.classList) brand149b.classList.remove("tap"); } catch (e) {} }, 0);
     try {
       if (m) m.classList.add("v149-manual-out");
       window.closeStart89();
       clearTimeout(MANUAL_OUT_T149);
-      MANUAL_OUT_T149 = setTimeout(function () { try { if (m) m.classList.remove("v149-manual-out"); } catch (e) {} }, 300);
+      MANUAL_OUT_T149 = setTimeout(function () { try { if (m) m.classList.remove("v149-manual-out"); } catch (e) {} }, 360);
     } catch (e) {}
-    /* 초안 안내는 전환이 끝난 뒤 한 번만 띄웁니다(전환 중 토스트가 튀어나오지 않게). */
+    
     if (d) {
       clearTimeout(MANUAL_TOAST_T149);
       MANUAL_TOAST_T149 = setTimeout(function () {
@@ -38225,7 +38274,7 @@ try {
   "use strict";
   function $150(id) { return document.getElementById(id); }
   function q150(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
-  /* ── 2) 빠른 카테고리 → 2단계 기본값(이름·무게·1명) + 1단계 위쪽 '선택한 물건' 배지 ── */
+  
   var CAT150 = {
     doc: { label: "서류", item: "서류 봉투", kg: 0.5 },
     key: { label: "열쇠", item: "열쇠", kg: 0.5 },
@@ -38305,12 +38354,12 @@ try {
     try { if (typeof window.paintWizard79 === "function") window.paintWizard79(); } catch (e) {}
     try { if (typeof window.showToast === "function") window.showToast("선택한 물건을 비웠어요 · 직접 적거나 다시 골라요", "honey", 1800); } catch (e) {}
   };
-  /* 직접 적어 물건 이름이 달라지면 배지는 조용히 사라진다. */
+  
   document.addEventListener("input", function (e) {
     if (!e.target || e.target.id !== "req-item" || !cur150) return;
     if (String(e.target.value || "").trim() !== cur150.item) { cur150 = null; hideBadge150(); }
   }, true);
-  /* 직접 올리기·홈 픽 올리기·초기화(등록 완료)에서는 배지를 숨긴다. */
+  
   ["v589StartManual", "v85GoPost", "resetDraft89", "v589AfterPost"].forEach(function (fnName) {
     try {
       var orig = window[fnName];
@@ -38322,7 +38371,7 @@ try {
       };
     } catch (e) {}
   });
-  /* ── 1) 단계가 바뀔 때마다 경고·버튼 상태를 다시 맞춘다 (1단계 경고 0 · 2·3단계만) ── */
+  
   try {
     var origGo150 = window.w79GoStep;
     if (typeof origGo150 === "function") {
@@ -38350,7 +38399,7 @@ try {
       };
     }
   } catch (e) {}
-  /* 내부 goStep79 호출까지 모두 잡도록 200ms마다 단계가 바뀐 순간 한 번만 다시 맞춘다(가벼운 확인). */
+  
   try {
     var lastStep150 = 0;
     var stepWatch150 = function () {
@@ -38426,7 +38475,7 @@ try {
       if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
       var main = card.querySelector(".cc-main");
       if (!main) return;
-      /* 홈 카드에는 버튼 0개 — 쓱 담기·거절·수락·옛 뱃지 띠를 걷어낸다. 담기·수락은 상세 시트에서 그대로 동작한다. */
+      
       var junk = card.querySelectorAll(".cc-add2, .cc-own, .v594-actrow, .v45104-top, .v594-callhead, .v595-fastprice, .v595-fastline, .v85-tile, .cc-fly78, .cc-l2, .cc-l2m");
       for (var i = 0; i < junk.length; i++) {
         try { if (junk[i] && junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]); } catch (e) {}
@@ -38498,7 +38547,7 @@ try {
   setTimeout(decoAll151, 1500);
   setTimeout(decoAll151, 2600);
   setInterval(decoAll151, 1500);
-  /* ── 2) 픽존 지도 반경 막대 — 처음 들어가자마자 지금 반경에 active(#032456) 표시 ── */
+  
   function syncRadius151() {
     try {
       var r = 0;
@@ -38732,7 +38781,7 @@ try {
     try {
       fetch("api/me", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
-          if (d && d.user && d.user.nickname) return;   /* 로그인한 기존 이용자 */
+          if (d && d.user && d.user.nickname) return;   
           waitSplashThenShow152();
         })
         .catch(function () { waitSplashThenShow152(); });
@@ -38793,7 +38842,7 @@ try {
     open: openLocPerm152,
     pending: function () { return lpPending ? lpPending.kind : ""; }
   };
-  /* 첫 나침반 탭도 브라우저 위치 팝업 전에 안내 시트를 한 번 먼저 거친다. */
+  
   (function wrapAim152() {
     var orig = window.prAim66Tap;
     if (typeof orig !== "function" || orig.__v152) return;
@@ -38906,7 +38955,7 @@ try {
     if (!warn) return;
     if (!warn.classList.contains("hidden")) warn.classList.add("hidden");
   }
-  /* 2단계에서 경고는 [다음]을 눌렀는데 물건이 비었을 때만. 입력·빠른 버튼을 누르면 즉시 사라진다. */
+  
   function gateWarn152() {
     var warn = $("v567-req-warn");
     if (!warn) return;
@@ -38985,7 +39034,7 @@ try {
     if (t.closest("#v87-quickitems .v87-qi")) setTimeout(function () { tryItem152 = false; hideWarn152(); syncChipsOn152(); }, 0);
     if (t.closest("#v581-extra-toggle")) setTimeout(function () { syncToggle152(); }, 0);
   }, true);
-  /* 상태가 바뀔 때마다 조용히 맞춘다(가벼운 확인). */
+  
   function tick152() {
     try { buildStep2_152(); } catch (e) {}
     try { onStepChanged152(); } catch (e) {}
@@ -39031,7 +39080,7 @@ try {
 (function () {
   "use strict";
   try { document.documentElement.setAttribute("data-color-unity", "155"); } catch (e) {}
-  /* 픽존 지도 탭 토스트 — 검색창(위치 꺼짐 안내 배너가 있으면 그 아래로 내려간 검색창) 바로 아래 8px에 실측 고정 */
+  
   function syncMapToastTop155() {
     try {
       var root = document.documentElement;
@@ -39041,7 +39090,7 @@ try {
         var pill = document.querySelector("#tab-map .m46-search .ms46-pill") || document.querySelector("#tab-map .m46-search");
         if (pill && pill.getBoundingClientRect) {
           var r = pill.getBoundingClientRect();
-          if (r.width > 0 && r.height > 0) root.style.setProperty("--v155-map-toast-top", Math.round(r.bottom + 8) + "px");
+          if (r.width > 0 && r.height > 0) { var _nt172 = Math.round(r.bottom + 8) + "px"; if (root.style.getPropertyValue("--v155-map-toast-top") !== _nt172) root.style.setProperty("--v155-map-toast-top", Math.round(r.bottom + 8) + "px"); }
         }
       } else {
         root.style.removeProperty("--v155-map-toast-top");
@@ -39051,12 +39100,12 @@ try {
   window.prToastTop155 = syncMapToastTop155;
   try {
     syncMapToastTop155();
-    setInterval(syncMapToastTop155, 300);
+    /* v4.5.172 — 300ms 주기 재계산 제거(토스트가 뜬 뒤 top이 바뀌어 튀던 원인) · 탭 전환 중복 호출은 v172 가드 */
     window.addEventListener("resize", syncMapToastTop155);
     var _te = document.getElementById("toast");
-    if (_te && window.MutationObserver) new MutationObserver(syncMapToastTop155).observe(_te, { attributes: true, attributeFilter: ["class"] });
+    if (_te && window.MutationObserver) new MutationObserver(function () { if (window.prToastTop155) window.prToastTop155(); }).observe(_te, { attributes: true, attributeFilter: ["class"] });
     var _me = document.getElementById("tab-map");
-    if (_me && window.MutationObserver) new MutationObserver(syncMapToastTop155).observe(_me, { attributes: true, attributeFilter: ["class"] });
+    if (_me && window.MutationObserver) new MutationObserver(function () { if (window.prToastTop155) window.prToastTop155(); }).observe(_me, { attributes: true, attributeFilter: ["class"] });
   } catch (e) {}
   window.PR_COLOR_TOKENS_155 = window.PR_COLOR_TOKENS_154 || {
     navy: "#032456", gold: "#FEBC0B", goldSoft: "#FFF4D6", goldInk: "#8A5A00",
@@ -39091,7 +39140,7 @@ try {
     cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
     surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
   };
-  /* ═══════════ 1) 지도 마커 겹침 분리 (반경 칩 · 출발/도착 · 내 위치 파란 점과 최소 간격) ═══════════ */
+  
   var PAD157 = 4;
   var CAND157 = [
     [0, 0], [0, -32], [0, 32], [-66, -32], [66, -32], [-66, 0], [66, 0],
@@ -39120,7 +39169,7 @@ try {
       if (cw < 40 || ch < 40) return false;
       var bodies = Array.prototype.slice.call(host.querySelectorAll(".pr-pin:not(.pp-cluster) .pp-body"));
       if (!bodies.length) return false;
-      /* 피해야 할 것: 출발·도착 말풍선, 내 위치 파란 점, 반경 300m 칩, 묶음 핀 */
+      
       var obstacles = [];
       Array.prototype.slice.call(host.querySelectorAll(".pr-bub, .pr-gps")).forEach(function (el) {
         var r = el.getBoundingClientRect();
@@ -39154,7 +39203,7 @@ try {
         });
       });
       if (!pins.length) return false;
-      /* 선택된 핀(골드 말풍선)이 최우선, 다음은 금액이 큰 핀부터 */
+      
       pins.sort(function (a, b) {
         if (a.sel !== b.sel) return a.sel ? -1 : 1;
         return b.price - a.price;
@@ -39233,7 +39282,7 @@ try {
     try { window.addEventListener("resize", function () { setTimeout(scheduleLayout157, 80); }); } catch (e) {}
     try { setTimeout(scheduleLayout157, 600); setTimeout(scheduleLayout157, 1800); } catch (e) {}
   })();
-  /* ═══════════ 2) m46 하단 시트 — GPU translate3d 드래그 (height 고정 · velocity flick · rubber-band · 0.28s 스냅) ═══════════ */
+  
   function syncExpanded157() {
     try {
       var sheet = document.getElementById("m46-sheet");
@@ -39389,7 +39438,7 @@ try {
     cobalt: "#2563EB", ink: "#191F28", inkSub: "#4E5968", inkMuted: "#6B7684",
     surface: "#FFFFFF", surface2: "#F2F4F6", surface3: "#F8FAFC", line: "#E5E8EB"
   };
-  /* 지도 출발·도착 말풍선과 내 위치 점이 서로 겹치지 않는지 실측 확인 */
+  
   window.prPinSep158 = function () {
     try {
       var tab = document.getElementById("tab-map");
@@ -39455,7 +39504,7 @@ try {
     } catch (e2) {}
     return null;
   }
-  /* ── ① 시그니처 썸네일 종류: 한 손 / 두 손 / 차량 / 차량·수평 ── */
+  
   function kg160(c) {
     var kg = n160(c && c.weight_kg);
     if (kg > 0) return kg;
@@ -39492,14 +39541,14 @@ try {
     if (kind === "two") return k ? ("두 손 · " + k) : "두 손";
     return k ? ("한 손 · " + k) : "한 손";
   }
-  /* 100배 확대에도 깨지지 않는 순수 손그림 단색 SVG 3종 (서로 완전히 다른 실루엣) */
+  
   var SVG160 = {
     hand: '<svg class="v160-svg" viewBox="0 0 32 32" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M9.6 11.4h12.8l1 10.8a2.2 2.2 0 0 1-2.2 2.4H10.8a2.2 2.2 0 0 1-2.2-2.4l1-10.8Z"/><path d="M12.3 11.2V9.3a3.7 3.7 0 0 1 7.4 0v1.9"/><path d="M13.2 17.4h5.6"/></svg>',
     two: '<svg class="v160-svg" viewBox="0 0 32 32" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><rect x="9.5" y="9.2" width="13" height="13" rx="1.6"/><path d="M9.8 13.9h12.4M16 9.5v3.4"/><path d="M4.2 15.3c1.5-1.2 3.2-1.1 4.5 0v4.8c-1.3 1.1-3 1.2-4.5 0"/><path d="M27.8 15.3c-1.5-1.2-3.2-1.1-4.5 0v4.8c1.3 1.1 3 1.2 4.5 0"/></svg>',
     car: '<svg class="v160-svg" viewBox="0 0 32 32" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M4.2 19.8v-4.6l2.5-.9 2.8-4.5h9.3l3.4 4.6 4.6.8a1.5 1.5 0 0 1 1.2 1.5v3.1"/><path d="M12.6 10.1v4.2M19.9 10.1l2.7 4.2"/><circle cx="10" cy="20.1" r="2.3" fill="#F4F6F8"/><circle cx="22.4" cy="20.1" r="2.3" fill="#F4F6F8"/></svg>'
   };
   var BOLT_SVG = '<svg class="v160-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 2.8 5.8 13.2h4.3L9.8 21.2 18.2 10.4h-4.6Z"/></svg>';
-  /* ── ② 배지 · 담음 N · 올라온 시간 ── */
+  
   function isFast160(c) { return !!(c && (n160(c.flash) || n160(c.fast_run) || n160(c.urgent))); }
   function target160(c) { var t = n160(c && c.fast_target_min); if (t > 0) return t; return isFast160(c) ? 15 : 0; }
   function progress160(c) {
@@ -39540,7 +39589,7 @@ try {
     try { var d = (typeof window.prDist100 === "function") ? window.prDist100(c) : null; if (d && d.m) dist = d.mTxt || ""; } catch (e) {}
     var fromL = "", toL = "";
     try { fromL = areaLab74(c.from_loc); toL = areaLab74(c.to_loc); } catch (e2) { fromL = String(c.from_loc || ""); toL = String(c.to_loc || ""); }
-    /* v4.5.160 — 한 줄에 출발→도착이 함께 읽히도록 앞의 '풍무동 ' 같은 동 이름 접두는 뺀다 */
+    
     var stripDong160 = function (t) { return String(t || "").replace(/^([가-힣]{1,4}(?:동|읍|면))\s+(?=\S)/, ""); };
     fromL = stripDong160(fromL); toL = stripDong160(toL);
     var ago = ago160(c);
@@ -39564,7 +39613,7 @@ try {
     } catch (e3) {}
     return '<span class="v151-mtxt">' + (bits || "주변 픽") + '</span>' + via;
   }
-  /* ── ① 카드 장식 (v151 초슬림 카드 위에 썸네일 · 3줄 · 배지 · 담음 N을 얹는다) ── */
+  
   function cardId160(card) {
     try {
       var oc = card.getAttribute("onclick") || "";
@@ -39615,7 +39664,7 @@ try {
         var r = l3.querySelector(".v160-r");
         if (!r) { r = document.createElement("span"); r.className = "v160-r"; l3.appendChild(r); }
         var b = badge160(c);
-        /* v4.5.171 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
+        /* v4.5.172 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
            data-sig 와 다를 때만 한 번 쓰고, 같으면 DOM을 절대 다시 그리지 않는다. */
         var rh = badgeHtml160(b);
         if (r.getAttribute("data-sig") !== rh) {
@@ -39654,7 +39703,7 @@ try {
       window.renderCalls = wrap160;
     }
   } catch (e) {}
-  /* ── ③ 번개픽 500m · 목표 시간 가드 (클라) ── */
+  
   function dist160(c) {
     try { var d = (typeof window.prDist100 === "function") ? window.prDist100(c) : null; if (d && d.m) return d.m; } catch (e) {}
     try {
@@ -39689,7 +39738,7 @@ try {
   function guardIcon160() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.4v5.4"/><path d="M12 16.4h.01"/></svg>';
   }
-  /* ── ④ 진행중 픽 — 누르면 '알림 받기' 팝업 ── */
+  
   var progId160 = "";
   function ensureProgress160() {
     if (byId("v160-prog")) return;
@@ -39730,7 +39779,7 @@ try {
     } catch (e) {}
     try { showToast("알림 받을게요 · 픽업 전 취소되면 바로 알려드려요", "honey", 2600); } catch (e2) {}
   };
-  /* ── ② 담음 N — 담기/빼기 순간 서버 카운트에 반영 ── */
+  
   function sendBag160(id, on) {
     if (!id) return;
     try {
@@ -39745,7 +39794,7 @@ try {
     } catch (e) {}
   }
   window.v160SendBag = sendBag160;
-  /* ── ③④ 상세 시트 · 수락 시트 장식 ── */
+  
   function runUid160(c) { try { return String(window.__v135Cur || c.id || ""); } catch (e) { return String(c.id || ""); } }
   function enhanceSheet160(id) {
     try {
@@ -39761,7 +39810,7 @@ try {
         if (hero && hero.parentNode === body) body.insertBefore(el, hero.nextSibling);
         else body.insertBefore(el, body.firstChild);
       };
-      /* 1) 번개픽 1줄 사전 고지 */
+      
       var note = body.querySelector(".v160-fastnote");
       if (isFast160(c)) {
         var nh = mine
@@ -39770,7 +39819,7 @@ try {
         if (!note) { note = document.createElement("div"); note.className = "v160-fastnote"; afterHero(note); }
         if (note.getAttribute("data-sig") !== nh) { note.setAttribute("data-sig", nh); note.innerHTML = nh; }
       } else if (note) { note.remove(); }
-      /* 2) 오늘 중 · 내일 — 단어 충돌 0, 정확한 마감 시각만 크게 */
+      
       var dEl = body.querySelector(".v160-deadline");
       var sp = String(c.speed || "");
       var dl = String(c.deadline || "");
@@ -39797,7 +39846,7 @@ try {
         if (!oe) { oe = document.createElement("div"); oe.className = "v160-ownereta"; afterHero(oe); }
         if (oe.getAttribute("data-sig") !== oh) { oe.setAttribute("data-sig", oh); oe.innerHTML = oh; }
       } else if (oe) { oe.remove(); }
-      /* 4) 수락 버튼 차단 — 500m 초과 도보 · 목표 시간 초과 수단 */
+      
       var dock = document.querySelector("#call-sheet .v135-dock");
       if (dock && !mine && !seed160(c) && c.status === "open") {
         var acc = dock.querySelector(".v135-accept");
@@ -39818,7 +39867,7 @@ try {
       }
     } catch (e4) {}
   }
-  /* 수락 확인 시트(출발할까요?) — 픽러너 고지 1줄 + 늦을 수단이면 출발 버튼 차단 */
+  
   function syncDepart160() {
     try {
       var m = byId("depart-modal");
@@ -39853,7 +39902,7 @@ try {
     } catch (e2) {}
   }
   window.prSyncDepart160 = syncDepart160;
-  /* ── 기존 흐름 래핑 (원래 동작은 그대로, 가드·장식만 얹는다) ── */
+  
   try {
     var _open160 = window.openCallSheet;
     if (typeof _open160 === "function" && !_open160.__v160) {
@@ -39984,7 +40033,7 @@ try {
       window.v135Bag = wBag160;
     }
   } catch (e) {}
-  /* ── 감시 타이머: 카드 장식 · 상세/수락 시트 가드 ── */
+  
   function tick160() {
     try {
       if (document.body && !document.body.classList.contains("req-on")) decoAll160();
@@ -40016,18 +40065,14 @@ try {
   setTimeout(decoAll160, 1500);
   setTimeout(decoAll160, 2600);
   setInterval(tick160, 450);
-  /* 색 통일 토큰 160 */
+  
   try {
     if (window.PR_COLOR_TOKENS_159) window.PR_COLOR_TOKENS_160 = window.PR_COLOR_TOKENS_159;
     document.documentElement.setAttribute("data-color-unity", "160");
   } catch (e) {}
 })();
 /*@@PR147:SCRIPT:144:@@*/
-/* v4.5.161 — 홈 픽 카드 3줄 · 가방 표시 · 배지 4색 · 두 손 SVG · 숫자 자간 · 지도 빈 시트 · 탭 재탭 · 예시 보기 (스쿨님 2026-12-24 확정 · 최소 변경)
-   ① 카드 장식 보강: 메타 순서(출발→도착·거리·시간) · 두 손 SVG 교체 · 오른쪽 아래 가방 SVG+숫자(읽기 전용)
-   ② 픽존 지도 빈 시트(P0): 픽 0건이면 빈 카드 끝까지만 낮게 + 지도 탭 진입 시 높이 리셋 + relayout/invalidateSize
-   ③ 하단 탭 재탭: 픽 잡기 = 맨 위로 + 새로고침 / 픽존 지도 = 내 위치 복귀 + 새로고침
-   ④ [예시 보기] 켰을 때 현재 반경에 예시 픽 0건이면 반경 전체로 넓혀 즉시 노출 */
+
 (function () {
   "use strict";
   window.__v161 = true;
@@ -40062,9 +40107,9 @@ try {
   function inBag161(id) {
     try { return (typeof courseBasket !== "undefined" && courseBasket && courseBasket.indexOf(id) >= 0); } catch (e) { return false; }
   }
-  /* ── ① 두 손: 큰 택배 상자 + 아래에서 두 손바닥이 받치는 단색 선 SVG (C자 고리 제거) ── */
+  
   var TWO_SVG161 = '<svg class="v160-svg" viewBox="0 0 32 32" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><rect x="9.2" y="6.2" width="13.6" height="11.8" rx="1.6"/><path d="M9.4 10.4h13.2M16 6.4v3.8"/><path d="M2.9 22.6c0-2 1.6-3.6 3.6-3.6h5.1c1.6 0 2.9 1.3 2.9 2.9v.7c0 2-1.6 3.6-3.6 3.6H6.5a3.6 3.6 0 0 1-3.6-3.6Z"/><path d="M5.2 19.2v-2.6M7.8 19.2v-3M10.4 19.2v-2.6"/><path d="M29.1 22.6c0-2-1.6-3.6-3.6-3.6h-5.1c-1.6 0-2.9 1.3-2.9 2.9v.7c0 2 1.6 3.6 3.6 3.6h4.4a3.6 3.6 0 0 0 3.6-3.6Z"/><path d="M26.8 19.2v-2.6M24.2 19.2v-3M21.6 19.2v-2.6"/></svg>';
-  /* ── ② 가방 SVG + 숫자 (안 담음: 연회색 선 / 내가 담음: 네이비 채움) ── */
+  
   var BAG_OUT161 = '<svg class="v161-bag-svg" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l1 10.2a1.9 1.9 0 0 1-1.9 2.1H6.5a1.9 1.9 0 0 1-1.9-2.1l1-10.2Z"/><path d="M9 8.2V6.5a3 3 0 0 1 6 0v1.7"/></svg>';
   var BAG_IN161 = '<svg class="v161-bag-svg" viewBox="0 0 24 24" fill="none" stroke="#032456" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l1 10.2a1.9 1.9 0 0 1-1.9 2.1H6.5a1.9 1.9 0 0 1-1.9-2.1l1-10.2Z" fill="#032456"/><path d="M9 8.2V6.5a3 3 0 0 1 6 0v1.7"/></svg>';
   window.v161BagHtml = function (n, inBag) {
@@ -40078,7 +40123,7 @@ try {
       var id = cardId161(card);
       var c = findCall161(id);
       if (!c) return;
-      /* 두 손 SVG 교체 */
+      
       if (card.getAttribute("data-kind") === "two") {
         var thumb = card.querySelector(".v160-thumb");
         if (thumb && !thumb.classList.contains("has-photo") && thumb.getAttribute("data-svg161") !== "two2") {
@@ -40091,7 +40136,7 @@ try {
           }
         }
       }
-      /* 메타 순서: 출발 → 도착 · 거리 · 시간 */
+      
       var meta = card.querySelector(".v151-meta");
       var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
       if (mtxt && mtxt.getAttribute("data-order161") !== "1") {
@@ -40116,7 +40161,7 @@ try {
           mtxt.setAttribute("data-order161", "1");
         }
       }
-      /* v4.5.171 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
+      /* v4.5.172 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
          매 260ms 삭제 → MutationObserver → 배지 전체 재삽입으로 이어지던 무한 루프를 끊는다. */
       /* 오른쪽 아래 가방 SVG + 숫자 (읽기 전용 · 카드 탭 = 상세 열림) */
       var bagEl = card.querySelector(".v161-bag");
@@ -40160,7 +40205,7 @@ try {
       window.renderCalls = wrap161;
     }
   } catch (e) {}
-  /* ── ③ 픽존 지도 빈 시트(P0) — 픽 0건이면 빈 카드 끝까지만 낮게 + 진입 시 높이 리셋 ── */
+  
   var empty161 = null;
   function mapVisible161() {
     var tab = byId("tab-map");
@@ -40200,7 +40245,7 @@ try {
     var sheet = byId("m46-sheet"), list = byId("map-call-list");
     if (!sheet || !list) return;
     if (!mapVisible161() || !mapListEmpty161()) { clearEmptyFit161(); return; }
-    /* 측정 전 기본 높이로 되돌림(사용자가 올렸던 높이 무시) */
+    
     sheet.classList.remove("expanded", "v157-dragging", "v157-snapoff", "v157-snapping", "v157-fill", "v161-empty-fit");
     sheet.style.removeProperty("transform");
     sheet.style.removeProperty("height");
@@ -40213,7 +40258,7 @@ try {
     var need = Math.round(er.bottom - sr.top) + 10;
     var vh = window.innerHeight || 844;
     var lo = Math.round(vh * 0.35), cap42 = Math.round(vh * 0.42);
-    var hi = (need <= cap42) ? cap42 : Math.round(vh * 0.44);   /* 짧은 화면에서만 빈 카드가 잘리지 않게 44%까지 허용 */
+    var hi = (need <= cap42) ? cap42 : Math.round(vh * 0.44);   
     var h = Math.min(hi, Math.max(lo, need));
     sheet.style.setProperty("--sheet-h", h + "px");
     sheet.classList.add("v161-empty-fit");
@@ -40250,7 +40295,7 @@ try {
       window.renderMap = rm161;
     }
   } catch (e) {}
-  /* 지도 탭 진입 시: 이전 드래그 높이 리셋 + relayout/invalidateSize · 재탭 시: 내 위치 복귀 + 새로고침 */
+  
   try {
     var _sw161 = window.switchTab;
     if (typeof _sw161 === "function" && !_sw161.__v161) {
@@ -40280,7 +40325,7 @@ try {
       window.switchTab = sw161;
     }
   } catch (e) {}
-  /* ── ④ 하단 탭 재탭: 픽 잡기 = 맨 위로(기존 v79) + 새로고침 ── */
+  
   var callsWas161 = false;
   try {
     var cb161 = byId("tab-calls-btn");
@@ -40295,7 +40340,7 @@ try {
       }, false);
     }
   } catch (e) {}
-  /* ── ⑤ [예시 보기] — 현재 반경에서 예시 픽 0건이면 반경 전체로 넓혀 바로 보여 드린다 ── */
+  
   try {
     var _tog161 = window.v594ToggleExamples;
     if (typeof _tog161 === "function" && !_tog161.__v161) {
@@ -40307,14 +40352,14 @@ try {
           var nVis = 0;
           try { nVis = document.querySelectorAll("#call-list .call-card.v2").length; } catch (e0) { nVis = 0; }
           if (nVis === 0) {
-            /* 도착지(가는 길만) 필터·전체 픽 보기 필터·고정 필터 해제 */
+            
             try {
               var ro = byId("kr-route-only");
               if (ro && ro.getAttribute("aria-checked") === "true" && typeof window.toggleRouteOnly === "function") window.toggleRouteOnly();
             } catch (e1) {}
             try { if (typeof gollaMode !== "undefined" && gollaMode && typeof toggleGolla === "function") toggleGolla(); } catch (e2) {}
             try { if (typeof currentFilter !== "undefined" && currentFilter !== "all" && typeof setFilter === "function") setFilter("all"); } catch (e3) {}
-            /* 반경 전체(99999)로 넓혀 예시 픽이 바로 뜨게 */
+            
             try { if (typeof window.pickKrDD === "function") window.pickKrDD("radius", 99999); } catch (e4) {}
             try {
               homeRadius = 99999; window.homeRadius = 99999;
@@ -40337,16 +40382,14 @@ try {
   setTimeout(decoAll161, 350);
   setTimeout(decoAll161, 900);
   setInterval(function () { try { if (document.body && !document.body.classList.contains("req-on")) decoAll161(); } catch (e) {} }, 260);
-  /* 색 통일 토큰 161 */
+  
   try {
     if (window.PR_COLOR_TOKENS_160) window.PR_COLOR_TOKENS_161 = window.PR_COLOR_TOKENS_160;
     document.documentElement.setAttribute("data-color-unity", "161");
   } catch (e) {}
 })();
 /*@@PR147:SCRIPT:146:@@*/
-/* v4.5.162 — 가방 시그니처 썸네일 · 카드 3줄 위계 · 눈 아이콘 · 노랑 1포인트 · 자동입력 수정
-   · 경로선 곡선 · 이동수단 순서/화살표 ↑ · 드롭다운 모션 · 탭 페이드 · 재탭 가드 · 주소 정리
-   (스쿨님 2026-12-24 확정 · 최소 변경 · 기존 블록 무수정 · 새 블록만 추가) */
+
 (function () {
   "use strict";
   window.__v162 = true;
@@ -40377,21 +40420,20 @@ try {
       return card.getAttribute("data-cid") || "";
     } catch (e) { return ""; }
   }
-  /* ══ ① 썸네일 SVG 패밀리 — 차분한 먹색 #333D4B · stroke 1.8 · round ══
-     한 손 = 가방 1개 · 두 손 = 가방 2개 나란히 · 차량(·수평) = 자동차 */
+  
   var SVG162 = {
     hand: '<svg class="v160-svg v162-svg" data-k162="hand" viewBox="0 0 48 48" fill="none" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><ellipse cx="24" cy="41.5" rx="13.5" ry="2.3" fill="#D2DBE4"/><path d="M18.2 16.5V12.8c0-3.2 2.6-5.8 5.8-5.8s5.8 2.6 5.8 5.8v3.7" stroke="#333D4B" stroke-width="2.7" stroke-linecap="round"/><path d="M11.5 16h25a2.2 2.2 0 0 1 2.2 2l1.6 18.2a3.5 3.5 0 0 1-3.5 3.8H11.2a3.5 3.5 0 0 1-3.5-3.8L9.3 18a2.2 2.2 0 0 1 2.2-2Z" fill="#FFFFFF" stroke="#333D4B" stroke-width="2.1" stroke-linejoin="round"/><path d="M11.5 16h25a2.2 2.2 0 0 1 2.2 2l.35 3.8H8.95l.35-3.8a2.2 2.2 0 0 1 2.2-2Z" fill="#E3E9F0"/><path d="M31.5 22l1.6 17.8h3.7a3.4 3.4 0 0 0 3.4-3.6L38.9 22h-7.4Z" fill="#ECF0F5" opacity="0.7"/><path d="M9.1 22h29.8" stroke="#C7D2DE" stroke-width="1.3"/><circle cx="17.8" cy="19" r="1.4" fill="#333D4B"/><circle cx="30.2" cy="19" r="1.4" fill="#333D4B"/><path d="M16 32.5h10" stroke="#DCE3EC" stroke-width="2" stroke-linecap="round"/></svg>',
     two: '<svg class="v160-svg v162-svg" data-k162="two" viewBox="0 0 48 48" fill="none" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><ellipse cx="14.5" cy="41.2" rx="9" ry="2" fill="#D2DBE4"/><ellipse cx="33.5" cy="41.2" rx="9" ry="2" fill="#D2DBE4"/><path d="M10.5 18.2v-2.4c0-2.2 1.8-4 4-4s4 1.8 4 4v2.4" stroke="#333D4B" stroke-width="2.4" stroke-linecap="round"/><path d="M7 18h15a1.6 1.6 0 0 1 1.6 1.5l1 17.2a2.4 2.4 0 0 1-2.4 2.6H6.8a2.4 2.4 0 0 1-2.4-2.6l1-17.2A1.6 1.6 0 0 1 7 18Z" fill="#E6ECF2" stroke="#333D4B" stroke-width="2" stroke-linejoin="round"/><path d="M6.2 22.8h16.6" stroke="#C3CEDB" stroke-width="1.2"/><circle cx="11.2" cy="20.4" r="1.15" fill="#333D4B"/><circle cx="17.8" cy="20.4" r="1.15" fill="#333D4B"/><path d="M29.5 18.2v-2.4c0-2.2 1.8-4 4-4s4 1.8 4 4v2.4" stroke="#333D4B" stroke-width="2.4" stroke-linecap="round"/><path d="M26 18h15a1.6 1.6 0 0 1 1.6 1.5l1 17.2a2.4 2.4 0 0 1-2.4 2.6H25.8a2.4 2.4 0 0 1-2.4-2.6l1-17.2A1.6 1.6 0 0 1 26 18Z" fill="#FFFFFF" stroke="#333D4B" stroke-width="2" stroke-linejoin="round"/><path d="M25.2 22.8h16.6" stroke="#CBD4DF" stroke-width="1.2"/><circle cx="30.2" cy="20.4" r="1.15" fill="#333D4B"/><circle cx="36.8" cy="20.4" r="1.15" fill="#333D4B"/><path d="M29.5 31.8h6" stroke="#DCE3EC" stroke-width="1.8" stroke-linecap="round"/></svg>',
     car: '<svg class="v160-svg v162-svg" data-k162="car" viewBox="0 0 48 48" fill="none" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><ellipse cx="24" cy="39" rx="18.5" ry="2.3" fill="#D2DBE4"/><path d="M6.2 28.2l3.3-9.8a3.6 3.6 0 0 1 3.4-2.4h16.4a3.6 3.6 0 0 1 3.1 1.7l3.7 5.8 4.6 1.2a2.4 2.4 0 0 1 1.8 2.3v5.6a2 2 0 0 1-2 2H6.2a2 2 0 0 1-2-2v-2.4a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke="#333D4B" stroke-width="2.1" stroke-linejoin="round"/><path d="M5 31.2h37.5v2a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 33.2v-2Z" fill="#E6ECF2"/><path d="M11.8 23.6l2-5.1h14.4l3 5.1H11.8Z" fill="#D7E1EC" stroke="#333D4B" stroke-width="1.4" stroke-linejoin="round"/><path d="M21.2 18.5v5.1" stroke="#333D4B" stroke-width="1.4"/><rect x="37.4" y="27.2" width="4" height="2.6" rx="1.1" fill="#B8C4D4"/><circle cx="14.2" cy="34.5" r="4.7" fill="#333D4B"/><circle cx="14.2" cy="34.5" r="2.1" fill="#E6ECF2"/><circle cx="34.2" cy="34.5" r="4.7" fill="#333D4B"/><circle cx="34.2" cy="34.5" r="2.1" fill="#E6ECF2"/></svg>'
   };
-  /* 오른쪽 아래 — 연회색 #8B95A1 눈 선 SVG (읽기 전용) */
+  
   var EYE162 = '<svg class="v162-eye-svg" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false"><path d="M2.7 12S6.1 5.9 12 5.9 21.3 12 21.3 12 17.9 18.1 12 18.1 2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   window.v162EyeSvg = EYE162;
   function decoCard162(card) {
     try {
       if (!card || !card.classList || !card.classList.contains("call-card") || !card.classList.contains("v2")) return;
       if (!card.classList.contains("v160-card")) return;
-      /* 썸네일: 사진 없는 픽만 가방 1개 · 가방 2개 · 자동차 */
+      
       var kind = card.getAttribute("data-kind") || "hand";
       var thumb = card.querySelector(".v160-thumb");
       if (thumb && !thumb.classList.contains("has-photo")) {
@@ -40406,10 +40448,10 @@ try {
           }
         }
       }
-      /* 2줄 메타: 출발 → 도착 · 여기서 100m (올라온 시간 삭제) */
+      
       var meta = card.querySelector(".v151-meta");
       var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
-      /* v4.5.171 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
+      /* v4.5.172 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
          처리한 mtxt에는 data-order162=1을 남기고, 거리가 늦게 붙으면 meta data-sig160이 바뀌며 mtxt가 새로 그려진다. */
       if (mtxt && mtxt.getAttribute("data-order162") !== "1" && !mtxt.querySelector(".v162-here") && !mtxt.querySelector(".v162-dist")) {
         var fromEl = mtxt.querySelector(".v151-from");
@@ -40474,7 +40516,7 @@ try {
           eta.remove();
         }
       }
-      /* 오른쪽 아래 — 눈 아이콘 + 숫자 */
+      
       var bagEl = card.querySelector(".v161-bag");
       if (bagEl && !bagEl.querySelector(".v162-eye-svg")) {
         var nEl = bagEl.querySelector(".v161-bag-n");
@@ -40511,7 +40553,7 @@ try {
       window.renderCalls = wrap162;
     }
   } catch (e) {}
-  /* ══ ② [P0 801] 픽 올리기 1단계 빈 입력칸에서 [글 붙여넣기] 탭 — 자판 강제 호출 금지 ══ */
+  
   try {
     var _l53go162 = window.line53Go;
     if (typeof _l53go162 === "function" && !_l53go162.__v162) {
@@ -40554,7 +40596,7 @@ try {
       if (f && f.lat != null) {
         var fx = (f.lng - mid[1]) * cos, fy = (f.lat - mid[0]);
         var proj = fx * nx + fy * ny;
-        if (Math.abs(proj) > 1e-12) side = proj > 0 ? -1 : 1;   /* 내 위치 파란 점 반대쪽으로 휘게 */
+        if (Math.abs(proj) > 1e-12) side = proj > 0 ? -1 : 1;   
       }
     } catch (e) {}
     var bulge = Math.min(0.22 * len, 0.004);
@@ -40580,7 +40622,7 @@ try {
           var hit = (typeof window.pr70CachedRoute === "function") ? window.pr70CachedRoute(a, b) : null;
           if (hit && hit.length >= 2) {
             var straight = distM162(a, b), road = pathLen162(hit);
-            if (straight && road / straight >= 1.35) return hit;   /* 실제 도로 경로는 그대로 */
+            if (straight && road / straight >= 1.35) return hit;   
           }
           return arc162(a, b, 16);
         } catch (e) { return _pp70.apply(this, arguments); }
@@ -40589,7 +40631,7 @@ try {
       window.prPath70 = path70;
     }
   } catch (e) {}
-  /* 미니 지도 — 내 위치 → 출발 파란 점선(gpsLine) 제거: 출발 → 도착 두 점만 */
+  
   function noGps162(fn) {
     var w = function (el, from, to, opts) {
       var o = opts ? Object.assign({}, opts) : {};
@@ -40605,7 +40647,7 @@ try {
   try {
     if (typeof window.renderKakaoMini === "function" && !window.renderKakaoMini.__v162) window.renderKakaoMini = noGps162(window.renderKakaoMini);
   } catch (e) {}
-  /* 상세·전체 지도 간이 SVG( buildMap135 ) — 내 위치→출발 점선 제거 + 출발→도착 곡선 교체 */
+  
   function svgNS162(tag) { return document.createElementNS("http://www.w3.org/2000/svg", tag); }
   function arcifySvg162() {
     var svgs = document.querySelectorAll('svg[aria-label="내 위치에서 출발지와 도착지까지 경로 지도"]');
@@ -40657,13 +40699,13 @@ try {
       svg.setAttribute("data-v162-arc", "1");
     }
   }
-  /* 메인 지도 — 경로가 있을 때 내 위치 파란 점이 출발·도착과 겹치면(70m) 파란 점 숨김 */
+  
   function syncGpsDot162() {
     var tab = byId("tab-map");
     if (!tab) return;
     var near = false;
     try {
-      /* v4.5.171 — 내 주변 픽 탭에서는 경로 핀이 없으니 내 위치 파란 점을 절대 숨기지 않는다 */
+      
       if ((window.__mapSheetTab || "near") === "route" && typeof myRoute !== "undefined" && myRoute && myRoute.from && myRoute.to) {
         var f = (typeof gpsFix === "function") ? gpsFix() : null;
         if (f && f.lat != null) {
@@ -40674,7 +40716,7 @@ try {
     } catch (e) {}
     if (tab.classList.contains("v162-gps-near") !== near) tab.classList.toggle("v162-gps-near", near);
   }
-  /* ══ ④ 지도 이동수단 드롭다운 — 도보 → 자동차 → 대중교통 → 오토바이 → 자전거 ══ */
+  
   var MODE_ORDER162 = ["walk", "car", "transit", "moto", "bike"];
   function reorderModePop162() {
     var pop = byId("m46-mode-pop");
@@ -40711,7 +40753,7 @@ try {
       window.toggleKrDD = wkr;
     }
   } catch (e) {}
-  /* 809 — 지도 이동수단 드롭다운이 위로 열리면(드롭업) 버튼 화살표 180° 회전 */
+  
   function syncDropup162() {
     var btn = byId("m46-mode"), pop = byId("m46-mode-pop");
     if (!btn || !pop) return;
@@ -40726,7 +40768,7 @@ try {
     }
     if (btn.classList.contains("v162-dropup") !== (open && up)) btn.classList.toggle("v162-dropup", open && up);
   }
-  /* 드롭다운 닫힘 0.15s 페이드아웃 — hidden 이 붙는 순간 잠깐 붙잡아 재생 */
+  
   var reduce162 = false;
   try { reduce162 = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
   function watchPop162(pop) {
@@ -40748,7 +40790,7 @@ try {
             pop.classList.remove("v162-pop-out");
             pop.classList.add("hidden");
             pop.__v162Closing = false;
-          }, 240);   /* v4.5.171 — 닫힘 실크 모션 0.24s 와 동기화 */
+          }, 240);   
         }
       });
       mo.observe(pop, { attributes: true, attributeFilter: ["class"] });
@@ -40759,7 +40801,7 @@ try {
     watchPop162(byId("sort-pop"));
     watchPop162(byId("m46-mode-pop"));
   }
-  /* ══ ⑤ [810] 픽존 지도 탭 재탭 — 900ms 쿨타임 · 이미 내 위치 50m 안이면 토스트·시트 리셋 금지 ══ */
+  
   var lastMapReTap162 = 0;
   try {
     var _sw162 = window.switchTab;
@@ -40769,7 +40811,7 @@ try {
         var onMapBefore = !!(String(name) === "map" && mt && !mt.classList.contains("hidden") && window.__prPage === "map");
         if (onMapBefore) {
           var now = Date.now();
-          if (now - lastMapReTap162 < 900) return;        /* ① 연타 쿨타임 900ms */
+          if (now - lastMapReTap162 < 900) return;        
           lastMapReTap162 = now;
           var near = false;
           try {
@@ -40780,7 +40822,7 @@ try {
             if (f && f.lat != null && c && typeof gpsDistanceM === "function") near = gpsDistanceM(f.lat, f.lng, c.lat, c.lng) <= 50;
           } catch (e3) {}
           if (near) {
-            /* ② 이미 내 위치 반경(50m) 안 — 재토스트·시트 높이 강제 리셋 금지 (새로고침만) */
+            
             var sheet = byId("m46-sheet");
             var snapCls = sheet ? sheet.className : "";
             var snapH = sheet ? sheet.style.getPropertyValue("--sheet-h") : "";
@@ -40832,7 +40874,7 @@ try {
       window.af75LeafletRev = wrev;
     }
   } catch (e) {}
-  /* ══ 감시 타이머 ══ */
+  
   function tick162() {
     try { if (document.body && !document.body.classList.contains("req-on")) decoAll162(); } catch (e) {}
     try { reorderModePop162(); } catch (e2) {}
@@ -40847,7 +40889,7 @@ try {
   setTimeout(tick162, 900);
   setTimeout(tick162, 1800);
   setInterval(tick162, 260);
-  /* 색 통일 토큰 162 */
+  
   try {
     if (window.PR_COLOR_TOKENS_161) window.PR_COLOR_TOKENS_162 = window.PR_COLOR_TOKENS_161;
     document.documentElement.setAttribute("data-color-unity", "162");
@@ -40876,7 +40918,7 @@ try {
   else syncV163();
   setTimeout(syncV163, 400);
   setTimeout(syncV163, 1200);
-  /* 색 통일 토큰 163 */
+  
   try {
     if (window.PR_COLOR_TOKENS_162) window.PR_COLOR_TOKENS_163 = window.PR_COLOR_TOKENS_162;
     document.documentElement.setAttribute("data-color-unity", "163");
@@ -40892,9 +40934,9 @@ try {
     document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
 })();
-/* v4.5.171 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.172 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45171.css 끝의 v4.5.171 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45172.css 끝의 v4.5.172 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
   "use strict";
   window.__v165 = true;
@@ -40903,56 +40945,25 @@ try {
     document.documentElement.setAttribute("data-color-unity", "166");
   } catch (e) {}
   function gv(id) { return document.getElementById(id); }
-  /* ── ① + 올리기 2단 카드 메뉴 — 일반 픽 올리기 / 기프트픽 (기존 3단계 마법사 진입은 그대로) ── */
+  
+  /* v4.5.172 — 2단 메뉴를 없애고 + 한 번에 한 장 시트(사진 캡처·직접 올리기·기프트픽·빠른 카테고리)를 엽니다. */
   window.v165OpenPlusMenu = function () {
-    var m = gv("v165-plus");
-    if (!m) return false;
-    m.classList.remove("hidden");
-    try { if (typeof buzz === "function") buzz(8); } catch (e) {}
-    return true;
+    try { if (typeof window.openStart89 === "function") { window.openStart89(); return true; } } catch (e) {}
+    return false;
   };
   window.v165ClosePlusMenu = function () {
-    var m = gv("v165-plus");
-    if (m) m.classList.add("hidden");
+    try { if (typeof window.closeStart89 === "function") window.closeStart89(); } catch (e) {}
   };
   window.v165PickPlus = function (kind) {
-    window.v165ClosePlusMenu();
-    if (kind === "gift") {
-      try { if (typeof openGiftpick === "function") openGiftpick(); } catch (e) {}
-      return;
-    }
-    try {
-      window.__v165FromMenu = true;
-      if (typeof window.openStart89 === "function") window.openStart89();
-    } catch (e) {} finally { window.__v165FromMenu = false; }
+    try { if (typeof window.closeStart89 === "function") window.closeStart89(); } catch (e) {}
+    if (kind === "gift") { try { if (typeof window.openGiftpick === "function") window.openGiftpick(); } catch (e2) {} return; }
+    setTimeout(function () { try { if (typeof window.v589StartScan === "function") window.v589StartScan(); } catch (e3) {} }, 60);
   };
 
-  /* ⑤ + 올리기 2단 카드 메뉴 · 환불·출금 안내 시트 마크업 (전송 HTML 경량 유지 — 스크립트로 부착) */
+  
   try {
     if (!gv("v165-plus")) {
-      document.body.insertAdjacentHTML("beforeend", `<!-- v4.5.166 + 올리기 2단 카드 메뉴 — 일반 픽 올리기 · 기프트픽 (기존 3단계 마법사 경로는 그대로) -->
-<div id="v165-plus" class="modal-backdrop hidden" onclick="if(event.target===this)v165ClosePlusMenu()">
-  <div class="modal-sheet v165-plus-sheet" role="dialog" aria-modal="true" aria-labelledby="v165-plus-t">
-    <div class="sheet-grip"></div>
-    <button type="button" class="sheet-x" onclick="v165ClosePlusMenu()" aria-label="올리기 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="sheet-title" id="v165-plus-t"><svg class="duo ic" aria-hidden="true"><use href="#du-plus"/></svg>무엇을 올릴까요?</div>
-    <div class="sheet-sub">누르면 바로 시작해요 · 1초면 충분해요</div>
-    <div class="sheet-body">
-      <button type="button" class="v165-plus-card" id="v165-plus-normal" onclick="v165PickPlus('normal')">
-        <span class="v165-pc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.2 12 4.4l7.5 3.8v7.6L12 19.6l-7.5-3.8Z"/><path d="M4.5 8.2 12 12l7.5-3.8M12 12v7.6"/></svg></span>
-        <span class="v165-pc-b"><b>일반 픽 올리기</b><span>사진 캡처·직접 입력으로 심부름 올리기</span></span>
-        <span class="v165-pc-go" aria-hidden="true">›</span>
-      </button>
-      <button type="button" class="v165-plus-card" id="v165-plus-gift" onclick="v165PickPlus('gift')">
-        <span class="v165-pc-ico gift" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="1.6"/><path d="M3 9h18v3.4H3zM12 9v11"/><path d="M12 9c-1.6-3.6-6-3.7-6-.9 0 1.7 2.5 2.4 6 .9 3.5 1.5 6 .8 6-.9 0-2.8-4.4-2.7-6 .9Z"/></svg></span>
-        <span class="v165-pc-b"><b>기프트픽 (상품권·쿠폰)</b><span>상품권·커피쿠폰을 미개봉 그대로 안심 전달</span></span>
-        <span class="v165-pc-go" aria-hidden="true">›</span>
-      </button>
-      <button type="button" class="btn btn-outline" onclick="v165ClosePlusMenu()">닫기</button>
-    </div>
-  </div>
-</div>
-<!-- v4.5.166 환불·출금 안내 시트 -->
+      document.body.insertAdjacentHTML("beforeend", `<!-- v4.5.166 환불·출금 안내 시트 -->
 <div id="v165-refund-guide" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('v165-refund-guide')">
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
@@ -40972,12 +40983,12 @@ try {
 `);
     }
   } catch (e) {}
-  /* ── ② 환불·출금 안내 시트 ── */
+  
   window.v165RefundGuide = function () {
     var m = gv("v165-refund-guide");
     if (m) m.classList.remove("hidden");
   };
-  /* ── ③ [금액 올리기] 뒤 내 픽 카드·알약 숫자도 바로 새로 그리기 ── */
+  
   try {
     if (typeof window.boostReoffer === "function" && !window.boostReoffer.__v165) {
       var _boost165 = window.boostReoffer;
@@ -40990,20 +41001,20 @@ try {
       window.boostReoffer = wb165;
     }
   } catch (e) {}
-  /* ── ④ Esc로 + 올리기 메뉴 닫기 ── */
+  
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") { try { window.v165ClosePlusMenu(); } catch (e) {} }
   });
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.171 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   v4.5.172 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
    (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   try { window.__v166 = true; } catch (e) {}
   try { document.documentElement.setAttribute("data-color-unity", "166"); } catch (e) {}
-  /* ── ④ 도착 예정 15분 범위 + 지연 알림 조절기 [- ] 5분 [ + ] [알림 보내기] (0~30분·5분 단위) ── */
+  
   window.__v166EtaDelay = window.__v166EtaDelay || {};
   window.__v166DelaySel = window.__v166DelaySel || {};
   window.__v166DelaySent = window.__v166DelaySent || {};
@@ -41132,7 +41143,7 @@ try {
   };
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.171 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.172 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    (CSS 중심 판: 기존 승인 화면·기능·흐름은 그대로 두고, 바뀐 탭바 높이에 맞춰 탭 알약 위치만 다시 잡습니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41149,8 +41160,8 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.171 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
-   (곡선·시간은 app.v45171.css 끝의 v4.5.171 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
+   v4.5.172 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
+   (곡선·시간은 app.v45172.css 끝의 v4.5.172 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -41164,7 +41175,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.171 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
+   v4.5.172 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
    (v160·v161·v162·v85·v151·v595·v118 장식이 서로 지우고 다시 넣던 반복을 끊음 · 색·모션·배치 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41174,7 +41185,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.171 — 픽 상세 시트 스크롤 끊김 수정
+   v4.5.172 — 픽 상세 시트 스크롤 끊김 수정
    (bindSheetSwipe 가 .modal-sheet.scrollTop 대신 터치 지점에서 찾은 실제 스크롤 영역(#call-sheet-body 등)을 판정 ·
     스크롤이 내려가 있으면 닫기 드래그를 시작하지 않음 · 색·모션·배치·문구 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41185,7 +41196,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.171 — 8대 디테일 개편
+   v4.5.172 — 8대 디테일 개편
    (알림 3단 선택 · 번개픽 배지 폭 · 무문구 12갈래 스피너 · 드롭다운 실크 모션 ·
     상세 마감·신뢰 아이콘 톤 · 탭 스르륵 · 실도로 경로 · 슬림 드롭업)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41193,4 +41204,322 @@ try {
   "use strict";
   try { window.__v171 = true; } catch (e) {}
   try { document.documentElement.setAttribute("data-color-unity", "171"); } catch (e) {}
+})();
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.172 — 7대 수정 및 버그 박멸
+   (도보 메뉴 초슬림 · 실제 공유 4종 · 시트 슬로우 모션 · 기프트픽 e쿠폰 4단계 ·
+    한 장 올리기 시트 · 픽 잡기 드드드드 박멸 · 지도 토스트 고정)
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  try { window.__v172 = true; } catch (e) {}
+  try { document.documentElement.setAttribute("data-color-unity", "172"); } catch (e) {}
+})();
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.5.172 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
+   ③ 바텀 시트 종료 뒤 transform:none · will-change:auto ④ + 시트 열림 완료 정리
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  function gid(id) { return document.getElementById(id); }
+  function gtoast(msg, kind) { try { if (typeof window.showToast === "function") window.showToast(msg, kind || "info"); } catch (e) {} }
+
+  /* ── ② 지도 토스트: 표시 전 top 선계산(멱등) · 탭 전환 중복 호출 가드 ── */
+  window.__v172ToastTopBusy = false;
+  window.prToastTop155 = function () {
+    try {
+      if (window.__v172ToastTopBusy) return;
+      window.__v172ToastTopBusy = true;
+      var root = document.documentElement;
+      var map = gid("tab-map");
+      if (root) {
+        if (map && !map.classList.contains("hidden")) {
+          var pill = document.querySelector("#tab-map .m46-search .ms46-pill") || document.querySelector("#tab-map .m46-search");
+          var r = pill && pill.getBoundingClientRect ? pill.getBoundingClientRect() : null;
+          if (r && r.width > 0 && r.height > 0) {
+            var next = Math.round(r.bottom + 8) + "px";
+            if (root.style.getPropertyValue("--v155-map-toast-top") !== next) root.style.setProperty("--v155-map-toast-top", next);
+          }
+        } else if (root.style.getPropertyValue("--v155-map-toast-top")) {
+          root.style.removeProperty("--v155-map-toast-top");
+        }
+      }
+      window.__v172ToastTopBusy = false;
+    } catch (e) { try { window.__v172ToastTopBusy = false; } catch (e2) {} }
+  };
+  /* 탭 전환·연속 호출로 내 위치 이동이 겹쳐 불려도 450ms 안 중복은 한 번만 */
+  try {
+    if (typeof window.prGoMyLocation === "function" && !window.prGoMyLocation.__v172) {
+      var _go172 = window.prGoMyLocation;
+      var _go172w = function () {
+        var now = Date.now();
+        if (now - (window.__v172GoAt || 0) < 450) return;
+        window.__v172GoAt = now;
+        return _go172.apply(this, arguments);
+      };
+      _go172w.__v172 = 1;
+      window.prGoMyLocation = _go172w;
+    }
+  } catch (e) {}
+
+  /* ── ③ + 시트(.v589-sh) 열림 완료 뒤 will-change:auto ── */
+  document.addEventListener("transitionend", function (ev) {
+    try {
+      var t = ev.target;
+      if (!t || !t.classList || !t.classList.contains("v589-sh")) return;
+      var root = t.closest ? t.closest("#v589-start") : null;
+      if (!root) return;
+      if (root.classList.contains("v115-open") && !root.classList.contains("v133-drag")) t.classList.add("v172-open-done");
+      else t.classList.remove("v172-open-done");
+    } catch (e) {}
+  }, true);
+
+  /* ── ① 기프트픽 e쿠폰 4단계 등록(공개 대표 사진 · 비공개 쿠폰 원본 · 유효기간 달력 · 마스킹) ── */
+  var G = window.GP172 = {
+    pubData: "", coupon: null, photoData: "", expiry: "", expiryISO: "",
+    busy: false, calY: 0, calM: 0, barcodeAuto: false
+  };
+  function gpReadFile(file, cb) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () { cb(String(fr.result || "")); };
+      fr.onerror = function () { cb(""); };
+      fr.readAsDataURL(file);
+    } catch (e) { cb(""); }
+  }
+  function gpDetectBarcode(dataUrl) {
+    return new Promise(function (resolve) {
+      try {
+        if (typeof window.BarcodeDetector !== "function") { resolve(""); return; }
+        var im = new Image();
+        im.onload = function () {
+          var done = false;
+          function fin(v) { if (!done) { done = true; resolve(String(v || "").replace(/\s+/g, "")); } }
+          try {
+            var BD = window.BarcodeDetector;
+            var want = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "codabar", "qr_code", "pdf417"];
+            function run(formats) {
+              var det = null;
+              try { det = (formats && formats.length) ? new BD({ formats: formats }) : new BD(); }
+              catch (e0) { try { det = new BD(); } catch (e1) { fin(""); return; } }
+              try {
+                var pr = det.detect(im);
+                if (pr && pr.then) {
+                  pr.then(function (arr) {
+                    var hit = arr && arr[0];
+                    var val = hit ? (hit.rawValue != null ? hit.rawValue : (hit.rawValue === 0 ? "0" : "")) : "";
+                    fin(val);
+                  }).catch(function () { fin(""); });
+                } else fin("");
+              } catch (e2) { fin(""); }
+            }
+            if (typeof BD.getSupportedFormats === "function") {
+              try {
+                BD.getSupportedFormats().then(function (list) {
+                  var use = (list || []).filter(function (x) { return want.indexOf(x) >= 0; });
+                  run(use);
+                }).catch(function () { run(null); });
+              } catch (e3) { run(null); }
+            } else run(null);
+          } catch (e4) { fin(""); }
+        };
+        im.onerror = function () { resolve(""); };
+        im.src = dataUrl;
+      } catch (e) { resolve(""); }
+    });
+  }
+  window.gp172DetectBarcode = gpDetectBarcode;
+
+  /* ① 공개 대표 사진 — 바코드가 찍힌 사진은 자동 감지해 등록 차단 */
+  window.gp172PickPublic = function () {
+    var inp = gid("gp172-pub-file");
+    if (!inp) return;
+    inp.value = "";
+    inp.click();
+  };
+  window.gp172OnPublicFile = function (input) {
+    var f = input && input.files && input.files[0];
+    if (!f) return;
+    var warn = gid("gp172-pub-warn");
+    gpReadFile(f, function (dataUrl) {
+      input.value = "";
+      if (!dataUrl) { gtoast("사진을 읽지 못했어요 · 다른 사진으로 다시 시도해 주세요", "alert"); return; }
+      gpDetectBarcode(dataUrl).then(function (code) {
+        if (code) {
+          G.pubData = "";
+          var th = gid("gp172-pub-thumb"); if (th) th.classList.add("hidden");
+          var btn = gid("gp172-pub-btn"); if (btn) btn.classList.remove("has");
+          var im = gid("gp172-pub-img"); if (im) im.removeAttribute("src");
+          if (warn) warn.classList.remove("hidden");
+          try { if (typeof buzz === "function") buzz(18); } catch (e) {}
+          return;
+        }
+        if (warn) warn.classList.add("hidden");
+        G.pubData = dataUrl;
+        var img = gid("gp172-pub-img"); if (img) img.src = dataUrl;
+        var th2 = gid("gp172-pub-thumb"); if (th2) th2.classList.remove("hidden");
+        var btn2 = gid("gp172-pub-btn"); if (btn2) btn2.classList.add("has");
+      });
+    });
+  };
+  window.gp172RemovePublic = function () {
+    G.pubData = "";
+    var th = gid("gp172-pub-thumb"); if (th) th.classList.add("hidden");
+    var btn = gid("gp172-pub-btn"); if (btn) btn.classList.remove("has");
+    var im = gid("gp172-pub-img"); if (im) im.removeAttribute("src");
+    var warn = gid("gp172-pub-warn"); if (warn) warn.classList.add("hidden");
+  };
+
+  /* ② 비공개 쿠폰·바코드 원본 — 안내 팝업 → 원본 사진 선택 → 인식 로딩 → 바코드/이용 정보 */
+  window.gp172OpenCouponFlow = function () {
+    if (G.busy) return;
+    var g = gid("gp172-guide");
+    if (g) g.classList.remove("hidden");
+  };
+  window.gp172GuideConfirm = function () {
+    try { if (typeof closeModal === "function") closeModal("gp172-guide"); } catch (e) {}
+    setTimeout(function () {
+      var inp = gid("gp172-coupon-file");
+      if (inp) { inp.value = ""; inp.click(); }
+    }, 120);
+  };
+  window.gp172OnCouponFile = function (input) {
+    var f = input && input.files && input.files[0];
+    if (!f) return;
+    G.busy = true;
+    gpReadFile(f, function (dataUrl) {
+      input.value = "";
+      if (!dataUrl) { G.busy = false; gtoast("사진을 읽지 못했어요 · 다른 사진으로 다시 시도해 주세요", "alert"); return; }
+      var ld = gid("gp172-loading"); if (ld) ld.classList.remove("hidden");
+      var started = Date.now();
+      gpDetectBarcode(dataUrl).then(function (code) {
+        var wait = Math.max(0, 650 - (Date.now() - started));
+        setTimeout(function () {
+          if (ld) ld.classList.add("hidden");
+          G.photoData = dataUrl;
+          var im = gid("gp172-cs-img"); if (im) im.src = dataUrl;
+          var bc = gid("gp172-barcode"); if (bc) bc.value = code || "";
+          G.barcodeAuto = !!code;
+          var ex = gid("gp172-extra"); if (ex) ex.value = "";
+          var hint = gid("gp172-cs-hint");
+          if (hint) hint.textContent = code ? "바코드 숫자를 자동으로 읽었어요 · 다르면 고쳐 주세요" : "바코드 숫자를 직접 입력해 주세요";
+          var memo = gid("gp172-memo"); if (memo) memo.value = "";
+          var dt = gid("gp172-date-txt"); if (dt) dt.textContent = "유효기간을 선택해 주세요";
+          var db = gid("gp172-date-btn"); if (db) db.classList.remove("set");
+          var cdb = gid("gp172-coupon-done-btn"); if (cdb) cdb.disabled = false;
+          G.expiry = ""; G.expiryISO = "";
+          G.busy = false;
+          var cm = gid("gp172-coupon"); if (cm) cm.classList.remove("hidden");
+          try { if (typeof buzz === "function") buzz(8); } catch (e) {}
+          if (!code) setTimeout(function () { try { if (bc) bc.focus(); } catch (e) {} }, 380);
+        }, wait);
+      });
+    });
+  };
+  window.gp172CouponPhotoClear = function () {
+    G.photoData = "";
+    var im = gid("gp172-cs-img"); if (im) im.removeAttribute("src");
+  };
+  window.gp172CouponSave = async function () {
+    var bc = gid("gp172-barcode") || {};
+    var code = String(bc.value || "").replace(/[^0-9A-Za-z-]/g, "");
+    if (code.length < 4) { gtoast("바코드 숫자를 입력해 주세요", "alert"); try { bc.focus(); } catch (e) {} return; }
+    if (!G.photoData) { gtoast("바코드가 보이는 원본 사진 1장을 선택해 주세요", "alert"); try { window.gp172OpenCouponFlow(); } catch (e2) {} return; }
+    var btn = gid("gp172-coupon-done-btn");
+    if (btn) btn.disabled = true;
+    try {
+      var res = await fetch("api/giftpick/coupon", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          photo: G.photoData,
+          barcode: code,
+          extra_no: String((gid("gp172-extra") || {}).value || ""),
+          expiry: G.expiry || "",
+          memo: String((gid("gp172-memo") || {}).value || "")
+        })
+      });
+      var d = await res.json();
+      if (!res.ok || !d || !d.ok) {
+        gtoast((d && d.error) || "쿠폰 정보를 저장하지 못했어요 · 다시 시도해 주세요", "alert");
+        if (btn) btn.disabled = false;
+        return;
+      }
+      G.coupon = { token: d.token, masked: d.masked || "", expiry: d.expiry || "", memo: d.memo || "" };
+      /* 원본 바코드 숫자·원본 사진은 DOM에 남기지 않고 끝 4자리 마스킹만 표시합니다. */
+      try { bc.value = ""; } catch (e3) {}
+      var ex = gid("gp172-extra"); if (ex) ex.value = "";
+      var memo = gid("gp172-memo"); if (memo) memo.value = "";
+      var im = gid("gp172-cs-img"); if (im) im.removeAttribute("src");
+      G.photoData = "";
+      var done = gid("gp172-coupon-done");
+      if (done) { done.textContent = (G.coupon.masked || "****") + " · 완료"; done.classList.remove("hidden"); }
+      var txt = gid("gp172-coupon-txt"); if (txt) txt.classList.add("hidden");
+      var row = gid("gp172-coupon-btn"); if (row) row.classList.add("done");
+      try { if (typeof closeModal === "function") closeModal("gp172-coupon"); } catch (e4) {}
+      gtoast("바코드 정보를 비공개로 저장했어요 · 도용 방지 비공개 보관", "honey");
+      try { if (typeof buzz === "function") buzz(12); } catch (e5) {}
+    } catch (e) {
+      gtoast("쿠폰 정보를 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요", "alert");
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  /* 유효기간 달력 바텀 시트 */
+  function gp2(n) { return (n < 10 ? "0" : "") + n; }
+  window.gp172OpenCal = function () {
+    var now = new Date();
+    if (!G.calY && G.calY !== 0) { G.calY = now.getFullYear(); G.calM = now.getMonth(); }
+    if (!G.calY) { G.calY = now.getFullYear(); G.calM = now.getMonth(); }
+    var c = gid("gp172-cal"); if (c) c.classList.remove("hidden");
+    window.gp172CalPaint();
+  };
+  window.gp172CalMove = function (d) {
+    var m = G.calM + d, y = G.calY;
+    if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+    G.calY = y; G.calM = m;
+    window.gp172CalPaint();
+  };
+  window.gp172CalPaint = function () {
+    var ym = gid("gp172-cal-ym"), grid = gid("gp172-cal-grid");
+    if (!ym || !grid) return;
+    ym.textContent = G.calY + "년 " + (G.calM + 1) + "월";
+    var first = new Date(G.calY, G.calM, 1).getDay();
+    var days = new Date(G.calY, G.calM + 1, 0).getDate();
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var html = "";
+    for (var i = 0; i < first; i++) html += '<span class="gp172-cal-pad" aria-hidden="true"></span>';
+    for (var d = 1; d <= days; d++) {
+      var dt = new Date(G.calY, G.calM, d);
+      var iso = G.calY + "-" + gp2(G.calM + 1) + "-" + gp2(d);
+      var past = dt.getTime() < today.getTime();
+      var sel = G.expiryISO === iso;
+      html += '<button type="button" class="gp172-cal-day' + (past ? ' off' : '') + (sel ? ' on' : '') + '"' + (past ? ' disabled' : '') + ' onclick="gp172CalPick(' + G.calY + ',' + G.calM + ',' + d + ')">' + d + '</button>';
+    }
+    grid.innerHTML = html;
+  };
+  window.gp172CalPick = function (y, m, d) {
+    if (new Date(y, m, d).getTime() < new Date().setHours(0, 0, 0, 0)) return;
+    G.expiryISO = y + "-" + gp2(m + 1) + "-" + gp2(d);
+    G.expiry = y + "년 " + (m + 1) + "월 " + d + "일";
+    var txt = gid("gp172-date-txt"); if (txt) txt.textContent = G.expiry;
+    var btn = gid("gp172-date-btn"); if (btn) btn.classList.add("set");
+    try { if (typeof closeModal === "function") closeModal("gp172-cal"); } catch (e) {}
+    try { if (typeof buzz === "function") buzz(8); } catch (e2) {}
+  };
+  window.gp172Reset = function () {
+    try { window.gp172RemovePublic(); } catch (e) {}
+    G.pubData = ""; G.coupon = null; G.photoData = ""; G.expiry = ""; G.expiryISO = ""; G.busy = false; G.calY = 0; G.calM = 0; G.barcodeAuto = false;
+    var done = gid("gp172-coupon-done"); if (done) { done.classList.add("hidden"); done.textContent = ""; }
+    var txt = gid("gp172-coupon-txt"); if (txt) txt.classList.remove("hidden");
+    var row = gid("gp172-coupon-btn"); if (row) row.classList.remove("done");
+    var th = gid("gp172-coupon-thumb"); if (th) th.classList.remove("has");
+    ["gp68-name", "gp68-nick"].forEach(function (id) { var f = gid(id); if (f) f.value = ""; });
+    var env = gid("gp68-envelope"); if (env) env.checked = false;
+    var bc = gid("gp172-barcode"); if (bc) bc.value = "";
+    var memo = gid("gp172-memo"); if (memo) memo.value = "";
+    var hint = gid("gp172-cs-hint"); if (hint) hint.textContent = "바코드 숫자를 직접 입력해 주세요";
+  };
 })();

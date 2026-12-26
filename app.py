@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.171"
+APP_VERSION = "4.5.172"
 
 # v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
 #   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
@@ -294,6 +294,8 @@ ECOUPON_CHECK_ITEMS = (
     "바코드·QR 가독성", "스크래치 영역", "개봉·재포장",
     "금지품목", "영수증", "유효기간",
 )
+# v4.5.172 — 기프트픽 e쿠폰 비공개 보관(공개 static/uploads와 완전 분리 · 목록·픽러너 응답에 원본 바코드 0)
+GIFT_COUPON_DIR = os.path.join(DATA_DIR, "private_uploads")
 MIN_FEE = BASE_FEE
 HIGH_VALUE_LIMIT = 300000
 # v4.5.50 대기 만료 — 15분 안에 수락이 없으면 자동 취소(조회 시점에 판정, 스케줄러 없음)
@@ -1891,7 +1893,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v171";
+const CACHE_NAME = "pickrun-shell-v172";
 const SHELL = [
   "/",
   "/terms",
@@ -2012,7 +2014,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45171"
+SEED_VERSION = "45172"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -3088,6 +3090,24 @@ def get_db():
         )
         """
     )
+    # v4.5.172 — 기프트픽 비공개 쿠폰·바코드 원본(ECOUPON_FLAG 흐름의 COUPON_REGISTERED 상태 사용)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS gift_coupons (
+            token TEXT PRIMARY KEY,
+            owner_id TEXT NOT NULL,
+            photo_path TEXT DEFAULT '',
+            barcode TEXT NOT NULL,
+            extra_no TEXT DEFAULT '',
+            expiry TEXT DEFAULT '',
+            memo TEXT DEFAULT '',
+            masked TEXT DEFAULT '',
+            state TEXT DEFAULT 'COUPON_REGISTERED',
+            call_id TEXT DEFAULT '',
+            created_at INTEGER NOT NULL
+        )
+        """
+    )
     # 실기기 오류 로그 — 주소 검색·캡처·트래킹 실패를 서버에 모읍니다.
     conn.execute(
         """
@@ -3107,6 +3127,12 @@ def get_db():
                      ("first_pick_call", "TEXT DEFAULT ''")):
         if col not in inv_cols:
             conn.execute(f"ALTER TABLE invites ADD COLUMN {col} {ddl}")
+    # v4.5.172 — 기프트픽 마스킹·이용 정보만 픽에 붙입니다(원본 바코드·원본 사진 경로는 절대 붙이지 않음)
+    gift_ex_cols = {row[1] for row in conn.execute("PRAGMA table_info(call_extras)").fetchall()}
+    for col, ddl in (("gift_masked", "TEXT DEFAULT ''"), ("gift_expiry", "TEXT DEFAULT ''"),
+                     ("gift_memo", "TEXT DEFAULT ''")):
+        if col not in gift_ex_cols:
+            conn.execute(f"ALTER TABLE call_extras ADD COLUMN {col} {ddl}")
     existing = {row[1] for row in conn.execute("PRAGMA table_info(calls)").fetchall()}
     for col, ddl in (
         ("category", "TEXT DEFAULT 'box'"),
@@ -3591,8 +3617,11 @@ def serialize_calls(conn, uid=None):
         # v4.5.14 부가 정보(팁·픽 집기 1컷·재배정·안심링크) — 공동현관 비번·번호판은 담지 않습니다.
         ex = extras.get(d["id"]) or {}
         for key in ("tip_extra", "pickup_photo", "pickup_photo_at", "reassign_count", "reassigned_at",
-                    "high_value_ok", "safe_token", "voice_input", "raise_count"):
-            d[key] = ex.get(key, 0 if key not in ("pickup_photo", "safe_token") else "")
+                    "high_value_ok", "safe_token", "voice_input", "raise_count",
+                    "gift_masked", "gift_expiry", "gift_memo"):
+            d[key] = ex.get(key, "" if key in ("pickup_photo", "safe_token", "gift_masked", "gift_expiry", "gift_memo") else 0)
+        # v4.5.172 기프트픽 — 게시글·목록·픽러너에게는 끝 4자리 마스킹만. 원본 바코드·사진은 내려보내지 않습니다.
+        d["gift_private"] = 1 if d.get("gift_masked") else 0
         # v4.5.65 다건 1건 집중 · 5분 미매칭 판단에 쓰는 서버 사실
         d["course_current"] = 1 if d.get("id") == current_id else 0
         try:
@@ -3912,7 +3941,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45171.css", "/static/app.v45171.js",
+        _gz_bundle = request.path in ("/static/app.v45172.css", "/static/app.v45172.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -4256,6 +4285,80 @@ def api_ecoupon_precheck():
     if face_value > ECOUPON_MAX_FACE_VALUE:
         return jsonify(ok=False, state="CHECK_BLOCKED", reason="접수 불가 품목"), 400
     return jsonify(ok=True, state="CHECK_REVIEW", badge=ECOUPON_BADGE_PASS, badge_note=ECOUPON_BADGE_NOTE)
+
+
+def _gift_mask_code(code):
+    """바코드·쿠폰 번호는 끝 4자리만 남겨 마스킹합니다(화면·응답 공용)."""
+    s = re.sub(r"\s+", "", str(code or ""))
+    if not s:
+        return ""
+    return "****" + (s[-4:] if len(s) > 4 else "")
+
+
+def _save_gift_private_photo(data_uri, token):
+    """v4.5.172 — 기프트픽 쿠폰 원본 사진을 공개 static/uploads가 아닌 DATA_DIR/private_uploads에만 저장합니다."""
+    if not isinstance(data_uri, str) or not data_uri:
+        return ""
+    m = re.match(r"^data:image/(png|jpe?g|webp|gif);base64,(.+)$", data_uri, re.S)
+    if not m:
+        return ""
+    declared = m.group(1).lower()
+    declared = "jpg" if declared in ("jpeg", "jpg") else declared
+    payload = m.group(2)
+    if len(payload) > (MAX_UPLOAD_BYTES // 3 + 1) * 4:
+        return ""
+    try:
+        raw = base64.b64decode(payload, validate=True)
+    except Exception:
+        return ""
+    if not raw or len(raw) > MAX_UPLOAD_BYTES:
+        return ""
+    sniffed = _sniff_image(raw)
+    if not sniffed or sniffed not in ALLOWED_IMAGE_EXT or sniffed != declared:
+        return ""
+    safe_token = re.sub(r"[^A-Za-z0-9_-]", "", str(token or ""))[:40] or uuid.uuid4().hex[:12]
+    try:
+        os.makedirs(GIFT_COUPON_DIR, exist_ok=True)
+        name = f"gift_{safe_token}.{sniffed}"
+        with open(os.path.join(GIFT_COUPON_DIR, name), "wb") as f:
+            f.write(raw)
+    except OSError:
+        return ""
+    return name
+
+
+@app.post("/api/giftpick/coupon")
+def api_giftpick_coupon():
+    """v4.5.172 — 기프트픽 비공개 쿠폰·바코드 등록.
+
+    원본 사진은 공개 static 폴더가 아닌 DATA_DIR/private_uploads에만 저장하고,
+    응답에는 끝 4자리 마스킹만 내려줍니다. 진위·사용여부 자동 조회는 하지 않습니다.
+    """
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    barcode = re.sub(r"[^0-9A-Za-z-]", "", str(data.get("barcode") or ""))[:40]
+    if len(barcode) < 4:
+        return jsonify(ok=False, error="바코드 숫자를 입력해 주세요"), 400
+    extra_no = re.sub(r"[^0-9A-Za-z-]", "", str(data.get("extra_no") or ""))[:30]
+    expiry = str(data.get("expiry") or "").strip()[:24]
+    memo = str(data.get("memo") or "").strip()[:120]
+    token = "gift_" + uuid.uuid4().hex[:16]
+    photo_name = _save_gift_private_photo(data.get("photo"), token)
+    if data.get("photo") and not photo_name:
+        return jsonify(ok=False, error="사진을 읽지 못했어요 · 다른 사진으로 다시 시도해 주세요"), 400
+    masked = _gift_mask_code(barcode)
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO gift_coupons (token, owner_id, photo_path, barcode, extra_no, expiry, memo, masked, state, call_id, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?)",
+            (token, uid, photo_name, barcode, extra_no, expiry, memo, masked, "COUPON_REGISTERED", int(time.time())),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify(ok=True, token=token, masked=masked, expiry=expiry, memo=memo,
+                   state="COUPON_REGISTERED", note="바코드 자동 인식 · 도용 방지 비공개 보관")
 
 
 @app.get("/sw.js")
@@ -4991,6 +5094,15 @@ def create_call():
         nick = u["nickname"] if u else "동네이웃"
         cid = f"call_{int(time.time() * 1000)}"
         photo = save_photo_data(data.get("photo"), cid)
+        # v4.5.172 기프트픽 비공개 쿠폰 연결 — 본인 소유 토큰만 인정하고 마스킹·이용 정보만 픽에 남깁니다.
+        gift_token = re.sub(r"[^a-z0-9_]", "", str(data.get("gift_token") or ""))[:40]
+        gift_row = None
+        if gift_token:
+            gift_row = conn.execute(
+                "SELECT * FROM gift_coupons WHERE token = ? AND owner_id = ?", (gift_token, uid)
+            ).fetchone()
+            if not gift_row:
+                gift_token = ""
         # v4.5.68 (10) 쿠폰 — 서버가 1회·기한·7,000원 이상을 다시 보고서만 500원을 깎습니다.
         coupon_id = int(data.get("coupon_id") or 0)
         coupon_saved = 0
@@ -5036,6 +5148,15 @@ def create_call():
             "VALUES (?, 0, 1, ?, ?)",
             (cid, 1 if data.get("voice_input") else 0, int(time.time())),
         )
+        if gift_row:
+            conn.execute(
+                "UPDATE call_extras SET gift_masked = ?, gift_expiry = ?, gift_memo = ? WHERE call_id = ?",
+                (gift_row["masked"] or "", gift_row["expiry"] or "", gift_row["memo"] or "", cid),
+            )
+            conn.execute(
+                "UPDATE gift_coupons SET call_id = ?, state = ? WHERE token = ?",
+                (cid, "PICK_REQUESTED", gift_row["token"]),
+            )
         # v4.5.53 픽머니 결제 — 잔액을 서버에서 다시 확인하고, 모자라면 등록하지 않습니다.
         if use_wallet:
             pay_total = price + (SAFE_FEE + (FLASH_EXTRA if flash else 0)) + (1000 if speed == "urgent" else 0)
@@ -7589,7 +7710,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45171') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45172') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7648,7 +7769,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45171">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45172">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
