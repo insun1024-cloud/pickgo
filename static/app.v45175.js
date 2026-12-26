@@ -39,7 +39,7 @@
     return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
   }
   window.v565Net = v565Net;
-  /* v4.5.174 P0-1 — 할증(번개픽 픽러너 +800원)까지 포함한 최종 실수령 단일 계산.
+  /* v4.5.175 P0-1 — 할증(번개픽 픽러너 +800원)까지 포함한 최종 실수령 단일 계산.
      홈 카드·지도 핀·지도 목록·상세·집계·정렬이 모두 이 함수 하나만 씁니다.
      · 심부름비에서 수수료 11%를 뺀 금액을 10원 단위 반올림(v565Net) + 번개픽이면 픽러너 +800원. */
   function prFinalNet(c) {
@@ -53,7 +53,7 @@
     return Math.max(0, base + bonus);
   }
   window.prFinalNet = prFinalNet;
-  /* v4.5.174 P0-1 — 요청자 부담 총액 단일 계산: 심부름비 + 안심이용료 500원 + 번개픽 1,000원 + 패스트런 1,000원 */
+  /* v4.5.175 P0-1 — 요청자 부담 총액 단일 계산: 심부름비 + 안심이용료 500원 + 번개픽 1,000원 + 패스트런 1,000원 */
   function prFinalClient(c) {
     var isObj = !!(c && typeof c === "object");
     var price = isObj ? (Number(c.price) || 0) : (Number(c) || 0);
@@ -65,7 +65,7 @@
     return Math.max(0, price + 500 + extra);
   }
   window.prFinalClient = prFinalClient;
-  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.174");
+  window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.175");
   window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
   /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -316,7 +316,7 @@
     '</svg>';
   }
   const PR_MATE_SVG = prMateSvg(24);
-  function prMateHtml(cls, px) { return '<span class="pr-mate ' + (cls || "") + '">' + prMateSvg(px) + '</span>'; }
+
 
   function prMateBlink() {
     try {
@@ -862,49 +862,7 @@
   }
   try { window.prWalkLimitNote = prWalkLimitNote; } catch (e) {}
 
-  function pickWeight(v, el, kg, kind) {
-    selectedWeight = v;
-    selectedWeightLabel = v;
-    markPreset("#weight-presets", el);
-    if (kind === "large") {
-      weightMode = "large";
-      selectedLarge = true;
-      selectedTwo = false;
-      selectedWeightKg = 0;
-    } else if (kind === "two") {
-      weightMode = "two";
-      selectedLarge = false;
-      selectedTwo = true;
-      selectedWeightKg = 0;
-    } else if (Number(kg) > 0) {
-      weightMode = "preset";
-      selectedLarge = false;
-      selectedTwo = false;
-      selectedWeightKg = Number(kg);
-    } else {
-      weightMode = "direct";
-      selectedLarge = false;
-      selectedTwo = false;
-      selectedWeightKg = Number((document.getElementById("req-weight-kg") || {}).value) || 0;
-    }
-    try { prWalkLimitNote(); } catch (e) {}
-    const row = document.getElementById("weight-kg-row");
-    if (row) row.classList.remove("hidden");
-    const kgInp0 = document.getElementById("req-weight-kg");
-    if (kgInp0) {
-      kgInp0.classList.remove("invalid");
-      if (Number(kg) > 0) kgInp0.value = String(kg);
-      if (weightMode === "large" || weightMode === "two") kgInp0.value = "";
-    }
-    if (weightMode === "direct") {
-      const inp = document.getElementById("req-weight-kg");
-      if (inp && inp.focus) inp.focus();
-    }
-    const err = document.getElementById("weight-err");
-    if (err) err.classList.add("hidden");
-    updateFeeGuide();
-    brandPulse();
-  }
+
   function onWeightKgInput() {
     const inp = document.getElementById("req-weight-kg");
     const raw = Number(String((inp && inp.value) || "").replace(/[^0-9.]/g, ""));
@@ -920,12 +878,7 @@
     try { if (typeof paintWizard79 === "function") paintWizard79(); } catch (e) {}
   }
 
-  function pickSafeZone(v, el) {
-    selectedSafeZone = v;
-    markPreset("#safezone-presets", el);
-    const inp = document.getElementById("req-safezone");
-    if (inp) inp.value = v;
-  }
+
   function fillSafeZone(v, el) {
     selectedSafeZone = v;
     const inp = document.getElementById("req-safezone");
@@ -1019,21 +972,7 @@
     void box.offsetWidth;
     box.classList.add("bump");
   }
-  function addPrice(delta) {
-    const next = Math.max(currentMinFee(), (Number(selectedPrice) || 3000) + Number(delta));
-    if (next > 500000) {
-      selectedPrice = 500000;
-      bumpAmount();
-      updateFeeSummary();
-      showToast("심부름비는 최대 500,000원까지 올릴 수 있어요.", "alert");
-      return;
-    }
-    selectedPrice = next;
-    document.querySelectorAll("#price-presets .quick-amt").forEach(b => b.classList.remove("active"));
-    bumpAmount();
-    updateFeeSummary();
-    updateFeeGuide();
-  }
+
   function resetPrice() {
     const minNow = (typeof currentMinFee === "function") ? currentMinFee() : 3400;
     selectedPrice = Math.max(3400, Number(minNow) || 3400);
@@ -1263,14 +1202,36 @@
     updateFeeSummary();
   }
 
-  function pickSpeed(mode) {
-    speedMode = (mode === "daylong" || mode === "urgent" || mode === "tomorrow") ? mode : "normal";
-    selectedUrgent = speedMode === "urgent";
-    document.querySelectorAll("#speed-seg .speed-opt").forEach(b => {
-      const on = b.getAttribute("data-speed") === speedMode;
+  /* v4.5.175 — 위아래 라디오 카드 상태(오늘 중·내일 중 / 패스트런 / 번개픽) */
+  function paintSpeed175() {
+    document.querySelectorAll("#speed-seg .speed-opt").forEach(function (b) {
+      var ds = b.getAttribute("data-speed");
+      var on = ds === "flash" ? (!!flashPick && speedMode !== "urgent")
+        : ds === "daylong" ? (speedMode === "daylong" || speedMode === "tomorrow" || (speedMode === "normal" && !flashPick))
+        : ds === speedMode;
       b.classList.toggle("active", on);
       b.setAttribute("aria-checked", on ? "true" : "false");
     });
+    document.querySelectorAll("#dl-day .dl-day-btn").forEach(function (b) {
+      var on2 = (b.getAttribute("data-day") === "tomorrow") === (speedMode === "tomorrow");
+      b.classList.toggle("active", on2);
+      b.setAttribute("aria-pressed", on2 ? "true" : "false");
+    });
+  }
+  window.paintSpeed175 = paintSpeed175;
+  function pickSpeed(mode) {
+    if (mode === "flash") {
+      flashPick = true; speedMode = "normal"; selectedUrgent = false;
+    } else {
+      if (flashPick) {
+        flashPick = false;
+        var _fbx = document.getElementById("flash-box");
+        if (_fbx) { _fbx.classList.remove("on"); _fbx.setAttribute("aria-checked", "false"); }
+      }
+      speedMode = (mode === "daylong" || mode === "urgent" || mode === "tomorrow") ? mode : "normal";
+      selectedUrgent = speedMode === "urgent";
+    }
+    paintSpeed175();
     const box = document.getElementById("daylong-box");
     const timing = speedMode === "daylong" || speedMode === "tomorrow";
     if (box) box.classList.toggle("hidden", !timing);
@@ -1299,7 +1260,8 @@
       try { pickContact("채팅만"); } catch (e) {}
     }
     updateFeeSummary();
-    if (speedMode === "urgent") showToast("패스트런 켰어요 · +1,000원 · 맨 위로 올려요", "fast");
+    if (mode === "flash") showToast("번개픽 켰어요 · +1,000원 · 픽러너 +800원", "fast");
+    else if (speedMode === "urgent") showToast("패스트런 켰어요 · +1,000원 · 맨 위로 올려요", "fast");
     else if (speedMode === "daylong") showToast("오늘 중이면 시간 무관·장거리도 돼요", "honey");
     else if (speedMode === "tomorrow") showToast("내일 중 미리 올리기 · 출퇴근길에 보여요", "honey");
     brandPulse();
@@ -1978,7 +1940,7 @@
     setText("total-pay-label", requestPayTotal().toLocaleString() + "원");
     setText("sum-note", "중개 11% + 안심이용료 500원" + (boost ? " + 패스트런 1,000원" : "")
       + (flashPick ? " + 번개픽 1,000원(픽러너 +800)" : ""));
-    /* v4.5.174 P0-3 — 실수령은 10원 단위 반올림(v565Net) · 수수료는 심부름비의 11% */
+    /* v4.5.175 P0-3 — 실수령은 10원 단위 반올림(v565Net) · 수수료는 심부름비의 11% */
     const baseNet = Number(v565Net(selectedPrice)) || 0;
     const extra = boost + flashFee;
     setText("as-oneline", `총액 ${requestPayTotal().toLocaleString()}원 = 심부름비 ${Number(selectedPrice).toLocaleString()}원 + 안심이용료 500원 · 픽러너 실수령 ${baseNet.toLocaleString()}원(수수료 11% ${fee.toLocaleString()}원 · 10원 단위 반올림)`
@@ -1989,11 +1951,7 @@
     renderPrice();
     renderWetTip();
   }
-  function toggleUrgent(el) {
-    selectedUrgent = !!(el && el.checked);
-    updateFeeSummary();
-    if (selectedUrgent) showToast("패스트런 켰어요 · +1,000원 · 맨 위로 올려요", "fast");
-  }
+
   function clearConsentError() {
     const box = document.getElementById("req-consent-box");
     const err = document.getElementById("req-consent-err");
@@ -2197,12 +2155,7 @@
     if (item) item.classList.toggle("invalid", !!hit);
     return hit;
   }
-  function onItemEtcInput() {
-    const src = document.getElementById("item-etc");
-    const dst = document.getElementById("req-item");
-    if (src && dst) dst.value = src.value;
-    checkPayKeywords();
-  }
+
 
   let selectedPhotoChip = "";
   function pickPhotoChip(el) {
@@ -2340,9 +2293,7 @@
   var prPgOn = false;
   var PR_PAY_NOTE102 = "지금은 결제 연동 준비 중이에요 · 정식 오픈 후 카드 결제 1종으로 결제금을 픽 완료 확인 때까지 안전하게 보관 후 정산해요";
   var PR_PAY_STAGE102 = "지금은 결제 연동 준비 중이며, 정식 오픈 후에는 카드 결제 1종으로 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요.";
-  function pgCardSub() {
-    return prPgOn ? "카드 결제창 연결됨" : "결제 연동 준비 중";
-  }
+
   function prSyncPgTexts() {
     if (!prPgOn) return;
     var escs = document.querySelectorAll(".pp-escrow span");
@@ -2630,12 +2581,7 @@
     if (peopleRow) peopleRow.classList.add("hidden");
     const peopleInp = document.getElementById("req-people-custom");
     if (peopleInp) peopleInp.value = "";
-    const speedBtns = document.querySelectorAll("#speed-seg .speed-opt");
-    speedBtns.forEach(b => {
-      const on = b.getAttribute("data-speed") === "normal";
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-checked", on ? "true" : "false");
-    });
+    try { paintSpeed175(); } catch (e) {}
     const daylongBox = document.getElementById("daylong-box");
     if (daylongBox) daylongBox.classList.add("hidden");
     const deadlineBtns = document.querySelectorAll("#deadline-presets .preset-btn");
@@ -4335,22 +4281,7 @@
     }
   }
 
-  function addCarOnlyCall(ev, id) {
-    if (ev && ev.stopPropagation) ev.stopPropagation();
-    if (ev && ev.preventDefault) ev.preventDefault();
-    if (courseLocked()) { showToast(COURSE_LOCK_MSG, "alert"); return; }
-    const c = allCalls.find(x => x.id === id);
-    if (!c) return;
-    if (courseBasket.includes(id)) { removeFromCourse(id); return; }
-    if (courseBasket.length >= COURSE_MAX) { courseFullTip(ev); return; }
-    if (Number(c.price) >= 30000 && !highValueTrustState().ok) {
-      showToast("고액 픽은 신뢰 80점·인증 계정만 담아요", "alert");
-      return;
-    }
-    setTransit("car");
-    addToCourse(id);
-    showToast("케이크·꽃은 수평 운반 · 차량으로 바꿔 담았어요", "depart");
-  }
+
 
   function popJustAddedCard(id) {
     try {
@@ -4773,14 +4704,7 @@
     const m = String(c.eta || "").match(/\+\s*(\d+)\s*분/);
     return m ? Number(m[1]) : 0;
   }
-  function etaPlus(c) {
-    const n = etaMinutes(c);
-    if (n) {
-      const t = TRANSITS[transitMode] || TRANSITS.walk;
-      return `${t.label} +${Math.max(1, Math.round(n * t.factor))}분`;
-    }
-    return String((c && c.eta) || "").includes("방금") ? "방금 등록" : "우회 없음";
-  }
+
 
   function etaChip(c) {
     const n = etaMinutes(c);
@@ -4856,13 +4780,7 @@
     if (m.includes("경비실")) return "경비실";
     return "도어픽";
   }
-  function packBadge(pack) {
-    const p = String(pack || "");
-    if (p.includes("가방")) return "가방 필요";
-    if (p.includes("박스") || p.includes("두 손")) return "두 손";
-    if (p.includes("손잡이")) return "손잡이 봉투";
-    return "";
-  }
+
   function callParts(c) {
     const raw = String(c.item || "").split(" · ").filter(Boolean);
     const extra = raw.slice(1);
@@ -4923,18 +4841,7 @@
   }
 
   let routeCardOpen = false;
-  function toggleRouteCard(force) {
-    const card = document.getElementById("route-card");
-    const btn = document.getElementById("rc-summary");
-    if (!card) return;
-    routeCardOpen = typeof force === "boolean" ? force : !routeCardOpen;
-    card.classList.toggle("collapsed", !routeCardOpen);
-    if (btn) btn.setAttribute("aria-expanded", routeCardOpen ? "true" : "false");
-    if (routeCardOpen) {
-      const body = document.getElementById("rc-body");
-      if (body) setTimeout(() => body.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
-    }
-  }
+
 
   function toggleReqMore(force) {
     const box = document.getElementById("req-more");
@@ -5133,29 +5040,7 @@
     if (t) { t.value = p.addr; showToast(`${p.name || (kind === "home" ? "집" : "회사")} 주소를 도착지에 채웠어요`, "fast"); }
   }
 
-  function routeQuickPlace(kind) {
-    if (typeof courseLocked === "function" && courseLocked()) {
-      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
-      return;
-    }
-    const p = quickPlaceOrRegister(kind);
-    if (!p) return;
-    const label = p.name || (kind === "home" ? "집" : "회사");
-    const curTo = String(myRoute.to || "").trim();
-    const curFrom = String(myRoute.from || "현재 위치").trim() || "현재 위치";
-    if (curTo && curTo.indexOf(p.addr) >= 0) {
-      myRoute = { from: p.addr, to: curFrom };
-      showToast(`돌아오는 길로 뒤집었어요 · ${label} → ${curFrom === "현재 위치" ? "현재 위치" : shortPlace(curFrom)}`, "depart");
-    } else {
-      myRoute = { from: curFrom, to: p.addr };
-      showToast(`${label}로 가는 길로 잡았어요 · ${curFrom === "현재 위치" ? "현재 위치" : shortPlace(curFrom)} → ${label}`, "fast");
-    }
-    window.__pickrunRouteSet = true;
-    persistRoute();
-    renderCalls();
-    renderMap();
-    if (typeof brandPulse === "function") brandPulse();
-  }
+
 
   let reqOption = "";
   const REQ_OPTIONS = {
@@ -5264,21 +5149,7 @@
     paintMyMenu();
     showToast("차량 번호를 지웠어요", "fast");
   }
-  function openRouteSheet(which) {
-    if (courseLocked()) {
-      showToast("픽 출발 후에는 경로를 바꿀 수 없어요", "alert");
-      return;
-    }
-    routeTarget = which || "from";
-    const f = document.getElementById("route-in-from");
-    const t = document.getElementById("route-in-to");
-    if (f) f.value = myRoute.from;
-    if (t) t.value = myRoute.to;
-    renderRoutePresets();
-    document.getElementById("route-modal").classList.remove("hidden");
-    const target = routeTarget === "to" ? t : f;
-    if (target) setTimeout(() => target.focus(), 120);
-  }
+
   function renderRoutePresets() {
     const el = document.getElementById("route-preset-chips");
     if (!el) return;
@@ -5324,33 +5195,11 @@
     const n = allCalls.filter(c => c.status === "open").filter(routeMatch).length;
     showToast(n ? `내가 가는 길 위 픽 ${n}건을 찾았어요. 목록에서 +N분 표시로 보여드려요.` : "루트를 저장했어요. 내가 가는 길 픽은 목록에서 +N분 표시로 구분돼요.");
   }
-  function resetFilter() {
-    currentFilter = "all";
-    document.querySelectorAll(".chips .chip").forEach((c, i) => c.classList.toggle("active", i === 0));
-    renderCalls();
-  }
+
 
   let recentDone = [];
 
-  function badgeClass(t) {
-    const s = String(t || "");
-    if (s.indexOf("번개픽") >= 0) return " flash";
-    if (s.indexOf("젖음") >= 0) return " wet";
-    if (s === "내가 올림") return " gold";
-    if (s === "긴급") return " urgent";
-    if (s === "단골가게") return " regular";
-    if (s === "경로 추천") return " route";
-    if (s === "내가 가는 길 추천") return " golla";
-    if (s.indexOf("내 길 +") >= 0) return " near3tag";
-    if (s.indexOf("500m 이내") >= 0) return " near";
-    if (s.indexOf("명 필요") >= 0) return " people";
-    if (s.indexOf("예약 픽") >= 0) return " reserved";
-    if (s.indexOf("오늘 안에") >= 0) return " daylong";
-    if (s === "차량 수평 운반") return " carry";
-    if (s === "세탁픽" || s === "수선픽" || s === "경비실" || s === "빵·반찬픽" || s === "깜빡픽" || s === "우산픽"
-      || s === "케이크·꽃" || s === "반찬·떡·빵·정육" || s === "학교 준비물" || s === "중고 직거래") return " living";
-    return "";
-  }
+
 
   function deadlinePhrase126(raw, fallback) {
     let s = String(raw == null ? "" : raw).trim();
@@ -5858,7 +5707,7 @@
         return Number(c.weight_kg) || (m ? Number(m[1]) : 99);
       };
       calls = calls.slice().sort((a, b) =>
-        (hs === "pay" ? ((prFinalNet(b) - prFinalNet(a)) || ((b.created_at || 0) - (a.created_at || 0))) /* v4.5.174 P0-2 — 화면에 보이는 최종 실수령(번개픽 할증 포함) 내림차순 */
+        (hs === "pay" ? ((prFinalNet(b) - prFinalNet(a)) || ((b.created_at || 0) - (a.created_at || 0))) /* v4.5.175 P0-2 — 화면에 보이는 최종 실수령(번개픽 할증 포함) 내림차순 */
           : hs === "new" ? (b.created_at || 0) - (a.created_at || 0)
             : (kgOf(a) - kgOf(b)) || (b.created_at || 0) - (a.created_at || 0)));
     }
@@ -6007,7 +5856,7 @@
       const f59 = fare59(c.price);
       const wait59 = 0;
       const clientTotal59 = f59.client + wait59 + (flash ? 1000 : 0);
-      const runnerNet59 = prFinalNet(c); /* v4.5.174 P0-1 — 홈·지도·핀·집계 공용 최종 실수령(번개픽 +800 포함) */
+      const runnerNet59 = prFinalNet(c); /* v4.5.175 P0-1 — 홈·지도·핀·집계 공용 최종 실수령(번개픽 +800 포함) */
       const fromLab59 = placeLabel59(c.from_loc);
       const toLab59 = placeLabel59(c.to_loc);
       const geoOff77 = (() => { try { return !(window.PR_GPS && window.PR_GPS.state === "ok"); } catch (e) { return true; } })();
@@ -6172,8 +6021,8 @@
     const comm59s = Math.round(fee59s * 0.11);
     const wait59s = 0;
     const flash59s = Number(c.flash) ? 800 : 0;
-    const client59s = prFinalClient(c); /* v4.5.174 P0-1 — 요청자 부담 총액 단일 계산 */
-    const net59s = prFinalNet(c); /* v4.5.174 P0-1 — 최종 실수령 단일 계산 */
+    const client59s = prFinalClient(c); /* v4.5.175 P0-1 — 요청자 부담 총액 단일 계산 */
+    const net59s = prFinalNet(c); /* v4.5.175 P0-1 — 최종 실수령 단일 계산 */
     const dist59s = (function () {
       try { const i = (typeof prDist100 === "function") ? prDist100(c) : null; if (i && i.m) return i.m; } catch (e) {}
       return callDist59(c);
@@ -6684,20 +6533,7 @@
     buzz(10);
   }
   try { window.addrOneTap66 = addrOneTap66; } catch (e) {}
-  function paintAddrFull(list, q) {
-    const box = document.getElementById("addr-full-list");
-    if (!box) return;
-    addrFullList = Array.isArray(list) ? list : [];
-    if (!addrFullList.length) {
-      const s = String(q || "").trim();
-      box.innerHTML = s && s.length >= 2
-        ? `<div class="af-empty"><b>‘${esc(s)}’ 결과가 없어요</b>도로명·지번으로 다시 찾거나 아래 카카오 우편번호를 눌러 보세요.</div>`
-        : `<div class="af-empty"><b>두 글자부터 찾아요</b>역·동네·도로명·건물명을 적어 주세요.<br>예: 구래역, 마전동, 완정로188번길</div>`;
-      return;
-    }
-    box.innerHTML = `<div class="af-sec"><svg class="duo" aria-hidden="true"><use href="#du-search"/></svg>검색 결과</div>` +
-      addrFullList.map((c, i) => addrRowHtml(i, c.name, c.addr || "", c.kind === "전국" ? "global" : "local")).join("");
-  }
+
   function onAddrFullInput(value) {
     const q = String(value || "").trim();
     addrSetClear(q.length > 0);
@@ -6981,7 +6817,7 @@ function prAddrLoad(cb) {
   if (PR_ADDR_FAIL) return;
   if (PR_ADDR_WAIT._busy) return;
   PR_ADDR_WAIT._busy = true;
-  fetch(PR_ADDR_URL + "?v=45174", { cache: "force-cache" })
+  fetch(PR_ADDR_URL + "?v=45175", { cache: "force-cache" })
     .then(r => r.json())
     .then(doc => {
       const P = doc.p || [];
@@ -7147,11 +6983,7 @@ function prAddrHiText(text, q) {
   return out;
 }
 try { window.prAddrHiText = prAddrHiText; } catch (e) {}
-function prAddrShortParent(p) {
-  const toks = String(p || "").split(" ").filter(Boolean);
-  if (toks.length <= 1) return p || "";
-  return toks.slice(1).join(" ");
-}
+
 function prAddrPaint(q) {
   const box = document.getElementById("addr-full-list");
   if (!box) return;
@@ -7543,7 +7375,7 @@ try {
     if (!box) return;
     box.innerHTML = PAYOUT_BANKS.map(b =>
       `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45174" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45175" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
     const sel = document.getElementById("v165-bank-extra");
     const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -7913,10 +7745,7 @@ try {
   function areaLabels() {
     return AREA_OPTIONS.filter(o => myAreas.includes(o.id)).map(o => o.label);
   }
-  function openAreaModal() {
-    renderAreaList();
-    document.getElementById("area-modal").classList.remove("hidden");
-  }
+
   function renderAreaList() {
     const el = document.getElementById("area-list");
     if (!el) return;
@@ -8755,15 +8584,7 @@ try {
     el.classList.toggle("hidden", n === 0);
   }
 
-  function openReviewForNext() {
-    const list = pendingReviewItems();
-    if (!list.length) {
-      showToast("남길 고마움이 없어요 · 모두 남겼어요");
-      return;
-    }
-    if (list.length === 1) { openReviewSheet(list[0].id); return; }
-    openReviewPicker();
-  }
+
   function openReviewPicker() {
     const list = pendingReviewItems();
     const box = document.getElementById("review-pick-list");
@@ -8932,14 +8753,7 @@ try {
     setText("set-block-state", (document.getElementById("block-count-label") || {}).textContent || "관리");
     m.classList.remove("hidden");
   }
-  function toggleMyBat(force) {
-    const box = document.getElementById("my-bat-detail");
-    const btn = document.getElementById("my-bat-pill");
-    if (!box || !btn) return;
-    const open = typeof force === "boolean" ? force : !box.classList.contains("open");
-    box.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-  }
+
 
   let benefitState = { active: false, passUntil: 0, held: 0, eligible: false, stamp: null };
   let passTimer = null;
@@ -9029,11 +8843,7 @@ try {
       return true;
     }
   }
-  function scrollToStamp() {
-    const el = document.getElementById("stamp-card");
-    if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); } }
-    buzz(10);
-  }
+
 
   function widenBoundary() {
     const hr = Number(homeRadius) || 300;
@@ -9297,7 +9107,7 @@ try {
   }
   function actRowHtml(r) {
     const thumb = r.photo
-      ? `<img src="${esc(r.photo)}?v=45174" alt="전달 인증샷" loading="lazy" decoding="async">`
+      ? `<img src="${esc(r.photo)}?v=45175" alt="전달 인증샷" loading="lazy" decoding="async">`
       : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
     const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
     const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -9593,11 +9403,7 @@ try {
     document.getElementById("sim-day-fee").textContent = dayNet.toLocaleString() + "원";
     document.getElementById("sim-out").textContent = monthNet.toLocaleString() + "원";
   }
-  function notifyDelay(mins) {
-    const msg = `묶음 픽런 경유로 인해 도착 시간이 ${mins}분 늘어납니다.`;
-    speakPickrun(msg);
-    showToast(msg, "alert");
-  }
+
   function openTerms() { document.getElementById("terms-modal").classList.remove("hidden"); }
   function toggleFaqEl(btn) {
     const item = btn && btn.closest ? btn.closest(".faq-item") : null;
@@ -9825,7 +9631,7 @@ try {
       el.classList.remove("sheet-drag", "sheet-snap", "sheet-out");
       el.style.transform = "";
     };
-    /* v4.5.174 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
+    /* v4.5.175 — 시트(.modal-sheet)가 overflow:hidden 이고 안쪽 본문(#call-sheet-body 등)이 실제 스크롤 영역인 구조에서는
        .modal-sheet.scrollTop 이 언제나 0 이라, 본문을 내려 읽다 손가락을 아래로 쓸어내릴 때마다 닫기 드래그가 잘못 걸렸다.
        터치 지점(e.target)에서 시트까지 거슬러 올라가 '실제로 넘쳐서 스크롤되는 조상'을 찾고, 그 영역이 내려가 있으면 닫기 드래그를 시작하지 않는다. */
     function sheetScroller(sh, target) {
@@ -10108,7 +9914,7 @@ try {
   function feeLineHtml(price) {
     const p = Number(price) || 0;
     const net = v565Net(p); /* 10원 단위 반올림 실수령 */
-    const comm = Math.round(p * 0.11); /* v4.5.174 P0-3 — 수수료 = 심부름비의 11% (3,400 → 374, 실수령 3,026 → 3,030) */
+    const comm = Math.round(p * 0.11); /* v4.5.175 P0-3 — 수수료 = 심부름비의 11% (3,400 → 374, 실수령 3,026 → 3,030) */
     return `<div class="fee-line"><svg class="duo sm" aria-hidden="true"><use href="#du-wallet"/></svg>수수료 11%<span class="fl-split">${p.toLocaleString()}원 → 픽러너 실수령 ${net.toLocaleString()}원(89% · 10원 단위 반올림) · 픽런 <i>${comm.toLocaleString()}원(11%)</i></span></div>`;
   }
 
@@ -10170,7 +9976,7 @@ try {
     showToast("사진·타임라인 자동 접수 · 정산은 잠시 보류돼요", "alert");
     speakPickrun("도움 요청을 접수했어요. 상담원이 바로 확인할 거예요.");
   }
-  // ── 당겨서 새로고침 (v4.5.174 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 · 손 뗀 뒤 최소 1200ms 회전 보장) ──────
+  // ── 당겨서 새로고침 (v4.5.175 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 · 손 뗀 뒤 최소 1200ms 회전 보장) ──────
   function initPullToRefresh() {
     const main = document.getElementById("app-main");
     const ptr = document.getElementById("ptr");
@@ -10330,9 +10136,7 @@ try {
     if (!el) return;
     el.innerHTML = '<div class="thinking"><i></i><i></i><i></i><span>' + (label || "무게·크기 계산 중...") + "</span></div>";
   }
-  function aiAfterThinking(fn, ms) {
-    setTimeout(function () { try { fn(); } catch (e) {} }, typeof ms === "number" ? ms : 500);
-  }
+
   function showToast(msg, type, holdMs, nearBar) {
     const el = document.getElementById("toast");
     if (el) el.classList.toggle("near-bar", !!nearBar);
@@ -10360,7 +10164,7 @@ try {
     }
     if (el) el.classList.toggle("two", two);
     if (!el) return;
-    /* v4.5.174 — 지도 탭 토스트는 .show를 붙이기 전에 검색창 아래 실측 top을 먼저 세팅해 위치가 튀지 않게 합니다. */
+    /* v4.5.175 — 지도 탭 토스트는 .show를 붙이기 전에 검색창 아래 실측 top을 먼저 세팅해 위치가 튀지 않게 합니다. */
     try { if (typeof window.prToastTop155 === "function") window.prToastTop155(); } catch (e) {}
     el.classList.remove("in", "out");
     void el.offsetWidth;
@@ -10460,16 +10264,8 @@ try {
     if (m) m.classList.add("hidden");
     if (seen) { try { localStorage.setItem(WELCOME_KEY, "1"); } catch (e) {} }
   }
-  function welcomeTodayOnly() {
-    try { localStorage.setItem(WELCOME_SNOOZE, welcomeTodayKey()); } catch (e) {}
-    closeWelcome(false);
-    showToast("오늘은 환영 안내를 다시 띄우지 않아요", "fast");
-  }
-  function welcomeStartRoute() {
-    closeWelcome(true);
-    try { switchTab("calls"); } catch (e) {}
-    setTimeout(function () { try { goMyRoutePicks(); } catch (e) {} }, 220);
-  }
+
+
   function welcomeVoicePick() {
     closeWelcome(true);
     try { switchTab("request"); } catch (e) {}
@@ -10709,7 +10505,7 @@ try {
     setText("pay-row-fee", won(fee));
     try {
       const comm = Math.round(Number(selectedPrice) * 0.11);
-      const net = Number(v565Net(selectedPrice)) || 0; /* v4.5.174 P0-3 — 10원 단위 반올림 실수령 */
+      const net = Number(v565Net(selectedPrice)) || 0; /* v4.5.175 P0-3 — 10원 단위 반올림 실수령 */
       const extra = tip + urgent + flash;
       setText("confirm-oneline", `총액 ${won(total)} = 심부름비 ${won(selectedPrice)} + 안심이용료 ${won(SAFE_FEE)} · 픽러너 실수령 ${won(net)}(수수료 11% ${won(comm)} · 10원 단위 반올림)`
         + (extra ? ` + 추가 ${won(extra)}` : ""));
@@ -10726,7 +10522,7 @@ try {
     ["confirm-row-tip-wrap", "pay-row-tip-wrap"].forEach(id => showRow(id, !!tip));
     ["confirm-row-urgent-wrap", "pay-row-urgent-wrap"].forEach(id => showRow(id, !!urgent));
     ["confirm-row-flash-wrap", "pay-row-flash-wrap"].forEach(id => showRow(id, !!flash));
-    /* v4.5.174 P0-4 — 결제 수단 시트 버튼은 '이 카드로 정하기'(실제 결제 아님). 최종 확인 버튼은 '예, 올리기 · N원' 유지 */
+    /* v4.5.175 P0-4 — 결제 수단 시트 버튼은 '이 카드로 정하기'(실제 결제 아님). 최종 확인 버튼은 '예, 올리기 · N원' 유지 */
     var ppb = document.getElementById("pp-pay-btn");
     if (ppb) ppb.textContent = "이 카드로 정하기";
     renderPayMethodLine();
@@ -10866,18 +10662,7 @@ try {
     if (pg) pg.classList.add("hidden");
     document.getElementById("scan-modal").classList.remove("hidden");
   }
-  function pickScanSample(key, el) {
-    scanSample = key;
-    document.querySelectorAll("#scan-samples button").forEach(b => b.classList.toggle("on", b === el));
-    const text = {
-      kakao: "구래역 2번 출구에서 마전역 1번 출구로 케이크 좀 보내주실 수 있어요? 5,000원 드릴게요. 문 앞에 놓아주세요!",
-      secondhand: "풍무동 중고 의자 직거래 · 오늘 사우동 아이파크 102동 경비실까지 갖다주실 분 8,000원",
-      office: "안녕하세요, 내일 오전에 김포 사무실에서 검단 병원까지 서류 봉투 전달 부탁드려요. 4,000원 드릴게요."
-    }[key] || "";
-    const ta = document.getElementById("scan-text");
-    if (ta) ta.value = text;
-    showToast("예시 글을 불러왔어요 · [0.5초 만에 자동 입력]", "depart");
-  }
+
   function scanFromImage(inp) {
     const f = inp && inp.files && inp.files[0];
     if (!f) return;
@@ -11090,25 +10875,7 @@ try {
     } catch (e) { showToast("확정이 잠깐 끊겼어요.", "alert"); }
   }
 
-  function convertToPickPay() {
-    const bal = Number(String((document.getElementById("pw-balance") || {}).textContent || "0").replace(/[^0-9]/g, "")) || 0;
-    if (bal <= 0) { showToast("전환할 수익이 없어요.", "alert"); return; }
-    const bonus = Math.round(bal * 0.02);
-    openMoneyConfirm({
-      title: "P pay로 바꿀까요?",
-      sub: "바꾸면 +2% 보너스가 붙어 결제에 바로 쓸 수 있어요.",
-      rows: [
-        ["바꿀 금액", bal.toLocaleString() + "원"],
-        ["+2% 보너스", "+" + bonus.toLocaleString() + "원"],
-        ["받는 곳", "P pay 지갑"]
-      ],
-      payLabel: "P pay에 들어가는 금액",
-      payValue: (bal + bonus).toLocaleString() + "원",
-      caution: "출금이 아니라 결제용 지갑으로 옮기는 거예요. 한 번 바꾸면 되돌릴 수 없어요.",
-      confirmText: "네, +2% 받고 바꿀게요",
-      onConfirm: () => doConvertToPickPay(bal)
-    });
-  }
+
   async function doConvertToPickPay(bal) {
     try {
       const res = await fetch("api/me/pay-convert", {
@@ -11357,18 +11124,8 @@ try {
     try { closeModal("notif-settings-modal"); } catch (e) {}
     buzz(10);
   }
-  function toggleNotifSettings() {
-    const body = document.getElementById("notif-settings-body");
-    const btn = document.getElementById("notif-set-toggle");
-    if (!body) return;
-    body.classList.toggle("hidden");
-    if (btn) btn.setAttribute("aria-expanded", body.classList.contains("hidden") ? "false" : "true");
-  }
-  function togglePushAll() {
-    notifSettings.push = !notifSettings.push;
-    saveNotifSettings();
-    showToast(notifSettings.push ? "전체 알림을 켰어요" : "전체 알림을 껐어요 · 알림함에는 계속 쌓여요", notifSettings.push ? "honey" : "depart");
-  }
+
+
   function toggleDnd() {
     notifSettings.dnd = !notifSettings.dnd;
     saveNotifSettings();
@@ -11675,39 +11432,9 @@ try {
     }
     showToast(`${name} 준비 완료 · [동의하고 입장하기]를 눌러요`, "honey");
   }
-  function startWithKakao(btn) {
-    const age = document.getElementById("auth-age");
-    const terms = document.getElementById("auth-terms");
-    if (age) age.checked = true;
-    if (terms) terms.checked = true;
-    checkAuthReady();
-    const nick = document.getElementById("auth-nick");
-    if (nick && !nick.value.trim()) nick.value = "픽런 이웃";
-    markAuthPicked(btn, "카카오");
-    buzz(14);
-    brandPulse();
-  }
-  function startWithProvider(name, btn) {
-    const age = document.getElementById("auth-age");
-    const terms = document.getElementById("auth-terms");
-    if (age) age.checked = true;
-    if (terms) terms.checked = true;
-    checkAuthReady();
-    const nick = document.getElementById("auth-nick");
-    if (nick && !nick.value.trim()) nick.value = "픽런 이웃";
-    markAuthPicked(btn, name);
-    buzz(14);
-    brandPulse();
-  }
-  function startWithPhone(btn) {
-    const age = document.getElementById("auth-age");
-    const terms = document.getElementById("auth-terms");
-    if (age) age.checked = true;
-    if (terms) terms.checked = true;
-    checkAuthReady();
-    markAuthPicked(null, "휴대폰 번호");
-    buzz(14);
-  }
+
+
+
 
   let myPrefs = { marketing: false, location: true };
   async function loadPrefs() {
@@ -11870,7 +11597,10 @@ try {
   }
 
   const NOTICE_ITEMS = [
-    { t: "v4.5.174 업데이트 · 무료 안정 운영 연동", d: "2026.12.26", n: true,
+    { t: "v4.5.175 업데이트 · 캡처 주소 정확 · 위아래 속도 카드", d: "2026.12.26", n: true,
+      b: "1) 캡처에서 읽은 출발·도착 주소를 라벨대로 나누고 변경 주소(→)를 도착지로 바로 잡아요. 2) 속도 선택을 위아래 큰 라디오 카드로 바꾸고, 캡처 확인 화면을 차분하게 정리했어요.",
+      k: ["캡처 주소 정확", "속도 라디오 카드", "차분한 확인"] },
+    { t: "v4.5.174 업데이트 · 무료 안정 운영 연동", d: "2026.12.26", n: false,
       b: "1) 서버 가동 감시를 붙여 장애에 빠르게 대응해요. 2) 사용자 행동 분석을 엄격 마스킹으로 켜 개인정보·바코드는 기록하지 않아요.",
       k: ["가동 감시", "행동 분석", "엄격 마스킹"] },
     { t: "v4.5.173 업데이트 · 실수령 금액 통일 · 금액 높은순 정렬 · 예시 픽 구분 · 기프트픽 색 위계", d: "2026.12.26", n: false,
@@ -12695,16 +12425,7 @@ try {
     if (c) renderFavFirst({ count: Number(c.fav_first_count) || 1, until: Number(c.fav_first_until), nicks: [] });
   }
 
-  function toggleTrustAcc() {
-    const box = document.getElementById("trust-acc");
-    const btn = document.getElementById("trust-acc-btn");
-    if (!box) return;
-    const open = !box.classList.contains("open");
-    box.classList.toggle("open", open);
-    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
-    buzz(8);
-    if (open) fillTrustAcc();
-  }
+
   function fillTrustAcc() {
     const prof = (myData && myData.profile) || {};
     const bat = prof.battery == null ? 40 : Number(prof.battery);
@@ -12899,21 +12620,7 @@ try {
   }
 
   let koreanVoice = null;
-  function pickKoreanVoice() {
-    if (koreanVoice) return koreanVoice;
-    if (!ttsSupported()) return null;
-    try {
-      const list = window.speechSynthesis.getVoices() || [];
-      const ko = list.filter(v => /ko(-|_)KR/i.test(v.lang) || /Korean/i.test(v.name));
-      const prefer = ["Yuna", "Sora", "Google", "Narae", "Samsung", "Heami"];
-      for (const p of prefer) {
-        const hit = ko.find(v => v.name && v.name.indexOf(p) >= 0);
-        if (hit) { koreanVoice = hit; return hit; }
-      }
-      if (ko.length) { koreanVoice = ko[0]; return ko[0]; }
-    } catch (e) {}
-    return null;
-  }
+
   function speakKo(text) {
     if (!text) return false;
     lastVoiceAnswer = String(text);
@@ -13015,13 +12722,7 @@ try {
     { keys: ["물건값", "착불", "대신 결제", "입금"], answer: "픽런은 물건값·선입금 거래에 전혀 관여하지 않아요. 운송 심부름만 중개해요.\n착불·대신 결제·현금 받아 오기·입금 대기 같은 표현이 들어가면 등록 자체가 차단돼요." },
     { keys: ["음성", "도우미", "말로"], answer: "상단 왼쪽 픽런 로고를 누르면 저를 불러요. 질문 버튼을 누르거나 직접 적으면 한국어 음성으로 바로 안내해요.\n음성 끄기·다시 듣기 버튼도 있고, 음성을 지원하지 않는 브라우저는 글로만 안내해요." }
   ];
-  function voiceAnswer(q) {
-    const s = String(q || "").toLowerCase();
-    for (const rule of VOICE_EXTRA_RULES) {
-      if (rule.keys.some(k => s.indexOf(k.toLowerCase()) >= 0)) return rule.answer;
-    }
-    return botAnswer(q);
-  }
+
   function openVoiceHelper() {
     const modal = document.getElementById("voice-modal");
     if (!modal) return;
@@ -13848,16 +13549,7 @@ try {
     }
   }
 
-  function vpManualDone() {
-    const clean = vpHeardText();
-    if (!clean) {
-      buzz(12);
-      showToast("한 마디만 더 해 주세요 · 아직 들은 말이 없어요", "alert");
-      return;
-    }
-    buzz(16);
-    vpFinishListening(clean);
-  }
+
   async function vpFinishListening(text) {
     if (vpBusy) return;
     vpBusy = true;
@@ -14208,24 +13900,8 @@ try {
     const sp = document.getElementById("vp-speak");
     if (sp) { sp.dataset.on = "1"; sp.style.display = "flex"; }
   }
-  function retryVoicePick() {
-    const card = document.getElementById("vp-card");
-    if (card) card.classList.add("hidden");
-    const ask0 = document.getElementById("vp-ask");
-    if (ask0) ask0.classList.add("hidden");
-    const btns0 = document.getElementById("vp-btns");
-    if (btns0) btns0.classList.add("hidden");
-    vpParsed = null;
-    vpSetListening(true);
-    vpSetResult("다시 말해 주세요 · 듣고 있어요");
-    vpListenStart();
-  }
-  function manualVoicePick() {
-    closeModal("pick-voice-modal");
-    switchTab("request");
-    const inp = document.getElementById("req-from");
-    if (inp) { try { inp.focus(); } catch (e) {} }
-  }
+
+
 
   function vpFillRequestForm(p) {
     if (!p) return false;
@@ -14536,12 +14212,8 @@ try {
     } catch (e) { showToast("한마디를 보내지 못했어요.", "alert"); }
   }
 
-  function pickupCutHtml(c) {
-    return "";
-  }
-  function doorCutHtml(c) {
-    return "";
-  }
+
+
 
   async function openAccessInfo(cid) {
     accessCallId = cid;
@@ -14828,7 +14500,7 @@ try {
     copyText(inviteShareText());
     showToast("공유 문구를 복사했어요 · 메신저에 붙여넣기", "honey");
   }
-  /* v4.5.174 — 카카오톡은 카카오 JS SDK(앱 1687855) Kakao.Share.sendDefault로 공유 창을 열고, 실패하면 문구를 복사해 안내합니다. */
+  /* v4.5.175 — 카카오톡은 카카오 JS SDK(앱 1687855) Kakao.Share.sendDefault로 공유 창을 열고, 실패하면 문구를 복사해 안내합니다. */
   let kakaoSdk172 = null;
   function loadKakaoSdk172() {
     if (window.Kakao && window.Kakao.Share) {
@@ -15245,11 +14917,7 @@ try {
       );
     } catch (e) {}
   }
-  function gpsStopWatch() {
-    if (PR_GPS.watch == null || !gpsSupported()) return;
-    try { navigator.geolocation.clearWatch(PR_GPS.watch); } catch (e) {}
-    PR_GPS.watch = null;
-  }
+
 
   function requestGps(opts) {
     const o = opts || {};
@@ -15528,8 +15196,8 @@ try {
   }
   function prBrandColor() { return prCssVar("--pr-brand", "#1B64DA"); }
   function prRouteColor() { return "#032456"; }
-  function prHotColor() { return prCssVar("--pr-hot", "#B3123F"); }
-  function prInkColor() { return prCssVar("--pr-ink", "#191F28"); }
+
+
   function prDivIcon(html, cls) {
     return window.L.divIcon({ className: cls || "", html: html, iconSize: [0, 0] });
   }
@@ -16921,10 +16589,7 @@ try {
     if (o.smooth === false) main.scrollTop = target;
     return true;
   }
-  function prReleaseMissionTop() {
-    const wrap = document.querySelector(".mission-wrap.at-top");
-    if (wrap && !wrap.querySelector(".mission-card")) wrap.classList.remove("at-top");
-  }
+
   function enterDepartLive() {
     const card = document.getElementById("route-card");
     if (card) {
@@ -17261,7 +16926,7 @@ try {
     gp68Sync();
   }
   function gp68Sync() {
-    /* v4.5.174 P0-3 — 기프트픽도 심부름비 + 안심이용료 500원 = 총액을 분명히 */
+    /* v4.5.175 P0-3 — 기프트픽도 심부름비 + 안심이용료 500원 = 총액을 분명히 */
     var gpFee = Number(GP68.price || 0);
     var gpTotal = gpFee + 500;
     var go = document.getElementById("gp68-go");
@@ -18188,7 +17853,7 @@ try {
       scrollRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
         scrollRaf = 0;
         vpScrollSync();
-        /* v4.5.174 — 스크롤 때 높이를 줄이던 .scrolled(display:none) 토글 제거: scrollTop 56px 왕복 진동(드드드드) 원인 박멸 */
+        /* v4.5.175 — 스크롤 때 높이를 줄이던 .scrolled(display:none) 토글 제거: scrollTop 56px 왕복 진동(드드드드) 원인 박멸 */
         var go = document.getElementById("kr-go");
         if (go) go.classList.toggle("hidden", !krRouteSet());
       });
@@ -20322,15 +19987,7 @@ try {
     setTimeout(function () { clearInterval(tick); }, 60000);
   } catch (e) {}
 
-  function addrChipsHtml() {
-    return '<div class="af53-chips" id="af53-chips">' +
-      '<button type="button" class="af53-chip" onclick="af53Pick(\'home\')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-home"/></svg>집</button>' +
-      '<button type="button" class="af53-chip" onclick="af53Pick(\'work\')"><svg class="ln-ic" aria-hidden="true"><use href="#ln-box"/></svg>회사</button>' +
-      '<button type="button" class="af53-chip" onclick="openFavPlaces()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-star"/></svg>저장</button>' +
-      '<button type="button" class="af53-chip" onclick="af53Current()"><svg class="duo" aria-hidden="true"><use href="#du-gps"/></svg>현위치</button>' +
-      '<button type="button" class="af53-chip" onclick="af53FromMap()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-road"/></svg>지도에서 고르기</button>' +
-      "</div>";
-  }
+
   window.af53Pick = function (kind) {
     try {
       var saved = (typeof savedPlaceOf === "function") ? savedPlaceOf(kind) : null;
@@ -20383,12 +20040,7 @@ try {
 
   var WALLET_PAY53 = "픽머니 (픽런 수익금)";
   var walletCache53 = null;
-  function loadWallet53() {
-    return getJSON("api/wallet").then(function (d) {
-      walletCache53 = (d && d.wallet) || { balance: 0 };
-      return walletCache53;
-    }).catch(function () { walletCache53 = { balance: 0 }; return walletCache53; });
-  }
+
   function walletRowHtml(bal) {
     return '<button type="button" class="pp-row wallet" data-key="wallet" role="radio" aria-checked="false" onclick="v53PickWallet()">' +
       '<span class="pp-ico" aria-hidden="true"><svg class="duo" style="--i1:#191F28;--i2:var(--pr-brand)"><use href="#du-wallet"/></svg></span>' +
@@ -22241,7 +21893,7 @@ try {
   function boot70() {
     try {
       var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.174") + " · 캐시 pickrun-shell-v174";
+      if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.175") + " · 캐시 pickrun-shell-v175";
     } catch (e) {}
     ensureRoute();
     try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -22410,7 +22062,7 @@ try {
     from: "req-from-detail", to: "req-to-detail",
     rfrom: "route-in-from-detail", rto: "route-in-to-detail", pf: null
   };
-  function af75IsOpen() { var el = $75("af75"); return !!(el && el.classList.contains("open")); }
+
   function af75Open(which) {
     var key = which;
     try {
@@ -24376,22 +24028,7 @@ try {
     }
   };
 
-  function trailFrom(el, dir) {
-    try {
-      var r = el.getBoundingClientRect();
-      var t = document.createElement("i");
-      t.className = "trail78";
-      var w = dir === "up" ? 4 : 58;
-      var h = dir === "up" ? 58 : 4;
-      t.style.left = (dir === "up" ? r.left + r.width / 2 - 2 : r.left + r.width / 2) + "px";
-      t.style.top = (dir === "up" ? r.top - 60 : r.top + r.height / 2 - 2) + "px";
-      t.style.width = w + "px";
-      t.style.height = h + "px";
-      if (dir === "up") t.style.transform = "rotate(90deg)";
-      document.body.appendChild(t);
-      setTimeout(function () { try { t.remove(); } catch (e) {} }, 420);
-    } catch (e) {}
-  }
+
   function bindCallTab78() {
   }
 
@@ -25083,7 +24720,7 @@ try {
         go.setAttribute("aria-disabled", d2 ? "false" : "true");
       } else {
         var total = 3900; try { total = requestPayTotal(); } catch (e) {}
-        goT.textContent = "총 " + Number(total || 0).toLocaleString() + "원 · 픽 올리기"; /* v4.5.174 P0-4 — 결제 연동 전에는 실제 결제가 없어 [픽 올리기]로 정직하게 */
+        goT.textContent = "총 " + Number(total || 0).toLocaleString() + "원 · 픽 올리기"; /* v4.5.175 P0-4 — 결제 연동 전에는 실제 결제가 없어 [픽 올리기]로 정직하게 */
         go.classList.toggle("ready", true);
         go.setAttribute("aria-disabled", "false");
       }
@@ -26350,7 +25987,7 @@ try {
     var cb = $("req-prepaid");
     if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
   }
-  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45174", "네이버페이": "/static/banks/naverpay.svg?v=45174", "토스페이": "/static/banks/tosspay.svg?v=45174" };
+  var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45175", "네이버페이": "/static/banks/naverpay.svg?v=45175", "토스페이": "/static/banks/tosspay.svg?v=45175" };
   function paintPayRow85() {
     var card = q("#w79-step3 #pp-card");
     if (!card) return;
@@ -26360,7 +25997,7 @@ try {
     if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
     if (sb && sb.textContent !== "신용·체크카드 1종") sb.textContent = "신용·체크카드 1종";
     var badge = card.querySelector(".pp-badge");
-    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45174";
+    var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45175";
     if (badge && badge.getAttribute("data-logo") !== src) {
       badge.setAttribute("data-logo", src);
       badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -26791,9 +26428,9 @@ try {
       var k = b.getAttribute("data-pq");
       var mk = q(".pq-mark", b);
       if (!mk) return;
-      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45174"
-        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45174"
-        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45174" : "";
+      var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45175"
+        : k === "naverpay" ? "/static/banks/naverpay.svg?v=45175"
+        : k === "tosspay" ? "/static/banks/tosspay.svg?v=45175" : "";
       if (want) {
         if (mk.getAttribute("data-logo") !== want) {
           mk.setAttribute("data-logo", want);
@@ -26808,7 +26445,7 @@ try {
       var k = row.getAttribute("data-key");
       var ico = q(".pp-ico", row);
       if (!ico) return;
-      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45174") : "";
+      var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45175") : "";
       if (!want) return;
       if (ico.getAttribute("data-logo") !== want) {
         ico.setAttribute("data-logo", want);
@@ -26819,8 +26456,8 @@ try {
     var cur = $("pp-current-name");
     if (pm && cur) {
       var nm = cur.textContent.trim();
-      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45174", "네이버페이": "/static/banks/naverpay.svg?v=45174", "토스페이": "/static/banks/tosspay.svg?v=45174" };
-      var src = map[nm] || "/static/logo.svg?v=45174";
+      var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45175", "네이버페이": "/static/banks/naverpay.svg?v=45175", "토스페이": "/static/banks/tosspay.svg?v=45175" };
+      var src = map[nm] || "/static/logo.svg?v=45175";
       if (pm.getAttribute("data-logo") !== src) {
         pm.setAttribute("data-logo", src);
         pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -27287,7 +26924,7 @@ try {
       scanSetProgress(true, "출발·도착·물건·희망시간·메모를 정리하는 중...");
       var res = await fetch("api/scanpick", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: text })
+        body: JSON.stringify({ text: text, source: "ocr" })
       });
       var d = await res.json();
       if (!d || !d.ok || !d.fields) throw new Error((d && d.error) || "parse-failed");
@@ -27295,7 +26932,7 @@ try {
       scanSetProgress(false);
       var ta = $("scan-text"); if (ta) ta.value = "";
       try { if (typeof closeModal === "function") closeModal("scan-modal"); } catch (e) {}
-      v86OpenConfirm(d.fields, { engine: "ocr" });
+      v86OpenConfirm(d.fields, { engine: "ocr", rawText: text });
     } catch (e) {
       scanSetProgress(false);
       disposeScanImage86();
@@ -27576,7 +27213,7 @@ try {
     { k: "want_time", label: "희망시간", ph: "언제까지 (예: 오늘 6시까지)" },
     { k: "memo", label: "요청메모", ph: "전할 한 줄 (예: 문 앞에 놔주세요)" }
   ];
-  var CF = { f: null, edit: null, chosen: { from: null, to: null }, res: { from: { status: "idle", cands: [] }, to: { status: "idle", cands: [] } }, seq: 0 };
+  var CF = { f: null, edit: null, chosen: { from: null, to: null }, res: { from: { status: "idle", cands: [] }, to: { status: "idle", cands: [] } }, seq: 0, raw: "", rawOpen: false, engine: "" };
   function ensureConfirm86() {
     if ($("v86-confirm")) return;
     var d = document.createElement("div");
@@ -27588,7 +27225,7 @@ try {
         '<div class="sheet-grip"></div>' +
         '<button type="button" class="sheet-x" onclick="v86CloseConfirm()" aria-label="닫기">' + svgIc('<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>') + '</button>' +
         '<div class="v86-cf-title">' + CLI + '캡처에서 읽었어요</div>' +
-        '<div class="v86-cf-sub" id="v86-cf-sub">틀린 칸은 눌러서 고치고, 맞으면 아래 노란 버튼을 누르세요</div>' +
+        '<div class="v86-cf-sub" id="v86-cf-sub">틀린 칸만 눌러 고치고, 맞으면 아래 버튼을 누르세요</div>' +
         '<div class="v86-cf-body" id="v86-cf-body"></div>' +
         '<div class="v86-cf-foot" id="v86-cf-foot"></div>' +
       '</div>';
@@ -27616,6 +27253,9 @@ try {
     ["from_loc", "to_loc", "item", "want_time", "memo"].forEach(function (k) { if (!f[k] && f.unsure.indexOf(k) < 0) f.unsure.push(k); });
     CF.f = f;
     CF.edit = null;
+    CF.raw = String((opts && opts.rawText) || "");
+    CF.rawOpen = false;
+    CF.engine = String((opts && opts.engine) || "");
     CF.chosen = { from: null, to: null };
     CF.res = {
       from: { status: f.from_loc ? "searching" : "empty", cands: [] },
@@ -27636,6 +27276,7 @@ try {
       if (r.status === "ok" && r.cands && r.cands.length === 1) CF.chosen[addr] = r.cands[0];
       else if (r.status === "ambiguous" && r.cands && r.cands.length === 1) CF.chosen[addr] = r.cands[0];
       else CF.chosen[addr] = null;
+      if (r.status === "none" && CF.engine === "ocr") { try { v86Signal175({ kind: "low_confidence", reason: (addr === "from" ? "origin" : "dest") + "_no_match" }); } catch (e) {} }
       renderConfirm86();
     }).catch(function () {
       if (seq !== CF.seq) return;
@@ -27667,14 +27308,7 @@ try {
     if (m <= 3000) return 5000;
     return 6000 + Math.ceil((m - 3000) / 500) * 500;
   }
-  function recoForMeters86(m) {
-    m = Number(m) || 0;
-    if (m <= 500) return 3400;
-    if (m <= 1000) return 3500;
-    if (m <= 2000) return 4000;
-    if (m <= 3000) return 5000;
-    return feeForMeters86(m) + 1000;
-  }
+
   function distText86(m) { return m >= 1000 ? (m / 1000).toFixed(1) + "km" : Math.round(m) + "m"; }
   function fare86() {
     var a = CF.chosen.from, b = CF.chosen.to;
@@ -27708,7 +27342,7 @@ try {
         var on = chosen && chosen.lat === c.lat && chosen.lng === c.lng;
         h += '<button type="button" class="v86-cf-cand' + (on ? ' on' : '') + '" onclick="v86PickCand(\'' + addr + '\',' + i + ')">' +
           '<span class="cb"><b>' + esc(dispName86(c)) + '</b><span>' + esc(c.addr || (c.approx ? '약 위치' : '주소')) + '</span></span>' +
-          '<span class="pick">' + (on ? '✓ 선택' : (c.approx ? '이 위치로' : '고르기')) + '</span></button>';
+          '<span class="pick">' + (on ? '선택됨' : (c.approx ? '이 위치로' : '고르기')) + '</span></button>';
       });
       return h + '</div>';
     }
@@ -27740,16 +27374,41 @@ try {
     if (priv.length) out.push({ t: "info", html: priv.join(" · ") });
     return { tone: out.some(function (x) { return x.t === "bad"; }) ? "bad" : (out.some(function (x) { return x.t === "wait"; }) ? "wait" : "ok"), lines: out };
   }
+  function v175MaskRaw(t) {
+    return String(t || "")
+      .replace(/(01[016789])[-.\s]?\d{3,4}[-.\s]?(\d{4})/g, "$1-****-$2")
+      .replace(/(?:공동\s*현관|현관)?\s*(?:비밀\s*번호|비밀번호|비번|암호)\s*[:：]?\s*[#*]?\s*\d{4,8}\s*[#*]?/g, "현관 비밀번호 ****")
+      .replace(/#\s*\d{4,8}\s*\*?/g, "#****");
+  }
   function guideBox86(f, fare) {
     var g = guideLines86(f, fare);
-    if (!g.lines.length) return "";
-    return '<div class="v86-cf-guide tone-' + g.tone + '" id="v86-cf-guide" role="note">' +
-      g.lines.map(function (l) {
-        var ic = l.t === "ok" ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg>'
-          : (l.t === "bad" ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8 20.8 20H3.2z"/><path d="M12 10.4v4.2"/><path d="M12 17.2h.01"/></svg>'
-            : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/></svg>');
-        return '<div class="gl-row gl-' + l.t + '"><span class="gl-ic" aria-hidden="true">' + ic + '</span><span class="gl-t">' + l.html + '</span></div>';
-      }).join("") + '</div>';
+    var lines = g.lines.filter(function (l) { return l.t !== "ok"; });
+    var h = "";
+    if (lines.length) {
+      h += '<div class="v86-cf-guide tone-' + (lines.some(function (x) { return x.t === "bad"; }) ? "bad" : "wait") + '" id="v86-cf-guide" role="note">' +
+        lines.map(function (l) { return '<div class="gl-row gl-' + l.t + '"><span class="gl-t">' + l.html + '</span></div>'; }).join("") + '</div>';
+    }
+    if (CF.raw) {
+      h += '<button type="button" class="v175-raw-t" id="v175-raw-t" onclick="v86ToggleRaw()" aria-expanded="' + (CF.rawOpen ? "true" : "false") + '">읽은 원문 보기 <span aria-hidden="true">' + (CF.rawOpen ? "▴" : "▾") + '</span></button>';
+      if (CF.rawOpen) h += '<pre class="v175-raw" id="v175-raw">' + esc(v175MaskRaw(CF.raw)) + '</pre>';
+    }
+    return h;
+  }
+  window.v86ToggleRaw = function () { CF.rawOpen = !CF.rawOpen; renderConfirm86(); };
+  function v175LocalHost() {
+    try {
+      var h = String(location.hostname || "").toLowerCase();
+      return !h || h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "[::1]" || h === "0.0.0.0" || h.indexOf("127.") === 0 || /\.local$/.test(h);
+    } catch (e) { return true; }
+  }
+  function v86Signal175(payload) {
+    if (v175LocalHost()) return;
+    try { if (payload.kind === "edited" && typeof window.clarity === "function") window.clarity("event", "ocr_field_edited"); } catch (e) {}
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon) navigator.sendBeacon("api/ocr/signal", new Blob([body], { type: "application/json" }));
+      else fetch("api/ocr/signal", { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true });
+    } catch (e) {}
   }
   function rowHtml86(fd) {
     var val = String(CF.f[fd.k] || "").trim();
@@ -27763,7 +27422,7 @@ try {
         'onkeydown="if(event.key===\'Enter\'){event.preventDefault();v86CommitEdit();}else if(event.key===\'Escape\'){event.preventDefault();v86CancelEdit();}">' +
         '<button type="button" class="edit" onclick="event.stopPropagation();v86CommitEdit()">확인</button></div>';
     } else {
-      h += '<button type="button" class="v86-cf-row' + (low ? ' low' : '') + '" data-k="' + fd.k + '" onclick="v86EditRow(\'' + fd.k + '\')" aria-label="' + fd.label + ' 수정">' +
+      h += '<button type="button" class="v86-cf-row' + (low ? ' low' : '') + '" data-k="' + fd.k + '" onclick="v86UserEdit(\'' + fd.k + '\')" aria-label="' + fd.label + ' 수정">' +
         '<span class="k">' + fd.label + '</span>' +
         '<span class="v' + (val ? '' : ' empty') + '">' + (val ? esc(val) : esc(fd.ph)) + '</span>' +
         '<span class="edit">수정</span></button>';
@@ -27824,6 +27483,12 @@ try {
     if (CF.edit === k) { v86CommitEdit(); return; }
     CF.edit = k;
     renderConfirm86();
+  };
+  window.v86UserEdit = function (k) {
+    if (CF.edit !== k && (k === "from_loc" || k === "to_loc" || k === "item")) {
+      try { if (CF.engine === "ocr") v86Signal175({ kind: "edited", field: k === "from_loc" ? "origin" : (k === "to_loc" ? "dest" : "item") }); } catch (e) {}
+    }
+    window.v86EditRow(k);
   };
   window.v86CommitEdit = function () {
     if (!CF.edit) return;
@@ -28509,8 +28174,8 @@ try {
       })
       .catch(function () { loadSt[key] = 0; if (cb) cb(); });
   }
-  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45174", $("terms-core"), cb); };
-  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45174", $("faq-list"), cb); };
+  window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45175", $("terms-core"), cb); };
+  window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45175", $("faq-list"), cb); };
   function wrapGlobal(name, before) {
     try {
       var orig = window[name];
@@ -28826,11 +28491,7 @@ try {
       var livNote = $("living-note"); if (livNote) livNote.classList.add("hidden");
       qa(".living-strip .living-chip").forEach(function (c) { c.classList.remove("active"); });
       var daylong = $("daylong-box"); if (daylong) daylong.classList.add("hidden");
-      qa("#speed-seg .speed-opt").forEach(function (b) {
-        var on = b.getAttribute("data-speed") === "normal";
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-checked", on ? "true" : "false");
-      });
+      try { if (typeof paintSpeed175 === "function") paintSpeed175(); } catch (e) {}
       try { if (typeof prWalkLimitNote === "function") prWalkLimitNote(); } catch (e) {}
       try { if (typeof refreshDoorpickDefault === "function") refreshDoorpickDefault(true); } catch (e) {}
       try { if (typeof paintReserve89 === "function") paintReserve89(); } catch (e) {}
@@ -29666,7 +29327,7 @@ try {
   function starSvg91(cls) { return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" fill="#FEBC0B" stroke="#FEBC0B" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"/></svg>'; }
   function xSvg91() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg>'; }
   function hereSvg91() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v3.1M12 18.1v3.1M2.8 12h3.1M18.1 12h3.1"/><circle cx="12" cy="12" r="7.2"/></svg>'; }
-  function num91(v) { var n = Number(String(v == null ? "" : v).replace(/[^0-9.-]/g, "")); return isFinite(n) ? n : 0; }
+
   function myUid91() { try { return (typeof myUid !== "undefined") ? myUid : ""; } catch (e) { return ""; } }
   function allCalls91() { try { return (typeof allCalls !== "undefined" && Array.isArray(allCalls)) ? allCalls : []; } catch (e) { return []; } }
   function setAllCalls91(list) { try { if (Array.isArray(list)) allCalls = list; } catch (e) {} }
@@ -29816,21 +29477,11 @@ try {
   }
   function afState91() { try { return window.af75State || null; } catch (e) { return null; } }
   function hideBar91() { var b = $91("v591-confirm-bar"); if (b) b.classList.add("hidden"); }
-  function afCurrent91() {
-    try {
-      var AF = afState91(); var t = AF ? AF.target : "";
-      if (t === "rfrom") return String((window.myRoute && myRoute.from) || "").trim();
-      if (t === "rto") return String((window.myRoute && myRoute.to) || "").trim();
-      if (t === "from" || t === "to") { var el = $91(t === "from" ? "req-from" : "req-to"); return el ? String(el.value || "").trim() : ""; }
-    } catch (e) {}
-    return "";
-  }
+
   function clockSvg91() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.4V12l3.2 1.9"/></svg>';
   }
-  function homeSvg91() {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 10.7 12 3.6l8.2 7.1v9.2a1.5 1.5 0 0 1-1.5 1.5H5.3a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M9.7 21.4v-5.6h4.6v5.6"/></svg>';
-  }
+
 
   window.v591PaintAddrHome = function () {
     var AF = afState91();
@@ -30549,7 +30200,7 @@ try {
 /*@@PR147:SCRIPT:71:IGlkPSJ2NDU5NC1zY3JpcHQi@@*/
 (function () {
   "use strict";
-  function $94(id) { return document.getElementById(id); }
+
   function qa94(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function esc94(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -32052,7 +31703,7 @@ try {
     try { if (typeof openAccountSheet === "function") openAccountSheet(); } catch (e) {}
   };
 
-  function isHideEx595() { return document.body.classList.contains("v594-hide-ex"); }
+
   function syncExamples595() {
     var list = $595("call-list"); if (!list) return;
     qsa595(".call-card.v2", list).forEach(function (card) {
@@ -32279,7 +31930,7 @@ try {
     if (!card || !c) return;
     if (Number(c.urgent) || Number(c.fast_run)) {
       var l3 = card.querySelector(".cc-l3");
-      /* v4.5.174 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
+      /* v4.5.175 — v151 슬림 카드에서는 v151이 .v595-fastprice를 지우므로 다시 넣지 않는다(매 0.9초 추가 → 1.5초 삭제 반복 차단 · CSS도 숨김) */
       if (l3 && !card.classList.contains("v151-slim") && !l3.querySelector(".v595-fastprice")) {
         var sp = document.createElement("span"); sp.className = "v595-fastprice";
         sp.textContent = (Number(c.flash) ? "기본 " + fmt595(c.price) + "원 + 번개픽 1,000원(픽러너 +800원)" : "기본 " + fmt595(c.price) + "원 + 패스트런 1,000원");
@@ -32306,7 +31957,7 @@ try {
     if (Number(c.elevator_none) || /계단/.test(md)) chips.push("엘리베이터 없음");
     var chipsHtml = "";
     if (chips.length) chipsHtml = '<div class="v595-chips-line"><span class="v595-chip-k">요청자 입력:</span>' + chips.map(function (x) { return '<span class="v595-chip">' + esc595(x) + '</span>'; }).join("") + '</div>';
-    /* v4.5.174 P0-5 — 번개픽(+1,000원 · 픽러너 +800원)과 패스트런(+1,000원 · 우선 노출)을 구분해 표기 */
+    /* v4.5.175 P0-5 — 번개픽(+1,000원 · 픽러너 +800원)과 패스트런(+1,000원 · 우선 노출)을 구분해 표기 */
     var fastHtml = Number(c.flash) ? '<div class="v595-walkline">기본 ' + fmt595(c.price) + '원 + 번개픽 1,000원(픽러너 +800원)</div>'
       : ((Number(c.urgent) || Number(c.fast_run)) ? '<div class="v595-walkline">기본 ' + fmt595(c.price) + '원 + 패스트런 1,000원</div>' : "");
     var liab = '<div class="v595-liab">픽런은 배송만 중개하며, 중고거래 물품 대금·3자 사기·앱 밖 계좌이체/대납 분쟁에는 책임지지 않습니다.</div>';
@@ -32823,7 +32474,7 @@ try {
         try { if (typeof walkReady === "function" && !walkReady(c)) continue; } catch (e) {}
       }
       near++;
-      var net = Number(prFinalNet(c)) || 0; /* v4.5.174 P0-1 — 집계도 같은 최종 실수령 */
+      var net = Number(prFinalNet(c)) || 0; /* v4.5.175 P0-1 — 집계도 같은 최종 실수령 */
       if (net > best) best = net;
       var onway = false;
       try { onway = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
@@ -32838,7 +32489,7 @@ try {
     for (var j = 0; j < a.length; j++) {
       var x = a[j]; if (!x || x.status !== "done" || x.picker_id !== uid) continue;
       if (Number(x.done_at || 0) < t0) continue;
-      cnt++; sum += Number(prFinalNet(x)) || 0; /* v4.5.174 P0-1 — 집계도 같은 최종 실수령 */
+      cnt++; sum += Number(prFinalNet(x)) || 0; /* v4.5.175 P0-1 — 집계도 같은 최종 실수령 */
     }
     var logged595 = false;
     try { logged595 = !!(typeof myUser !== "undefined" && myUser && myUser.nickname); } catch (e) { logged595 = false; }
@@ -34063,6 +33714,25 @@ try {
   setTimeout(function () { try { renderBadge119(); renderList119(); } catch (e) {} }, 600);
   setTimeout(function () { try { renderBadge119(); renderList119(); } catch (e) {} }, 2200);
 })();
+  function badgeClass(t) {
+    const s = String(t || "");
+    if (s.indexOf("번개픽") >= 0) return " flash";
+    if (s.indexOf("젖음") >= 0) return " wet";
+    if (s === "내가 올림") return " gold";
+    if (s === "긴급") return " urgent";
+    if (s === "단골가게") return " regular";
+    if (s === "경로 추천") return " route";
+    if (s === "내가 가는 길 추천") return " golla";
+    if (s.indexOf("내 길 +") >= 0) return " near3tag";
+    if (s.indexOf("500m 이내") >= 0) return " near";
+    if (s.indexOf("명 필요") >= 0) return " people";
+    if (s.indexOf("예약 픽") >= 0) return " reserved";
+    if (s.indexOf("오늘 안에") >= 0) return " daylong";
+    if (s === "차량 수평 운반") return " carry";
+    if (s === "세탁픽" || s === "수선픽" || s === "경비실" || s === "빵·반찬픽" || s === "깜빡픽" || s === "우산픽"
+      || s === "케이크·꽃" || s === "반찬·떡·빵·정육" || s === "학교 준비물" || s === "중고 직거래") return " living";
+    return "";
+  }
 /*@@PR147:SCRIPT:100:IGlkPSJ2NDUxMjItc2NyaXB0Ig==@@*/
 (function () {
   "use strict";
@@ -35601,7 +35271,7 @@ try {
     return String(window.myUid || "");
   }
   function net135(c) {
-    /* v4.5.174 P0-1 — 홈·지도와 같은 최종 실수령 단일 계산(번개픽 +800 포함) */
+    /* v4.5.175 P0-1 — 홈·지도와 같은 최종 실수령 단일 계산(번개픽 +800 포함) */
     try { if (typeof prFinalNet === "function") return Math.max(0, Number(prFinalNet(c)) || 0); } catch (e) {}
     var p = Number(c && c.price) || 0, net = Math.max(0, Number(v565Net(p)) || 0);
     if (c && Number(c.flash)) net += 800;
@@ -35725,12 +35395,7 @@ try {
     return w;
   }
   function clip135(s, n) { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) + "…" : s; }
-  function shortMap135(loc) {
-    var s = String(loc || "").trim();
-    s = s.replace(/^(김포시?|인천광역시?|서해구|검단구)\s+/, "");
-    s = s.replace(/^[가-힣]{1,5}(?:동|읍|면)\s+/, "");
-    return clip135(s || loc || "출발지", 9);
-  }
+
   function geo135(c) {
     var me = null;
     try { var b = (typeof boundaryCenterGeo === "function") ? boundaryCenterGeo() : null; if (b && b.length === 2 && isFinite(b[0]) && isFinite(b[1])) me = { lat: +b[0], lng: +b[1] }; } catch (e) {}
@@ -39146,7 +38811,7 @@ try {
   window.prToastTop155 = syncMapToastTop155;
   try {
     syncMapToastTop155();
-    /* v4.5.174 — 300ms 주기 재계산 제거(토스트가 뜬 뒤 top이 바뀌어 튀던 원인) · 탭 전환 중복 호출은 v172 가드 */
+    /* v4.5.175 — 300ms 주기 재계산 제거(토스트가 뜬 뒤 top이 바뀌어 튀던 원인) · 탭 전환 중복 호출은 v172 가드 */
     window.addEventListener("resize", syncMapToastTop155);
     var _te = document.getElementById("toast");
     if (_te && window.MutationObserver) new MutationObserver(function () { if (window.prToastTop155) window.prToastTop155(); }).observe(_te, { attributes: true, attributeFilter: ["class"] });
@@ -39536,7 +39201,7 @@ try {
   function byId(id) { return document.getElementById(id); }
   function myUid160() { try { return String(myUid || ""); } catch (e) { return ""; } }
   function calls160() { try { return allCalls || []; } catch (e) { return []; } }
-  function seed160(c) { /* v4.5.174 P0-8 — 서버 demo 플래그 단일 기준 */ try { if (typeof window.isSeed77 === "function") return !!window.isSeed77(c); } catch (e) {} return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
+  function seed160(c) { /* v4.5.175 P0-8 — 서버 demo 플래그 단일 기준 */ try { if (typeof window.isSeed77 === "function") return !!window.isSeed77(c); } catch (e) {} return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
   function findCall160(id) {
     var want = String(id || "");
     if (!want) return null;
@@ -39710,7 +39375,7 @@ try {
         var r = l3.querySelector(".v160-r");
         if (!r) { r = document.createElement("span"); r.className = "v160-r"; l3.appendChild(r); }
         var b = badge160(c);
-        /* v4.5.174 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
+        /* v4.5.175 — 배지 무한 흔들림 수정: 옛 '.v160-bag 담음 N' 재삽입 제거(담음 수는 v161 오른쪽 아래 가방이 담당).
            data-sig 와 다를 때만 한 번 쓰고, 같으면 DOM을 절대 다시 그리지 않는다. */
         var rh = badgeHtml160(b);
         if (r.getAttribute("data-sig") !== rh) {
@@ -39841,7 +39506,7 @@ try {
   }
   window.v160SendBag = sendBag160;
   
-  function runUid160(c) { try { return String(window.__v135Cur || c.id || ""); } catch (e) { return String(c.id || ""); } }
+
   function enhanceSheet160(id) {
     try {
       var sheet = byId("call-sheet");
@@ -40207,7 +39872,7 @@ try {
           mtxt.setAttribute("data-order161", "1");
         }
       }
-      /* v4.5.174 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
+      /* v4.5.175 — 옛 '담음 N'(.v160-bag)을 지우던 코드 제거: v160이 더 이상 넣지 않아
          매 260ms 삭제 → MutationObserver → 배지 전체 재삽입으로 이어지던 무한 루프를 끊는다. */
       /* 오른쪽 아래 가방 SVG + 숫자 (읽기 전용 · 카드 탭 = 상세 열림) */
       var bagEl = card.querySelector(".v161-bag");
@@ -40497,7 +40162,7 @@ try {
       
       var meta = card.querySelector(".v151-meta");
       var mtxt = meta ? meta.querySelector(".v151-mtxt") : null;
-      /* v4.5.174 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
+      /* v4.5.175 — 거리(d)가 비면 .v162-here가 안 생겨 매 260ms마다 같은 innerHTML을 다시 쓰던 자가 반복 차단.
          처리한 mtxt에는 data-order162=1을 남기고, 거리가 늦게 붙으면 meta data-sig160이 바뀌며 mtxt가 새로 그려진다. */
       if (mtxt && mtxt.getAttribute("data-order162") !== "1" && !mtxt.querySelector(".v162-here") && !mtxt.querySelector(".v162-dist")) {
         var fromEl = mtxt.querySelector(".v151-from");
@@ -40980,9 +40645,9 @@ try {
     document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
 })();
-/* v4.5.174 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.175 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45174.css 끝의 v4.5.174 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45175.css 끝의 v4.5.175 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
   "use strict";
   window.__v165 = true;
@@ -40992,7 +40657,7 @@ try {
   } catch (e) {}
   function gv(id) { return document.getElementById(id); }
   
-  /* v4.5.174 — 2단 메뉴를 없애고 + 한 번에 한 장 시트(사진 캡처·직접 올리기·기프트픽·빠른 카테고리)를 엽니다. */
+  /* v4.5.175 — 2단 메뉴를 없애고 + 한 번에 한 장 시트(사진 캡처·직접 올리기·기프트픽·빠른 카테고리)를 엽니다. */
   window.v165OpenPlusMenu = function () {
     try { if (typeof window.openStart89 === "function") { window.openStart89(); return true; } } catch (e) {}
     return false;
@@ -41053,7 +40718,7 @@ try {
   });
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   v4.5.175 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
    (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41189,7 +40854,7 @@ try {
   };
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.175 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    (CSS 중심 판: 기존 승인 화면·기능·흐름은 그대로 두고, 바뀐 탭바 높이에 맞춰 탭 알약 위치만 다시 잡습니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41206,8 +40871,8 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
-   (곡선·시간은 app.v45174.css 끝의 v4.5.174 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
+   v4.5.175 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
+   (곡선·시간은 app.v45175.css 끝의 v4.5.175 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -41221,7 +40886,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
+   v4.5.175 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
    (v160·v161·v162·v85·v151·v595·v118 장식이 서로 지우고 다시 넣던 반복을 끊음 · 색·모션·배치 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41231,7 +40896,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — 픽 상세 시트 스크롤 끊김 수정
+   v4.5.175 — 픽 상세 시트 스크롤 끊김 수정
    (bindSheetSwipe 가 .modal-sheet.scrollTop 대신 터치 지점에서 찾은 실제 스크롤 영역(#call-sheet-body 등)을 판정 ·
     스크롤이 내려가 있으면 닫기 드래그를 시작하지 않음 · 색·모션·배치·문구 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41242,7 +40907,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — 8대 디테일 개편
+   v4.5.175 — 8대 디테일 개편
    (알림 3단 선택 · 번개픽 배지 폭 · 무문구 12갈래 스피너 · 드롭다운 실크 모션 ·
     상세 마감·신뢰 아이콘 톤 · 탭 스르륵 · 실도로 경로 · 슬림 드롭업)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41254,7 +40919,7 @@ try {
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — 7대 수정 및 버그 박멸
+   v4.5.175 — 7대 수정 및 버그 박멸
    (도보 메뉴 초슬림 · 실제 공유 4종 · 시트 슬로우 모션 · 기프트픽 e쿠폰 4단계 ·
     한 장 올리기 시트 · 픽 잡기 드드드드 박멸 · 지도 토스트 고정)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41265,7 +40930,7 @@ try {
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
+   v4.5.175 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
    ③ 바텀 시트 종료 뒤 transform:none · will-change:auto ④ + 시트 열림 완료 정리
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41337,7 +41002,7 @@ try {
       fr.readAsDataURL(file);
     } catch (e) { cb(""); }
   }
-  /* v4.5.174 P0-6 — 지원 여부까지 돌려줍니다: { ok: false } = 미지원/인식 실패(무경고 통과 금지), { ok: true, code } = 인식 성공 */
+  /* v4.5.175 P0-6 — 지원 여부까지 돌려줍니다: { ok: false } = 미지원/인식 실패(무경고 통과 금지), { ok: true, code } = 인식 성공 */
   function gpDetectBarcodeEx(dataUrl) {
     return new Promise(function (resolve) {
       try {
@@ -41424,7 +41089,7 @@ try {
           return;
         }
         if (!res || !res.ok) {
-          /* v4.5.174 P0-6 — 자동 인식을 지원하지 않거나 확인하지 못한 브라우저: 무경고 통과 금지.
+          /* v4.5.175 P0-6 — 자동 인식을 지원하지 않거나 확인하지 못한 브라우저: 무경고 통과 금지.
              사용자가 '바코드가 없는 앞면 사진임을 확인했어요'를 체크해야 대표 사진으로 등록됩니다. */
           G.pubPending = dataUrl;
           G.pubConfirmed = false;
@@ -41466,7 +41131,7 @@ try {
     gpShowPubConfirm(false);
     var warn = gid("gp172-pub-warn"); if (warn) { warn.classList.add("hidden"); warn.textContent = "바코드가 감지됐어요! 다른 사람이 쓸 수 있으니 가린 사진이나 앞면 사진을 올려 주세요."; }
   };
-  /* v4.5.174 P0-6 — 안내 문구를 지원/미지원 동작과 정직하게 일치 */
+  /* v4.5.175 P0-6 — 안내 문구를 지원/미지원 동작과 정직하게 일치 */
   function gpPaintNote() {
     var t = gid("gp172-note-t");
     if (!t) return;
@@ -41573,7 +41238,7 @@ try {
     }
   };
 
-  /* v4.5.174 P0-6 — 기프트픽 시트를 열 때마다 지원 여부에 맞는 안내 문구 적용 */
+  /* v4.5.175 P0-6 — 기프트픽 시트를 열 때마다 지원 여부에 맞는 안내 문구 적용 */
   try {
     if (typeof window.openGiftpick === "function" && !window.openGiftpick.__v173note) {
       var _gpOpen173 = window.openGiftpick;
@@ -41648,7 +41313,7 @@ try {
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.174 — P0 8건 집중 수정
+   v4.5.175 — P0 8건 집중 수정
    (실수령 단일 계산 · 금액 높은순 정렬 · 반올림·라벨 통일 · 결제·인증 문구 ·
     할증 기준 통일 · 바코드 확인 차단 · 기프트픽 하단 고정·색 위계 · 예시 픽 구분)
    ═══════════════════════════════════════════════════════════════════ */
@@ -41660,3 +41325,6 @@ try {
 
 
 (function(){try{window.__v174=true;document.documentElement.setAttribute("data-color-unity", "174");}catch(e){}})();
+
+
+(function(){try{window.__v175=true;document.documentElement.setAttribute("data-color-unity", "175");}catch(e){}})();
