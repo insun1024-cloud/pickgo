@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="stylesheet" href="/static/app.v45175.css?v=45175">
-<link rel="preload" as="script" href="/static/app.v45175.js?v=45175">
+<link rel="stylesheet" href="/static/app.v45176.css?v=45176">
+<link rel="preload" as="script" href="/static/app.v45176.js?v=45176">
 <!--p147:0-->
 <meta name="description" content="가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽런(PickRun). 픽하고 바로 달려, 기본 3,400원부터.">
 <meta name="theme-color" content="#FFFFFF">
@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45175">
+<link rel="manifest" href="/manifest.json?v=45176">
 
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45175" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45175">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45175">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45175">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45176" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45176">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45176">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45176">
 
-<link rel="preload" as="image" href="/static/logo.svg?v=45175" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45176" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -31,7 +31,7 @@
 <script>window.PR_KAKAO_KEY = "";</script>
 {% endif %}
 {% if clarity_project_id %}
-<!-- v4.5.175 평생 무료 사용자 행동 분석(Microsoft Clarity) — Render 환경변수 CLARITY_PROJECT_ID가 있을 때만.
+<!-- v4.5.176 평생 무료 사용자 행동 분석(Microsoft Clarity) — Render 환경변수 CLARITY_PROJECT_ID가 있을 때만.
      localhost·127.0.0.1·::1·0.0.0.0·*.local 에서는 스크립트를 아예 불러오지 않습니다. -->
 <script>(function(){try{var h=(location.hostname||"").toLowerCase();if(!h||h==="localhost"||h==="0.0.0.0"||h==="::1"||h==="[::1]"||h.slice(-6)===".local"||h.indexOf("127.")===0)return;var c=window,d=document;c.clarity=c.clarity||function(){(c.clarity.q=c.clarity.q||[]).push(arguments)};var t=d.createElement("script");t.async=1;t.src="https://www.clarity.ms/tag/{{ clarity_project_id }}";var y=d.getElementsByTagName("script")[0];y.parentNode.insertBefore(t,y);}catch(e){}})();</script>
 {% endif %}
@@ -43,8 +43,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45175">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45175">
+<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45176">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45176">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -53,7 +53,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta name="twitter:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
-<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45175">
+<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45176">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -79,7 +79,7 @@
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       
-      <img src="/static/logo.svg?v=45175" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45176" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -216,7 +216,7 @@
       <div class="brand">
         
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45175" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45176" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             
@@ -284,7 +284,7 @@
        기능이 겹쳐 첫 화면만 좁아지던 자리입니다. switchRole()은 DOM이 없어도 안전하게 동작합니다. -->
 
   <main class="app-main" id="app-main">
-    <!-- v4.5.175 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
+    <!-- v4.5.176 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
     <div class="ptr" id="ptr" aria-hidden="true">
       <svg class="ptr-spin" id="ptr-spin" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
         <line class="ptr-sp" x1="12.00" y1="2.50" x2="12.00" y2="6.40" style="--i:0"/>
@@ -817,7 +817,7 @@
       
       <div class="page-head compact">
         <h1>픽 올리기</h1>
-        <p>가는 길 픽러너에게 · 1분이면 올려요</p>
+        <p>가는 길 픽러너에게</p>
         <button type="button" class="v84-req-close" id="v84-req-close" onclick="switchTab('calls')" aria-label="픽 올리기 닫고 홈으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg><span>닫기</span></button>
       </div>
 
@@ -858,7 +858,7 @@
       <div class="capres hidden" id="capres53" role="status" aria-live="polite"></div>
 
 
-      <div class="req-step" aria-hidden="true"><span class="rs-no">1</span><span class="rs-title">어디서 → 어디로</span><span class="rs-sub">출발 → 도착</span></div>
+      <div class="req-step" aria-hidden="true"><span class="rs-no">1</span><span class="rs-title">어디서 → 어디로</span></div>
       <div class="rt-hero" id="route-hero" aria-label="출발지와 도착지 입력">
         
         <div class="rt66-card">
@@ -876,7 +876,7 @@
           <div class="addr-detail hidden" id="req-from-detail-wrap">
             <input id="req-from-detail" type="text" maxlength="40" placeholder="상세 주소 · 몇 동 몇 호 (예: 103동 1204호)" onfocus="setAddrTarget('from')" data-clarity-mask="true">
           </div>
-          <div class="addr-confirmed hidden" id="req-from-confirmed"><svg class="duo ic" aria-hidden="true"><use href="#du-check"/></svg>주소 확정 · 상세 주소까지 적으면 더 정확해요</div>
+          <div class="addr-confirmed hidden" id="req-from-confirmed"><svg class="duo ic" aria-hidden="true"><use href="#du-check"/></svg>주소 확정</div>
         </div>
 
         <div class="rt-mid" aria-hidden="true">
@@ -898,7 +898,7 @@
           <div class="addr-detail hidden" id="req-to-detail-wrap">
             <input id="req-to-detail" type="text" maxlength="40" placeholder="상세 주소 · 몇 동 몇 호 (예: 105동 802호)" onfocus="setAddrTarget('to')" data-clarity-mask="true">
           </div>
-          <div class="addr-confirmed hidden" id="req-to-confirmed"><svg class="duo ic" aria-hidden="true"><use href="#du-check"/></svg>주소 확정 · 상세 주소까지 적으면 더 정확해요</div>
+          <div class="addr-confirmed hidden" id="req-to-confirmed"><svg class="duo ic" aria-hidden="true"><use href="#du-check"/></svg>주소 확정</div>
         </div>
         </div>
 
@@ -955,7 +955,7 @@
       </div>
 
       
-      <div class="req-step" aria-hidden="true"><span class="rs-no">2</span><span class="rs-title">무슨 물건 · 언제까지</span><span class="rs-sub">물건 · 사진 · 시간</span></div>
+      <div class="req-step" aria-hidden="true"><span class="rs-no">2</span><span class="rs-title">무슨 물건 · 언제까지</span></div>
       <div class="card form-card req-basic-card">
 
         <div class="field">
@@ -968,7 +968,7 @@
         </div>
         
         <div class="field ai-photo-field">
-          <label for="req-photo"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-camera"/></svg>물건 사진 <span class="opt-tag">선택 · 없어도 올려요</span></label>
+          <label for="req-photo"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-camera"/></svg>물건 사진 <span class="opt-tag">선택</span></label>
           <label class="upload ai-upload" for="req-photo" id="photo-drop">
             <span class="upload-thumb-wrap">
               <img id="req-photo-preview" class="upload-thumb hidden" alt="올린 물건 사진 미리보기">
@@ -993,7 +993,7 @@
         </div>
         
         <div class="field">
-          <label>무게 · 필요 인원 <span class="opt-tag">필수</span></label>
+          <label>무게·인원 <span class="opt-tag">필수</span></label>
           <div class="kg-people-row">
             <div class="kg-block">
               <span class="kp-k">무게(kg)</span>
@@ -1029,15 +1029,14 @@
       </div>
 
       
-      <div class="req-step" id="w579-when-head" aria-hidden="true"><span class="rs-title">언제까지 가져다드릴까요?</span><span class="rs-sub">지금 바로 · 오늘 중 · 내일 중</span></div>
+      <div class="req-step" id="w579-when-head" aria-hidden="true"><span class="rs-title">언제까지 가져다드릴까요?</span></div>
       <div class="card form-card req-when-card">
         <div class="field">
-          <label>속도 선택 <span style="font-weight:600;color:var(--muted-2);">· 하나만 골라요</span></label>
           
           <div class="speed-seg v578-speed v175-speed" id="speed-seg" role="radiogroup" aria-label="속도 선택">
-            <button type="button" class="speed-opt active" data-speed="daylong" role="radio" aria-checked="true" onclick="pickSpeed('daylong')"><span class="so-rad" aria-hidden="true"></span><span class="so-main"><span class="so-top"><b>오늘 중·내일 중</b><span class="so-price">0원</span></span><span class="so-sub">시간 지정 픽 · 지금 바로도 돼요</span></span><span class="so-bar">긴급 할증 0원 · 여유 있게 맡겨요</span></button>
-            <button type="button" class="speed-opt" data-speed="urgent" role="radio" aria-checked="false" onclick="pickSpeed('urgent')"><span class="so-rad" aria-hidden="true"></span><span class="so-main"><span class="so-top"><b><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-bolt"/></svg>패스트런 · 급해요</b><span class="so-price">+1,000원</span></span><span class="so-sub">바로 매칭</span></span><span class="so-bar"><em>맨 위 우선 노출</em> · 급할 때</span></button>
-            <button type="button" class="speed-opt" data-speed="flash" role="radio" aria-checked="false" onclick="pickSpeed('flash')"><span class="so-rad" aria-hidden="true"></span><span class="so-main"><span class="so-top"><b>번개픽</b><span class="so-price">+1,000원</span></span><span class="so-sub">가까운 픽러너에게 먼저</span></span><span class="so-bar"><em>픽러너 +800원 추가 지급 · 빠른 수락</em></span></button>
+            <button type="button" class="speed-opt active" data-speed="daylong" role="radio" aria-checked="true" onclick="pickSpeed('daylong')"><span class="so-rad" aria-hidden="true"></span><span class="so-main"><span class="so-top"><b>오늘 중·내일 중</b><span class="so-price">0원</span></span></span><span class="so-bar so-bar-free">추가 요금 없음</span></button>
+            <button type="button" class="speed-opt" data-speed="urgent" role="radio" aria-checked="false" onclick="pickSpeed('urgent')"><span class="so-rad" aria-hidden="true"></span><span class="so-main"><span class="so-top"><b><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-bolt"/></svg>패스트런</b><span class="so-price">+1,000원</span></span></span><span class="so-bar"><em>맨 위 우선 노출</em></span></button>
+            <button type="button" class="speed-opt" data-speed="flash" role="radio" aria-checked="false" onclick="pickSpeed('flash')"><span class="so-rad" aria-hidden="true"></span><span class="so-main"><span class="so-top"><b>번개픽</b><span class="so-price">+1,000원</span></span></span><span class="so-bar"><em>픽러너 +800원 추가 지급</em></span></button>
           </div>
           <div class="daylong-box hidden" id="daylong-box">            
             <div class="dl-day" id="dl-day" role="group" aria-label="오늘·내일 선택">
@@ -1068,7 +1067,7 @@
 
 <div class="card form-card req-basic-card">
         <div class="field price-field">
-          <label>심부름비 <span style="font-weight:600;color:var(--muted-2);">· 맡기는 분이 정하는 금액</span></label>
+          <label>심부름비</label>
 
           <div class="amount-card">
             <div class="amount-display" id="amount-display">
@@ -1117,7 +1116,7 @@
           <label>결제 수단</label>
           
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45175" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45176" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -1153,7 +1152,6 @@
       <button type="button" class="req-acc-toggle" id="req-acc-btn" aria-expanded="false" aria-controls="req-acc" onclick="toggleReqAcc()">
         <span class="ra-plus" aria-hidden="true"><svg class="ln-ic"><use href="#ln-plus"/></svg></span>
         <span class="ra-t">요청사항 · 받는 분 추가</span>
-        <span class="ra-s">전달 방식 · 초인종 · 엘리베이터 · 호칭</span>
         <span class="ra-chev" aria-hidden="true"><svg class="ln-ic"><use href="#ln-down"/></svg></span>
       </button>
       <div class="req-acc" id="req-acc">
@@ -1175,7 +1173,7 @@
         <div class="field req-note-field">
           <label for="req-note"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-megaphone"/></svg>핵심 메모 <span class="opt-tag">선택</span></label>
           <input id="req-note" type="text" maxlength="100" placeholder="빵은 봉투째로, 문 앞에 소리 없이 놓아 주세요" oninput="checkPayKeywords()" data-clarity-mask="true">
-          <div class="rn-hint">픽러너에게 꼭 전할 한 줄이면 충분해요 · 공동현관 비번은 아래 세부 옵션에서</div>
+          <div class="rn-hint">공동현관 비번은 아래 세부 옵션에서</div>
         </div>
         </div>
       
@@ -2361,7 +2359,7 @@
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45175" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45176" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       
@@ -2971,7 +2969,7 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45175" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45176" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -3112,7 +3110,6 @@
         <span class="sm-ico" aria-hidden="true"><svg class="duo mono gico" aria-hidden="true"><use href="#du-camera"/></svg></span>
         <span class="sm-body">
           <b>캡처 사진 올리기</b>
-          <span>사진첩에서 방금 찍은 캡처를 고르면 돼요</span>
         </span>
         <span class="sm-go" aria-hidden="true">›</span>
       </label>
@@ -3158,7 +3155,7 @@
   </div>
 </div>
 
-<!-- v4.5.175 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
+<!-- v4.5.176 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
 <div id="notif-settings-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('notif-settings-modal')">
   <div class="modal-sheet ns171-sheet">
     <div class="sheet-grip"></div>
@@ -3226,7 +3223,7 @@
     <div class="sheet-grip"></div>
     <button type="button" class="sheet-x" onclick="closeModal('tp-modal')" aria-label="시간 선택 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-title" id="tp-title"><svg class="duo ic" aria-hidden="true"><use href="#du-clock"/></svg>언제까지 도착할까요?</div>
-    <div class="sheet-sub" id="tp-sub">빠른 선택을 누르거나 오전·오후 · 시 · 분으로 골라 주세요</div>
+    <div class="sheet-sub" id="tp-sub">빠른 선택 또는 직접 고르기</div>
     <div class="sheet-body">
       <div class="tp-quick" id="tp-quick" role="group" aria-label="빠른 시간 선택">
         <button type="button" data-q="now" onclick="tpQuick('now')">지금 바로</button>
@@ -3323,8 +3320,8 @@
       
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45175" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45175" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45176" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45176" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -3562,7 +3559,7 @@
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45175" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45176" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -3704,7 +3701,7 @@
           </div>
         </div>
         <div class="gp172-warn hidden" id="gp172-pub-warn" role="alert">바코드가 감지됐어요! 다른 사람이 쓸 수 있으니 가린 사진이나 앞면 사진을 올려 주세요.</div>
-        <!-- v4.5.175 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
+        <!-- v4.5.176 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
         <div class="gp172-confirm hidden" id="gp172-pub-confirm" role="note">
           <b class="gp172-confirm-h">이 브라우저는 바코드 자동 인식을 지원하지 않아요</b>
           <span class="gp172-confirm-s">사진에 바코드가 없는 앞면 사진인지 직접 확인해 주세요. 확인 전에는 공개 대표 사진이 등록되지 않아요.</span>
@@ -4405,7 +4402,7 @@
 <div id="v152-onboard" class="hidden" role="dialog" aria-modal="true" aria-label="픽런 이용 가이드">
   <div id="v152-ob-top">
     <div class="v152-ob-brand">
-      <img class="v152-ob-logo" src="/static/logo.svg?v=45175" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
+      <img class="v152-ob-logo" src="/static/logo.svg?v=45176" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
       <span class="v152-ob-word">픽런</span>
       <span class="v152-ob-step" id="v152-ob-step">1 / 4</span>
     </div>
@@ -4539,6 +4536,6 @@
 <!--p147:139-->
 
 <!--p147:140-->
-<script src="/static/app.v45175.js?v=45175"></script>
+<script src="/static/app.v45176.js?v=45176"></script>
 </body>
 </html>
