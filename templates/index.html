@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="stylesheet" href="/static/app.v45176.css?v=45176">
-<link rel="preload" as="script" href="/static/app.v45176.js?v=45176">
+<link rel="stylesheet" href="/static/app.v45177.css?v=45177">
+<link rel="preload" as="script" href="/static/app.v45177.js?v=45177">
 <!--p147:0-->
 <meta name="description" content="가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽런(PickRun). 픽하고 바로 달려, 기본 3,400원부터.">
 <meta name="theme-color" content="#FFFFFF">
@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45176">
+<link rel="manifest" href="/manifest.json?v=45177">
 
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45176" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45176">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45176">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45176">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45177" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45177">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45177">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45177">
 
-<link rel="preload" as="image" href="/static/logo.svg?v=45176" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45177" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -31,7 +31,7 @@
 <script>window.PR_KAKAO_KEY = "";</script>
 {% endif %}
 {% if clarity_project_id %}
-<!-- v4.5.176 평생 무료 사용자 행동 분석(Microsoft Clarity) — Render 환경변수 CLARITY_PROJECT_ID가 있을 때만.
+<!-- v4.5.177 평생 무료 사용자 행동 분석(Microsoft Clarity) — Render 환경변수 CLARITY_PROJECT_ID가 있을 때만.
      localhost·127.0.0.1·::1·0.0.0.0·*.local 에서는 스크립트를 아예 불러오지 않습니다. -->
 <script>(function(){try{var h=(location.hostname||"").toLowerCase();if(!h||h==="localhost"||h==="0.0.0.0"||h==="::1"||h==="[::1]"||h.slice(-6)===".local"||h.indexOf("127.")===0)return;var c=window,d=document;c.clarity=c.clarity||function(){(c.clarity.q=c.clarity.q||[]).push(arguments)};var t=d.createElement("script");t.async=1;t.src="https://www.clarity.ms/tag/{{ clarity_project_id }}";var y=d.getElementsByTagName("script")[0];y.parentNode.insertBefore(t,y);}catch(e){}})();</script>
 {% endif %}
@@ -43,8 +43,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45176">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45176">
+<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45177">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45177">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -53,7 +53,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta name="twitter:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 기본 3,400원부터, 픽러너가 문 앞까지 안전하게 전해요.">
-<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45176">
+<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45177">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -79,7 +79,7 @@
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       
-      <img src="/static/logo.svg?v=45176" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45177" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -216,7 +216,7 @@
       <div class="brand">
         
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45176" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45177" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             
@@ -284,7 +284,7 @@
        기능이 겹쳐 첫 화면만 좁아지던 자리입니다. switchRole()은 DOM이 없어도 안전하게 동작합니다. -->
 
   <main class="app-main" id="app-main">
-    <!-- v4.5.176 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
+    <!-- v4.5.177 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
     <div class="ptr" id="ptr" aria-hidden="true">
       <svg class="ptr-spin" id="ptr-spin" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
         <line class="ptr-sp" x1="12.00" y1="2.50" x2="12.00" y2="6.40" style="--i:0"/>
@@ -1116,11 +1116,11 @@
           <label>결제 수단</label>
           
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45176" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45177" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
-              <span class="pp-sub" id="pp-method-sub">신용·체크카드 1종</span>
+              <span class="pp-sub" id="pp-method-sub">정식 오픈 후 · 신용·체크카드 1종</span>
             </span>
             <span class="pp-change">변경</span>
           </button>
@@ -2043,7 +2043,7 @@
         사업장 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)<br>
         업태 정보통신업 / 종목 포털 및 기타 인터넷 정보 매개 서비스업<br>
         개인정보 보호책임자 신인선<br>
-        대표 전화 010-2715-3499 · 이메일 pickrun.kr@gmail.com (앱 내 채팅/문자 우선)</p>
+        이메일 pickrun.kr@gmail.com · 고객센터 앱 내 AI 채팅/메일 상담</p>
       </div>
       </div>
     </section>
@@ -2205,7 +2205,7 @@
           <span><b>상호</b> 픽런 · <b>대표자</b> 신인선</span>
           <span><b>사업자등록번호</b> 654-05-03925 · <b>통신판매업</b> 신고 진행 중 · <b>위치기반</b> 신고 심사 중</span>
           <span><b>사업장 주소</b> 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)</span>
-          <span><b>대표 전화</b> 010-2715-3499 · <b>이메일</b> pickrun.kr@gmail.com</span>
+          <span><b>이메일</b> pickrun.kr@gmail.com · <b>고객센터</b> 앱 내 AI 채팅/메일 상담</span>
         </div>
       </div>
       <div class="footer-hint">홈 화면에 추가하면 앱처럼 열려요</div>
@@ -2359,7 +2359,7 @@
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45176" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45177" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       
@@ -2969,7 +2969,7 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45176" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45177" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -3155,7 +3155,7 @@
   </div>
 </div>
 
-<!-- v4.5.176 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
+<!-- v4.5.177 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
 <div id="notif-settings-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('notif-settings-modal')">
   <div class="modal-sheet ns171-sheet">
     <div class="sheet-grip"></div>
@@ -3320,8 +3320,8 @@
       
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45176" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45176" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45177" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45177" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -3559,7 +3559,7 @@
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45176" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45177" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -3645,7 +3645,7 @@
         <div class="biz-row"><span>업태 / 종목</span><b>정보통신업 / 포털 및 기타 인터넷 정보 매개 서비스업</b></div>
         <div class="biz-row"><span>통신판매업</span><b>신고 진행 중 (2027년 1월 접수 예정)</b></div>
         <div class="biz-row"><span>위치기반서비스</span><b>사업 신고 심사 중</b></div>
-        <div class="biz-row"><span>대표 전화</span><b>010-2715-3499</b></div>
+        <div class="biz-row"><span>고객센터</span><b>앱 내 AI 채팅 · 메일 상담</b></div>
         <div class="biz-row"><span>이메일</span><b>pickrun.kr@gmail.com</b></div>
       </div>
       <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>픽런은 통신판매중개자이며, 이동·전달 거래의 당사자가 아닙니다.</div>
@@ -3701,7 +3701,7 @@
           </div>
         </div>
         <div class="gp172-warn hidden" id="gp172-pub-warn" role="alert">바코드가 감지됐어요! 다른 사람이 쓸 수 있으니 가린 사진이나 앞면 사진을 올려 주세요.</div>
-        <!-- v4.5.176 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
+        <!-- v4.5.177 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
         <div class="gp172-confirm hidden" id="gp172-pub-confirm" role="note">
           <b class="gp172-confirm-h">이 브라우저는 바코드 자동 인식을 지원하지 않아요</b>
           <span class="gp172-confirm-s">사진에 바코드가 없는 앞면 사진인지 직접 확인해 주세요. 확인 전에는 공개 대표 사진이 등록되지 않아요.</span>
@@ -4402,7 +4402,7 @@
 <div id="v152-onboard" class="hidden" role="dialog" aria-modal="true" aria-label="픽런 이용 가이드">
   <div id="v152-ob-top">
     <div class="v152-ob-brand">
-      <img class="v152-ob-logo" src="/static/logo.svg?v=45176" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
+      <img class="v152-ob-logo" src="/static/logo.svg?v=45177" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
       <span class="v152-ob-word">픽런</span>
       <span class="v152-ob-step" id="v152-ob-step">1 / 4</span>
     </div>
@@ -4536,6 +4536,6 @@
 <!--p147:139-->
 
 <!--p147:140-->
-<script src="/static/app.v45176.js?v=45176"></script>
+<script src="/static/app.v45177.js?v=45177"></script>
 </body>
 </html>
