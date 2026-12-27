@@ -270,6 +270,9 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
             flow: flow ? { t: flow.textContent.replace(/\s+/g, ' ').trim(), bg: cs(flow, 'backgroundColor'), color: cs(flow.querySelector('span'), 'color'), emoji: flow.querySelectorAll('b').length } : null,
             thumbBg: cs(thumb, 'backgroundColor'), thumbColor: cs(thumb, 'color'),
             onChips: on,
+            card2Title: (() => { const k = document.querySelector('#giftpick-modal .gp183-card2 .gp68-k'); return k ? k.textContent.trim() : ''; })(),
+            card2Chips: document.querySelectorAll('#giftpick-modal .gp183-card2 .gp68-chip, #giftpick-modal #gp68-chips').length,
+            card2Inputs: [...document.querySelectorAll('#giftpick-modal .gp183-card2 input, #giftpick-modal .gp183-card2 .gp68-addr')].map(e => e.id),
             total: (document.getElementById('gp68-total') || {}).textContent || '',
             cta: (go || {}).textContent || '',
           };
@@ -297,8 +300,13 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         ok("[%s] [v183] 쿠폰·바코드 정보 = #FFFBEB 틴트 + #191F28 선 아이콘" % tag,
            gp["crowBg"] == "rgb(255, 251, 235)" and gp["thumbColor"] == "rgb(25, 31, 40)",
            {"rowBg": gp["crowBg"], "thumbBg": gp["thumbBg"], "color": gp["thumbColor"]})
-        ok("[%s] [v183] 선택 칩 3개(쿠폰 종류·실물 상태·심부름비) = 차콜 #191F28 + 흰 글씨 #FFFFFF · 굵기 700" % tag,
-           len(gp["onChips"]) == 3 and all(c["bg"] == "rgb(25, 31, 40)" and c["color"] == "rgb(255, 255, 255)"
+        # v4.5.184 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸만
+        ok("[%s] [v184] 기프트픽 카드 ② — 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸(gp68-name·gp68-nick·gp68-addr)만" % tag,
+           gp["card2Chips"] == 0 and gp["card2Title"] == "쿠폰·받는 분 정보"
+           and gp["card2Inputs"] == ["gp68-name", "gp68-nick", "gp68-addr-btn"],
+           {"title": gp["card2Title"], "chips": gp["card2Chips"], "inputs": gp["card2Inputs"]})
+        ok("[%s] [v183/v184] 선택 칩 2개(실물 상태·심부름비) = 차콜 #191F28 + 흰 글씨 #FFFFFF · 굵기 700" % tag,
+           len(gp["onChips"]) == 2 and all(c["bg"] == "rgb(25, 31, 40)" and c["color"] == "rgb(255, 255, 255)"
                                            and int(c["fw"] or 0) >= 700 for c in gp["onChips"]),
            gp["onChips"])
         gp_gap = pg.evaluate("""() => {

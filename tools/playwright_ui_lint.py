@@ -138,6 +138,34 @@ MODE_BAR_JS = r"""() => {
   return { ok: true, h: Math.round(r.height), w: Math.round(r.width), x: Math.round(r.x), btns: btns };
 }"""
 
+# v4.5.184 — 홈 3D 히어로 제목·부제 말줄임 0건(양쪽 390×844·360×800) + 3D 일러스트 비겹침
+HERO_CLIP184_JS = r"""() => {
+  const t = document.getElementById('v179-hero-t');
+  const s = document.getElementById('v179-hero-s');
+  const art = document.querySelector('#pr-hero .v180-hero-art');
+  const copy = document.querySelector('#pr-hero .v179-hero-copy');
+  if (!t || !s || !art || !copy) return { ok: false, err: 'no-hero' };
+  const R = e => e.getBoundingClientRect();
+  const info = e => { const cs = getComputedStyle(e); return { t: (e.innerText || '').trim(), sw: e.scrollWidth, cw: e.clientWidth, right: Math.round(R(e).right * 10) / 10, fs: cs.fontSize, ov: cs.overflow, to: cs.textOverflow, disp: cs.display, vis: cs.visibility }; };
+  const ti = info(t), si = info(s), ar = R(art);
+  const clip = e => (e.sw > e.cw + 1) || /(\.\.\.|…)/.test(e.t);
+  return { ok: true, title: ti, sub: si, artLeft: Math.round(ar.left * 10) / 10, artW: Math.round(ar.width), artH: Math.round(ar.height),
+           titleClip: clip(ti), subClip: clip(si), titleOverlap: ti.right > ar.left + 0.5, subOverlap: si.right > ar.left + 0.5,
+           artVisible: getComputedStyle(art).display !== 'none' && ar.width > 40 && ar.height > 40 };
+}"""
+
+# v4.5.184 — 픽 올리기 상단 임시저장·닫기 가로 1줄 우측 정렬
+STEP3_HEAD184_JS = r"""() => {
+  const d = document.getElementById('v180-draft-btn'), c = document.getElementById('v84-req-close'), h = document.querySelector('#tab-request .page-head.compact');
+  if (!d || !c || !h) return { ok: false, err: 'no-head' };
+  const acts = h.querySelector('.v184-head-acts');
+  const db = d.getBoundingClientRect(), cb = c.getBoundingClientRect(), hb = h.getBoundingClientRect(), tb = h.querySelector('h1').getBoundingClientRect();
+  const cs = acts ? getComputedStyle(acts) : null;
+  return { ok: true, sameRow: Math.abs((db.top + db.bottom) / 2 - (cb.top + cb.bottom) / 2) <= 2, gap: Math.round(cb.left - db.right),
+           inHead: h.contains(d) && h.contains(c), wrap: cs ? cs.flexWrap : '', rightAlign: Math.abs(cb.right - hb.right) <= 2,
+           withTitle: Math.abs((db.top + db.bottom) / 2 - (tb.top + tb.bottom) / 2) <= 3, draftH: Math.round(db.height), closeH: Math.round(cb.height) };
+}"""
+
 # v4.5.183 — 지도 1줄 필터: [이동수단 ▾](#m46-mode) + 반경 5칸(.bp-presets) 한 줄 · 상단 mode-bar 제거
 FILTER183_JS = r"""() => {
   const row = document.getElementById('m46-filter-row');
@@ -256,6 +284,14 @@ def run_viewport(p, w, h, tag):
     he = pg.evaluate(HOME_ELLIPSIS_JS)
     ok("[%s] 홈 바깥 카드 말줄임 0건 (카드 %d장)" % (tag, he.get("n", 0)), he.get("n", 0) >= 3 and he.get("nBad", 1) == 0, he.get("bad"))
 
+    # 4-3) v4.5.184 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
+    hc = pg.evaluate(HERO_CLIP184_JS)
+    ok("[%s] 홈 3D 히어로 제목·부제 잘림 0건 — '택배는 내일, 픽런은 오늘.' / '동네 0~500m · 3,900원부터' · scrollWidth<=clientWidth · '...' 0 · 3D 비겹침" % tag,
+       hc.get("ok") and hc["title"]["t"] == "택배는 내일, 픽런은 오늘." and hc["sub"]["t"] == "동네 0~500m · 3,900원부터"
+       and not hc["titleClip"] and not hc["subClip"] and not hc["titleOverlap"] and not hc["subOverlap"]
+       and hc["artVisible"] and hc["title"]["disp"] != "none" and hc["sub"]["disp"] != "none",
+       {"title": hc.get("title"), "sub": hc.get("sub"), "artLeft": hc.get("artLeft"), "clip": [hc.get("titleClip"), hc.get("subClip")], "ov": [hc.get("titleOverlap"), hc.get("subOverlap")]})
+
     # 1) 입력칸 font-size >= 16px — 홈·지도·올리기 1~3단계·내 정보·로그인 시트·내 동네 시트
     collected = []
     scan_inputs(pg, "home", collected)
@@ -309,6 +345,10 @@ def run_viewport(p, w, h, tag):
         pg.evaluate("() => { try { w79GoStep(3); } catch (e) {} }")
         pg.wait_for_timeout(900)
         scan_inputs(pg, "step3", collected)
+        hd184 = pg.evaluate(STEP3_HEAD184_JS)
+        ok("[%s] 픽 올리기 상단 — 임시저장·닫기 가로 1줄 우측 정렬(같은 행 · gap 8 · flex-wrap nowrap · 제목과도 같은 행)" % tag,
+           hd184.get("ok") and hd184["sameRow"] and hd184["inHead"] and hd184["gap"] == 8 and hd184["wrap"] == "nowrap"
+           and hd184["rightAlign"] and hd184["withTitle"] and hd184["draftH"] == hd184["closeH"], hd184)
         pg.evaluate("() => { try { switchTab('mypickgo'); } catch (e) {} }")
         pg.wait_for_timeout(800)
         pg.evaluate("() => { try { prDongOpen145(); } catch (e) {} }")
