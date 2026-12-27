@@ -40935,8 +40935,9 @@ var r = e.getBoundingClientRect();
 if (r.width < 4 || r.height < 4) continue;
 var cs = getComputedStyle(e);
 if (cs.display === "none" || cs.visibility === "hidden") continue;
-var ax = r.left + r.width / 2;
-var ay = r.bottom;  /* v4.5.180 시그니처 물방울 핀 — 꼬리 끝(아래 중앙)이 경로 끝점 */
+var _n180ox = parseFloat(e.style.getPropertyValue("--pp-ox")) || 0, _n180oy = parseFloat(e.style.getPropertyValue("--pp-oy")) || 0;
+var ax = r.left + r.width / 2 - _n180ox;
+var ay = r.bottom - _n180oy;  /* v4.5.180 시그니처 물방울 핀 — 꼬리 끝(아래 중앙)이 경로 끝점 · 회피 이동분(--pp-ox/oy) 보정 */
 var d = Math.sqrt((ax - x) * (ax - x) + (ay - y) * (ay - y));
 if (d < bd) { bd = d; best = { x: ax, y: ay, l: r.left, t: r.top, r: r.right, b: r.bottom, w: Math.round(r.width), h: Math.round(r.height) }; }
     }
@@ -41606,7 +41607,7 @@ el.style.cursor = "pointer";
 var pinRaf180 = 0;
 function pinSchedule180() {
 if (pinRaf180) return;
-pinRaf180 = (window.requestAnimationFrame || setTimeout)(function () { pinRaf180 = 0; paintPins180(); }, 60);
+pinRaf180 = (window.requestAnimationFrame || setTimeout)(function () { pinRaf180 = 0; paintPins180(); try { window.v180NudgePins && window.v180NudgePins(); } catch (eN) {} }, 60);
 }
 if (window.MutationObserver) { try { new MutationObserver(pinSchedule180).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
 setInterval(pinSchedule180, 900);
@@ -42070,12 +42071,63 @@ if (head && head.nextSibling !== tr) { head.parentNode.insertBefore(tr, head.nex
 try {
 var _sms180 = window.setMapSheetTab;
 if (typeof _sms180 === "function" && !_sms180.__v180) {
-var _wSms180 = function (t) { var r = _sms180.apply(this, arguments); try { document.body.classList.toggle("v180-route-tab", (window.__mapSheetTab || "near") === "route"); } catch (e) {} return r; };
+var _wSms180 = function (t) { var r = _sms180.apply(this, arguments); try { document.body.classList.toggle("v180-route-tab", (window.__mapSheetTab || "near") === "route"); } catch (e) {} try { setTimeout(function () { window.v180NudgePins(); }, 60); setTimeout(function () { window.v180NudgePins(); }, 220); setTimeout(function () { window.v180NudgePins(); }, 600); } catch (e) {} return r; };
 _wSms180.__v180 = 1; window.setMapSheetTab = _wSms180;
 }
 } catch (e) {}
+window.v180NudgePins = function () {
+try {
+var tab = document.getElementById("tab-map");
+if (!tab || tab.classList.contains("hidden")) return;
+var host = document.getElementById("leaflet-map");
+if (!host || host.clientWidth < 60) host = document.getElementById("kakao-map");
+if (!host || host.clientWidth < 60) return;
+var cr = host.getBoundingClientRect();
+if (cr.width < 40 || cr.height < 40) return;
+var sr = tab.querySelector(".m46-search");
+var sh = document.getElementById("m46-sheet");
+var visTop = sr ? sr.getBoundingClientRect().bottom : cr.top;
+var visBottom = sh ? Math.min(cr.bottom, sh.getBoundingClientRect().top) : cr.bottom;
+var obs = [];
+[".map-zoomctl", "#map-locate", "#m46-mode-bar"].forEach(function (sx) { var e = tab.querySelector(sx); if (e) { var rr = e.getBoundingClientRect(); if (rr.width > 4 && rr.height > 4) obs.push({ l: rr.left, t: rr.top, r: rr.right, b: rr.bottom }); } });
+var all = Array.prototype.slice.call(tab.querySelectorAll(".pr-bub.from[data-v180], .pr-bub.to[data-v180]")).filter(function (e0) { var r0 = e0.getBoundingClientRect(); return r0.width > 4 && r0.height > 4; });
+if (!all.length) return;
+all.forEach(function (el) { el.style.setProperty("--pp-ox", "0px"); el.style.setProperty("--pp-oy", "0px"); });
+function box(el) { var r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }
+function hit(b, o, pad) { return b.l < o.r + pad && b.r > o.l - pad && b.t < o.b + pad && b.b > o.t - pad; }
+function okBox(b, others) {
+if (b.l < 0 || b.r > window.innerWidth) return false;
+if (b.t < visTop || b.b > visBottom) return false;
+for (var i = 0; i < obs.length; i++) if (hit(b, obs[i], 2)) return false;
+for (var k2 = 0; k2 < others.length; k2++) if (hit(b, others[k2], 2)) return false;
+return true;
+}
+var _oxs180 = [0, -14, 14, -28, 28, -42, 42, 56, -56], _oys180 = [0, -10, 10, -20, 20, -30, 30, -40, 40, -50], CAND = [];
+_oxs180.forEach(function (cxx) { _oys180.forEach(function (cyy) { CAND.push([cxx, cyy, Math.abs(cxx) + Math.abs(cyy)]); }); });
+CAND.sort(function (ca, cb) { return ca[2] - cb[2]; });
+var placed = [];
+all.forEach(function (el) {
+var base = box(el);
+for (var k = 0; k < CAND.length; k++) {
+var ox = CAND[k][0], oy = CAND[k][1];
+var nb = { l: base.l + ox, t: base.t + oy, r: base.r + ox, b: base.b + oy };
+if (okBox(nb, placed)) { if (ox || oy) { el.style.setProperty("--pp-ox", ox + "px"); el.style.setProperty("--pp-oy", oy + "px"); } placed.push(nb); return; }
+}
+placed.push(base);
+});
+} catch (e) { try { window.__v180NudgeErr = String((e && e.stack) || e); } catch (e2) {} }
+};
+try {
+var _plp180 = window.prLayoutPins157;
+if (typeof _plp180 === "function" && !_plp180.__v180) {
+var _wPlp = function () { var r = _plp180.apply(this, arguments); try { window.v180NudgePins(); } catch (e) {} return r; };
+_wPlp.__v180 = 1; window.prLayoutPins157 = _wPlp;
+}
+} catch (e) {}
+setInterval(function () { if (!document.hidden) window.v180NudgePins(); }, 180);
 function boot180() {
 placeTop180(); stripStart180(); pinSchedule180(); syncPill180(); postMp180(); syncMySum180(); syncTownNote180(); syncFlash180();
+try { window.v180NudgePins(); } catch (e) {}
 try { document.body.classList.toggle("v180-route-tab", (window.__mapSheetTab || "near") === "route"); } catch (e) {}
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot180); else setTimeout(boot180, 50);
