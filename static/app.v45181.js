@@ -6606,7 +6606,7 @@ if (cb) PR_ADDR_WAIT.push(cb);
 if (PR_ADDR_FAIL) return;
 if (PR_ADDR_WAIT._busy) return;
 PR_ADDR_WAIT._busy = true;
-fetch(PR_ADDR_URL + "?v=45181", { cache: "force-cache" })
+fetch(PR_ADDR_URL + "?v=45181c", { cache: "force-cache" })
 .then(r => r.json())
 .then(doc => {
 const P = doc.p || [];
@@ -7152,7 +7152,7 @@ const box = document.getElementById("bank-tiles");
 if (!box) return;
 box.innerHTML = PAYOUT_BANKS.map(b =>
 `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45181" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45181c" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
 const sel = document.getElementById("v165-bank-extra");
 const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -8841,7 +8841,7 @@ return { past, now };
 }
 function actRowHtml(r) {
 const thumb = r.photo
-? `<img src="${esc(r.photo)}?v=45181" alt="전달 인증샷" loading="lazy" decoding="async">`
+? `<img src="${esc(r.photo)}?v=45181c" alt="전달 인증샷" loading="lazy" decoding="async">`
 : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
 const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
 const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -25251,7 +25251,7 @@ sp.parentNode.insertBefore(more, sp.nextSibling);
 var cb = $("req-prepaid");
 if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
 }
-var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45181", "네이버페이": "/static/banks/naverpay.svg?v=45181", "토스페이": "/static/banks/tosspay.svg?v=45181" };
+var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45181c", "네이버페이": "/static/banks/naverpay.svg?v=45181c", "토스페이": "/static/banks/tosspay.svg?v=45181c" };
 function paintPayRow85() {
 var card = q("#w79-step3 #pp-card");
 if (!card) return;
@@ -25261,7 +25261,7 @@ try { sel = (typeof selectedPay !== "undefined") ? selectedPay : ""; } catch (e)
 if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
 if (sb && sb.textContent !== "정식 오픈 후 · 신용·체크카드 1종") sb.textContent = "정식 오픈 후 · 신용·체크카드 1종";
 var badge = card.querySelector(".pp-badge");
-var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45181";
+var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45181c";
 if (badge && badge.getAttribute("data-logo") !== src) {
 badge.setAttribute("data-logo", src);
 badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -25694,9 +25694,9 @@ qa(".v53-payquick .v53-pq").forEach(function (b) {
 var k = b.getAttribute("data-pq");
 var mk = q(".pq-mark", b);
 if (!mk) return;
-var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45181"
-: k === "naverpay" ? "/static/banks/naverpay.svg?v=45181"
-: k === "tosspay" ? "/static/banks/tosspay.svg?v=45181" : "";
+var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45181c"
+: k === "naverpay" ? "/static/banks/naverpay.svg?v=45181c"
+: k === "tosspay" ? "/static/banks/tosspay.svg?v=45181c" : "";
 if (want) {
 if (mk.getAttribute("data-logo") !== want) {
 mk.setAttribute("data-logo", want);
@@ -25711,7 +25711,7 @@ qa("#pp-list .pp-row").forEach(function (row) {
 var k = row.getAttribute("data-key");
 var ico = q(".pp-ico", row);
 if (!ico) return;
-var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45181") : "";
+var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45181c") : "";
 if (!want) return;
 if (ico.getAttribute("data-logo") !== want) {
 ico.setAttribute("data-logo", want);
@@ -25722,8 +25722,8 @@ var pm = q("#pay-modal .pm-ico");
 var cur = $("pp-current-name");
 if (pm && cur) {
 var nm = cur.textContent.trim();
-var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45181", "네이버페이": "/static/banks/naverpay.svg?v=45181", "토스페이": "/static/banks/tosspay.svg?v=45181" };
-var src = map[nm] || "/static/logo.svg?v=45181";
+var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45181c", "네이버페이": "/static/banks/naverpay.svg?v=45181c", "토스페이": "/static/banks/tosspay.svg?v=45181c" };
+var src = map[nm] || "/static/logo.svg?v=45181c";
 if (pm.getAttribute("data-logo") !== src) {
 pm.setAttribute("data-logo", src);
 pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -27413,8 +27413,8 @@ if (cb) cb();
 })
 .catch(function () { loadSt[key] = 0; if (cb) cb(); });
 }
-window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45181", $("terms-core"), cb); };
-window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45181", $("faq-list"), cb); };
+window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45181c", $("terms-core"), cb); };
+window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45181c", $("faq-list"), cb); };
 function wrapGlobal(name, before) {
 try {
 var orig = window[name];
