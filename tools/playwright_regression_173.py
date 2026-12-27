@@ -245,9 +245,22 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
           const body = document.getElementById('gp172-body');
           const steps = [...document.querySelectorAll('.gp62-step > b')].map(b => ({ bg: cs(b, 'backgroundColor'), color: cs(b, 'color') }));
           const flow = document.querySelector('#giftpick-modal .v182-gp-flow');
-          const on = [...document.querySelectorAll('#giftpick-modal .gp68-form .gp68-chip.on')].map(b => ({ t: b.textContent.trim(), bg: cs(b, 'backgroundColor'), color: cs(b, 'color'), bc: cs(b, 'borderTopColor'), bw: cs(b, 'borderTopWidth'), fw: cs(b, 'fontWeight') }));
+          const on = [...document.querySelectorAll('#giftpick-modal .gp68-chip.on')].map(b => ({ t: b.textContent.trim(), bg: cs(b, 'backgroundColor'), color: cs(b, 'color'), bc: cs(b, 'borderTopColor'), bw: cs(b, 'borderTopWidth'), fw: cs(b, 'fontWeight') }));
           const thumb = document.querySelector('#giftpick-modal .gp172-coupon-thumb');
+          const crow = document.querySelector('#giftpick-modal .gp172-coupon-row');
+          const cards = [...document.querySelectorAll('#giftpick-modal .gp183-card')].map(c => { const b = c.getBoundingClientRect(); const k = getComputedStyle(c); return { cls: c.className, bg: k.backgroundColor, radius: k.borderRadius, y: Math.round(b.top), h: Math.round(b.height) }; });
+          const bodyBg = cs(body, 'backgroundColor');
+          const foot = document.querySelector('#giftpick-modal .gp172-foot');
+          const envRow = document.querySelector('#giftpick-modal .gp165-env');
+          const consent = document.querySelector('#giftpick-modal .gp182-consent');
+          const lastCard = (() => { const cs = [...document.querySelectorAll('#giftpick-modal .gp183-card')]; return cs.length ? cs[cs.length - 1] : null; })();
           return {
+            bodyBg: bodyBg, cards: cards,
+            footBg: cs(foot, 'backgroundColor'), footBorder: cs(foot, 'borderTopColor'), footPb: cs(foot, 'paddingBottom'),
+            envBottom: envRow ? Math.round(envRow.getBoundingClientRect().bottom) : null,
+            lastCardBottom: lastCard ? Math.round(lastCard.getBoundingClientRect().bottom) : null,
+            consentBg: cs(consent, 'backgroundColor'), consentBorder: cs(consent, 'borderTopWidth'),
+            crowBg: cs(crow, 'backgroundColor'),
             vh: window.innerHeight, vw: window.innerWidth,
             sheetBottom: r(sh) && r(sh).bottom, sheetTop: r(sh) && r(sh).top,
             go: r(go), goBg: cs(go, 'backgroundColor'), goColor: cs(go, 'color'), goFw: cs(go, 'fontWeight'),
@@ -271,20 +284,42 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         ok("[%s] [P0-7] 최종 CTA 1개만 시그니처 노랑 #FEBC0B + #191F28 굵은 글씨" % tag,
            gp["goBg"] == "rgb(254, 188, 11)" and gp["goColor"] == "rgb(25, 31, 40)" and int(gp["goFw"] or 0) >= 700,
            {"bg": gp["goBg"], "color": gp["goColor"], "fw": gp["goFw"], "cta": gp["cta"]})
-        # v4.5.182 P1-17 ① — 입력 단계가 아닌 상단 알약의 노랑 ① 제거 → 차분한 1줄 흐름 안내
-        ok("[%s] [P1-17] 상단 흐름 안내 = 1줄 '미개봉 확인 › 수령 확인 › 완료 후 정산' · 노란 원 0개(차분한 회색 #6B7684)" % tag,
+        # v4.5.183 기프트픽 리디자인 — 3장 흰 카드 · 시트 바탕 #F2F4F6 · 선택 칩 차콜/흰글씨 · 쿠폰 #FFFBEB 틴트
+        ok("[%s] [v183] 기프트픽 3장 흰 카드(#FFFFFF · 18px) + 시트 바탕 #F2F4F6" % tag,
+           len(gp["cards"]) == 3 and all(c["bg"] == "rgb(255, 255, 255)" and c["radius"] == "18px" for c in gp["cards"])
+           and gp["bodyBg"] in ("rgba(0, 0, 0, 0)", "rgb(242, 244, 246)"),
+           {"bodyBg": gp["bodyBg"], "cards": [(c["cls"][:24], c["bg"], c["radius"]) for c in gp["cards"]]})
+        ok("[%s] [v183] 상단 흐름 안내 1줄 '미개봉 확인 › 수령 확인 › 완료 후 정산' · 첫 단계 연한 노랑 강조(#FFF4CC) · 노란 원 0개" % tag,
            len(gp["steps"]) == 0 and gp["flow"] is not None
            and "미개봉 확인" in gp["flow"]["t"] and "수령 확인" in gp["flow"]["t"] and "완료 후 정산" in gp["flow"]["t"]
-           and gp["flow"]["bg"] == "rgb(248, 250, 252)" and gp["flow"]["color"] == "rgb(107, 118, 132)" and gp["flow"]["emoji"] == 3,
+           and gp["flow"]["bg"] in ("rgba(0, 0, 0, 0)", "rgb(242, 244, 246)") and gp["flow"]["color"] == "rgb(25, 31, 40)" and gp["flow"]["emoji"] == 3,
            {"steps": gp["steps"], "flow": gp["flow"]})
-        # v4.5.182 P1-17 ② — 사진·쿠폰 영역 같은 톤으로 통일(연노랑 → 연회색 #F2F4F6 + #191F28)
-        ok("[%s] [P1-17] 쿠폰·바코드 아이콘 박스 통일 톤 #F2F4F6 + #191F28 선" % tag,
-           gp["thumbBg"] == "rgb(242, 244, 246)" and gp["thumbColor"] == "rgb(25, 31, 40)",
-           {"bg": gp["thumbBg"], "color": gp["thumbColor"]})
-        ok("[%s] [P0-7] 선택 칩 3줄 = 연회색 #F2F4F6 + 차콜 #191F28 테두리 + 굵은 글씨 (먹통 0)" % tag,
-           len(gp["onChips"]) == 3 and all(c["bg"] == "rgb(242, 244, 246)" and c["color"] == "rgb(25, 31, 40)"
-                                           and c["bc"] == "rgb(25, 31, 40)" and int(c["fw"] or 0) >= 700 for c in gp["onChips"]),
+        ok("[%s] [v183] 쿠폰·바코드 정보 = #FFFBEB 틴트 + #191F28 선 아이콘" % tag,
+           gp["crowBg"] == "rgb(255, 251, 235)" and gp["thumbColor"] == "rgb(25, 31, 40)",
+           {"rowBg": gp["crowBg"], "thumbBg": gp["thumbBg"], "color": gp["thumbColor"]})
+        ok("[%s] [v183] 선택 칩 3개(쿠폰 종류·실물 상태·심부름비) = 차콜 #191F28 + 흰 글씨 #FFFFFF · 굵기 700" % tag,
+           len(gp["onChips"]) == 3 and all(c["bg"] == "rgb(25, 31, 40)" and c["color"] == "rgb(255, 255, 255)"
+                                           and int(c["fw"] or 0) >= 700 for c in gp["onChips"]),
            gp["onChips"])
+        gp_gap = pg.evaluate("""() => {
+          const b = document.getElementById('gp172-body'); if (b) b.scrollTop = b.scrollHeight;
+          const env = document.querySelector('#giftpick-modal .gp165-env');
+          const note = document.getElementById('gp172-note');
+          const foot = document.querySelector('#giftpick-modal .gp172-foot');
+          const go = document.getElementById('gp68-go');
+          const rb = (e) => e ? Math.round(e.getBoundingClientRect().bottom) : null;
+          const rt = (e) => e ? Math.round(e.getBoundingClientRect().top) : null;
+          return { envBottom: rb(env), noteBottom: rb(note), footTop: rt(foot), goTop: rt(go), bodyBottom: rb(b), scrollTop: b ? b.scrollTop : null };
+        }""")
+        ok("[%s] [v183] 하단 CTA 바 = 흰색 + 1px #E5E8EB + safe-area 여백 · 미개봉 봉투와 하단 버튼 사이 여백 확보(스크롤 끝)" % tag,
+           gp["footBg"] == "rgb(255, 255, 255)" and gp["footBorder"] == "rgb(229, 232, 235)"
+           and gp["go"] is not None and gp_gap["goTop"] is not None and gp_gap["envBottom"] is not None
+           and gp_gap["footTop"] - gp_gap["envBottom"] >= 40 and gp_gap["footTop"] - gp_gap["noteBottom"] >= 8,
+           {"footBg": gp["footBg"], "footBorder": gp["footBorder"], "footPb": gp["footPb"], "gap": gp_gap})
+        pg.evaluate("() => { const b = document.getElementById('gp172-body'); if (b) b.scrollTop = 0; }")
+        ok("[%s] [v183] 필수 동의 줄 = 테두리 없는 연회색 #F8FAFC 카드" % tag,
+           gp["consentBg"] == "rgb(248, 250, 252)" and gp["consentBorder"] == "0px",
+           {"bg": gp["consentBg"], "bw": gp["consentBorder"]})
         ok("[%s] [P0-3] 기프트픽 총액 안내 = 심부름비 + 안심이용료 500원" % tag,
            "심부름비" in gp["total"] and "안심이용료 500원" in gp["total"] and "총" in gp["total"]
            and gp["cta"].startswith("기프트픽 올리기 · ") and gp["cta"].strip().endswith("원"),

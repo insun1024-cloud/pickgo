@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# 픽런 배포 전 원클릭 검증 (v4.5.183) — 로컬 격리 실행 · SENTRY_DSN="" · 외부 서비스 무접촉
+#
+# 실행: bash tools/preflight.sh            (저장소 어디서나 OK)
+#        KEEP_GOING=1 bash tools/preflight.sh  (실패해도 끝까지 돌려 전체 결과를 볼 때)
+#
+# 순서
+#   1) tools/test_invariants.py        돈·보안 불변식 + 987/988 실브라우저
+#   2) tools/test_copy_lint.py         오타·금지어 린트
+#   3) tools/test_ocr_golden.py        OCR 파서 골든
+#   4) tools/test_pricing_golden.py    요금 계산 골든
+#   5) tools/test_placelabel_golden.py 장소 라벨 골든
+#   6) smoke_test.py                   배포 패키지 스모크(자체 5099 포트)
+#   7) 임시 로컬 서버(임의 포트 · 임시 DATA_DIR) 위에서
+#        tools/playwright_ui_lint.py        UI·터치·16px·개인번호 린트
+#        tools/playwright_regression_173.py 회귀 173
+#        (tests/snapshots/*.png 기준선이 있으면) tools/snapshot_diff.py 시각 회귀
+#
+# 로그: ${PREFLIGHT_LOG_DIR:-/tmp/pickrun_preflight_<시각>}/NN_*.log
+set -u
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT" || exit 1
+export SENTRY_DSN=""
+unset CLARITY_PROJECT_ID
+
+if [ -z "${PREFLIGHT_LOG_DIR:-}" ]; then
+  PREFLIGHT_LOG_DIR="/tmp/pickrun_preflight_$(date +%Y%m%d_%H%M%S)"
+fi
+mkdir -p "$PREFLIGHT_LOG_DIR"
+LOGDIR="$PREFLIGHT_LOG_DIR"
+KEEP_GOING="${KEEP_GOING:-0}"
+PY="${PYTHON:-python3}"
+
+PASS=0
+FAIL=0
+FAILED_LIST=""
+declare -a RESULTS=()
+
+run_step() {
+  local name="$1"; shift
+  local log="$LOGDIR/$(printf '%02d' $((PASS + FAIL + 1)))_${name}.log"
+  echo "── [$((PASS + FAIL + 1))] $name …"
+  "$@" >"$log" 2>&1
+  local rc=$?
+  if [ $rc -eq 0 ]; then
+    PASS=$((PASS + 1))
+    RESULTS+=("PASS  $name  ($(tail -n 1 "$log" | cut -c1-120))")
+    echo "   PASS  $name — $(tail -n 1 "$log" | cut -c1-140)"
+  else
+    FAIL=$((FAIL + 1))
+    FAILED_LIST="$FAILED_LIST $name"
+    RESULTS+=("FAIL  $name  → $log")
+    echo "   FAIL  $name (exit $rc) — $log"
+    echo "   ── 마지막 줄: $(tail -n 3 "$log" | tr '\n' ' ' | cut -c1-260)"
+    if [ "$KEEP_GOING" != "1" ]; then
+      summary
+      exit 1
+    fi
+  fi
+}
+
+summary() {
+  echo
+  echo "════════ 프리플라이트 결과 ($ROOT) ════════"
+  for r in "${RESULTS[@]}"; do echo "  $r"; done
+  echo "  ── PASS $PASS · FAIL $FAIL · 로그 $LOGDIR"
+}
+
+# ── 1~6: 서버 없이 도는 검사들 ─────────────────────────────────────────────
+run_step "test_invariants"      "$PY" tools/test_invariants.py
+run_step "test_copy_lint"       "$PY" tools/test_copy_lint.py
+run_step "test_ocr_golden"      "$PY" tools/test_ocr_golden.py
+run_step "test_pricing_golden"  "$PY" tools/test_pricing_golden.py
+run_step "test_placelabel_golden" "$PY" tools/test_placelabel_golden.py
+run_step "smoke_test"           "$PY" smoke_test.py
+
+# ── 7: 임시 로컬 서버 위에서 Playwright 검사 ────────────────────────────────
+BASE_URL="${PICKRUN_BASE:-}"
+SERVER_PID=""
+PF_PORT_FILE="$(mktemp /tmp/pf_port_XXXXXX)"
+if [ -z "$BASE_URL" ]; then
+  PF_PORT_FILE="$PF_PORT_FILE" "$PY" - <<'PY' >"$LOGDIR/local_server.log" 2>&1 &
+import os, socket, subprocess, sys, tempfile
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+env = dict(os.environ)
+env["DATA_DIR"] = tempfile.mkdtemp(prefix="pr183-preflight-")
+env["PORT"] = str(port)
+env["SENTRY_DSN"] = ""
+env.pop("CLARITY_PROJECT_ID", None)
+with open(os.environ["PF_PORT_FILE"], "w") as f:
+    f.write(str(port))
+p = subprocess.Popen([sys.executable, "app.py"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+p.wait()
+PY
+  SERVER_PID=$!
+  for _ in $(seq 1 100); do
+    if [ -s "$PF_PORT_FILE" ]; then break; fi
+    sleep 0.3
+  done
+  PORT_NUM="$(cat "$PF_PORT_FILE" 2>/dev/null || true)"
+  if [ -n "$PORT_NUM" ]; then BASE_URL="http://127.0.0.1:$PORT_NUM"; fi
+  # 헬스체크 대기
+  for _ in $(seq 1 100); do
+    if "$PY" -c "import urllib.request,sys; urllib.request.urlopen('${BASE_URL}/healthz', timeout=2).read()" >/dev/null 2>&1; then break; fi
+    sleep 0.4
+  done
+fi
+
+cleanup() {
+  if [ -n "$SERVER_PID" ]; then
+    kill "$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
+  rm -f "$PF_PORT_FILE"
+}
+trap cleanup EXIT
+
+if [ -z "$BASE_URL" ]; then
+  echo "   FAIL  로컬 임시 서버를 띄우지 못했어요 — $LOGDIR/local_server.log"
+  FAIL=$((FAIL + 1))
+  FAILED_LIST="$FAILED_LIST local_server"
+else
+  export PICKRUN_BASE="$BASE_URL"
+  echo "── 로컬 임시 서버: $PICKRUN_BASE"
+  run_step "playwright_ui_lint"      "$PY" tools/playwright_ui_lint.py
+  run_step "playwright_regression_173" "$PY" tools/playwright_regression_173.py
+  if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
+    run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
+  fi
+fi
+
+cleanup
+trap - EXIT
+
+summary
+if [ "$FAIL" -ne 0 ]; then
+  echo "실패:$FAILED_LIST"
+  exit 1
+fi
+echo "전체 통과 — 배포 가능."
+exit 0

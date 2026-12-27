@@ -138,6 +138,40 @@ MODE_BAR_JS = r"""() => {
   return { ok: true, h: Math.round(r.height), w: Math.round(r.width), x: Math.round(r.x), btns: btns };
 }"""
 
+# v4.5.183 — 지도 1줄 필터: [이동수단 ▾](#m46-mode) + 반경 5칸(.bp-presets) 한 줄 · 상단 mode-bar 제거
+FILTER183_JS = r"""() => {
+  const row = document.getElementById('m46-filter-row');
+  const mode = document.getElementById('m46-mode');
+  const presets = row ? row.querySelector('.bp-presets') : null;
+  const bar = document.getElementById('m46-mode-bar');
+  if (!row || !mode || !presets) return { ok: false, err: 'no-filter-row' };
+  const rr = row.getBoundingClientRect();
+  const mr = mode.getBoundingClientRect(); const mcs = getComputedStyle(mode);
+  const btns = [...presets.querySelectorAll('button')].map(b => {
+    const br = b.getBoundingClientRect(); const cs = getComputedStyle(b);
+    return { t: b.textContent.trim(), h: Math.round(br.height), w: Math.round(br.width), y: Math.round(br.top), sw: b.scrollWidth, cw: b.clientWidth, on: b.classList.contains('active'), bg: cs.backgroundColor, color: cs.color };
+  });
+  const pr = presets.getBoundingClientRect();
+  const barVis = !!(bar && getComputedStyle(bar).display !== 'none' && bar.getBoundingClientRect().height > 2);
+  return { ok: true, rowH: Math.round(rr.height), rowW: Math.round(rr.width), rowTop: Math.round(rr.top),
+           mode: { t: (mode.innerText || '').trim(), h: Math.round(mr.height), w: Math.round(mr.width), bg: mcs.backgroundColor, color: getComputedStyle(mode.querySelector('span') || mode).color, aria: mode.getAttribute('aria-label') || '' },
+           presets: { w: Math.round(pr.width), h: Math.round(pr.height), y: Math.round(pr.top) },
+           btns: btns, barVis: barVis, oneLine: (mode.getBoundingClientRect().top + mode.getBoundingClientRect().height / 2) > pr.top && (mode.getBoundingClientRect().top < pr.bottom) };
+}"""
+
+FILTER183_POP_JS = r"""() => {
+  const pop = document.getElementById('m46-mode-pop');
+  if (!pop) return { ok: false, err: 'no-pop' };
+  const cs = getComputedStyle(pop);
+  const r = pop.getBoundingClientRect();
+  const items = [...pop.querySelectorAll('button')].map(b => ({ m: b.getAttribute('data-m') || '', t: (b.innerText || '').trim(), on: b.classList.contains('on'), bg: getComputedStyle(b).backgroundColor, color: getComputedStyle(b).color, h: Math.round(b.getBoundingClientRect().height) }));
+  const btn = document.getElementById('m46-mode');
+  const br = btn ? btn.getBoundingClientRect() : null;
+  return { ok: true, vis: cs.display !== 'none' && r.height > 2, w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top),
+           inView: r.left >= 0 && r.right <= (window.innerWidth || 390) + 1 && r.top >= 0 && r.bottom <= (window.innerHeight || 800) + 1,
+           items: items, expanded: btn ? btn.getAttribute('aria-expanded') : '', nearBtn: !!(br && Math.abs(r.top - br.bottom) < 120) };
+}"""
+
 
 # ══════════════════ v4.5.179 추가 규칙 (18) ══════════════════
 V179_SCAN_JS = r"""() => {
@@ -241,13 +275,32 @@ def run_viewport(p, w, h, tag):
         pg.evaluate("() => { try { switchTab('map'); } catch (e) {} }")
         pg.wait_for_timeout(3000)
         scan_inputs(pg, "map", collected)
-        mb = pg.evaluate(MODE_BAR_JS)
-        # v4.5.182 실폰 986 — 이동수단 칩: 지도 상단 검색창 바로 아래 1줄(가로 스크롤) · 32px · 활성 #191F28/흰글씨 · 비활성 흰 알약
-        ok("[%s] 이동수단 가로 1줄 칩 바 — 32px · 5칸 · 활성 #191F28 흰글씨 · 비활성 흰 알약 · 잘림 0" % tag,
-           mb.get("ok") and mb.get("h") == 32 and len(mb.get("btns", [])) == 5 and all(x["sw"] <= x["cw"] + 1 and x["h"] == 32 for x in mb["btns"])
-           and mb["btns"][0]["on"] and mb["btns"][0]["bg"] == "rgb(25, 31, 40)" and mb["btns"][0]["color"] == "rgb(255, 255, 255)"
-           and all(x["bg"] == "rgb(255, 255, 255)" for x in mb["btns"][1:]),
-           {"h": mb.get("h"), "btns": [(x["t"], x["w"], x["sw"], x["cw"]) for x in mb.get("btns", [])]})
+        mb = pg.evaluate(FILTER183_JS)
+        # v4.5.183 — 지도 1줄 필터: [이동수단 ▾] 차콜 버튼 + 반경 5칸(200m·300m·500m·1km·2km) 한 줄 · 줄바꿈/잘림 0 · 상단 mode-bar 제거
+        ok("[%s] 지도 1줄 필터 — [이동수단 ▾] 차콜 버튼(#191F28 흰글씨) + 반경 5칸 한 줄 · 34px · 잘림 0 · 상단 mode-bar 제거" % tag,
+           mb.get("ok") and not mb.get("barVis") and mb.get("mode", {}).get("bg") == "rgb(25, 31, 40)"
+           and mb["mode"].get("color") == "rgb(255, 255, 255)" and mb["mode"].get("h") == 34 and mb["mode"].get("t") in ("도보", "자전거", "오토바이", "자동차", "대중교통")
+           and len(mb.get("btns", [])) == 5 and all(x["sw"] <= x["cw"] + 1 and x["h"] == 28 for x in mb["btns"])
+           and len(set(x["y"] for x in mb["btns"])) == 1 and mb["oneLine"]
+           and sum(1 for x in mb["btns"] if x["on"]) == 1 and [x["t"] for x in mb["btns"]] == ["200m", "300m", "500m", "1km", "2km"]
+           and any(x["on"] and x["bg"] == "rgb(255, 255, 255)" and x["color"] == "rgb(25, 31, 40)" for x in mb["btns"]),
+           {"rowH": mb.get("rowH"), "mode": mb.get("mode"), "btns": [(x["t"], x["w"], x["sw"], x["cw"], x["y"], x["on"], x["bg"]) for x in mb.get("btns", [])]})
+        # v4.5.183 — [이동수단 ▾] 눌러 팝오버 열림: 도보·대중교통·자전거·오토바이·자동차 순서 · 화면 안 · 선택 차콜/노란 ✓
+        try:
+            pg.evaluate("() => { try { toggleMapModePop94(); } catch (e) {} }")
+            pg.wait_for_timeout(350)
+            pop = pg.evaluate(FILTER183_POP_JS)
+            ok("[%s] 이동수단 팝오버 — 도보·대중교통·자전거·오토바이·자동차 5개 순서 · 화면 안 · 선택 항목 #191F28 흰글씨 · aria-expanded" % tag,
+               pop.get("ok") and pop.get("vis") and pop.get("inView") and pop.get("expanded") == "true"
+               and [x["m"] for x in pop.get("items", [])] == ["walk", "transit", "bike", "moto", "car"]
+               and [x["t"] for x in pop.get("items", [])] == ["도보", "대중교통", "자전거", "오토바이", "자동차"]
+               and all(x["h"] == 40 for x in pop.get("items", [])) and sum(1 for x in pop.get("items", []) if x["on"]) == 1
+               and any(x["on"] and x["bg"] == "rgb(25, 31, 40)" and x["color"] == "rgb(255, 255, 255)" for x in pop.get("items", [])),
+               {"vis": pop.get("vis"), "inView": pop.get("inView"), "w": pop.get("w"), "h": pop.get("h"), "items": [(x["m"], x["t"], x["on"], x["bg"]) for x in pop.get("items", [])]})
+            pg.evaluate("() => { try { toggleMapModePop94(); } catch (e) {} }")
+            pg.wait_for_timeout(250)
+        except Exception as e2:
+            ok("[%s] 이동수단 팝오버 열림" % tag, False, str(e2)[:140])
         pg.evaluate("() => { try { switchTab('request'); } catch (e) {} }")
         pg.wait_for_timeout(500)
         pg.evaluate("() => { try { w79GoStep(2); } catch (e) {} }")
@@ -410,7 +463,11 @@ def run_v179_rules(p, w, h, tag):
     pg2.wait_for_timeout(2500)
     d = pg2.evaluate(V179_DEFAULT_JS)
     ok("[%s] v179 기본 화면 = 예시·배지·토글 숨김 (v594-hide-ex)" % tag, d["hide"] and not d["toggle"] and d["exVis"] == 0 and not d["showsEx"] and d["cards"] == 0, d)
-    ok("[%s] v179 기프트픽 하단 CTA safe-area (max 16px, env)" % tag, "env(safe-area-inset-bottom" in (d["footPad"] or "") and "max(16px" in (d["footPad"] or "").replace(" ", ""), (d["footPad"] or "")[:120])
+    _fp = (d["footPad"] or "").replace(" ", "")
+    _fpu = _fp.upper()
+    ok("[%s] v183 기프트픽 하단 CTA 바 safe-area (calc(14px + env(safe-area-inset-bottom)) · 흰색 · 1px #E5E8EB)" % tag,
+       "env(safe-area-inset-bottom" in _fp and ("calc(14px" in _fp or "max(16px" in _fp)
+       and ("RGB(229,232,235)" in _fpu or "#E5E8EB" in _fpu) and ("RGB(255,255,255)" in _fpu or "#FFFFFF" in _fpu), (d["footPad"] or "")[:160])
     ctx2.close()
     b.close()
 

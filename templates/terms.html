@@ -100,7 +100,7 @@
     <img src="/static/logo.png?v=4549" alt="픽런 로고">
     <div>
       <div class="t">{% if doc_title %}{{ doc_title }}{% else %}픽런 PickRun{% endif %}</div>
-      <div class="s">{% if doc_title %}픽런(PickRun) · {% endif %}약관 · 개인정보 · 운영정책 v{{ terms_version }}</div>
+      <div class="s">{% if doc_kind == 'privacy' %}픽런(PickRun) · 개인정보처리방침 v{{ terms_version }} · 시행일 {{ terms_effective_date }}{% elif doc_title %}픽런(PickRun) · {{ doc_title }}{% if terms_version %} v{{ terms_version }}{% endif %}{% else %}픽런(PickRun) · 약관 · 개인정보 · 운영정책 v{{ terms_version }}{% endif %}</div>
     </div>
     <a href="/">앱으로 돌아가기</a>
     {% if doc_title %}<a href="/terms" style="margin-left:8px;">이용약관</a>{% endif %}

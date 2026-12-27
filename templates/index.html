@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="stylesheet" href="/static/app.v45182.css?v=45182b">
-<link rel="preload" as="script" href="/static/app.v45182.js?v=45182b">
+<link rel="stylesheet" href="/static/app.v45183.css?v=45183">
+<link rel="preload" as="script" href="/static/app.v45183.js?v=45183">
 <!--p147:0-->
 <meta name="description" content="가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽런(PickRun). 픽하고 바로 달려, 총 3,900원부터(심부름비 3,400원 + 안심이용료 500원).">
 <meta name="theme-color" content="#FFFFFF">
@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45182b">
+<link rel="manifest" href="/manifest.json?v=45183">
 
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45182b" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45182b">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45182b">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45182b">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45183" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45183">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45183">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45183">
 
-<link rel="preload" as="image" href="/static/logo.svg?v=45182b" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45183" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
@@ -31,7 +31,7 @@
 <script>window.PR_KAKAO_KEY = "";{% if policy_json %}window.PR_POLICY = {{ policy_json|safe }};window.PR_TERMS_VERSION = "{{ terms_version }}";{% endif %}</script>
 {% endif %}
 {% if clarity_project_id %}
-<!-- v4.5.182 Microsoft Clarity — 분석·통계 쿠키에 동의한 경우에만 실행(동의 전 clarity.ms 미호출, 기본 OFF).
+<!-- v4.5.183 Microsoft Clarity — 분석·통계 쿠키에 동의한 경우에만 실행(동의 전 clarity.ms 미호출, 기본 OFF).
      localhost·127.0.0.1·::1·0.0.0.0·*.local 에서는 스크립트를 아예 불러오지 않습니다. -->
 <script>window.__prClarityTag="{{ clarity_project_id }}";window.__prClarityOn=function(){try{if(window.__prClarityLoaded)return;var h=(location.hostname||"").toLowerCase();if(!h||h==="localhost"||h==="0.0.0.0"||h==="::1"||h==="[::1]"||h.slice(-6)===".local"||h.indexOf("127.")===0)return;window.__prClarityLoaded=1;var c=window,d=document;c.clarity=c.clarity||function(){(c.clarity.q=c.clarity.q||[]).push(arguments)};var t=d.createElement("script");t.async=1;t.src="https://www.clarity.ms/tag/"+window.__prClarityTag;var y=d.getElementsByTagName("script")[0];if(y&&y.parentNode)y.parentNode.insertBefore(t,y);}catch(e){}};try{if(localStorage.getItem("pickrun_consent_stat")==="1")window.__prClarityOn();}catch(e){}</script>
 {% endif %}
@@ -43,8 +43,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 총 3,900원부터(심부름비 3,400원 + 안심이용료 500원), 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45182b">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45182b">
+<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45183">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45183">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -53,7 +53,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta name="twitter:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 총 3,900원부터(심부름비 3,400원 + 안심이용료 500원), 픽러너가 문 앞까지 안전하게 전해요.">
-<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45182b">
+<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45183">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -80,7 +80,7 @@
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       
-      <img src="/static/logo.svg?v=45182b" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45183" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -217,7 +217,7 @@
       <div class="brand">
         
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45182b" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45183" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             
@@ -285,7 +285,7 @@
        기능이 겹쳐 첫 화면만 좁아지던 자리입니다. switchRole()은 DOM이 없어도 안전하게 동작합니다. -->
 
   <main class="app-main" id="app-main">
-    <!-- v4.5.182 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
+    <!-- v4.5.183 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
     <div class="ptr" id="ptr" aria-hidden="true">
       <svg class="ptr-spin" id="ptr-spin" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
         <line class="ptr-sp" x1="12.00" y1="2.50" x2="12.00" y2="6.40" style="--i:0"/>
@@ -328,26 +328,26 @@
           
           <div class="kr-one" id="kr-one" role="group" aria-label="가는 길 정하기">
             <div class="kro-row kro-row-from">
-              <i class="krd74 from" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pr91-dot-from"/></svg></i>
-              <span class="kro-k">출발</span>
-              <button type="button" class="kro-from" onclick="krBarTap('from')" aria-label="출발지 바꾸기">
-                <span id="kr-one-from">현위치</span>
-                
-                <span class="kr-now73 hidden" id="kr-one-from-now">현재 위치</span>
-              </button>
-              
-                            <button type="button" class="pr-dong-chip" id="pr-dong-btn" onclick="event.stopPropagation();prDongOpen145()" aria-haspopup="dialog" aria-label="내 동네 2곳 빠른 전환"><span class="pd-t" id="pr-dong-btn-t">동네</span></button>
-              <button type="button" class="kro-ic kro-aim66" id="kro-gps" onclick="event.stopPropagation();prAim66Tap('rfrom', this)" aria-label="현재 위치로 맞추기" title="현재 위치로 맞추기"><svg class="ico74" aria-hidden="true"><use href="#pr75-compass"/></svg></button>
-              <button type="button" class="kro-swap" onclick="flipCommute()" aria-label="출발지와 도착지 뒤집기"><svg class="ico74" aria-hidden="true"><use href="#pr75-swap"/></svg></button>
+<i class="krd74 from" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pr91-dot-from"/></svg></i>
+<span class="kro-k">출발</span>
+<button type="button" class="kro-from" onclick="krBarTap('from')" aria-label="출발지 바꾸기">
+<span id="kr-one-from">현위치</span>
+
+<span class="kr-now73 hidden" id="kr-one-from-now">현재 위치</span>
+</button>
+
+<button type="button" class="pr-dong-chip" id="pr-dong-btn" onclick="event.stopPropagation();prDongOpen145()" aria-haspopup="dialog" aria-label="내 동네 2곳 빠른 전환"><span class="pd-t" id="pr-dong-btn-t">동네</span></button>
+<button type="button" class="kro-ic kro-aim66" id="kro-gps" onclick="event.stopPropagation();prAim66Tap('rfrom', this)" aria-label="현재 위치로 맞추기" title="현재 위치로 맞추기"><svg class="ico74" aria-hidden="true"><use href="#pr75-compass"/></svg></button>
+<button type="button" class="kro-swap" onclick="flipCommute()" aria-label="출발지와 도착지 뒤집기"><svg class="ico74" aria-hidden="true"><use href="#pr75-swap"/></svg></button>
             </div>
             <i class="v179-arrow" aria-hidden="true">→</i>
             <div class="kro-row kro-row-to">
-              <i class="krd74 to" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pr91-pin-to"/></svg></i>
-              <span class="kro-k">도착</span>
-              <button type="button" class="kro-to" onclick="krBarTap('to')" aria-label="도착지 검색">
-                <span id="kr-one-to" class="is-empty">도착지 검색</span>
-              </button>
-              <button type="button" class="kro-ic kro-search" onclick="event.stopPropagation();krBarTap('to')" aria-label="도착지 검색 열기"><svg class="ico74" aria-hidden="true"><use href="#pr75-search"/></svg></button>
+<i class="krd74 to" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pr91-pin-to"/></svg></i>
+<span class="kro-k">도착</span>
+<button type="button" class="kro-to" onclick="krBarTap('to')" aria-label="도착지 검색">
+<span id="kr-one-to" class="is-empty">도착지 검색</span>
+</button>
+<button type="button" class="kro-ic kro-search" onclick="event.stopPropagation();krBarTap('to')" aria-label="도착지 검색 열기"><svg class="ico74" aria-hidden="true"><use href="#pr75-search"/></svg></button>
             </div>
           </div>
           
@@ -360,12 +360,12 @@
           <div class="kr-bar" id="kr-bar" aria-hidden="true">
             <span class="kr-dots" aria-hidden="true"><i class="krd from"></i><i class="krd-line"></i><i class="krd to"></i></span>
             <div class="kr-cols">
-              <button type="button" class="kr-line" onclick="krBarTap('from')" aria-label="출발지 바꾸기">
-                <span class="kr-k">현위치</span><b id="kr-from">내 위치</b><span class="kr-mode" id="kr-mode">도보</span>
-              </button>
-              <button type="button" class="kr-line" onclick="krBarTap('to')" aria-label="도착지 검색">
-                <span class="kr-k">도착</span><span class="kr-path"><span class="kr-to is-empty" id="kr-to">어디로 갈까요?</span></span>
-              </button>
+<button type="button" class="kr-line" onclick="krBarTap('from')" aria-label="출발지 바꾸기">
+<span class="kr-k">현위치</span><b id="kr-from">내 위치</b><span class="kr-mode" id="kr-mode">도보</span>
+</button>
+<button type="button" class="kr-line" onclick="krBarTap('to')" aria-label="도착지 검색">
+<span class="kr-k">도착</span><span class="kr-path"><span class="kr-to is-empty" id="kr-to">어디로 갈까요?</span></span>
+</button>
             </div>
             <button type="button" class="kr-flip" id="kr-flip" onclick="flipCommute()" aria-label="출발·도착 방향 뒤집기"><svg class="ico74" aria-hidden="true"><use href="#pr75-swap"/></svg></button>
           </div>
@@ -378,25 +378,25 @@
             <div class="kr-edit-main">
             <span class="kr-edit-rail" aria-hidden="true"><i class="krd from"></i><i class="krd-line"></i><i class="krd to"></i></span>
             <span class="kr-edit-rows">
-              <button type="button" class="kr-fld" onclick="openAddrFull('rfrom')" aria-label="출발지 바꾸기">
-                <span class="kr-k">출발</span><b id="kr-edit-from">내 위치</b>
-                
-                <span class="kr-now73 hidden" id="kr-edit-from-now">현재 위치</span>
-              </button>
-              <button type="button" class="kr-fld" onclick="openAddrFull('rto')" aria-label="도착지 바꾸기">
-                <span class="kr-k">도착</span><b id="kr-edit-to">어디로 갈까요?</b>
-              </button>
+<button type="button" class="kr-fld" onclick="openAddrFull('rfrom')" aria-label="출발지 바꾸기">
+<span class="kr-k">출발</span><b id="kr-edit-from">내 위치</b>
+
+<span class="kr-now73 hidden" id="kr-edit-from-now">현재 위치</span>
+</button>
+<button type="button" class="kr-fld" onclick="openAddrFull('rto')" aria-label="도착지 바꾸기">
+<span class="kr-k">도착</span><b id="kr-edit-to">어디로 갈까요?</b>
+</button>
             </span>
             <button type="button" class="kr-flip" onclick="flipCommute()" aria-label="출발·도착 방향 뒤집기"><svg class="ico74" aria-hidden="true"><use href="#pr75-swap"/></svg></button>
             </div>
             
             <button type="button" class="pub-route-row" id="pub-route-row" onclick="togglePublicRoute()">
-              <span class="pr-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg></span>
-              <span class="pr-body">
-                <b>내가 가는 길 공개 (오늘만)</b>
-                <span id="pub-route-sub">켜면 동네 단위로만 보여요 · 상세 주소 비공개</span>
-              </span>
-              <span class="switch" id="pub-route-switch" role="switch" aria-checked="false"></span>
+<span class="pr-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-megaphone"/></svg></span>
+<span class="pr-body">
+<b>내가 가는 길 공개 (오늘만)</b>
+<span id="pub-route-sub">켜면 동네 단위로만 보여요 · 상세 주소 비공개</span>
+</span>
+<span class="switch" id="pub-route-switch" role="switch" aria-checked="false"></span>
             </button>
           </div>
         </div>
@@ -442,12 +442,12 @@
             <ol class="cp-list" id="course-list"></ol>
             
             <button type="button" class="cp-ai" id="course-ai-btn" onclick="optimizeCourseOrder()" aria-label="AI가 동선에 맞춰 코스 순서를 정리">
-              <svg class="duo ic" aria-hidden="true"><use href="#du-spark"/></svg>AI 최적 순서
+<svg class="duo ic" aria-hidden="true"><use href="#du-spark"/></svg>AI 최적 순서
             </button>
             <div class="cp-hint">↑↓로 순서 변경 · 출발 후 추가 불가</div>
             <div class="cp-stats">
-              <span class="cp-time" id="course-time"><span class="cp-k">도보 약 </span><b class="cp-v">0분</b></span>
-              <span class="cp-earn" id="course-earn"><span class="cp-k">0건 · </span><b class="cp-v">0원</b></span>
+<span class="cp-time" id="course-time"><span class="cp-k">도보 약 </span><b class="cp-v">0분</b></span>
+<span class="cp-earn" id="course-earn"><span class="cp-k">0건 · </span><b class="cp-v">0원</b></span>
             </div>
             <div class="cp-mode-estimates" id="course-mode-estimates"></div>
             <button type="button" class="btn btn-primary cp-start" id="course-start-btn" onclick="askDepartCourse()">픽 출발! (0건)</button>
@@ -559,165 +559,165 @@
             
             <div class="map-zoom" id="map-zoom">
             <svg class="map-svg" viewBox="0 0 360 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <defs>
-                <linearGradient id="mapLand" x1="0" y1="0" x2="0.6" y2="1">
-                  <stop offset="0%" stop-color="#F4F5F7"/>
-                  <stop offset="60%" stop-color="#F0F2F4"/>
-                  <stop offset="100%" stop-color="#EDEFF2"/>
-                </linearGradient>
-                <linearGradient id="mapWater" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#E2E9F0"/>
-                  <stop offset="100%" stop-color="#D5DFE8"/>
-                </linearGradient>
-                <linearGradient id="mapPark" x1="0" y1="0" x2="0.4" y2="1">
-                  <stop offset="0%" stop-color="#E9ECE8"/>
-                  <stop offset="100%" stop-color="#DFE4DC"/>
-                </linearGradient>
-              </defs>
+<defs>
+<linearGradient id="mapLand" x1="0" y1="0" x2="0.6" y2="1">
+<stop offset="0%" stop-color="#F4F5F7"/>
+<stop offset="60%" stop-color="#F0F2F4"/>
+<stop offset="100%" stop-color="#EDEFF2"/>
+</linearGradient>
+<linearGradient id="mapWater" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#E2E9F0"/>
+<stop offset="100%" stop-color="#D5DFE8"/>
+</linearGradient>
+<linearGradient id="mapPark" x1="0" y1="0" x2="0.4" y2="1">
+<stop offset="0%" stop-color="#E9ECE8"/>
+<stop offset="100%" stop-color="#DFE4DC"/>
+</linearGradient>
+</defs>
 
-              
-              <rect width="360" height="340" fill="url(#mapLand)"/>
 
-              
-              <g fill="#E8EBEE" opacity="0.55">
-                <path d="M14 16 q52 -10 68 12 q10 22 -8 34 q-42 12 -60 -6 q-12 -22 0 -40 Z"/>
-                <path d="M26 96 q40 -8 56 10 q10 20 -6 34 q-34 10 -50 -8 q-10 -20 0 -36 Z"/>
-                <path d="M150 40 q26 -8 36 8 q6 16 -8 24 q-24 6 -32 -8 q-6 -14 4 -24 Z"/>
-                <path d="M118 168 q34 -6 48 12 q8 18 -8 30 q-32 8 -44 -10 q-6 -18 4 -32 Z"/>
-                <path d="M236 96 q44 -10 60 16 q10 34 -6 62 q-8 26 -34 24 q-30 -4 -34 -34 q-4 -40 14 -68 Z"/>
-                <path d="M276 214 q26 -8 40 8 q8 16 -6 26 q-26 8 -38 -8 q-4 -16 4 -26 Z"/>
-              </g>
+<rect width="360" height="340" fill="url(#mapLand)"/>
 
-              
-              <g fill="url(#mapPark)">
-                <path d="M118 34 q26 -14 44 4 q12 20 -10 30 q-30 10 -42 -8 q-6 -16 8 -26 Z"/>
-                <ellipse cx="72" cy="78" rx="16" ry="8.4"/>
-                <ellipse cx="162" cy="64" rx="14" ry="8"/>
-                <ellipse cx="128" cy="102" rx="10" ry="6"/>
-                <path d="M198 148 q22 -16 40 2 q12 20 -6 32 q-26 10 -38 -12 q-5 -14 4 -22 Z"/>
-                <ellipse cx="96" cy="256" rx="24" ry="9"/>
-                <ellipse cx="274" cy="122" rx="19" ry="12"/>
-              </g>
 
-              
-              <path d="M4 64 C 20 60 30 68 38 78 C 46 88 58 92 70 88 C 82 84 93 86 101 94"
-                    fill="none" stroke="#DFE7EF" stroke-width="5" stroke-linecap="round"/>
-              <path d="M4 64 C 20 60 30 68 38 78 C 46 88 58 92 70 88 C 82 84 93 86 101 94"
-                    fill="none" stroke="#CED9E3" stroke-width="1.4" stroke-linecap="round"/>
+<g fill="#E8EBEE" opacity="0.55">
+<path d="M14 16 q52 -10 68 12 q10 22 -8 34 q-42 12 -60 -6 q-12 -22 0 -40 Z"/>
+<path d="M26 96 q40 -8 56 10 q10 20 -6 34 q-34 10 -50 -8 q-10 -20 0 -36 Z"/>
+<path d="M150 40 q26 -8 36 8 q6 16 -8 24 q-24 6 -32 -8 q-6 -14 4 -24 Z"/>
+<path d="M118 168 q34 -6 48 12 q8 18 -8 30 q-32 8 -44 -10 q-6 -18 4 -32 Z"/>
+<path d="M236 96 q44 -10 60 16 q10 34 -6 62 q-8 26 -34 24 q-30 -4 -34 -34 q-4 -40 14 -68 Z"/>
+<path d="M276 214 q26 -8 40 8 q8 16 -6 26 q-26 8 -38 -8 q-4 -16 4 -26 Z"/>
+</g>
 
-              
-              <ellipse cx="274" cy="122" rx="12" ry="7.4" fill="#DFE7EF"/>
 
-              
-              <path d="M-12 322 C 40 306 90 300 140 306 C 190 312 226 296 268 284 C 306 274 340 268 372 266 L 372 352 L -12 352 Z"
-                    fill="url(#mapWater)"/>
-              <path d="M-12 322 C 40 306 90 300 140 306 C 190 312 226 296 268 284 C 306 274 340 268 372 266"
-                    fill="none" stroke="#CED9E3" stroke-width="1.4"/>
-              <ellipse cx="306" cy="322" rx="17" ry="6" fill="#E4E9E3" opacity="0.9"/>
+<g fill="url(#mapPark)">
+<path d="M118 34 q26 -14 44 4 q12 20 -10 30 q-30 10 -42 -8 q-6 -16 8 -26 Z"/>
+<ellipse cx="72" cy="78" rx="16" ry="8.4"/>
+<ellipse cx="162" cy="64" rx="14" ry="8"/>
+<ellipse cx="128" cy="102" rx="10" ry="6"/>
+<path d="M198 148 q22 -16 40 2 q12 20 -6 32 q-26 10 -38 -12 q-5 -14 4 -22 Z"/>
+<ellipse cx="96" cy="256" rx="24" ry="9"/>
+<ellipse cx="274" cy="122" rx="19" ry="12"/>
+</g>
 
-              
-              <path d="M-12 314 C 40 298 90 292 140 298 C 190 304 226 288 268 276 C 306 266 340 260 372 258"
-                    fill="none" stroke="#C7D0C6" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.85"/>
 
-              
-              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <g stroke="#E4E8EC" stroke-width="8.4">
-                  <path d="M118 -12 L110 50 L100 110 L120 160 L150 205 L150 240 L142 300"/>
-                  <path d="M-12 74 L80 68 L160 78 L240 66 L372 72"/>
-                  <path d="M-12 108 L70 112 L140 124 L220 116 L372 122"/>
-                  <path d="M-12 168 L80 176 L160 186 L240 172 L372 180"/>
-                  <path d="M-12 232 L70 240 L150 250 L240 236 L372 244"/>
-                  <path d="M236 -12 L244 70 L252 150 L258 230 L262 300"/>
-                </g>
-                <g stroke="#FFFFFF" stroke-width="5.8">
-                  <path d="M118 -12 L110 50 L100 110 L120 160 L150 205 L150 240 L142 300"/>
-                  <path d="M-12 74 L80 68 L160 78 L240 66 L372 72"/>
-                  <path d="M-12 108 L70 112 L140 124 L220 116 L372 122"/>
-                  <path d="M-12 168 L80 176 L160 186 L240 172 L372 180"/>
-                  <path d="M-12 232 L70 240 L150 250 L240 236 L372 244"/>
-                  <path d="M236 -12 L244 70 L252 150 L258 230 L262 300"/>
-                </g>
-                <g stroke="#FBFCFD" stroke-width="2.6">
-                  <path d="M40 74 L44 112 L52 130 L60 168"/>
-                  <path d="M160 78 L166 124 L176 168 L186 232"/>
-                  <path d="M252 70 L268 66 L300 72"/>
-                  <path d="M252 150 L290 146 L320 152"/>
-                  <path d="M70 176 L96 200 L120 216"/>
-                  <path d="M220 116 L232 168 L258 230"/>
-                  <path d="M20 40 L56 44 L92 40"/>
-                  <path d="M84 96 L120 100 L152 96"/>
-                  <path d="M30 140 L64 146 L96 142"/>
-                  <path d="M190 196 L224 200 L252 196"/>
-                  <path d="M276 40 L300 36 L330 42"/>
-                  <path d="M286 96 L312 100"/>
-                  <path d="M290 190 L320 194"/>
-                  <path d="M96 284 L120 290"/>
-                </g>
-              </g>
+<path d="M4 64 C 20 60 30 68 38 78 C 46 88 58 92 70 88 C 82 84 93 86 101 94"
+fill="none" stroke="#DFE7EF" stroke-width="5" stroke-linecap="round"/>
+<path d="M4 64 C 20 60 30 68 38 78 C 46 88 58 92 70 88 C 82 84 93 86 101 94"
+fill="none" stroke="#CED9E3" stroke-width="1.4" stroke-linecap="round"/>
 
-              
-              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M44 84 L106 62 L96 126 L150 136 L152 190 L186 222 L128 266"
-                      stroke="#FFFFFF" stroke-width="6"/>
-                <path d="M44 84 L106 62 L96 126 L150 136 L152 190 L186 222 L128 266"
-                      stroke="#FEBC0B" stroke-width="2.8"/>
-              </g>
-              <g fill="#FFFFFF" stroke="#FEBC0B" stroke-width="2.1">
-                <circle cx="44" cy="84" r="3.7"/>
-                <circle cx="106" cy="62" r="3.7"/>
-                <circle cx="96" cy="126" r="3.7"/>
-                <circle cx="150" cy="136" r="3.7"/>
-                <circle cx="152" cy="190" r="3.7"/>
-                <circle cx="186" cy="222" r="3.7"/>
-                <circle cx="128" cy="266" r="3.7"/>
-              </g>
-              <g font-size="7.4" font-weight="800" fill="#8F6200">
-                <text x="38" y="87" text-anchor="end">구래</text>
-                <text x="111" y="60">마산</text>
-                <text x="90" y="129" text-anchor="end">장기</text>
-                <text x="155" y="139">운양</text>
-                <text x="158" y="193">걸포북변</text>
-                <text x="192" y="225">사우</text>
-                <text x="122" y="269" text-anchor="end">풍무</text>
-              </g>
 
-              
-              <g fill="#6B7684" font-size="8.4" font-weight="800" letter-spacing="0.2" opacity="0.95">
-                <text x="44" y="152">장기동</text>
-                <text x="10" y="106">구래동</text>
-                <text x="168" y="112">운양동</text>
-                <text x="112" y="44">마산동</text>
-                <text x="104" y="198">걸포동</text>
-                <text x="196" y="254">사우동</text>
-                <text x="86" y="284">풍무동</text>
-                <text x="268" y="170">검단</text>
-                <text x="302" y="238">서해구</text>
-              </g>
-              <g font-size="8.2" font-weight="800" fill="#B4BCC5" letter-spacing="1.3" opacity="0.8">
-                <text x="20" y="26">김포 한강신도시</text>
-                <text x="226" y="92">인천 검단신도시</text>
-                <text x="252" y="304" font-size="12" letter-spacing="3.4" fill="#AEBAC6" transform="rotate(-4 252 304)">한강</text>
-              </g>
+<ellipse cx="274" cy="122" rx="12" ry="7.4" fill="#DFE7EF"/>
 
-              
-              <g stroke="#FBFCFD" stroke-width="5.4" stroke-linecap="round">
-                <path d="M142 300 L152 336"/>
-              </g>
-              <g stroke="#DDE3E9" stroke-width="1.2" stroke-linecap="round">
-                <path d="M138.8 300 L148.8 336"/>
-                <path d="M145.2 300 L155.2 336"/>
-              </g>
 
-              
-              <g id="map-boundary-layer"></g>
-              <g id="map-route-layer"></g>
+<path d="M-12 322 C 40 306 90 300 140 306 C 190 312 226 296 268 284 C 306 274 340 268 372 266 L 372 352 L -12 352 Z"
+fill="url(#mapWater)"/>
+<path d="M-12 322 C 40 306 90 300 140 306 C 190 312 226 296 268 284 C 306 274 340 268 372 266"
+fill="none" stroke="#CED9E3" stroke-width="1.4"/>
+<ellipse cx="306" cy="322" rx="17" ry="6" fill="#E4E9E3" opacity="0.9"/>
+
+
+<path d="M-12 314 C 40 298 90 292 140 298 C 190 304 226 288 268 276 C 306 266 340 260 372 258"
+fill="none" stroke="#C7D0C6" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.85"/>
+
+
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#E4E8EC" stroke-width="8.4">
+<path d="M118 -12 L110 50 L100 110 L120 160 L150 205 L150 240 L142 300"/>
+<path d="M-12 74 L80 68 L160 78 L240 66 L372 72"/>
+<path d="M-12 108 L70 112 L140 124 L220 116 L372 122"/>
+<path d="M-12 168 L80 176 L160 186 L240 172 L372 180"/>
+<path d="M-12 232 L70 240 L150 250 L240 236 L372 244"/>
+<path d="M236 -12 L244 70 L252 150 L258 230 L262 300"/>
+</g>
+<g stroke="#FFFFFF" stroke-width="5.8">
+<path d="M118 -12 L110 50 L100 110 L120 160 L150 205 L150 240 L142 300"/>
+<path d="M-12 74 L80 68 L160 78 L240 66 L372 72"/>
+<path d="M-12 108 L70 112 L140 124 L220 116 L372 122"/>
+<path d="M-12 168 L80 176 L160 186 L240 172 L372 180"/>
+<path d="M-12 232 L70 240 L150 250 L240 236 L372 244"/>
+<path d="M236 -12 L244 70 L252 150 L258 230 L262 300"/>
+</g>
+<g stroke="#FBFCFD" stroke-width="2.6">
+<path d="M40 74 L44 112 L52 130 L60 168"/>
+<path d="M160 78 L166 124 L176 168 L186 232"/>
+<path d="M252 70 L268 66 L300 72"/>
+<path d="M252 150 L290 146 L320 152"/>
+<path d="M70 176 L96 200 L120 216"/>
+<path d="M220 116 L232 168 L258 230"/>
+<path d="M20 40 L56 44 L92 40"/>
+<path d="M84 96 L120 100 L152 96"/>
+<path d="M30 140 L64 146 L96 142"/>
+<path d="M190 196 L224 200 L252 196"/>
+<path d="M276 40 L300 36 L330 42"/>
+<path d="M286 96 L312 100"/>
+<path d="M290 190 L320 194"/>
+<path d="M96 284 L120 290"/>
+</g>
+</g>
+
+
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 84 L106 62 L96 126 L150 136 L152 190 L186 222 L128 266"
+stroke="#FFFFFF" stroke-width="6"/>
+<path d="M44 84 L106 62 L96 126 L150 136 L152 190 L186 222 L128 266"
+stroke="#FEBC0B" stroke-width="2.8"/>
+</g>
+<g fill="#FFFFFF" stroke="#FEBC0B" stroke-width="2.1">
+<circle cx="44" cy="84" r="3.7"/>
+<circle cx="106" cy="62" r="3.7"/>
+<circle cx="96" cy="126" r="3.7"/>
+<circle cx="150" cy="136" r="3.7"/>
+<circle cx="152" cy="190" r="3.7"/>
+<circle cx="186" cy="222" r="3.7"/>
+<circle cx="128" cy="266" r="3.7"/>
+</g>
+<g font-size="7.4" font-weight="800" fill="#8F6200">
+<text x="38" y="87" text-anchor="end">구래</text>
+<text x="111" y="60">마산</text>
+<text x="90" y="129" text-anchor="end">장기</text>
+<text x="155" y="139">운양</text>
+<text x="158" y="193">걸포북변</text>
+<text x="192" y="225">사우</text>
+<text x="122" y="269" text-anchor="end">풍무</text>
+</g>
+
+
+<g fill="#6B7684" font-size="8.4" font-weight="800" letter-spacing="0.2" opacity="0.95">
+<text x="44" y="152">장기동</text>
+<text x="10" y="106">구래동</text>
+<text x="168" y="112">운양동</text>
+<text x="112" y="44">마산동</text>
+<text x="104" y="198">걸포동</text>
+<text x="196" y="254">사우동</text>
+<text x="86" y="284">풍무동</text>
+<text x="268" y="170">검단</text>
+<text x="302" y="238">서해구</text>
+</g>
+<g font-size="8.2" font-weight="800" fill="#B4BCC5" letter-spacing="1.3" opacity="0.8">
+<text x="20" y="26">김포 한강신도시</text>
+<text x="226" y="92">인천 검단신도시</text>
+<text x="252" y="304" font-size="12" letter-spacing="3.4" fill="#AEBAC6" transform="rotate(-4 252 304)">한강</text>
+</g>
+
+
+<g stroke="#FBFCFD" stroke-width="5.4" stroke-linecap="round">
+<path d="M142 300 L152 336"/>
+</g>
+<g stroke="#DDE3E9" stroke-width="1.2" stroke-linecap="round">
+<path d="M138.8 300 L148.8 336"/>
+<path d="M145.2 300 L155.2 336"/>
+</g>
+
+
+<g id="map-boundary-layer"></g>
+<g id="map-route-layer"></g>
             </svg>
 
             <div class="map-top">
-              <button type="button" class="map-chip" id="safezone-toggle" onclick="toggleSafeZones()" aria-pressed="false">
-                <svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>안심 픽존
-              </button>
-              <span class="map-tag"><i class="live-dot"></i><b id="map-live-count">0</b>건 실시간</span>
+<button type="button" class="map-chip" id="safezone-toggle" onclick="toggleSafeZones()" aria-pressed="false" aria-label="안심 픽존 표시">
+<svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>안심 픽존
+</button>
+<span class="map-tag"><i class="live-dot"></i><b id="map-live-count">0</b>건 실시간</span>
             </div>
 
             <div id="map-loc" class="map-loc" style="left:36%;top:82%"><i></i><span>내 동네</span></div>
@@ -726,13 +726,13 @@
             </div>
             
             <div class="map-zoomctl" id="map-zoomctl" role="group" aria-label="지도 확대·축소">
-              <button type="button" class="mz-btn" id="mz-in" onclick="mapZoomStep(1)" aria-label="지도 확대">+</button>
-              <button type="button" class="mz-btn" id="mz-out" onclick="mapZoomStep(-1)" aria-label="지도 축소">−</button>
-              <button type="button" class="mz-btn reset" id="mz-reset" onclick="mapZoomReset()" aria-label="지도 원래 크기로">1x</button>
+<button type="button" class="mz-btn" id="mz-in" onclick="mapZoomStep(1)" aria-label="지도 확대">+</button>
+<button type="button" class="mz-btn" id="mz-out" onclick="mapZoomStep(-1)" aria-label="지도 축소">−</button>
+<button type="button" class="mz-btn reset" id="mz-reset" onclick="mapZoomReset()" aria-label="지도 원래 크기로">1x</button>
             </div>
             
             <button type="button" class="map-locate" id="map-locate" onclick="prGoMyLocation()" aria-label="내 위치로 이동" title="내 위치">
-              <svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg><span class="ml-txt">내 위치</span>
+<svg class="duo mono" aria-hidden="true"><use href="#du-gps"/></svg><span class="ml-txt">내 위치</span>
             </button>
             <div id="map-pin-card" class="pin-card hidden"></div>
           </div>
@@ -755,15 +755,15 @@
         
         <div class="m46-tabs" role="group" aria-label="픽존 목록 보기">
           <div class="m46-seg" role="tablist" aria-label="내 주변 픽 · 가는 길 픽">
-            <button type="button" class="m46-tab active" data-mt="near" role="tab" aria-selected="true" onclick="setMapSheetTab('near')"><span>내 주변 픽</span> <b id="m46-near-n">0</b></button>
-            <button type="button" class="m46-tab" data-mt="route" role="tab" aria-selected="false" onclick="setMapSheetTab('route')"><span>가는 길 픽</span> <b id="m46-route-n">0</b></button>
+            <button type="button" class="m46-tab active" data-mt="near" role="tab" aria-selected="true" aria-label="내 주변 픽 목록 보기" onclick="setMapSheetTab('near')"><span>내 주변 픽</span> <b id="m46-near-n">0</b></button>
+            <button type="button" class="m46-tab" data-mt="route" role="tab" aria-selected="false" aria-label="가는 길 픽 목록 보기" onclick="setMapSheetTab('route')"><span>가는 길 픽</span> <b id="m46-route-n">0</b></button>
           </div>
           <button type="button" class="m46-radius" id="m46-radius" onclick="m46OpenRadius()" aria-label="반경 바꾸기"><span id="m46-radius-t">500m</span></button>
           
           <button type="button" class="m46-refresh" id="m46-refresh" onclick="refreshPicks()" aria-label="지금 뜬 픽 새로 불러오기" title="새로고침">
             <svg class="rf73" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" shape-rendering="geometricPrecision">
-              <path d="M19.4 12a7.4 7.4 0 1 1-2.17-5.23" stroke="currentColor" stroke-width="2.05" stroke-linecap="round"/>
-              <path d="M19.5 4.9v4.1h-4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.4 12a7.4 7.4 0 1 1-2.17-5.23" stroke="currentColor" stroke-width="2.05" stroke-linecap="round"/>
+<path d="M19.5 4.9v4.1h-4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg><span>새로고침</span>
           </button>
         </div>
@@ -774,18 +774,21 @@
           <b>내가 가는 길 + 반경 알림</b>
           <span id="bp-label">500m</span>
         </div>
-        <div class="bp-presets" role="group" aria-label="반경 빠른 선택">
-          <button type="button" onclick="setBoundaryPreset(this, 200)">200m</button>
-          <button type="button" onclick="setBoundaryPreset(this, 300)">300m</button>
-          <button type="button" class="active" onclick="setBoundaryPreset(this, 500)">500m</button>
-          <button type="button" onclick="setBoundaryPreset(this, 1000)">1km</button>
-          <button type="button" onclick="setBoundaryPreset(this, 2000)">2km</button>
+        <div class="m46-filter-row" id="m46-filter-row">
+          <button type="button" class="m46-mode" id="m46-mode" aria-haspopup="listbox" aria-expanded="false" aria-label="이동수단 고르기" onclick="event.stopPropagation();toggleMapModePop94()"><span id="m46-mode-t">도보</span><svg class="ln-ic" aria-hidden="true"><use href="#ln-down"/></svg></button>
+          <div class="bp-presets" role="group" aria-label="반경 빠른 선택">
+            <button type="button" onclick="setBoundaryPreset(this, 200)">200m</button>
+            <button type="button" onclick="setBoundaryPreset(this, 300)">300m</button>
+            <button type="button" class="active" onclick="setBoundaryPreset(this, 500)">500m</button>
+            <button type="button" onclick="setBoundaryPreset(this, 1000)">1km</button>
+            <button type="button" onclick="setBoundaryPreset(this, 2000)">2km</button>
+          </div>
         </div>
         
         <input class="bp-slider" id="bp-slider" type="range" min="200" max="2000" step="100" value="500"
-               oninput="onBoundarySlider(this.value)" onchange="saveBoundary(this.value)"
-               onpointerdown="bpGrab(true)" onpointerup="bpGrab(false)" onpointercancel="bpGrab(false)"
-               aria-label="픽 알림 반경 200m~2km">
+oninput="onBoundarySlider(this.value)" onchange="saveBoundary(this.value)"
+onpointerdown="bpGrab(true)" onpointerup="bpGrab(false)" onpointercancel="bpGrab(false)"
+aria-label="픽 알림 반경 200m~2km">
         
         <div class="bp-ticks" id="bp-ticks" aria-hidden="true">
           <span data-m="200" style="left:0%">200m</span><span data-m="1000" style="left:44%">1km</span><span data-m="2000" style="left:100%">2km</span><span data-m="3000" style="display:none">3km</span><span data-m="5000" style="display:none">500%">5km</span>
@@ -840,7 +843,7 @@
         
         <span class="l53-wave" id="l53-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <input id="line53-input" type="text" maxlength="80" autocomplete="off"
-               placeholder="카톡·문자 붙여넣기" aria-label="한 줄로 적기">
+placeholder="카톡·문자 붙여넣기" aria-label="한 줄로 적기">
         <button type="button" class="l53-cam" id="scanpick-btn" onclick="openScanPick()" aria-label="대화 캡처로 입력 · 사진 한 장이면 AI가 읽어요">
           <svg class="duo" aria-hidden="true" style="width:18px;height:18px;"><use href="#du-camera"/></svg><span class="v162-cam-t">사진</span>
         </button>
@@ -973,12 +976,12 @@
           <label for="req-photo"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-camera"/></svg>물건 사진 <span class="opt-tag">선택</span></label>
           <label class="upload ai-upload" for="req-photo" id="photo-drop">
             <span class="upload-thumb-wrap">
-              <img id="req-photo-preview" class="upload-thumb hidden" alt="올린 물건 사진 미리보기">
-              <svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg>
+<img id="req-photo-preview" class="upload-thumb hidden" alt="올린 물건 사진 미리보기">
+<svg class="duo" aria-hidden="true"><use href="#du-photo"/></svg>
             </span>
             <div class="upload-body">
-              <b id="photo-title">사진 추가 (선택)</b>
-              <span id="photo-sub">사진이 있으면 2배 빨리 잡혀요</span>
+<b id="photo-title">사진 추가 (선택)</b>
+<span id="photo-sub">사진이 있으면 2배 빨리 잡혀요</span>
             </div>
             <span class="upload-pill" id="photo-pill">추가</span>
           </label>
@@ -998,24 +1001,24 @@
           <label>무게·인원 <span class="opt-tag">필수</span></label>
           <div class="kg-people-row">
             <div class="kg-block">
-              <span class="kp-k">무게(kg)</span>
-              <div class="kg-row" id="weight-kg-row">
-                <input id="req-weight-kg" class="kg-input" type="number" inputmode="decimal" min="0.5" max="5" step="0.5"
-                       placeholder="1" oninput="onWeightKgInput()">
-                <span class="kg-unit">kg</span>
-              </div>
+<span class="kp-k">무게(kg)</span>
+<div class="kg-row" id="weight-kg-row">
+<input id="req-weight-kg" class="kg-input" type="number" inputmode="decimal" min="0.5" max="5" step="0.5"
+placeholder="1" oninput="onWeightKgInput()">
+<span class="kg-unit">kg</span>
+</div>
             </div>
             <div class="people-block">
-              <span class="kp-k">필요 인원</span>
-              <!-- v4.5.102 — 2명 큰 짐(2인 운반) 선택지 제거: 2인 이상 공동 운반·전문 이사는 중개하지 않습니다(1명·5kg 이하만) -->
-              <div class="people-inline preset-row" id="people-presets" role="group" aria-label="필요 인원 선택 · 1명만 가능">
-                <button type="button" class="preset-btn active" onclick="pickPeople(1, this)" aria-pressed="true">1명 <span class="pi-k">기본</span></button>
-              </div>
+<span class="kp-k">필요 인원</span>
+<!-- v4.5.102 — 2명 큰 짐(2인 운반) 선택지 제거: 2인 이상 공동 운반·전문 이사는 중개하지 않습니다(1명·5kg 이하만) -->
+<div class="people-inline preset-row" id="people-presets" role="group" aria-label="필요 인원 선택 · 1명만 가능">
+<button type="button" class="preset-btn active" onclick="pickPeople(1, this)" aria-pressed="true">1명 <span class="pi-k">기본</span></button>
+</div>
             </div>
           </div>
           <div class="kg-row hidden" id="people-custom-row" style="margin-top:6px;">
             <input id="req-people-custom" class="kg-input" type="number" inputmode="numeric" min="3" max="10" step="1"
-                   placeholder="3" oninput="onPeopleCustomInput()">
+placeholder="3" oninput="onPeopleCustomInput()">
             <span class="kg-unit">명</span>
             <span class="qf-hint" style="margin:0;">3명 이상은 직접 입력해 주세요</span>
           </div>
@@ -1042,24 +1045,24 @@
           </div>
           <div class="daylong-box hidden" id="daylong-box">            
             <div class="dl-day" id="dl-day" role="group" aria-label="오늘·내일 선택">
-              <button type="button" class="dl-day-btn active" data-day="today" aria-pressed="true" onclick="pickSpeed('daylong')">오늘 중</button>
-              <button type="button" class="dl-day-btn" data-day="tomorrow" aria-pressed="false" onclick="pickSpeed('tomorrow')">내일 중</button>
+<button type="button" class="dl-day-btn active" data-day="today" aria-pressed="true" onclick="pickSpeed('daylong')">오늘 중</button>
+<button type="button" class="dl-day-btn" data-day="tomorrow" aria-pressed="false" onclick="pickSpeed('tomorrow')">내일 중</button>
             </div>
             <div class="dl-top">
-              <label class="dl-label" for="req-deadline-time" id="dp-title">몇 시까지</label>
-              <span class="dl-state" id="deadline-state">직접 입력 가능</span>
+<label class="dl-label" for="req-deadline-time" id="dp-title">몇 시까지</label>
+<span class="dl-state" id="deadline-state">직접 입력 가능</span>
             </div>
             <div class="dl-time-row" id="deadline-custom-row">
-              
-              <button type="button" class="dl-time-btn" id="dl-time-btn" onclick="openTimePick()" aria-label="원하는 도착 마감 시간 고르기">
-                <b id="dl-time-label">오후 7:00</b><span>눌러서 시간 고르기 ›</span>
-              </button>
+
+<button type="button" class="dl-time-btn" id="dl-time-btn" onclick="openTimePick()" aria-label="원하는 도착 마감 시간 고르기">
+<b id="dl-time-label">오후 7:00</b><span>눌러서 시간 고르기 ›</span>
+</button>
             </div>
             <input id="req-deadline-time" type="hidden" value="19:00">
             <div class="preset-row" id="deadline-presets" role="group" aria-label="도착 마감 시간 빠른 선택">
-              <button type="button" class="preset-btn active" onclick="pickDeadline('시간 무관', this)">시간 무관</button>
-              <button type="button" class="preset-btn" onclick="pickDeadline('오늘 18:00까지', this)">18:00까지</button>
-              <button type="button" class="preset-btn" onclick="pickDeadline('오늘 20:00까지', this)">20:00까지</button>
+<button type="button" class="preset-btn active" onclick="pickDeadline('시간 무관', this)">시간 무관</button>
+<button type="button" class="preset-btn" onclick="pickDeadline('오늘 18:00까지', this)">18:00까지</button>
+<button type="button" class="preset-btn" onclick="pickDeadline('오늘 20:00까지', this)">20:00까지</button>
             </div>
             <div class="qf-hint">시간을 누르면 바로 바뀌어요 · 오늘 중·내일 중은 긴급 할증 0원 · 지금은 <b id="deadline-preview">오늘 안에만</b></div>
           </div>
@@ -1073,16 +1076,16 @@
 
           <div class="amount-card">
             <div class="amount-display" id="amount-display">
-              <input id="req-price" class="amount-input" type="text" inputmode="numeric" maxlength="7" autocomplete="off"
-                     aria-label="심부름비 금액" value="3,400" oninput="setCustomPrice(this)" onblur="feeBlur(this)">
-              <span class="amount-unit">원</span>
+<input id="req-price" class="amount-input" type="text" inputmode="numeric" maxlength="7" autocomplete="off"
+aria-label="심부름비 금액" value="3,400" oninput="setCustomPrice(this)" onblur="feeBlur(this)">
+<span class="amount-unit">원</span>
             </div>
             <div class="amount-quick" id="price-presets">
-              <button type="button" class="quick-amt v590-sale v593-sale-label" data-amt="" aria-label="1km 이상 출퇴근·예약 픽 심부름비 500원 할인">1km 이상 500원 할인</button>
-              <button type="button" class="quick-amt active" data-amt="3400" onclick="pickPrice(3400, this)">3,400</button>
-              <button type="button" class="quick-amt" data-amt="5000" onclick="pickPrice(5000, this)">5,000</button>
-              <button type="button" class="quick-amt" data-amt="8000" onclick="pickPrice(8000, this)">8,000</button>
-              <button type="button" class="quick-amt" data-amt="15000" onclick="pickPrice(15000, this)">15,000</button>
+<button type="button" class="quick-amt v590-sale v593-sale-label" data-amt="" aria-label="1km 이상 출퇴근·예약 픽 심부름비 500원 할인">1km 이상 500원 할인</button>
+<button type="button" class="quick-amt active" data-amt="3400" onclick="pickPrice(3400, this)">3,400</button>
+<button type="button" class="quick-amt" data-amt="5000" onclick="pickPrice(5000, this)">5,000</button>
+<button type="button" class="quick-amt" data-amt="8000" onclick="pickPrice(8000, this)">8,000</button>
+<button type="button" class="quick-amt" data-amt="15000" onclick="pickPrice(15000, this)">15,000</button>
             </div>
             <button type="button" class="amount-reset" onclick="resetPrice()">3,400원으로 초기화</button>
             <div class="amount-hint">3,400원 ~ {{ "{:,}".format(max_errand_price) }}원 · 심부름비 3,400원 + 안심이용료 500원 = <b>총 3,900원부터</b> · 거리가 멀수록 최소 금액이 올라가요</div>
@@ -1120,11 +1123,11 @@
           <label>결제 수단</label>
           
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45182b" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45183" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
-              <span class="pp-name" id="pp-method-name">카드 결제</span>
-              <span class="pp-sub" id="pp-method-sub">정식 오픈 후 · 신용·체크카드 1종</span>
+<span class="pp-name" id="pp-method-name">카드 결제</span>
+<span class="pp-sub" id="pp-method-sub">정식 오픈 후 · 신용·체크카드 1종</span>
             </span>
             <span class="pp-change">변경</span>
           </button>
@@ -1149,7 +1152,7 @@
           <button type="button" class="cp72-opt" data-contact="채팅만" role="radio" aria-checked="false" aria-pressed="false" onclick="pickContact('채팅만', this)">채팅만</button>
           <button type="button" class="cp72-opt" data-contact="조용히 문 앞" role="radio" aria-checked="false" aria-pressed="false" onclick="pickContact('조용히 문 앞', this)">연락 없이 문 앞</button>
         </div>
-        <div class="cp72-note" id="contact-note-text" role="status" aria-live="polite">050 안심번호 통화는 정식 오픈 후 연동 예정 · 현재는 앱 내 채팅으로 연락해요</div>
+        <div class="cp72-note" id="contact-note-text" role="status" aria-live="polite">050 안심통화는 정식 오픈 후 연동 예정이에요 · 지금은 앱 내 채팅으로 연락해요</div>
       </div>
 
       
@@ -1192,14 +1195,14 @@
           <div class="floor-row">
             <label for="req-floor">층수</label>
             <select id="req-floor" onchange="onFloorPick(this.value)" aria-label="층수 선택">
-              <option value="">선택 안 함</option>
-              <option value="지하">지하</option>
-              <option value="1층">1층</option><option value="2층">2층</option><option value="3층">3층</option>
-              <option value="4층">4층</option><option value="5층">5층</option><option value="6층">6층</option>
-              <option value="7층">7층</option><option value="8층">8층</option><option value="9층">9층</option>
-              <option value="10층">10층</option><option value="11층">11층</option><option value="12층">12층</option>
-              <option value="13층">13층</option><option value="14층">14층</option><option value="15층">15층</option>
-              <option value="16~20층">16~20층</option><option value="21층 이상">21층 이상</option>
+<option value="">선택 안 함</option>
+<option value="지하">지하</option>
+<option value="1층">1층</option><option value="2층">2층</option><option value="3층">3층</option>
+<option value="4층">4층</option><option value="5층">5층</option><option value="6층">6층</option>
+<option value="7층">7층</option><option value="8층">8층</option><option value="9층">9층</option>
+<option value="10층">10층</option><option value="11층">11층</option><option value="12층">12층</option>
+<option value="13층">13층</option><option value="14층">14층</option><option value="15층">15층</option>
+<option value="16~20층">16~20층</option><option value="21층 이상">21층 이상</option>
             </select>
             <span class="floor-hint" id="floor-hint">계단이면 픽러너가 미리 알고 와요</span>
           </div>
@@ -1273,7 +1276,7 @@
           </div>
           <div class="kg-row hidden" id="pack-etc-row">
             <input id="req-pack-etc" class="kg-input" style="width:100%;text-align:left;" type="text" maxlength="30"
-                   placeholder="포장 형태를 직접 적어 주세요 (예: 종이백 2개 · 보냉박스 있음)" oninput="checkPayKeywords()">
+placeholder="포장 형태를 직접 적어 주세요 (예: 종이백 2개 · 보냉박스 있음)" oninput="checkPayKeywords()">
           </div>
         </div>
 
@@ -1283,21 +1286,21 @@
             <label>비·눈 젖음 방지 <span class="opt-tag">선택</span></label>
             
             <button type="button" class="wet-weather" id="wet-weather-chip" onclick="toggleWetWeather()"
-                    aria-pressed="false" aria-label="오늘 비·눈 오는 날 안내 켜기"><svg class="duo mono gico" aria-hidden="true"><use href="#du-umbrella"/></svg>오늘 비·눈</button>
+aria-pressed="false" aria-label="오늘 비·눈 오는 날 안내 켜기"><svg class="duo mono gico" aria-hidden="true"><use href="#du-umbrella"/></svg>오늘 비·눈</button>
           </div>
           <label class="wet-box" id="wet-box" for="req-waterproof">
             <input id="req-waterproof" type="checkbox" onchange="toggleWaterproof(this.checked)">
             <div class="wb-body">
-              <b>방수·비닐 포장 필요 · 우천 시 차량 권장</b>
-              <span>목록·상세에 젖음 주의 배지가 붙고, 픽러너에게 비닐·방수 보호 안내가 전달돼요</span>
+<b>방수·비닐 포장 필요 · 우천 시 차량 권장</b>
+<span>목록·상세에 젖음 주의 배지가 붙고, 픽러너에게 비닐·방수 보호 안내가 전달돼요</span>
             </div>
           </label>
           
           <div class="wet-tip hidden" id="wet-tip">
             <div class="wt-text" id="wet-tip-text"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-umbrella"/></svg>비·눈 오는 날 · <b>+500원 또는 +1,000원</b> 얹으면 훨씬 빨리 잡혀요</div>
             <div class="wt-btns">
-              <button type="button" class="wt-btn" id="wet-tip-500" onclick="pickWeatherTip(500)" aria-pressed="false">+500원</button>
-              <button type="button" class="wt-btn" id="wet-tip-1000" onclick="pickWeatherTip(1000)" aria-pressed="false">+1,000원</button>
+<button type="button" class="wt-btn" id="wet-tip-500" onclick="pickWeatherTip(500)" aria-pressed="false">+500원</button>
+<button type="button" class="wt-btn" id="wet-tip-1000" onclick="pickWeatherTip(1000)" aria-pressed="false">+1,000원</button>
             </div>
             <div class="wt-note" id="wet-tip-note">선택 사항이에요 · 안 얹어도 기본 심부름비 그대로 등록돼요</div>
           </div>
@@ -1315,31 +1318,31 @@
             <svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg>대면 안전장치가 자동 적용됩니다 · 실내 진입 금지 · 4자리 안심코드 확인
             <div style="margin:9px 0 6px;font-size:12.5px;line-height:1.55;"><b>CCTV가 확보된 정확한 지점명</b>을 적어 주세요<br><span style="color:#5C6773;">예: 이마트24 마전역점, 세븐일레븐 구래중심점, 1층 경비실</span></div>
             <div class="preset-row" id="safezone-presets">
-              <button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('이마트24 마전역점 입구 CCTV 앞', this)">이마트24</button>
-              <button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('세븐일레븐 구래중심점 앞', this)">세븐일레븐</button>
-              <button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('지하철역 CCTV 앞', this)">지하철역</button>
-              <button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('1층 경비실·로비', this)">1층 경비실</button>
+<button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('이마트24 마전역점 입구 CCTV 앞', this)">이마트24</button>
+<button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('세븐일레븐 구래중심점 앞', this)">세븐일레븐</button>
+<button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('지하철역 CCTV 앞', this)">지하철역</button>
+<button type="button" class="preset-btn" style="height:30px;padding:0 9px;font-size:12.5px;" onclick="fillSafeZone('1층 경비실·로비', this)">1층 경비실</button>
             </div>
             <div class="kg-row" style="margin-top:6px;">
-              <input id="req-safezone" class="kg-input" style="width:100%;text-align:left;" type="text" maxlength="40"
-                     placeholder="예: 이마트24 마전역점 입구 CCTV 앞" oninput="syncSafeZone()">
+<input id="req-safezone" class="kg-input" style="width:100%;text-align:left;" type="text" maxlength="40"
+placeholder="예: 이마트24 마전역점 입구 CCTV 앞" oninput="syncSafeZone()">
             </div>
           </div>
           <div id="mode-etc-box" class="mini-note hidden">
             <svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg><b>CCTV가 확보된 정확한 지점명</b>으로 적어 주세요
             <div style="margin:9px 0 6px;font-size:12.5px;line-height:1.55;color:#5C6773;">예: 세븐일레븐 구래중심점 맡김, 이마트24 마전역점 카운터, 1층 경비실. 모호한 “근처”·“택배함”은 안심 전달이 어려워요.</div>
             <div class="kg-row" style="margin-top:0;">
-              <input id="req-mode-etc" class="kg-input" style="width:100%;text-align:left;" type="text" maxlength="40"
-                     placeholder="예: 세븐일레븐 마전점 맡킴 · 1층 경비실" oninput="syncModeEtc()">
+<input id="req-mode-etc" class="kg-input" style="width:100%;text-align:left;" type="text" maxlength="40"
+placeholder="예: 세븐일레븐 마전점 맡킴 · 1층 경비실" oninput="syncModeEtc()">
             </div>
           </div>
           
           <div class="sheet-sec" id="alt-place-sec" style="margin-top:12px;">
             <div class="sheet-sec-title" style="font-size:12.5px;font-weight: 600;color:#191F28;margin-bottom:6px;">부재 시 대체 장소 <span style="font-weight:600;color:#5C6773;">· 1탭 지정</span></div>
             <div class="alt-places" id="alt-places" role="group" aria-label="부재 시 대체 전달 장소">
-              <button type="button" onclick="pickAltPlace(this, '경비실')"><svg class="duo" aria-hidden="true"><use href="#du-guard"/></svg>경비실</button>
-              <button type="button" onclick="pickAltPlace(this, '무인택배함')"><svg class="duo" aria-hidden="true"><use href="#du-box"/></svg>무인택배함</button>
-              <button type="button" onclick="pickAltPlace(this, '관리사무소')"><svg class="duo" aria-hidden="true"><use href="#du-building"/></svg>관리사무소</button>
+<button type="button" onclick="pickAltPlace(this, '경비실')"><svg class="duo" aria-hidden="true"><use href="#du-guard"/></svg>경비실</button>
+<button type="button" onclick="pickAltPlace(this, '무인택배함')"><svg class="duo" aria-hidden="true"><use href="#du-box"/></svg>무인택배함</button>
+<button type="button" onclick="pickAltPlace(this, '관리사무소')"><svg class="duo" aria-hidden="true"><use href="#du-building"/></svg>관리사무소</button>
             </div>
             <div class="mini-note" style="margin-top:6px;"><svg class="duo" aria-hidden="true"><use href="#du-info"/></svg><span id="alt-place-note">미리 정해 두면 반송비·연락 두절 분쟁이 없어요</span></div>
           </div>
@@ -1367,22 +1370,27 @@
           <div class="site-block">
             <div class="sb-title"><svg class="duo hand-ico" style="height:16px" aria-hidden="true"><use href="#du-lock"/></svg>배정된 픽러너에게만 배달 중에 보여요</div>
             <div class="sb-row">
-              <input id="req-gate-code" class="sb-input" type="text" inputmode="numeric" maxlength="8" placeholder="공동현관 비밀번호 (숫자만 · 선택)" autocomplete="off" data-clarity-mask="true">
+<input id="req-gate-code" class="sb-input" type="text" inputmode="numeric" maxlength="8" placeholder="공동현관 비밀번호 (숫자만 · 선택)" autocomplete="off" data-clarity-mask="true">
             </div>
+            <label class="gate183-ok hidden" id="req-gate-auth-wrap" for="req-gate-auth">
+<input type="checkbox" id="req-gate-auth" onchange="gateAuth183Change(this)">
+<span class="gate183-box" aria-hidden="true"></span>
+<span class="gate183-t">본인 거주지 또는 정당한 출입 권한이 있는 곳이에요</span>
+            </label>
             <div class="sb-note" id="gate-note">입력한 비번은 배정된 픽러너에게 배달 중에만 보이고, <b>도어픽 완료 즉시 서버에서 자동 삭제</b>돼요.</div>
             <div class="sb-row">
-              <input id="req-entry-hint" class="sb-input" type="text" maxlength="50" placeholder="출입구 한 줄 힌트 (예: 후문 바로 왼쪽, 3단 원룸)" data-clarity-mask="true">
+<input id="req-entry-hint" class="sb-input" type="text" maxlength="50" placeholder="출입구 한 줄 힌트 (예: 후문 바로 왼쪽, 3단 원룸)" data-clarity-mask="true">
             </div>
             <div class="sb-title" style="margin-top:10px;color:#4E5968;">전달 위치</div>
             <div class="site-chips" id="handoff-chips" role="group" aria-label="전달 위치">
-              <button type="button" onclick="pickSite(this,'handoff','문고리 걸기')">문고리 걸기</button>
-              <button type="button" onclick="pickSite(this,'handoff','문 앞 놓기')">문 앞 놓기</button>
-              <button type="button" onclick="pickSite(this,'handoff','경비실·택배함')">경비실·택배함</button>
+<button type="button" onclick="pickSite(this,'handoff','문고리 걸기')">문고리 걸기</button>
+<button type="button" onclick="pickSite(this,'handoff','문 앞 놓기')">문 앞 놓기</button>
+<button type="button" onclick="pickSite(this,'handoff','경비실·택배함')">경비실·택배함</button>
             </div>
             <div class="sb-title" style="margin-top:10px;color:#4E5968;">차량 픽러너 전달</div>
             <div class="site-chips" id="vehicle-chips" role="group" aria-label="차량 진입 여부">
-              <button type="button" onclick="pickSite(this,'vehicle','차량 진입 가능')">차량 진입 가능</button>
-              <button type="button" onclick="pickSite(this,'vehicle','1층·정문 밖 전달')">1층·정문 밖 전달</button>
+<button type="button" onclick="pickSite(this,'vehicle','차량 진입 가능')">차량 진입 가능</button>
+<button type="button" onclick="pickSite(this,'vehicle','1층·정문 밖 전달')">1층·정문 밖 전달</button>
             </div>
           </div>
         </div>
@@ -1406,7 +1414,7 @@
         </label>
         <label class="check-box" id="req-liab-box" style="margin-top:8px;">
           <input id="req-liab-ok" type="checkbox" onchange="clearConsentError()">
-          <span><b>필수 동의 ②</b> · 운송 중 픽러너 귀책 — 운송 중 파손·분실은 픽러너의 고의·중과실이 있는 경우 픽러너 본인이 배상하며(권장 상한 1건당 30만 원), 회사는 통신판매중개자로 직접 배상하지 않습니다.</span>
+          <span><b>필수 동의 ②</b> · 운송 중 픽러너 귀책 — 운송 중 파손·분실은 픽러너의 고의·중과실이 있는 경우 픽러너 본인이 배상하며(하드캡 1건당 30만 원), 회사는 통신판매중개자로 직접 배상하지 않습니다.</span>
         </label>
         <div id="req-consent-err" class="field-err hidden">필수 동의 항목이에요. 체크해야 픽을 올릴 수 있어요.</div>
         <div class="disclaimer-line">픽러너는 겉면 상태만 확인해 전달하며, 개봉·내부 물품 확인은 하지 않습니다.</div>
@@ -1486,22 +1494,22 @@
           <div class="guide-item">
             <div class="guide-num">1</div>
             <div class="guide-body">
-              <b>카카오·휴대폰 내부 인증 (상대방 비공개)</b>
-              <p>가입·정산 시에만 본인·계좌 인증을 받고, 이용자끼리는 닉네임과 '인증 배지'만 보여요.</p>
+<b>카카오·휴대폰 내부 인증 (상대방 비공개)</b>
+<p>가입·정산 시에만 본인·계좌 인증을 받고, 이용자끼리는 닉네임과 '인증 배지'만 보여요.</p>
             </div>
           </div>
           <div class="guide-item">
             <div class="guide-num">2</div>
             <div class="guide-body">
-              <b>물건·문 앞 사진 2장 &amp; 번호 비공개</b>
-              <p>연락은 채팅으로 먼저 하고, 채팅 내 번호 공유는 자동 차단돼요. 050 안심번호 통화는 정식 오픈 후 연동 예정이며, 지금은 앱 내 채팅으로 연락해요.</p>
+<b>물건·문 앞 사진 2장 &amp; 번호 비공개</b>
+<p>연락은 채팅으로 먼저 하고, 채팅 내 번호 공유는 자동 차단돼요. 050 안심통화는 정식 오픈 후 연동 예정이에요 · 지금은 앱 내 채팅으로 연락해요.</p>
             </div>
           </div>
           <div class="guide-item">
             <div class="guide-num">3</div>
             <div class="guide-body">
-              <b>통신판매중개자 고지 &amp; 안심센터</b>
-              <p>물건값 거래는 개입하지 않아 회사 분쟁이 없고, 위급 시 상단 안심센터에서 확인 후 112로 연결돼요.</p>
+<b>통신판매중개자 고지 &amp; 안심센터</b>
+<p>물건값 거래는 개입하지 않아 회사 분쟁이 없고, 위급 시 상단 안심센터에서 확인 후 112로 연결돼요.</p>
             </div>
           </div>
         </div>
@@ -1536,7 +1544,7 @@
           <div style="display:flex;align-items:center;gap:10px;">
             <span class="page-mark" aria-hidden="true"><svg class="duo" style="width:24px;height:24px"><use href="#du-chat"/></svg></span>
             <div>
-              <div style="font-size:15px;font-weight: 600;letter-spacing: -0.01em;color:var(--navy-900);">픽런 소개 &amp; 고객안내센터</div>
+<div style="font-size:15px;font-weight: 600;letter-spacing: -0.01em;color:var(--navy-900);">픽런 소개 &amp; 고객안내센터</div>
             </div>
           </div>
 
@@ -1554,22 +1562,22 @@
           <div class="guide-item">
             <div class="guide-num">1</div>
             <div class="guide-body">
-              <b><svg class="duo" aria-hidden="true"><use href="#du-depart"/></svg>내 경로 그대로, 가는 길에 픽업</b>
-              <p>이미 가는 방향의 픽만 골라 잡아요. 픽업 시 출발 상태 사진 1장으로 시작이 기록돼요.</p>
+<b><svg class="duo" aria-hidden="true"><use href="#du-depart"/></svg>내 경로 그대로, 가는 길에 픽업</b>
+<p>이미 가는 방향의 픽만 골라 잡아요. 픽업 시 출발 상태 사진 1장으로 시작이 기록돼요.</p>
             </div>
           </div>
           <div class="guide-item">
             <div class="guide-num">2</div>
             <div class="guide-body">
-              <b><svg class="duo" aria-hidden="true"><use href="#du-arrive"/></svg>문 앞 ‘도어픽’으로 도착까지</b>
-              <p>기본은 비대면 문 앞 전달. 문 앞 사진 1장이 등록되면 완료·정산이 진행돼요.</p>
+<b><svg class="duo" aria-hidden="true"><use href="#du-arrive"/></svg>문 앞 ‘도어픽’으로 도착까지</b>
+<p>기본은 비대면 문 앞 전달. 문 앞 사진 1장이 등록되면 완료·정산이 진행돼요.</p>
             </div>
           </div>
           <div class="guide-item">
             <div class="guide-num">3</div>
             <div class="guide-body">
-              <b><svg class="duo" aria-hidden="true"><use href="#du-alert"/></svg>안심 픽존 · 안전 결제 · 안심센터</b>
-              <p>대면 시에는 CCTV 확보 장소에서만, 결제금은 픽 완료 확인 때까지 보관, 위급 시 상단 안심센터에서 112 연결.</p>
+<b><svg class="duo" aria-hidden="true"><use href="#du-alert"/></svg>안심 픽존 · 안전 결제 · 안심센터</b>
+<p>대면 시에는 CCTV 확보 장소에서만, 결제금은 픽 완료 확인 때까지 보관, 위급 시 상단 안심센터에서 112 연결.</p>
             </div>
           </div>
 
@@ -1587,25 +1595,25 @@
 
           <div class="chatbot-box" id="cs-bot">
             <div class="chatbot-head">
-              <svg class="duo" aria-hidden="true"><use href="#du-alert"/></svg>
-              <div>
-                <div class="t">픽런 AI 고객상담</div>
-                <div class="s">전화 없이 여기서 바로 · 약관 기준 자동 안내 · 접수는 채팅/문자</div>
-              </div>
+<svg class="duo" aria-hidden="true"><use href="#du-alert"/></svg>
+<div>
+<div class="t">픽런 AI 고객상담</div>
+<div class="s">전화 없이 여기서 바로 · 약관 기준 자동 안내 · 접수는 채팅/문자</div>
+</div>
             </div>
             <div class="chat-retention-note" id="chat-retention-note">채팅 내역은 180일 후 자동 삭제돼요</div>
             <div class="bot-log" id="bot-log" aria-live="polite"></div>
             <div class="bot-chips" id="bot-chips">
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">환불 방법</button>
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">픽러너 지연/연락두절</button>
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">물건 파손·하자</button>
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">외부 직거래 경고</button>
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">수수료·요금</button>
-              <button type="button" class="bot-chip" onclick="askBot(this.textContent)">안심센터 112</button>
+<button type="button" class="bot-chip" onclick="askBot(this.textContent)">환불 방법</button>
+<button type="button" class="bot-chip" onclick="askBot(this.textContent)">픽러너 지연/연락두절</button>
+<button type="button" class="bot-chip" onclick="askBot(this.textContent)">물건 파손·하자</button>
+<button type="button" class="bot-chip" onclick="askBot(this.textContent)">외부 직거래 경고</button>
+<button type="button" class="bot-chip" onclick="askBot(this.textContent)">수수료·요금</button>
+<button type="button" class="bot-chip" onclick="askBot(this.textContent)">안심센터 112</button>
             </div>
             <div class="bot-input-row">
-              <input id="bot-input" type="text" maxlength="120" placeholder="궁금한 점을 적어주세요 (예: 환불 언제 돼요?)" onkeydown="if(event.key==='Enter'){sendBotMsg();}" data-clarity-mask="true">
-              <button type="button" onclick="sendBotMsg()">전송</button>
+<input id="bot-input" type="text" maxlength="120" placeholder="궁금한 점을 적어주세요 (예: 환불 언제 돼요?)" onkeydown="if(event.key==='Enter'){sendBotMsg();}" data-clarity-mask="true">
+<button type="button" onclick="sendBotMsg()">전송</button>
             </div>
           </div>
 
@@ -1619,14 +1627,14 @@
           <div class="v181-dispute" id="v181-dispute">
             <div class="v181-dispute-h"><b>분쟁·사고 접수</b><span>파손 · 분실 · 지연 · 오배송 · 기타</span></div>
             <div class="v181-dispute-row">
-              <label for="v181-dispute-reason" class="v181-dispute-l">사유</label>
-              <select id="v181-dispute-reason" class="v181-select" aria-label="분쟁·사고 사유 선택">
-                <option value="파손">파손</option>
-                <option value="분실">분실</option>
-                <option value="지연">지연</option>
-                <option value="오배송">오배송</option>
-                <option value="기타">기타</option>
-              </select>
+<label for="v181-dispute-reason" class="v181-dispute-l">사유</label>
+<select id="v181-dispute-reason" class="v181-select" aria-label="분쟁·사고 사유 선택">
+<option value="파손">파손</option>
+<option value="분실">분실</option>
+<option value="지연">지연</option>
+<option value="오배송">오배송</option>
+<option value="기타">기타</option>
+</select>
             </div>
             <textarea id="v181-dispute-body" class="scan-textarea v181-dispute-ta" maxlength="1000" placeholder="픽 번호와 상황을 적어 주세요 (예: 오늘 마전동 픽, 문 앞 사진과 다른 물건이 왔어요)" data-clarity-mask="true"></textarea>
             <button type="button" class="btn btn-outline v181-dispute-btn" onclick="v181SubmitDispute()">분쟁·사고 접수하기</button>
@@ -1691,8 +1699,8 @@
           <div class="v84-tr-id">
             <span class="v84-tr-sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 2.6 4.8 5.4v5.3c0 4.5 3 8.4 7.2 10.7 4.2-2.3 7.2-6.2 7.2-10.7V5.4L12 2.6Z" fill="#FEBC0B" stroke="#032456" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 12.1 11 14.5l4.6-5" fill="none" stroke="#032456" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="v84-tr-col">
-              <span class="v84-tr-grade" id="my84-grade">새싹 픽러너</span>
-              <span class="mb46-sub" id="my46-safety">안전 전달 0건 · 완료하면 올라가요</span>
+<span class="v84-tr-grade" id="my84-grade">새싹 픽러너</span>
+<span class="mb46-sub" id="my46-safety">안전 전달 0건 · 완료하면 올라가요</span>
             </span>
           </div>
           <div class="mb46-score">
@@ -1886,16 +1894,16 @@
           <div class="mbc-row">
             <span class="mbc-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-bolt"/></svg></span>
             <span class="mbc-body">
-              <span class="mbc-t">2시간 집중 우선 매칭권</span>
-              <span class="mbc-s" id="mbc-pass-sub">스탬프 5회를 채우면 받아요</span>
+<span class="mbc-t">2시간 집중 우선 매칭권</span>
+<span class="mbc-s" id="mbc-pass-sub">스탬프 5회를 채우면 받아요</span>
             </span>
             <button type="button" class="mbc-btn yes" id="mbc-pass-btn" onclick="activatePriorityPass()" disabled>지금 켜기</button>
           </div>
           <div class="mbc-row">
             <span class="mbc-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-gift"/></svg></span>
             <span class="mbc-body">
-              <span class="mbc-t">친구추천 더 받기</span>
-              <span class="mbc-s">첫 픽 완료 시 둘 다 혜택</span>
+<span class="mbc-t">친구추천 더 받기</span>
+<span class="mbc-s">첫 픽 완료 시 둘 다 혜택</span>
             </span>
             <button type="button" class="mbc-btn" onclick="openInviteQuick()">추천</button>
           </div>
@@ -2415,7 +2423,7 @@
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45182b" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45183" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       
@@ -2785,7 +2793,7 @@
       <div class="addr-frame-wrap" id="addr-frame-wrap"></div>
       <div id="addr-osm-wrap" class="hidden">
         <input id="addr-osm-q" type="text" maxlength="60" placeholder="예: 김포 구래동 라베니체 105동" autocomplete="off"
-               onkeydown="if(event.key==='Enter'){event.preventDefault();osmSearch(this.value);}">
+onkeydown="if(event.key==='Enter'){event.preventDefault();osmSearch(this.value);}">
         <div class="addr-osm-list" id="addr-osm-list"></div>
         <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>주소를 직접 골라도 좋아요 · 검색이 막히면 출발·도착 칸에 그대로 적어 주세요</div>
       </div>
@@ -2804,7 +2812,7 @@
       <div class="field">
         <label for="qr-shop-name">가게 이름</label>
         <input id="qr-shop-name" type="text" maxlength="24" placeholder="예: 구래동 동네 빵집" autocomplete="off"
-               onkeydown="if(event.key==='Enter'){event.preventDefault();makeQrPoster();}">
+onkeydown="if(event.key==='Enter'){event.preventDefault();makeQrPoster();}">
       </div>
       <button type="button" class="btn btn-primary" onclick="makeQrPoster()">QR 포스터 만들기</button>
       <button type="button" class="btn btn-outline" onclick="closeModal('qr-modal')">닫기</button>
@@ -2863,24 +2871,24 @@
       <div class="addr-search">
         <svg class="duo af-s-ico" aria-hidden="true"><use href="#du-search"/></svg>
         <input id="addr-full-input" type="text" maxlength="100" placeholder="도착지 검색" autocomplete="off" enterkeyhint="search"
-               oninput="onAddrFullInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();addrFullFirst();}">
+oninput="onAddrFullInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();addrFullFirst();}">
         <button type="button" class="addr-clear" id="addr-full-clear" onclick="addrFullClear()" aria-label="입력 지우기" hidden>
           <svg class="duo" aria-hidden="true"><use href="#du-close"/></svg>
         </button>
       </div>
     </div>
     
-    <button type="button" class="aim70" onclick="aimWriteHere70()">
+    <button type="button" class="aim70" onclick="aimWriteHere70()" aria-label="현재 내 위치를 주소로 채우기">
       <svg class="duo" aria-hidden="true"><use href="#du-gps"/></svg>
       <b>현재 내 위치 쓰기</b>
       <span id="aim70-sub">지금 있는 곳을 주소로 채워요</span>
     </button>
     <div class="addr-quick" id="addr-quick-chips" role="group" aria-label="원터치 주소">
-      <button type="button" class="aq-chip" onclick="af53Pick('home')"><svg class="duo" aria-hidden="true"><use href="#du-home"/></svg>집</button>
-      <button type="button" class="aq-chip" onclick="af53Pick('work')"><svg class="duo" aria-hidden="true"><use href="#du-building"/></svg>회사</button>
-      <button type="button" class="aq-chip" onclick="openFavPlaces()"><svg class="duo" aria-hidden="true"><use href="#du-star"/></svg>저장</button>
-      <button type="button" class="aq-chip" id="aq-now" onclick="af53Current()"><svg class="duo" aria-hidden="true"><use href="#du-gps"/></svg>현위치</button>
-      <button type="button" class="aq-chip" onclick="af53FromMap()"><svg class="duo" aria-hidden="true"><use href="#du-route"/></svg>지도</button>
+      <button type="button" class="aq-chip" onclick="af53Pick('home')" aria-label="집 주소 불러오기"><svg class="duo" aria-hidden="true"><use href="#du-home"/></svg>집</button>
+      <button type="button" class="aq-chip" onclick="af53Pick('work')" aria-label="회사 주소 불러오기"><svg class="duo" aria-hidden="true"><use href="#du-building"/></svg>회사</button>
+      <button type="button" class="aq-chip" onclick="openFavPlaces()" aria-label="저장한 곳 불러오기"><svg class="duo" aria-hidden="true"><use href="#du-star"/></svg>저장</button>
+      <button type="button" class="aq-chip" id="aq-now" onclick="af53Current()" aria-label="현재 위치 주소 불러오기"><svg class="duo" aria-hidden="true"><use href="#du-gps"/></svg>현위치</button>
+      <button type="button" class="aq-chip" onclick="af53FromMap()" aria-label="지도에서 위치 고르기"><svg class="duo" aria-hidden="true"><use href="#du-route"/></svg>지도</button>
     </div>
     
     <div class="af-dong" id="af-dong-row">
@@ -2985,7 +2993,7 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-phone"/></svg>050 안심통화</div>
-    <div class="sheet-sub">050 안심통화는 아직 연동 전이에요. 지금은 앱 내 채팅과 5초 영상으로 바로 연락할 수 있어요.</div>
+    <div class="sheet-sub">050 안심통화는 정식 오픈 후 연동 예정이에요 · 지금은 앱 내 채팅으로 연락해요.</div>
     <div class="sheet-body">
       <div class="mini-note"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>서로의 실제 번호는 보이지 않고, 전달이 끝나면 안심번호가 자동 만료돼요.</div>
       <button type="button" class="btn btn-primary" onclick="safeCallBackToChat()">채팅으로 돌아가기</button>
@@ -3064,7 +3072,7 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45182b" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45183" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -3250,7 +3258,7 @@
   </div>
 </div>
 
-<!-- v4.5.182 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
+<!-- v4.5.183 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
 <div id="notif-settings-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('notif-settings-modal')">
   <div class="modal-sheet ns171-sheet">
     <div class="sheet-grip"></div>
@@ -3303,7 +3311,7 @@
         <div class="ns-d">자주 가는 동네·역·물건을 등록해 두면 그 픽이 뜰 때만 알려드려요</div>
         <div class="kw-row">
           <input id="kw-input" type="text" maxlength="16" placeholder="예: 구래동 · 마전역 · 케이크" autocomplete="off"
-                 onkeydown="if(event.key==='Enter'){event.preventDefault();addKeyword();}">
+onkeydown="if(event.key==='Enter'){event.preventDefault();addKeyword();}">
           <button type="button" class="kw-add" onclick="addKeyword()">추가</button>
         </div>
         <div class="kw-chips" id="kw-chips"></div>
@@ -3415,8 +3423,8 @@
       
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45182b" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45182b" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45183" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45183" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -3654,7 +3662,7 @@
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45182b" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45183" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -3777,11 +3785,13 @@
     <button type="button" class="sheet-x" onclick="closeModal('giftpick-modal')" aria-label="기프트픽 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-gift"/></svg>기프트픽</div>
     <div class="sheet-sub">상품권·커피쿠폰을 미개봉 그대로 안심 전달</div>
-    <div class="sheet-body" id="gp172-body" data-clarity-mask="true">
+    <div class="sheet-body gp183-body" id="gp172-body" data-clarity-mask="true">
       <div class="gp62-flow v182-gp-flow" role="note" aria-label="진행 순서">
-        <span><b>미개봉 확인</b></span><i aria-hidden="true">›</i><span><b>수령 확인</b></span><i aria-hidden="true">›</i><span><b>완료 후 정산</b></span>
+        <span class="on"><b>미개봉 확인</b></span><i aria-hidden="true">›</i><span><b>수령 확인</b></span><i aria-hidden="true">›</i><span><b>완료 후 정산</b></span>
       </div>
 
+      <!-- 카드 ① 사진·쿠폰 -->
+      <div class="gp183-card gp183-card1">
       <div class="gp172-sec">
         <div class="gp172-sec-h"><span class="gp172-k">공개 대표 사진</span><span class="gp172-sub">바코드 없는 앞면 1장</span></div>
         <div class="gp172-photo-row">
@@ -3796,7 +3806,7 @@
           </div>
         </div>
         <div class="gp172-warn hidden" id="gp172-pub-warn" role="alert">바코드가 감지됐어요! 다른 사람이 쓸 수 있으니 가린 사진이나 앞면 사진을 올려 주세요.</div>
-        <!-- v4.5.182 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
+        <!-- v4.5.183 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
         <div class="gp172-confirm hidden" id="gp172-pub-confirm" role="note">
           <b class="gp172-confirm-h">이 브라우저는 바코드 자동 인식을 지원하지 않아요</b>
           <span class="gp172-confirm-s">사진에 바코드가 없는 앞면 사진인지 직접 확인해 주세요. 확인 전에는 공개 대표 사진이 등록되지 않아요.</span>
@@ -3809,7 +3819,7 @@
         <input type="file" id="gp172-pub-file" accept="image/*" class="gp172-file" onchange="gp172OnPublicFile(this)">
       </div>
 
-      <div class="gp172-sec">
+      <div class="gp172-sec gp183-sec-coupon">
         <div class="gp172-sec-h"><span class="gp172-k">쿠폰·바코드 정보</span><span class="gp172-sub">수령 확인 때만 전달 · 비공개</span></div>
         <button type="button" class="gp172-coupon-row" id="gp172-coupon-btn" onclick="gp172OpenCouponFlow()">
           <span class="gp172-coupon-thumb" id="gp172-coupon-thumb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7.5 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg></span>
@@ -3819,8 +3829,10 @@
         </button>
         <input type="file" id="gp172-coupon-file" accept="image/*" class="gp172-file" onchange="gp172OnCouponFile(this)">
       </div>
+      </div>
 
-      <div class="gp68-form">
+      <!-- 카드 ② 어떤 쿠폰인가요? -->
+      <div class="gp68-form gp183-card gp183-card2">
         <div class="gp68-k">어떤 쿠폰인가요?</div>
         <div class="gp68-chips" id="gp68-chips" role="group" aria-label="쿠폰 종류">
           <button type="button" class="gp68-chip on" data-v="상품권" onclick="gp68Type(this)">상품권</button>
@@ -3831,6 +3843,10 @@
         <input id="gp68-name" type="text" maxlength="40" placeholder="예: 5만원 상품권 · 아메리카노 2매" oninput="gp68Sync()">
         <input id="gp68-nick" type="text" maxlength="12" placeholder="받는 분 닉네임 (선택)">
         <button type="button" class="gp68-addr" id="gp68-addr-btn" onclick="gp68PickAddr()">받는 분 주소 고르기 ›</button>
+      </div>
+
+      <!-- 카드 ③ 실물 상태·확인 -->
+      <div class="gp183-card gp183-card3">
         <div class="gp68-k">실물 상태</div>
         <div class="gp68-chips gp165-cond" id="gp68-cond" role="group" aria-label="실물 상태">
           <button type="button" class="gp68-chip on" data-v="새것 같음 (미구김)" onclick="gp165Cond(this)">새것 같음 (미구김)</button>
@@ -3842,6 +3858,7 @@
           <span class="gp165-env-box" aria-hidden="true"></span>
           <span class="gp165-env-t">미개봉 봉투</span>
         </label>
+        <div class="gp183-sep" aria-hidden="true"></div>
         <div class="gp68-k">심부름비</div>
         <div class="gp68-chips" role="group" aria-label="심부름비">
           <button type="button" class="gp68-chip" data-v="3900" onclick="gp68Price(this)">3,900원</button>
@@ -3849,7 +3866,8 @@
           <button type="button" class="gp68-chip" data-v="6900" onclick="gp68Price(this)">6,900원</button>
         </div>
         <div class="gp68-total" id="gp68-total" aria-live="polite">심부름비 4,900원 + 안심이용료 500원 = 총 5,400원</div>
-        <!-- v4.5.182 P0-14 — 하드코딩 대신 실제 체크(필수 동의) -->
+        <div class="gp183-sep" aria-hidden="true"></div>
+        <!-- v4.5.183 P0-14 — 하드코딩 대신 실제 체크(필수 동의) -->
         <label class="gp182-consent" for="gp182-consent">
           <input type="checkbox" id="gp182-consent" onchange="gp68Sync()">
           <span class="gp182-consent-box" aria-hidden="true"></span>
@@ -3973,11 +3991,11 @@
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>지금은 베타로 운영해요</div>
     <div class="sheet-body">
-      <div class="beta-note-top">본인인증(PASS)·050 안심번호는 연동 전이고, 결제는 <b>카드 결제 1종</b>으로 준비 중이에요. 정식 오픈 후에는 실제 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요.</div>
+      <div class="beta-note-top">본인인증(PASS)·050 안심통화는 정식 오픈 후 연동 예정이고, 결제는 <b>카드 결제 1종</b>으로 준비 중이에요. 정식 오픈 후에는 실제 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요.</div>
       <ul class="beta-list">
         <li><b>결제</b><span>카드 결제 1종입니다. 지금은 결제 연동 준비 중이며, 정식 오픈 후 실결제부터 결제금은 픽 완료 확인 때까지 안전하게 보관 후 정산돼요. 정식 오픈 전에는 실제 금액이 청구되지 않아요.</span></li>
         <li><b>본인 확인</b><span>닉네임·생년월일 입력과 만 19세 이상 확인으로 가입해요. 회사는 실명·연락처를 확인하지 않고, 만 19세 미만은 가입·픽러너 활동이 제한돼요.</span></li>
-        <li><b>연락</b><span>050 안심번호는 연동 전이라 이용자끼리 연락은 앱 안 채팅으로만 해요.</span></li>
+        <li><b>연락</b><span>050 안심통화는 정식 오픈 후 연동 예정이에요 · 지금은 앱 내 채팅으로 연락해요.</span></li>
         <li><b>제한</b><span>30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 접수하지 않고, 전달은 도어픽(비대면)을 원칙으로 해요.</span></li>
         <li><b>예시 데이터</b><span>'예시' 표시가 있는 픽·실적·수익은 실제 거래가 아니에요.</span></li>
       </ul>
@@ -4504,7 +4522,7 @@
 <div id="v152-onboard" class="hidden" role="dialog" aria-modal="true" aria-label="픽런 이용 가이드">
   <div id="v152-ob-top">
     <div class="v152-ob-brand">
-      <img class="v152-ob-logo" src="/static/logo.svg?v=45182b" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
+      <img class="v152-ob-logo" src="/static/logo.svg?v=45183" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
       <span class="v152-ob-word">픽런</span>
       <span class="v152-ob-step" id="v152-ob-step">1 / 4</span>
     </div>
@@ -4516,18 +4534,18 @@
         <div class="v152-ob-art">
           <div class="v152-art v152-art1">
             <div class="v152-mk-card">
-              <div class="v152-mk-row from">
-                <span class="v152-mk-dot" aria-hidden="true"></span>
-                <span class="v152-mk-k">출발</span>
-                <span class="v152-mk-val">현재 위치</span>
-                <span class="v152-mk-badge">내 위치 자동</span>
-              </div>
-              <div class="v152-mk-row to">
-                <span class="v152-mk-pin"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21.2c4.4-4.6 6.8-7.8 6.8-10.9A6.8 6.8 0 0 0 5.2 10.3c0 3.1 2.4 6.3 6.8 10.9Z" fill="#FFFFFF" stroke="#032456" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10.2" r="2.6" fill="#0F1E3C"/></svg></span>
-                <span class="v152-mk-k">도착</span>
-                <span class="v152-mk-val v152-mk-ph">도착지 검색</span>
-                <span class="v152-mk-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.4" stroke="currentColor" stroke-width="2"/><path d="M15.8 15.8 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-              </div>
+<div class="v152-mk-row from">
+<span class="v152-mk-dot" aria-hidden="true"></span>
+<span class="v152-mk-k">출발</span>
+<span class="v152-mk-val">현재 위치</span>
+<span class="v152-mk-badge">내 위치 자동</span>
+</div>
+<div class="v152-mk-row to">
+<span class="v152-mk-pin"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21.2c4.4-4.6 6.8-7.8 6.8-10.9A6.8 6.8 0 0 0 5.2 10.3c0 3.1 2.4 6.3 6.8 10.9Z" fill="#FFFFFF" stroke="#032456" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10.2" r="2.6" fill="#0F1E3C"/></svg></span>
+<span class="v152-mk-k">도착</span>
+<span class="v152-mk-val v152-mk-ph">도착지 검색</span>
+<span class="v152-mk-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.4" stroke="currentColor" stroke-width="2"/><path d="M15.8 15.8 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+</div>
             </div>
           </div>
         </div>
@@ -4541,10 +4559,10 @@
         <div class="v152-ob-art">
           <div class="v152-art v152-art2">
             <div class="v152-mk-card">
-              <div class="v152-mk-label">무엇을 보낼까요?</div>
-              <div class="v152-mk-input">예: 식빵 2개 · 우유 1팩</div>
-              <div class="v152-mk-chips"><span class="on">서류</span><span>열쇠</span><span>장보기</span><span>작은 물건</span></div>
-              <div class="v152-mk-photo"><span class="v152-mk-cam"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.6 8.6h3.2l1.3-2.1h7.8l1.3 2.1h3.2v10.8H3.6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="14" r="3.1" stroke="currentColor" stroke-width="2"/></svg></span>사진 추가 (선택)</div>
+<div class="v152-mk-label">무엇을 보낼까요?</div>
+<div class="v152-mk-input">예: 식빵 2개 · 우유 1팩</div>
+<div class="v152-mk-chips"><span class="on">서류</span><span>열쇠</span><span>장보기</span><span>작은 물건</span></div>
+<div class="v152-mk-photo"><span class="v152-mk-cam"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.6 8.6h3.2l1.3-2.1h7.8l1.3 2.1h3.2v10.8H3.6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="14" r="3.1" stroke="currentColor" stroke-width="2"/></svg></span>사진 추가 (선택)</div>
             </div>
             <div class="v152-mk-pbadge" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.6 8.6h3.2l1.3-2.1h7.8l1.3 2.1h3.2v10.8H3.6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="14" r="3.1" stroke="currentColor" stroke-width="2"/></svg></i><span>사진</span></div>
           </div>
@@ -4558,18 +4576,18 @@
         <div class="v152-ob-art">
           <div class="v152-art v152-art3">
             <div class="v152-mk-card">
-              <div class="v152-mk-frow">
-                <span class="v152-mk-fk">기본 심부름비</span>
-                <b class="v152-mk-fv v152-mk-ul">3,400원~</b>
-              </div>
-              <div class="v152-mk-frow">
-                <span class="v152-mk-fk"><span class="v152-mk-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.8 5.8 13.2h4.3L9.8 21.2 18.2 10.4h-4.6Z" fill="#FEBC0B" stroke="#032456" stroke-width="1.4" stroke-linejoin="round"/></svg></span>번개픽</span>
-                <b class="v152-mk-fv">+1,000원</b>
-              </div>
-              <div class="v152-mk-frow">
-                <span class="v152-mk-fk">안심이용료(중개·2컷 증빙)</span>
-                <b class="v152-mk-fv">+500원</b>
-              </div>
+<div class="v152-mk-frow">
+<span class="v152-mk-fk">기본 심부름비</span>
+<b class="v152-mk-fv v152-mk-ul">3,400원~</b>
+</div>
+<div class="v152-mk-frow">
+<span class="v152-mk-fk"><span class="v152-mk-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.8 5.8 13.2h4.3L9.8 21.2 18.2 10.4h-4.6Z" fill="#FEBC0B" stroke="#032456" stroke-width="1.4" stroke-linejoin="round"/></svg></span>번개픽</span>
+<b class="v152-mk-fv">+1,000원</b>
+</div>
+<div class="v152-mk-frow">
+<span class="v152-mk-fk">안심이용료(중개·2컷 증빙)</span>
+<b class="v152-mk-fv">+500원</b>
+</div>
             </div>
           </div>
         </div>
@@ -4582,19 +4600,19 @@
         <div class="v152-ob-art">
           <div class="v152-art v152-art4">
             <div class="v152-mk-map">
-              <svg class="v152-mk-roads" viewBox="0 0 280 176" preserveAspectRatio="none" aria-hidden="true"><rect width="280" height="176" fill="#EAF1F8"/><path d="M0 44h280M0 104h280M64 0v176M176 0v176" stroke="#FFFFFF" stroke-width="10" opacity="0.9"/><path d="M0 140 110 60l170 78" fill="none" stroke="#FFFFFF" stroke-width="8" opacity="0.8"/><path d="M0 78h280M120 0v176" stroke="#D6E3F2" stroke-width="3" stroke-dasharray="6 6"/></svg>
-              <span class="v152-mk-map-chip"><i></i>픽러너 이동 중</span>
-              <div class="v152-mk-map-pin"><span class="v152-mk-pulse"></span><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29c5.6-6 8.6-10 8.6-14A8.6 8.6 0 0 0 7.4 15c0 4 3 8 8.6 14Z" fill="#032456"/><circle cx="16" cy="14.6" r="3.4" fill="#FEBC0B"/></svg></div>
+<svg class="v152-mk-roads" viewBox="0 0 280 176" preserveAspectRatio="none" aria-hidden="true"><rect width="280" height="176" fill="#EAF1F8"/><path d="M0 44h280M0 104h280M64 0v176M176 0v176" stroke="#FFFFFF" stroke-width="10" opacity="0.9"/><path d="M0 140 110 60l170 78" fill="none" stroke="#FFFFFF" stroke-width="8" opacity="0.8"/><path d="M0 78h280M120 0v176" stroke="#D6E3F2" stroke-width="3" stroke-dasharray="6 6"/></svg>
+<span class="v152-mk-map-chip"><i></i>픽러너 이동 중</span>
+<div class="v152-mk-map-pin"><span class="v152-mk-pulse"></span><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 29c5.6-6 8.6-10 8.6-14A8.6 8.6 0 0 0 7.4 15c0 4 3 8 8.6 14Z" fill="#032456"/><circle cx="16" cy="14.6" r="3.4" fill="#FEBC0B"/></svg></div>
             </div>
             <div class="v152-mk-shots">
-              <div class="v152-mk-shot">
-                <span class="v152-mk-shot-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.4" rx="2.4" stroke="currentColor" stroke-width="2"/><circle cx="8.8" cy="10.6" r="1.5" fill="currentColor"/><path d="M4.8 16.8l4-3.8 2.8 2.4 2.7-2.3 5 4.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
-                <div><b>출발 사진</b><em><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>확인 완료</em></div>
-              </div>
-              <div class="v152-mk-shot">
-                <span class="v152-mk-shot-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.4" rx="2.4" stroke="currentColor" stroke-width="2"/><circle cx="8.8" cy="10.6" r="1.5" fill="currentColor"/><path d="M4.8 16.8l4-3.8 2.8 2.4 2.7-2.3 5 4.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
-                <div><b>완료 사진</b><em><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>확인 완료</em></div>
-              </div>
+<div class="v152-mk-shot">
+<span class="v152-mk-shot-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.4" rx="2.4" stroke="currentColor" stroke-width="2"/><circle cx="8.8" cy="10.6" r="1.5" fill="currentColor"/><path d="M4.8 16.8l4-3.8 2.8 2.4 2.7-2.3 5 4.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+<div><b>출발 사진</b><em><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>확인 완료</em></div>
+</div>
+<div class="v152-mk-shot">
+<span class="v152-mk-shot-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.4" rx="2.4" stroke="currentColor" stroke-width="2"/><circle cx="8.8" cy="10.6" r="1.5" fill="currentColor"/><path d="M4.8 16.8l4-3.8 2.8 2.4 2.7-2.3 5 4.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+<div><b>완료 사진</b><em><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>확인 완료</em></div>
+</div>
             </div>
           </div>
         </div>
@@ -4643,9 +4661,9 @@
 
 <!--p147:140-->
 
-<div id="v180-cap-pop" class="v180-cap-pop hidden" role="status" aria-live="polite"><button type="button" class="v180-cap-x" onclick="v180CapCancel()" aria-label="자동 읽기 취소"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-cap-scan"><span class="v180-cap-p" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false"><rect x="6" y="6" width="32" height="32" rx="9" stroke="#0F1E3C" stroke-width="2.2"/><path class="v180-cap-pl" d="M15 31V13h9.2c3.6 0 6.2 2.4 6.2 5.8 0 3.5-2.6 5.9-6.2 5.9H15" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 20.4l5.4 4.4-5.4 4.4" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="v180-cap-line" aria-hidden="true"></i></span><span><span class="v180-cap-st" id="v180-cap-st" style="display:block;">주소 찾는 중...</span><span class="v180-cap-sub" style="display:block;">사진 속 카톡·문자를 읽고 있어요</span></span></div><div class="v180-cap-bar" aria-hidden="true"><i id="v180-cap-bar-i"></i></div><div class="v180-cap-note">자동으로 읽은 주소·물건은 다를 수 있어요</div></div><div id="v180-pill" class="v180-pill hidden" role="status" aria-live="polite"><button type="button" class="v180-pill-btn" onclick="v180OpenTrack()" aria-label="진행 중인 픽 실시간 현황 보기"><span class="v180-pill-dot" aria-hidden="true"></span><span class="v180-pill-tx" id="v180-pill-tx">이동 중 · 동네 → 동네</span><span class="v180-pill-eta" id="v180-pill-eta">진행 중</span></button></div><div id="v180-trk" class="v180-trk hidden" role="dialog" aria-modal="true" aria-label="실시간 현황"><div class="v180-trk-head"><button type="button" class="v180-trk-x" onclick="v180CloseTrack()" aria-label="실시간 현황 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-trk-title"><b>실시간 현황</b><span id="v180-trk-sub">픽 위치</span></div><button type="button" class="v180-trk-help" onclick="v180OpenHelp()">도움말</button></div><div class="v180-trk-eta"><span>도착 예정</span><b id="v180-trk-eta">픽러너 출발 후 안내돼요</b></div><div class="v180-trk-steps" id="v180-trk-steps" aria-hidden="true"></div><div class="v180-trk-mapbox"><div class="v180-trk-map" id="v180-trk-map"></div><div class="v180-trk-mo" id="v180-trk-mo" aria-hidden="true"></div></div><div class="v180-trk-card"><span class="v180-dot" aria-hidden="true"></span><b id="v180-trk-card-b">픽 위치를 불러오는 중</b></div><button type="button" class="v180-trk-req" onclick="v180OpenReqAdd('')">요청사항 추가하기</button></div><div id="v180-help" class="v180-sheet hidden" role="dialog" aria-modal="true" aria-label="도움이 필요하신가요"><div class="v180-sheet-in"><div class="v180-sheet-h"><b>도움이 필요하신가요?</b><button type="button" class="v180-sheet-x" onclick="v180CloseHelp()" aria-label="도움말 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button type="button" class="v180-help-opt" onclick="v180HelpGo('status')">픽 진행 현황 문의<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('addr')">도착 주소 변경<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('req')">요청 사항 수정<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('issue')">지연 · 분쟁 신고<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('etc')">기타 문의<span aria-hidden="true">›</span></button></div></div><div id="v180-addreq" class="v180-sheet hidden" role="dialog" aria-modal="true" aria-label="요청사항 추가"><div class="v180-sheet-in"><div class="v180-sheet-h"><b>요청사항 추가하기</b><button type="button" class="v180-sheet-x" onclick="v180CloseReqAdd()" aria-label="요청사항 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><textarea id="v180-add-txt" class="v180-add-txt" maxlength="120" placeholder="픽러너에게 전할 내용을 적어 주세요" data-clarity-mask="true"></textarea><button type="button" class="v180-add-send" onclick="v180SendReqAdd()">픽러너에게 보내기</button></div></div><div id="v180-inv" class="v180-inv hidden" role="dialog" aria-modal="true" aria-label="친구 초대"><div class="v180-inv-in"><button type="button" class="v180-inv-x" onclick="v180CloseInvite()" aria-label="친구 초대 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-inv-poster"><svg class="v180-inv-art" viewBox="0 0 300 220" fill="none" aria-hidden="true" focusable="false"><ellipse cx="150" cy="202" rx="104" ry="12" fill="#0A1730"/><path d="M70 150c22-34 60-46 96-40 28 4 52 18 66 40" stroke="#FEBC0B" stroke-width="2.6" stroke-dasharray="2 8" stroke-linecap="round"/><rect x="34" y="58" width="96" height="86" rx="20" fill="#17305A" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="1.6"/><circle cx="82" cy="86" r="15" fill="#FEBC0B"/><path d="M74 91c2-2 5-3 8-3s6 1 8 3" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><circle cx="82" cy="84" r="4.6" fill="#0F1E3C"/><rect x="54" y="110" width="56" height="7" rx="3.5" fill="#FFFFFF" fill-opacity=".5"/><rect x="170" y="42" width="96" height="86" rx="20" fill="#FEBC0B"/><circle cx="218" cy="70" r="15" fill="#0F1E3C"/><circle cx="218" cy="67" r="4.6" fill="#FEBC0B"/><path d="M210 75c2-2 5-3 8-3s6 1 8 3" stroke="#FEBC0B" stroke-width="2" stroke-linecap="round"/><rect x="190" y="94" width="56" height="7" rx="3.5" fill="#191F28" fill-opacity=".7"/><rect x="198" y="106" width="40" height="7" rx="3.5" fill="#191F28" fill-opacity=".35"/><g transform="translate(128 96)"><circle cx="22" cy="22" r="22" fill="#0F1E3C" stroke="#FEBC0B" stroke-width="2.4"/><path d="M14 30V14h7.4c3 0 5.2 2 5.2 4.9 0 2.9-2.2 4.9-5.2 4.9h-3.6" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 24l5 4-5 4" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M132 52v14M139 45v9" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round"/><path d="M168 150l6 6 10-12" stroke="#FEBC0B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="v180-inv-k">친구 초대</span><h2 class="v180-inv-h">둘 다 안심이용료<br>500원 무료 쿠폰 3매</h2><div class="v180-inv-amt">총 1,500원</div><p class="v180-inv-sub">친구가 첫 픽을 완료하면<br>나도 친구도 안심이용료 500원 무료 쿠폰 3매</p></div><div class="v180-inv-btns"><button type="button" class="v180-inv-kakao" onclick="v180InviteKakao()">카카오톡으로 초대하기</button><button type="button" class="v180-inv-link" onclick="v180InviteLink()">링크로 초대하기</button></div></div></div><div id="v180-oss" class="modal-backdrop hidden" onclick="if(event.target===this) v180CloseOss()"><div class="modal-sheet"><div class="sheet-grip"></div><button type="button" class="sheet-x" onclick="v180CloseOss()" aria-label="오픈소스 라이선스 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>오픈소스 라이선스 고지</div><div class="sheet-body v180-oss-body"><div class="v180-oss-lead">픽런은 아래 오픈소스 소프트웨어와 글꼴을 사용합니다. 상업 이용이 허용된 MIT · Apache · BSD · OFL 라이선스만 사용하며 GPL 계열은 0건입니다.</div><h3>글꼴</h3><ul><li><b>Pretendard</b> — SIL Open Font License 1.1</li></ul><h3>화면 글자 인식(OCR)</h3><ul><li><b>Tesseract.js</b> · <b>tesseract.js-core</b> · <b>tessdata_fast 한국어</b> — Apache License 2.0</li></ul><h3>서버</h3><ul><li><b>Flask</b> · <b>Werkzeug</b> · <b>Jinja2</b> · <b>itsdangerous</b> · <b>click</b> · <b>MarkupSafe</b> — BSD 3-Clause</li><li><b>gunicorn</b> · <b>sentry-sdk</b> · <b>Blinker</b> · <b>urllib3</b> — MIT</li><li><b>cryptography</b> — Apache-2.0 OR BSD-3-Clause</li><li><b>certifi</b> — MPL-2.0 · <b>packaging</b> — Apache-2.0 OR BSD-2-Clause · <b>idna</b> — BSD-3-Clause</li></ul><h3>서비스에서 직접 불러오는 사업자 SDK</h3><ul><li>카카오맵·카카오 공유 SDK, 포트원 결제 SDK, Microsoft Clarity, Sentry — 각 사업자의 이용약관을 따르며 이 고지의 대상이 아닙니다.</li></ul><div class="v180-copy-note">픽런의 화면·문구·캐릭터·P 로고는 픽런 자체 제작물입니다 · 무단 복제·전재 금지</div><button type="button" class="btn btn-outline" onclick="v180CloseOss()">닫기</button></div></div></div>
+<div id="v180-cap-pop" class="v180-cap-pop hidden" role="status" aria-live="polite"><button type="button" class="v180-cap-x" onclick="v180CapCancel()" aria-label="자동 읽기 취소"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-cap-scan"><span class="v180-cap-p" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false"><rect x="6" y="6" width="32" height="32" rx="9" stroke="#0F1E3C" stroke-width="2.2"/><path class="v180-cap-pl" d="M15 31V13h9.2c3.6 0 6.2 2.4 6.2 5.8 0 3.5-2.6 5.9-6.2 5.9H15" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 20.4l5.4 4.4-5.4 4.4" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="v180-cap-line" aria-hidden="true"></i></span><span><span class="v180-cap-st" id="v180-cap-st" style="display:block;">주소 찾는 중...</span><span class="v180-cap-sub" style="display:block;">사진 속 카톡·문자를 읽고 있어요</span></span></div><div class="v180-cap-bar" aria-hidden="true"><i id="v180-cap-bar-i"></i></div><div class="v180-cap-note">자동으로 읽은 주소·물건은 다를 수 있어요</div></div><div id="v180-pill" class="v180-pill hidden" role="status" aria-live="polite"><button type="button" class="v180-pill-btn" onclick="v180OpenTrack()" aria-label="진행 중인 픽 실시간 현황 보기"><span class="v180-pill-dot" aria-hidden="true"></span><span class="v180-pill-tx" id="v180-pill-tx">이동 중 · 동네 → 동네</span><span class="v180-pill-eta" id="v180-pill-eta">진행 중</span></button></div><div id="v180-trk" class="v180-trk hidden" role="dialog" aria-modal="true" aria-label="실시간 현황"><div class="v180-trk-head"><button type="button" class="v180-trk-x" onclick="v180CloseTrack()" aria-label="실시간 현황 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-trk-title"><b>실시간 현황</b><span id="v180-trk-sub">픽 위치</span></div><button type="button" class="v180-trk-help" onclick="v180OpenHelp()">도움말</button></div><div class="v180-trk-eta"><span>도착 예정</span><b id="v180-trk-eta">픽러너 출발 후 안내돼요</b></div><div class="v180-trk-steps" id="v180-trk-steps" aria-hidden="true"></div><div class="v180-trk-mapbox"><div class="v180-trk-map" id="v180-trk-map"></div><div class="v180-trk-mo" id="v180-trk-mo" aria-hidden="true"></div></div><div class="v180-trk-card"><span class="v180-dot" aria-hidden="true"></span><b id="v180-trk-card-b">픽 위치를 불러오는 중</b></div><button type="button" class="v180-trk-req" onclick="v180OpenReqAdd('')">요청사항 추가하기</button></div><div id="v180-help" class="v180-sheet hidden" role="dialog" aria-modal="true" aria-label="도움이 필요하신가요"><div class="v180-sheet-in"><div class="v180-sheet-h"><b>도움이 필요하신가요?</b><button type="button" class="v180-sheet-x" onclick="v180CloseHelp()" aria-label="도움말 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button type="button" class="v180-help-opt" onclick="v180HelpGo('status')">픽 진행 현황 문의<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('addr')">도착 주소 변경<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('req')">요청 사항 수정<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('issue')">지연 · 분쟁 신고<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('etc')">기타 문의<span aria-hidden="true">›</span></button></div></div><div id="v180-addreq" class="v180-sheet hidden" role="dialog" aria-modal="true" aria-label="요청사항 추가"><div class="v180-sheet-in"><div class="v180-sheet-h"><b>요청사항 추가하기</b><button type="button" class="v180-sheet-x" onclick="v180CloseReqAdd()" aria-label="요청사항 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><textarea id="v180-add-txt" class="v180-add-txt" maxlength="120" placeholder="픽러너에게 전할 내용을 적어 주세요" data-clarity-mask="true"></textarea><button type="button" class="v180-add-send" onclick="v180SendReqAdd()">픽러너에게 보내기</button></div></div><div id="v180-inv" class="v180-inv hidden" role="dialog" aria-modal="true" aria-label="친구 초대"><div class="v180-inv-in"><button type="button" class="v180-inv-x" onclick="v180CloseInvite()" aria-label="친구 초대 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-inv-poster"><svg class="v180-inv-art" viewBox="0 0 300 220" fill="none" aria-hidden="true" focusable="false"><ellipse cx="150" cy="202" rx="104" ry="12" fill="#0A1730"/><path d="M70 150c22-34 60-46 96-40 28 4 52 18 66 40" stroke="#FEBC0B" stroke-width="2.6" stroke-dasharray="2 8" stroke-linecap="round"/><rect x="34" y="58" width="96" height="86" rx="20" fill="#17305A" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="1.6"/><circle cx="82" cy="86" r="15" fill="#FEBC0B"/><path d="M74 91c2-2 5-3 8-3s6 1 8 3" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><circle cx="82" cy="84" r="4.6" fill="#0F1E3C"/><rect x="54" y="110" width="56" height="7" rx="3.5" fill="#FFFFFF" fill-opacity=".5"/><rect x="170" y="42" width="96" height="86" rx="20" fill="#FEBC0B"/><circle cx="218" cy="70" r="15" fill="#0F1E3C"/><circle cx="218" cy="67" r="4.6" fill="#FEBC0B"/><path d="M210 75c2-2 5-3 8-3s6 1 8 3" stroke="#FEBC0B" stroke-width="2" stroke-linecap="round"/><rect x="190" y="94" width="56" height="7" rx="3.5" fill="#191F28" fill-opacity=".7"/><rect x="198" y="106" width="40" height="7" rx="3.5" fill="#191F28" fill-opacity=".35"/><g transform="translate(128 96)"><circle cx="22" cy="22" r="22" fill="#0F1E3C" stroke="#FEBC0B" stroke-width="2.4"/><path d="M14 30V14h7.4c3 0 5.2 2 5.2 4.9 0 2.9-2.2 4.9-5.2 4.9h-3.6" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 24l5 4-5 4" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M132 52v14M139 45v9" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round"/><path d="M168 150l6 6 10-12" stroke="#FEBC0B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="v180-inv-k">친구 초대</span><h2 class="v180-inv-h">둘 다 안심이용료<br>500원 무료 쿠폰 3매</h2><div class="v180-inv-amt">총 1,500원</div><p class="v180-inv-sub">친구가 첫 픽을 완료하면<br>나도 친구도 안심이용료 500원 무료 쿠폰 3매</p><p class="v180-inv-cond183">3회 무료(총 1,500원) · 첫 픽 완료 · 1인 1회 · 30일 유효</p></div><div class="v180-inv-btns"><button type="button" class="v180-inv-kakao" onclick="v180InviteKakao()">카카오톡으로 초대하기</button><button type="button" class="v180-inv-link" onclick="v180InviteLink()">링크로 초대하기</button></div></div></div><div id="v180-oss" class="modal-backdrop hidden" onclick="if(event.target===this) v180CloseOss()"><div class="modal-sheet"><div class="sheet-grip"></div><button type="button" class="sheet-x" onclick="v180CloseOss()" aria-label="오픈소스 라이선스 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>오픈소스 라이선스 고지</div><div class="sheet-body v180-oss-body"><div class="v180-oss-lead">픽런은 아래 오픈소스 소프트웨어와 글꼴을 사용합니다. 상업 이용이 허용된 MIT · Apache · BSD · OFL 라이선스만 사용하며 GPL 계열은 0건입니다.</div><h3>글꼴</h3><ul><li><b>Pretendard</b> — SIL Open Font License 1.1</li></ul><h3>화면 글자 인식(OCR)</h3><ul><li><b>Tesseract.js</b> · <b>tesseract.js-core</b> · <b>tessdata_fast 한국어</b> — Apache License 2.0</li></ul><h3>서버</h3><ul><li><b>Flask</b> · <b>Werkzeug</b> · <b>Jinja2</b> · <b>itsdangerous</b> · <b>click</b> · <b>MarkupSafe</b> — BSD 3-Clause</li><li><b>gunicorn</b> · <b>sentry-sdk</b> · <b>Blinker</b> · <b>urllib3</b> — MIT</li><li><b>cryptography</b> — Apache-2.0 OR BSD-3-Clause</li><li><b>certifi</b> — MPL-2.0 · <b>packaging</b> — Apache-2.0 OR BSD-2-Clause · <b>idna</b> — BSD-3-Clause</li></ul><h3>서비스에서 직접 불러오는 사업자 SDK</h3><ul><li>카카오맵·카카오 공유 SDK, 포트원 결제 SDK, Microsoft Clarity, Sentry — 각 사업자의 이용약관을 따르며 이 고지의 대상이 아닙니다.</li></ul><div class="v180-copy-note">픽런의 화면·문구·캐릭터·P 로고는 픽런 자체 제작물입니다 · 무단 복제·전재 금지</div><button type="button" class="btn btn-outline" onclick="v180CloseOss()">닫기</button></div></div></div>
 
-<script src="/static/app.v45182.js?v=45182b"></script>
+<script src="/static/app.v45183.js?v=45183"></script>
 
 </body>
 </html>
