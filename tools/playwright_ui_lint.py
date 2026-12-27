@@ -394,8 +394,8 @@ def run_v179_rules(p, w, h, tag):
     # 게스트도 초대 모달 열람 (로그인 벽 0)
     pg.evaluate("() => { try { openInviteQuick(); } catch (e) {} }")
     pg.wait_for_timeout(600)
-    inv = pg.evaluate("() => { const m = document.getElementById('invite-modal'); return { open: !!(m && !m.classList.contains('hidden')), auth: !document.getElementById('auth-modal').classList.contains('hidden') }; }")
-    ok("[%s] v179 초대 모달 게스트 열람 가능(로그인 벽 0)" % tag, inv["open"] and not inv["auth"], inv)
+    inv = pg.evaluate("() => { const m = document.getElementById('invite-modal'); const p180 = document.getElementById('v180-inv'); const inv180 = !!(p180 && !p180.classList.contains('hidden')); return { open: !!(m && !m.classList.contains('hidden')) || inv180, inv180: inv180, auth: !document.getElementById('auth-modal').classList.contains('hidden') }; }")
+    ok("[%s] 초대 게스트 열람 가능(로그인 벽 0) — v4.5.180 풀스크린 포스터 포함" % tag, inv["open"] and not inv["auth"], inv)
     ok("[%s] v179 콘솔 오류 0 · pageerror 0" % tag, len(errs) == 0, errs[:4])
     ctx.close()
 

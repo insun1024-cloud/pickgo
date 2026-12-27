@@ -66,6 +66,17 @@
   main strong { font-weight: 800; }
   main code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
   .foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 18px; }
+  /* v180-copy-guard — 약관·정책 읽기 정렬 + 표 + 복사 방지 */
+  main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  main h2 { margin-top: 34px; margin-bottom: 12px; line-height: 1.45; }
+  main p, main li { line-height: 1.78; }
+  main ol, main ul { padding-left: 22px; }
+  main li { margin: 5px 0; }
+  .tc-tbl-wrap { overflow-x: auto; margin: 10px 0 14px; }
+  main table.tc-tbl { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 11.5px; }
+  main table.tc-tbl th, main table.tc-tbl td { border: 1px solid var(--border); padding: 5px 5px; text-align: left; vertical-align: top; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+  main table.tc-tbl th { background: var(--soft); font-weight: 800; }
+  .v180-copy-foot { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; }
   .prv-lead {
     margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px;
     background: var(--soft); font-size: 12.5px; line-height: 1.55; color: var(--muted);
@@ -97,6 +108,8 @@
 {{ body_html|safe }}
   </main>
   <div class="foot">픽런(PickRun) · 동네 가는 길 심부름 중개 서비스</div>
+  <div class="v180-copy-foot">ⓒ 픽런(PickRun) · 이 문서의 무단 전재·복제·배포를 금지합니다.<br>화면 캡처·인쇄는 운영체제·브라우저 기능으로 기술상 완전 차단이 어렵습니다.</div>
 </div>
+<script>(function(){var b=document.querySelector("main");if(!b)return;["contextmenu","copy","cut","dragstart","selectstart"].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.closest&&e.target.closest("main")){e.preventDefault();}},true);});})();</script>
 </body>
 </html>

@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.179"
+APP_VERSION = "4.5.180"
 
 # v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
 #   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
@@ -52,7 +52,7 @@ if SENTRY_DSN:
 #   비어 있으면 스크립트를 아예 넣지 않아 앱은 이전과 100% 동일하게 동작합니다.
 CLARITY_PROJECT_ID = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("CLARITY_PROJECT_ID", "").strip())
 
-# v4.5.179 기능 깃발 킬스위치 — 장애 시 Render 환경변수 1개만 켜면 재배포 없이 즉시 안전 차단(기본 전부 켜짐)
+# v4.5.180 기능 깃발 킬스위치 — 장애 시 Render 환경변수 1개만 켜면 재배포 없이 즉시 안전 차단(기본 전부 켜짐)
 #   PICKRUN_DISABLE_OCR / PICKRUN_DISABLE_GIFTPICK / PICKRUN_DISABLE_MAP_ROUTE = 1·true·on 이면 꺼짐
 PICKRUN_KILL_FLAGS = {
     "ocr": "PICKRUN_DISABLE_OCR",
@@ -62,7 +62,7 @@ PICKRUN_KILL_FLAGS = {
 
 
 def feature_flags():
-    """v4.5.179 기능 깃발 — 기본 전부 켜짐. 환경변수가 켜져 있으면 해당 기능만 끔(나머지는 무중단)."""
+    """v4.5.180 기능 깃발 — 기본 전부 켜짐. 환경변수가 켜져 있으면 해당 기능만 끔(나머지는 무중단)."""
     out = {}
     for key, env_name in PICKRUN_KILL_FLAGS.items():
         off = str(os.environ.get(env_name) or "").strip().lower() in ("1", "true", "yes", "on")
@@ -77,6 +77,181 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     MAX_CONTENT_LENGTH=8 * 1024 * 1024,  # 사진 base64 본문 상한(2MB 원본의 4/3 + 여유)
 )
+
+
+# ════════════════════════════════════════════════════════════════════════
+# v4.5.180 — 원자적 안정화 & $0 7중 보안 (서버)
+#   ① 요청 폭주 제한(Rate Limit) ② IDOR 권한 검증 ③ 보안 헤더 5종
+#   ④ 쿠키 HttpOnly·Secure·SameSite ⑤ 파라미터 바인딩·업로드 검증
+#   ⑥ 비밀값·스택 비노출 ⑦ 멱등성 키·원자적 조건 UPDATE·상태 머신 잠금
+# ════════════════════════════════════════════════════════════════════════
+try:
+    from werkzeug.middleware.proxy_fix import ProxyFix as _ProxyFix180
+    app.wsgi_app = _ProxyFix180(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+except Exception:
+    pass
+
+
+def _is_https180():
+    """HTTPS 여부 — Render·Cloudflare 프록시(X-Forwarded-Proto)까지 인정합니다."""
+    try:
+        if request.is_secure:
+            return True
+        xfp = str(request.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
+        return xfp == "https"
+    except Exception:
+        return False
+
+
+# ── 상태 머신 잠금: 등록 → 매칭 대기(open) → 매칭 완료(reserved/active) → 픽업 → 이동 중 → 전달 완료(done) → 정산 가능 ──
+CALL_STATUS_FLOW180 = {
+    "open": ("reserved", "active", "canceled"),
+    "reserved": ("active", "open", "canceled"),
+    "active": ("active", "done", "open", "canceled"),
+    "done": ("done",),
+    "canceled": (),
+}
+CALL_STEP_LABEL180 = {0: "매칭", 1: "픽업", 2: "이동", 3: "완료"}
+
+
+def call_transition_allowed(frm, to):
+    return to in CALL_STATUS_FLOW180.get(str(frm or ""), ())
+
+
+def compute_call_totals(price, flash=0, urgent=0, coupon_saved=0):
+    """금액·수수료 서버 최종 재계산 — 프런트가 보낸 수수료·총액 값은 100% 무시합니다."""
+    try:
+        fee = max(0, int(round(float(price or 0))))
+    except (TypeError, ValueError):
+        fee = 0
+    try:
+        cp = max(0, min(SAFE_FEE, int(coupon_saved or 0)))
+    except (TypeError, ValueError):
+        cp = 0
+    safe_fee = max(0, SAFE_FEE - cp)
+    flash_fee = FLASH_EXTRA if flash else 0
+    urgent_fee = 1000 if urgent else 0
+    total = fee + safe_fee + flash_fee + urgent_fee
+    base_net = _net(fee)
+    net = base_net + (FLASH_PICKER_BONUS if flash else 0)
+    return {
+        "fee": fee, "safe_fee": safe_fee, "flash_fee": flash_fee, "urgent_fee": urgent_fee,
+        "total": total, "commission": fee - base_net, "commission_rate": COMMISSION_PCT,
+        "net": net, "coupon_saved": cp,
+    }
+
+
+# ── Rate Limit (메모리 슬라이딩 윈도우 · 외부 서비스 $0) ───────────────────
+import threading as _threading180
+from collections import deque as _deque180
+
+_RL_LOCK180 = _threading180.Lock()
+_RL_HITS180 = {}
+_RL_RULES180 = (
+    ("POST", "/api/auth", 30, 60),
+    ("POST", "/api/auth/login", 30, 60),
+    ("POST", "/api/calls", 200, 60),
+    ("POST", "/api/scanpick", 80, 60),
+    ("POST", "/api/inquiry", 20, 60),
+    ("POST", "/api/reviews", 30, 60),
+    ("POST", "/api/ocr/signal", 120, 60),
+)
+_RL_GENERAL180 = ("/api/", 1500, 60)
+_RL_OFF180 = (os.environ.get("PICKRUN_RATE_LIMIT", "on").strip().lower() in ("0", "off", "false", "no"))
+
+
+def _rl_client_ip180():
+    try:
+        xff = str(request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+        return xff or (request.remote_addr or "0.0.0.0")
+    except Exception:
+        return "0.0.0.0"
+
+
+def _rl_hit180(bucket, limit, window):
+    now = time.time()
+    key = (bucket, _rl_client_ip180())
+    with _RL_LOCK180:
+        q = _RL_HITS180.get(key)
+        if q is None:
+            q = _deque180()
+            _RL_HITS180[key] = q
+        while q and now - q[0] > window:
+            q.popleft()
+        if len(q) >= limit:
+            retry = int(max(1, window - (now - q[0]))) if q else window
+            return False, retry
+        q.append(now)
+        if len(_RL_HITS180) > 5000:
+            for k in list(_RL_HITS180.keys())[:1000]:
+                _RL_HITS180.pop(k, None)
+        return True, 0
+
+
+@app.before_request
+def _rate_limit180():
+    if _RL_OFF180:
+        return None
+    try:
+        p = request.path or ""
+        if not p.startswith("/api/"):
+            return None
+        m = (request.method or "GET").upper()
+        for meth, exact, limit, win in _RL_RULES180:
+            if m == meth and p == exact:
+                ok, retry = _rl_hit180(meth + ":" + exact, limit, win)
+                if not ok:
+                    r = jsonify(ok=False, code="rate_limited",
+                                error="요청이 너무 많아요 · 잠시 뒤 다시 시도해 주세요.", retry_after=retry)
+                    r.headers["Retry-After"] = str(retry)
+                    return r, 429
+        ok, retry = _rl_hit180("general", _RL_GENERAL180[1], _RL_GENERAL180[2])
+        if not ok:
+            r = jsonify(ok=False, code="rate_limited",
+                        error="요청이 너무 많아요 · 잠시 뒤 다시 시도해 주세요.", retry_after=retry)
+            r.headers["Retry-After"] = str(retry)
+            return r, 429
+    except Exception:
+        return None
+    return None
+
+
+@app.errorhandler(500)
+def _err500_180(e):
+    """에러 스택·비밀값·개인정보 노출 0건 — /api 는 JSON 하나로만 답합니다."""
+    if (request.path or "").startswith("/api/"):
+        r = jsonify(ok=False, code="server_error", error="일시적인 오류가 났어요 · 잠시 뒤 다시 시도해 주세요.")
+        r.status_code = 500
+        return r
+    return Response("<h1>잠시 오류가 났어요</h1><p>잠시 뒤 다시 시도해 주세요.</p>",
+                    status=500, mimetype="text/html; charset=utf-8")
+
+
+@app.errorhandler(Exception)
+def _err_any_180(e):
+    """처리되지 않은 예외도 스택 트레이스 없이 안전한 문구로만 응답합니다."""
+    try:
+        from werkzeug.exceptions import HTTPException as _HE180
+        if isinstance(e, _HE180):
+            code = int(getattr(e, "code", 500) or 500)
+            if (request.path or "").startswith("/api/"):
+                r = jsonify(ok=False, code=code, error=str(getattr(e, "description", "") or "요청을 처리할 수 없어요."))
+                r.status_code = code
+                return r
+            return e
+    except Exception:
+        pass
+    try:
+        print("[v180][error]", type(e).__name__, str(e)[:200])
+    except Exception:
+        pass
+    if (request.path or "").startswith("/api/"):
+        r = jsonify(ok=False, code="server_error", error="일시적인 오류가 났어요 · 잠시 뒤 다시 시도해 주세요.")
+        r.status_code = 500
+        return r
+    return Response("<h1>잠시 오류가 났어요</h1><p>잠시 뒤 다시 시도해 주세요.</p>",
+                    status=500, mimetype="text/html; charset=utf-8")
+
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", BASE_DIR)
@@ -1917,7 +2092,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v179";
+const CACHE_NAME = "pickrun-shell-v180";
 const SHELL = [
   "/",
   "/terms",
@@ -1953,7 +2128,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* v4.5.179 — 페이지에서 즉시 새 버전으로 바꾸라고 요청하면 대기 없이 교체 */
+/* v4.5.180 — 페이지에서 즉시 새 버전으로 바꾸라고 요청하면 대기 없이 교체 */
 self.addEventListener("message", (event) => {
   try {
     if (event.data === "SKIP_WAITING" || (event.data && event.data.type === "SKIP_WAITING")) self.skipWaiting();
@@ -1970,7 +2145,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname === "/sw.js") return;
 
   if (req.mode === "navigate") {
-    /* v4.5.179 — HTML 문서는 항상 네트워크 우선(브라우저 캐시도 건너뜀) · 실패 시에만 캐시 폴백 */
+    /* v4.5.180 — HTML 문서는 항상 네트워크 우선(브라우저 캐시도 건너뜀) · 실패 시에만 캐시 폴백 */
     event.respondWith(
       fetch(req, { cache: "no-store" })
         .then((res) => {
@@ -2046,7 +2221,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45179"
+SEED_VERSION = "45180"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -2644,6 +2819,9 @@ def _trust_stats(conn, user_id):
         "SELECT COUNT(*) FROM calls WHERE picker_id = ? AND status = 'done'", (user_id,)
     ).fetchone()[0]
     trust["response_rate"] = (round(done * 100 / acc) if acc else 100)
+    # v4.5.180 신규 계정 정직 표시 — 완료 기록이 없으면 100%가 아니라 "기록 없음"
+    trust["response_rate_text"] = (f"{round(done * 100 / acc)}%" if acc else "기록 없음")
+    trust["response_rate_known"] = bool(acc)
     # v4.5.78 신뢰 점수와 함께 보여 주는 실제 안전 전달 건수
     trust["safe_done"] = done
     return trust
@@ -2825,6 +3003,18 @@ def get_db():
         CREATE TABLE IF NOT EXISTS meta (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
+        )
+        """
+    )
+    # v4.5.180 픽 등록 멱등성 키 — 같은 요청 토큰의 연속 클릭을 1건으로 묶습니다.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS idempotency_keys (
+            uid TEXT NOT NULL,
+            key TEXT NOT NULL,
+            call_id TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (uid, key)
         )
         """
     )
@@ -3853,13 +4043,44 @@ def md_to_html(md):
             out.append("</blockquote>")
             in_quote = False
 
-    for raw in md.splitlines():
+    def _cells180(row):
+        r = row.strip()
+        if r.startswith("|"):
+            r = r[1:]
+        if r.endswith("|"):
+            r = r[:-1]
+        return [c.strip() for c in r.split("|")]
+
+    _lines180 = md.splitlines()
+    _i180 = 0
+    while _i180 < len(_lines180):
+        raw = _lines180[_i180]
         line = raw.rstrip()
         stripped = line.strip()
         if not stripped:
             close_list()
             close_quote()
+            _i180 += 1
             continue
+        # v4.5.180 테이블 — 헤더 줄 + 구분 줄(|---|) + 본문 줄
+        if stripped.startswith("|") and stripped.endswith("|") and _i180 + 1 < len(_lines180) \
+                and re.match(r"^\|[\s:|-]+\|$", _lines180[_i180 + 1].strip()):
+            close_list()
+            close_quote()
+            _head180 = _cells180(stripped)
+            _i180 += 2
+            _rows180 = []
+            while _i180 < len(_lines180) and _lines180[_i180].strip().startswith("|") and _lines180[_i180].strip().endswith("|"):
+                _rows180.append(_cells180(_lines180[_i180]))
+                _i180 += 1
+            _t180 = '<div class="tc-tbl-wrap"><table class="tc-tbl"><thead><tr>' + "".join(
+                f"<th>{_inline(c)}</th>" for c in _head180) + "</tr></thead><tbody>"
+            for _r180 in _rows180:
+                _t180 += "<tr>" + "".join(f"<td>{_inline(c)}</td>" for c in _r180) + "</tr>"
+            _t180 += "</tbody></table></div>"
+            out.append(_t180)
+            continue
+        _i180 += 1
         m = re.match(r"^(#{1,4})\s+(.*)$", stripped)
         if m:
             close_list()
@@ -3940,7 +4161,7 @@ def index():
     if _etag_hit(_etag):
         resp = make_response("", 304)
         resp.headers["ETag"] = _etag
-        # v4.5.179 — HTML 은 항상 재검증(no-cache, must-revalidate): 새 버전 배포 즉시 반영
+        # v4.5.180 — HTML 은 항상 재검증(no-cache, must-revalidate): 새 버전 배포 즉시 반영
         resp.headers["Cache-Control"] = "no-cache, must-revalidate"
         return resp
     resp = make_response(_html)
@@ -3953,18 +4174,38 @@ def index():
             max_age=60 * 60 * 24 * 365,
             httponly=True,          # v4.5.23 스크립트에서 읽지 못하게
             samesite="Lax",         # 다른 사이트 발 요청에는 쿠키를 보내지 않음
-            secure=request.is_secure,
+            secure=_is_https180(),  # v4.5.180 — HTTPS(프록시 X-Forwarded-Proto 포함)에서만 전송
         )
     return resp
+
+
+_CSP180 = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
+    "https://cdn.portone.io https://t1.kakaocdn.net https://t1.daumcdn.net https://dapi.kakao.com "
+    "https://www.clarity.ms https://scripts.clarity.ms https://*.clarity.ms "
+    "https://unpkg.com https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://t1.daumcdn.net; "
+    "img-src 'self' data: blob: https:; "
+    "font-src 'self' data: https:; "
+    "connect-src 'self' https: wss:; "
+    "frame-src 'self' https:; "
+    "worker-src 'self' blob:; "
+    "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+)
 
 
 @app.after_request
 def _lock_response(resp):
     """v4.5.23 보안 헤더 — 브라우저가 파일 종류를 취사부리지 않게, 남의 사이트가 앱을 감싸지 못하게 막습니다."""
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
-    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    # v4.5.180 보안 헤더 5종 — CSP · nosniff · X-Frame-Options(DENY) · Referrer-Policy · HSTS
+    resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    resp.headers.setdefault("Content-Security-Policy", _CSP180)
+    if _is_https180():
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     # v4.5.39 폰트는 주소에 버전(?v=4539)이 붙으므로 1년 캐시 — 두 번째 화면부터 0ms로 뜹니다.
     # v4.5.147 — 버전이 박힌 분리 CSS/JS(app.v45160.css|js)와 주소 인덱스(?v=45159)도 1년 immutable.
     #   브라우저·Cloudflare 엣지가 한 번만 받고 다시 묻지 않아 Render 대역폭이 0에 가깝습니다.
@@ -3983,7 +4224,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45179.css", "/static/app.v45179.js",
+        _gz_bundle = request.path in ("/static/app.v45180.css", "/static/app.v45180.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -4018,7 +4259,7 @@ def healthz():
 
 @app.get("/api/flags")
 def api_flags():
-    """v4.5.179 기능 깃발 킬스위치 — 기본 전부 켜짐, 장애 시 환경변수만 켜서 즉시 차단(재배포 0)."""
+    """v4.5.180 기능 깃발 킬스위치 — 기본 전부 켜짐, 장애 시 환경변수만 켜서 즉시 차단(재배포 0)."""
     resp = jsonify(ok=True, version=APP_VERSION, flags=feature_flags())
     resp.headers["Cache-Control"] = "no-store"
     return resp
@@ -4417,7 +4658,7 @@ def _sw_response():
     resp = Response(SW_JS, mimetype="application/javascript")
     resp.headers["Content-Type"] = "application/javascript; charset=utf-8"
     resp.headers["Service-Worker-Allowed"] = "/"
-    # v4.5.179 — sw.js 는 최대 600초(10분) 캐시: 구버전 SW 고착 방지 + 부하 최소화
+    # v4.5.180 — sw.js 는 최대 600초(10분) 캐시: 구버전 SW 고착 방지 + 부하 최소화
     resp.headers["Cache-Control"] = "public, max-age=600, must-revalidate"
     return resp
 
@@ -4429,7 +4670,7 @@ def service_worker():
 
 @app.get("/sw")
 def service_worker_short():
-    """v4.5.179 — CDN 이 .js 확장자에 4시간 캐시를 강제해도 10분 이하로 받도록 확장자 없는 경로 병행."""
+    """v4.5.180 — CDN 이 .js 확장자에 4시간 캐시를 강제해도 10분 이하로 받도록 확장자 없는 경로 병행."""
     return _sw_response()
 
 
@@ -4851,7 +5092,7 @@ def auth_login():
                                      message="다시 오신 걸 환영해요 · 로그인됐어요"))
         resp.set_cookie(
             "pickgo_uid", uid_old, max_age=60 * 60 * 24 * 365,
-            httponly=True, samesite="Lax", secure=request.is_secure,
+            httponly=True, samesite="Lax", secure=_is_https180(),
         )
         return resp
     finally:
@@ -4862,7 +5103,8 @@ def auth_login():
 def logout():
     """v4.5.80 실제 로그아웃 — 이 브라우저의 사용자 쿠키를 지워 비로그인 상태로 되돌립니다."""
     resp = make_response(jsonify(ok=True, logged_out=True, message="로그아웃했어요"))
-    resp.set_cookie("pickgo_uid", "", max_age=0, expires=0, path="/")
+    resp.set_cookie("pickgo_uid", "", max_age=0, expires=0, path="/",
+                    httponly=True, samesite="Lax", secure=_is_https180())
     return resp
 
 
@@ -4955,6 +5197,8 @@ def auto_reopen_reserved(conn):
 def create_call():
     uid = current_uid()
     data = request.get_json(silent=True) or {}
+    # v4.5.180 멱등성 키 — 본문 idempotency_key 또는 Idempotency-Key 헤더(연속 클릭 중복 등록 차단)
+    idem_key = str(data.get("idempotency_key") or request.headers.get("Idempotency-Key") or "").strip()[:80]
     from_loc = (data.get("from_loc") or "").strip()
     to_loc = (data.get("to_loc") or "").strip()
     item = (data.get("item") or "").strip()[:80]
@@ -5156,6 +5400,23 @@ def create_call():
         u = conn.execute("SELECT nickname FROM users WHERE user_id = ?", (uid,)).fetchone()
         nick = u["nickname"] if u else "동네이웃"
         cid = f"call_{int(time.time() * 1000)}"
+        # v4.5.180 멱등성 — 같은 키로 이미 만든 픽이 있으면 새로 만들지 않고 그 픽을 그대로 돌려줍니다.
+        if idem_key:
+            _ex180 = conn.execute("SELECT call_id FROM idempotency_keys WHERE uid = ? AND key = ?",
+                                  (uid, idem_key)).fetchone()
+            if _ex180:
+                return jsonify(ok=True, idempotent=True, id=_ex180["call_id"], min_fee=min_fee,
+                               pricing=compute_call_totals(price, flash, 1 if speed == "urgent" else 0, 0),
+                               calls=serialize_calls(conn, uid))
+            try:
+                conn.execute("INSERT INTO idempotency_keys (uid, key, call_id, created_at) VALUES (?, ?, ?, ?)",
+                             (uid, idem_key, cid, int(time.time())))
+            except sqlite3.IntegrityError:
+                conn.rollback()
+                _ex180 = conn.execute("SELECT call_id FROM idempotency_keys WHERE uid = ? AND key = ?",
+                                      (uid, idem_key)).fetchone()
+                return jsonify(ok=True, idempotent=True, id=(_ex180["call_id"] if _ex180 else ""), min_fee=min_fee,
+                               calls=serialize_calls(conn, uid))
         photo = save_photo_data(data.get("photo"), cid)
         # v4.5.172 기프트픽 비공개 쿠폰 연결 — 본인 소유 토큰만 인정하고 마스킹·이용 정보만 픽에 남깁니다.
         gift_token = re.sub(r"[^a-z0-9_]", "", str(data.get("gift_token") or ""))[:40]
@@ -5278,6 +5539,8 @@ def create_call():
         except Exception:
             pass
         return jsonify(ok=True, id=cid, min_fee=min_fee, fav_first=fav_first,
+                       idempotent=False,
+                       pricing=compute_call_totals(price, flash, 1 if speed == "urgent" else 0, coupon_saved),
                        coupon_applied=coupon_saved, coupon_blocked=coupon_blocked,
                        coupon_message=("안심이용료 500원 쿠폰을 사용했어요" if coupon_saved else ""),
                        calls=serialize_calls(conn, uid))
@@ -5331,29 +5594,36 @@ def accept_call(cid):
         # v4.5.89 예약 픽으로 미리 잡아두기 — 아직 출발 전(status='reserved')이라 진행 중 픽으로 잠그지 않습니다.
         if want_reserve:
             r_until = reserved_until_for(row["deadline"], row["reserve_flex"] or "", accepted_at)
-            conn.execute(
+            _cur180 = conn.execute(
                 "UPDATE calls SET status = 'reserved', step = 0, picker_id = ?, picker_nick = ?, "
                 "course_id = '', course_pos = 0, course_mode = ?, transit = ?, eta_min = 0, started_at = 0, "
                 "planned_done_at = 0, delay_min = 0, delay_amount = 0, delay_state = '', "
                 "reserved = 1, reserved_until = ?, departed_at = 0, arrival_eta_min = 0, arrival_eta_at = 0, "
                 "track_consent = 0, track_consent_at = 0, reopened_at = 0 "
-                "WHERE id = ?",
+                "WHERE id = ? AND status = 'open'",
                 (uid, nick, transit, transit, r_until, cid),
             )
+            if _cur180.rowcount != 1:
+                conn.rollback()
+                return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
             _log_event(conn, cid, "reserved", nick,
                        "예약 픽으로 잡아둠 · " + (row["deadline"] or "예정 시각까지") + " 출발")
             conn.commit()
             return jsonify(ok=True, reserved=True, reserved_until=r_until, calls=serialize_calls(conn, uid))
         # v4.5.60 P0-4 — 수락할 때 완료 예정 시각을 확정합니다(러너가 고른 권장 시간 기준).
         planned_done_at = accepted_at + eta_min * 60 if eta_min else 0
-        conn.execute(
+        # v4.5.180 원자적 매칭 — status='open' 조건부 UPDATE(같은 순간 두 명이 수락해도 1명만 성공)
+        _cur180 = conn.execute(
             "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
             "course_id = '', course_pos = 0, course_mode = ?, transit = ?, eta_min = ?, started_at = ?, "
             "planned_done_at = ?, delay_min = 0, delay_amount = 0, delay_state = '', "
             "track_consent = 0, track_consent_at = 0, reopened_at = 0 "
-            "WHERE id = ?",
+            "WHERE id = ? AND status = 'open'",
             (uid, nick, transit, transit, eta_min, accepted_at, planned_done_at, cid),
         )
+        if _cur180.rowcount != 1:
+            conn.rollback()
+            return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
         _log_event(conn, cid, "accepted", nick, TRANSIT_LABELS.get(transit, transit))
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn, uid))
@@ -5579,9 +5849,16 @@ def step_call(cid):
             # v4.5.23 IDOR 차단: 진행 단계는 이 픽에 매칭된 픽러너 본인만 넘길 수 있습니다.
             if not row["picker_id"] or row["picker_id"] != uid:
                 return jsonify(ok=False, error="매칭된 픽러너만 진행할 수 있어요."), 403
-            if row["status"] not in ("active", "open"):
+            # v4.5.180 상태 머신 잠금 — open → reserved → active(픽업·이동) → done 순서만 허용
+            _step_now180 = int(row["step"] or 0)
+            if row["status"] == "done" or _step_now180 >= 3:
+                return jsonify(ok=False, already=True, error="이미 전달 완료된 픽이에요."), 409
+            if row["status"] != "active":
                 return jsonify(ok=False, error="진행 중인 픽에서만 단계를 넘길 수 있어요."), 400
-            next_step = min(3, int(row["step"]) + 1)
+            _to180 = "done" if _step_now180 + 1 >= 3 else "active"
+            if not call_transition_allowed("active", _to180):
+                return jsonify(ok=False, error="지금 단계에서는 넘길 수 없어요."), 409
+            next_step = min(3, _step_now180 + 1)
             # v4.5.14 픽 집기 1컷 없이는 픽업 출발(step 1)로 넘어갈 수 없습니다.
             if next_step >= 1 and int(row["step"] or 0) == 0:
                 ex = conn.execute(
@@ -5597,8 +5874,16 @@ def step_call(cid):
                         400,
                     )
             new_status = "done" if next_step == 3 else "active"
+            # v4.5.180 원자적 단계 잠금 — 기대한 step·status 와 다르면 다른 요청이 먼저 처리한 것(중복 완료·중복 정산 차단)
+            _cur_step180 = conn.execute(
+                "UPDATE calls SET step = ?, status = ? WHERE id = ? AND step = ? AND status = 'active'",
+                (next_step, new_status, cid, _step_now180),
+            )
+            if _cur_step180.rowcount != 1:
+                conn.rollback()
+                return jsonify(ok=False, already=True, error="이미 처리된 픽이에요 · 화면을 새로고침해 주세요."), 409
             _log_event(conn, cid, "picked" if next_step == 1 else ("arrived" if next_step == 2 else ("done" if next_step == 3 else "step")), uid,
-                       f"{int(row['step'] or 0)} → {next_step}")
+                       f"{_step_now180} → {next_step}")
             if new_status == "done":
                 # v4.5.60 P0-4 — 완료 순간에 '지연 보상 차감'을 서버가 계산해 남깁니다.
                 done_now = int(time.time())
@@ -5632,11 +5917,6 @@ def step_call(cid):
                 auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
                 # v4.5.68 (10) 오늘 첫 완료 → 다음 픽에 쓸 500원 쿠폰 1장
                 _coupon_grant_daily(conn, row["owner_id"], "픽 완료 감사 · 안심이용료 500원 무료", done_now)
-            else:
-                conn.execute(
-                    "UPDATE calls SET step = ?, status = ? WHERE id = ?",
-                    (next_step, new_status, cid),
-                )
         conn.commit()
         return jsonify(ok=True, calls=serialize_calls(conn, uid))
     finally:
@@ -7198,6 +7478,9 @@ def get_call(cid):
         d = dict(row)
         d.pop("contact", None)
         d["net"] = _net(d.get("price") or 0)
+        # v4.5.180 서버 최종 재계산(수수료 11% · 안심이용료 · 번개픽/패스트런) — 기존 필드는 그대로 유지
+        _cp180 = 1 if max(0, int(row["client_fee"] or 0) - (FLASH_EXTRA if int(row["flash"] or 0) else 0)) == 0 else 0
+        d["pricing"] = compute_call_totals(row["price"], int(row["flash"] or 0), int(row["urgent"] or 0), _cp180)
         runner = _runner_payload(row)
         d["runner_lat"] = runner["lat"]
         d["runner_lng"] = runner["lng"]
@@ -7773,7 +8056,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45179b') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45180b') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7832,7 +8115,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45179b">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45180b">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -11152,7 +11435,7 @@ def _scan_pretty(s):
     s = str(s or "").strip(" ,.·!?~")
     s = re.sub(r"^(?:주소|출발지|도착지|from|to)\s*[:：]?\s*", "", s, flags=re.I)
     s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
-    s = re.sub(r"([가-힣]{1,4}동)(?=[가-힣]{1,6}\d?(?:로|길)\d)", r"\1 ", s)   # v4.5.179 풍무동 유현로 · 마전동 완정로
+    s = re.sub(r"([가-힣]{1,4}동)(?=[가-힣]{1,6}\d?(?:로|길)\d)", r"\1 ", s)   # v4.5.180 풍무동 유현로 · 마전동 완정로
     s = re.sub(r"([가-힣])(\d)(?!(?:\d)*(?:로|길))", r"\1 \2", s)              # 김포한강2로·검단로458번길 보존
     s = re.sub(r"(\d)(?!(?:번|호|동|층|로|길|대로|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분|자루|봉|모둠))(?=[가-힣])", r"\1 ", s)
     s = re.sub(r"(\d(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분|자루|봉|모둠))(?=[가-힣])",
@@ -11167,7 +11450,7 @@ def _scan_pretty(s):
     return s
 
 
-# ══════════════════ v4.5.179 — OCR 캡처 라벨 단위 주소 파싱 (출발지/도착지 · 변경 → 우선) ══════════════════
+# ══════════════════ v4.5.180 — OCR 캡처 라벨 단위 주소 파싱 (출발지/도착지 · 변경 → 우선) ══════════════════
 #  · Tesseract 한글 OCR은 "출 발 지 : 인 천 서 구"처럼 글자 사이에 공백을 넣으므로 줄마다 붙여 씁니다.
 #  · "출발지:"/"도착지:" 라벨(콜론이 ; · | 로 잘못 읽힌 경우 포함)부터 다음 라벨·시각 줄까지를 한 주소로 봅니다.
 #  · "원래 A였는데 → B로 변경" 구문은 변경 후 주소(B)만 도착지로 채택합니다.
@@ -11584,7 +11867,7 @@ def _scan_strip_chat_ui(text):
             continue
         if _SCAN_CHAT_UI_RE.match(t):
             continue
-        # v4.5.179 주소 라벨(출발지:·도착지: 등)은 이름으로 보고 지우지 않습니다.
+        # v4.5.180 주소 라벨(출발지:·도착지: 등)은 이름으로 보고 지우지 않습니다.
         if not re.match(r"^\s*(?:출\s*발\s*지?|도\s*착\s*지?|보\s*내\s*는\s*곳|보\s*내\s*실\s*곳|받\s*는\s*곳|받\s*을\s*곳|픽\s*업\s*지|배\s*달\s*지)\s*[:;：|]", t):
             t = re.sub(r"^[가-힣]{2,6}\s*[:：]\s*", "", t)      # "김민지: 풍무역에서…"
         t = re.sub(r"\([^()]{1,12}(?:동|님)\)", " ", t)         # 김민지(풍무동) · 프로필(사진)
@@ -11795,7 +12078,7 @@ def parse_scan_text(text):
     """
     state = {"masked": False}
     raw0 = str(text or "")
-    # v4.5.179 라벨 파서는 시각 줄(경계 표시)이 지워지기 전 원문에서 돌립니다 — 공동현관 비번·전화번호는 가린 사본.
+    # v4.5.180 라벨 파서는 시각 줄(경계 표시)이 지워지기 전 원문에서 돌립니다 — 공동현관 비번·전화번호는 가린 사본.
     raw_lbl = _scan_mask_pii(_scan_extract_gate(raw0)[0], {"masked": False})
     raw0 = _scan_strip_chat_ui(raw0)
     raw0, gate_pw = _scan_extract_gate(raw0)
@@ -11827,7 +12110,7 @@ def parse_scan_text(text):
         return out
 
     from_raw = to_raw = ""
-    # v4.5.179 라벨 단위 주소 파싱 — '출발지:'/'도착지:' 블록(→·변경 후 주소 우선)을 먼저 채택합니다.
+    # v4.5.180 라벨 단위 주소 파싱 — '출발지:'/'도착지:' 블록(→·변경 후 주소 우선)을 먼저 채택합니다.
     _lbl_from, _lbl_to = _scan_addr_label_parse(raw_lbl)
     _lbl_mode = bool(_lbl_from or _lbl_to)
     if _lbl_mode:
@@ -12276,7 +12559,7 @@ def scan_pick():
     text = str(data.get("text") or "")
     sample = str(data.get("sample") or "")
     image = str(data.get("image") or "").strip()
-    # v4.5.179 킬스위치 — PICKRUN_DISABLE_OCR 켜짐이면 사진 OCR(비전·0원 OCR)만 안전 차단(글 붙여넣기는 유지)
+    # v4.5.180 킬스위치 — PICKRUN_DISABLE_OCR 켜짐이면 사진 OCR(비전·0원 OCR)만 안전 차단(글 붙여넣기는 유지)
     if not feature_flags()["ocr"] and (image or str(data.get("source") or "").strip().lower() == "ocr"):
         return jsonify(ok=False, disabled=True,
                        error="사진 글자 읽기를 잠시 멈췄어요 · 아래에 대화 내용을 붙여넣어 주세요.")
@@ -12298,7 +12581,7 @@ def scan_pick():
     if len(text) > 2000:
         text = text[:2000]
     parsed = parse_scan_text(text)
-    # v4.5.179 OCR 오독 자가 검증 — 캡처 OCR(source=ocr) 결과가 짧거나 토막·주소 정합성 낮으면
+    # v4.5.180 OCR 오독 자가 검증 — 캡처 OCR(source=ocr) 결과가 짧거나 토막·주소 정합성 낮으면
     #   개인정보 없이 사유 코드만 Sentry 경고(OCR_LOW_CONFIDENCE)로 보냅니다. (SENTRY_DSN=""·localhost는 차단)
     ocr_warn = []
     if str(data.get("source") or "").strip().lower() == "ocr":
@@ -12310,7 +12593,7 @@ def scan_pick():
                    and not bool(data.get("text")), ocr_warn=ocr_warn, ms=500, engine="채팅·거래 캡처 (글자 인식)")
 
 
-# v4.5.179 OCR 자기 검증·수정 신호 — 개인정보 0%(사유·필드 코드만) · SENTRY_DSN="" 또는 localhost면 완전 차단
+# v4.5.180 OCR 자기 검증·수정 신호 — 개인정보 0%(사유·필드 코드만) · SENTRY_DSN="" 또는 localhost면 완전 차단
 _OCR_EVENT_SINK = None
 
 
