@@ -7773,7 +7773,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45179') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45179b') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7832,7 +7832,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45179">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45179b">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )

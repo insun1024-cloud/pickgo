@@ -48,14 +48,14 @@
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45179") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45179b") format("woff2");
   }
   @font-face {
     font-family: "Pretendard";
     font-style: normal;
     font-weight: 45 920;
     font-display: swap;
-    src: url("/static/fonts/PretendardVariable.woff2?v=45179") format("woff2");
+    src: url("/static/fonts/PretendardVariable.woff2?v=45179b") format("woff2");
   }
 
   :root {
