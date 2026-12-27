@@ -4413,14 +4413,24 @@ def api_giftpick_coupon():
                    state="COUPON_REGISTERED", note="바코드 자동 인식 · 도용 방지 비공개 보관")
 
 
-@app.get("/sw.js")
-def service_worker():
+def _sw_response():
     resp = Response(SW_JS, mimetype="application/javascript")
     resp.headers["Content-Type"] = "application/javascript; charset=utf-8"
     resp.headers["Service-Worker-Allowed"] = "/"
     # v4.5.179 — sw.js 는 최대 600초(10분) 캐시: 구버전 SW 고착 방지 + 부하 최소화
     resp.headers["Cache-Control"] = "public, max-age=600, must-revalidate"
     return resp
+
+
+@app.get("/sw.js")
+def service_worker():
+    return _sw_response()
+
+
+@app.get("/sw")
+def service_worker_short():
+    """v4.5.179 — CDN 이 .js 확장자에 4시간 캐시를 강제해도 10분 이하로 받도록 확장자 없는 경로 병행."""
+    return _sw_response()
 
 
 # ── v4.5.68 (10) 쿠폰함 — 실제 사용·할인 차감·적립 피드백 (서버·상태 기반) ─────────
