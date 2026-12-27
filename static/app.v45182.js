@@ -31,12 +31,28 @@ if (el && el.parentNode === z) z.parentNode.insertBefore(el, z.nextSibling);
 });
 })();
 /*@@PR147:SCRIPT:11:@@*/
+/* ═══════════════════════════════════════════════════════════════════════
+   v4.5.182 [ARCH-0] 단일 원본 — 요금·상한은 서버가 템플릿에 주입한 window.PR_POLICY(config/policy.json)만 읽습니다.
+   숫자를 여기에 다시 적지 말고 prPol182("키") 로만 읽으세요.
+   ═══════════════════════════════════════════════════════════════════════ */
+function prPol182(k) {
+try { var p = window.PR_POLICY; if (p && p[k] !== undefined && p[k] !== null) return p[k]; } catch (e) {}
+return undefined;
+}
+window.prPol182 = prPol182;
+function prMaxPrice182() { var v = Number(prPol182("max_errand_price")); return v > 0 ? v : 100000; }
+function prMaxPriceLabel182() { return prMaxPrice182().toLocaleString(); }
+window.prMaxPrice182 = prMaxPrice182;
+window.prMaxPriceLabel182 = prMaxPriceLabel182;
 function v565Net(price) {
 var p = Math.max(0, Math.round(Number(price) || 0));
-var v = p - p * 0.11;
+var rate = Number(prPol182("commission_rate"));
+if (!(rate >= 0 && rate < 1)) rate = 0.11;
+var v = p - p * rate;
 return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
 }
 window.v565Net = v565Net;
+/* v4.5.182 P0-10 — 번개픽 +800원은 '원금(price)'에서 뗀 11% 수수료 위에 더합니다. 원금 예: 8000 → 7120 + 800 = 7920 */
 function prFinalNet(c) {
 var isObj = !!(c && typeof c === "object");
 var price = isObj ? (Number(c.price) || 0) : (Number(c) || 0);
@@ -44,23 +60,37 @@ var base = 0;
 try { base = Number(window.v565Net(price)) || 0; }
 catch (e) { base = Math.max(0, Math.floor((price - price * 0.11) / 10 + 0.5) * 10); }
 var bonus = 0;
-if (isObj && Number(c.flash)) bonus = Number(c.flash_bonus || 800) || 800;
+var fbonus = Number(prPol182("flash_runner"));
+if (!(fbonus > 0)) fbonus = 800;
+if (isObj && Number(c.flash)) bonus = Number(c.flash_bonus || fbonus) || fbonus;
 return Math.max(0, base + bonus);
 }
 window.prFinalNet = prFinalNet;
-/* v4.5.181 P0-1 — 요청자 부담 총액 단일 계산: 심부름비 + 안심이용료 500원 + 번개픽 1,000원 + 패스트런 1,000원 */
+/* v4.5.182 P0-10 — 요청자 부담 총액 단일 계산 = 심부름비(원금) + 안심이용료 500 − 쿠폰 + 번개픽 1,000 + 긴급 1,000
+   · 번개픽·긴급 할증은 price 에 합산하지 않습니다(원금에서만 11% 차감).
+   · [＋1,000원 올려 다시 알리기](boost_fee)·추가 팁(tip_extra)은 이미 price 에 합산돼 있어 다시 더하지 않습니다.
+   · 긴급(urgent)은 등록 때 speed=urgent 로 고른 경우에만 price 밖에서 +1,000원. */
 function prFinalClient(c) {
 var isObj = !!(c && typeof c === "object");
 var price = isObj ? (Number(c.price) || 0) : (Number(c) || 0);
+var safe = Number(prPol182("safe_fee")); if (!(safe >= 0)) safe = 500;
+var flashFee = Number(prPol182("flash_fee")); if (!(flashFee >= 0)) flashFee = 1000;
 var extra = 0;
 if (isObj) {
-if (Number(c.flash)) extra += 1000;
-if (Number(c.urgent)) extra += 1000;
+if (Number(c.flash)) extra += flashFee;
+if (Number(c.urgent) && !Number(c.boost_fee)) extra += 1000;
 }
-return Math.max(0, price + 500 + extra);
+var saved = 0;
+if (isObj) {
+if (c.coupon_saved !== undefined && c.coupon_saved !== null) saved = Number(c.coupon_saved) || 0;
+else if (c.client_fee !== undefined && c.client_fee !== null) {
+saved = Math.max(0, Math.min(safe, safe - (Number(c.client_fee) || 0) + (Number(c.flash) ? flashFee : 0)));
+}
+}
+return Math.max(0, price + safe - saved + extra);
 }
 window.prFinalClient = prFinalClient;
-window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.181");
+window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.182");
 window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
 /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -894,7 +924,9 @@ el.value = raw.toLocaleString();
 }
 function currentMinFee() {
 const band = currentDistanceBand();
-return minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, band == null ? 0 : band, peopleNeeded);
+var dm = 0;
+try { var di = window.__prDist79 || {}; if (di && di.known) dm = Number(di.m) || 0; } catch (e) {}
+return minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, band == null ? 0 : band, peopleNeeded, dm);
 }
 function feeBlur(el) {
 if (!el) return;
@@ -910,9 +942,9 @@ updateFeeGuide();
       showToast(`가벼운 일반 픽 최소 심부름비는 ${min.toLocaleString()}원이에요.`, "alert");
 return;
 }
-if (raw > 500000) {
+if (raw > prMaxPrice182()) {
 el.classList.add("invalid");
-      showToast("심부름비는 최대 500,000원까지 올릴 수 있어요.", "alert");
+      showToast("심부름비는 최대 " + prMaxPriceLabel182() + "원까지 올릴 수 있어요.", "alert");
 return;
 }
 el.classList.remove("invalid");
@@ -939,11 +971,30 @@ bumpAmount();
 updateFeeSummary();
 updateFeeGuide();
 }
-function minFeeJs(kg, large, two, band, people) {
+/* v4.5.182 P0-14 — 최소 심부름비: config/policy.json(거리 표 · 3km 초과 500m당 +500원)만 읽습니다.
+   · 거리 배수(band)만 있을 때: 0~500m 3,400 / ~1km 3,500 / ~2km 4,000 / ~3km 5,000 / 3km+ 6,000
+   · distM(실측 m)이 있으면 서버 distance_fee_for 와 같은 식: 3km 초과분 ceil((m-3000)/500) × 500원
+   · 2인 이상·5kg 초과는 접수 자체가 막혀 있어(<=5kg·1명) 정상 흐름에서는 닿지 않는 안전 가드입니다. */
+function prDistanceFeeByM182(m) {
+var d = Math.max(0, Math.min(30000, Number(m) || 0));
+if (d <= 0) return Number(prPol182("base_min_fee")) || 3400;
+var tbl = prPol182("distance_fee_table") || [];
+for (var i = 0; i < tbl.length; i++) { if (d <= Number(tbl[i][0])) return Number(tbl[i][1]); }
+var longFee = Number(prPol182("distance_fee_long")) || 6000;
+var stepM = Number(prPol182("over_3km_step_m")) || 500;
+var stepFee = Number(prPol182("over_3km_step_fee")) || 500;
+return longFee + Math.ceil((d - 3000) / stepM) * stepFee;
+}
+window.prDistanceFeeByM182 = prDistanceFeeByM182;
+function minFeeJs(kg, large, two, band, people, distM) {
 const w = Number(kg) || 0;
 const b = Number(band) || 0;
 const p = Math.max(1, Math.min(10, Number(people) || 1));
-let fee = (b <= 0) ? 3400 : (b <= 2 ? 3500 : (b <= 5 ? 4000 : (b <= 8 ? 5000 : 6000)));
+var d = Number(distM) || 0;
+if (!(d > 0)) { try { var _di = window.__prDist79 || {}; if (_di && _di.known) d = Number(_di.m) || 0; } catch (e) {} }
+let fee;
+if (d > 0) fee = prDistanceFeeByM182(d);
+else fee = (b <= 0) ? 3400 : (b <= 2 ? 3500 : (b <= 5 ? 4000 : (b <= 8 ? 5000 : 6000)));
 if (w > 3) fee = Math.max(fee, 4000);
 if (w > 5) fee = Math.max(fee, 8000);
 if (large || two) fee = Math.max(fee, 20000);
@@ -1668,12 +1719,13 @@ updateFeeGuide();
 try { if (typeof window.v598SyncFee === "function") window.v598SyncFee(); } catch (e) {}
 return;
 }
-if (raw > 500000) {
+if (raw > prMaxPrice182()) {
 el.classList.add("invalid");
 selectedPrice = raw;
 updateFeeSummary();
 updateFeeGuide();
 try { if (typeof window.v598SyncFee === "function") window.v598SyncFee(); } catch (e) {}
+      showToast("심부름비는 최대 " + prMaxPriceLabel182() + "원까지 올릴 수 있어요.", "alert");
 return;
 }
 el.classList.toggle("invalid", raw < min);
@@ -2150,8 +2202,8 @@ const hv = document.getElementById("req-high-value");
 if (hv && hv.scrollIntoView) hv.scrollIntoView({ behavior: "smooth", block: "center" });
 return;
 }
-if (selectedPrice > 500000) {
-      showToast("심부름비는 최대 500,000원까지 올릴 수 있어요.", "alert");
+if (selectedPrice > prMaxPrice182()) {
+      showToast("심부름비는 최대 " + prMaxPriceLabel182() + "원까지 올릴 수 있어요.", "alert");
 return;
 }
 const minFee = minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, currentDistanceBand());
@@ -2257,9 +2309,14 @@ document.head.appendChild(s);
 setTimeout(function () { done(!!(window.PortOne && window.PortOne.requestPayment)); }, 8000);
 });
 }
+/* v4.5.182 P0-13 — Fail-Open 0건. 결제 모듈이 미연동(베타)이면 '결제된 것처럼' 통과시키지 않고
+   '결제 없음 접수(실제 청구 없음)'임을 정직하게 알린 뒤 { ok: true, trial: true } 로 진행합니다. */
 async function prPortonePay(amount) {
 const cfg = await prPortoneConfig();
-if (!cfg || !cfg.configured) return true;
+if (!cfg || !cfg.configured) {
+      showToast("결제 연동 준비 중 · 실제 청구 없이 접수돼요", "honey", 2600);
+return { ok: true, trial: true };
+}
 const okSdk = await prLoadPortoneSdk();
 if (!okSdk) {
       showToast("결제 모듈 오류 · 잠시 뒤 다시 눌러 주세요", "alert");
@@ -2296,7 +2353,7 @@ if (!res.ok || !v || !v.ok || !v.verified) {
         showToast((v && v.error) || "결제 확인에 실패했어요 · 결제금은 자동으로 취소돼요", "alert");
         return false;
 }
-      return true;
+      return { ok: true, payment_id: v.payment_id || resp.paymentId || paymentId };
 } catch (e) {
       showToast("결제 확인 연결 끊김 · 잠시 뒤 다시 눌러 주세요", "alert");
       return false;
@@ -2318,7 +2375,7 @@ try {
 const payAmount = (typeof requestPayTotal === "function") ? requestPayTotal() : 0;
 const paid = await prPortonePay(payAmount);
 if (!paid) return;
-await postRequest();
+await postRequest(false, paid);
 } finally {
 busyBtn(payBtn, false);
 if (typeof syncPayAgree === "function") syncPayAgree();
@@ -2329,7 +2386,7 @@ busyEnd("confirm-request");
     closeModal("confirm-modal");
     showToast("픽 요청을 멈췄어요 · 작성한 내용은 그대로 남아요");
 }
-async function postRequest(dryRun) {
+async function postRequest(dryRun, payment) {
 const __v594Res = (window.__v594PayResume && window.__v594PayResume.payload) ? window.__v594PayResume.payload : null;
 if (walkLimitBroken()) {
 prWalkLimitNote();
@@ -2394,8 +2451,10 @@ deadline: (speedMode === "daylong" || speedMode === "tomorrow") ? deadlineText :
 living_type: selectedLiving || "",
 level_carry: selectedLevelCarry,
 photo: selectedPhoto || null,
-prepaid_ok: true,
+/* v4.5.182 P0-14 — 동의 하드코딩 제거: 화면 체크박스의 실제 값만 보냅니다 */
+prepaid_ok: !!(document.getElementById("req-prepaid") && document.getElementById("req-prepaid").checked),
 high_value_ok: !!(document.getElementById("req-high-value") && document.getElementById("req-high-value").checked),
+liab_ok: !!(document.getElementById("req-liab-ok") && document.getElementById("req-liab-ok").checked),
 gate_code: String((document.getElementById("req-gate-code") || {}).value || "").replace(/\D/g, "").slice(0, 8),
 entry_hint: String((document.getElementById("req-entry-hint") || {}).value || "").trim(),
 handoff_spot: siteHandoff,
@@ -2405,10 +2464,14 @@ vehicle_entry: siteVehicle,
 voice_input: !!window.__pickVoiceUsed,
 flash: !!flashPick,
 contact_mode: contactMode,
-waterproof: !!waterproofPick,
+/* v4.5.182 P0-14 — 방수 팁은 실제 체크박스 값만 (하드코딩 true 금지) */
+waterproof: !!(document.getElementById("req-waterproof") && document.getElementById("req-waterproof").checked),
 pay_method: selectedPay,
 reserve_flex: window.__prReserve89 || "",
-coupon_id: (couponApplied && couponDiscountNow()) ? couponApplied.id : 0
+coupon_id: (couponApplied && couponDiscountNow()) ? couponApplied.id : 0,
+/* v4.5.182 P0-13 — 결제 상태를 서버가 검증: 실결제면 payment_id · 미연동 베타(결제 없음)이면 beta_trial=true */
+payment_id: (payment && payment.payment_id) ? payment.payment_id : "",
+beta_trial: !!(payment && payment.trial)
 };
 if (dryRun === "capture") return __v594Res || __body94;
 const res = await fetch("api/calls", {
@@ -5599,7 +5662,7 @@ mascot: false,
 icon: "search",
 title: "주변 픽러너가 대기 중이에요",
 sub: "먼저 올려 보세요 · 가는 길인 픽러너에게 바로 알려 드려요<br>반경을 넓히면 더 많은 픽을 볼 수 있어요",
-actions: [{ label: "반경 넓혀 보기", on: "widenBoundary()" }]
+actions: [{ label: "+ 첫 픽 올리기", on: "switchTab('request')" }, { label: "반경 넓혀 보기", on: "widenBoundary()" }]
 });
 return;
 }
@@ -5614,8 +5677,8 @@ sub: routeEmpty
 ? "반경을 넓히거나 전체 픽에서 골라 보세요<br>가는 길과 겹치는 픽이 뜨면 +N분으로 표시돼요"
 : "먼저 올려 보세요 · 가는 길인 픽러너가 바로 담아가요<br>반경을 넓히면 더 많은 픽을 볼 수 있어요",
 actions: routeEmpty
-? [{ label: "반경 넓히기", on: "widenBoundary()" }, { label: "전체 픽 보기", on: "setHomeRadius(2000)", ghost: true }]
-: [{ label: "전체 지역 보기", on: "setHomeRadius(2000)" }, { label: "반경 1km", on: "setHomeRadius(1000)", ghost: true }]
+? [{ label: "+ 첫 픽 올리기", on: "switchTab('request')" }, { label: "반경 넓히기", on: "widenBoundary()" }, { label: "전체 픽 보기", on: "setHomeRadius(2000)", ghost: true }]
+: [{ label: "+ 첫 픽 올리기", on: "switchTab('request')" }, { label: "전체 지역 보기", on: "setHomeRadius(2000)" }, { label: "반경 1km", on: "setHomeRadius(1000)", ghost: true }]
 });
 return;
 }
@@ -5624,7 +5687,7 @@ mascot: false,
 icon: "search",
 title: "주변 픽러너가 대기 중이에요",
 sub: "먼저 올려 보세요 · 가는 길인 픽러너가 바로 담아가요<br>내 주변 반경을 넓히면 더 많은 픽을 볼 수 있어요",
-actions: [{ label: "반경 넓혀 보기", on: "widenBoundary()" }, { label: "반경 1km", on: "setHomeRadius(1000)", ghost: true }]
+actions: [{ label: "+ 첫 픽 올리기", on: "switchTab('request')" }, { label: "반경 넓혀 보기", on: "widenBoundary()" }, { label: "반경 1km", on: "setHomeRadius(1000)", ghost: true }]
 });
 return;
 }
@@ -5689,9 +5752,9 @@ const dlText78 = String(c.deadline || "").trim();
 const whenChip78 = (c.speed === "tomorrow" || c.speed === "daylong" || c.speed === "today")
 ? `<span class="cc-whenchip">${esc(dlText78 || (c.speed === "tomorrow" ? "내일 중" : "오늘 중"))}</span>` : "";
 const giftBand = false
-? `<button type="button" class="list-gift" onclick="openInviteQuick()" aria-label="친구 초대 혜택 보기 · 둘 다 안심이용료 3회 무료(총 1,500원)">
+? `<button type="button" class="list-gift" onclick="openInviteQuick()" aria-label="친구 초대 혜택 보기 · 둘 다 ${INVITE_REWARD_TEXT}">
             <span class="lg-gift" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-gift"/></svg></span>
-            <span>친구 초대하면 둘 다 안심이용료 3회 무료(총 1,500원)</span>
+            <span>친구 초대하면 둘 다 ${INVITE_REWARD_TEXT}</span>
             <span class="lg-go" aria-hidden="true">›</span>
           </button>`
 : "";
@@ -6606,7 +6669,7 @@ if (cb) PR_ADDR_WAIT.push(cb);
 if (PR_ADDR_FAIL) return;
 if (PR_ADDR_WAIT._busy) return;
 PR_ADDR_WAIT._busy = true;
-fetch(PR_ADDR_URL + "?v=45181d", { cache: "force-cache" })
+fetch(PR_ADDR_URL + "?v=45182", { cache: "force-cache" })
 .then(r => r.json())
 .then(doc => {
 const P = doc.p || [];
@@ -6731,7 +6794,7 @@ let out = "", i = 0;
 if (!hit) return esc(txt);
 const a = Math.max(0, Math.min(txt.length, hit[0])), b = Math.max(a, Math.min(txt.length, hit[1]));
 while (i < txt.length) {
-if (i === a && b > a) { out += '<span class="af-hl">' + esc(txt.slice(a, b)) + "</span>"; i = b; }
+if (i === a && b > a) { out += '<span class="pr-q-hl">' + esc(txt.slice(a, b)) + "</span>"; i = b; }
 else { out += esc(txt.charAt(i)); i++; }
 }
 return out;
@@ -6761,7 +6824,7 @@ else merged.push([m[0], m[1]]);
 let out = "", i = 0;
 merged.forEach(function (m) {
 if (m[0] > i) out += esc(txt.slice(i, m[0]));
-out += '<span class="af-hl">' + esc(txt.slice(m[0], m[1])) + "</span>";
+out += '<span class="pr-q-hl">' + esc(txt.slice(m[0], m[1])) + "</span>";
 i = m[1];
 });
 if (i < txt.length) out += esc(txt.slice(i));
@@ -7043,7 +7106,7 @@ try { if (typeof window.prAddrLoading143 === "function") window.prAddrLoading143
 renderCalls();
 if (typeof krEditToggle === "function") krEditToggle(false);
 var _lab179 = (typeof placeLabel === "function") ? placeLabel(val) : val;
-if (!window.__af75Quiet) showToast(`${which === "rfrom" ? "출발지" : "도착지"}를 ${_lab179}${josaRo(_lab179)} 넣었어요`, "arrive");
+if (!window.__af75Quiet) showToast(`${(which === "rfrom" || which === "from") ? "출발지" : "도착지"}를 ${_lab179}${josaRo(_lab179)} 넣었어요`, "arrive");
 brandPulse();
 return;
 }
@@ -7152,7 +7215,7 @@ const box = document.getElementById("bank-tiles");
 if (!box) return;
 box.innerHTML = PAYOUT_BANKS.map(b =>
 `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45181d" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45182" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
 const sel = document.getElementById("v165-bank-extra");
 const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -7323,6 +7386,7 @@ const a = String(addr || "").trim();
 if (!a) return;
 recentAddrs = [a].concat(recentAddrs.filter(x => x !== a)).slice(0, 6);
 try { localStorage.setItem("pickgo_recent_addr", JSON.stringify(recentAddrs)); } catch (e) {}
+try { if (typeof window.prRecentTouch182 === "function") window.prRecentTouch182(a); } catch (e) {}
 renderQuickFill();
 }
 function placeIcon(name) {
@@ -7405,7 +7469,7 @@ if (typeof krSyncHead === "function") { try { krSyncHead(); } catch (e) {} }
 closeAddrFull();
 rememberAddr(val);
 var _lab179b = (typeof placeLabel === "function") ? placeLabel(val) : val;
-      showToast(`${label || "주소"} · ${which === "rfrom" ? "출발지" : "도착지"}를 ${_lab179b}${josaRo(_lab179b)} 잡았어요`, "depart");
+      showToast(`${label || "주소"} · ${(which === "rfrom" || which === "from") ? "출발지" : "도착지"}를 ${_lab179b}${josaRo(_lab179b)} 잡았어요`, "depart");
 brandPulse();
 return;
 }
@@ -8136,7 +8200,14 @@ listEl.innerHTML = `<div class="map-radius-empty v178-empty-near">
           <button type="button" onclick="widenBoundary()">반경 넓히기</button>
         </div>`;
 } else {
-listEl.innerHTML = `<div class="card" style="padding:30px 18px;text-align:center;">${mascotHTML()}<div style="font-family:var(--font-display);font-size:13.5px;font-weight: 600;color:var(--navy-800);">지금은 지도에 뜬 픽이 없어요!</div><div style="margin-top:5px;font-size:12.5px;font-weight:600;color:var(--muted-2);line-height:1.6;">새 픽이 올라오면 지도 핀으로 바로 보여드릴게요.</div></div>`;
+/* v4.5.182 P0-16 — 중복 노란 P 사각 아이콘·부제 TMI 제거: 1줄 + 누를 수 있는 버튼 2개만 */
+listEl.innerHTML = `<div class="map-radius-empty v182-map-empty">
+          <b>지금은 지도에 뜬 픽이 없어요</b>
+          <div class="v182-map-empty-acts">
+            <button type="button" onclick="widenBoundary()">반경 넓히기</button>
+            <button type="button" class="v182-on" onclick="switchTab('request')">+ 첫 픽 올리기</button>
+          </div>
+        </div>`;
 }
 }
 if (!lfOn) {
@@ -8841,7 +8912,7 @@ return { past, now };
 }
 function actRowHtml(r) {
 const thumb = r.photo
-? `<img src="${esc(r.photo)}?v=45181d" alt="전달 인증샷" loading="lazy" decoding="async">`
+? `<img src="${esc(r.photo)}?v=45182" alt="전달 인증샷" loading="lazy" decoding="async">`
 : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
 const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
 const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -9056,6 +9127,8 @@ el.innerHTML = rows.map(r =>
 }
 function requestPayout(instant) {
 const isInstant = instant === true;
+/* v4.5.182 P0-11 · L-7 — 1초 즉시 출금은 정식 오픈 전까지 보류(미운영) */
+if (isInstant) { showToast("1초 즉시 출금은 정식 오픈 전까지 보류(미운영)예요 · 주 1회 무료 정산을 이용해 주세요", "alert", 2600); return; }
 const bal = Number(String((document.getElementById("pw-balance") || {}).textContent || "0").replace(/[^0-9]/g, "")) || 0;
 if (bal <= 0) { showToast("출금할 수익이 아직 없어요 · 픽을 마치면 쌓여요", "alert"); return; }
 if (!payoutAccountReady()) { openBankLink(isInstant); return; }
@@ -9088,7 +9161,12 @@ method: "POST", headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ instant: isInstant, amount: bal })
 });
 const data = await res.json();
-if (!data.ok) { showToast(data.error || "출금을 신청하지 못했어요.", "alert"); return; }
+if (!data.ok) { showToast(data.error || "출금을 신청하지 못했어요.", "alert", 2800); return; }
+if (data.held) {
+      showToast(String(data.note || ("정산 보류 · 영업일 기준 " + (data.hold_days || 3) + "일 뒤에 정산돼요")), "alert", 3200);
+announcePick("정산이 보류되었어요. " + (data.hold_until_label ? data.hold_until_label + " 이후에 " : "") + "정산됩니다.");
+return;
+}
       showToast(isInstant
 ? `1초 즉시 출금 신청 · ${Number(data.arrived || 0).toLocaleString()}원 (실비 500원 차감)`
 : `주 1회 무료 정산 신청 · ${Number(data.amount || 0).toLocaleString()}원 (수수료 0원)`, "ledger");
@@ -10082,7 +10160,7 @@ const cur = activeWeatherTip();
 const base = cur ? Number(weatherTipBase) : Math.max(3000, Number(selectedPrice) || 3000);
 const next = (cur === want) ? 0 : want;
 const target = base + next;
-if (target > 500000) {
+if (target > prMaxPrice182()) {
       showToast("심부름비는 최대 500,000원까지 올릴 수 있어요.", "alert");
 renderWetTip();
 return cur;
@@ -11252,7 +11330,10 @@ setText("block-count-label", `${(data.items || []).length}명`);
 } catch (e) { showToast("해제가 잠깐 끊겼어요.", "alert"); }
 }
 const NOTICE_ITEMS = [
-  { t: "v4.5.181 업데이트 · 법무 최종 방어선 · ARS 070 · 동의 후 통계 · 결제 전 고지", d: "2026.12.27", n: true,
+  { t: "v4.5.182 업데이트 · 단일 원본·돈 누수 차단·초대 공유 수리·지도 빈 화면 정리", d: "2026.12.27", n: true,
+b: "1) 요금·약관·사업자 정보를 config/policy.json 한 곳에서만 읽게 바꿔 화면·서버·약관 숫자가 어긋나지 않게 했어요. 2) 번개픽·긴급 할증이 두 번 더해지던 문제를 고쳐 요청자 총액 = 픽러너 실수령 + 플랫폼 몫이 1원도 틀리지 않게 맞췄어요. 3) 심부름비 상한을 10만 원으로 낮추고 출금 한도·보류 기준을 넣었어요. 4) 현금 50만원 봉투 3900원 같은 문장은 금지 품목으로 막고 50만원을 심부름비로 잘못 잡지 않아요. 5) 비로그인 초대 코드·채팅 열람을 막고 결제 연동 전에는 결제 없이 접수됨을 숨기지 않아요. 6) 초대 공유 키를 바로잡고, 지도 빈 화면의 중복 노란 P를 걷어내고 반경·첫 픽 올리기 버튼만 남겼어요. 7) 이동수단 칩을 지도 검색창 바로 아래 한 줄로 올리고, 기프트픽 시트를 정리했어요.",
+k: ["단일 원본 정책", "번개픽 이중계산 차단", "10만 원 상한", "파서 금지품목", "초대·채팅 로그인", "지도·기프트픽 정리"] },
+  { t: "v4.5.181 업데이트 · 법무 최종 방어선 · ARS 070 · 동의 후 통계 · 결제 전 고지", d: "2026.12.27", n: false,
 b: "1) 사업자 정보·푸터·약관에 픽런 전용 ARS 070-8983-9553을 넣었어요 — 유선은 ARS 안내, 기록·분쟁은 앱 내 고객안내센터 채팅(24시간). 2) 개인 간 거래 중개 의무(전자상거래법 제20조의4)에 따라 픽러너 본인확인·분쟁 협조·에스크로 안내를 넣고, 약관에 위치정보 확인자료 6개월 보존·자동화된 결정 권리·3개월 5회 귀책 불만 제한을 정리했어요. 3) 통계 쿠키는 동의한 뒤에만 켜지고, 공동현관 비밀번호는 도어픽 완료 즉시 파기돼요. 4) 결제 전 화면에 통신판매중개자 고지를 고정하고, 안심이용료 500원은 보험료가 아닌 중개·2컷 증빙 수수료임을 함께 적었어요. 5) 만 19세 미만·화물차 유상운송·오토바이 보험 미확인은 픽 수락을 막고, 공지사항·문의내역·월간 명세서·오늘 수입 가리기를 넣었어요. 6) 홈 히어로 금액을 실제 결제 총액인 3,900원부터로 바로잡았어요.",
 k: ["ARS 070 안내", "위치정보 보존", "동의 후 통계", "결제 전 고지", "미성년·차량 차단", "3,900원부터"] },
 { t: "v4.5.180 업데이트 · 3D 히어로 · 1열 작성 · 실시간 알약 바 · 약관 방어", d: "2026.12.27", n: false,
@@ -11419,197 +11500,197 @@ b: "픽 상세 시트의 마감 시간 줄에서 '오늘 오늘 19:00까지까�
 { t: "v4.5.125 업데이트 · 홈 카드 출발 동그라미 노랑 채움 · 알약 1px 얇은 띠", d: "2026.12.22", n: false,
 b: "픽런 홈 카드의 두 포인트만 정밀하게 손봤습니다. 1) 출발지 앞 속 빈 동그라미를 시그니처 노랑으로 꽉 채우고 딥 네이비 1.5px 테두리를 둘러, 도착지 빨간 점과 0.1초 만에 구분되면서 상단 검색창의 출발·도착 점과 같은 픽런 톤으로 맞췄습니다. 2) '소형 · 3kg↓' 같은 연회색 알약 배지에는 은은한 딥 네이비 틴트의 아주 얇은 1px 테두리 띠를 둘러 한 번 더 눈에 들어오게 했습니다. 3) 알약의 높이 22px·여백·13px 아이콘·글씨 강약과 최고 실수령 1장 노랑 3px 띠, 카드 높이와 간격은 한 픽셀도 바꾸지 않았습니다.", k: ["출발 노랑 동그라미", "알약 1px 얇은 띠", "카드 톤 그대로"] },
 { t: "v4.5.124 업데이트 · 홈 카드 글씨 강약 위계 — 제목·금액만 진하게", d: "2026.12.22", n: false,
-b: "픽런 홈 카드의 글씨 강약만 정밀하게 정리했습니다. 1) 제목과 실수령 금액만 딥 네이비에 700·800 굵기로 꽉 잡아 두고, 나머지 정보는 한 톤씩 힘을 뺐습니다. 2) 시간·거리 줄('약 도보 4분 · 250m')은 차분한 슬레이트 500 굵기, 출발지·도착지 줄은 한 단계 진한 슬레이트 500 굵기로 낮춰 제목이 먼저 읽히게 했습니다. 출발·도착 원형 점 색과 화살표 방향 표시는 그대로 두었습니다. 3) 알약 배지의 종류 라벨은 차분한 회색 500 굵기, 무게는 차분한 회색 600 굵기로 낮춰 기존 연회색 무테·13px 아이콘·높이 22px 그대로 두었습니다. 4) v4.5.123의 최고 실수령 1장 노랑 3px 띠와 알약 무게 결합, 카드 높이·간격·테두리는 한 픽셀도 바꾸지 않았습니다.", k: ["제목·금액만 진하게", "시간·거리·경로 한 톤 낮춤", "알약 배지 차분하게"] },
+b: "픽런 홈 카드의 글씨 강약만 정밀하게 정리했습니다. 1) 제목과 실수령 금액만 딥 네이비에 700·8…", k: ["제목·금액만 진하게", "시간·거리·경로 한 톤 낮춤", "알약 배지 차분하게"] },
 { t: "v4.5.123 업데이트 · 홈 카드 최고 실수령 1장 노랑 3px 띠 · 알약 무게 결합", d: "2026.12.22", n: false,
-b: "픽런 홈 카드의 위계만 정밀하게 손봤습니다. 1) 물건 종류를 알려 주던 연회색 알약 배지 안에 무게를 함께 적었습니다 — '소형 · 1kg↓', '장보기 · 3kg↓'처럼 종류와 무게를 한 덩어리로 읽고, 무게 숫자만 딥 네이비 굵은 글씨로 살짝 무게를 줬습니다. 새 줄을 늘리지 않아 카드 높이와 여백은 그대로이며, 무게 정보가 없는 픽은 기존처럼 종류만 보여 줍니다. 2) 현재 목록에서 실수령 금액이 가장 높은 카드 딱 1장에만 왼쪽 3px 노랑 세로 띠를 둘렀습니다. 나머지 카드는 그대로 두어 '지금 제일 짭짤한 픽'이 첫눈에 꽂히고, 정렬을 바꾸거나 반경을 바꿔도 항상 가장 높은 카드 1장에만 띠가 따라갑니다. 알약은 기존 연회색 무테·13px 아이콘·높이 22px 그대로이고, 카드 테두리·간격·높이는 한 픽셀도 바꾸지 않았습니다.", k: ["알약 무게 결합", "최고가 카드 1장 노랑 띠", "카드 높이 그대로"] },
+b: "픽런 홈 카드의 위계만 정밀하게 손봤습니다. 1) 물건 종류를 알려 주던 연회색 알약 배지 안에 무게…", k: ["알약 무게 결합", "최고가 카드 1장 노랑 띠", "카드 높이 그대로"] },
 { t: "v4.5.122 업데이트 · 채팅방·목록 애플식 물리 스와이프 · 유리 바 · 완료 건 선택 삭제", d: "2026.12.22", n: false,
-b: "채팅방과 지난 픽 목록의 움직임·질감만 정밀하게 다듬었습니다. 1) 채팅방 열기·닫기 — 화면이 오른쪽에서 0.28초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 곡선으로 스윽 들어오고, 뒤로가기나 오른쪽 스와이프로 닫을 때는 오른쪽으로 스윽 빠져나갑니다. 2) 손가락 물리 스와이프 — 채팅방을 오른쪽으로 밀면 손가락 이동량에 1:1로 찰싹 따라오고, 천천히 밀면 천천히, 빠르게 튕기면 속도에 맞춰 남은 시간이 짧아지며 빠릿하게 빠져나갑니다. 조금만 밀다 놓으면 탄성 있게 제자리로 돌아옵니다. 3) 반투명 유리 상하단 바 — 상단 프로필·거래 요약 바와 하단 입력 바를 반투명 유리(blur 18px·saturate 180%)로 바꿔 뒤로 지나가는 말풍선이 은은하게 비쳐 보입니다. 픽런 딥 네이비·노랑 시그니처 톤은 그대로입니다. 4) 완료·취소된 지난 픽 목록 정리 — 행을 왼쪽으로 밀면 오른쪽 둥근 삭제 버튼이 따라 나오고, 상단 [선택]을 눌러 여러 건을 체크한 뒤 [선택 삭제]로 한 번에 정리합니다. 진행 중인 픽과 이용 확인증은 실수로 지울 수 없게 보호했으며, 삭제한 기록은 이 기기에 저장되어 새로고침해도 유지되고 [전체 복원]으로 되살릴 수 있습니다. 픽존 지도와 다른 탭의 터치·제스처는 건드리지 않았습니다.", k: ["물리 속도 스와이프", "반투명 유리 상하단 바", "완료 건 선택 삭제"] },
+b: "채팅방과 지난 픽 목록의 움직임·질감만 정밀하게 다듬었습니다. 1) 채팅방 열기·닫기 — 화면이 오른…", k: ["물리 속도 스와이프", "반투명 유리 상하단 바", "완료 건 선택 삭제"] },
 { t: "v4.5.121 업데이트 · 오프닝 한글 '픽런' 로고 바로 밑에 바짝 정렬", d: "2026.12.22", n: false,
-b: "앱을 처음 켤 때 나오는 오프닝 화면의 로고와 이름 글씨만 정밀하게 다듬었습니다. 1) 한 줄에 나란히 있던 한글 '픽런'과 노란 영문 표기를 정리하고, 딥 네이비 굵은 한글 '픽런' 하나만 남겨 흰 바탕에서도 또렷하게 읽히도록 했습니다. 2) P 로고와 '픽런' 글씨 사이 간격을 14px로 바짝 당겨 로고와 이름이 한 덩어리로 딱 붙어 보이게 정렬했습니다. 3) 기존 오프닝의 1.5초 스윽 모션과 터치 즉시 건너뛰기, 무음, 같은 세션 1회 규칙은 그대로이며 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["한글 '픽런'만", "로고 바로 밑 14px", "기존 스윽 모션 유지"] },
+b: "앱을 처음 켤 때 나오는 오프닝 화면의 로고와 이름 글씨만 정밀하게 다듬었습니다. 1) 한 줄에 나란…", k: ["한글 '픽런'만", "로고 바로 밑 14px", "기존 스윽 모션 유지"] },
 { t: "v4.5.120 업데이트 · 주소 검색창 0.28초 애플식 스윽 전환", d: "2026.12.22", n: false,
-b: "홈에서 출발지·도착지를 눌러 풀스크린 주소 검색 화면으로 넘어갈 때의 전환만 정밀하게 다듬었습니다. 1) 열릴 때 — 화면이 아래 100%에서 제자리까지 0.28초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 감속 곡선으로 스윽 올라오고, 뒤 배경은 어두운 딤이 함께 부드럽게 짙어집니다. 2) 닫힐 때 — 오른쪽 위 X 버튼이나 주소를 고른 뒤에는 0.22초 동안 아래로 스윽 빠져나가고 애플식 감속 곡선으로 완전히 닫힌 뒤 정리됩니다. 3) 닫는 도중 곧바로 다시 눌러도 타이머와 프레임이 꼬이지 않고 매끄럽게 다시 올라오며, 전환을 줄이도록 설정한 기기에서는 움직임을 최소화합니다. 집·회사·즐겨찾기·최근 기록·카카오 우편번호 검색·현재 위치 등 기존 주소 검색 동작과 v4.5.114~119의 다른 화면은 한 줄도 바꾸지 않았습니다.", k: ["0.28초 스윽 전환", "애플식 감속 곡선", "배경 딤 페이드"] },
+b: "홈에서 출발지·도착지를 눌러 풀스크린 주소 검색 화면으로 넘어갈 때의 전환만 정밀하게 다듬었습니다.…", k: ["0.28초 스윽 전환", "애플식 감속 곡선", "배경 딤 페이드"] },
 { t: "v4.5.119 업데이트 · 시그니처 종 · 깔끔 알림함 · 선택 삭제", d: "2026.12.22", n: false,
-b: "상단 헤더의 종과 알림함만 정밀하게 새로 그렸습니다. 1) 상단 시그니처 종 — 딥 네이비 선과 면으로 픽런 종을 그리고, 안 읽은 알림이 있을 때만 오른쪽 위에 노란 점(노랑 · 딥 네이비 1.5px 테두리) 하나로 조용히 알려 드립니다. 빨간 숫자 배지는 걷어냈습니다. 2) 깔끔한 알림함 — 매 줄마다 파란 [확인] 버튼을 걷어내고 군더더기 없는 조용한 목록으로 바꿨습니다. 왼쪽 작은 시그니처 아이콘(딥 네이비·노랑), 한 줄 제목과 오른쪽 회색 시간, 아래 1~2줄 본문, 안 읽은 알림에만 노란 점이 붙고 줄 전체를 누르면 읽음 처리와 함께 해당 픽·채팅으로 이어집니다. 3) 선택 삭제 — 상단 [선택]을 누르면 각 줄 왼쪽에 동그라미 체크가 나타나고, 고른 알림만 [선택 삭제]로 정리합니다. 삭제한 알림은 이 기기에 저장되어 새로고침해도 그대로이며, 모두 정리하면 깔끔한 빈 안내와 작은 [전체 복원]이 보입니다. [모두 읽음]과 알림 설정 톱니는 그대로입니다. 4) 알림함은 0.28초에 부드럽게 감속하며 스윽 열리고 0.22초에 내려 닫힙니다. 공지사항·업데이트 이력과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["시그니처 종·노란 점", "깔끔 알림함", "선택 삭제"] },
+b: "상단 헤더의 종과 알림함만 정밀하게 새로 그렸습니다. 1) 상단 시그니처 종 — 딥 네이비 선과 면으…", k: ["시그니처 종·노란 점", "깔끔 알림함", "선택 삭제"] },
 { t: "v4.5.118 업데이트 · 차분한 연회색 알약 배지 + 앞쪽 작은 SVG 아이콘 종류 구분", d: "2026.12.22", n: false,
-b: "픽 카드와 상세 시트의 물건 종류를 한눈에 가르는 작은 배지만 정밀하게 손봤습니다. 1) 배경은 전부 차분한 연회색 알약 하나로 통일하고, 글씨는 짙은 슬레이트 11.5px 굵은 라벨(서류·열쇠·장보기·선물·소형)로 적었습니다. 2) 알약 맨 앞에는 13px 정밀 SVG 아이콘 1개만 두어 종류를 구분합니다 — 서류는 딥 네이비, 열쇠는 앰버 골드, 장보기는 차분한 블루, 선물·꽃은 차분한 로즈, 소형은 슬레이트로 절제해 구분했습니다. 3) 홈 카드에서는 금액 반대편 하단 왼쪽에 카드당 1개만 놓았고, '가는 길 경유' 노란 배지가 있는 카드에는 겹치지 않게 넣지 않았습니다. 4) 픽 상세 시트를 열면 제목 위 작은 라벨로 같은 알약이 한 번 더 보여 어떤 종류의 픽인지 1초 만에 읽힙니다. 카드 높이·여백·제목과 금액 간격, v4.5.117 시작 시트·v4.5.116 스피너·v4.5.115 시트 모션·v4.5.114 로고는 한 줄도 바꾸지 않았습니다.", k: ["연회색 알약 1종", "13px SVG 아이콘", "카드당 1개·겹침 0"] },
+b: "픽 카드와 상세 시트의 물건 종류를 한눈에 가르는 작은 배지만 정밀하게 손봤습니다. 1) 배경은 전부…", k: ["연회색 알약 1종", "13px SVG 아이콘", "카드당 1개·겹침 0"] },
 { t: "v4.5.117 업데이트 · + 올리기 시작 시트 사진 캡처·직접 올리기 카드 균형", d: "2026.12.22", n: false,
-b: "하단 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 두 카드 균형만 정밀하게 맞췄습니다. 1) 상단 '픽 올리기 · 요청자 전용' 파란 글씨를 차분한 슬레이트 색으로 낮췄습니다. 2) 화면 절반을 차지하던 딥 네이비 박스와 큰 노란 버튼을 걷어내고, '사진 캡처로 올리기'와 '직접 올리기'를 같은 높이·여백·구조(아이콘 + 제목·설명 + 화살표)의 카드 두 장으로 나란히 놓았습니다. 3) '사진 캡처로 올리기' 카드에만 딥 네이비 1.5px 테두리, 아주 연한 크림 바탕, 제목 옆 작은 노란 '빠름' 배지, 노란 아이콘 박스로 픽런 시그니처를 절제 있게 살렸고, '직접 올리기'는 깔끔한 흰 카드로 같은 무게감을 맞췄습니다. 4) 카드를 누르면 하던 대로 사진 캡처 화면과 직접 올리기 1단계로 바로 이어지며, v4.5.115의 아래에서 스윽 올라오는 시트 모션도 그대로입니다. 빠른 카테고리 4종과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["두 카드 균형", "크림·딥네이비 테두리", "노란 빠름 배지"] },
+b: "하단 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 두 카드 균형만 정밀하게 맞췄습니다. 1) 상단…", k: ["두 카드 균형", "크림·딥네이비 테두리", "노란 빠름 배지"] },
 { t: "v4.5.116 업데이트 · 당겨서 새로고침을 아이폰 기본 방사형 스피너로", d: "2026.12.22", n: false,
 b: "픽 잡기 홈에서 화면을 아래로 당겨 새로고침할 때 뜨던 동그라미 속 점 2개 아이콘을 아이폰 기본 로딩 스피너와 같은 깔끔한 방사형 디자인으로 바꿨습니다. 1) 모양 — 12갈래의 둥근 끝 짧은 막대가 원형으로 놓인 24px 스피너로, 차분한 슬레이트 위에 딥 네이비가 차오릅니다. 2) 당기는 동안 — 아래로 당긴 만큼 막대가 하나씩 짙어지고 은은하게 돌아가며, 56px를 넘기면 12갈래가 모두 켜지고 '놓으면 새 픽을 불러와요' 안내와 함께 가벼운 진동이 한 번 울립니다. 3) 놓은 뒤 — 12갈래가 한 칸씩 순차로 옅어지며 도는 아이폰식 로딩 스피너(0.9초 · 12단계)로 새로고침이 끝날 때까지 돌고, 완료되면 체크 표시와 '새 픽을 불러왔어요'로 바뀐 뒤 사라집니다. 픽존 지도에서 당겨서 새로고침이 막혀 있는 동작과 + 올리기 시작 시트 모션(v4.5.115), P 로고(v4.5.114) 등 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["아이폰 방사형 스피너", "12갈래 차오름", "당겨서 새로고침"] },
 { t: "v4.5.115 업데이트 · + 올리기 시작 시트가 아래에서 스윽 부드럽게 올라오는 애플식 모션", d: "2026.12.22", n: false,
-b: "하단 가운데 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 등장·퇴장 움직임만 정밀하게 다듬었습니다. 1) 열릴 때 — 어두운 배경은 투명에서 서서히 짙어지고(opacity 0→1), 흰 시트는 화면 아래 100% 지점에서 제자리(0)까지 0.34초 동안 빠르게 출발해 끝에서 부드럽게 감속하는 애플식 감속 곡선으로 스윽 올라옵니다. 2) 닫을 때 — 오른쪽 위 X 버튼이나 바깥 어두운 배경을 누르면 시트가 0.24초 동안 아래로 스윽 내려가고 배경도 함께 옅어지며 애플식 감속 곡선으로 완전히 닫힌 뒤 정리됩니다. 3) 닫는 도중 곧바로 다시 눌러도 타이머가 꼬이지 않고 현재 위치에서 매끄럽게 다시 올라오며, 전환을 줄이도록 설정한 기기에서는 움직임을 최소화합니다. 시트 안의 사진 캡처·직접 올리기·빠른 카테고리와 1·2·3단계 등 다른 화면·동작은 한 줄도 바꾸지 않았습니다.", k: ["스윽 올라오는 시트", "애플식 감속 곡선", "0.34초 · 0.24초"] },
+b: "하단 가운데 + 올리기 버튼을 눌렀을 때 열리는 시작 시트의 등장·퇴장 움직임만 정밀하게 다듬었습니다…", k: ["스윽 올라오는 시트", "애플식 감속 곡선", "0.34초 · 0.24초"] },
 { t: "v4.5.114 업데이트 · P 로고·OG 이미지 1,000배 줌 무결점 칼날 리터칭", d: "2026.12.22", n: false,
-b: "브랜드 얼굴인 P + → 로고를 순수 기하학(직선·원호·정확한 반타원)만으로 다시 깎았습니다. 1) 가운데 D자 구멍 — 위아래 변을 완전히 평행한 직선으로, 왼쪽 모서리는 정확한 원호, 오른쪽 곡선은 정확한 반타원으로 다시 그려 1,000배로 확대해도 선이 울지 않습니다. 2) 화살표 — 몸통 위아래를 나란한 직선으로, 화살촉은 위아래 완전 대칭으로 다듬었고 꼬리 절단선도 화살촉 변과 나란하게 맞췄습니다. 3) 기둥 좌우 선도 나란한 직선으로 통일하고, 외곽선 굵기를 모든 곳에서 똑같이 맞췄습니다. 4) 같은 벡터로 앱 아이콘·애플 터치 아이콘·카톡 미리보기(미리보기 이미지) PNG까지 4096px 초고해상도로 다시 뽑았고, 카톡 캐시를 비우도록 미리보기 주소에 새 버전 번호를 붙였습니다. 로고 모양·기울기·색(딥 네이비 · 노랑)과 다른 화면·기능은 한 줄도 바꾸지 않았습니다.", k: ["로고 리터칭", "1,000배 줌 무결점", "OG 이미지 갱신"] },
+b: "브랜드 얼굴인 P + → 로고를 순수 기하학(직선·원호·정확한 반타원)만으로 다시 깎았습니다. 1)…", k: ["로고 리터칭", "1,000배 줌 무결점", "OG 이미지 갱신"] },
 { t: "v4.5.113 업데이트 · 이 근처 픽 시트 최고가 포인트 · 상세 금액 노랑 하이라이트 바", d: "2026.12.22", n: false,
-b: "이 근처 픽 N건 시트와 상세 시트의 금액 포인트만 정밀하게 손봤습니다. 1) 이 근처 픽 목록에서 가장 금액이 높은 카드 1개에 딥 네이비 1.5px 테두리와 아주 연한 크림 바탕을 주고, 그 카드의 금액 아래에만 홈 화면과 같은 은은한 노랑 하이라이트 바를 깔아 눈이 먼저 꽂히게 했습니다(1건이거나 금액이 같으면 첫 카드 1개만). 2) 각 카드 금액은 18px 굵은 딥 네이비로 대비를 살렸고, 시트 제목의 건수 숫자는 딥 네이비 알약에 노랑 숫자 1곳으로 지도 묶음 핀과 통일했습니다. 3) 상세 시트를 열면 맨 위 실수령액(내가 맡긴 픽은 요청자 부담) 금액 아래에 홈과 동일한 8px 노랑 하이라이트 바가 깔려 금액이 첫눈에 들어옵니다. 기존 버튼·AI 확인·신고·레이아웃과 v4.5.104~112의 모든 화면은 그대로입니다.", k: ["최고가 카드 포인트", "상세 금액 노랑 바", "시그니처 2색"] },
+b: "이 근처 픽 N건 시트와 상세 시트의 금액 포인트만 정밀하게 손봤습니다. 1) 이 근처 픽 목록에서…", k: ["최고가 카드 포인트", "상세 금액 노랑 바", "시그니처 2색"] },
 { t: "v4.5.112 업데이트 · 출발지 나침반 묵직한 눌림 · 새 주소 '둥' 탄성 안착 손맛", d: "2026.12.22", n: false,
-b: "홈 출발지 나침반 버튼의 손맛만 정밀하게 다듬었습니다. 나침반을 누르면 0.86배로 묵직하게 쑥 들어가고, 위치를 찾는 동안 나침반 아이콘이 부드럽게 한 바퀴 돌아갑니다. 새 위치의 주소가 잡혀 출발지가 바뀌는 순간에는 주소 글자가 살짝 작아졌다가 둥~ 하고 제자리에 안착합니다. 진동이나 노란 번쩍임 없이 절제된 물리적 무게감만 담았고, 나침반 90초 캐시 우회와 실패 안내 토스트(v4.5.109), 하단 유리 탭바(v4.5.110), 이 근처 픽 묶음 시트(v4.5.111), 지도 핀·홈 카드 등 다른 화면은 그대로입니다.", k: ["나침반 눌림", "주소 안착 손맛", "절제된 무게감"] },
+b: "홈 출발지 나침반 버튼의 손맛만 정밀하게 다듬었습니다. 나침반을 누르면 0.86배로 묵직하게 쑥 들어…", k: ["나침반 눌림", "주소 안착 손맛", "절제된 무게감"] },
 { t: "v4.5.111 업데이트 · 이 근처 픽 N건 시트 목록을 넉넉한 개별 카드형으로 정리", d: "2026.12.22", n: false,
-b: "픽존 지도에서 N건 묶음 핀을 눌렀을 때 열리는 이 근처 픽 목록만 정밀하게 손봤습니다. 다닥다닥 붙어 있던 얇은 줄 대신 항목마다 여백 있는 개별 미니 카드(둥근 모서리 14px · 연한 회색 테두리 · 카드 사이 8px 간격)로 분리해 고르기 쉬워졌습니다. 긴 제목은 카드 안에서 최대 2줄까지 자연스럽게 줄바꿈되어 금액과 절대 겹치지 않고, 제목·거리/시간·금액(굵은 17px, 숫자 폭 고정)·실수령이 한눈에 읽히도록 크기와 간격을 정돈했습니다. 카드를 누르면 부드럽게 눌리는 손맛과 함께 해당 픽 상세 시트가 그대로 열립니다. 홈 카드·지도 핀·하단 유리 탭바(v4.5.110)·올리기 등 다른 영역은 그대로입니다.", k: ["개별 카드형 목록", "제목·금액 간격", "묶음 핀 시트"] },
+b: "픽존 지도에서 N건 묶음 핀을 눌렀을 때 열리는 이 근처 픽 목록만 정밀하게 손봤습니다. 다닥다닥 붙…", k: ["개별 카드형 목록", "제목·금액 간격", "묶음 핀 시트"] },
 { t: "v4.5.110 업데이트 · 하단 탭바 노란 알약이 아이콘·글씨를 한 번에 감싸도록 정렬", d: "2026.12.22", n: false,
-b: "하단 탭바의 노란 유리 알약 크기와 위치만 정밀하게 손봤습니다. 알약이 탭 칸 높이에 맞게 위아래 5px 여백을 두고 아이콘은 물론 아래 글씨(픽 잡기·픽존 지도·내 픽·내 정보)까지 여유 있게 감싸며, 4개 탭 모두에서 알약 중심이 탭 정중앙과 0.5px 이내로 맞습니다(360px 좁은 화면 포함). 알약 모서리 둥글기도 탭바 둥글기(24px)와 어울리는 19px로 맞췄습니다. v4.5.107의 미끄러지다 톡 튕기는 스프링 손맛·좌우 슬라이드·반투명 유리 질감, 가운데 + 올리기, P가방, 내 픽 배지, v4.5.105 지도 탭바와 다른 모든 화면은 그대로입니다.", k: ["노란 알약 정렬", "아이콘+글씨 감싸기", "19px 둥글기"] },
+b: "하단 탭바의 노란 유리 알약 크기와 위치만 정밀하게 손봤습니다. 알약이 탭 칸 높이에 맞게 위아래 5…", k: ["노란 알약 정렬", "아이콘+글씨 감싸기", "19px 둥글기"] },
 { t: "v4.5.109 업데이트 · 나침반 90초 캐시 우회 · 112 확인 모달 · 방해금지 시간 피커 제목 · AI 요금 산수 일치", d: "2026.12.22", n: false,
-b: "4가지만 정밀하게 손봤습니다. 1) 홈·올리기 나침반을 직접 누르면 90초 캐시를 건너뛰고 항상 최신 GPS 좌표를 새로 받아 서버 주소 검색으로 이동한 동네 주소를 바로 보여 줍니다. 2) 112 통화 연결 버튼은 바로 전화를 걸지 않고 '112 긴급신고 전화를 걸까요?' 최종 확인([취소] / [112 전화 걸기])을 한 번 더 거칩니다. 3) 알림 설정의 방해금지 시작·종료 시간을 고를 때 시간 선택기 제목·안내·미리보기가 방해금지에 맞게 바뀌고 도착 마감용 빠른 선택은 숨깁니다. 4) AI 도우미의 요금·수수료·실수령 예시를 실제 정산 공식(최소 3,400원 + 안심이용료 500원, 11% 수수료, 10원 단위 반올림 3,030원)과 한 글자도 어긋나지 않게 맞췄습니다." },
+b: "4가지만 정밀하게 손봤습니다. 1) 홈·올리기 나침반을 직접 누르면 90초 캐시를 건너뛰고 항상 최신…" },
 { t: "v4.5.108 업데이트 · 픽존 지도 가격 핀 딥 네이비 · 선택 1개만 노랑 · N건 묶음 핀 노랑 숫자", d: "2026.12.22", n: false,
-b: "픽존 지도 핀 시인성만 정밀하게 손봤습니다. 1) 기본 가격 핀을 딥 네이비 바탕 + 순백 굵은 글씨 + 1.5px 흰 외곽선 + 은은한 그림자로 바꿔 밝은 지도 위에서도 숫자가 1초 만에 꽂힙니다(카카오·리프렛 동일). 2) 눌러서 선택한 핀 1개만 쨍한 노랑 바탕 + 딥 네이비 굵은 글씨 + 2px 딥 네이비 테두리로 한눈에 튀게 커지고(scale 1.08) 맨 위로 떠오릅니다. 3) '7건'처럼 겹친 픽을 묶은 핀은 딥 네이비 원형 + 쨍한 노랑 숫자 + 2px 흰 테두리와 그림자로 일반 가격 핀과 한눈에 구분됩니다. 하단 유리 탭바(v4.5.107)·노란 경로선·내 위치 버튼·홈 카드·올리기 등 다른 영역은 그대로입니다.", k: ["딥 네이비 가격 핀", "노랑 선택 핀", "노랑 숫자 묶음 핀"] },
+b: "픽존 지도 핀 시인성만 정밀하게 손봤습니다. 1) 기본 가격 핀을 딥 네이비 바탕 + 순백 굵은 글씨…", k: ["딥 네이비 가격 핀", "노랑 선택 핀", "노랑 숫자 묶음 핀"] },
 { t: "v4.5.107 업데이트 · 애플식 미끄러지는 유리 탭바 · 톡 튕기는 스프링 알약 · 좌우 슬라이드 손맛", d: "2026.12.22", n: false,
-b: "하단 5개 탭바만 정밀하게 손봤습니다. 1) 탭바를 반투명 액체 유리(blur 22px · saturate 185%)로 만들어 상단 1px 유리 하이라이트와 묵직한 플로팅 그림자를 넣었습니다. 2) 탭을 누르면 선택 알약이 이전 탭에서 새 탭까지 미끄러져 가다 살짝 넘어갔다가 젤리처럼 톡 튕기며 안착합니다. 3) 탭바 위를 손가락으로 좌우 슬라이드하면 알약이 손가락을 따라 움직이고 손을 뗀 자리의 탭으로 톡 튕겨 넘어갑니다(8px 이상 가로 이동부터 · 세로 스크롤과 충돌 없음). 가운데 + 올리기 버튼과 홈·지도·올리기·내 픽·내 정보의 다른 동작은 그대로입니다.",
+b: "하단 5개 탭바만 정밀하게 손봤습니다. 1) 탭바를 반투명 액체 유리(blur 22px · satur…",
 },
 { t: "v4.5.106 업데이트 · 30만 원 초과 고가품 기준 통일 · 금액 입력 실시간 합계 · 취소 사유 직접 입력", d: "2026.12.22", n: false,
-b: "지적된 위험 요소·디테일 3가지만 정밀하게 반영했습니다. 1) 고가품 기준을 하나로 통일 — FAQ·도움말·픽 올리기 체크박스·약관 요약·약관에서 서로 달랐던 표기를 '30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등 운반 불가' 하나로 맞췄습니다. 픽러너의 고의·중과실로 운송 중 파손·분실된 물품은 권장 상한 1건당 30만 원 범위에서 픽러너 본인이 배상하며(회사 직접 배상 아님), '고가품은 회사 배상 제외 동의 후 이용' 문구는 걷어냈습니다. 2) 금액 입력 실시간 합계 — 올리기 3단계 금액 입력창에서 숫자를 치거나 지우는 즉시(포커스 이동 없이) 심부름비·안심이용료·요청자 부담 총액·픽러너 실수령이 1원 오차 없이 바로 바뀝니다. 최소 심부름비 3,400원 하한은 자동으로 덮어쓰지 않고 노란 안내와 [최소 N원으로 맞추기]로 그대로 유지하며, 패스트런·번개픽 +1,000원 계산도 그대로입니다. 3) 취소 사유 '직접 입력' — 요청자 취소 사유 시트와 픽러너 현장 사유 시트 맨 아래에 [직접 입력] 칸을 추가했습니다. 고르면 짧은 입력칸이 열리고 2자 이상 적어야 제출할 수 있으며, 입력한 사유가 서버에 저장됩니다. 상단 P 로고·하단 P가방·5개 탭·v4.5.97~105 수정은 그대로입니다.", k: ["고가품 기준 통일", "실시간 합계", "취소 사유 직접 입력"] },
+b: "지적된 위험 요소·디테일 3가지만 정밀하게 반영했습니다. 1) 고가품 기준을 하나로 통일 — FAQ·…", k: ["고가품 기준 통일", "실시간 합계", "취소 사유 직접 입력"] },
 { t: "v4.5.105 업데이트 · 지도 노란 경로선 · 흰 가격 핀 · 선택 1개만 노랑 · 내 위치 표시 · 탭바 유지", d: "2026.12.22", n: false,
-b: "디자인 3번(픽존 지도)과 지도 버그만 정밀하게 반영했습니다. 1) 지도 위 내 동선 경로선을 파랑에서 쨍한 시그니처 노랑으로 바꿨습니다. 2) 가격 핀은 흰 바탕 + 딥 네이비 굵은 글씨 + 1px 옅은 회색 테두리로 정돈하고, 눌러 선택한 핀 1개만 노랑 바탕 + 딥 네이비 1.5px 테두리로 강조합니다. 3) 검색창에 가려 보이지 않던 [내 위치] 버튼을 지도 왼쪽 아래 시트 위로 꺼내고, 핀·시트와 겹치면 비켜 서게 했습니다. 4) 없는 동네를 검색하거나 0건이어도 하단 5탭바(픽 잡기·픽존 지도·올리기·내 픽·내 정보)가 사라지지 않습니다. 5) 경로 없이 [가는 길 픽]을 누르면 안내와 [경로 넣기] 1개만 보여 주고, 예시 픽 요약 카드에는 무반응 [담기]를 남기지 않습니다. 6) 핀을 눌러도 지도를 통째로 다시 그리지 않고, GPS·경로 갱신 때도 카메라가 튕기지 않아 출발·도착 핀이 그대로 유지됩니다(홈 카드·올리기·FAQ·로그인 등 다른 영역은 그대로).",
+b: "디자인 3번(픽존 지도)과 지도 버그만 정밀하게 반영했습니다. 1) 지도 위 내 동선 경로선을 파랑에…",
 },
 { t: "v4.5.104 업데이트 · 홈 카드 미니맵 썸네일 제거 · 가는 길 경유 노랑 배지 1개 · 카드당 배지 최대 1개", d: "2026.12.22", n: false,
-b: "디자인 2번(홈 픽 카드 정돈)만 정밀하게 반영했습니다. 1) 홈 카드 왼쪽의 작은 정사각 미니맵 썸네일을 걷어내 제목·경로·금액이 카드 전체 폭을 시원하게 씁니다(실사진 썸네일 규칙은 그대로). 2) 카드 오른쪽 파란 테두리·파란 글씨 '가는 길 경유' 배지를 걷어내고, 제목 위 왼쪽에 쨍한 노랑 바탕 + 검정 굵은 글씨 알약 배지 1개로 옮겼습니다. 모든 카드에 반복되던 회색 '목적지 직행' 배지는 홈 카드에서 제거했습니다(동선 추천 요약에만 건수 표시). 3) 카드당 배지는 최대 1개로 고정했습니다 — 패스트런 배지가 있으면 '가는 길 경유' 배지와 겹치지 않게 패스트런만 보이고, 마감 칩도 배지와 겹치면 숨깁니다. 4) 카드 테두리는 깨끗한 1px 옅은 회색, 담긴 카드는 v4.5.103의 딥 네이비 1.5px 테두리 띠를 그대로 유지합니다. 5) 카드 정보는 배지 → 제목(1~2줄) → 거리/시간(약 도보 1분 · 100m, v4.5.100 기준 그대로) → 출발→도착 1줄 → 우측 하단 가격(8,010원, tabular-nums) 순으로 정돈했고, '내 길 +2분'은 우측 상단 보조 회색 텍스트로 유지했습니다. 상단 P 로고·하단 P가방·5개 탭·담기·v4.5.97~103 수정은 그대로입니다.", k: ["미니맵 제거", "노랑 배지 1개", "카드 정돈"] },
+b: "디자인 2번(홈 픽 카드 정돈)만 정밀하게 반영했습니다. 1) 홈 카드 왼쪽의 작은 정사각 미니맵 썸…", k: ["미니맵 제거", "노랑 배지 1개", "카드 정돈"] },
 { t: "v4.5.103 업데이트 · 상단 파랑 숫자 제거 · 최고 실수령 13,350원 노랑 하이라이트 바 · 딥 네이비 1.5px 선택 띠", d: "2026.12.22", n: false,
-b: "디자인 1번만 정밀하게 반영했습니다. 1) 홈 맨 위 동선 추천 박스의 파란 숫자 5개(300m·13건·13,350원·0건·13건)를 모두 걷어내고, 왼쪽에는 동선 추천·지금 300m 안 13건 / 가는 길 경유 0건·목적지 직행 13건을 차콜·회색 2줄로 정리했습니다. 오른쪽에는 작은 회색 최고 실수령 라벨 아래 13,350원 숫자 하나만 24px 굵게 두고, 글씨 아래 8px 쨍한 노랑 하이라이트 바를 깔았습니다. 예시 숨기기로 0건이면 0건만 깔끔히 보이고 0원 노랑 바는 뜨지 않습니다. 2) 목록 머리 예시 13건·실제 0건의 파란 글씨를 회색으로 통일했습니다. 3) 홈 필터 칩(도보·300m·가까운순)과 선택된 메뉴 항목·담긴 카드에 딥 네이비 1.5px 얇은 테두리 띠를 둘렀고, 글씨는 파랑 대신 검정·회색을 유지합니다. 도착지 무관을 내 길 위만으로 켜면 토글에도 같은 띠가 둘러지고, 정렬 메뉴를 열거나 다른 정렬을 고르면 가까운순 칩에 띠가 표시됩니다. 상단 노랑 P 로고·하단 P가방·5개 탭·담기 버튼과 v4.5.97~102 수정 내용은 그대로입니다.", k: ["파랑 제거", "노랑 하이라이트", "선택 테두리"] },
+b: "디자인 1번만 정밀하게 반영했습니다. 1) 홈 맨 위 동선 추천 박스의 파란 숫자 5개(300m·13…", k: ["파랑 제거", "노랑 하이라이트", "선택 테두리"] },
 { t: "v4.5.102 업데이트 · 결제·운반·환불 안내 통일 · 2명 큰 짐 제거 · 예시 숨기면 모든 건수 0건", d: "2026.12.22", n: false,
-b: "메일로 지적된 위험 요소 3가지만 정리했습니다. 1) 결제 안내를 하나로 통일 — 고객안내센터·의뢰 작성·결제창·FAQ·도움말·약관 요약·기본 안내가 모두 '지금은 결제 연동 준비 중이고, 정식 오픈 후에는 결제금이 픽 완료 확인 때까지 안전하게 보관된 뒤 정산돼요'로 모순 없이 이어집니다. 'PG 연동 전·금액만 확인' 같은 옛 문구는 걷어냈고, 에스크로 보관은 정식 PG 연동 후 적용 예정임을 약관에 밝혔습니다. 2) '2명 큰 짐' 선택지를 없애고 2명 이상 공동 운반·전문 이사는 중개하지 않는다는 안내를 의뢰 화면·FAQ·약관에 똑같이 적었습니다. 안심이용료 500원은 수락 전·출발 전 취소처럼 결제금을 전액 환불할 때 함께 환불되고, 60분 초과 지연으로 자동 재매칭·전액 환불된 경우에는 이용료 일부 감면·쿠폰 환급(최대 500원)으로 돌려드린다는 점도 약관과 화면에 맞췄습니다. 3) 예시 숨기기 — 예시 픽을 숨기면 홈 카드뿐 아니라 상단 건수·실시간 띠·동선 추천·도착지 1.5km 안 픽·지도 내 주변 픽과 지도 핀까지 모두 0건으로 일치하고, 예시 보기를 누르면 13건이 그대로 돌아옵니다. 다른 기능과 디자인은 바꾸지 않았습니다. 이용약관 v1.28.", k: ["결제 안내", "2인 운반", "예시 숨기기"] },
+b: "메일로 지적된 위험 요소 3가지만 정리했습니다. 1) 결제 안내를 하나로 통일 — 고객안내센터·의뢰…", k: ["결제 안내", "2인 운반", "예시 숨기기"] },
 { t: "v4.5.101 업데이트 · 로그인 필수 약관 동의를 시작 버튼 위로 · 약관 보고 돌아와도 입력 유지", d: "2026.12.22", n: false,
-b: "로그인·가입 시트에서 필수 이용약관·개인정보 처리방침 동의 체크박스를 [닉네임으로 시작]·[이미 가입했어요] 버튼 위로 올려 입력 → 동의 → 시작 순서로 바꿨습니다. [이미 가입했어요] 로그인 모드에서는 기존처럼 체크박스 행이 숨겨집니다. 약관 동의 시트는 로그인 시트를 닫지 않고 그 위에 겹쳐 열리며, 닉네임과 체크 상태는 약관을 보고 닫고 돌아와도 그대로 유지됩니다. v4.5.97~v4.5.100 수정 내용과 기존 기능은 그대로입니다.", k: ["필수 동의 상향", "약관 후 상태 유지", "로그인 시트"] },
+b: "로그인·가입 시트에서 필수 이용약관·개인정보 처리방침 동의 체크박스를 [닉네임으로 시작]·[이미 가입…", k: ["필수 동의 상향", "약관 후 상태 유지", "로그인 시트"] },
 { t: "v4.5.100 업데이트 · 거리·시간·건수 단일 기준 통일 · 300m 반경에 350m 카드 0건", d: "2026.12.22", n: false,
-b: "같은 픽인데 화면마다 달랐던 거리·시간·건수를 한 기준으로 통일했습니다. 이제 홈 카드·상세 상단·상세 중간 표·지도 목록·AI 크기·무게 확인이 모두 같은 보행 기준 거리(예: 100m)와 같은 도보 시간(약 1분)을 보여 줍니다. 반경 필터도 카드에 표시되는 같은 보행 거리로 거르기 때문에 300m를 고르면 350m 픽은 목록·지도·건수 어디에도 나오지 않습니다. 상세 하단의 경로 칩은 '경유 +N분'으로 역할을 분명히 하고, 홈 상단 동선 추천 건수·홈 카드 수·예시 건수 머리·지도 내 주변 픽 건수가 같은 목록 하나를 셉니다. 도착지 기준 1.5km 안 픽 줄은 '도착지 1.5km 안'이라고 기준을 라벨로 밝혔습니다. 로그인 동의 위치·지도 내 위치 버튼·디자인과 v4.5.97~99 수정 내용은 그대로입니다.", k: ["거리·시간 통일", "300m 반경", "건수 통일"] },
+b: "같은 픽인데 화면마다 달랐던 거리·시간·건수를 한 기준으로 통일했습니다. 이제 홈 카드·상세 상단·상…", k: ["거리·시간 통일", "300m 반경", "건수 통일"] },
 { t: "v4.5.99 업데이트 · 상세 시트 위 AI·신고/차단 모달 겹침 수정 · AI 확인 모달 × 닫기 버튼", d: "2026.12.22", n: false,
-b: "픽 상세 시트를 열어 둔 채 [AI 크기·무게 확인]이나 [요청자 신고·차단]을 누르면 시트 뒤로 숨던 모달 겹침을 고쳤습니다. 이제 상세 시트(1200) 위에 AI 확인 모달(1300), 신고·차단 확인 모달(1400)이 항상 맨 앞에 보이고 그대로 누를 수 있습니다. AI 크기·무게 확인 모달 오른쪽 위에는 44px짜리 [×] 닫기 버튼을 새로 두었습니다. 누르면 AI 모달만 닫히고 뒤의 상세 시트는 그대로 남습니다. 기능과 요금, v4.5.97·v4.5.98 수정 내용은 그대로입니다." },
+b: "픽 상세 시트를 열어 둔 채 [AI 크기·무게 확인]이나 [요청자 신고·차단]을 누르면 시트 뒤로 숨…" },
 { t: "v4.5.98 업데이트 · 한 줄 자동 입력 금액 보존 · 거짓 추천값 안내 수정 · 최소 금액 정직 안내", d: "2026.12.22", n: false,
-b: "픽 올리기 한 줄 입력에 금액을 적었는데도 앱이 거리 최소요금으로 덮어쓰고 '금액이 없어 추천 금액으로 채웠어요'라고 잘못 안내하던 문제를 고쳤습니다. 이제 '마전동에서 풍무동 케이크 5천원'처럼 금액을 적으면 그 금액(5,000원)을 그대로 두고 입력 금액을 인식했음을 알려 줍니다. 이 구간 최소 심부름비(예: 9,500원)보다 낮으면 조용히 올리지 않고 노란 안내 박스와 [최소 9,500원으로 맞추기] 버튼으로 직접 확인하게 하며, 최소 금액·3,400원 하한 보호는 그대로입니다. 금액을 적지 않았을 때만 '말씀에 금액이 없어 추천 금액으로 채웠어요' 안내가 나옵니다.", k: ["금액 덮어쓰기 수정", "5,000원 유지", "최소 금액 안내"] },
+b: "픽 올리기 한 줄 입력에 금액을 적었는데도 앱이 거리 최소요금으로 덮어쓰고 '금액이 없어 추천 금액으…", k: ["금액 덮어쓰기 수정", "5,000원 유지", "최소 금액 안내"] },
 { t: "v4.5.97 업데이트 · 술·담배·의약품 2단계 통과 차단 · 의약품 금지어 동기화", d: "2026.12.22", n: false,
-b: "픽 올리기 2단계에서 술·담배·의약품 같은 금지 품목을 적으면 경고만 띄우고 3단계(금액·결제)로 넘어가던 구멍을 막았습니다. 이제 [다음]을 눌러도 3단계로 넘어가지 않고, 물건 칸 아래 인라인 경고와 토스트로 왜 맡길 수 없는지 바로 알려 드립니다. 클라이언트 금지어 목록을 서버 기준과 똑같이 맞춰 감기약·타이레놀·처방약·약국 약 같은 의약품 키워드도 입력하는 즉시 경고가 뜹니다. 생수·식빵·약국 물티슈 같은 일반 물건은 그대로 3단계로 넘어갑니다.", k: ["금지 품목 차단", "의약품 경고", "2단계 다음"] },
+b: "픽 올리기 2단계에서 술·담배·의약품 같은 금지 품목을 적으면 경고만 띄우고 3단계(금액·결제)로 넘…", k: ["금지 품목 차단", "의약품 경고", "2단계 다음"] },
 { t: "v4.5.96 업데이트 · 잘림·겹침 전수 점검 · 홈 주소카드 두 줄 온전히 · 오늘 실수령 줄 정리 · 빈 화면 문구", d: "2026.12.22", n: false,
-b: "실기기 화면에서 짚어 주신 잘림·겹침만 정밀하게 고쳤습니다. 기능과 v4.5.95 확정 스펙은 그대로입니다. 1) 홈 주소카드 — 옛 고정 높이(88px)와 overflow 숨김 때문에 도착지 줄이 반토막 나던 것을 풀어, 390×844·360×800 모두 출발지·도착지 두 줄과 나침반·검색·전환(⇅) 버튼이 1px도 잘리지 않습니다. 2) 러너 홈 맨 위 '오늘 N건 · 실수령 N원' 줄 — 비로그인 상태에서는 숨기고, 로그인한 픽러너에게만 짧은 한 줄(화면상 합계 · 입금액과 다를 수 있음)로 보여 360px에서도 잘리지 않습니다. 3) 빈 화면 — 다른 동네(예: 부천 상동→임학동)에서도 '김포·검단 픽러너'로 고정돼 있던 제목을 '주변 픽러너가 대기 중이에요'로 바꿨고, 0건 빈 화면에서는 '도보로 가기엔 너무 먼 픽 N건은 뺐어요' 배너를 숨겼습니다. 4) 픽 잡기·픽존 지도·올리기 1~3단계·내 픽·내 정보 전 화면을 390×844·360×780 실브라우저로 자동+육안 전수 점검해 가로 넘침·잘림·겹침을 함께 정리했습니다.", k: ["잘림 수정", "주소카드 두 줄", "빈 화면 문구"] },
+b: "실기기 화면에서 짚어 주신 잘림·겹침만 정밀하게 고쳤습니다. 기능과 v4.5.95 확정 스펙은 그대로…", k: ["잘림 수정", "주소카드 두 줄", "빈 화면 문구"] },
 { t: "v4.5.95 업데이트 · 최종 완성판 · 경쟁사 최소형 4종 · 법적 방어선 · 요금 3,400원 하한 · 실클릭 버그 15건 수정", d: "2026.12.20", n: false,
-b: "디자인과 기능 추가를 동결하고 실거래 단계로 넘어가는 최종 완성판입니다. 1) 선차감 없음·완료 확정 후 정산 — 완료사진 2컷(문 앞 호수 포함 1컷 + 건물 입구 1컷)을 픽러너 본인도 다시 보고, [미수령 신고]가 접수되면 정산 보류 표시와 함께 2시간 자동 확정이 즉시 멈추고 24시간 소명 절차로 전환됩니다(약관·도움말·화면 3곳 같은 문구). 2) 현장 사유 취소(픽업지 문제 있어요) — 사유 4종 + 선택 사진 1컷 + '현장 추가금 요구받음' 하위 칩, 신뢰점수 변동 없음·자동 재매칭·전액 환불·중개 수수료 0원. 3) 픽 카드에 약 도보 N분·보행 거리, 무게·문 앞·엘리베이터 칩은 상세에만. 4) 핀 옆 '마지막 확인 N분 전' 상시 표기와 요청자 화면 3분 멈춤 안내 1회. 5) 채팅 자주 쓰는 문구 3개(편집은 설정), 가는 길 조건 알림, 방해금지 23:00~08:00·알림 하루 상한, 패스트런·급해요(+1,000원)와 5분 금액 올리기 중복 잠금, 쓱 담기 선점 시 자동 빠짐 안내, 최저 3,400원 하한 고정. 6) 안심이용료 500원은 보상·배상 표현 대신 이용료 일부 감면·쿠폰 환급(최대 500원)으로 바꾸고 결제 전 체크박스·내용 보기·동의 로그를 저장하며, 3자 사기·중고거래 면책 3중 고지·채팅 실시간 경고·의약품 금지 필터·비번 완료 즉시 삭제 로그를 넣었습니다. 7) 면책 안내 112 오작동, 반경 300m 스냅백, 지도 탭·시트 제목 잘림, 내 위치 핀 겹침, 핀 카드 말줄임, 주소카드 터치 겹침, 푸터 링크 터치, 탈퇴 취소 복귀, 로그인 모드 약관행, 헤더 닉네임 알약, 예시 건수·잔여 테스트 픽, 초대 버튼 중복, 지역 고정 카피, 자동입력 5,000원 추천값 표기까지 실클릭에서 찾은 15건을 모두 고쳤습니다.", k: ["최종 완성판", "현장 사유 취소", "법적 방어선"] },
+b: "디자인과 기능 추가를 동결하고 실거래 단계로 넘어가는 최종 완성판입니다. 1) 선차감 없음·완료 확정…", k: ["최종 완성판", "현장 사유 취소", "법적 방어선"] },
 { t: "v4.5.94 업데이트 · 카카오T식 대기 카드 · 제안 카드 3줄 · 3단계 스텝퍼 · 지연 알림 · 신고·차단 · 캡처 공동현관 비번", d: "2026.12.20", n: false,
-b: "1) 매칭 대기 화면의 회전 레이더를 걷어내고 딥 네이비 대기 카드로 바꿨습니다 — '최대 N분 거리의 픽러너에게 요청 중입니다...' + 출발→도착 세로 연결선 요약·금액, 지도에는 출발(네이비)·도착(레드 + N분 예상) 핀과 출발 핀의 잔잔한 파동 2겹, [전체경로] 잘림 수정. [요청 취소]를 누르면 환불 안내와 사유 선택 시트가 뜹니다. 2) 픽존 지도에도 이동수단 칩(도보 ↓)을 더해 픽 잡기와 선택 상태·기본 반경(도보 300m / 자전거·오토바이·대중교통 1km / 자동차 2km)이 1:1로 연동됩니다. 3) 홈 픽 카드를 좌측 정렬(제목·경로·거리) + 우측 가격·[쓱 담기] 구조로 정리하고 카드마다 붙던 [예시] 배지를 상단 '풍무동 근처 픽 예시 15건' 1회 표기로 모았습니다. 4) 홈 카드 테두리·필터 칩을 진한 네이비로 또렷하게 하고 빈 화면 [반경 넓혀 보기]를 네이비 채움 버튼으로 세웠습니다. 5) 픽 상세·채팅에서 상대를 신고(사유 선택·접수)하거나 차단할 수 있고, 차단하면 그 사용자의 픽과 채팅이 숨겨집니다. 6) 예시 15건을 실제 픽과 분리해 숨김 토글을 두고, 스토어 심사용 테스트 계정(요청자·픽러너)을 준비했습니다. 7) 위치·카메라 권한 안내 문구를 구체화하고 웹 푸시를 켰습니다. 8) 중복 수락·출발 전 취소·예약 노쇼 재오픈을 실전 검증했습니다. 9) 대화 캡처가 읽힌 항목만 정확히 채우고 빠진 칸은 바로 입력으로 이어지며, 공동현관 비밀번호(#1234·비번 1234*·현관 0909)도 자동으로 채웁니다. 10) 안전 카톡 위치 공유는 복사와 동시에 공유 시트를 바로 열고, /track 게스트 화면을 공식 P→ 로고·Pretendard·카카오맵·약 250m 원으로 본 앱과 똑같이 맞췄습니다. 11) 수령 확인 카드의 노란 박스·중복 문구·가짜 VIP 실적을 걷어내고 실제 완료 건수만 보여 주며, 390px 카드 결제창은 모바일 리다이렉트로 열립니다. 12) 진행 지도 픽러너 핀에 '약 N분 · NNNm' 말풍선, 픽러너 화면에 [네이버 지도로 길안내](이동수단별 네이버지도 앱)·5/10/20분 지연 알림·제안 카드 3줄 [거절/수락]·'가는 길 경유/목적지 직행' 배지·3단계 스텝퍼를 넣었습니다.", k: ["딥네이비 대기 카드", "제안 카드 3줄", "지연 알림"] },
+b: "1) 매칭 대기 화면의 회전 레이더를 걷어내고 딥 네이비 대기 카드로 바꿨습니다 — '최대 N분 거리…", k: ["딥네이비 대기 카드", "제안 카드 3줄", "지연 알림"] },
 { t: "v4.5.93 업데이트 · 도보·반경 남색 포인트 · 도보 300m 시작 · 내 픽 주문서 아이콘 · 헤더 [초대] · 올리기 무채색 · 요금·파서·상태버그 6종 · 약관 정리", d: "2026.12.20", n: false,
-b: "1) 홈 필터의 [도보 ↓] [반경 ↓]를 연한 남색 바탕 + 또렷한 남색 테두리 + 굵은 남색 글씨로 강조해 옆의 [가까운순]과 1초에 구분되게 했습니다. 2) 도보 기본 시작 반경을 300m로 맞추고 [자전거] 1km · [자동차] 2km · [오토바이] 1km로 이동수단을 바꾸면 반경이 자동으로 따라 옵니다. 3) [내 픽] 탭 아이콘을 가방과 겹치지 않는 24px 순수 벡터 체크리스트·영수증으로 바꿨습니다. 4) 상단 헤더 알림 종 옆에 작은 [초대] 알약을 두어 1탭으로 친구 초대 시트를 엽니다. 5) 홈 출발·도착 주소를 고를 때 상세주소까지 기본 주소 뒤에 빠짐없이 붙고, 기본 주소가 동 이름만으로 잘리지 않게 보강했습니다. 6) 하단 가운데 [올리기 +]를 흰 원 + 연회색 테두리 + 네이비 +의 무채색으로 낮추고 노랑 시그니처는 활성 [픽 잡기] 한 곳에만 모았습니다. 위치 꺼짐 배너와 마감 시간 칩도 회색으로 정리했습니다. 7) 1km 미만에서 도달할 수 없던 회색 2,900원 칩을 없애고 [1km 이상 500원 할인 -500원] 라벨로 바꿨으며, 토스트도 '최소 심부름비 3,400원 · 500원 할인는 1km 이상부터'로 사실대로 안내합니다. '실시간 위치·도착 링크' 문구도 픽러너가 동의한 픽에서만 약 250m 반경·분 단위로 보여 준다는 실제 동작에 맞췄습니다. 8) 한 줄 입력 파서가 'A에서 B 사서 C에 맡겨줘/갖다줘/와주세요'에서 물건과 도착지를 갈라 읽고 맡김·부탁은 요청메모·도어픽으로 분리합니다(회귀 5문장 추가). 9) 작성 화면 상태 불일치 6종을 고쳤습니다 — 금액을 고치면 상단 4칸 요약 금액도 즉시 동기화, 작성 중 닫고 다시 [직접 올리기]를 열면 이전 문장·요약·예약 안내를 깨끗이 초기화, '내일 아무 때나' 뒤 시간 선택창 날짜를 내일로 통일, 위·아래 이동시간을 현재 이동수단 기준으로 통일, 6kg→1kg으로 고치면 무게 경고를 다시 계산, 주소 검색은 정확 일치·동네/핵심 주소를 먼저 보여 주고 제목을 출발지/도착지 검색으로 구분하며 운영자 도구 버전 하드코딩과 '내 정보로' 조사 오류를 정리했습니다. 10) 약관·FAQ 충돌을 1차 정리했습니다 — 전화 고객센터 표기를 없애고 공식 pickrun.kr@gmail.com만 노출, '(v4.5.78 기준)' 삭제, 결제수단을 실제 카드 결제 1종으로 일치, 신뢰 점수 50점 시작·80점 고액 가드·5kg 이하·취소 기준을 약관과 FAQ에 똑같이 적었습니다.", k: ["남색 포인트", "올리기 무채색", "상태버그 6종"] },
+b: "1) 홈 필터의 [도보 ↓] [반경 ↓]를 연한 남색 바탕 + 또렷한 남색 테두리 + 굵은 남색 글씨…", k: ["남색 포인트", "올리기 무채색", "상태버그 6종"] },
 { t: "v4.5.92 업데이트 · 픽 잡기 시그니처 가방 · 올리기 +(십자) · 매칭 대기 리얼 360° 레이더 · 사업자 정보 푸터 하단 고정 · 전체 거리/도착지 무관 · 나침반 실제 주소", d: "2026.12.20", n: false,
-b: "1) 하단 탭 시그니처를 새로 그렸습니다. [픽 잡기]는 좌우 대칭 둥근 손잡이 가방 + 노란 아치 손잡이·노란 라벨 포인트, 가운데 [올리기] 노란 원은 깔끔한 십자 +(둥근 끝·선 2.4)로 정돈해 두 아이콘이 24그리드 순수 벡터(1,000배 확대에도 안 깨짐)로 통일됐습니다. 2) 매칭 대기 화면을 실제 동네 지도(OSM/카카오 타일) 위에 출발 핀을 정중앙에 두고, 3단 동심원·십자 방위선·거리 눈금(순수 벡터 SVG) 위로 노란/네이비 부채꼴 레이더 스윕이 360도 부드럽게 회전하고 지나갈 때 탐색 블립 3개가 반짝이는 리얼 레이더로 개편했습니다. 3) 홈 목록이 0건인 빈 화면에서 [사업자 정보 ›] 푸터가 화면 중간에 떠 있던 것을 탭바 바로 위 바닥에 고정했습니다. 4) 반경 드롭다운의 마지막 항목을 [전체 거리], 오른쪽 토글을 [도착지 무관]으로 바꿔 같은 [내 주변 전체]가 두 번 나오던 중복을 없앴습니다. 5) 출발지 오른쪽 나침반을 누르면 GPS 좌표로 서버 역지오코딩을 거쳐 '장릉로 79' 같은 실제 도로명·동·지번 주소가 출발지 칸에 표시되고, 실패할 때만 [현재 위치]로 남습니다.", k: ["시그니처 가방", "리얼 레이더", "역지오코딩"] },
+b: "1) 하단 탭 시그니처를 새로 그렸습니다. [픽 잡기]는 좌우 대칭 둥근 손잡이 가방 + 노란 아치…", k: ["시그니처 가방", "리얼 레이더", "역지오코딩"] },
 { t: "v4.5.91 업데이트 · 내 정보 2열 완성 · 티맵식 주소검색(즐겨찾기·최근 삭제·네이비 확정 바) · 3,400원 기준 · 5분 금액 올리기 · 위치공유 안전 가드", d: "2026.12.20", n: false,
-b: "1) 내 정보 탭을 화이트 + 네이비 + 노랑 3색의 섹션 제목 + 2열 아이콘·텍스트 메뉴로 시원하게 정리하고, 가운데 노란 버튼 라벨을 '올리기' 3글자로 옆 탭들과 나란히 맞췄습니다. 2) 주소 검색창을 열면 상단에 [집]·[회사]·[즐겨찾기] 칩과 최근 기록(개별 삭제 버튼)이 바로 뜨고, 즐겨찾기는 별명(예: 부모님 댁·어린이집·거래처)으로 저장해 1탭으로 불러옵니다. 검색 결과를 고르면 화면 아래 진한 네이비 확정 바에서 [호수만 입력]·[길안내]를 적고 노란 [이 주소로 하기]로 1줄 완료해요. [픽 잡기] 주소창은 출발 네이비 점·도착 노랑 핀으로 색을 분리했습니다. 3) 픽존 지도 [내 위치]는 검색창 바로 아래 중앙의 작은 흰 알약으로 옮겼고, 시트 탭은 [내 주변 픽 | 가는 길 픽] 2칸으로 정리했으며 가격 핀은 흰 알약 + 노란 점으로 통일했습니다. 4) 삼형제·클로드·메타 AI 합의대로 0~500m(1km 미만) 최저 심부름비 3,400원을 지키고, 1km 이상 출퇴근·예약 픽만 500원 500원 할인를 적용합니다. 빠른 금액 칩의 15,000원 걸림과 2,900원 500원 할인 칩 정합성도 맞췄습니다. 5) 제3자 위치 공유는 픽러너가 동의한 픽에서만, 픽업 후~도착 전까지만 약 250m 반경·분 단위 도착 예정으로 보여 주고 완료·취소 즉시 닫힙니다. 6) 픽 올리기 뒤 대기 화면은 카카오T식 출발 핀 동심원 파동 + '주변 가는 길 픽러너에게 요청 중입니다...' + 우상단 [요청 취소]로 다듬고, 5분 동안 연결되지 않거나 픽러너가 수락을 취소하면 금액 올리기 제안(+500/+1,000/+2,000원 원터치)이 자동으로 뜹니다.", k: ["내 정보 2열", "주소검색", "5분 금액 올리기"] },
+b: "1) 내 정보 탭을 화이트 + 네이비 + 노랑 3색의 섹션 제목 + 2열 아이콘·텍스트 메뉴로 시원하…", k: ["내 정보 2열", "주소검색", "5분 금액 올리기"] },
 { t: "v4.5.90 업데이트 · 알파벳 P 가방 시그니처 · 네이비 캡처 카드 · 내 정보 [초대] 이동 · 지뢰 4종 박멸", d: "2026.12.20", n: false,
-b: "1) 가운데 노란 [픽 올리기] 버튼 안을 이모지·상자 없이 24그리드 손그림 순수 벡터로 다시 그렸습니다 — 알파벳 P가 그대로 손잡이·덮개(플랩) 달린 배달 가방 모양이고, 버튼 아래에 '픽 올리기' 라벨이 보이며 44px 터치를 지킵니다. 2) [픽 올리기] 시작 시트의 사진 캡처로 올리기는 눈부신 전체 노랑 대신 진한 네이비 카드 + 흰 제목·14px 부제 + 노란 한 줄 [캡처 올리고 바로 확인하기 ›]로 바꾸고, 중복된 맨 아래 [닫기]를 없앴습니다. 3) 홈 맨 아래 큰 친구 초대 카드는 내 정보 탭 상단의 작은 [초대] 버튼으로 옮겼고, 초대 시트의 카카오톡·인스타 DM·문자·링크 복사 아이콘은 공식 모양 그대로 인라인 순수 벡터 SVG로 다시 넣었습니다. 4) 모달 위 토스트가 195×680px 검은 기둥으로 늘어나던 원인(v85-ai-open이 항상 붙음)을 고치고 토스트 자체에도 높이 자동 방어를 넣었습니다. 5) 빈 화면 [반경 넓혀 보기]가 홈 목록 반경도 실제로 넓혀 재조회하고, [자동 입력] 버튼은 홈에서 내렸습니다. 6) 지도 − 축소 버튼 잠김을 풀고, 하단 92px 회색 띠를 없애 지도 시트가 탭바까지 닿게 했으며, 지도 검색 시 목록·탭 숫자·핀·상단 건수를 한 소스로 맞추고 0건은 '검색 결과가 없어요'로 구분합니다. 7) 홈·지도 기본 반경을 500m 단일 기준으로 맞추고, GPS 기준 위치가 잡히면 홈 목록을 실제 반경으로 다시 거릅니다. 8) PC 1920에서 시작 시트와 1~3단계 CTA가 440px 기기 프레임 안에 머뭅니다. 9) 한 줄 입력도 최신 캡처 30종 파서를 함께 거치고, 요청자 화면(3단계·상세)에서 '픽러너 실수령'을 숨기며, 2단계 예약 500원 할인 안내를 현재 최소 금액 기준으로 동적 표기하고 3단계에 2,900원 500원 할인 칩을 더했습니다. 10) 약관 요약을 v1.29으로 통일하고 전화 상담 문구를 정리했으며 신뢰 점수는 50점 시작 기준으로 맞췄고, 풍무역 1번 출구 말줄임·3단계 노란 면 과다·결제 [변경] 중복·푸터 정렬·터치 44px을 다듬었습니다. 이용약관 v1.29·사업자 정보 6종·무음 100%·Pretendard·이모지 0%는 그대로입니다.", k: ["P가방", "네이비 캡처", "지뢰 박멸"] },
+b: "1) 가운데 노란 [픽 올리기] 버튼 안을 이모지·상자 없이 24그리드 손그림 순수 벡터로 다시 그렸…", k: ["P가방", "네이비 캡처", "지뢰 박멸"] },
 { t: "v4.5.89 업데이트 · 역할 분리(픽 잡기·픽 올리기) · 출퇴근 예약 픽 3단 흐름 · 실전 캡처 30종 파서 · 지연 로드 경량화", d: "2026.12.20", n: false,
 b: "1) 역할을 분리했습니다. [픽 잡기]는 픽러너 전용 화면으로 올리기 히어로·카테고리를 걷어내고 바로 출발·도착·필터·내 가는 길 픽 목록이 뜨며, 가운데 노란 [픽 올리기]를 누르면 [사진 캡처로 올리기]·[직접 올리기]·서류·열쇠·작은 물건·장보기 선택이 시작 시트로 바로 열립니다. 2) 출퇴근·장거리 예약 픽 — 요청자는 '내일 아무 때나', '6시 이후 퇴근길 아무 때나', '내일 6~9시 출근길 아무 때나'를 고르면 최소 심부름비가 500원 내려간 출퇴근길 500원 할인(2,900원부터)를 받고, 픽러너는 예약 픽으로 미리 잡아둔 뒤 출발할 때 [출발]을 누르고 도착 예정 시간을 골라 요청자에게 바로 알립니다. 예정 시각까지 [출발]을 누르지 않으면 자동으로 다시 열립니다. 3) 결과 0건일 때 강제로 아래로 스크롤하던 동작을 없앴고 빈 상태 문구를 '김포·검단 픽러너가 대기 중이에요 · 먼저 올려 보세요'로 다듬었습니다. 4) 픽존 지도 [내 위치] 버튼을 시트 위로 띄우고, 주소 상세의 키보드가 올라오면 입력칸과 [완료] 사이 여백을 넓혔으며 길 안내 칸에서 Enter를 눌러도 창이 닫히지 않습니다. 5) 실전 카톡·문자 30종 말투(줄임말·화살표·반말·여러 줄·오타·동호수·상호명)를 읽도록 캡처 파서를 보강했습니다. 6) 무게 5kg 초과는 다음 화면으로 넘어가지 않고 서버에서도 막으며, 새 의뢰를 쓰면 이전 무게·입력값이 초기화됩니다. 금액 수정·출발↔도착 뒤집기 때 요약 지도와 추천가가 바로 맞춰지고, 최소 금액 때문에 금액이 올라가면 이유를 화면에 남기며 총액을 한 숫자로 맞췄습니다. 지도 핀은 300m 안에서도 최대 6개까지 고르게 펼쳐 보여 줍니다. 7) 약관 요약·고객센터 FAQ·지도 SDK·우편번호는 필요할 때만 불러오도록 분리해 첫 화면을 가볍게 만들었습니다.", k: ["역할 분리", "출퇴근 예약", "파서 30종"] },
 { t: "v4.5.88 업데이트 · 아이폰 맞춤 · 빈 화면 여백 · 캡처 주소 보강 · AI 묻기·보상 답변 · 도착지 건수 통일", d: "2026.12.20", n: false,
-b: "아이폰 실기기 사진에서 짚어 주신 것과 척척이 클릭 보고서 P0 4건을 한 판에 반영했습니다. 1) 빈 화면 안내문이 하단 탭바에 걸리지 않게 여백과 위치를 조정했습니다. 2) 캡처 주소 뒤에 \"앞\"·\"문 앞\"·\"202동\"이 붙어도 핵심 지명(구래역 이마트 · 검단신도시 호반써밋)만 떼어 좌표를 잡아 거리 계산이 멈추지 않습니다. 3) 아이폰에서 글씨가 자동으로 커지지 않게 막고(-webkit-text-size-adjust 100%), Pretendard 서체를 고정하며, 투박하게 찍히던 가장 굵은 글씨(800)를 700으로 한 단계 낮췄습니다. 4) 아이폰 카톡 인앱에서 내 정보 푸터와 지도 목록이 하단 탭바 뒤로 들어가지 않게 아래 여백을 넉넉히 확보했습니다. 5) 친구 초대 문구가 …로 잘리지 않게 줄바꿈을 살렸습니다. 6) 홈 제목이 마전동 → 현재 픽처럼 잘못 줄지 않고 실제 동네·도로명(완정로·원당동)으로 표시됩니다. 7) 픽 상세의 AI 크기·무게 확인은 빠른 질문도 바로 답하고, 질문과 답이 바뀌는 것이 눈에 보이게 했으며, 한 손/두 손 안내와 이미 표시된 거리 문구가 서로 모순되지 않게 맞췄습니다. 8) 한 줄 입력에서 오늘 오후 3시 같은 시간 표현이 출발지에 섞이지 않고 물건·무게·금액이 정확히 나뉘며, 확인 화면은 요청자 부담 총액 하나로 숫자를 통일했습니다. 9) 고객지원 AI에서 잃어버리면 최대 얼마 보상 같은 질문이 요금이 아닌 분실·파손·보상 기준으로 답합니다. 10) 도착지를 골랐을 때 상단·배너·목록 건수를 실제 필터된 건수로 맞추고, 김포·검단 밖 주소는 현재 서비스 지역(김포·검단) 밖이에요라고 분명히 안내합니다.", k: ["아이폰 맞춤", "AI 묻기", "서비스 지역"] },
+b: "아이폰 실기기 사진에서 짚어 주신 것과 척척이 클릭 보고서 P0 4건을 한 판에 반영했습니다. 1)…", k: ["아이폰 맞춤", "AI 묻기", "서비스 지역"] },
 { t: "v4.5.87 업데이트 · 실클릭 P0·13건 개선 · 역 검색 1순위 · 이전 버튼 잘림 수정 · 이동수단 시간 연동 · 금액 구분", d: "2026.12.20", n: false,
-b: "실제 화면을 하나씩 눌러 확인하며 찾은 13건을 한 판에 반영했습니다. 1) 홈 히어로에 거리별 대략 요금(3,900원부터 · 동네 3,900원 · 6km 약 1만 원, 안심이용료 포함)을 함께 보여 줍니다. 2) '마전역'처럼 역 이름으로 찾으면 아파트·상호(…역점)보다 지하철역·출구를 1순위 후보로 올립니다. 3) 알림 토스트는 2초 뒤 자동으로 사라지고, 단계를 넘기면 곧바로 정리됩니다. 4) 최소 금액보다 낮아 회색으로 꺼진 금액 칩에는 '최소 N원' 이유를 붙이고, 회색 결제 버튼에는 [필수 동의] 체크·최소 금액 이유를 버튼 위에 알려 드립니다. 5) 캡처 확인 화면의 초록·노랑 안내 박스 여러 개를 한 개 안내 박스로 합쳤습니다. 6) 픽 올리기 부제를 '서울 가는 길에 이웃 물건 하나 — 출퇴근길에 쓱 픽!'으로 쉽게 풀어썼습니다. 7) 픽 올리기 2단계 아래 빈 공간에 케이크·꽃·서류·열쇠 원터치 칩을 추가했습니다. 8) 내 정보 푸터 사업자정보의 줄바꿈과 우측 여백을 정리하고, 오타와 일반 화면의 개발 문구를 정리했습니다. 9) AI 상담 [전송] 버튼을 입력창 높이에 맞추고 색·글씨 두께를 균형 있게 맞췄습니다. 10) PC·태블릿에서 픽 올리기 [이전] 버튼이 화면 왼쪽 밖으로 밀려 잘리던 하단 바 정렬을 고쳤습니다. 11) 홈 필터에서 자전거·자동차를 고르면 카드·상세·지도의 예상 소요 시간도 그 이동수단 속도로 계산해 보여 줍니다. 12) 의뢰 상세는 '현재 의뢰 금액'과 '픽러너 실수령(수수료 11% 제외)'을 나눠 적고, AI 확인 창은 'AI 추천 금액'과 수수료를 별도로 보여 주며 상세 시트 위에 열려도 제목·닫기 버튼이 선명하게 보입니다. 13) 주소 검색은 결과 0건('검색 결과 없음')과 API·네트워크 오류('검색 오류')를 나눠 안내합니다. 이용약관·수수료 11%·안심이용료 500원·이모지 0%·Pretendard 단일 서체는 그대로입니다.", k: ["실클릭 개선", "역 검색", "이전 버튼"] },
+b: "실제 화면을 하나씩 눌러 확인하며 찾은 13건을 한 판에 반영했습니다. 1) 홈 히어로에 거리별 대략…", k: ["실클릭 개선", "역 검색", "이전 버튼"] },
 { t: "v4.5.86 업데이트 · 차분한 톤 안정화 · 캡처 주인공 히어로 · 자동 입력 최신화 · 경량화", d: "2026.12.19", n: false,
-b: "홈 히어로와 내 픽 신뢰 점수의 큰 군청 남색 덩어리를 걷어내고 순백·연회색 바탕 위에 먹색 글씨와 절제된 노란 포인트만 남겼습니다. 홈 히어로는 더 슬림해지고 가장 강력한 [사진 캡처로 올리기](노란 메인 버튼)와 [직접 올리기](라인 버튼)를 첫 화면에 바로 두었으며, 상단을 압축해 390×844 첫 화면에 픽 카드가 2장 이상 시원하게 보입니다. 픽 상세 시트는 하단 고정 버튼 아래까지 불투명 배경을 깔아 뒤쪽 표가 비치지 않게 하고 픽 가방·대행·AI 안내 중복을 줄였고, 픽존 지도는 상단 요약 카드와 바로 아래 목록 첫 줄이 두 번 나오지 않게 했습니다. 캡처 자동 입력은 출발·도착·물건·희망시간·요청메모를 한 번에 읽고 말풍선 상대 이름·프로필·시각·읽음 표시를 무시하며 전화번호·계좌는 가려서만 보관하고 공동현관 비번은 뽑지 않습니다. 김포·검단 지역을 우선으로 주소를 찾고 애매하면 후보 2~3개 중 골라 주소를 확정하며, 지역 밖이면 '아직 서비스 지역이 아니에요'라고 알려 드립니다. 출발·도착이 확정되면 거리와 정액·추천 요금(10원 단위·총액 가장 크게)을 바로 보여 주고 착불·대신 결제·입금이 있으면 등록을 막습니다. '맞아요, 올리기' 확인 화면에서 칸별로 확인·수정하고 자신 없는 칸은 노랗게 표시하며 [자주 가는 곳 저장]으로 이어지고, 인식 실패·주소 미발견 때도 한 줄 붙여넣기나 직접 입력으로 막힘없이 넘어갑니다. 큰 사진은 긴 변 1,600px로 줄이고 회전을 보정해 읽으며 원본 이미지는 처리 후 즉시 버립니다. 24개 주제 밖 AI 질문엔 '잘 모르겠어요, 심부름으로 올려볼까요?'와 [요청 올리기] 버튼으로 답하고, 신규 계정의 가짜 예시 실적은 0건·0원으로 정리했으며 마이크 문구와 말로 픽 잔여 화면을 모두 걷어냈습니다. 픽 올리기 2단계의 무게·인원·속도·사진 등 부가 옵션은 [자세히 보기] 안에 기본 접힘으로 두었습니다.", k: ["차분한 톤", "캡처 자동 입력", "경량화"] },
+b: "홈 히어로와 내 픽 신뢰 점수의 큰 군청 남색 덩어리를 걷어내고 순백·연회색 바탕 위에 먹색 글씨와…", k: ["차분한 톤", "캡처 자동 입력", "경량화"] },
 { t: "v4.5.85 업데이트 · 척척이 목업 뼈대 · 5종 시안 픽셀 · 공식 로고 순수 벡터 · 0원 무제한 AI · 재로그인 · 풍무동 단일 배열", d: "2026.12.19", n: false,
-b: "척척이 목업 4장의 첫인상 뼈대와 5종 Before/After 시안의 정확한 픽셀 수치를 합쳐 한 판에 반영했습니다. 1) 홈 첫 화면 — '택배는 내일, 픽런은 오늘.' 타이틀 + 다크네이비 히어로 박스(경로 그래픽 + 노란 [픽 올리기]) + 카테고리 4개(서류·열쇠·작은 물건·장보기) + [안심 픽] 1줄 스트립. 2) 홈 카드 — 어설픈 물건 그림 아이콘을 전부 걷어내고, 카드마다 순수 벡터 미니 경로 그래픽(출발 점 → 노란 점선 → 도착 핀)을 넣어 대기업 피드처럼 정돈했습니다. 3) 기준 동네를 풍무동 하나로 통일하고 실제·예시를 한 배열 거리순으로 정렬, 머리에 '실제 N건 · 예시 M건'을 나눠 적으며 조사 오타(도보는)를 고쳤습니다. 4) 픽 올리기 1단계 — 출발·도착 아래 작은 요약 지도(거리·도보 시간)를 넣어 빈 공간을 없앴고, 1~3단계는 원형 스텝퍼(1·2·3)로 바꿨습니다. 5) 3/3 금액·결제 — 노란 요청자 부담 총액(20px) 카드 + 부가 내역 1줄, 결제 수단 1줄, 요청사항 1줄, 필수 동의 1줄 + [자세히]로 절반 축소하고 결제 화면의 개발·PG 문구를 지웠으며, 동의하지 않으면 결제 버튼이 비활성화됩니다. 6) 픽 상세 시트 — 중복 픽업·도착 카드를 걷어 표 하나로 합치고, 지연 보상은 1줄 + ⓘ 접기, 하단 CTA는 고정, 상세·지도 핀에도 [예시] 배지를 일관되게 붙였습니다. 7) 픽러너 화면(내 픽) — [오늘 번 돈] + 네이비 신뢰 카드(50점 시작) + [픽 가방 1/3] 시각화 + 지금 할 픽 [픽업 → 이동 → 전달] 3단 진행바. 8) 주소 설정 시트를 440px로 앱 폭에 맞춰 고정하고 [완료] 버튼을 시트 안에 두었습니다. 9) 로그인 시트에 [이미 가입했어요 (닉네임+생년월일 로그인)]를 추가해 기존 계정으로 실제 재로그인할 수 있습니다. 10) 카카오페이·네이버페이·토스페이와 은행 10곳 로고를 공식 CI 순수 벡터 SVG로 교체(래스터·base64 0건)하고, 카드·로고를 100배 확대해도 깨지지 않게 했습니다. 11) AI 도우미와 말로 픽 올리기는 0원·무제한 — 서버 자체 픽런 FAQ·요금·이용안내 규칙 엔진과 Web Speech API(음성 인식·읽기)로 Gemini 402/429에도 끊기지 않습니다. 12) 모든 스크롤 화면에 하단 탭바(71px)와 세이프에어리어 여유 패딩을 적용하고 토스트를 전용 슬롯으로 옮겨 초대 카드·영수증·동의 박스를 덮지 않게 했습니다.", k: ["척척이 목업", "5종 시안", "공식 로고"] },
+b: "척척이 목업 4장의 첫인상 뼈대와 5종 Before/After 시안의 정확한 픽셀 수치를 합쳐 한 판…", k: ["척척이 목업", "5종 시안", "공식 로고"] },
 { t: "v4.5.84 업데이트 · 시그니처 카드 아이콘 · 딥네이비·노랑 포인트 · 50점 신뢰 카드 · 픽 올리기 탭바 숨김 · 위치 배너 겹침 0 · 예시 픽 구분 · 동·호수 보호", d: "2026.12.19", n: false,
-b: "스쿨님이 짚어 주신 시그니처 디자인 3건과 P0·P1 버그 7건을 한 판에 반영했습니다. 1) 홈 카드마다 제목 왼쪽에 품목·운반에 맞는 18px 픽런 전용 순수 SVG 아이콘(딥 네이비·노랑 2색)을 한 개씩 넣어 목록에 생동감을 더했습니다. 2) 시그니처 컬러를 되살려 [+ 쓱 담기]는 쨍한 노랑 바탕 + 딥 네이비 글씨로, 상단 [5초면 올려요] 배너는 딥 네이비 바탕으로 픽런 로고와 통일했습니다. 3) 내 정보 신뢰 점수 50점 카드 왼쪽에 픽런 신뢰 심볼과 등급 배지(새싹 픽러너)를 채워 좌우 균형을 맞췄습니다. 4) 픽 올리기 화면에서는 PC·모바일 모두 하단 탭바를 숨겨 [다음]·[결제하기] 버튼을 절대 가리지 않게 하고, 상단에 뚜렷한 [× 닫기] 버튼을 두었습니다. 5) 위치가 꺼졌을 때 뜨는 위치 배너가 화면 폭 전체로 퍼져 상단 배너·모달을 덮던 문제를 고쳐, 앱 폭 안의 흐름에 놓고 모달보다 낮은 층으로 내렸습니다. 6) 테스트 픽 5건도 [예시] 배지와 예시 섹션으로 분명히 구분하고, 픽을 수락하기 전에는 목록·상세 미리보기에서 상세 동·호수(102동·105동·301호 등)를 서버에서 아예 빼고 내려보내며 수락한 픽러너와 올린 본인에게만 보여 줍니다. 7) 자동 입력은 '식빵 사서 풍무푸르지오 102동'처럼 '~사서 ~아파트/동' 구문에서 물건과 도착지를 정확히 나눕니다. 8) 상세주소로 변경을 눌렀을 때 김포 주소가 서울 성북구로 튀던 문제를 고쳤습니다 — 상세주소 지오코딩에 선택한 주소를 함께 넘기고 너무 먼 결과는 무시해 김포·인천 주소를 그대로 지킵니다. 9) 출발·도착 중 하나가 비었을 때 ↕ 뒤집기를 막고 안내하며, 홈 500m 필터가 3.4km 테스트 픽까지 걸러내도록 예외를 없앴고(내 주변 전체 선택 시만 전체 노출), [올라온 픽] 제목 옆에 [실수령 기준]을 작게 표시했습니다. 10) FAQ·안내의 개발용 결제 문구를 정돈하고 통신판매업·위치기반서비스 신고 현황 안내를 맞췄으며, 로그아웃 상태에서는 내 정보의 김포이웃·로그아웃·회원탈퇴를 감췄습니다. 이용약관 v1.29·사업자 정보 6종·무음 100%·Pretendard·이모지 0%는 그대로입니다.", k: ["시그니처", "P0 수정", "동·호수 보호"] },
+b: "스쿨님이 짚어 주신 시그니처 디자인 3건과 P0·P1 버그 7건을 한 판에 반영했습니다. 1) 홈 카…", k: ["시그니처", "P0 수정", "동·호수 보호"] },
 { t: "v4.5.83 업데이트 · 글씨·아이콘 쨍함 통일 · 새마을금고 순수 벡터 · 로그인 약관 체크박스 · 노란 그림자 제거", d: "2026.12.19", n: false,
-b: "작은 회색 글씨를 한 톤 진하게 끌어올리고 9~10.5px 보조 글씨를 11.5~12px 이상으로 키워 폰 화면에서 쨍하게 읽히도록 정리했습니다. 하단 탭·헤더·검색·필터의 얇던 선 아이콘은 2.0px 안팎으로 고르게 굵혀 저배율·고배율 모두 또렷합니다. 유일하게 남아 있던 래스터 그림 새마을금고 로고를 순수 벡터(느티나무 심볼)로 다시 그려 100배 확대에도 깨지지 않습니다. 로그인 시트는 [닉네임으로 시작] 버튼의 노란 그림자를 걷어내고, [✓] [필수] 이용약관·개인정보 처리방침에 동의합니다 체크박스 행을 눈에 보이게 넣어 직접 체크·해제하고 [보기 ›]로 약관을 열 수 있으며, 체크하지 않고 시작을 누르면 체크박스가 강조됩니다." },
+b: "작은 회색 글씨를 한 톤 진하게 끌어올리고 9~10.5px 보조 글씨를 11.5~12px 이상으로 키…" },
 { t: "v4.5.82 업데이트 · 0원 무제한 OCR 캡처 자동 입력 · 홈 카드 왼쪽 밀도 · 슬림 쓱 담기 · 44px 배너 · 지도 300m · 신뢰 점수 50점 · 푸터 3줄", d: "2026.12.19", n: false,
-b: "캡처 사진이 읽는 중에서 멈추던 버그를 빈틈없이 고치고, 외부 유료 키·일일 한도 없이 100% 0원 무제한으로 한국어 카톡·문자 캡처를 읽는 문자 인식(OCR)을 장착했습니다. 사진을 고르면 곧바로 글자를 읽어 출발·도착·물건·금액을 폼에 채우고, 실패하면 반드시 스피너가 멈추며 팝업 안에 안내가 뜹니다. 1) 홈 카드 — 담긴 카드의 노란 테두리 박스와 좌우 잘림을 없애고, 물건·경로·금액·거리를 왼쪽 70~75%에 모아 담고 오른쪽에는 슬림한 [쓱 담기] 버튼 하나만 세로 가운데 둡니다. 2) 쓱 담김 버튼 모서리의 노란 순번 배지는 하단 가방 바·내 픽 배지와 겹쳐 걷어냈습니다. 3) 금액 — 카드 실수령과 하단 가방 바 합계를 서버 정산과 같은 10원 단위로 통일해 3,026원/3,030원 4원 불일치를 없앴습니다(3,400원 → 3,030원). 4) 픽 올리기 1단계 — 한 줄 입력칸 안내 문구가 잘리지 않게 줄이고, 출발지 나침반을 1.8px 단색 아이콘으로 통일했습니다. 5) 홈 필터 칩은 굵은 검정 테두리 없이 옆 알약과 같은 톤으로 맞췄습니다. 6) 픽존 지도 기본 반경을 300m로 되돌리고, 가격 핀 겹침·상단 잘림을 줄였습니다. 7) 내 정보 — 신뢰 점수 기본을 50점으로 낮추고 큰 숫자와 원형 게이지 안 숫자 중복을 하나로 합쳤으며, 사업자 푸터는 위·아래 중복 버전 줄을 걷어내 3줄로 압축했습니다. 8) 홈 테스트 픽 5건을 3,030원(210m)·3,560원(270m)·4,450원(850m)·6,760원(1.8km)·11,480원(3.4km)으로 확 구별되게 다양화하고 금액을 20px 800으로 키웠습니다. 9) 5초면 올려요 시그니처 배너를 34px에서 44px로 도톰하게 키웠습니다. 10) 채팅·거래 캡처 팝업은 중복 설명을 걷어내고 [캡처 사진 올리기]와 글 붙여넣기 두 줄만 남겼습니다. 이용약관 v1.29·사업자 정보 6종·무음 100%·Pretendard·이모지 0%는 그대로입니다.", k: ["0원 OCR", "캡처 자동 입력", "홈 카드"] },
+b: "캡처 사진이 읽는 중에서 멈추던 버그를 빈틈없이 고치고, 외부 유료 키·일일 한도 없이 100% 0원…", k: ["0원 OCR", "캡처 자동 입력", "홈 카드"] },
 { t: "v4.5.81 업데이트 · 대기업 리뉴얼 · 약관 이중 시트 제거 · 홈 상단 36px 압축 · 카드 순백 1px 구분선 · 필터 32px · FAB 4겹 그림자 · 아이콘 단색 1세트 · 지도 500m · 찌꺼기 청소", d: "2026.12.18", n: false,
-b: "삼형제 냉정 채점에서 지적된 싼티 원인을 한 판에 정리하고 80여 개 버전 동안 겹쳐 쌓인 옛 CSS 찌꺼기를 청소했습니다. 1) 약관 동의 시트가 로그인 시트 위에 두 겹으로 뜨던 결함을 고쳐 시트·X·핸들이 하나만 보이며, 안내 문구도 사실과 맞게 필수 약관 4개를 한 번에 확인해요로 고쳤습니다. 2) 로그인 닉네임 입력칸에서 키보드가 올라올 때 이중 축소와 자동 스크롤이 부딪혀 시트가 다다닥 튕기던 현상을 없앴습니다. 3) 픽 올리기 2단계는 물건 이름·사진 한 줄·언제까지 딱 세 가지만 먼저 보이고, 사진 없이 상황으로·무게와 필요 인원·대화 캡처·빠른 입력은 추가 옵션 더보기 한 줄 안으로 접었습니다. 진행 바는 지난 단계와 현재 단계를 차콜 한 색, 남은 단계를 연회색으로 바꿔 의미를 바로잡았습니다. 4) 채팅·거래 캡처 팝업은 캡처 사진 올리기 버튼 하나로 시선이 꽂히게 단순화하고 반짝이 아이콘까지 걷어 이모지를 0%로 맞췄습니다. 5) 홈의 5초면 올려요 줄을 네이비 34px 시그니처 띠로 압축하고 출발·도착·필터 간격을 줄여 첫 화면에 픽 목록이 4~5개 들어옵니다. 6) 필터 알약은 32px·13px로 슬림하게 줄이고, 필터를 누르면 메뉴가 버튼 바로 아래에 붙도록 위치 계산을 고쳤습니다. 7) 홈 카드·지도 목록·내 정보 메뉴의 둥근 네모 박스와 그림자를 걷어내고 순백 바탕과 1px 연회색 구분선으로 정리했습니다. 8) 카드 오른쪽에 겹치던 파란 거리·시간은 차분한 진회색으로 낮추고 파란 포인트는 가는 길 배지 한 곳에만 남겼습니다. 쓱 담기는 높이는 34px 그대로 두고 연노랑 틴트로 무게를 낮추며 터치 영역은 44px로 넓혔고, 풍무동 테스트 픽 금액은 거리·무게에 맞게 3,026원 등으로 다양화했습니다. 9) 제각각이던 컬러 아이콘을 24px·1.8px 단색 선형 한 세트로 통일하고, 상단 P→ 로고는 모양을 지킨 채 노란 배지 박스와 그림자만 플랫하게 정리했습니다. 픽 올리기 버튼은 58px·4겹 그림자로 묵직하게 되살리고 scale 0.9·90ms 눌림과 스프링 복귀·진동, 라벨 baseline 정렬을 맞췄습니다. 10) 픽존 지도는 기본 반경 500m로 시작하고 3건 미만이면 자동으로 넓혀 3~5건을 보여 주며, 시트 카드를 압축했습니다. 11) 내 픽 비로그인 빈 화면은 제목 한 줄과 로그인하기 버튼 하나만 남겼습니다. 12) 내 정보 사업자 정보 푸터는 상호·대표자·사업자등록번호·통신판매업·주소·전화·이메일·면책·약관 링크를 빠짐없이 유지하면서 10.5px 3줄대로 압축했습니다. 13) v4.5.72의 단일 그림자처럼 나중 규칙을 덮던 !important CSS와 죽은 중복 탭 핸들러를 안전하게 정리했습니다. 이용약관·사업자 정보 6종·카드 결제창·카카오맵·주소 5단계·풍무동 테스트 픽 5건·무음·Pretendard·이모지 0%는 그대로입니다.", k: ["대기업 리뉴얼", "찌꺼기 청소", "접근성"] },
+b: "삼형제 냉정 채점에서 지적된 싼티 원인을 한 판에 정리하고 80여 개 버전 동안 겹쳐 쌓인 옛 CSS…", k: ["대기업 리뉴얼", "찌꺼기 청소", "접근성"] },
 { t: "v4.5.80 업데이트 · 시그니처 로고 심볼(P↑·P→) · 주소 [다음]/완료 · 홈 정렬 3종 복구 · 사진 빼기 · 빠른 금액 단일 선택 · 실제 로그아웃 · 장소 추가 · 지도 1x · 취소 확인", d: "2026.12.18", n: false,
-b: "실기기에서 짚어 주신 9가지를 한 판에 반영했습니다. 1) 하단 탭바 시그니처 로고를 100배 확대에도 깨지지 않는 굵고 쨍한 기하학적 순수 SVG 심볼로 새로 그렸습니다 — 픽 올리기는 노란 원 안에 소포 상자와 위로 솟는 굵은 화살표(P↑), 픽 잡기는 오른쪽으로 달려 나가는 굵은 P→와 노란 속도선입니다. 누르면 위로 솟는 슬라이드 업(0.35초)과 오른쪽 질주 모션은 그대로 재생됩니다. 2) 주소 설정 상세주소 칸에 키보드 [다음], 길 안내 칸에 [완료]를 넣었고, 키보드가 올라와 화면이 390×480으로 줄어도 상세 화면이 스크롤되고 노란 [완료] 버튼이 항상 화면 안에 있어 눌러집니다. 3) 홈 정렬 [금액 높은순]·[최신순]·[가벼운순]이 실제로 작동합니다. 4) 픽 올리기 2단계에서 사진 미리보기가 [올린 사진 빼기] 버튼을 덮지 않아 사진을 정상적으로 뺄 수 있습니다. 5) 3단계 빠른 금액은 하나만 검정으로 선택되고, 현재 거리 최소 금액보다 낮은 버튼은 비활성으로 안내합니다. 6) 내 정보 [로그아웃]은 실제로 세션·쿠키·로컬 상태를 지워 새로고침 뒤에도 비로그인으로 유지됩니다. 7) 자주 가는 경로 [+ 장소 추가]는 빈 행이 있어도 새 행을 추가합니다. 8) 픽존 지도 [1x] 리셋은 카카오맵에서도 기본 반경 줌으로 돌아옵니다. 9) 내일 중으로 바꾸면 이전 오늘 시간이 남지 않고 [내일 18시까지]로 초기화되며, 주소 줄임은 풍무동·김포시처럼 동·시 단위로 읽히고, 3단계 노란 안내는 현재 거리의 실제 최소·추천 금액과 같고, 내 픽 [취소하기]는 확인 시트를 한 번 거쳐 취소됩니다. 기존 3단계 픽 올리기·카드 결제창·카카오맵·거리 비례 할증·한 화면 4~5개 밀도는 그대로입니다.", k: ["시그니처 로고", "로그아웃", "정렬"] },
+b: "실기기에서 짚어 주신 9가지를 한 판에 반영했습니다. 1) 하단 탭바 시그니처 로고를 100배 확대에…", k: ["시그니처 로고", "로그아웃", "정렬"] },
 { t: "v4.5.79 업데이트 · 필터 겹침 0 · [쓱 담기] 통일 · 한 화면 4~5개 밀도 · 시그니처 캐릭터 마크 · 3단계 픽 올리기", d: "2026.12.18", n: false,
-b: "실기기에서 짚어 주신 5가지와 추가 지시를 한 판에 반영했습니다. 1) 홈 필터 알약 줄과 '올라온 픽' 제목이 겹치던 것을 고정 높이를 풀어 확실히 띄웠습니다. 2) 픽을 1건 담은 뒤 다른 카드 버튼이 [+ 담기]로 줄던 것을 [+ 쓱 담기]로 통일했습니다. 3) 홈 카드 밀도 — 제목 16/600 · 금액 18/800 · 카드 안쪽 여백 13~14px · 카드 간격 8px · [쓱 담기] 높이 34px·13px로 대표 배달·동네 앱 실화면 비율에 맞춰 한 화면에 4~5개가 시원하게 보입니다. 4) 시그니처 마크 — 픽 올리기 버튼은 상자를 위로 번쩍 드는 픽런 캐릭터, 픽 잡기는 달려 나가는 픽런 캐릭터로 100배 확대에도 깨지지 않는 순수 손그림 SVG로 새로 그렸습니다. 픽 올리기를 누르면 0.35초 지연 없이 즉시 캐릭터와 노란 궤적이 위로 솟고 픽 올리기 화면이 아래에서 위로 뜹니다. 픽 잡기는 이미 그 탭에 있어도 캐릭터와 노란 속도선이 오른쪽으로 쓱 나가는 모션이 매번 재생됩니다. 5) 픽 올리기는 대표 배달 앱식 3단계 [다음 → 다음] 흐름으로 — 1) 어디서 → 어디로(주소 5단계 검색) 2) 무슨 물건 · 언제까지(예시 칩·사진/캡처·오늘 중/내일 중) 3) 금액 · 결제(3,900원 이상 추천·거리별 안내·100% 선결제/카드 결제창)로 나눴고, 하단 [다음]/[결제하기] 버튼이 항상 보이며 마지막 칸이 가리지 않게 아래 여백을 확보했습니다. 6) 30km 같은 장거리 주소도 전체 주소의 실제 좌표 거리로 계산해 거리 비례 할증(3km 이상 500m마다 +500원)이 최소·추천 금액과 서버 검증에 똑같이 반영됩니다. 7) 비로그인 상태에서는 담기·픽 잡기·결제하기가 열리지 않고 로그인 창으로 안내합니다. 이용약관 v1.29·사업자 정보 6종·카드 결제창·카카오맵·주소 5단계·신뢰 점수 80점·무음·Pretendard·유니코드 이모지 0%는 그대로입니다.", k: ["3단계 픽 올리기", "시그니처 캐릭터", "한 화면 4~5개"] },
+b: "실기기에서 짚어 주신 5가지와 추가 지시를 한 판에 반영했습니다. 1) 홈 필터 알약 줄과 '올라온…", k: ["3단계 픽 올리기", "시그니처 캐릭터", "한 화면 4~5개"] },
 { t: "v4.5.78 업데이트 · 제목 풀폭·금액 22/800 · [쓱 담기] · 오늘 중·내일 중 · 신뢰 점수 · 웰컴 팝업 0", d: "2026.12.18", n: false,
-b: "실기기에서 짚어 주신 12가지를 한 판에 반영했습니다. 1) 픽 올리기 2단계 — [일반][선물] 칩을 없애 물건명 입력칸이 바로 보이고, 추천 금액 최소값을 3,400원으로 맞췄습니다. 2) 채팅·거래 캡처 — 과밀했던 7단을 [캡처 사진 올리기]와 [글 붙여넣고 자동 입력] 두 가지만 남겼습니다. 3) 홈 예시 픽 이름 — '식빵 2개 · 우유 1팩', '아메리카노 2잔', '수선 바지 2벌'처럼 말줄임 없이 한 줄로 읽힙니다. 4) 홈·지도 카드 — 왼쪽 64px 회색 박스와 '픽러너 실수령' 라벨을 걷어내 제목이 한 줄 풀폭으로 서고, 오른쪽에 노란 [쓱 담기]를 되살렸습니다(쓱과 담기 사이 띄어쓰기 유지, 담기면 차콜+노란 체크). 제목 18~19px·경로 13px 파랑·금액 21~22px 800, 카드 패딩 18px·간격 12px. 지도 기본 반경은 300m이고 0건이면 500m·가는 길 픽으로 자동 확장합니다. 내 정보 사업자 정보는 왼쪽 정렬입니다. 5) 주소 설정 — '수정 ›' 힌트와 함께 주소 줄 전체를 눌러도 수정으로 들어갑니다. 6) 진동 — [↻ 새로고침] 한 곳만 360도 회전(0.45초)과 가벼운 1회 진동, 나머지 버튼·탭·담기는 진동 0%. 7) 첫 접속 — 검은 웰컴 팝업을 없애고 열자마자 내 위치·주변 픽으로 들어가며, 0.3초 회색 스켈레톤이 자리를 먼저 잡습니다. 8) 시그니처 모션 — [쓱 담기]는 물건 썸네일이 내 픽 탭으로 0.62초 날아가 배지가 튀고, 픽 잡기는 차콜+노랑 2색 아이콘으로 오른쪽 궤적, 픽 올리기는 화면이 아래에서 위로 쓱 올라옵니다. 9) 가입 — 주소 검색에 [지금 있는 동네] 1열, 약관은 [모두 동의]·항목별 [보기 ›]·하단 꽉 찬 차콜 [확인]. 10) 이동 수단은 도보 → 자동차 → 대중교통 → 자전거 → 오토바이 순서이고, [오늘 중(시간 무관·장거리)]·[내일 중(미리 올리기·출퇴근길)]을 고르면 [몇 시까지] 칸이 열리며 연락 기본값은 채팅 허용, 카드에는 '내일 18시까지'·'오늘 중' 칩이 붙습니다. 11) 금액 문구를 3,400원 / 안심이용료 500원 / 실수령 3,030원 하나로 통일하고, 안심지수 35.0은 [신뢰 점수](신규 50점 시작 · 안전 전달 N건 · 완료 시 상승, 취소·분쟁 시 감점)로 바꿨습니다. 12) 내 픽 빈 화면은 다음 행동 버튼 하나만 크게 둡니다. 이용약관은 v1.29입니다.", k: ["픽 올리기", "쓱 담기", "신뢰 점수"] },
+b: "실기기에서 짚어 주신 12가지를 한 판에 반영했습니다. 1) 픽 올리기 2단계 — [일반][선물] 칩…", k: ["픽 올리기", "쓱 담기", "신뢰 점수"] },
 { t: "v4.5.77 업데이트 · 버튼 하나로 올리기 · 가리는 토스트 0 · 상태 4중 일치 · 위치 기준 숨김 없음", d: "2026.12.17", n: false,
-b: "대기업 앱과 같은 크기로 나란히 놓고 본 결과를 그대로 반영했습니다. 1) 픽 올리기 — 아래 버튼을 폭 358·높이 56의 노란 버튼 하나로 키우고, 문구가 단계에 따라 '도착지를 정해 주세요 → 무슨 물건인지 적어 주세요 → 3,900원 · 픽 올리기'로 바뀝니다. 화면을 떠나지 않도록 올리기 화면에서는 하단 탭을 내리고, 버튼만 남깁니다. 한 줄 입력칸은 56px 그대로 두었습니다. 2) 가리던 검은 토스트 — 화면 가운데를 덮던 것을 탭바 위 12px로 내리고, 반경 안내처럼 들어오자마자 뜨던 말은 세션에 한 번만 띄웁니다. 입력 중에는 큐에 두었다가 입력이 끝나면 보여 줍니다. 3) 내 픽 — 지도를 화면 폭 전체 390×264로 키우고 [전체경로][내 위치] 칩을 왼쪽 위 세로로 옮겨 도착 핀이 가려지지 않게 했습니다. 도착 예정 시각은 32px 굵게, 4단계는 완료=검정 체크·진행=파랑 펄스·대기=작은 회색 점으로 맞추고, 완료 단계 아래에 실제 시각을 적습니다. 오른쪽 위에는 단계마다 다른 픽런 캐릭터(수락·물건 챙김·달리기·전달 완료)가 살아 움직입니다. 4) 상태 4중 일치 — 단계·배지·제목·버튼이 한 표를 씁니다. '픽업 이동'인데 '물건 받았어요' 버튼이 뜨던 것을 없앴습니다. 5) 위치가 꺼져 있으면 가짜 거리를 쓰지 않고 상시 배너로 '풍무동 기준'임을 밝힙니다. 6) 홈 — 거리 오름차순으로 정렬하고, 실제 거래가 아닌 예시 픽에는 카드마다 '예시' 칩을 달아 담기 대신 정직하게 표시합니다. 목록은 64px 타일·두 줄 제목·파랑 거리·노란 담기 버튼으로 정리했습니다. 7) 픽존 지도 — 가격 핀을 28px로 키우고 겹치면 'N건'으로 묶습니다. 8) 용어 — '맡기기·맡겨요·채우기'를 '올리기·자동 입력'으로 통일했습니다. 9) 내 정보 — 비로그인 상단에 폭 전체 노란 [로그인하고 시작하기] 버튼을 두고, 메뉴는 1px 줄의 평면 목록으로, 사업자 정보는 왼쪽 정렬로 바꿨습니다. 10) 정산 표기 — 심부름비에만 11%를 적용하고 안심이용료 500원은 플랫폼 몫으로 분리해, 기본 건 요청자 3,900원·픽러너 실수령 3,030원으로 화면 전체를 맞췄습니다. 이용약관 v1.25·사업자 정보 6종·카드 결제창·5초 취소 바·픽 가방 15px·로고 SVG·무음 0%·이모지 0%·Pretendard·12px 미만 0건은 그대로입니다.", k: ["픽 올리기", "내 픽", "정산"] },
+b: "대기업 앱과 같은 크기로 나란히 놓고 본 결과를 그대로 반영했습니다. 1) 픽 올리기 — 아래 버튼을…", k: ["픽 올리기", "내 픽", "정산"] },
 { t: "v4.5.76 업데이트 · 담기 튐 0 · 체크박스 하단바 유지 · 웰컴 로고 · 내 픽 도착 예정 범위·살아 있는 일러스트 · 실시간 픽러너 핀", d: "2026.12.17", n: false,
-b: "심사 경로에서 막던 결함부터 잡았습니다. 1) 담기 — [+ 담기]를 누를 때 목록 전체를 다시 그려 스크롤이 튀고 카드가 툭 떨어지던 것을, 그 카드의 버튼([＋ 담기] ↔ [✓ 담김])·연노랑 바탕·모서리 노랑 순번 배지(1/2/3, 지도 시트 행도 같습니다)만 그 자리에서 바꾸도록 고쳤습니다(스크롤·레이아웃 이동 0px). 2) 체크박스 — [고가품 확인]·[필수 동의]를 눌렀을 때 글자 입력으로 오인해 [픽 올리기] 고정 바와 탭바가 통째로 사라지던 결함을 고쳤습니다(이제 사라지지 않습니다). 3) 첫 방문 환영 팝업 — 깨진 문자 P → 자리에 원본 logo.svg를 넣고, 두 번째 버튼을 실제 기능인 [카톡·문자 붙여넣기로 5초](붙여넣기 아이콘·누르면 클립보드 문장을 바로 채웁니다)로 맞췄습니다. 4) 픽 올리기 — 하단 고정 바가 사진·동의 칸을 가리지 않게 아래 여백을 넉넉히 잡고, 첫 화면은 [1. 어디서 → 어디로]·[2. 무엇을 맡기나요?]가 먼저 보이도록 무게·인원과 사진 대신 상황 칩은 1줄 접힘으로 정리했습니다(고가품 확인 → 필수 동의 → 픽 올리기 흐름은 그대로 한 번에). 5) 상단 — 왼쪽 로고는 홈(픽 잡기)으로 가고, AI 도우미는 오른쪽 전용 버튼(정밀 벡터 아이콘)으로 분리했습니다. 6) 홈 — [도보 ⌄][500m ⌄] 필터를 흰 둥근 알약(테두리·옅은 그림자·선택 강조)로 통일하고, 홈·지도의 예시 픽 배지를 같은 회색 칩으로 맞췄으며, 가격 안내(3,400원 + 안심이용료 500원 = 3,900원 · 수수료 11% · 약관 v1.25)를 전수 점검해 한 곳에 모았습니다. 하단에 있던 베타 버전 표기는 [내 정보] 맨 아래 사업자 정보 옆으로 옮겼습니다. 7) 내 픽 — 도착 예정을 10~15분 폭의 구간(예: 오후 6:15~6:30)으로 보여 주고, 4단계 스텝은 완료=검정 원+체크·진행 중=파랑 글씨+부드럽게 번지는 파랑 펄스 링으로 다듬었습니다. 오른쪽 위에는 단계마다 달라지는 픽런 전용 벡터 일러스트(수락 → 물건 챙김 → 노란 가방 멘 러너 달리기 → 전달 완료)가 transform·opacity만으로 60fps로 살아 움직입니다(단순 도형 아님·100배 확대에도 깨짐 0). 하단 버튼은 카드 폭에 꽉 차게, 지도에는 출발·도착 검정 말풍선 핀이 있습니다. 8) 실시간 픽러너 핀 — 픽러너가 켜 둔 동안 GPS 좌표를 서버로 올리고(5초·25m), 맡기는 분의 진행 지도에서 파란 물방울 핀이 미끄러지듯 이동합니다(좌표 보간 1.15초, 완료·취소 즉시 좌표 파기). 기존 승인 요소(주소 설정 5단계·가방 바 15px 비겹침·카드 결제창·사업자 정보 6종·약관 v1.25·로고 SVG·쨍한 아이콘 6종·5초 취소 바·풍무동 테스트 픽 5건·무음 0%·유니코드 이모지 0%·Pretendard·12px 미만 0건)는 그대로입니다.", k: ["담기", "체크박스", "내 픽"] },
+b: "심사 경로에서 막던 결함부터 잡았습니다. 1) 담기 — [+ 담기]를 누를 때 목록 전체를 다시 그려…", k: ["담기", "체크박스", "내 픽"] },
 { t: "v4.5.75 업데이트 · 가방 바 겹침 0 · 주소 설정 5단계 풀 플로우 · 시그니처 아이콘 · P화살표 출발 모션", d: "2026.12.17", n: false,
-b: "삼형제가 만장일치로 출시 차단으로 꼽은 [픽 가방] 바가 노란 [픽 올리기] 원을 가리던 결함부터 고쳤습니다. 1) 가방 바를 노란 원 위로 20px 띄워 단 1px도 가리지 않게 했고, [내 정보]·[픽 올리기] 화면에서는 바를 숨깁니다. 2) 홈·지도 목록 — 파란 [209m · 3분]을 2번째 줄(경로)에서 3번째 줄(픽러너 실수령 금액) 오른쪽으로 내려, 물건 이름과 출발→도착 경로가 잘리지 않고 한눈에 읽힙니다. 3) 픽 올리기 — 나침반 배경을 홈과 같은 투명으로 맞추고, 맨 위 한 줄 입력 예시를 카톡에 온 문장 그대로(예: 김포 풍무동에서 마전동 식빵 2개 4천원)으로 바꿨으며, 흐리던 안내·예시 글씨를 4.5:1 이상으로 올렸습니다. 4) [픽 올리기] — P와 화살표를 분리해 누르면 0.92로 쫀득하게 눌린 뒤 원이 차콜로 차오르고, 화살표만 원 오른쪽 끝까지 0.38초에 쓱 날아간 뒤 화면이 바뀝니다. 5) 주소 — 대표 배달앱 실화면 7장과 같은 5단계(주소 관리 → 검색 결과 → 주소 설정 상세 → 지도 핀 조정 → 핀·상세주소 불일치 확인)를 0원 카카오맵으로 만들었습니다. 상세주소·길 안내는 주소 설정 흐름 안에서 받고, 출발·도착 칸은 주소를 두 줄까지 끝까지 보여 줍니다. 6) 출발·도착·나침반·돋보기·교대·연필 아이콘을 픽런 P로고처럼 굵고 진한 차콜 외곽선 + 쨍한 포인트 채움(노랑·크림슨·파랑)의 정통 벡터로 새로 그렸습니다(100배 확대에도 깨짐 0). 7) 야외 시인성 — 5초 출발 취소 바를 차콜 바탕 + 굵은 노랑 게이지 + 노랑 [출발 취소] 버튼으로, 홈 상단 실시간 띠의 [N건 보기 ›]를 노랑 알약(차콜 글씨)으로 바꿨습니다. 사업자 정보 6종·약관 v1.25·카드 결제창·풍무동 테스트 픽 5건·OSRM 실제 도로 경로·100% 무음·Pretendard·유니코드 이모지 0%는 그대로입니다.", k: ["주소 설정", "가방 바", "시그니처 아이콘"] },
+b: "삼형제가 만장일치로 출시 차단으로 꼽은 [픽 가방] 바가 노란 [픽 올리기] 원을 가리던 결함부터 고…", k: ["주소 설정", "가방 바", "시그니처 아이콘"] },
 { t: "v4.5.74 업데이트 · 3줄 목록 · 담기/담김 대비 · 지도 500m · 정밀 아이콘 · P화살표 버튼", d: "2026.12.17", n: false,
-b: "짚어 주신 10건을 한 판에 반영했습니다. 1) 담기 — [＋ 담기]는 연회색 바탕 + 차콜 글씨로 가볍게 기다리고, [✓ 담김]은 꽉 찬 차콜 + 노란 체크 + 흰 글씨, 담긴 카드 바탕은 은은한 연노랑으로 1초에 갈립니다. 순번 배지는 [✓ 담김] 버튼 모서리로 옮겨 '픽러너 실수령' 글자와 절대 겹치지 않습니다. 2) 담을 때 화면 가운데를 가리던 검은 토스트를 지웠습니다 — 아래 [픽 가방 1/3 · 출발하기] 바가 바로 알려 줍니다. 3) 홈 목록을 딱 3줄로 줄였습니다 — 1번째 물건 이름, 2번째 동네 경로 · 거리 · 도보시간, 3번째 픽러너 실수령 금액. 요청자 부담·할증·무게는 픽러너에게 TMI라 목록과 픽러너 상세에서 지우고, 전체 주소·도착 동·호수·전달 방식·무게는 카드를 눌러 열리는 상세로 옮겼습니다(동·호수는 픽을 수락한 뒤에만 보입니다). 4) 지도 — 기본 반경을 홈과 같은 500m로 맞추고, [내 주변 픽]이 0건이면 [가는 길 픽]을 자동으로 열어 빈 화면을 없앴습니다. 상단 탭은 연회색 박스 안에 선택된 탭만 흰 알약으로 뜨는 2칸 세그먼트로 정돈했습니다. 5) [↻ 새로고침]을 아이콘만 띄우던 것에서 아이콘+글씨 연회색 알약 버튼으로 묶어 1초에 찾게 했습니다. 6) 홈 경로 블록의 출발·도착 핀과 나침반·돋보기를 24×24 · 1.65px 균일 굵기 정밀 선형 SVG 한 세트로 처음부터 다시 그렸습니다(0.05 좌표 격자·정확한 원/직선만 사용 — 100배로 키워도 선이 뭉개지지 않습니다). 7) [⇅]를 누르면 아이콘이 0.3초에 180도 돌고, 카드를 가리던 파란 토스트 대신 카드 바로 아래에 [⇅ 출발 ○○ → 도착 △△] 한 줄로 분명히 알려 줍니다. 8) [2건 보기 ›]를 누를 때 화면이 2~3번 타닥타닥 튕기던 것을, 지연 스크롤과 중복 레이아웃 이동을 걷어내 한 번에 매끄럽게 열리도록 고쳤습니다. 9) 하단 가운데 [+]를 픽런 시그니처 로고(P+화살표)로 바꿨습니다 — 누르면 노란 원이 차콜로 차고 로고가 노랑으로 살아나 오른쪽으로 0.25초에 슉 출발한 뒤 픽 올리기가 열립니다. 10) 마이크 버튼은 홈 도착지·지도 검색·픽 올리기에서 전부 지웠습니다. 카톡·문자 복사 붙여넣기 자동 채움([한 줄로 맡기기])은 그대로 살아 있고, 안내도 '카톡·문자 붙여넣으면 출발·도착·물건·금액 자동 입력'으로 바꿨습니다. 이용약관 v1.25·사업자 정보 6종·카드 결제창·풍무동 테스트 픽 5건·OSRM 실제 도로 경로·100% 무음·Pretendard·유니코드 이모지 0%는 그대로입니다.", k: ["3줄 목록", "담기", "아이콘"] },
+b: "짚어 주신 10건을 한 판에 반영했습니다. 1) 담기 — [＋ 담기]는 연회색 바탕 + 차콜 글씨로…", k: ["3줄 목록", "담기", "아이콘"] },
 { t: "v4.5.73 업데이트 · 연회색 바탕 + 순백 카드 · 제목 가볍게·가격만 굵게 · [현재 위치] 배지", d: "2026.12.16", n: false,
-b: "잘 만든 앱들을 나란히 놓고 '왜 우리만 허옇고 껍데기처럼 보이나'를 짚어 반영한 밀도 개편입니다. 1) 바탕과 카드의 층 — 홈·가는 중·내 정보의 바탕을 연회색으로 누르고, 홈 픽 카드·진행 카드·내 정보 섹션·검색 블록만 순백 카드(16px 둥근 모서리)로 띄워 종이처럼 얇아 보이던 느낌을 없앴습니다. 2) 글씨 두께 반전 — 카드 제목은 500으로 가볍게 낮추고 금액(3,920원)만 700으로 굵게 잡아 눈이 먼저 가게 했습니다. 숫자는 자리 고정 숫자(tabular)에 자간을 조여 단위와 붙여 읽힙니다. 3) 누르는 것을 또렷하게 — 상단 실시간 띠의 [3건 보기 ›]를 흰 알약 버튼으로 바꾸고, 하단 내 픽 탭의 작은 점을 진행 중 건수 숫자 배지로 바꿨습니다. 카드의 [담기]와 지도 [이 구역 픽 보기]·[반경 넓히기]는 꽉 찬 차콜 솔리드로 마감했습니다. 4) 군더더기 2건 — [✓ 담김] 카드 왼쪽의 검은 세로 막대기를 지우고, 지도 시트 우측의 'C'자처럼 보이던 새로고침을 작은 화살표 아이콘으로 바꿨습니다. 5) 주소 — 출발지가 내 위치일 때 '원당동(내 위치)'처럼 글자로 붙이지 않고, 주소 옆에 작은 [현재 위치] 연파랑 알약으로 1줄 정돈했습니다. 이용약관 v1.25·사업자 정보 6종·타사 공식 로고·카드 결제창·풍무동 테스트 픽 5건·100% 무음은 그대로입니다.", k: ["화면", "카드", "배지"] },
+b: "잘 만든 앱들을 나란히 놓고 '왜 우리만 허옇고 껍데기처럼 보이나'를 짚어 반영한 밀도 개편입니다.…", k: ["화면", "카드", "배지"] },
 { t: "v4.5.72 업데이트 · 화면 다이어트 · 연결선 4단계 · 도착 버튼 2줄 · 연락 허락 1줄", d: "2026.12.16", n: false,
-b: "삼형제(클로드·메타 AI·푸딩) 합동 심사에서 나온 6건을 한 판에 반영했습니다. 1) 픽 올리기 — 아코디언에 3줄 큰 박스로 묻혀 있던 연락 방식을 [전화·채팅 허용 / 채팅만 / 연락 없이 문 앞] 1줄 3분할 버튼으로 끌어올렸고, 고른 값은 픽러너 화면의 050 안심통화·채팅 버튼에 바로 반영됩니다. 2) 출발지 — 동 이름만 남기던 표기를 '마전동 1033'·'장릉로 79'처럼 번지·도로명까지 보여 주고, 말풍선·스크린리더에는 전체 주소를 담았습니다(토스트와 같은 주소). 3) 가는 중 화면 — 전화 옆 파란 채팅 버튼과 아래 [채팅 · 동네이웃] 긴 버튼이 중복되던 것을 걷어내 채팅은 위 1개만 남겼고, '도보' 배지는 부제로 내리며 상태 문구를 1줄로 줄였습니다. 4) 4단계 — 뚝뚝 떨어진 네모 4칸을 점 20px·연결선 2px 스텝 라인으로 바꿨습니다. 지나온 단계는 차콜 원 + 흰 체크, 지금 단계는 차콜 링 + 점, 남은 단계는 회색 테두리이고 스크린리더가 '진행 단계 2/4 · 픽업 이동'을 읽습니다. 5) [도착했어요] — '1번 · 물건 · 도착지' 서브줄 + 큰 '도착했어요 ›' 2줄로 바꾸고, 진행 카드 위쪽이 잘리던 것을 고정부 구분선 + 본문 10px 여백 + 위·아래 페이드로 없앴습니다. 6) 색·글자 다이어트 — 홈 카드를 6줄에서 4줄로(물건 이름 17px / 출발→도착 / 거리·요청자 부담 / 담기) 줄이고, 거리 알약 배경·노란 원 +·연파랑 버튼·파란 채팅 채움·노란 스텝·연노랑 코스 카드를 걷어냈습니다. 하단 탭 글씨는 12px·차분한 회색로 올려 흰 바탕 대비 4.6:1을 지켰고, 12px 미만 글씨는 0건입니다. 이용약관·사업자 정보·로고·결제창·풍무동 테스트 픽·무음 원칙은 그대로입니다.", k: ["화면", "4단계", "연락 허락"] },
+b: "삼형제(클로드·메타 AI·푸딩) 합동 심사에서 나온 6건을 한 판에 반영했습니다. 1) 픽 올리기 —…", k: ["화면", "4단계", "연락 허락"] },
 { t: "v4.5.71 업데이트 · 100% 무음 · 담김 테두리 제거 · 지도 튕김 0 · 무신사형 정리", d: "2026.12.16", n: false,
-b: "1) 앱 전체 소리 0% — 담기·출발·완료·알림·도착벨·음성 시작음까지 모든 오디오 재생 경로를 차단했습니다(진동만 유지, 오프닝 무음도 그대로). 2) 담긴 카드 — 카드를 감싸던 4면 노란 테두리와 노란 레일을 없애고 평상시와 같은 1px 하단 구분선 위에 은은한 연노랑 바탕(6%)과 차콜 [✓ 담김] 버튼으로만 구분합니다. 3) 지도 튕김·깜빡임 — 6초·20초 타이머와 경로 재요청이 같은 경로를 반복해서 지도 다시 그리기을 부르지 않게 막았고, 드래그·줌·+/-·터치·휠을 누르는 순간 지도를 고정해 새 경로·GPS·홈 가드가 절대 시야를 끌어오지 않습니다. 잠금은 [내 위치] 나침반 버튼을 직접 누를 때만 풀립니다. 4) 상단 필터·탭 — 네모 테두리 칩을 가벼운 밑줄 탭과 테두리 없는 글씨형/연회색 얇은 칩으로 정리했습니다(터치 영역 44px 이상). 5) 내 정보 — 무신사 마이처럼 흰 바탕 프로필 줄 + 3칸 숫자 요약(출금 가능·이번 달 수익·쿠폰, 1px 세로 선) + 8px 연회색 구역 띠 + 박스 없는 리스트 메뉴(제목·한 줄 설명·›)로 개편했습니다. 로그인·로그아웃·쿠폰함·약관·고객지원·사업자 정보는 그대로 동작하고 비로그인 화면도 깨지지 않습니다. 6) 카드 배지를 작은 연회색 톤으로 줄이고 하단 탭 바를 얇은 선형 아이콘·깔끔한 선택 표시로 정돈했습니다.", k: ["무음", "지도", "내 정보"] },
+b: "1) 앱 전체 소리 0% — 담기·출발·완료·알림·도착벨·음성 시작음까지 모든 오디오 재생 경로를 차…", k: ["무음", "지도", "내 정보"] },
 { t: "v4.5.70 업데이트 · 실제 도로 경로 · 경로 띠 200m · 진녹색 퇴출 · 담김 차콜+노랑 · 12건", d: "2026.12.16", n: false,
-b: "짚어 주신 12건을 한 판에 반영했습니다. 1) 지도 — 출발지와 도착지를 일직선으로 뚫던 경로선을 실제 도로·골목을 따라 꼬불꼬불 그립니다(무료 OSRM · 유료 API 0원 · 같은 구간은 캐시, 3초 늦으면 직선으로 조용히 대체). 2) [가는 길 픽] — 내 출발→도착 경로선 좌우 200m 띠 안에 픽업지나 도착지가 들어오는 픽만 정확히 계산합니다(동네 이름 맞히기 방식 폐기). [내 주변 픽]은 지금 위치 기준 원형 반경 그대로예요. 3) 색 — 눈에 거슬리던 진녹색 계열을 앱 전체에서 0% 지웠습니다. [✓ 담김]은 진한 차콜 바탕 + 노랑 체크 + 흰 글씨, 담긴 카드는 노랑 레일, 완료는 차콜, 거리·시간은 파랑, 시그니처 노랑은 담긴 카드와 최종 결정에만. 4) 나침반 — [검단동]처럼 동 이름만 찍히던 것을 카카오 좌표→주소 변환으로 도로명 주소·건물명까지 채웁니다(0원). 5) 양방향 현위치 — 주소 검색창 맨 위에 [현재 내 위치 쓰기] 1탭을 넣고, 픽 올리기 출발·도착 두 칸 모두 나침반으로 즉시 채울 수 있어요. 6) 픽 올리기 — 출발지에 [현재 위치]가 자동으로 박히지 않습니다. 가게→지인처럼 제3자끼리 보내는 심부름도 그대로 적을 수 있어요. 7) [물건 받았어요] — 노란 바탕 두 줄 검정 글씨를 차콜 바탕 + 흰 볼드로 바꾸고 아래 + 버튼과 간격을 띄웠습니다. 8) 당겨서 새로고침 — [픽 잡기]에서만 동작합니다. 내 픽·픽 올리기·내 정보에서 스크롤하다 [✓ 새 픽을 불러왔어요]가 뜨지 않아요. 9) 한 줄 말로 주문 — 녹음 중 [↑]가 확정으로 정확히 이어지고, 카톡 인앱처럼 마이크가 막힌 곳에서는 무반응 대신 키보드 마이크 안내를 띄웁니다. 10) 050 안심통화 [채팅으로 돌아가기] — 뒤 화면으로 튕기지 않고 그 픽의 채팅방이 바로 열립니다. 11) 채팅 재진입 — 진행 중 카드의 전화기 옆에 [채팅] 말풍선을 나란히 두어 1탭으로 들어갑니다. 12) 홈 목록 — 카드 바깥 둥근 테두리를 걷고 1px 구분선으로 숨통을 틔웠습니다. 제목·금액은 진한 검정, 부가정보는 연회색, 거리·시간은 파랑으로 읽는 순서를 만들었어요.", },
+b: "짚어 주신 12건을 한 판에 반영했습니다. 1) 지도 — 출발지와 도착지를 일직선으로 뚫던 경로선을…", },
 { t: "v4.5.69 업데이트 · 키보드 흰 줄 제거 · 담김 존재감 · 장소 검색 거리·업종 · 오프닝 각인", d: "2026.12.16", n: false,
-b: "짚어 주신 7건과 코드에서 함께 찾은 결함을 한 판에 반영했습니다. 1) [P0] 픽 올리기에서 키보드가 올라오면 [필요 인원] 버튼을 가로로 자르던 24px 흰 막대를 없앴습니다. 2) 담기 — 담기 알림 토스트만 픽런 노랑 원 + 차콜 체크로 바꾸고(파랑 남발 제거), 담긴 카드는 흰 바탕 + 2px 딥틸 테두리, [✓ 담김] 버튼은 딥틸로 꽉 채우고 숫자는 흰 원으로 또렷하게 했습니다. 담을 때마다 카드와 하단 코스 바가 짧게 톡 튀고, 하단 바 첫 줄은 '3,470원 받기', 둘째 줄은 '픽 가방 1/3 · 도보 3분'으로 바뀌어, 흰 바탕에 흰 글씨로 보이지 않던 첫 줄을 바로잡았습니다. 3) 주소 검색 — 카카오 장소 결과에서도 검색어가 일치한 부분만 파랑으로 표시되고, 행 오른쪽에 실제 거리(동네 중심 기준이면 '약 320m'처럼 정직하게), 둘째 줄에 업종(음식점·지하철역 등)과 주소가 함께 나옵니다. 알 수 없는 거리는 표시하지 않습니다. 4) [한 줄로 맡기기]의 녹색을 걷어 파랑 한 색으로 맞췄고, 픽을 1건 이상 담으면 보조 버튼으로 한 단계 내려가도록 되살렸습니다. 5) 홈 출발·도착 옆 3버튼(내 위치·마이크·검색) — 흐린 연파랑 네모 배경을 빼고 손수 그린 2색(차콜+파랑) 24px 심볼로 바꿨고, 누를 수 있는 넓이도 40px에서 44px로 키웠습니다. 6) 비로그인 내 정보 — 고객지원 1칸만 남아 깨져 보이던 자리에 쿠폰함·이용안내·자주 묻는 질문·고객지원 네 칸을 가지런히 놓았고, 로그인 전에는 쿠폰·친구 초대 같은 개인 API를 하나도 부르지 않습니다. 7) 오프닝 — 구슬 3개 모션을 걷어내고 로고를 1.05초 꾹 각인한 뒤 0.33초 오른쪽으로 쓱 빠지며, 화면을 누르면 바로 건너뜁니다(100% 무음). 이용약관·개인정보처리방침 원문과 로고는 한 줄도 바꾸지 않았습니다.", k: ["키보드", "담기", "주소 검색"] },
+b: "짚어 주신 7건과 코드에서 함께 찾은 결함을 한 판에 반영했습니다. 1) [P0] 픽 올리기에서 키보…", k: ["키보드", "담기", "주소 검색"] },
 { t: "v4.5.68 업데이트 · 진행 화면 겹침 0 · 실시간 띠 가독성 · 장소 검색 가까운 순 · 쿠폰 실제 사용 · 기프트픽 실연동", d: "2026.12.16", n: false,
 b: "짚어 주신 11건을 한 판에 반영했습니다. 1) 가는 중 화면 — 하단 노란 [문 앞 사진 찍고 완료]가 뒤 카드를 덮지 않게 흰 도크에 앉혔고, 하단 버튼과 같은 말을 큰 박스로 반복하던 요청사항은 1줄로 압축했으며, 지도 위에 둥둥 뜨던 캐릭터는 상태 줄로 옮겼습니다. 이제 지도·출발→도착 주소·길찾기·하단 완료 버튼만 깔끔하게 보입니다. 2) 홈 상단 실시간 띠 — 밝은 배경에 흰 글씨로 묻히던 것을 진한 다크 바로 바꾸고, 살아 있는 노랑·파랑 진행 점·손그림 이동 아이콘·흰 볼드 글씨·[보기 ›] 노랑 포인트를 넣었습니다. 3) 주소 검색 — 이미 연결된 카카오 지도 키(0원)로 장소(Places) 검색을 붙여 역·아파트·가게가 '내 위치에서 가까운 순'으로 먼저 뜨고, 행정동도 내 시·도를 먼저 보여 줍니다(‘검단’을 치면 대구 검단동이 아니라 인천 서검단동). 4) 로그인 시트 — 안드로이드 키보드가 올라올 때 시트가 두 번 튕기던 현상(타닥)을 없앴습니다. 5) 담기 시트 — 102동·105동·208동처럼 앞 건물명이 잘리지 않게 전체 주소를 두 줄로 보여 주고, 출발(● 다크)·도착(● 레드) 색 점과 하단 고정 출발 버튼을 적용했습니다. 6) 문 앞 사진 — 사진을 찍는 순간 PickRun 로고와 정확한 날짜·시각(YYYY.MM.DD HH:MM:SS), 픽 요약이 사진 위에 자동으로 새겨집니다(Canvas만 사용·0원). 7) 홈 카드 — 왼쪽에 연파랑 알약 배지 1개(예: 209m · 도보 3분)를 넣었습니다. 8) 간격 — 홈 카드 패딩 12×14·줄 간격 3px·입력창 46px·칩 34px로 4px/8px 단위를 통일했습니다. 9) 내 정보 — 위와 중복되던 신뢰 점수 칸을 내 쿠폰함(자줏빛 레드 배지)으로 바꾸고, 아이콘·아바타 색 포인트와 친구 초대 500원 강조를 넣었습니다. 10) 쿠폰 — 쿠폰함의 [사용하기]가 결제창 쿠폰 줄과 예상 결제 금액에서 실제로 500원을 빼고, 결제하면 사용 완료·완료하면 오늘 첫 완료에 한해 500원 쿠폰이 적립됩니다(1회·30일 기한, 서버 기록). 11) 기프트픽 — 안내만 하던 메뉴를 실제 접수로 연결했습니다. 상품권·커피쿠폰 종류와 받는 분 주소·심부름비를 고르면 진짜 픽으로 등록되고, 미개봉 확인 사진 → 수령 확인 → 정산 순서로 진행됩니다. 수수료 11%·안심이용료 500원·최소 3,400원·약관 원문은 그대로입니다.", k: ["가는 중", "주소", "쿠폰"] },
 { t: "v4.5.62 업데이트 · 출발 5초 취소 · 기프트픽 메뉴 · 로고 D자 구멍 · 풍무동 픽 고정", d: "2026.12.14", n: false,
 b: "대표님이 짚어 주신 6가지와 긴급 추가 요구를 한 판에 반영했습니다. 1) 출발 5초 취소 — 픽러너가 [네, 지금 출발할게요]를 누르면 곧바로 [출발했어요 · 실수로 눌렀다면 5초 안에] 취소 바가 뜨고, 5초 안에 누르면 신뢰 점수 감점·페널티 0으로 원래 열린 픽 상태로 돌아갑니다(코스로 출발했으면 코스 전체가 함께 되돌아갑니다). 2) 기프트픽 — 가운데 [픽 올리기] 화면에 상품권·커피쿠폰 안심 전달 메뉴를 놓았습니다. 정식 결제(PG 예치)·본인인증 전이라 결제는 열지 않고, AI 1차 미개봉 확인 → 받는 분 수령 확인 → 수령 확인 후 정산 3단계를 한 화면에 보여 준 뒤 [일반 심부름으로 계속]으로 안전하게 넘겨 드립니다. 3) 로고 — P 가운데 구멍을 타원에서 P 기울기(11.9도)에 맞춘 부드러운 D자 베지어로 다시 그렸습니다. 100배로 키워도 꺾임·깨짐이 없고 테두리 두께도 위아래가 같습니다. 아이콘·애플 터치·파비콘 PNG도 같은 벡터로 다시 뽑았습니다. 4) 컬러 — 흰 바탕 + 딥틸 기본 톤은 그대로 두고, 안내는 블루·주의는 레드·완료는 딥틸로 기능적 포인트에만 위계를 세웠습니다(연노랑 채팅창 없음). 알림 토스트도 경고는 레드, 완료는 딥틸, 안내는 블루로 바뀝니다. 5) 친구 초대 — 모달 맨 아래 중복이던 [짝꿍과 함께 가는 길 픽] 버튼을 지우고 위 [친구에게 픽런 추천하기] 하나로 단일화했습니다. 6) 풍무동 테스트 픽 5건(식빵·우유 3,900 · 색연필·스케치북 3,900 · 바지 2벌 3,900 · 음료 2잔 4,000 · 생수·물티슈 3,500)을 서버 초기 데이터에 영구 고정해, 재배포로 DB가 새로 만들어져도 [근처에 열린 픽이 아직 없어요] 빈 화면이 뜨지 않습니다. 7) 홈 맨 아래 친구 초대 카드가 탭바(+)에 가리지 않게 목록과 화면 하단 여백을 넓혔습니다. 이용약관·개인정보처리방침 원문과 카드 결제창, 사업자 정보 6종은 한 줄도 바꾸지 않았습니다.", k: ["출발 취소", "기프트픽", "로고"] },
 { t: "v4.5.61 업데이트 · 노랑은 세 곳만 · 이동수단 5칸 · 말로 입력 손맛 · 로고 구멍 교정", d: "2026.12.14", n: false,
-b: "대표님이 짚어 주신 11가지와 검수에서 나온 숫자·용어 모순을 한 판에 반영했습니다. 1) 색 — 노랑은 로고·가운데 픽 올리기 버튼·[네, 지금 출발할게요] 세 곳에만 씁니다. 출발 버튼은 시커먼 검정에서 시그니처 노랑 + 짙은 글자로 바뀌었고, 지도 핀은 딥틸 한 색으로 통일했습니다. 2) 이동수단 — 킥보드를 내리고 도보·대중교통·자동차·오토바이·자전거 다섯 칸을 한 줄로 세웠습니다(오토바이는 자동차 경로로 안내). 3) 빈 화면 — 가운데 있던 누를 수 없는 노란 네모를 걷어내고 옅은 선 아이콘과 세 줄 안내만 남겼습니다. 4) 하단 탭 — 가운데 [+]를 56px 정원으로 키워 탭바 위로 18px 띄우고 흰 테두리로 도려냈습니다. 5) 담기 — [+ 담기]를 누르면 점이 포물선을 그리며 코스 배지로 날아가고, 버튼은 딥틸 바탕 + 흰 글자 '✓ 담김'으로 확실히 바뀝니다. 출발할 때는 담은 칸들이 1번 자리로 모입니다. 6) 로고 — P 가운데 구멍을 수학적으로 정확한 타원(4개 곡선·0.55κ)으로 다시 그렸습니다. 100배로 키워도 울림이 없고 좌우 두께가 같습니다. 앱 아이콘도 함께 새로 만들었습니다. 7) 말로 입력 — 입력칸 옆 마이크를 누르면 그 자리에서 노란 마이크와 파형 5칸이 살아나고, 인식한 글자가 바로 찍히며 [↑] 한 번으로 입력칸에 확정됩니다. 카카오톡 인앱에서도 마이크가 열리고, 홈·지도 마이크가 '픽 올리기'로 잘못 연결되던 문제도 고쳤습니다. 8) 홈 — [실제 픽]/[예시로 보기] 탭과 '이 화면은 예시예요' 안내를 없앴습니다. 예시 데이터는 내 정보 맨 아래 버전을 7번 눌러야 열리는 개발자 도구에서만 켜집니다. 9) 네이버지도 길찾기 버튼은 흰 바탕 + 차콜 글자로 바꿔 초록 로고가 묻히지 않습니다. 10) 가는 중 상단 띠는 노란 점이 두 겹 파동을 치고 빛이 지나가며 세 개 화살표가 달립니다(글자는 깜빡이지 않습니다). 11) 금액 — 앱 안 약관 요약의 3,000원 2곳과 결제 화면 기본값(3,500·830원)을 3,400원 기준(요청자 3,900원 · 러너 3,030원 · 플랫폼 874원)으로 맞췄습니다. 약관 원문 v1.25와 수수료 11%·안심이용료 500원은 그대로입니다.", k: ["색", "이동수단", "로고"] },
+b: "대표님이 짚어 주신 11가지와 검수에서 나온 숫자·용어 모순을 한 판에 반영했습니다. 1) 색 — 노…", k: ["색", "이동수단", "로고"] },
 { t: "v4.5.60 업데이트 · 지도 겹침 해소 · 지연 보상 차감 · 사업자 정보 상시 표시", d: "2026.12.14", n: false,
-b: "1) 가계부 — '월 300건 수익 시뮬' 계산기를 완전히 지웠습니다. 완료한 픽의 실제 정산만 쌓이고, 예상 수익은 보여드리지 않아요. 2) 지도 — 200m 원 안에 가격 말풍선이 8개 겹치던 문제를 고쳐, 가까운 대표 3개만 가격을 보여 주고 나머지는 'N건' 한 덩어리로 묶었습니다. N건을 누르면 그 근처 픽만 목록으로 골라 볼 수 있어요. 3) 지연 보상 — 예상 20분 초과 대기할증(+500원)은 없앴습니다. 대신 수락 때 약속한 완료 시각보다 60분 넘게 늦으면 지연 보상이 정산에서 차감되고(25%·최대 30%·전액 미지급 없음), 차감분은 올리신 분께 전액 환급되며 안심이용료 500원은 픽런이 부담해 면제합니다. 60분을 넘긴 픽은 수수료 없이 취소할 수 있어요. 4) 사업자 정보 — 상호·대표자·사업자등록번호·사업장 주소·이메일·통신판매업 신고 상태 6종을 내 정보 하단에 접힘 없이 항상 표시합니다. 5) e쿠폰 안심 전달은 사진 검수 게이트와 상태값만 서버에 준비해 두고 화면에는 내보내지 않았습니다(플래그 OFF). 이용약관·개인정보처리방침 원문과 로고는 한 줄도 바꾸지 않았습니다.", k: ["지도", "지연 보상", "사업자 정보"] },
+b: "1) 가계부 — '월 300건 수익 시뮬' 계산기를 완전히 지웠습니다. 완료한 픽의 실제 정산만 쌓이…", k: ["지도", "지연 보상", "사업자 정보"] },
 { t: "v4.5.59 업데이트 · 기본요금 3,400원+거리 할증 · 예시/실제 픽 분리 · 스크롤 버그 수정", d: "2026.12.14", n: false,
-b: "검수에서 나온 P0 9건을 한 번에 반영했습니다. 1) 요금 — 기본 3,400원 + 안심이용료 500원 = 0~500m 요청자 3,900원, 픽러너 실수령 3,030원. 500m~1km 4,000원 · 1~2km 4,500원 · 2~3km 5,500원 · 3km 이상은 6,500원부터 500m마다 500원, 비·심야·급한 픽 할증과 예상 20분 초과 대기할증(+500원)은 픽러너에게 100% 더해집니다. 2) 용어 — 본문 동사는 맡기기(요청자)와 맡을게요(픽러너)로 통일하고, 하단 탭 이름(픽 잡기·픽존 지도·픽 올리기·내 픽·내 정보)은 그대로 두었습니다. 3) 픽 올리기 — 주소칸을 짚어 스크롤할 때 주소 검색창·키보드가 열리던 문제를 손가락 이동 8px 기준으로 고쳤고, 하단 고정 바를 불투명 흰 바로 바꿔 그 뒤로 카드 글씨가 비치지 않습니다. 4) 지도·목록 — 예시 픽을 전부 실제 구래동 500m 안 좌표로 다시 앉혀 거리와 동네 이름이 어긋나지 않습니다. 5) 예시/실제 분리 — [실제 픽]과 [예시로 보기] 탭을 나누고, 예시 카드는 회색 바탕에 '예시 화면 — 실제 픽이 아니에요' 라벨과 누를 수 없는 [예시예요] 버튼을 씁니다. 실제 픽이 없을 때는 '현재 구래동 활동 픽러너 0명 · 매칭 테스트 중'을 그대로 보여 줍니다. 6) 픽 카드 6줄 — 픽업처 → 거리·예상 소요시간 → 요청자 부담 → 픽러너 실수령 → 할증 → 버튼 순서로 다시 세웠습니다. 7) 베타 고지 — 첫 화면 최상단에 '지금은 베타 · 결제 연동 전 · 그래도 픽은 실제로 뛰어요' 1줄 배너를 두고, [자세히]에 결제·본인확인·050·제한·예시 데이터 5항목을 담았습니다. 8) 정리 — 수익 계산기(하루 100건 월 3,907,500원)는 공개 화면에서 걷어내고 요금표로 바꿨으며, 결제가 아직 안 되는데도 1초 만에 결제된다고 적던 과장 문구는 사라졌습니다. 9) 비로그인 — 내 픽은 로그인 안내 + [로그인], 내 정보는 로그인 카드 1개·버튼 1개만 두고 신뢰 점수 80.0과 0원·0건 숫자는 숨겼습니다. 이용약관·개인정보처리방침 원문은 한 줄도 바꾸지 않았습니다(요금 문구는 다음 약관 개정 때 맞춥니다).", k: ["요금", "예시 분리", "베타"] },
+b: "검수에서 나온 P0 9건을 한 번에 반영했습니다. 1) 요금 — 기본 3,400원 + 안심이용료 50…", k: ["요금", "예시 분리", "베타"] },
 { t: "v4.5.58 업데이트 · 로고를 순수 기하 벡터로 다시 그림 · 확대해도 칼같이 매끈", d: "2026.12.13", n: false,
-b: "화면 기능은 그대로 두고 로고(P + →)만 다시 그렸습니다. 기존 로고는 손그림을 비트맵으로 자동 추적한 파일이라 테두리와 P 안쪽 흰 구멍이 수백 개의 미세한 점으로 이어져 있었고, 100배로 키우면 선이 우글우글해 보였습니다. 이번에는 그 점들을 전부 걷어내고 직선은 직선(L)으로, 둥근 모서리와 곡선은 최소 제어점 베지어(C)와 실제 원호·타원 하나로만 다시 세웠습니다. 기존 실루엣·기울기·비율·색(딥 네이비 테두리 · 노랑)은 그대로입니다. 같은 벡터로 앱 아이콘·애플 터치 아이콘·미리보기 이미지 PNG도 다시 뽑아 흐릿한 가장자리를 없앴습니다. 새 기능은 넣지 않았고, 이용약관·개인정보처리방침은 한 줄도 바꾸지 않았습니다.", k: ["로고", "아이콘", "디자인"] },
+b: "화면 기능은 그대로 두고 로고(P + →)만 다시 그렸습니다. 기존 로고는 손그림을 비트맵으로 자동…", k: ["로고", "아이콘", "디자인"] },
 { t: "v4.5.57 업데이트 · 길찾기 5수단 정확 · $0 실시간 음성 · 정리한 27곳", d: "2026.12.13", n: false,
-b: "새 기능은 넣지 않고, 검수에서 확인된 결함 27곳과 음성 입력만 고쳤습니다. 1) 길찾기 — 네이버지도가 이제 고른 수단 그대로 열립니다. 도보·자전거·킥보드·대중교통·차량 5가지가 각각 맞는 길찾기로 연결되고(이전에는 모두 도보로 열렸습니다), 대중교통·킥보드로 잡은 픽도 서버에 그대로 저장돼 라벨·도착 예정·길찾기가 서로 어긋나지 않습니다. 네이버지도 앱이 없는 기기에서는 버튼 한 번에 웹 길찾기로 넘어갑니다. 2) 가는 중 화면 — 네이버 길찾기를 탭바 위 풀폭 버튼으로 올리고(수단 이름이 버튼에 함께 표시), 지도 위 조작은 [전체경로·내 위치] 두 개로 줄였으며, 카카오맵은 아래 작은 글씨 링크로 내렸습니다. [내 픽] 진행 카드에도 같은 길찾기 버튼이 생겼고, 도착 예정 시각은 큰 카드 한 곳에만 나옵니다(검정 띠·요청사항에 있던 중복 시간 삭제). 3) 픽 잡기 첫 화면 — 상단을 [출발(내 위치 GPS 자동) / 도착(빈칸 · 어디로 가세요? + 마이크·검색)] 2단 카드로 바꾸고, 목록의 [+ 담기]는 한 번에 담기게 했습니다(이전 3탭). 4) 픽 올리기 — 도착지를 넣기 전에는 금액을 숨기고 버튼을 흐리게 두며, 무게·필요 인원을 1열로 펴서 '2명 큰 짐'이 잘리지 않게 했습니다. 중복 질문과 '중고 직거래' 안내 문구를 정리했습니다. 5) 음성 입력 — 브라우저 기본 음성인식만으로(유료 API 없이) 말하는 동안 중간 글자가 입력창에 실시간으로 찍히고, 잠깐 뜸을 들여도 2.6초 무음까지 이어 듣습니다. 카카오톡 인앱처럼 마이크가 실제로 막힌 곳에서만 키보드 마이크를 안내합니다. 6) 픽존 지도 — 내 위치 200m 원을 딥틸 테두리로 또렷하게 그리고 그 원에 맞춰 자동으로 줌하며, 아래 목록은 2~2.5줄만 보이게 낮춰 지도를 넓혔습니다. [가는 길 픽 0]을 누르면 탭이 바뀌지 않고 지도 화면에서 한 줄로 안내합니다. 7) 상세 시트 — 담기는 연한 딥틸 보조 버튼, 출발은 더 크고 묵직한 메인 버튼 하나로 위계를 나눴습니다. 8) 마감 — 내 정보 푸터를 접어 화면 1/4 아래로 줄이고(사업자 정보는 '사업자 정보 ›'로 접힘), 신뢰 점수 점수는 한 번만, 로그인은 지금 되는 [닉네임으로 시작]만 선명하게, 결제 [변경] 버튼은 32px 한 줄 규격으로 맞췄습니다. 오프닝은 100% 무음이고 로고가 오른쪽으로 '쓱' 빠진 뒤 닫힙니다. 유니코드 이모지 0·Pretendard·딥틸/노랑/차콜 3색은 그대로이며 이용약관·개인정보처리방침은 한 줄도 바꾸지 않았습니다.", k: ["길찾기", "음성", "지도"] },
+b: "새 기능은 넣지 않고, 검수에서 확인된 결함 27곳과 음성 입력만 고쳤습니다. 1) 길찾기 — 네이버…", k: ["길찾기", "음성", "지도"] },
 { t: "v4.5.56 업데이트 · 손에 걸리던 6곳만 정밀 수정 · 새 기능 0", d: "2026.12.13", n: false,
-b: "v4.5.53의 톤과 기능은 그대로 두고, 실기기에서 손이 걸리던 여섯 곳만 고쳤습니다. 1) 픽 올리기 — 출발·도착 칸에 붙어 있던 마이크 두 개를 없애 마이크는 한 줄 입력칸 하나만 남겼고(음성을 지원하지 않는 기기·카톡 인앱에서는 아예 보이지 않습니다), 안내는 한 줄로 줄였습니다. 한 줄·캡처로 채운 뒤에는 확인 카드 한 개만 뜨고 캡처 카드는 48px 한 줄로 접힙니다. 2) 상세 시트 — 요청 버튼 바로 위에 있던 빨간 차단 버튼을 없애 잘못 누를 일이 없게 하고, 시트 맨 끝 [요청자 신고·차단] 링크를 거쳐 한 번 더 확인해야 차단되도록 바꿨습니다. 같은 안내가 두 번 찍히던 [배송만 대행] 띠도 한 번만 나옵니다. 3) 주소 검색 — 입력창에 겹쳐 있던 각진 테두리를 걷어 포커스 테두리는 한 겹만 남겼고, [집·회사·저장·현위치·지도]를 한 줄 다섯 칸으로 모아 같은 이름이 두 번 나오지 않습니다. 4) 첫 화면 — 아래에 붙어 있던 약관·사업자 푸터는 [내 정보]에만 두고, 픽 잡기 맨 아래에는 [사업자 정보] 한 줄 링크로 남겨 그 자리의 큰 공백을 없앴습니다. 5) 모션 — 담기 시트가 0.28초 동안 빠르게 올라와 감속하고, 하단 탭의 알약 표시가 다시 따라옵니다. 6) 가는 중 — 위치 권한 안내가 요청사항 카드와 단계 버튼을 덮지 않도록 헤더 바로 아래 한 줄로 옮겼습니다. 수수료 11%·안심이용료 500원·최소 3,400원·만 19세 가입·약관은 그대로입니다.", k: ["픽 올리기", "상세", "주소"] },
+b: "v4.5.53의 톤과 기능은 그대로 두고, 실기기에서 손이 걸리던 여섯 곳만 고쳤습니다. 1) 픽 올…", k: ["픽 올리기", "상세", "주소"] },
 { t: "v4.5.53 업데이트 · 내 픽 탭 · 픽 가방 · 한 줄로 5초 · 실시간 길안내", d: "2026.12.12", n: false,
 b: "채팅 탭을 [내 픽]으로 바꿨습니다 — 진행 중인 픽(실시간 지도·요청사항·050 안심전화)과 이용 확인증(사진·시각·금액·상태 기록), 지난 픽이 한곳에 모입니다. 목록에서 바로 담지 않고 반높이 확인 시트에서 [픽 가방에 담기]를 누르면 담긴 행은 그대로 남고 딥틸 [담김] 배지와 3구슬 트랙(픽 가방 1/3)이 채워지며, 첫 담기 뒤 한 번만 [가는 길 200m 안에 N건 더 있어요]를 물어봅니다. 픽 올리기 맨 위에는 대화 캡처 AI 카드와 [한 줄로 5초] 입력칸을 두고, 캡처가 읽은 출발·도착·물건·금액을 ①~④ 틸 박스와 신뢰도 3단으로 보여 드립니다(물건값은 참고, 앱 결제 아님). 픽을 올리면 팝업 없이 5초 동안 [취소하기]가 떠 있고, 누르면 전액 취소됩니다. 픽러너 진행 화면은 도착 예정 시각과 남은 시간을 두 줄로 또렷하게 보여 주고, 지도에는 픽런 시그니처 마커 하나와 진행 방향 부채꼴, [전체경로]/[내 위치 따라가기], 네이버·카카오맵 길찾기(이동수단에 맞춰 walk·bicycle·public 자동)를 붙였습니다. 픽존 지도는 기본 200m·[내 주변 픽]/[가는 길 픽] 2모드이고 시트에서 6건이 한눈에 들어옵니다. 웹 푸시 구독(문제·도착 3분 전·완료)과 기기 오류 기록도 넣었습니다. 수수료 11%·안심이용료 500원·최소 3,400원·친구 초대 보상·스탬프 5회 보상은 그대로입니다.", k: ["내 픽", "픽 가방", "길안내"] },
 { t: "v4.5.52 업데이트 · 90점대 도약 · 동네 주소 1초 검색 · 지도 카드 · 탭바 정리", d: "2026.12.12", n: false,
 b: "지적해 주신 것과 네 곳(클로드·챗GPT·퍼플렉시티·제미나이) 검수에서 모은 결함을 한 번에 반영했습니다. 1) 지도 아래 시트 카드가 홈 카드와 같은 모양이 됐습니다 — 물건 이름이 200px 넘게 보여 '기…/초등…'처럼 잘리지 않고, 둘째 줄에 출발 → 도착 · 거리, 오른쪽에 금액과 [＋ 담기]가 한 줄로 서고 카드 높이는 72px입니다. 2) 도보·자전거로 들 수 없는 5kg 초과·2인·차량 운반 픽은 목록에서 걷어냈습니다. 픽 올리기에서 대형·2인을 고르면 그 자리에서 '도보·자전거로 한 손에 들 수 있는 5kg 이하만 맡길 수 있어요(큰 짐은 용달·택배를 이용해 주세요)'로 알려 드리고 등록도 막습니다. 3) 하단 탭바 아래로 카드 글씨가 비치던 9px 틈을 불투명 흰 띠로 막았습니다. 4) 가운데 [+] 아래에 [픽 올리기] 글자를 되살렸고, [+ 담기] 버튼 폭을 64px로 고정해 카드마다 오른쪽 선이 흔들리지 않습니다. 5) 담기 바는 가운데 [+]와 16px 떨어지고 그림자를 줄여 '닿아 보이는' 느낌을 없앴습니다. 6) 첫 화면 첫 카드가 위에서 251px로 올라와 한 화면에 5건이 보입니다(카드 사이 8px). 7) 이제 주소를 'ㅅ·수·숭'처럼 치는 동안 전국 읍·면·동·리 2만 2천 곳을 휴대폰 안에서 바로 찾습니다 — '숭'을 치면 숭인동과 함께 자모가 겹치는 다른 동네의 리까지 뜨고, 맞은 글자는 딥틸로 칠해집니다. 결과는 최대 8줄, 도로명·번지는 아래 [카카오 우편번호]가 이어서 찾습니다. 8) 지도 핀은 겹쳐도 가격을 지우지 않고 라벨을 위아래로 비켜 세웠고, 경로를 넣기 전에는 [내 길 위 픽] 탭을 보여 주지 않으며, +/−는 오른쪽 16px에 40px로 맞췄습니다. 수수료 11%·최소 3,400원·약관·로고는 그대로입니다." },
 { t: "v4.5.50 업데이트 · 전 버튼 점검 반영 · 지도 핀 · 채팅 신고 · 위치 공유", d: "2026.12.12", n: false,
-b: "전 화면 버튼을 하나씩 눌러 확인하며 찾은 결함과 대표님이 직접 짚어 주신 11가지를 한 번에 반영했습니다. 1) 픽존 지도에 가격 핀과 내 위치 파란 점이 반경 원 안에 실제로 보이고, 목록 거리·반경·핀이 같은 기준으로 계산됩니다. [내 위치]와 +/− 버튼이 겹치지 않게 나눠 배치했고, 검색창에 동네·주소를 적으면 바로 아래에 후보가 떠서 고르면 지도가 그곳으로 이동하며 반경 안 픽을 다시 찾습니다. 아래 시트는 그립을 끌거나 눌러 높이를 바꿀 수 있습니다. 2) 채팅방 [⋮]는 이제 메뉴가 먼저 뜹니다 — [유저 신고하기](2단계 확인) / [이 사용자 차단하기] / [취소]. 카톡 인앱에서도 상대 이름이 잘리지 않게 위 여백을 넓혔고, 예시 대화방에 다른 방문자가 남긴 메시지는 서로에게 보이지 않습니다. 3) 고객안내센터 FAQ가 다시 펼쳐지고, 첫 방문 환영 창의 X 버튼은 하나로 정리했습니다. 4) 오프닝은 완전 무음(전자레인지 소리 제거)입니다. 5) 당겨서 새로고침은 56px만 당기면 걸리고, 임계점에서 9ms 진동 1회만 울립니다. 6) 음성 픽 결과는 출발·도착·물건·금액 4칸 요약으로 먼저 보여 드리고, 칸을 누르면 그 자리로 이동해 고칠 수 있습니다(주소 검색창으로 튀지 않음). 자동 결제창으로 넘어가지 않습니다. 7) 진행 화면은 검정 [실시간] 띠와 지도 위 흰 띠를 걷어내 지도를 236px로 넒혔고, 남은 시간은 지도 아래 한 줄, [받는 분께 위치 공유] 버튼으로 앱 설치 없이 보는 읽기전용 링크를 보낼 수 있습니다 — 상세 동·호수·전화번호·이름·물건 이름·금액·사진은 표시하지 않고 완료 30분 뒤 자동 만료됩니다. 8) 디자인은 카드 그림자를 없애고 1px 경계로, 가격은 20/700으로 키우고, 한 화면 노란 버튼은 메인 1개만 남겼습니다(사진·보조 버튼은 흰 바탕). 하단 탭바는 회색 알약을 걷어내고 가운데 [+]를 56px 정원으로, 4개 아이콘은 24px·1.75px 선으로 통일했으며 잘린 글씨가 비치지 않습니다. 9) 로그인은 정직하게 — 카카오·구글·휴대폰 인증은 [준비 중]으로 표시하고, 지금은 [닉네임으로 시작]으로 바로 쓸 수 있습니다. 수수료 11%·최소 3,400원·안심이용료 500원·3건 담기·사진 2장·약관은 그대로입니다.", k: ["지도", "채팅", "디자인"] },
+b: "전 화면 버튼을 하나씩 눌러 확인하며 찾은 결함과 대표님이 직접 짚어 주신 11가지를 한 번에 반영했…", k: ["지도", "채팅", "디자인"] },
 { t: "v4.5.49 업데이트 · 마지막 다듬기 · 신뢰 점수 용어 통일 · 금액 한 줄", d: "2026.12.12", n: true,
-b: "새 기능은 넣지 않고, 지적해 주신 마지막 디테일만 다듬었습니다. 우측 [말로 하기] 버튼은 꽉 찬 노랑을 걷어내고 흰 바탕 + 골드 테두리로 힘을 빼서 노란색이 중앙 [+ 픽 올리기]와 카드 버튼에만 모이게 했고, [내 정보] 제목 옆에 중복으로 붙어 있던 사람 아이콘을 없애 아바타는 맨 위 계정 카드 한 곳에만 나옵니다. 채팅방은 거래 요약 띠와 [앱 밖 직거래·계좌 이체] 경고 띠 사이를 8px 띄우고 경고 띠 여백을 넉넉히 주어 방패 아이콘과 글자가 세로 가운데에 맞았으며, 입력창 안내는 [메시지를 입력하세요]로 짧게 바꿨습니다. 안내 알림은 첫 줄은 굵게, 둘째 줄은 보통 굵기로 나뉘어 어중간하게 줄바꿈되지 않고, [내 정보]의 신뢰 점수 상세에는 왜 50.0점에서 시작해 어떻게 80점 우수 픽러너까지 오르는지(후기 +0.5·+0.3·+0.2, 아쉬움 -0.5~-2.0, 경고 -1.0, 30일 회복)를 한 카드에 정리했습니다. 문서와 화면에 남아 있던 예전 명칭 표기는 전부 [신뢰 점수]로 통일했고, 픽 올리기 금액 영역은 심부름비 + 안심이용료 500원 = 총 결제금액, 픽러너 정산(수수료 11% 제외)을 줄별로 세워 어떤 금액에서도 줄바꿈으로 깨지지 않습니다.", k: ["UI", "약관", "금액"] },
+b: "새 기능은 넣지 않고, 지적해 주신 마지막 디테일만 다듬었습니다. 우측 [말로 하기] 버튼은 꽉 찬…", k: ["UI", "약관", "금액"] },
 { t: "앱 업데이트 안내 · 채팅방·실시간 지도·개인정보처리방침 정리", d: "2026.12.12", n: false,
-b: "상단 [초대]를 내 정보로 옮기고 로그인 버튼을 또렷한 알약으로 바꿨습니다. [+ 픽 올리기]는 골드 원, [말로 하기]는 밝은 골드 버튼이 되었고, 선택한 탭 뒤로 알약이 스프링으로 미끄러집니다. 픽 카드는 왼쪽 크림 썸네일 + 진한 제목 + 흐린 보조 + 굵은 금액 + 크림 골드 [담기]로 정리했습니다. 픽 올리기는 1 어디서→어디로 · 2 무슨 물건 · 3 언제까지·얼마에 순서로 세우고 선택 항목은 1줄 아코디언으로 접었으며, 하단에 [픽 요청하기 · N원] 바가 항상 떠 있습니다. 픽존 지도는 위 절반 지도 + 아래 절반 흰 시트(가까운 픽 | 내 길 위 픽)로, 채팅방은 2단 헤더 + 쿨그레이 캔버스 + 골드 말풍선으로 다시 그렸습니다.", k: ["UI", "지도", "채팅"] },
+b: "상단 [초대]를 내 정보로 옮기고 로그인 버튼을 또렷한 알약으로 바꿨습니다. [+ 픽 올리기]는 골드…", k: ["UI", "지도", "채팅"] },
 { t: "v4.5.45 업데이트 · 28가지 마감 · 1초에 읽히는 화면 · 말로 픽 한 번에", d: "2026.12.11", n: false,
-b: "짚어 주신 28가지를 전부 반영했습니다. 오프닝은 삼각파를 걷어낸 맑은 사인파 띵에 스윽이 또렷하게 들리고, 우측 [말로 픽]은 노란 원 대신 딥 블랙 알약 + 흰 마이크로 바꿨습니다. 말이 끝나면 1.0초 만에 듣기를 마치고 받아쓰기와 정리를 서버 한 번에 처리해 대기를 절반으로 줄였으며, 알약 안에는 음성 확인 중 → 주소 찾는 중 단계가 움직이는 점과 함께 0.4초마다 바뀝니다. 경로 바 마이크는 도착지 전용이라 [일산]처럼 한 곳만 말해도 현위치 → 일산으로 바로 꽂히고, [내 길 위만 보기]는 꺼짐 [내 주변 전체] ↔ 켜짐 [내 길 위만]으로 글자가 함께 바뀝니다. 로그인은 카카오 3초 · 휴대폰 인증 · 구글 + 둘러보기로 정리해 김포 6개 동네 선택 창을 없애고 로그인 뒤 상단 칩은 사라집니다. 픽 올리기 시간은 안드로이드 파란 시계 대신 지금 바로 · 30분 안 · 1시간 안 · 2시간 안 + 오전·오후·시·분 픽런 선택기를 씁니다. 픽 올리기 맨 위에는 딥 블랙 + 노란 마이크 [음성 만에 픽 올리기] 히어로가 서고, 출발·도착 칸마다 마이크를 붙여 [마전역]이라고 말하면 주소 후보가 바로 뜹니다. 상세 주소 칸은 주소를 고른 뒤에만 펼쳐지고, 단계는 1 어디서 → 어디로 · 2 언제까지 · 3 무슨 물건 · 4 받는 분 · 5 얼마에로 정리했습니다. 사진은 없어도 올릴 수 있고(결제 완료 매장 픽업·포장 완료 소형 물건·채팅으로 사진 전달 칩 + 선결제 완료·현장 대납 불가 안내 + 사진 없이 올리기 1초 확인), 무게 기본값은 1kg 이하입니다. 내 정보는 프로필 카드(가입일·본인인증·정산계좌·동네 인증) + 신뢰 점수 50.0점(재매칭 희망률·응답률·80점 이상 우수 픽러너) + 실제 0원 수익 카드 + 4줄 메뉴로 다시 세웠고, 후기는 최고예요·좋아요·아쉬웠어요 1초 원터치로 남기며 아쉬움은 누가 남겼는지 감춘 채 조금씩 감점하고 [다시 안 만나기]로 매칭을 차단합니다. 채팅 목록은 알약·화살표·푸터를 걷어낸 3줄 리스트로, 알림함은 톱니 설정 안에 키워드 알림·방해금지 시간·알림음·픽·채팅 알림을 담았습니다. 픽 잡기 카드는 [내 위치에서 360m · 5분 전 · 1kg 이하] 한 줄로 묶고, 담기 바는 [1] 8,900원 받기 · 도보 10분 [출발하기] 슬림 1줄로 줄였습니다. 마지막으로 하단 탭바는 반투명 유리 알약 + 0.12초 탁탁 전환으로 다듬었습니다." },
+b: "짚어 주신 28가지를 전부 반영했습니다. 오프닝은 삼각파를 걷어낸 맑은 사인파 띵에 스윽이 또렷하게…" },
 { t: "v4.5.44 업데이트 · 군더더기 제로 · 1줄 필터 · 컴팩트 음성 알약 · 순정 스크롤", d: "2026.12.11", n: false,
-b: "있는 걸 더 넣지 않고 덜어냈습니다. 첫 화면의 [가는 길에 벌기 | 물건 보내기] 반반 바와 중복 실시간 띠를 걷어내 경로 바와 픽 목록이 바로 보이고, 도보·자전거·차량과 200m·300m·500m·1km 9개 칩 2줄은 [도보 ∨] [500m ∨] 드롭다운 + [내 길 위만 보기] 토글 1줄로 정리했습니다. 목록 오른쪽 위 [가까운순 ⇅]을 누르면 작고 둥근 흰 팝오버가 떠서 내 길 가까운순·금액 높은순·최신순·가벼운순으로 실제 순서가 바뀝니다. 시그니처 노랑은 상단 로고와 [말로 픽] 두 곳만 남기고 [가는 길 픽 보기]는 딥 그레이, 방패·마이크·[+ 담기]는 무채색으로 정리했으며, 출발·도착이 정해지면 경로 바가 흰 바탕 + 또렷한 1px 테두리로 바뀌어 [경로 확정됨]이 한눈에보입니다. 말로 가는 길·말로 픽·경로 마이크·AI에게 묻기는 모두 무거운 모달 대신 [×] |||||| [■] [↑] 피클식 가로 알약 하나로 통일해 실제 마이크 음량으로 막대가 오르내리고, 1.5초 무음이면 스스로 적습니다. 심부름비 칸은 타이핑 중에 최소 금액 토스트가 뜨지 않고 포커스를 벗어날 때만 안내하며, 오프닝은 맑은 띵로 등장해 부드러운 스윽으로 퇴장합니다. 지금 가는 중 카드는 3단계 바 + 도착 시각 + 1줄 문장으로 정돈했고, 스크롤은 OS 순정 관성으로 돌려 안드로이드 카톡 브라우저의 바바바박 튕김을 없앴습니다." },
+b: "있는 걸 더 넣지 않고 덜어냈습니다. 첫 화면의 [가는 길에 벌기 | 물건 보내기] 반반 바와 중복…" },
 { t: "v4.5.43 업데이트 · 음성 픽 진짜 음성 · 공식 로고 · 시트 스와이프 · 60fps", d: "2026.12.11", n: false,
-b: "카톡 인앱 브라우저에서도 [음성 픽]이 실제로 듣고 적습니다. 모달이 열리면 띳 시작음이 울리고 마이크 음량에 맞춰 파형이 움직이며, 1.5초 말이 없거나 [말 다 했어요]를 누르면 녹음을 16kHz로 받아 적어 출발·도착·물건·받는 분 칸에 자동으로 채웁니다. 시그니처 소리는 빠른 바람 [쓱!] + 선명한 두 음 [띳딩]으로 다듬었고, 화면의 유니코드 이모지(달리기·상자·마이크·도로·집·핀)는 모두 선형 SVG 아이콘(stroke 2)으로 바꿨습니다. 집→회사 옆에는 저장한 [마전역 → 풍무동] 길 칩과 [+ 이 길 저장]이 붙어 1탭으로 불러오고, 친구 초대의 카카오톡·인스타그램은 공식 브랜드 로고로 교체했습니다. 초대·출발·상세·말로 픽·로그인 등 모든 바텀시트는 손가락을 따라 내려가다 쓱 닫히고, 상단 알림은 다이나믹 아일랜드처럼 스프링으로 내려왔다 올라가며 문구가 …로 잘리지 않습니다. 픽존 지도는 반경 칩을 가리지 않는 작은 마이크 원이 되고, [이 구역 픽 N건 보기 ↓] 한 번으로 지도 아래 목록으로 내려갑니다. 진행 중 상태는 상단 딥그레이 라이브 바 하나(● 실시간 · 물건 가지러 가는 중 · 약 18분 [보기 ›])로 통일했고, 당겨서 새로고침은 맨 위에서만 작동해 화면 중간 스크롤이 60fps로 매끄럽습니다." },
+b: "카톡 인앱 브라우저에서도 [음성 픽]이 실제로 듣고 적습니다. 모달이 열리면 띳 시작음이 울리고 마이…" },
 { t: "v4.5.42 업데이트 · Pretendard 통일 · 반반 바 · 2줄 경로 · 말로 픽 알약 · 30초 가입", d: "2026.12.11", n: false,
 b: "전 화면을 Pretendard로 통일하고, 첫 화면 맨 위에 [가는 길에 벌기 | 물건 보내기] 반반 바를 두었습니다. 경로 바는 ○ 현위치 / ● 어디로 갈까요? 두 줄에 마이크와 ⇅를 붙였고, 200m·300m·500m·1km 반경 칩은 누르는 순간 목록이 바뀝니다. 픽 카드는 물건 이름 · 약 2kg · 1명 · 방금 올라옴을 한 줄로 보여 주고 [+ 담기]를 오른쪽 끝에 맞췄으며, 3건이 차면 [3건 꽉 참]으로 톤을 낮춥니다. 픽존 지도는 진입 즉시 내 위치와 500m 원이 정중앙에 오고, 지도를 탭하면 그 지점 중심으로 반경과 목록이 함께 옮겨집니다(200m~5km 100m 단위 슬라이더). 말로 픽 버튼은 맨 위에서 긴 알약, 스크롤하면 동그란 원으로 접히고 메뉴는 2칸으로 줄였습니다. 출발할까요? 시트에는 1·2·3번 코스 줄과 ↑↓×, AI 순서 최적화를 넣었고, 채팅은 [지금 가는 중 | 픽 완료]로 나눠 [내 전달 | 내 부탁] 배지를 붙였습니다. 내 정보 지금 가는 중은 4단계 진행 바와 도착 구간(19:55 ~ 20:10)으로 보여 주고, 가입은 동네 1초 선택 → 본인인증 30초 두 단계로 줄였습니다." },
 { t: "v4.5.40 업데이트 · AI 실연동·티맵식 주소 검색", d: "2026.12.11", n: false,
-b: "픽런 AI 도우미가 Gemini 2.5 Flash로 실제 대화합니다. 우측 하단 [AI] 버튼 하나로 열리고, \"마전역에서 구래동까지 케이크 보내고 싶은데 어떻게 해요?\"처럼 물으면 픽런 규칙(케이크는 차량 수평 운반·최소 3,400원·수수료 11%·물품 대금 미관여)으로 2~3줄 답한 뒤 [케이크 픽 올리기 ›] 같은 실행 버튼으로 바로 이어집니다. [말로 묻기]는 음성인식이 막힌 아이폰 카톡 인앱에서도 녹음 → 서버 Gemini로 받아 적어 무반응 없이 답합니다. 출발·도착 검색은 티맵·카카오T처럼 뒤로(←) + 검색창 하나(×) + [현재 위치·집·회사] 칩, 아래에는 자주 가는 곳·최근 검색이 뜨고 결과는 장소명(굵게) + 도로명(연회색) 2줄과 1px 구분선으로 정리했습니다." },
+b: "픽런 AI 도우미가 Gemini 2.5 Flash로 실제 대화합니다. 우측 하단 [AI] 버튼 하나로…" },
 { t: "v4.5.39 업데이트 · 아이폰 폰트·금액 줄바꿈·슬림 버튼·터치 소리", d: "2026.12.10", n: false,
 b: "아이폰에서 직접 쓰시며 찍어 주신 화면 그대로 고쳤습니다. 폰트는 Pretendard를 외부 CDN이 아니라 우리 서버에서 직접 내려받게 바꿔, 카톡 안에서도 뭉툭한 기본 폰트로 떨어지지 않고 같은 자간(-0.01em)·굵기(400·500·600·700)로 또렷하게 나옵니다. 상세 화면의 [내 수령 5, / 340원]이 두 줄로 찢어지던 문제는 라벨과 금액을 절대 줄바꿈 없이 고정하고 화면 폭에 맞춰 크기가 줄어들게 해 어떤 금액에서도 한 줄로 나옵니다. 홈의 거대한 노란 바는 숫자 배지를 빼고 44px 슬림 버튼([내 가는 길 픽 보기])으로 낮춰 위 [경로 입력 ›] 버튼과 시선이 겹치지 않게 했고, 아래 목록 제목은 [올라온 픽 12개 · 이 중 최대 3개까지 담기]로 한 번에 읽히게 바꿨습니다. 아이폰 소리는 화면을 처음 터치하는 순간 오디오를 깨워 두어 무음 스위치가 켜져 있지 않으면 담기·출발·완료 소리가 확실히 나고, 지도·홈의 [내 위치]를 직접 누르면 위치를 그때 새로 요청하며 카톡 인앱이거나 위치 권한이 꺼져 있으면 Safari로 열기·설정 > 개인정보 보호 > 위치 서비스 안내를 띄웁니다. 아이폰 웹은 진동 기능이 없어 진동은 앱에서만 울립니다." },
 { t: "v4.5.38 업데이트 · 담기 → 추가 담기 · 하단 출발 바 · 내 위치 출발 · 지도 첫 시야", d: "2026.12.10", n: false,
 b: "직접 써 보시며 짚어 주신 7가지만 정확히 다듬었습니다. [+ 담기]는 연노랑 바탕 + 노란 테두리의 35px 버튼이 되어 손가락으로 누르기 쉽고, 1건을 담는 순간 나머지 카드가 자동으로 [+ 추가 담기]로 바뀌며 4번째를 누르면 [담기는 한 번에 3개까지만 가능해요!]로 알려 드립니다. 담는 순간 탭 바 위로 올라오는 하단 바는 큰 글씨 [1건 담김 · 6,000원] + 노란 [지금 출발할까요? ›] + 한 줄 힌트 [1건만 담아도 바로 출발! · 최대 3건까지 추가 담기 가능]으로 바뀌었습니다. 픽존 지도는 처음부터 level 5~6으로 열려 500m~1km 우리 동네와 주변 픽이 한눈에 들어오고(후쿠오카 줌아웃 가드는 그대로), 픽 올리기는 [출발 → 도착]이 맨 위로 올라오고 그 아래 거대한 노란 배너 대신 슬림한 [타자 귀찮으면 음성 만에 다 채워 드려요] 한 줄 카드가 자리합니다. 음성 픽 녹음 중에는 큰 [말 다 했어요 · 바로 적기] 버튼으로 직접 끝낼 수 있고, 홈은 앱을 켜자마자 실시간 내 위치가 출발지에 [마전동 내 위치]로 자동 입력되며 도착지 옆 [자주 가는 곳]에 저장해 두면 다음부터 1탭으로 불러옵니다. 픽 올리기의 동·호수 상세 주소 칸은 처음부터 항상 보이고, [N건]이 세 번 겹치던 표기는 [올라온 픽 5개 · 최대 3개 담기]처럼 개로 통일했으며, 친구 초대는 [혜택 1 + 혜택 2 · 둘 다 2가지 전부 받아요!] 한 장의 세트 카드로 묶었습니다. 당겨서 새로고침은 최대 108px까지 손끝을 따라오고 놓으면 0.6초 iOS 스프링으로 붕~ 하고 안착합니다." },
 { t: "v4.5.37 업데이트 · 80대도 0.5초에 읽는 화면 · 음성 픽 · 지도 60fps", d: "2026.12.10", n: false,
-b: "앱 전체를 [공부하지 않아도 쓰는 화면]으로 다시 그렸습니다. 두꺼운 800~900 굵기와 겹겹이 테두리 박스를 걷어내고 본문은 Pretendard 400~600, 큰 제목·금액만 Paperlogy로 정갈하게 세웠으며, 픽 카드는 흰 바탕 + 1px 구분선 위에 1줄 구래동 → 마전동 · 9,000원, 2줄 생일 케이크 2호 박스 · 오늘 18:00까지, 3줄 내 근처 400m · 내 길에서 +3분 [＋ 담기]로 뒤집었습니다. [가는 길 픽 보기]는 출발·도착 아래 확실한 노란 버튼 하나로 모으고 누르면 목록으로 내려가 제목이 [출발 → 도착 가는 길 픽 N건]으로 바뀝니다. 픽 올리기는 [음성 만에 픽 올리기] 배너가 맨 위에 서고, 말하는 동안 목소리에 맞춰 파형이 살아 움직이며 끝나면 띠딩 소리와 함께 Gemini가 출발·도착·물건·받는 분·금액을 정리해 [가는 길 픽러너에게 부탁할까요?] 카드로 띄우고 음성으로도 읽어 줍니다([네, 부탁할게요!] · 다시 말하기 · 바로 적기, 요청 직후엔 수수료 0원 [바로 취소]). 픽존 지도는 지도 위 손가락을 순정 카카오맵 제스처에 100% 넘겨 티맵급으로 부드럽게 움직이고, 앱을 열면 후쿠오카까지 풀리던 화면 대신 0초에 내 위치 우리 동네(500m~1km)로 열리며 오른쪽 아래 버튼에 [내 위치]라고 적었습니다. 채팅은 설명·안내 박스·후기 카드를 걷어내고 알약 3개와 얇은 구분선 목록만, 내 정보는 맨 위 [이번 달 번 돈 + 출금·정산] 카드와 1줄 메뉴 4개(지금 가는 중·지난 내역·친구 초대 혜택·설정·안심센터)로 다이어트했고, 지난 내역은 눌렀을 때만 펼쳐집니다. 알림함에는 우측 상단 X를 넣어 어르신도 갇히지 않게 했고, AI 도우미·FAQ에서 대표자 개인 전화번호를 걷어냈습니다." },
+b: "앱 전체를 [공부하지 않아도 쓰는 화면]으로 다시 그렸습니다. 두꺼운 800~900 굵기와 겹겹이 테…" },
 { t: "v4.5.35 업데이트 · 실제 카카오맵 · 1줄 경로 · 활동 내역 · AI 시그니처", d: "2026.12.10", n: false,
-b: "픽존 지도가 실제 카카오맵으로 바뀝니다(Render 환경변수 카카오맵 키를 넣으면 지도·로드뷰 수준의 한국 지도가 뜨고, 키가 없거나 지도가 막힌 환경은 OSM 지도 → 앱 내장 지도로 조용히 내려가 앱은 그대로 동작해요). 반경 슬라이더의 300m·500m 라벨 겹침도 없앴습니다. [내가 가는 길]은 펼치면 위아래로 겹쳐 보이던 경로 박스를 걷어내고 [현재 위치 자동 출발] + [어디로 갈까요?] 1줄 검색바 + [집 | 회사] 빠른 선택 + ⇅ 뒤집기만 남겼습니다(집·회사를 한 번 더 누르면 돌아오는 길로 1초에 뒤집혀요). 픽 카드는 제목과 금액만 굵게, 동네 경로(구래동 → 마전동)·조회 수는 연한 회색으로 힘을 빼고 [+ 코스 담기]는 콤팩트한 [+ 담기](담기면 [✓ 담김]) 알약으로 줄여 제목이 …으로 잘리지 않습니다. 상단 [초대]는 시그니처 노랑으로 또렷해지고, 초대 모달은 중복 문구를 걷어낸 [안심이용료 500원 무료]·[2시간 우선 매칭권] 큰 카드 2장 + [주소록에서 초대](안드로이드 크롬 Contact Picker, 번호는 기기 안에서 문자로만)로 정리했습니다. 로고 위에 작은 [AI] 배지와 첫 방문 1회성 [눌러서 AI에게 물어보세요] 말풍선이 붙고, 마이크로 말하면 픽런 로고가 [듣는 중] 살랑살랑 → [생각하는 중] 반짝·회전하며 실시간 음성 파형이 함께 움직입니다. 내 정보 최상단에는 [지난 내역 | 지금 가는 중] 2탭 활동 내역(전체·내가 전달·내가 부탁 필터, 전달함/부탁함 라벨, 문 앞 인증샷 썸네일, 완료 날짜·시각, 도움이 필요하신가요?)이 생겼고, 스탬프는 5칸 동그라미 ✓ 게이지([거의 다 왔어요!])로, 메뉴는 집·회사 주소 / 차량 번호 / 정산 계좌 3줄로 정리했습니다. 픽 올리기에는 [엘리베이터 있음 | 계단만 있음] + 층수 선택과 받는 분 [연락처에서 불러오기]를 넣었고, 링크 주소을 https://pickrun.kr로 바로잡고 하단·약관에 상호·대표·사업자등록번호·고객센터(앱 내 채팅) 표기를 정리했습니다." },
+b: "픽존 지도가 실제 카카오맵으로 바뀝니다(Render 환경변수 카카오맵 키를 넣으면 지도·로드뷰 수준의…" },
 { t: "v4.5.34 업데이트 · 실시간 GPS · Gemini AI · 포트원 V2 · PWA 아이콘", d: "2026.12.10", n: false,
-b: "픽러너가 출발하면 휴대폰 GPS 좌표가 서버로 이어져, 맡기는 분 진행 화면과 받는 분 안심 링크의 픽러너 핀이 실시간으로 움직이고 남은 거리·도착 예정 시간이 함께 갱신됩니다(권한을 끄면 기존 경로 안내로 자연스럽게 이어지고, 완료·취소 즉시 좌표는 0으로 파기됩니다). AI 고객센터와 AI 크기·무게 확인이 Gemini 2.5 Flash로 실제 답합니다 — 약관·수수료 11%·1원 인증 정산·분쟁·안전 기준을 근거로 안내하고, 사진을 올리면 크기·무게·이동수단과 권장 심부름비를 한 화면에 정리해 드려요(하루 30회, 키·오류·한도 초과 시 기존 약관 답변으로 안전하게 이어집니다). 결제는 포트원 V2 구조를 갖춰 심사가 끝나면 KG이니시스·이지페이 결제창과 서버 검증으로 바로 바뀌고, 그전에는 카드사 승인 없이 화면 금액만 확인하는 안전한 결제 흐름으로 동작합니다. 첫 화면 하단에 상호·대표·사업자등록번호·주소·고객센터를 2줄로 표기했고, 홈 화면에 추가하면 픽런 P + → 아이콘으로 열리는 PWA 매니페스트와 카카오톡 링크 미리보기(OG)도 정리했습니다." },
+b: "픽러너가 출발하면 휴대폰 GPS 좌표가 서버로 이어져, 맡기는 분 진행 화면과 받는 분 안심 링크의…" },
 { t: "v4.5.33 업데이트 · 픽 카드 경로 띄어쓰기 + 내 정보 혜택 한 곳 정리", d: "2026.12.10", n: false,
-b: "픽 카드의 경로 줄이 [구래동에서 받아 → 구래동 갖다주기]처럼 도착 동네와 [갖다주기] 사이를 한 칸 띄워 읽기 쉽게 바뀌었습니다. 내 정보의 [2시간 집중 우선 매칭권 · 지금 켜기]는 [내 혜택] 카드 한 곳에만 남기고, 스탬프 카드 안에 겹쳐 평생던 보상 블록을 걷어냈습니다(스탬프 카드는 도장 진척·[N건만 더 뛰면 …] 안내만 남아 한눈에 읽힙니다). [효과음·진동] 설명도 지금 동작 그대로 [켜짐 · 최종 완료·중요 알림 소리와 터치 진동]으로 바로잡았습니다." },
+b: "픽 카드의 경로 줄이 [구래동에서 받아 → 구래동 갖다주기]처럼 도착 동네와 [갖다주기] 사이를 한…" },
 { t: "v4.5.32 업데이트 · 완료 매듭짓기 + 키보드 튕김 0 + 은행·브랜드 공식 로고", d: "2026.12.10", n: false,
 b: "픽을 마치면 완료 화면이 [오늘의 픽 모두 완수했어요! · 정산 예정 금액 · 수고하셨어요!]와 완료한 픽별 노란 ✓, 정산 합계만 남기고 깔끔하게 끝납니다. 화면에 끼어들던 [같은 길 후속 픽] 박스는 걷어내고, 아래 [확인 · 새 픽 보러가기]를 누르면 완료 창이 닫히며 홈의 지금 뜬 픽으로 이어집니다. 채팅방은 viewport meta 의 interactive-widget=resizes-content + 100dvh 로 바꾸고 화면 높이 높이·top을 JS로 덮어쓰던 코드를 전부 걷어내, 키보드가 올라와도 헤더·입력바가 1px도 흔들리지 않습니다(뒤 화면 스크롤 완전 잠금). 정산 계좌 연결의 은행 10곳은 직접 그린 근사 그림을 버리고 카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협·IBK기업·새마을금고·우체국의 실제 공식 심볼(CI) 파일을 앱에 내장했습니다. 초대·안심 링크 시트의 카카오톡(공식 노란 말풍선)·인스타 DM(공식 그라데이션 + 종이비행기)·문자(공식 초록 말풍선)와 로그인 시트의 카카오·네이버·구글·Apple도 공식 아이콘 그대로 교체했습니다. 상단 알림은 [정시 도…]처럼 잘리지 않고 최대 2줄까지 온전히 보이며, 진행 중 담기 안내는 [지금 배달 마친 뒤 새로 담을 수 있어요]로 짧아졌습니다. 일반 버튼·탭·담기의 웹 전자음은 걷어내 평소엔 진동만, 소리는 최종 완료와 새 픽·예약 30분 전·도착 임박 알림에만 남겼습니다. AI 도우미는 검은 [묻기][말로] 대신 [마이크 아이콘] + 노란 [전송]으로 정리하고, 고급 음성 키가 연결되지 않은 배포에서는 [음성 끄기]·[다시 듣기]를 숨깁니다. 수수료 안내의 옛 15% 예시 숫자도 11% 기준(7,000원 픽 → 770원 차감 · 6,230원 수령)으로 바로잡았고, 픽 완료·취소 즉시 픽러너 위치 좌표를 0으로 파기하며 계정 삭제 안내를 새로 열었습니다." },
 { t: "v4.5.31 업데이트 · 12대 정밀 마감 + 초대·코스 담기·반경 연동", d: "2026.12.10", n: false,
-b: "어색하던 빨간 영문 실시간 배지를 전부 걷어내고 한국어 [● 실시간] 칩과 문구 옆으로 차례대로 흐르는 [› › ›] 화살표로 바꿨습니다. 진행 바에 박혀 있던 정적인 검은 링 대신 지금 이동수단(도보·자전거·차량) 미니 아이콘이 진행 바 위에서 톡톡 움직이고, 노란 빛 물결이 왼쪽에서 오른쪽으로 스르륵 흐릅니다. 지도 위 내 위치·픽러너 마커에는 2겹 실시간 파동 링을, 경로 점선에는 더 또렷한 흐름을 넣었습니다. [＋ 내 길에 담기]는 [＋ 코스 담기]로 바뀌고 담기면 [✓ 코스 담김] — 하얀 카드에 묻혀 있던 버튼을 연노랑 바탕 + 노란 테두리 + 굵은 먹색 글씨로 올려 0.5초에 눈에 꽂힙니다. 상단은 [안심센터] 글자를 방패 아이콘 버튼으로 압축하고 그 자리에 [초대] 알약 버튼을 놓았으며(360·390·430px 안 잘림), 목록 2~3번째 픽 사이에 [친구 초대하면 둘 다 500원 무료 + 2시간 우선 매칭권] 얇은 혜택 띠를 넣었습니다. 친구에게 픽런 추천 시트는 검게 깨지던 [링크 복사]를 걷어내고 링크 복사·카카오톡·인스타 DM·문자·더보기 원형 브랜드 아이콘 5종 한 줄로 통일했습니다. 목록 서브 문구는 [1건만 담아도 바로 출발! (최대 3건까지 한 번에)], 코스 제목은 [내 코스 · 1건 담김 (최대 3건)]으로 명확해졌고, 경로 입력 칸의 겹쳐 보이던 [› ›] 화살표도 1개로 정리했습니다. 픽존 지도의 반경 슬라이더(300m~5km)·빠른 버튼은 이제 지도 핀·[지도 근처 픽 N건]·아래 목록과 실시간으로 연동돼 반경 안 픽만 남고, 지도 카드에도 [+ 코스 담기]와 [↻ 새 픽]이 붙었습니다. [지금 픽 많은 곳]은 라벨과 동네 칩을 위/아래로 갈라 [구래동 5건]이 반토막 나던 잘림을 없앴고, 담으면 코스 카드 외곽이 노란 2px로 감싸지며 숫자 배지와 [톡!] 애니메이션, 아래 목록을 보는 중엔 [1건 담김 · 8,900원 | 지금 출발 ›] 카트 바가 쓱 올라옵니다. 도보·자전거·차량 전환, 코스 담기, 확정하고 지금 출발하기, 전달 완료, 1원 인증·출금마다 진동을 통일했고, 당겨서 새로고침은 최대 130px까지 고무줄처럼 깊게 당겨져 68px 부근에서 톡! 진동과 노란 원형 회전, 놓으면 0.42s 스프링으로 돌아옵니다. 픽 올리기의 [핵심 메모]는 물건 이름 바로 아래 1줄로 꺼내 누구나 바로 적을 수 있게 했고, 로그인 시트는 소셜을 고르면 ✓ 표시와 함께 [동의하고 입장하기]가 바로 보이도록 연결했습니다. 정산 계좌 연결의 은행 10곳은 가짜 같은 1글자 네모를 걷어내고 카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협·IBK기업·새마을·우체국 각 은행 고유 심볼을 선명한 인라인 SVG로 넣어 실제 계좌 연결 창과 같은 신뢰감을 냈습니다." },
+b: "어색하던 빨간 영문 실시간 배지를 전부 걷어내고 한국어 [● 실시간] 칩과 문구 옆으로 차례대로 흐르…" },
 { t: "v4.5.30 업데이트 · 대기업 11대 마감 + 채팅방 풀스크린(키보드 튕김 0)", d: "2026.12.10", n: false,
-b: "[물건 가지러 이동 중] 앞의 죽은 점을 은은하게 퍼졌다 줄어드는 노란 펄스 점과 작은 LIVE 뱃지로 바꾸고, 지도 위 내 위치 핀에는 실시간 파동 링 · 경로 점선에는 목적지로 흐르는 애니메이션을 넣었습니다(픽러너·요청자·안심 링크 모두). [출발]·[도착]을 누르면 반쪽 시트 대신 화면 100%를 쓰는 카카오T식 풀스크린 주소 검색이 스르륵 열려, 목록이 늘어나도 아래 칸을 밀어내며 튕기는 일이 없습니다(전국 주소는 수도권·현재 지역 우선, 최대 5건). 출금은 대기업 표준대로 계좌가 연결돼 있지 않으면 [정산 계좌 연결]이 먼저 열립니다 — 은행 타일(카카오뱅크·토스뱅크·KB국민·신한·우리·하나·NH농협 등) → 계좌번호 → [1원 보내기] → 입금자명 픽런XXXX 4자리 확인 → 연결되면 바로 출금 확인으로 이어지고, 이미 연결된 계좌는 [은행명 · •••• 1234]와 [계좌 변경] 1탭으로 끝납니다. 하단 5탭·아코디언·토스트·시트·풀스크린 검색이 부드러운 감속 곡선 감속으로 물 흐르듯 전환되고, 모든 버튼에 0.16초 눌림 탄성(scale 0.975)이 붙었습니다. 1·2·3건 코스는 중간 완료에 [N번째 전달 완료 · 남은 픽 N건], 마지막에는 묵직한 진동과 띠딩~ 소리와 함께 [N건 코스 모두 완수했어요!] 시그니처 카드에 완료한 각 픽의 노란 ✓와 최종 정산 합계를 보여 줍니다. 코스 버튼은 검정 [픽 출발!] 대신 노란 단일 주인공 [N건 확정하고 지금 출발하기 · 5,340원]이 되고, 그 버튼이 화면에 보일 땐 아래 플로팅 바가 숨어 버튼이 두 개 겹치지 않습니다. 경로 입력 칸은 흰 바탕·선명한 테두리·[입력·변경 ›]로 [여기에 쓰는 칸]임을 1초에 알리고, 모달 안쪽도 ● ─ 노란 점 표식과 [출발할 역·동네·주소] 플레이스홀더로 통일했습니다. 뒤집기는 흰색+얇은 테두리로 가볍게, 도보·자전거·차량 선택은 연노랑+노란 테두리로 바꾸고 핵심 실행 버튼은 픽런 노랑+먹색 글씨로 통일했습니다. AI 도우미는 브라우저 기계음 자동 재생을 끄고 차임음+말풍선으로 정제했으며, CLOVA Voice·OpenAI TTS 키만 연결하면 바로 자연스러운 음성이 나오도록 서버 음성 안내를 준비했습니다. 픽존 지도에는 내 위치(또는 출발지) 중심의 은은한 노란 반경 동그라미(L.circle)가 살아나 300m~5km 슬라이더·빠른 버튼을 따라 실시간으로 커지고 줄어듭니다. 황금 픽러너 우선 매칭권이 켜져 있는 동안만 픽 잡기 상단과 내 정보에 [황금 픽러너 적용 중 · 01:58:42] 초 단위 배지가 고정 표시되고, 끄면 완전히 숨어 평소 화면은 그대로 깔끔합니다. 채팅방은 반쪽 시트를 걷어내고 화면 100%(100dvh) 고정으로 바꿔, 입력칸을 눌러 키보드가 올라와도 헤더·메시지 목록·하단 입력 바(+·입력칸·마이크·전송)가 튕기거나 잘리지 않습니다." },
+b: "[물건 가지러 이동 중] 앞의 죽은 점을 은은하게 퍼졌다 줄어드는 노란 펄스 점과 작은 LIVE 뱃지…" },
 { t: "v4.5.29 업데이트 · 첫 화면 슈퍼 울트라(큰 경로 입력·2층 구역·2열 픽 카드)", d: "2026.12.09", n: false,
 b: "첫 화면에서 시선을 흩트리던 [신뢰 점수 40% · 보통 3분 연결] 줄을 걷어냈습니다(내 정보 맨 위에 그대로 있습니다). [내가 이동하는 길]의 경로 입력은 손가락으로 바로 누를 수 있는 큼직한 2단 입력 박스로 키우고, 왼쪽에 검은 점 출발 · 노란 점 도착을 세로로 이어 붙였습니다. 경로가 없으면 [어디서 출발해 어디로 가시나요?] 안내와 큰 검은 [경로 입력 ›] 단추가 먼저 보이고, 넣으면 출발지·도착지가 17px 굵은 글씨로 뜨며 도보·자전거·차량 3버튼이 아래에 그대로 남습니다. 위 구역은 연회색 판, 아래 [실시간 뜬 픽]은 순백으로 갈라 10px 구분 띠를 넣었고, 중간에 끼어 있던 친구추천 배너는 픽 목록 맨 아래로 내렸습니다(좁은 화면에서 글자가 붙어 보이던 줄간격도 고쳤습니다). 경로를 넣으면 섹션 제목이 [내 길 위 맞춤 픽 N건 · 최대 +XX,000원]으로 바뀌고 [마음에 드는 픽을 내 길에 담아 한 번에 갖다주고 수익을 받으세요] 안내가 한 줄 따라붙습니다. 필터 칩은 [전체·내 길 위·500m 이내·오늘 안에] 4개로 정리해 360px 화면에서도 잘리지 않고, 픽 카드는 왼쪽(사진·제목·구래동에서 받아 → 마전동 갖다주기·내 길에서 +N분·조회/같은 길)과 오른쪽(금액·[＋ 내 길에 담기]) 2열로 정렬해 단추가 가운데 붕 뜨지 않습니다." },
 { t: "v4.5.28 업데이트 · 출시 전 UI/UX 최종 마감(버튼 위계·이어잡기·다시 올리기)", d: "2026.12.09", n: false,
 b: "진행 중 카드에서 검정 큰 버튼 두 개가 겹쳐 보이던 문제를 고쳤습니다. [채팅 · 닉네임]은 [도움·문제 신고]와 같은 순백 + 1px 회색 선 버튼으로 내리고, 메인 행동은 픽런 시그니처 노랑(노랑) 단독 큰 버튼 [물건 받았어요 ›]·[도착했어요 ›] 하나만 남겼습니다. 마지막 대면 전달은 대표 배달·호출 앱처럼 [밀어서 전달 완료 →] 슬라이드 바로 바꿔 80점 이상 밀면 진동과 함께 완료되고, 덜 밀면 탄성으로 돌아옵니다(키보드 화살표·스크린리더 지원). 픽을 완료하면 빈 화면으로 끝내지 않고 그 자리에서 [이어서 잡을 같은 길 픽 1건]을 경로·정산 금액과 함께 한 건만 제안해 [바로 담기]로 이어서 달릴 수 있습니다. 픽 올리기 맨 위에는 직전에 보낸 픽을 1탭에 그대로 채우는 [최근 보낸 픽 다시 올리기] 칩을 두고(없으면 숨김), 급한 건은 [지금 바로 급해요 (+1,000원)] 1탭 토글로 바로 얹습니다. 결제·단계 진행·슬라이드 완료 버튼은 처리 중 연타를 잠그고, 금액·거리·도착 시각 숫자는 tabular 수치로 줄맞춤했으며, 주요 탭·버튼 터치 영역을 44px 이상으로 키우고 키보드가 올라오면 시트 아래 여백이 함께 확보됩니다." },
 { t: "v4.5.27 업데이트 · 실시간 내 위치 공유·안심 링크 자동 만료·1초 구분 띠", d: "2026.12.09", n: false,
-b: "픽러너가 출발한 뒤에는 휴대폰 위치가 5초·25m 간격으로 서버에 공유되어, 맡기는 분의 진행 카드와 받는 분 안심 링크 지도에 픽러너의 실제 위치가 실시간으로 찍힙니다. 위치는 그 픽에 배정된 픽러너만, 진행 중일 때만 올릴 수 있고 픽이 끝나면 공유도 함께 멈춥니다. 안심 링크는 이제 자동으로 만료됩니다 — 픽 완료 후 1시간, 취소 즉시, 늦어도 만든 날 24시간이 지나면 위치·사진 공개가 닫히고 만료 안내 페이지만 보입니다(LBS 고지·스토어 심사 기준). 첫 화면 [내가 이동하는 길]은 [경로 입력 ›] 버튼과 [어디서 어디로 가시나요?] 안내로 처음 온 사람도 여기가 내 이동 경로를 넣는 곳임을 바로 알 수 있게 했고, 위 [내가 이동하는 길]과 아래 [실시간 뜬 픽] 사이에 10px 연회색 구분 띠를 넣어 두 영역이 한눈에 갈립니다. AI 크기·무게 확인은 질문 칩·직접 입력 모두 그 픽의 물품명·무게·차량 수평 운반·거리를 반영한 자연스러운 문장으로 답합니다." },
+b: "픽러너가 출발한 뒤에는 휴대폰 위치가 5초·25m 간격으로 서버에 공유되어, 맡기는 분의 진행 카드와…" },
 { t: "v4.5.26 업데이트 · 실제 GPS·지도 고정·만화톤 제거 실전 버전", d: "2026.12.09", n: false,
-b: "휴대폰의 실제 GPS를 받아 픽존 지도에 내 위치를 파란 점으로 표시합니다. 위치 권한이 꺼져 있거나 거부되면 김포 구래 기본 좌표로 안전하게 보여 드리고 한 번만 부드럽게 안내합니다. [내가 가는 길] 빠른 입력에 [현재 위치]를 더해 지금 있는 곳을 바로 출발지로 잡을 수 있고, 지도 오른쪽 아래 [현재 위치] 버튼으로 내 위치를 한 번에 볼 수 있습니다. [네, 지금 출발할게요]를 누르면 활성 카드의 리얼 지도와 [물건 가지러 이동 중] 배너가 화면 맨 위에 정확히 걸리도록 스크롤을 직접 계산해 고정합니다. 카드·버튼의 둥근 모서리를 10~12px, 배지를 6~8px로 다듬고, 버튼·제목·카드에 남아 있던 이모지를 전부 걷어내 단색 얇은 선형 아이콘으로 통일했습니다. 시그니처 노랑은 로고·픽 출발 FAB·핵심 CTA·진행선에만 쓰고 [담기]·[출금하기]·배지·탭 표시는 순백 + 1px 선 + 딥블랙으로 정리해 노랑 면적을 절반으로 줄였습니다. 상단 기본 문구 [내 닉네임]은 [로그인]으로 바꾸고 닉네임을 정하면 그 이름이 뜨며, 내 정보의 P pay·수익은 실제 값으로만 채우고 예시 기록 안내 1줄을 답니다. 약관에서 판매하지 않는 월정액 요금 조항을 정리했습니다." },
+b: "휴대폰의 실제 GPS를 받아 픽존 지도에 내 위치를 파란 점으로 표시합니다. 위치 권한이 꺼져 있거나…" },
 { t: "v4.5.25 업데이트 · 업계 1등 리얼 지도·은행급 숫자·전버튼 검증", d: "2026.12.09", n: false,
-b: "픽 올리기 첫 화면을 대표 호출 앱처럼 [출발 → 도착] 큼직한 위아래 2단 주소 박스로 바꿨습니다. 김포·검단 예시 목록 대신 카카오 우편번호(키 없이 무료)와 전국 주소 검색이 붙어 도로명·지번·건물명 어디서든 후보가 뜨고, 고르면 상세 주소(동·호수) 칸이 이어집니다. 픽존 지도는 직접 그린 약도를 버리고 Leaflet 리얼 지도로 교체해 실제 도로·아파트·지하철이 보이고 손가락으로 60fps 확대·축소·드래그됩니다. 물건 올리는 사람과 픽러너 모두에게 보이는 금액은 테무식 숫자 굴리기를 걷어내고 순백 카드 위 단단한 검정 고정 숫자로, 완료 화면도 검정 판·게임 팝업 대신 순백 시트 + 노랑 체크 + [8,900원 정산 예정]으로 바꿨습니다. 픽 출발!을 누르면 내가 가는 길 설정이 접히고 맨 위에 리얼 지도 + 깜빡이는 진행 점 + [물건 가지러 이동 중 · 출발지 (약 N분)]이 바로 뜹니다. 내 코스는 탭 바 위 딥블랙 플로팅 바로, 알림은 슬림 딥블랙 알약으로, 화면 배경의 연노랑·파스텔은 걷어내 90% 무채색 도화지로 정리했습니다. 말풍선만 뜨던 껍데기 버튼과 중복 추천 목록을 정리하고, 푸터 표기를 개인사업자 [픽런 654-05-03925]로 바로잡았습니다. 전 버튼 10회 연속 클릭 스트레스 검증까지 마쳤습니다." },
+b: "픽 올리기 첫 화면을 대표 호출 앱처럼 [출발 → 도착] 큼직한 위아래 2단 주소 박스로 바꿨습니다.…" },
 { t: "v4.5.24 업데이트 · 진행 다이어트·정산 강조·럭셔리 완료·고마움 개선", d: "2026.12.09", n: false,
-b: "진행 중 카드 아래에 중복으로 붙어 있던 채팅 패널·빠른 멘트·진행 단계·지연 고지·또 하나의 검정 버튼을 걷어내고, 한 화면에 [내 도착 예정 + 큰 정산 금액 + 큰 노란 사진 버튼 + 1·2·3 목록 + 작은 채팅 버튼]만 남겼어요. 정산 예정금은 딥블랙 판 위 시그니처 노랑 큰 숫자(+24,920원)로 키워 0.4초 카운트업으로 올라갑니다. 상단에는 [1번 도착 예정 18:34]와 [전체 3건 약 11분]을 나눠 적어 어느 기준 시간인지 바로 보이고, [출발할까요?] 확인 시트에는 점선 경로 오른쪽이 잘리지 않게 고친 뒤 [중간 경유 1. 구래동 → 2. 불로동/원당동 → 3. 사우동/풍무동] 1줄을 더했어요. 무료 매칭 취소는 물건을 집기 전(step 0)에만 보이고, 사진을 찍고 출발하면 숨겨지며 서버도 같은 기준으로 막습니다. 완료 순간의 알록달록 색종이 폭죽은 걷어내고 시그니처 노랑·딥 블랙 원형 체크 드로잉 + 은은한 골드 링 1회 + 정산 금액 카운트업 + 묵직한 진동 + 맑은 띠딩~ 완료음으로 마무리해요. [고마움 남기기]는 누구·무슨 물건(닉네임 · 물품명 · 경로)인지 골라서 남길 수 있고, 남기면 상대 신뢰 점수가 올라갑니다." },
+b: "진행 중 카드 아래에 중복으로 붙어 있던 채팅 패널·빠른 멘트·진행 단계·지연 고지·또 하나의 검정…" },
 { t: "v4.5.23 업데이트 · 다건 카메라·실시간 도착 링크·보안 잠금", d: "2026.12.09", n: false,
 b: "진행 중 카드에서 [물건 사진 찍고 출발]을 누르면 경고만 뜼던 문제를 고쳐, 누르는 순간 카메라·사진첩이 바로 열리고 한 장을 고르면 업로드와 단계 전환이 한 번에 끝납니다. 1·2·3 다건 코스는 맨 위 버튼에 [1번 · 물품명]을 밝혀 보여 주고, 각 줄에도 [사진]·[✓ 완료] 버튼을 두어 지금 들른 곳에서 바로 찍을 수 있어요. 매칭 직후 요청자 화면에는 [물건 가지러 오고 있어요]와 도착 예정 시각이 즉시 뜨고, 사진을 찍으면 [물건 받아 출발했어요]로 바뀝니다. 요청자 카드 맨 위에는 [받는 분께 실시간 도착 링크 보내기]를 두어 1초에 복사하고 카톡·문자에 바로 붙여넣을 수 있어요. 연락 방식은 [조용히 문 앞(연락 없이 사진만)]을 추가했고, 서버·API 단계 검증과 보안 헤더·쿠키 잠금, 사진 확장자·용량 검사를 강화했습니다. 상단 ’전국 오픈’ 배지는 겉어냈습니다." },
 { t: "v4.5.22 업데이트 · 대기업 시그니처 25대 (선명도·직관·손맛)", d: "2026.12.09", n: false,
 b: "상하단 바의 뿌연 블러를 걷어내고 순백·연회색 바탕에 딥블랙과 시그니처 노랑으로 대비를 세웠어요. 1·2·3 번호와 [픽 출발!]은 쨍한 노랑 단추로, [+ 담기]는 누르는 단추로 바꾸고 담기면 딥블랙 [✓ 담김]으로 갈립니다. 하단 5탭은 노란 둥근 네모가 0.15초에 미끄러지고, 채팅 목록은 원형 프로필·안 읽음 배지·말풍선 미리보기로 진짜 채팅방처럼 정리했어요. 진행 중 카드는 맨 위에 상태·진행률·가장 큰 [출발 사진 1장 찍고 이동 시작] 버튼을 고정하고 회색 안내 줄은 [정산·안내 보기]로 접었습니다. 스탬프는 회차 숫자와 원형 도장으로 다시 그리고 보상을 [2시간 집중 우선 매칭권 + 황금 픽러너 배지]로 바꿨으며, [지금 켜기]를 누른 시점부터 딱 2시간만 유지돼요. 친구추천은 첫 화면 1줄 배너·전용 공유 시트로 옮기고, 친구가 ?invite= 링크로 들어오면 코드 입력 없이 자동 연결되어 첫 픽 완료 순간 둘 다 [안심이용료 500원 무료 + 2시간 우선 매칭권]을 받습니다. 로그인은 카카오 1초 + 네이버·구글·Apple 원형 + 휴대폰 번호로 정리했어요." },
 { t: "v4.5.21 업데이트 · 목소리 끄기·지도 줌·오프닝 0.8초·카드 담기·일상 문구", d: "2026.12.09", n: false,
-b: "버튼·수락·출발 때 나던 기계음 대신 맑은 띠딩~ 소리와 10ms 톡으로 바꾸고, 오프닝 로고는 0.8초 또렷이 보여 준 뒤 0.25초 →로 빠집니다. 픽존 지도는 두 손가락 핀치·드래그·+/- 버튼으로 확대·축소되고, 지금 뜬 픽 카드에서 [+ 담기]↔[담김 ✓]를 1초에 토글하며 [AI 최적 순서]가 동선을 정리해요. 이동 문구는 일상 전체(가는 길)로 넓혔고, 전화번호·카톡 ID·계좌번호·알바/광고·담배/주류는 등록 전에 막아요. 채팅은 [+]로 사진을 바로 보내고 [마이크]로 말해 쓸 수 있으며, 대화 목록은 [전체·안 읽음·진행 중]으로 1초에 골라 보고 고마움 남길 픽은 띠에서 바로 후기를 남겨요." },
+b: "버튼·수락·출발 때 나던 기계음 대신 맑은 띠딩~ 소리와 10ms 톡으로 바꾸고, 오프닝 로고는 0.…" },
 { t: "v4.5.19 업데이트 · 이동수단·출발확인·마감 수정", d: "2026.12.09", n: false,
-b: "도보·자전거·차량과 [내가 가는 길만]을 첫 화면에서 바로 누를 수 있게 꺼내고, 출발 확인 시트에서도 이동 수단을 마지막으로 확인·변경할 수 있어요. 상단은 전국 오픈으로 맞추고 [바로 요청] 버튼 정렬과 빈 캡처 칸도 다듬었습니다." },
+b: "도보·자전거·차량과 [내가 가는 길만]을 첫 화면에서 바로 누를 수 있게 꺼내고, 출발 확인 시트에서…" },
 { t: "v4.5.18 업데이트 · 확인시트·스르륵 모션·역제안", d: "2026.12.09", n: false,
-b: "픽 출발 전 1초 확인 시트, 대기업식 0.22초 시트 모션,  내가 가는 길 공개(오늘만),  단골 3분 우선 알림,  내 길 +3분 칩, 보통 3분 연결 아코디언을 담았어요." },
+b: "픽 출발 전 1초 확인 시트, 대기업식 0.22초 시트 모션,  내가 가는 길 공개(오늘만),  단골…" },
 { t: "v4.5.17 업데이트 · 비·눈 오는 날 선택 팁", d: "2026.12.09", n: false,
-b: "비·눈 젖음 방지 체크나 우천·눈 날씨 모드에서 +500원·+1,000원 팁을 1탭으로 얹을 수 있어요. 강제 할증이 아니고, 안 얹어도 기본 심부름비 그대로 등록됩니다." },
+b: "비·눈 젖음 방지 체크나 우천·눈 날씨 모드에서 +500원·+1,000원 팁을 1탭으로 얹을 수 있어…" },
 { t: "신뢰 점수 30일 회복형 제재 안내", d: "2026.12.08", n: true,
 b: "지각·단순 취소는 신뢰 점수 점수로 안내하고 30일 무사고면 회복돼요. 사기·불법물품·무단 개봉·성희롱만 즉시 영구 정지입니다." },
 { t: "P pay 정산 정책", d: "2026.12.07", n: false,
@@ -12752,32 +12833,45 @@ else if (ch === "억") { section += num; total += (section || 1) * 100000000; se
 }
 return total + section + num;
 }
+/* v4.5.182 P0-1 — 금액 후보를 모두 모으고 '심부름비 범위(<= max_errand_price)'에 드는 금액만 심부름비로 잡습니다.
+   '현금 50만원 봉투 3900원' → 50만원(물건값)은 건너뛰고 3900원을 채택(500,500원 생성 0건). */
+function prMoneyCands182(s) {
+const out = [];
+let m;
+const reMan = /(\d+(?:\.\d+)?)\s*만(?:\s*(\d+(?:\.\d+)?)\s*천?)?\s*원?/g;
+while ((m = reMan.exec(s))) out.push({ i: m.index, n: m[0].length, v: Math.floor(Number(m[1]) * 10000 + Number(m[2] || 0) * 1000) });
+const reWon = /(?<![\d.,가-힣])((?:\d[\d,.]*|[영공일이삼사오육칠팔구십백천만억])+)\s*원/g;
+while ((m = reWon.exec(s))) {
+const g0 = m[1];
+if (!/\d/.test(g0) && !/[천만백십]/.test(g0)) continue;
+const v = prKorAmount(g0);
+if (v > 0) out.push({ i: m.index, n: m[0].length, v: v });
+}
+const reCheon = /(?<![\d.])(\d+(?:\.\d+)?)\s*천\s*원/g;
+while ((m = reCheon.exec(s))) out.push({ i: m.index, n: m[0].length, v: Math.floor(Number(m[1]) * 1000) });
+out.sort((a, b) => a.i - b.i || b.n - a.n);
+const picked = [];
+for (const c of out) { if (picked.some(p => c.i < p.i + p.n && p.i < c.i + c.n)) continue; picked.push(c); }
+return picked;
+}
 function prParsePrice(text) {
 const s = String(text || "");
-const PART = "(?:\\s*(?:이에용|이에요|입니다|예요|에요|이요|에서|으로|까지|부터|쯤|정도|에|로|도|만|요))?";
-let m = s.match(new RegExp("(\\d+(?:\\.\\d+)?)\\s*만(?:\\s*(\\d+(?:\\.\\d+)?)\\s*천?)?\\s*원?" + PART));
-if (m) {
-const n = Math.floor(Number(m[1]) * 10000 + Number(m[2] || 0) * 1000);
-if (n >= 1000) return { price: n, rest: s.replace(m[0], " ").replace(/\s+/g, " ").trim() };
+const max = prMaxPrice182();
+const picked = prMoneyCands182(s);
+const ok = picked.find(c => c.v >= 1000 && c.v <= max);
+if (ok) return { price: ok.v, rest: (s.slice(0, ok.i) + " " + s.slice(ok.i + ok.n)).replace(/\s+/g, " ").trim() };
+if (picked.length) {
+const c = picked[0];
+return { price: 0, overMax: c.v > max, overAmount: c.v > max ? c.v : 0,
+rest: (s.slice(0, c.i) + " " + s.slice(c.i + c.n)).replace(/\s+/g, " ").trim() };
 }
-m = s.match(new RegExp("((?:[\\d,.]+|[영공일이삼사오육칠팔구십백천만억])+)\\s*원" + PART + "(?![가-힣])"));
-if (m) {
-const g0 = m[1];
-if (/\d/.test(g0) || /[천만백십]/.test(g0)) {
-const n = prKorAmount(g0);
-if (n >= 1000) return { price: n, rest: s.replace(m[0], " ").replace(/\s+/g, " ").trim() };
-}
-}
-m = s.match(/(?:^|\s)(\d+)\s*천(?:원)?(?:\s|$)/);
-if (m) return { price: Number(m[1]) * 1000, rest: s.replace(m[0], " ").replace(/\s+/g, " ").trim() };
-m = s.match(/(?:^|\s)(\d{4,6})(?:\s|$)/);
-if (m) return { price: Number(m[1]), rest: s.replace(m[0], " ").replace(/\s+/g, " ").trim() };
 return { price: 0, rest: s };
 }
 const PR_ITEM_WORDS = ["노트북 충전기", "휴대폰 충전기", "서류 봉투", "꽃다발", "케이크", "도시락", "차키", "교과서", "색연필", "스케치북", "바지", "서류", "우유", "빵", "약", "옷", "책", "택배", "상자", "박스", "커피", "꽃", "신발", "가방", "문구", "열쇠", "우산", "화분", "선물", "장보기", "준비물"];
 function prFindItem(s) {
 const t = String(s || "");
-for (const w of PR_ITEM_WORDS) { if (t.indexOf(w) >= 0) return w; }
+const tc = t.replace(/\s+/g, "");
+for (const w of PR_ITEM_WORDS) { if (tc.indexOf(w.replace(/\s+/g, "")) >= 0) return w; }
 return "";
 }
 function prStripVerbs(s) {
@@ -12786,13 +12880,53 @@ return String(s || "").replace(/\s*(?:부탁드립니다|부탁합니다|부탁�
 function prStripItemFromPlace(s) {
 return String(s || "").split(/\s+/).filter(t => t && t !== prFindItem(t)).join(" ").trim();
 }
+const PR_BANNED182 = ["현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표", "신분증", "담배", "주류", "의약품", "처방약", "마약", "흉기"];
+function prBannedHit182(text) {
+let t = String(text || "").replace(/\s+/g, "");
+if (t.indexOf("현금영수증") >= 0) t = t.replace(/현금영수증/g, "");
+for (const w of PR_BANNED182) { if (t.indexOf(w) >= 0) return w; }
+return "";
+}
+function prCleanToLoc182(v) {
+let t = String(v || "").replace(/\s+/g, " ").trim();
+if (!t) return t;
+let cut = -1;
+["까지", "현금", "귀금속", "신분증", "수표", "담배", "주류", "의약품", "봉투", "서류봉투"].forEach(function (w) {
+const i = t.indexOf(w);
+if (i >= 2 && (cut < 0 || i < cut)) cut = i;
+});
+const am = t.match(/\d[\d,.]*\s*(?:만\s*)?원/);
+if (am && am.index >= 2 && (cut < 0 || am.index < cut)) cut = am.index;
+if (cut > 0) {
+const head = t.slice(0, cut).trim();
+if (head.length >= 2 && (PR_PLACE_SUF.test(head.split(" ").slice(-1)[0] || "") || /(동|역|로|길|리|구)$/.test(head))) t = head;
+}
+return t.slice(0, 40).trim();
+}
+window.prBannedHit182 = prBannedHit182;
+window.prCleanToLoc182 = prCleanToLoc182;
 function voiceParseLocal(text) {
 const raw = String(text || "").replace(/\s+/g, " ").trim();
 const out = { from_loc: "", to_loc: "", item: "", mode: "", level_carry: 0, transcript: raw };
 if (!raw) return out;
+const ban = prBannedHit182(raw);
+if (ban) { out.blocked = true; out.blocked_reason = "banned_item"; out.keywords = [ban]; }
 const pr = prParsePrice(raw);
 if (pr.price) out.price = pr.price;
+if (pr.overMax) { out.price_over_max = pr.overAmount; out.price_warning = "심부름비는 최대 " + prMaxPriceLabel182() + "원까지예요. 금액을 다시 확인해 주세요."; }
 let work = String(pr.rest || raw).replace(/\s+/g, " ").trim();
+/* 남은 물건값 표현('현금 50만원')은 주소·물건에서 걷어 냅니다(금액 오인 방지) */
+work = work.replace(/[\d,.]+\s*만\s*원?/g, " ").replace(/[\d,.]+\s*원/g, " ").replace(/\s+/g, " ").trim();
+/* 희망시간 — '오늘 저녁 7시까지' → when, 주소·물건 문장에서는 제거 */
+const wm = raw.match(/(오늘|내일|모레)?\s*(오전|오후|아침|점심|저녁|밤)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?\s*까지/);
+if (wm) {
+const day = wm[1] || "오늘"; const ap = wm[2] || ""; let h = Number(wm[3]); const mi = Number(wm[4] || 0);
+if ((ap === "오전" || ap === "아침") && h === 12) h = 0;
+else if ((ap === "오후" || ap === "점심" || ap === "저녁" || ap === "밤") && h < 12) h += 12;
+else if (!ap && h >= 1 && h <= 7) h += 12;
+out.when = day + " " + String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0") + "까지";
+work = work.replace(/(오늘|내일|모레)?\s*(?:오전|오후|아침|점심|저녁|밤)?\s*\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?\s*까지/g, " ").replace(/\s+/g, " ").trim();
+}
 work = work.replace(/\s*(?:→|->)\s*/g, " 에서 ");
 work = work.replace(/^(픽런아|픽런|저기|혹시)\s*/, "").trim();
 work = work.replace(/\s*(?:부탁해요|부탁드려요|부탁해|부탁|해주세요|해줘|해 줘|보내줘|보내 줘|전달해줘|전달해 줘|갖다줘|갖다 줘|주세요)$/g, "").trim();
@@ -12834,6 +12968,7 @@ tail = rest;
 }
 }
 toPart = prStripVerbs(toPart.replace(/\s*(?:까지|로|으로|에)\s*$/, "").trim());
+toPart = prCleanToLoc182(toPart);
 if (toPart && PR_PLACE_SUF.test(toPart.split(" ").slice(-1)[0] || "")) out.to_loc = toPart.slice(0, 40);
 else tail = (toPart + " " + tail).trim();
 tail = prStripVerbs(tail.replace(/^\s*(까지|로|으로|에서|부터|에)\s*/, "").replace(/\s{2,}/g, " ").trim());
@@ -13557,13 +13692,13 @@ pickSpeed(when.indexOf("지금") >= 0 ? "normal" : "daylong");
 }
 const v598given = !!(p.price_from_text && Number(p.price) > 0);
 if (v598given) {
-selectedPrice = Math.max(0, Math.min(500000, Math.round(Number(p.price) || 0)));
+selectedPrice = Math.max(0, Math.min(prMaxPrice182(), Math.round(Number(p.price) || 0)));
 } else {
 const minF = minFeeJs(selectedWeightKg, selectedLarge, selectedTwo, currentDistanceBand());
 let recoF = 0;
 try { recoF = (typeof recoFeeJs === "function") ? Number(recoFeeJs(selectedWeightKg, selectedLarge, selectedTwo, currentDistanceBand(), peopleNeeded)) : 0; } catch (e) { recoF = 0; }
 const want = Math.max(3000, Number(p.price) || 0, minF, recoF || 0);
-selectedPrice = Math.min(500000, want);
+selectedPrice = Math.min(prMaxPrice182(), want);
 }
 const pin = document.getElementById("req-price");
 if (pin) {
@@ -13905,13 +14040,13 @@ const sl = document.getElementById("bp-slider");
 if (sl) sl.classList.toggle("grab", !!on);
 }
 function onBoundarySlider(v) {
-boundaryRadius = Math.max(200, Math.min(5000, Number(v) || 300));
+boundaryRadius = Math.max(200, Math.min(2000, Number(v) || 300));
 boundaryRadius = Math.round(boundaryRadius / 100) * 100;
 setText("bp-label", boundaryLabel(boundaryRadius));
-setText("bp-val", `200m ─ 5km · 지금 ${boundaryLabel(boundaryRadius)}`);
+setText("bp-val", `200m ─ 2km · 지금 ${boundaryLabel(boundaryRadius)}`);
 const sl = document.getElementById("bp-slider");
 if (sl) {
-const pct = ((boundaryRadius - 200) / (5000 - 200)) * 100;
+const pct = ((boundaryRadius - 200) / (2000 - 200)) * 100;
 sl.style.setProperty("--bp-fill", Math.max(0, Math.min(100, pct)).toFixed(2) + "%");
 }
 let near = 0;
@@ -14039,7 +14174,8 @@ if (res.ok && d.card) renderCardRow(d.card);
 }
 let inviteLink = "";
 let pendingInviteCode = "";
-const INVITE_REWARD_TEXT = "안심이용료 3회 무료(총 1,500원)";
+/* v4.5.182 L-2 — 친구초대 보상 문구는 config/policy.json 단일 원본 */
+const INVITE_REWARD_TEXT = (window.PR_POLICY && window.PR_POLICY.invite_reward_text) || "안심이용료 500원 무료 쿠폰 3매(총 1,500원)";
 function openInviteQuick() {
 if (!prLoggedIn69()) { try { openAuthModal(); } catch (e) {} return; }
 openInviteModal();
@@ -14099,10 +14235,23 @@ copyText(inviteShareText());
     showToast("공유 문구를 복사했어요 · 메신저에 붙여넣기", "honey");
 }
 let kakaoSdk172 = null;
+/* v4.5.182 P0-15 — Kakao.init 에는 숫자 앱 ID가 아니라 서버가 내려준 실제 JavaScript 키(PR_KAKAO_KEY)를 넣습니다.
+   키가 없으면 SDK 초기화를 시도하지 않고 false → 클립보드 복사/기본 공유 시트로 안전하게 폴백합니다. */
+function kakaoJsKey182() {
+try { return String(window.PR_KAKAO_KEY || "").trim(); } catch (e) { return ""; }
+}
+function kakaoInit182() {
+var key = kakaoJsKey182();
+if (!key) return false;
+try {
+if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(key);
+return !!(window.Kakao && window.Kakao.Share);
+} catch (e) { return false; }
+}
 function loadKakaoSdk172() {
+if (!kakaoJsKey182()) return Promise.resolve(false);
 if (window.Kakao && window.Kakao.Share) {
-try { if (!window.Kakao.isInitialized()) window.Kakao.init("1687855"); } catch (e) {}
-return Promise.resolve(true);
+return Promise.resolve(kakaoInit182());
 }
 if (kakaoSdk172) return kakaoSdk172;
 kakaoSdk172 = new Promise(function (resolve) {
@@ -14113,14 +14262,11 @@ const sc = document.createElement("script");
 sc.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
 sc.async = true;
 sc.onload = function () {
-try {
-if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init("1687855");
-fin(!!(window.Kakao && window.Kakao.Share));
-} catch (e) { fin(false); }
+try { fin(kakaoInit182()); } catch (e) { fin(false); }
 };
 sc.onerror = function () { fin(false); };
 (document.head || document.documentElement).appendChild(sc);
-setTimeout(function () { fin(!!(window.Kakao && window.Kakao.Share)); }, 4000);
+setTimeout(function () { fin(!!(window.Kakao && window.Kakao.Share && kakaoInit182())); }, 4000);
 } catch (e) { fin(false); }
 });
 return kakaoSdk172;
@@ -14129,7 +14275,9 @@ function shareInviteKakao() {
 if (!inviteLink) { createInvite(); return; }
 const fallback = function () {
 copyText(inviteShareText());
-setText("invite-status", "카카오톡 공유를 열 수 없어 초대 문구를 복사했어요 · 카톡에 붙여넣기만 하면 돼요");
+setText("invite-status", kakaoJsKey182()
+? "카카오톡 공유를 열 수 없어 초대 문구를 복사했어요 · 카톡에 붙여넣기만 하면 돼요"
+: "카카오 공유 키가 아직 설정되지 않아 초대 문구를 복사했어요 · 카톡에 붙여넣어 주세요");
       showToast("초대 문구를 복사했어요 · 카카오톡에 붙여넣어 주세요", "honey");
 };
 loadKakaoSdk172().then(function (ok) {
@@ -14203,8 +14351,8 @@ const banner = document.getElementById("ref-banner");
 const title = document.getElementById("ref-banner-title");
 const sub = document.getElementById("ref-banner-sub");
 if (banner) banner.classList.add("invited");
-if (title) title.textContent = `${name}님이 초대했어요 · 안심이용료 3회 무료`;
-if (sub) sub.innerHTML = `첫 픽을 완료하면 <b>둘 다</b> 안심이용료 3회 무료(총 1,500원)`;
+if (title) title.textContent = `${name}님이 초대했어요 · ${INVITE_REWARD_TEXT}`;
+if (sub) sub.innerHTML = `첫 픽을 완료하면 <b>둘 다</b> ${esc(INVITE_REWARD_TEXT)}`;
 const badge = document.getElementById("auth-invite");
 const txt = document.getElementById("auth-invite-text");
 if (badge) badge.classList.remove("hidden");
@@ -14274,7 +14422,7 @@ if (res.ok && d.invites && d.invites.length) {
 const i = d.invites[0];
 if (!inviteLink) setInviteLink(inviteUrl(i.code));
 setText("invite-status", i.reward_given
-? "보상 지급 완료 · 둘 다 안심이용료 3회 무료(총 1,500원)를 받았어요"
+? "보상 지급 완료 · 둘 다 " + INVITE_REWARD_TEXT + "를 받았어요"
 : "초대 0명 · 링크를 보내고 친구의 첫 픽을 기다리는 중이에요");
 }
 } catch (e) {  }
@@ -14425,9 +14573,7 @@ let msg;
 if (inapp) {
 msg = inapp + " 안에서는 위치가 잡히지 않아요 · " + (prIsIOS() ? "오른쪽 위 ⋯에서 ‘Safari로 열기’" : "오른쪽 위 ⋮에서 ‘브라우저로 열기’") + " 후 [내 위치]를 다시 눌러 주세요";
 } else if (code === 1 || PR_GPS.state === "denied") {
-msg = prIsIOS()
-? "위치 권한이 꺼져 있어요 · 아이폰 설정 > 개인정보 보호 및 보안 > 위치 서비스에서 이 앱을 켜고 [내 위치]를 다시 눌러 주세요"
-: "위치 권한이 꺼져 있어요 · 휴대폰 설정 > 앱 > 이 앱 > 권한에서 위치를 '허용'으로 바꾸고 [내 위치]를 다시 눌러 주세요";
+msg = "위치 권한이 꺼져 있어요 · 설정 > 앱 > 픽런 > 권한 > 위치";
 } else if (code === 3) {
 msg = "위치를 찾는 데 시간이 걸려요 · 잠시 뒤 [내 위치]를 다시 눌러 주세요 (실내에서는 창가에서)";
 } else if (PR_GPS.state === "unsupported") {
@@ -16443,13 +16589,15 @@ if (box) Array.prototype.slice.call(box.querySelectorAll(".gp68-chip")).forEach(
 gp68Sync();
 }
 function gp68Sync() {
-/* v4.5.181 P0-3 — 기프트픽도 심부름비 + 안심이용료 500원 = 총액을 분명히 */
+/* v4.5.182 P0-3 — 기프트픽도 심부름비 + 안심이용료 500원 = 총액을 분명히 */
 var gpFee = Number(GP68.price || 0);
 var gpTotal = gpFee + 500;
 var go = document.getElementById("gp68-go");
 if (go) go.textContent = "기프트픽 올리기 · " + gpTotal.toLocaleString() + "원";
 var gt = document.getElementById("gp68-total");
 if (gt) gt.textContent = "심부름비 " + gpFee.toLocaleString() + "원 + 안심이용료 500원 = 총 " + gpTotal.toLocaleString() + "원";
+var _cs182 = document.getElementById("gp182-consent");
+if (_cs182 && _cs182.checked) { var _csl182 = document.querySelector(".gp182-consent"); if (_csl182) _csl182.classList.remove("invalid"); }
 var btn = document.getElementById("gp68-addr-btn");
 var to = (document.getElementById("req-to") || {}).value || "";
 if (btn) {
@@ -16494,6 +16642,13 @@ gp68Toast((_g172.pubPending && !_g172.pubConfirmed)
 return;
 }
 if (!_g172.coupon || !_g172.coupon.token) { gp68Toast("쿠폰·바코드 정보를 먼저 입력해 주세요", "alert"); try { window.gp172OpenCouponFlow(); } catch (e0) {} return; }
+/* v4.5.182 P0-3/P0-14 — 기프트픽도 필수 동의(체크박스) 없이는 제출 버튼이 막힙니다 */
+var _cst182 = document.getElementById("gp182-consent");
+if (!_cst182 || !_cst182.checked) {
+var _cl = document.querySelector(".gp182-consent"); if (_cl) { _cl.classList.add("invalid"); if (_cl.scrollIntoView) { try { _cl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e1) {} } }
+gp68Toast("아래 필수 동의를 체크해야 기프트픽을 올릴 수 있어요", "alert");
+return;
+}
 var go = document.getElementById("gp68-go");
 if (go) { go.disabled = true; }
 try {
@@ -16508,8 +16663,15 @@ category: "gift", pack: "미개봉 그대로", weight: "한 손(1kg↓)", weight
 mode: "기프트픽(미개봉 안심 전달) · 픽런페이",
 price: Number(GP68.price) || 4900,
 urgent: false, people_needed: 1, near_m: 0, speed: "normal", deadline: "",
-living_type: "", level_carry: 0, photo: _g172.pubData || null, gift_token: _g172.coupon.token, prepaid_ok: true, high_value_ok: true,
-voice_input: false, flash: false, contact_mode: "", waterproof: true, pay_method: "신용·체크카드"
+living_type: "", level_carry: 0, photo: _g172.pubData || null, gift_token: _g172.coupon.token,
+/* v4.5.182 P0-14 — 하드코딩 제거: 기프트픽 시트에서 확인한 실제 값만 */
+prepaid_ok: !!(document.getElementById("gp182-consent") && document.getElementById("gp182-consent").checked),
+high_value_ok: !!(document.getElementById("gp182-consent") && document.getElementById("gp182-consent").checked),
+voice_input: false, flash: false, contact_mode: "",
+waterproof: !!(document.getElementById("gp68-envelope") && document.getElementById("gp68-envelope").checked),
+pay_method: "신용·체크카드",
+/* v4.5.182 P0-13 — 결제 검증: 베타는 결제 없음(청구 없음) 명시 */
+beta_trial: true
 })
 });
 var d = await res.json();
@@ -21269,7 +21431,7 @@ return r;
 function boot70() {
 try {
 var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.181") + " · 캐시 pickrun-shell-v181";
+if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.182") + " · 캐시 pickrun-shell-v182";
     } catch (e) {}
 ensureRoute();
 try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -21576,9 +21738,12 @@ html += '<div class="af75-sec">최근 주소</div>';
 recents.forEach(function (a) {
 var on = cur && String(a).trim() === cur;
 var idx = rows.push({ name: String(a), addr: String(a), recent: true, icon: "clock" }) - 1;
+var _dt182b = "";
+try { if (typeof window.prRecentDate182 === "function") _dt182b = window.prRecentDate182(a); } catch (e0) {}
 html += '<div class="af75-row' + (on ? " on" : "") + '" role="option" tabindex="0" onclick="af75PickRow(' + idx + ')">' +
 '<span class="af75-row-i">' + AF_ICON.clock + '</span>' +
 '<span class="af75-row-b"><span class="af75-row-t">' + esc75(a) + '</span></span>' +
+(_dt182b ? '<span class="pr-rec-date">' + esc75(_dt182b) + '</span>' : '') +
 '</div>';
 });
 }
@@ -21743,14 +21908,19 @@ var html = (AF.__v142Note ? '<div class="v142-pnote">' + esc75(AF.__v142Note) + 
 var road = String(c.road || c.addr || "");
 var isRoad = /(로|길)\s*\d|번길|대로\s*\d/.test(road);
 var kindTxt = String(c.kind || "").trim();
+var _hl182 = (typeof window.prHl182 === "function") ? window.prHl182 : function (t) { return esc75(t); };
+var badgeTxt = (kindTxt && kindTxt !== "kakao") ? kindTxt : (isRoad ? "도로명" : "지번");
 var badge = isRoad ? '<span class="af75-badge">도로명</span>'
 : (kindTxt && kindTxt !== "kakao" ? '<span class="af75-badge jibun">' + esc75(kindTxt) + '</span>'
 : '<span class="af75-badge jibun">지번</span>');
-var sub = road && road !== c.name ? badge + esc75(road) : (kindTxt && kindTxt !== "kakao" ? badge : "");
+var sub = road && road !== c.name ? badge + _hl182(road, q) : (kindTxt && kindTxt !== "kakao" ? badge : "");
+/* v4.5.182 P0-20 — 오른쪽 2줄(위 업종·도로명/지번 · 아래 거리) 우측 정렬 · 힘 빼기 #8B95A1 */
+var meta = '<span class="af75-meta182"><em class="pr-meta-cat">' + esc75(badgeTxt) + '</em>' +
+(c.dist ? '<span class="pr-meta-dist">' + esc75(c.dist) + '</span>' : '') + '</span>';
 return '<div class="af75-row" role="option" tabindex="0" onclick="af75PickRow(' + i + ')">' +
 '<span class="af75-row-i">' + AF_ICON.pin + '</span>' +
-'<span class="af75-row-b"><span class="af75-row-t"><b>' + esc75(c.name) + '</b>' + (c.dist ? ' <span class="af75-row-a">' + esc75(c.dist) + '</span>' : '') + '</span>' +
-'<span class="af75-row-a">' + sub + '</span></span></div>';
+'<span class="af75-row-b"><span class="af75-row-t"><b>' + _hl182(c.name, q) + '</b></span>' +
+'<span class="af75-row-a">' + sub + '</span></span>' + meta + '</div>';
 }).join("");
 box.innerHTML = html;
 }
@@ -22318,7 +22488,7 @@ if (typeof updatePriceGuide === "function") updatePriceGuide();
 if (typeof paintFields75 === "function") paintFields75();
     } catch (e) {}
 var shortName = name || (function (t) { var a = String(t || "").split(" "); return a.slice(-2).join(" ") || t; })(road);
-try { toast75(shortName + (typeof josaRo === "function" ? josaRo(shortName) : "로") + " " + (AF.target === "rfrom" ? "출발지" : "도착지") + "를 정했어요" + (detailLine ? " · " + detailLine : ""), "arrive"); } catch (eT179) { toast75(shortName + " 주소를 넣었어요", "arrive"); }
+try { toast75(shortName + (typeof josaRo === "function" ? josaRo(shortName) : "로") + " " + ((AF.target === "rfrom" || AF.target === "from") ? "출발지" : "도착지") + "를 정했어요" + (detailLine ? " · " + detailLine : ""), "arrive"); } catch (eT179) { toast75(shortName + " 주소를 넣었어요", "arrive"); }
 try { window.__af75Last = payload; } catch (e) {}
 if (kind === "집" || kind === "회사") {
 try {
@@ -25251,7 +25421,7 @@ sp.parentNode.insertBefore(more, sp.nextSibling);
 var cb = $("req-prepaid");
 if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
 }
-var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45181d", "네이버페이": "/static/banks/naverpay.svg?v=45181d", "토스페이": "/static/banks/tosspay.svg?v=45181d" };
+var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45182", "네이버페이": "/static/banks/naverpay.svg?v=45182", "토스페이": "/static/banks/tosspay.svg?v=45182" };
 function paintPayRow85() {
 var card = q("#w79-step3 #pp-card");
 if (!card) return;
@@ -25261,7 +25431,7 @@ try { sel = (typeof selectedPay !== "undefined") ? selectedPay : ""; } catch (e)
 if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
 if (sb && sb.textContent !== "정식 오픈 후 · 신용·체크카드 1종") sb.textContent = "정식 오픈 후 · 신용·체크카드 1종";
 var badge = card.querySelector(".pp-badge");
-var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45181d";
+var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45182";
 if (badge && badge.getAttribute("data-logo") !== src) {
 badge.setAttribute("data-logo", src);
 badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -25694,9 +25864,9 @@ qa(".v53-payquick .v53-pq").forEach(function (b) {
 var k = b.getAttribute("data-pq");
 var mk = q(".pq-mark", b);
 if (!mk) return;
-var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45181d"
-: k === "naverpay" ? "/static/banks/naverpay.svg?v=45181d"
-: k === "tosspay" ? "/static/banks/tosspay.svg?v=45181d" : "";
+var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45182"
+: k === "naverpay" ? "/static/banks/naverpay.svg?v=45182"
+: k === "tosspay" ? "/static/banks/tosspay.svg?v=45182" : "";
 if (want) {
 if (mk.getAttribute("data-logo") !== want) {
 mk.setAttribute("data-logo", want);
@@ -25711,7 +25881,7 @@ qa("#pp-list .pp-row").forEach(function (row) {
 var k = row.getAttribute("data-key");
 var ico = q(".pp-ico", row);
 if (!ico) return;
-var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45181d") : "";
+var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45182") : "";
 if (!want) return;
 if (ico.getAttribute("data-logo") !== want) {
 ico.setAttribute("data-logo", want);
@@ -25722,8 +25892,8 @@ var pm = q("#pay-modal .pm-ico");
 var cur = $("pp-current-name");
 if (pm && cur) {
 var nm = cur.textContent.trim();
-var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45181d", "네이버페이": "/static/banks/naverpay.svg?v=45181d", "토스페이": "/static/banks/tosspay.svg?v=45181d" };
-var src = map[nm] || "/static/logo.svg?v=45181d";
+var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45182", "네이버페이": "/static/banks/naverpay.svg?v=45182", "토스페이": "/static/banks/tosspay.svg?v=45182" };
+var src = map[nm] || "/static/logo.svg?v=45182";
 if (pm.getAttribute("data-logo") !== src) {
 pm.setAttribute("data-logo", src);
 pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -26877,11 +27047,11 @@ try { selectedWeightKg = f.weight_num; weightMode = "direct"; } catch (e2) {}
       } catch (e) {}
 try {
 if (fare) {
-selectedPrice = Math.max(3400, Math.min(500000, round10(fare.fee)));
+selectedPrice = Math.max(3400, Math.min(prMaxPrice182(), round10(fare.fee)));
 var pin2 = $("req-price"); if (pin2) pin2.value = selectedPrice.toLocaleString();
 } else if (f.price_from_text && f.price) {
 var base = Math.max(3400, Number(f.price) || 3400);
-selectedPrice = Math.max(3400, Math.min(500000, round10(base)));
+selectedPrice = Math.max(3400, Math.min(prMaxPrice182(), round10(base)));
 var pin = $("req-price"); if (pin) pin.value = selectedPrice.toLocaleString();
 }
       } catch (e) {}
@@ -27413,8 +27583,8 @@ if (cb) cb();
 })
 .catch(function () { loadSt[key] = 0; if (cb) cb(); });
 }
-window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45181d", $("terms-core"), cb); };
-window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45181d", $("faq-list"), cb); };
+window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45182", $("terms-core"), cb); };
+window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45182", $("faq-list"), cb); };
 function wrapGlobal(name, before) {
 try {
 var orig = window[name];
@@ -28720,9 +28890,12 @@ var recs = nowRecents91();
 if (recs.length) {
 recs.forEach(function (a, i) {
 var idx = rows.push({ v591: "recent", name: a, addr: a, road: a, quick: true }) - 1;
+var _dt182 = "";
+try { if (typeof window.prRecentDate182 === "function") _dt182 = window.prRecentDate182(a); } catch (e0) {}
 html += '<div class="v591-af-row">' +
 '<span class="v591-af-ico" aria-hidden="true">' + clockSvg91() + '</span>' +
 '<button type="button" class="v591-af-row-main" onclick="af75PickRow(' + idx + ')"><b>' + esc91(a) + '</b></button>' +
+(_dt182 ? '<span class="pr-rec-date">' + esc91(_dt182) + '</span>' : '') +
 '<button type="button" class="v591-af-x" onclick="window.v591RecentDel(' + i + ')" aria-label="최근 기록 삭제">' + xSvg91() + '</button>' +
 '</div>';
 });
@@ -30620,7 +30793,11 @@ history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
 window.prPortonePay = async function (amount) {
 var cfg = null;
 try { cfg = (typeof prPortoneConfig === "function") ? await prPortoneConfig() : null; } catch (e) {}
-if (!cfg || !cfg.configured) return true;
+/* v4.5.182 P0-13 — Fail-Open 제거: 미연동 베타는 '결제 없음 접수'를 명시하고 진행 */
+if (!cfg || !cfg.configured) {
+      try { toast94("결제 연동 준비 중 · 실제 청구 없이 접수돼요", "honey"); } catch (eT) {}
+return { ok: true, trial: true };
+}
 var okSdk = false;
 try { okSdk = (typeof prLoadPortoneSdk === "function") ? await prLoadPortoneSdk() : false; } catch (e) {}
 if (!okSdk) { toast94("결제 모듈 오류 · 잠시 뒤 다시 눌러 주세요", "alert"); return false; }
@@ -30668,7 +30845,7 @@ if (!res.ok || !v || !v.ok || !v.verified) {
 toast94((v && v.error) || "결제 확인에 실패했어요 · 결제금은 자동으로 취소돼요", "alert");
         return false;
 }
-      return true;
+      return { ok: true, payment_id: v.payment_id || resp.paymentId || paymentId };
 } catch (e) {
 toast94("결제 확인 연결 끊김 · 잠시 뒤 다시 눌러 주세요", "alert");
       return false;
@@ -30705,7 +30882,7 @@ cleanupPayUrl94();
 return;
 }
 window.__v594PayResume = { payload: pending.payload };
-try { await postRequest(); } catch (e) {}
+try { await postRequest(false, { ok: true, payment_id: pid }); } catch (e) {}
 } catch (e) { toast94("결제 확인 연결이 끊겼어요", "alert"); }
 cleanupPayUrl94();
 }, 800);
@@ -31642,7 +31819,7 @@ if (d && d > hr) continue;
 try { if (typeof walkReady === "function" && !walkReady(c)) continue; } catch (e) {}
 }
 near++;
-var net = Number(prFinalNet(c)) || 0; /* v4.5.181 P0-1 — 집계도 같은 최종 실수령 */
+var net = Number(prFinalNet(c)) || 0; /* v4.5.182 P0-1 — 집계도 같은 최종 실수령 */
 if (net > best) best = net;
 var onway = false;
 try { onway = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
@@ -34083,14 +34260,20 @@ reserveLabel: window.__prReserveLabel89 || ""
 } catch (e) { d.state = {}; }
 return d;
 }
+/* v4.5.182 P0-5 — 첫 진입 오발동 차단: 실제로 무언가 입력·선택했을 때만 초안으로 칩니다.
+   (기본값: selectedWeightKg 1 · selectedPrice 3400 · peopleNeeded 1 · speed normal 은 '입력'이 아닙니다) */
 function prDraftHasContent128(d) {
 d = d || prDraftSnapshot128();
 var st = d.state || {};
+var priceDigits = String(d["req-price"] || "").replace(/[^0-9]/g, "");
+var wkg = Number(st.selectedWeightKg || 0);
 return !!(String(d["req-from"] || "").trim() || String(d["req-to"] || "").trim() || String(d["req-item"] || "").trim()
 || String(d["req-note"] || "").trim() || String(d["req-from-detail"] || "").trim() || String(d["req-to-detail"] || "").trim()
 || String(d["req-recv"] || "").trim() || String(d["req-gate-code"] || "").trim() || String(d["req-entry-hint"] || "").trim()
-|| Number(st.selectedWeightKg || 0) > 0
-|| st.selectedLarge || st.selectedTwo || Number(st.peopleNeeded || 1) > 1 || st.reserve);
+|| (priceDigits && priceDigits !== "3400")
+|| (wkg > 0 && wkg !== 1)
+|| st.selectedLarge || st.selectedTwo || Number(st.peopleNeeded || 1) > 1 || st.reserve
+|| st.selectedLevelCarry || st.flashPick || (st.speedMode && st.speedMode !== "normal"));
 }
 function prDraftSave128() {
 try {
@@ -34115,7 +34298,7 @@ try {
 DRAFT_FIELDS128.forEach(function (id) { var e = $(id); if (e && d[id] != null) e.value = d[id]; });
 var st = d.state || {};
 try {
-if (st.selectedPrice != null) selectedPrice = Math.max(3400, Math.min(500000, Number(st.selectedPrice) || 3400));
+if (st.selectedPrice != null) selectedPrice = Math.max(3400, Math.min(prMaxPrice182(), Number(st.selectedPrice) || 3400));
 if (st.selectedWeightKg > 0) { selectedWeightKg = Number(st.selectedWeightKg) || 0; weightMode = "direct"; selectedWeight = "직접 입력 " + selectedWeightKg + "kg"; }
 selectedLarge = !!st.selectedLarge; selectedTwo = !!st.selectedTwo;
 peopleNeeded = Math.max(1, Number(st.peopleNeeded) || 1);
@@ -35766,7 +35949,7 @@ var note = nt ? String(nt.value || "").replace(/\s+/g, " ").trim() : "";
 var price = pr ? Number(String(pr.value || "").replace(/[^0-9]/g, "") || 0) : 0;
 if (!item) { showEditErr139("물건 이름을 1자 이상 적어 주세요."); return false; }
 if (price && price < 3400) { showEditErr139("심부름비는 최소 3,400원부터예요."); return false; }
-if (price > 500000) { showEditErr139("심부름비는 최대 500,000원까지예요."); return false; }
+if (price > prMaxPrice182()) { showEditErr139("심부름비는 최대 " + prMaxPriceLabel182() + "원까지예요."); return false; }
 showEditErr139("");
 var btn = $139("v139-ed-save"); if (btn) { btn.disabled = true; }
 try {
@@ -38308,7 +38491,7 @@ function n160(v) { var x = Number(v); return isFinite(x) ? x : 0; }
 function byId(id) { return document.getElementById(id); }
 function myUid160() { try { return String(myUid || ""); } catch (e) { return ""; } }
 function calls160() { try { return allCalls || []; } catch (e) { return []; } }
-function seed160(c) { /* v4.5.181 P0-8 — 서버 demo 플래그 단일 기준 */ try { if (typeof window.isSeed77 === "function") return !!window.isSeed77(c); } catch (e) {} return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
+function seed160(c) { /* v4.5.182 P0-8 — 서버 demo 플래그 단일 기준 */ try { if (typeof window.isSeed77 === "function") return !!window.isSeed77(c); } catch (e) {} return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
 function findCall160(id) {
 var want = String(id || "");
 if (!want) return null;
@@ -39677,7 +39860,7 @@ document.documentElement.setAttribute("data-color-unity", "162");
 (function () {
 "use strict";
 window.__v163 = true;
-window.v163InviteReward = "안심이용료 3회 무료(총 1,500원)";
+window.v163InviteReward = INVITE_REWARD_TEXT;
 function syncV163() {
 try {
 var list = document.getElementById("call-list");
@@ -39707,9 +39890,9 @@ if (window.PR_COLOR_TOKENS_163) window.PR_COLOR_TOKENS_164 = window.PR_COLOR_TOK
 document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
 })();
-/* v4.5.181 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.182 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45181.css 끝의 v4.5.181 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45182.css 끝의 v4.5.182 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
 "use strict";
 window.__v165 = true;
@@ -39740,8 +39923,8 @@ document.body.insertAdjacentHTML("beforeend", `<!-- v4.5.166 환불·출금 안�
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-info"/></svg>환불·출금 안내</div>
     <div class="sheet-sub">정산·출금·환불은 약관 기준대로 처리돼요</div>
     <div class="sheet-body">
-      <div class="v165-guide-row"><b>주 1회 무료 정산</b><span>영업일 기준 순서대로 입금 · 수수료 0원</span></div>
-      <div class="v165-guide-row"><b>1초 즉시 출금</b><span>실비 500원을 뺀 금액이 바로 들어가요</span></div>
+      <div class="v165-guide-row"><b>주 1회 무료 정산</b><span>영업일 기준 순서대로 입금 · 수수료 0원 · 1일 한도 30만 원 · 신규·고액(3만 원↑)은 영업일 3~7일 보류</span></div>
+      <div class="v165-guide-row"><b>1초 즉시 출금</b><span>정식 오픈 전까지 보류(미운영) · 지금은 주 1회 무료 정산만 운영해요</span></div>
       <div class="v165-guide-row"><b>결제 방식</b><span>건별 카드 결제가 기본 · 선불 충전 강제 없음</span></div>
       <div class="v165-guide-row"><b>취소·환불</b><span>수락 전·출발 전 취소는 결제금(심부름비 + 안심이용료 500원) 전액 환불</span></div>
       <div class="v165-guide-row"><b>정산 시점</b><span>수령 확인 후 정산 · 이용 확인증에 기록이 남아요</span></div>
@@ -39773,7 +39956,7 @@ if (ev.key === "Escape") { try { window.v165ClosePlusMenu(); } catch (e) {} }
 });
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.181 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   v4.5.182 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
    (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -39908,7 +40091,7 @@ window.__v166Sending = false;
 };
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.181 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.182 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    (CSS 중심 판: 기존 승인 화면·기능·흐름은 그대로 두고, 바뀐 탭바 높이에 맞춰 탭 알약 위치만 다시 잡습니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -39924,8 +40107,8 @@ window.addEventListener("resize", function () { setTimeout(v167Pill, 80); });
   } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.181 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
-   (곡선·시간은 app.v45181.css 끝의 v4.5.181 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
+   v4.5.182 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
+   (곡선·시간은 app.v45182.css 끝의 v4.5.182 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
 "use strict";
@@ -39938,7 +40121,7 @@ else { setTimeout(v168Pill, 60); setTimeout(v168Pill, 700); }
   } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.181 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
+   v4.5.182 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
    (v160·v161·v162·v85·v151·v595·v118 장식이 서로 지우고 다시 넣던 반복을 끊음 · 색·모션·배치 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -39947,7 +40130,7 @@ try { window.__v169 = true; } catch (e) {}
 try { document.documentElement.setAttribute("data-color-unity", "169"); } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.181 — 픽 상세 시트 스크롤 끊김 수정
+   v4.5.182 — 픽 상세 시트 스크롤 끊김 수정
    (bindSheetSwipe 가 .modal-sheet.scrollTop 대신 터치 지점에서 찾은 실제 스크롤 영역(#call-sheet-body 등)을 판정 ·
     스크롤이 내려가 있으면 닫기 드래그를 시작하지 않음 · 색·모션·배치·문구 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
@@ -39957,7 +40140,7 @@ try { window.__v170 = true; } catch (e) {}
 try { document.documentElement.setAttribute("data-color-unity", "170"); } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.181 — 8대 디테일 개편
+   v4.5.182 — 8대 디테일 개편
    (알림 3단 선택 · 번개픽 배지 폭 · 무문구 12갈래 스피너 · 드롭다운 실크 모션 ·
     상세 마감·신뢰 아이콘 톤 · 탭 스르륵 · 실도로 경로 · 슬림 드롭업)
    ═══════════════════════════════════════════════════════════════════ */
@@ -39972,7 +40155,7 @@ try { window.__v172 = true; } catch (e) {}
 try { document.documentElement.setAttribute("data-color-unity", "172"); } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.181 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
+   v4.5.182 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
    ③ 바텀 시트 종료 뒤 transform:none · will-change:auto ④ + 시트 열림 완료 정리
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -40120,7 +40303,7 @@ try { if (typeof buzz === "function") buzz(18); } catch (e) {}
 return;
 }
 if (!res || !res.ok) {
-/* v4.5.181 P0-6 — 자동 인식을 지원하지 않거나 확인하지 못한 브라우저: 무경고 통과 금지.
+/* v4.5.182 P0-6 — 자동 인식을 지원하지 않거나 확인하지 못한 브라우저: 무경고 통과 금지.
              사용자가 '바코드가 없는 앞면 사진임을 확인했어요'를 체크해야 대표 사진으로 등록됩니다. */
 G.pubPending = dataUrl;
 G.pubConfirmed = false;
@@ -40915,7 +41098,7 @@ var cs = getComputedStyle(e);
 if (cs.display === "none" || cs.visibility === "hidden") continue;
 var _n180ox = parseFloat(e.style.getPropertyValue("--pp-ox")) || 0, _n180oy = parseFloat(e.style.getPropertyValue("--pp-oy")) || 0;
 var ax = r.left + r.width / 2 - _n180ox;
-var ay = r.bottom - _n180oy;  /* v4.5.181 시그니처 물방울 핀 — 꼬리 끝(아래 중앙)이 경로 끝점 · 회피 이동분(--pp-ox/oy) 보정 */
+var ay = r.bottom - _n180oy;  /* v4.5.182 시그니처 물방울 핀 — 꼬리 끝(아래 중앙)이 경로 끝점 · 회피 이동분(--pp-ox/oy) 보정 */
 var d = Math.sqrt((ax - x) * (ax - x) + (ay - y) * (ay - y));
 if (d < bd) { bd = d; best = { x: ax, y: ay, l: r.left, t: r.top, r: r.right, b: r.bottom, w: Math.round(r.width), h: Math.round(r.height) }; }
 }
@@ -41017,7 +41200,7 @@ setInterval(tick178, 250);
 })();
 (function(){try{window.__v179=true;document.documentElement.setAttribute("data-color-unity", "179");}catch(e){}})();
 /* ══════════════════════════════════════════════════════════════════════════
-   v4.5.181 런타임 — ① placeLabel 단일 함수 ② 초대 게스트 열람 ③ SW 버전 일치
+   v4.5.182 런타임 — ① placeLabel 단일 함수 ② 초대 게스트 열람 ③ SW 버전 일치
    ④ 앱 내 문서 모달 ⑤ 뒤로 가기(← 버튼 · 엣지 스와이프 · popstate) ⑥ 히어로 반경 문구
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41199,7 +41382,8 @@ var href = a.getAttribute("href") || "";
 if (!/^\/(privacy|terms|policy\/)/.test(href)) return;
 ev.preventDefault(); ev.stopPropagation();
 var ttl = href === "/privacy" ? "개인정보처리방침" : (href === "/terms" ? "이용약관" : (href === "/policy/location" ? "위치기반서비스 이용약관" : "약관"));
-openDocModal179(href, ttl);
+/* v4.5.182 P0-21 (실폰 987) — 다른 시트를 먼저 닫고 문서 시트를 최상단으로 */
+if (typeof window.prSwitchDoc182 === "function") window.prSwitchDoc182(href, ttl); else openDocModal179(href, ttl);
     } catch (e) {}
 }, true);
 function topOverlay179() {
@@ -41388,8 +41572,8 @@ window.setTransit.__v179t = 1;
 try { window.__v179Boot = 1; } catch (e) {}
 })();
 
-/* v4.5.181 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
-/* v4.5.181 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
+/* v4.5.182 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
+/* v4.5.182 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
 (function () {
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -42344,4 +42528,315 @@ setInterval(placeCtaLegal181, 700);
 placeCtaLegal181();
 window.__v181 = true;
 try { document.documentElement.setAttribute("data-v181", "1"); } catch (e) {}
+})();
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.5.182 — P0-3 동의 게이트 · P0-6 위치 토스트 · P0-7 경로/핀/반경 · P0-8 뒤로가기
+              · 지도 이동수단 칩 지도 상단 정리(스쿨님 실폰 986) · 지도 빈 상태 버튼
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+"use strict";
+function $182(id) { return document.getElementById(id); }
+
+/* ① P0-3 — 3단계 필수 동의(① 물품 하자·사전 정산 / ② 운송 중 픽러너 귀책) 모두 체크해야 제출 버튼 활성 */
+function allConsents182() {
+var a = $182("req-prepaid"), b = $182("req-liab-ok");
+return !!(a && a.checked && b && b.checked);
+}
+function syncConsent182() {
+try {
+var go = $182("req-bar-go");
+if (go) {
+var vals = function (id) { var el = $182(id); return el ? String(el.value || "").trim() : ""; };
+var ready = !!(vals("req-from") && vals("req-to") && vals("req-item"));
+var needConsent = !allConsents182();
+if (needConsent || !ready) {
+go.classList.add("off");
+go.setAttribute("aria-disabled", "true");
+if (needConsent) go.classList.remove("ready");
+} else {
+go.classList.remove("off");
+go.setAttribute("aria-disabled", "false");
+}
+}
+var why = $182("v87-paywhy");
+if (why && String(why.textContent || "").indexOf("아래 [필수 동의]") >= 0) {
+why.textContent = "위 [필수 동의 ①·②]를 체크하면 픽을 올릴 수 있어요";
+}
+} catch (e) {}
+}
+function bindConsent182() {
+["req-prepaid", "req-liab-ok"].forEach(function (id) {
+var el = $182(id);
+if (el && !el.__v182c) {
+el.__v182c = 1;
+el.addEventListener("change", function () {
+syncConsent182();
+setTimeout(function () { try { if (typeof window.syncPriceReason87 === "function") window.syncPriceReason87(); } catch (e) {} }, 0);
+setTimeout(syncConsent182, 80);
+});
+}
+});
+}
+try {
+var _rs182 = window.reqBarSync;
+if (typeof _rs182 === "function" && !_rs182.__v182) {
+var wrs182 = function () { var r = _rs182.apply(this, arguments); syncConsent182(); return r; };
+wrs182.__v182 = 1;
+window.reqBarSync = wrs182;
+}
+} catch (e) {}
+try {
+var _sp182 = window.syncPriceReason87;
+if (typeof _sp182 === "function" && !_sp182.__v182) {
+var wsp182 = function () { var r = _sp182.apply(this, arguments); syncConsent182(); return r; };
+wsp182.__v182 = 1;
+window.syncPriceReason87 = wsp182;
+}
+} catch (e) {}
+function blockNoConsent182() {
+if (allConsents182()) return false;
+try {
+var b2 = $182("req-liab-ok");
+var box = (b2 && !b2.checked) ? $182("req-liab-box") : $182("req-consent-box");
+if (box) {
+box.classList.add("invalid");
+if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+var err = $182("req-consent-err");
+if (err) err.classList.remove("hidden");
+if (typeof window.showToast === "function") window.showToast("위 [필수 동의 ①·②]를 체크해야 픽을 올릴 수 있어요.", "alert", 2400);
+} catch (e) {}
+return true;
+}
+try {
+var _sfb182 = window.submitFromBar;
+if (typeof _sfb182 === "function" && !_sfb182.__v182) {
+var wsfb182 = function () { if (blockNoConsent182()) return; return _sfb182.apply(this, arguments); };
+wsfb182.__v182 = 1;
+window.submitFromBar = wsfb182;
+}
+var _sr182 = window.submitRequest;
+if (typeof _sr182 === "function" && !_sr182.__v182) {
+var wsr182 = function () { if (blockNoConsent182()) return; return _sr182.apply(this, arguments); };
+wsr182.__v182 = 1;
+window.submitRequest = wsr182;
+}
+} catch (e) {}
+
+/* ② P0-6 — 위치 권한 토스트: 말줄임 0 · 하단 탭바 바로 위 */
+try {
+var _st182 = window.showToast;
+if (typeof _st182 === "function" && !_st182.__v182) {
+var wst182 = function (msg, kind, ms) {
+var r = _st182.apply(this, arguments);
+try {
+if (String(msg || "").indexOf("위치 권한이 꺼져 있어요") >= 0) {
+var el = $182("toast");
+if (el) {
+el.classList.add("gps182");
+setTimeout(function () { try { el.classList.remove("gps182"); } catch (e0) {} }, (Number(ms) || 2600) + 500);
+}
+}
+} catch (e0) {}
+return r;
+};
+wst182.__v182 = 1;
+window.showToast = wst182;
+}
+} catch (e) {}
+
+/* ③ P0-7 — 가는 길 픽: 경로 좌우 16px 안쪽 fit · 출발/도착 핀 2개 항상 표시 · 반경 원 일치 */
+function v182RouteSafe() {
+try {
+if ((window.__mapSheetTab || "near") !== "route") return;
+var st = window.__prRoute178;
+if (!st || !st.map || !st.pts || st.pts.length < 2) return;
+var mapEl = document.getElementById(st.engine === "kakao" ? "kakao-map" : "leaflet-map");
+if (!mapEl) return;
+if (!mapEl.querySelector(".pr-bub.from") || !mapEl.querySelector(".pr-bub.to")) {
+try { if (typeof window.renderRealMap === "function") window.renderRealMap((window.allCalls || []).filter(function (c) { return c && c.status === "open"; })); } catch (eR) {}
+return;
+}
+try { if (typeof window.prRefitEdge179 === "function") window.prRefitEdge179(st); } catch (eE) {}
+} catch (e) {}
+}
+function scheduleRoute182(ms) {
+[80, 360, 820].forEach(function (t) { setTimeout(function () { v182RouteSafe(); }, (ms || 0) + t); });
+}
+try {
+var _rr182 = window.pr178RouteReady;
+if (typeof _rr182 === "function" && !_rr182.__v182) {
+var wrr182 = function () { var r = _rr182.apply(this, arguments); scheduleRoute182(60); return r; };
+wrr182.__v182 = 1;
+window.pr178RouteReady = wrr182;
+}
+var _mst182 = window.setMapSheetTab;
+if (typeof _mst182 === "function" && !_mst182.__v182) {
+var wmst182 = function (t) {
+var r = _mst182.apply(this, arguments);
+if (t === "route") scheduleRoute182(0);
+return r;
+};
+wmst182.__v182 = 1;
+window.setMapSheetTab = wmst182;
+}
+} catch (e) {}
+
+/* ④ P0-8 — 올리기(요청 작성) 화면에서 뒤로가기: 앱을 이탈하지 않고 이전 단계/목록으로 */
+function reqOpen182() {
+try { var t = $182("tab-request"); return !!(t && !t.classList.contains("hidden")); } catch (e) { return false; }
+}
+function reqStep182() {
+try { return Number(window.__w79Step) || 1; } catch (e) { return 1; }
+}
+window.addEventListener("popstate", function () {
+try {
+if (window.__prGuardPushed179) return;             /* 모달/시트 닫기는 v179 가드가 먼저 처리 */
+if (typeof window.prTopOverlay179 === "function" && window.prTopOverlay179()) return;
+if (!reqOpen182()) return;
+var stp = reqStep182();
+if (stp > 1 && typeof window.w79GoStep === "function") {
+window.w79GoStep(stp - 1);
+try { history.pushState({ prGuard182: 1 }, ""); window.__prGuardPushed182 = 1; } catch (e0) {}
+} else {
+window.__prGuardPushed182 = 0;
+if (typeof window.switchTab === "function") window.switchTab("calls");
+}
+} catch (e) {}
+});
+setInterval(function () {
+try {
+var overlay = (typeof window.prTopOverlay179 === "function" && window.prTopOverlay179());
+var open = reqOpen182() && !overlay && !window.__prGuardPushed179;
+if (open && !window.__prGuardPushed182) {
+if (!(history.state && (history.state.prGuard179 || history.state.prGuard182))) {
+history.pushState({ prGuard182: 1 }, "");
+}
+window.__prGuardPushed182 = 1;
+} else if (!open && window.__prGuardPushed182) {
+window.__prGuardPushed182 = 0;
+if (history.state && history.state.prGuard182) history.back();
+}
+} catch (e) {}
+}, 380);
+
+/* ⑤ 이동수단 칩(#m46-mode-bar) — 카카오맵/네이버지도 표준: 지도 상단 검색창 바로 아래 1줄 칩(가로 스크롤 · 32px) */
+function placeModeBar182() {
+try {
+var bar = $182("m46-mode-bar");
+if (!bar) return;
+var tabMap = $182("tab-map");
+if (!tabMap || tabMap.classList.contains("hidden")) return;
+var srch = tabMap.querySelector(".m46-search");
+var host = bar.parentNode;
+if (!srch || !host) return;
+var hr = host.getBoundingClientRect(), sr = srch.getBoundingClientRect();
+if (hr.height < 40) return;
+var top = Math.round(sr.bottom - hr.top + 6);
+if (bar.style.bottom && bar.style.bottom !== "auto") bar.style.bottom = "auto";
+if (bar.style.top !== top + "px") bar.style.top = top + "px";
+if (!bar.classList.contains("v182-mode-top")) bar.classList.add("v182-mode-top");
+} catch (e) {}
+}
+setInterval(placeModeBar182, 500);
+try {
+var _em182 = window.ensureModeBar178;
+if (typeof _em182 === "function" && !_em182.__v182) {
+var wem182 = function () { var r = _em182.apply(this, arguments); placeModeBar182(); return r; };
+wem182.__v182 = 1;
+window.ensureModeBar178 = wem182;
+}
+} catch (e) {}
+var mo182 = 0;
+try {
+var tm182 = $182("tab-map");
+if (tm182 && window.MutationObserver) {
+new MutationObserver(function () { if (!mo182) mo182 = setTimeout(function () { mo182 = 0; placeModeBar182(); bindConsent182(); }, 120); })
+.observe(tm182, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+}
+} catch (e) {}
+bindConsent182();
+placeModeBar182();
+syncConsent182();
+window.__v182 = true;
+try { document.documentElement.setAttribute("data-v182", "1"); } catch (e) {}
+})();
+/* v4.5.182 P0-20 · 실폰 987/988 — 검색어 일치 하이라이트(.pr-q-hl) · 최근 검색 날짜(MM.DD) · 약관 시트 전환(뒤 시트 퉁퉁) 수정 */
+(function () {
+"use strict";
+function escH(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+/* 검색어(공백 토큰, 대소문자 무시) 일치 부분만 <span class="pr-q-hl"> — HTML 이스케이프 후 안전 치환 */
+function prHl182(text, q) {
+var s = String(text == null ? "" : text);
+var toks = String(q == null ? "" : q).trim().toLowerCase().split(/\s+/).filter(function (t) { return t.length > 0; });
+if (!s || !toks.length) return escH(s);
+var low = s.toLowerCase();
+var marks = [];
+toks.forEach(function (t) {
+var from = 0, idx;
+while ((idx = low.indexOf(t, from)) >= 0) {
+marks.push([idx, idx + t.length]); from = idx + t.length;
+if (marks.length > 40) break;
+}
+});
+if (!marks.length) return escH(s);
+marks.sort(function (x, y) { return x[0] - y[0]; });
+var merged = [];
+marks.forEach(function (m) {
+var last = merged[merged.length - 1];
+if (last && m[0] <= last[1]) last[1] = Math.max(last[1], m[1]);
+else merged.push([m[0], m[1]]);
+});
+var out = "", i = 0;
+merged.forEach(function (m) {
+if (m[0] > i) out += escH(s.slice(i, m[0]));
+out += '<span class="pr-q-hl">' + escH(s.slice(m[0], m[1])) + "</span>";
+i = m[1];
+});
+if (i < s.length) out += escH(s.slice(i));
+return out;
+}
+window.prHl182 = prHl182;
+/* 최근 검색·선택한 주소 날짜 — localStorage pickgo_recent_addr_at_v2 {주소: epoch ms} */
+var AT_KEY = "pickgo_recent_addr_at_v2";
+function atMap182() { try { var d = JSON.parse(localStorage.getItem(AT_KEY) || "{}"); return (d && typeof d === "object") ? d : {}; } catch (e) { return {}; } }
+window.prRecentTouch182 = function (addr) {
+try {
+var m = atMap182(), now = Date.now(), a = String(addr || "").trim();
+if (!a) return;
+m[a] = now;
+var keys = Object.keys(m).sort(function (x, y) { return (m[y] || 0) - (m[x] || 0); }).slice(0, 24);
+var keep = {};
+keys.forEach(function (k) { keep[k] = m[k]; });
+localStorage.setItem(AT_KEY, JSON.stringify(keep));
+} catch (e) {}
+};
+window.prRecentDate182 = function (addr) {
+try {
+var t = Number(atMap182()[String(addr || "").trim()] || 0);
+if (!t || !isFinite(t)) return "";
+var d = new Date(t);
+var mm = String(d.getMonth() + 1); mm = mm.length < 2 ? "0" + mm : mm;
+var dd = String(d.getDate()); dd = dd.length < 2 ? "0" + dd : dd;
+return mm + "." + dd;
+} catch (e) { return ""; }
+};
+/* 987 — 이용약관 시트에서 '개인정보처리방침 보기' 등 문서 전환: 열려 있는 다른 시트를 먼저 닫고 문서 시트를 최상단으로 */
+(function () {
+var _od = window.openDocModal179;
+if (typeof _od !== "function" || window.prSwitchDoc182) return;
+window.prSwitchDoc182 = function (path, title) {
+try {
+var open = document.querySelectorAll(".modal-backdrop:not(#v179-doc-modal)");
+Array.prototype.forEach.call(open, function (el) {
+if (!el || el.classList.contains("hidden")) return;
+if (typeof window.closeModal === "function" && el.id) window.closeModal(el.id);
+else el.classList.add("hidden");
+});
+} catch (e) {}
+return _od(path, title);
+};
+window.prSwitchDoc182.__v182 = 1;
+})();
+try { document.documentElement.setAttribute("data-v182b", "1"); } catch (e) {}
 })();

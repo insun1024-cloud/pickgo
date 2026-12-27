@@ -68,7 +68,8 @@ def hdr(uid, xff=None, extra=None):
 def new_call(c, uid, **kw):
     body = {"from_loc": "김포시 풍무동", "to_loc": "인천시 마전동", "item": "테스트 물건",
             "price": 3400, "prepaid_ok": True, "high_value_ok": True, "distance_m": 300,
-            "weight_kg": 1, "people_needed": 1}
+            "weight_kg": 1, "people_needed": 1,
+            "beta_trial": True}  # v4.5.182 P0-13 — 미연동 베타: 실제 결제 없이 접수임을 클라이언트처럼 명시
     body.update(kw)
     r = c.post("/api/calls", json=body, headers=hdr(uid))
     return r, (r.get_json(silent=True) or {})
@@ -138,10 +139,10 @@ def main():
     hk = "hdr-%d" % random.randint(1, 10 ** 9)
     r3_, d3 = new_call(c, uid_o, idempotency_key=None)
     r3b = c.post("/api/calls", json={"from_loc": "김포시 풍무동", "to_loc": "인천시 마전동", "item": "헤더키 물건",
-                                     "price": 3400, "prepaid_ok": True, "high_value_ok": True, "distance_m": 300},
+                                     "price": 3400, "prepaid_ok": True, "high_value_ok": True, "distance_m": 300, "beta_trial": True},
                  headers=hdr(uid_o, extra={"Idempotency-Key": hk}))
     r3c = c.post("/api/calls", json={"from_loc": "김포시 풍무동", "to_loc": "인천시 마전동", "item": "헤더키 물건",
-                                     "price": 3400, "prepaid_ok": True, "high_value_ok": True, "distance_m": 300},
+                                     "price": 3400, "prepaid_ok": True, "high_value_ok": True, "distance_m": 300, "beta_trial": True},
                  headers=hdr(uid_o, extra={"Idempotency-Key": hk}))
     ok("멱등성 — Idempotency-Key 헤더도 동일 처리",
        r3b.status_code == 200 and r3c.status_code == 200
@@ -204,7 +205,8 @@ def main():
        r_open_step.status_code in (400, 403), r_open_step.status_code)
     racc = c.post("/api/calls/%s/accept" % cid, json={"transit": "walk", "eta_min": 10}, headers=hdr("runner-sm"))
     ok("수락 성공(active)", racc.status_code == 200)
-    # IDOR: 제3자
+    # IDOR: 제3자 (v4.5.182 P0-12 — 비로그인은 401 · 로그인한 당사자가 아니면 403)
+    _seed_adult181("stranger-180")
     rg3 = c.get("/api/calls/%s" % cid, headers=hdr("stranger-180"))
     rc3 = c.get("/api/calls/%s/chat" % cid, headers=hdr("stranger-180"))
     rs3 = c.post("/api/calls/%s/step" % cid, json={"action": "next"}, headers=hdr("stranger-180"))

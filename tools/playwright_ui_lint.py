@@ -242,10 +242,11 @@ def run_viewport(p, w, h, tag):
         pg.wait_for_timeout(3000)
         scan_inputs(pg, "map", collected)
         mb = pg.evaluate(MODE_BAR_JS)
-        ok("[%s] 이동수단 가로 1줄 알약 바 34px · 5칸 잘림 0" % tag,
-           mb.get("ok") and mb.get("h") == 34 and len(mb.get("btns", [])) == 5 and all(x["sw"] <= x["cw"] + 1 and x["h"] == 34 for x in mb["btns"])
+        # v4.5.182 실폰 986 — 이동수단 칩: 지도 상단 검색창 바로 아래 1줄(가로 스크롤) · 32px · 활성 #191F28/흰글씨 · 비활성 흰 알약
+        ok("[%s] 이동수단 가로 1줄 칩 바 — 32px · 5칸 · 활성 #191F28 흰글씨 · 비활성 흰 알약 · 잘림 0" % tag,
+           mb.get("ok") and mb.get("h") == 32 and len(mb.get("btns", [])) == 5 and all(x["sw"] <= x["cw"] + 1 and x["h"] == 32 for x in mb["btns"])
            and mb["btns"][0]["on"] and mb["btns"][0]["bg"] == "rgb(25, 31, 40)" and mb["btns"][0]["color"] == "rgb(255, 255, 255)"
-           and all(x["bg"] == "rgb(242, 244, 246)" for x in mb["btns"][1:]),
+           and all(x["bg"] == "rgb(255, 255, 255)" for x in mb["btns"][1:]),
            {"h": mb.get("h"), "btns": [(x["t"], x["w"], x["sw"], x["cw"]) for x in mb.get("btns", [])]})
         pg.evaluate("() => { try { switchTab('request'); } catch (e) {} }")
         pg.wait_for_timeout(500)
@@ -378,9 +379,11 @@ def run_v179_rules(p, w, h, tag):
       const c = css ? await fetch(css).then(r => r.text()) : '';
       return { h: h, j: j, c: c };
     }""")
-    allsrc = (src["h"] + src["j"] + src["c"]).upper()
-    ok("[%s] v179 파랑 #1B64DA · #2563EB 0건 (HTML·JS·CSS)" % tag, "1B64DA" not in allsrc and "2563EB" not in allsrc,
-       {"html": src["h"].upper().count("#1B64DA") + src["h"].upper().count("#2563EB"), "js": src["j"].upper().count("#1B64DA") + src["j"].upper().count("#2563EB"), "css": src["c"].upper().count("#1B64DA") + src["c"].upper().count("#2563EB")})
+    # v4.5.182 P0-20 — 검색어 일치 하이라이트(.pr-q-hl)만 파랑 #2563EB 예외로 허용
+    _css_blue = re.sub(r"\.pr-q-hl\s*\{[^}]*\}", "", src["c"], flags=re.S)
+    allsrc = (src["h"] + src["j"] + _css_blue).upper()
+    ok("[%s] v179 파랑 #1B64DA · #2563EB 0건 (HTML·JS·CSS · .pr-q-hl 검색 하이라이트만 예외)" % tag, "1B64DA" not in allsrc and "2563EB" not in allsrc,
+       {"html": src["h"].upper().count("#1B64DA") + src["h"].upper().count("#2563EB"), "js": src["j"].upper().count("#1B64DA") + src["j"].upper().count("#2563EB"), "css": _css_blue.upper().count("#1B64DA") + _css_blue.upper().count("#2563EB"), "hl": src["c"].upper().count("#2563EB")})
     _wo_bad = [x for x in re.findall(r"window\.open\([^)]{0,60}", src["j"]) if x.lstrip("window.open(").lstrip("\"'").startswith("/") and "/shop/qr" not in x]
     ok("[%s] v179 window.open 내부 문서·페이지 0건 (외부 지도·/shop/qr 예외)" % tag, not _wo_bad, _wo_bad[:3])
     ok("[%s] v179 공지·화면 과장 문구 '5초면'·'5초 등록' 0" % tag, ("5초면 올려요" not in src["h"]) and ("5초면 맡겨요" not in src["h"]), "")

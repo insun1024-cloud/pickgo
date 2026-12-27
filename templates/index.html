@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="stylesheet" href="/static/app.v45181.css?v=45181d">
-<link rel="preload" as="script" href="/static/app.v45181.js?v=45181d">
+<link rel="stylesheet" href="/static/app.v45182.css?v=45182">
+<link rel="preload" as="script" href="/static/app.v45182.js?v=45182">
 <!--p147:0-->
 <meta name="description" content="가는 길 픽러너가 가벼운 물건을 대신 픽업해 문 앞까지 전해 주는 동네 심부름 매칭, 픽런(PickRun). 픽하고 바로 달려, 총 3,900원부터(심부름비 3,400원 + 안심이용료 500원).">
 <meta name="theme-color" content="#FFFFFF">
@@ -14,24 +14,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="픽런">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.json?v=45181d">
+<link rel="manifest" href="/manifest.json?v=45182">
 
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45181d" crossorigin>
-<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45181d">
-<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45181d">
-<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45181d">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/PretendardVariable.woff2?v=45182" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png?v=45182">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png?v=45182">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png?v=45182">
 
-<link rel="preload" as="image" href="/static/logo.svg?v=45181d" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="/static/logo.svg?v=45182" type="image/svg+xml" fetchpriority="high">
 <!-- v4.5.35 실제 카카오맵 — Render 환경변수 KAKAO_MAP_KEY(JavaScript 키)가 있으면 카카오맵 JS SDK를
      먼저 쓰고, 키가 없거나 SDK가 막힌 환경은 OSM(Leaflet) → 앱 내장 벡터 지도 순으로 안전하게 내려갑니다.
      전국 주소 검색은 키 없이도 되는 카카오 우편번호(Postcode) 서비스를 그대로 씁니다. -->
 {% if kakao_map_key %}
-<script>window.PR_KAKAO_KEY = "{{ kakao_map_key }}";</script>
+<script>window.PR_KAKAO_KEY = "{{ kakao_map_key }}";{% if policy_json %}window.PR_POLICY = {{ policy_json|safe }};window.PR_TERMS_VERSION = "{{ terms_version }}";{% endif %}</script>
 {% else %}
-<script>window.PR_KAKAO_KEY = "";</script>
+<script>window.PR_KAKAO_KEY = "";{% if policy_json %}window.PR_POLICY = {{ policy_json|safe }};window.PR_TERMS_VERSION = "{{ terms_version }}";{% endif %}</script>
 {% endif %}
 {% if clarity_project_id %}
-<!-- v4.5.181 Microsoft Clarity — 분석·통계 쿠키에 동의한 경우에만 실행(동의 전 clarity.ms 미호출, 기본 OFF).
+<!-- v4.5.182 Microsoft Clarity — 분석·통계 쿠키에 동의한 경우에만 실행(동의 전 clarity.ms 미호출, 기본 OFF).
      localhost·127.0.0.1·::1·0.0.0.0·*.local 에서는 스크립트를 아예 불러오지 않습니다. -->
 <script>window.__prClarityTag="{{ clarity_project_id }}";window.__prClarityOn=function(){try{if(window.__prClarityLoaded)return;var h=(location.hostname||"").toLowerCase();if(!h||h==="localhost"||h==="0.0.0.0"||h==="::1"||h==="[::1]"||h.slice(-6)===".local"||h.indexOf("127.")===0)return;window.__prClarityLoaded=1;var c=window,d=document;c.clarity=c.clarity||function(){(c.clarity.q=c.clarity.q||[]).push(arguments)};var t=d.createElement("script");t.async=1;t.src="https://www.clarity.ms/tag/"+window.__prClarityTag;var y=d.getElementsByTagName("script")[0];if(y&&y.parentNode)y.parentNode.insertBefore(t,y);}catch(e){}};try{if(localStorage.getItem("pickrun_consent_stat")==="1")window.__prClarityOn();}catch(e){}</script>
 {% endif %}
@@ -43,8 +43,8 @@
 <meta property="og:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta property="og:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 총 3,900원부터(심부름비 3,400원 + 안심이용료 500원), 픽러너가 문 앞까지 안전하게 전해요.">
 <meta property="og:url" content="https://pickrun.kr/">
-<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45181d">
-<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45181d">
+<meta property="og:image" content="https://pickrun.kr/static/og-image.png?v=45182">
+<meta property="og:image:secure_url" content="https://pickrun.kr/static/og-image.png?v=45182">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -53,7 +53,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="픽런 (PickRun) · 동네 가는 길 심부름">
 <meta name="twitter:description" content="내가 가는 길 그대로, 픽하고 바로 달리는 동네 심부름. 총 3,900원부터(심부름비 3,400원 + 안심이용료 500원), 픽러너가 문 앞까지 안전하게 전해요.">
-<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45181d">
+<meta name="twitter:image" content="https://pickrun.kr/static/og-image.png?v=45182">
 <!-- v4.5.34 포트원(PortOne) V2 브라우저 결제 SDK 준비 — 키가 설정된 배포에서만 결제 순간에
      https://cdn.portone.io/v2/browser-sdk.js 를 불러옵니다(주소는 아래 앱 스크립트의 window.PICKRUN_PORTONE_SDK).
      미설정 배포(심사 전)는 카드사 승인 없이 화면 금액만 확인하는 결제 흐름으로 동작합니다. -->
@@ -80,7 +80,7 @@
   <div class="v129-splash-lockup" aria-hidden="true">
     <span class="splash-mark">
       
-      <img src="/static/logo.svg?v=45181d" alt="" width="104" height="104" decoding="sync" draggable="false">
+      <img src="/static/logo.svg?v=45182" alt="" width="104" height="104" decoding="sync" draggable="false">
     </span>
   </div>
 </div>
@@ -217,7 +217,7 @@
       <div class="brand">
         
         <button type="button" class="brand-btn brand-home76" id="brand-btn" onclick="prHome576()" aria-label="픽런 · 픽 잡기 홈으로">
-          <span class="logo-badge"><img src="/static/logo.svg?v=45181d" alt="픽런 로고" width="26" height="26"></span>
+          <span class="logo-badge"><img src="/static/logo.svg?v=45182" alt="픽런 로고" width="26" height="26"></span>
           <span class="brand-text">
             <span class="brand-title">픽런<span class="brand-en">PickRun</span></span>
             
@@ -285,7 +285,7 @@
        기능이 겹쳐 첫 화면만 좁아지던 자리입니다. switchRole()은 DOM이 없어도 안전하게 동작합니다. -->
 
   <main class="app-main" id="app-main">
-    <!-- v4.5.181 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
+    <!-- v4.5.182 당겨서 새로고침 — 문구 0글자 · #FEBC0B 12갈래 방사형 스피너 -->
     <div class="ptr" id="ptr" aria-hidden="true">
       <svg class="ptr-spin" id="ptr-spin" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
         <line class="ptr-sp" x1="12.00" y1="2.50" x2="12.00" y2="6.40" style="--i:0"/>
@@ -308,7 +308,7 @@
       <div class="pr-hero compact v179-hero" id="pr-hero">
         <span class="ph-copy v179-hero-copy">
           <b id="v179-hero-t">동네 300m · 3,900원부터</b>
-          <span id="v179-hero-s">카톡 캡처 한 장으로 자동 입력</span>
+          <span id="v179-hero-s">심부름비 3,400원 + 안심이용료 500원 · 카톡 캡처 한 장으로 자동 입력</span>
           <button type="button" class="pr-voice-btn v179-hero-cta" id="pr-voice-btn" onclick="openStart89()" aria-label="픽 올리기 시작">
             <span>+ 픽 올리기</span>
           </button>
@@ -782,15 +782,15 @@
           <button type="button" onclick="setBoundaryPreset(this, 2000)">2km</button>
         </div>
         
-        <input class="bp-slider" id="bp-slider" type="range" min="200" max="5000" step="100" value="500"
+        <input class="bp-slider" id="bp-slider" type="range" min="200" max="2000" step="100" value="500"
                oninput="onBoundarySlider(this.value)" onchange="saveBoundary(this.value)"
                onpointerdown="bpGrab(true)" onpointerup="bpGrab(false)" onpointercancel="bpGrab(false)"
-               aria-label="픽 알림 반경 200m~5km">
+               aria-label="픽 알림 반경 200m~2km">
         
         <div class="bp-ticks" id="bp-ticks" aria-hidden="true">
-          <span data-m="200" style="left:0%">200m</span><span data-m="1000" style="left:16.7%">1km</span><span data-m="2000" style="left:37.5%">2km</span><span data-m="3000" style="left:58.3%">3km</span><span data-m="5000" style="left:100%">5km</span>
+          <span data-m="200" style="left:0%">200m</span><span data-m="1000" style="left:44%">1km</span><span data-m="2000" style="left:100%">2km</span><span data-m="3000" style="display:none">3km</span><span data-m="5000" style="display:none">500%">5km</span>
         </div>
-        <div class="bp-val" id="bp-val">200m ─ 5km · 지금 500m</div>
+        <div class="bp-val" id="bp-val">200m ─ 2km · 지금 500m</div>
         <div class="map-tap-note" id="map-tap-note"><svg class="duo" aria-hidden="true"><use href="#du-pin"/></svg>지도를 탭하면 그곳 중심으로 반경이 옮겨져요</div>
         
         <button type="button" class="map-see-picks" id="map-see-picks" onclick="mapSeePicks()" aria-label="이 구역 픽 보기 · 아래 목록으로 이동">
@@ -1085,7 +1085,7 @@
               <button type="button" class="quick-amt" data-amt="15000" onclick="pickPrice(15000, this)">15,000</button>
             </div>
             <button type="button" class="amount-reset" onclick="resetPrice()">3,400원으로 초기화</button>
-            <div class="amount-hint">3,400원 ~ 500,000원 · 심부름비 3,400원 + 안심이용료 500원 = <b>총 3,900원부터</b> · 거리가 멀수록 최소 금액이 올라가요</div>
+            <div class="amount-hint">3,400원 ~ {{ "{:,}".format(max_errand_price) }}원 · 심부름비 3,400원 + 안심이용료 500원 = <b>총 3,900원부터</b> · 거리가 멀수록 최소 금액이 올라가요</div>
           </div>
 
           
@@ -1120,7 +1120,7 @@
           <label>결제 수단</label>
           
           <button type="button" class="pp-card" id="pp-card" onclick="openPaySheet()" aria-label="결제 수단 확인">
-            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45181d" alt="픽런"><b>pay</b></span>
+            <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45182" alt="픽런"><b>pay</b></span>
             </span>
             <span class="pp-main">
               <span class="pp-name" id="pp-method-name">카드 결제</span>
@@ -1548,7 +1548,7 @@
 
           <div class="gift-banner">
             <svg class="duo ic" aria-hidden="true"><use href="#du-gift"/></svg>
-            <span>친구추천 이벤트 · 첫 픽 완료 시 둘 다 <b>[안심이용료 3회 무료(총 1,500원)]</b></span>
+            <span>친구추천 이벤트 · 첫 픽 완료 시 둘 다 <b>[안심이용료 500원 무료 쿠폰 3매(총 1,500원)]</b></span>
           </div>
 
           <div class="guide-item">
@@ -1667,7 +1667,7 @@
           <p>내 수익과 활동, 설정을 한곳에서 관리해요.</p>
         </div>
         
-        <button type="button" class="my90-invite" id="my90-invite" onclick="openInviteQuick()" aria-label="친구 초대 · 둘 다 안심이용료 3회 무료(총 1,500원) 받기" title="친구와 함께 쓰면 둘 다 안심이용료 3회 무료(총 1,500원)">
+        <button type="button" class="my90-invite" id="my90-invite" onclick="openInviteQuick()" aria-label="친구 초대 · 둘 다 안심이용료 500원 무료 쿠폰 3매(총 1,500원) 받기" title="친구와 함께 쓰면 둘 다 안심이용료 3회 무료(총 1,500원)">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5h15v8.2a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/><path d="M3.4 8.2h17.2v3.3H3.4z"/><path d="M12 8.2v12.5"/><path d="M12 8.2c-1.6-3.6-6.2-3.7-6.2-.9 0 1.7 2.6 2.5 6.2 2.5 3.6 0 6.2-.8 6.2-2.5 0-2.8-4.6-2.7-6.2.9z"/></svg><span>초대</span>
         </button>
         <button type="button" class="my-gear" id="my-gear" onclick="openMySettings()" aria-label="설정 열기"><svg class="duo" aria-hidden="true"><use href="#du-gear"/></svg></button>
@@ -1754,7 +1754,7 @@
 
       <button type="button" class="my46-invite" onclick="openInviteQuick()">
         <span class="mi46-ico" aria-hidden="true"><svg class="ln-ic"><use href="#du-gift"/></svg></span>
-        <span class="mi46-b"><b>친구 초대<span class="mi46-500">둘 다 3장</span></b><span>안심이용료 3회 무료 (총 1,500원)</span></span>
+        <span class="mi46-b"><b>친구 초대<span class="mi46-500">둘 다 3장</span></b><span>안심이용료 500원 무료 쿠폰 3매(총 1,500원) · 1인 1회</span></span>
         <span class="mi46-go" aria-hidden="true">›</span>
       </button>
 
@@ -1996,7 +1996,7 @@
         </div>
         <div class="grow-grid">
           <button type="button" class="grow-item" onclick="openInviteModal()">
-            <svg class="duo hand-ico" aria-hidden="true"><use href="#du-invite"/></svg><b>친구 초대</b><span>첫 픽 완료 시 둘 다 안심이용료 3회 무료</span>
+            <svg class="duo hand-ico" aria-hidden="true"><use href="#du-invite"/></svg><b>친구 초대</b><span>첫 픽 완료 시 둘 다 안심이용료 500원 무료 쿠폰 3매(총 1,500원)</span>
           </button>
           <button type="button" class="grow-item" onclick="shareEarnCard()">
             <svg class="duo hand-ico" aria-hidden="true"><use href="#du-badgeico"/></svg><b>가는 길 수익 자랑</b><span>이번 달 수익 카드 1초 공유</span>
@@ -2389,17 +2389,17 @@
         <div class="cs-row" onclick="consentToggle('terms', this)">
           <span class="cs-box" data-k="terms" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg></span>
           <b>서비스 이용약관 동의 <em>필수</em></b>
-          <a class="cs-view" href="/terms" data-doc-inapp="1" onclick="event.stopPropagation();openDocModal179('/terms','이용약관');return false;">보기 ›</a>
+          <a class="cs-view" href="/terms" data-doc-inapp="1" onclick="event.stopPropagation();prSwitchDoc182('/terms','이용약관');return false;">보기 ›</a>
         </div>
         <div class="cs-row" onclick="consentToggle('privacy', this)">
           <span class="cs-box" data-k="privacy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg></span>
           <b>개인정보처리방침 동의 <em>필수</em></b>
-          <a class="cs-view" href="/privacy" data-doc-inapp="1" onclick="event.stopPropagation();openDocModal179('/privacy','개인정보처리방침');return false;">보기 ›</a>
+          <a class="cs-view" href="/privacy" data-doc-inapp="1" onclick="event.stopPropagation();prSwitchDoc182('/privacy','개인정보처리방침');return false;">보기 ›</a>
         </div>
         <div class="cs-row" onclick="consentToggle('location', this)">
           <span class="cs-box" data-k="location" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.6 19.4 6.8"/></svg></span>
           <b>위치기반서비스 이용약관 동의 <em>필수</em></b>
-          <a class="cs-view" href="/policy/location" data-doc-inapp="1" onclick="event.stopPropagation();openDocModal179('/policy/location','위치기반서비스 이용약관');return false;">보기 ›</a>
+          <a class="cs-view" href="/policy/location" data-doc-inapp="1" onclick="event.stopPropagation();prSwitchDoc182('/policy/location','위치기반서비스 이용약관');return false;">보기 ›</a>
         </div>
       </div>
       <div class="cs-bottom">
@@ -2415,7 +2415,7 @@
     <button type="button" class="sheet-x" onclick="closeModal('auth-modal')" aria-label="로그인 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sheet-body" style="padding-top:2px;">
       <div class="auth-logo">
-        <span class="al-mark"><img src="/static/logo.svg?v=45181d" alt="픽런 로고">픽런</span>
+        <span class="al-mark"><img src="/static/logo.svg?v=45182" alt="픽런 로고">픽런</span>
         <p>동네 심부름, 가는 길에 벌어요</p>
       </div>
       
@@ -2709,13 +2709,13 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>픽런 이용약관 · 운영수칙 요약</div>
-    <div class="sheet-sub">시행일 2026년 12월 21일 · 문서 v1.29 · 전문은 맨 아래 버튼에서 확인</div>
+    <div class="sheet-sub">시행일 {{ terms_effective_label }} · 문서 v{{ terms_version }} · 전문은 맨 아래 버튼에서 확인</div>
     <div class="terms-core" id="terms-core" data-lazy="terms_core.html">
       
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-      <a href="/terms" data-doc-inapp="1" class="btn btn-primary" style="text-decoration:none;" onclick="openDocModal179('/terms','이용약관');return false;">이용약관 전문 보기</a>
-      <a href="/privacy" data-doc-inapp="1" class="btn btn-outline" style="text-decoration:none;" onclick="openDocModal179('/privacy','개인정보처리방침');return false;">개인정보처리방침 보기</a>
+      <a href="/terms" data-doc-inapp="1" class="btn btn-primary" style="text-decoration:none;" onclick="prSwitchDoc182('/terms','이용약관');return false;">이용약관 전문 보기</a>
+      <a href="/privacy" data-doc-inapp="1" class="btn btn-outline" style="text-decoration:none;" onclick="prSwitchDoc182('/privacy','개인정보처리방침');return false;">개인정보처리방침 보기</a>
       <button type="button" class="btn btn-outline" onclick="closeModal('terms-modal')">닫기</button>
     </div>
   </div>
@@ -3064,7 +3064,7 @@
   <div class="modal-sheet">
     <div class="sheet-grip"></div>
     <div class="sheet-title">
-      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45181d" alt="픽런"><b>pay</b></span>
+      <span class="pp-badge" aria-hidden="true"><span class="pmark"><img src="/static/logo.svg?v=45182" alt="픽런"><b>pay</b></span>
       </span>
       결제
     </div>
@@ -3250,7 +3250,7 @@
   </div>
 </div>
 
-<!-- v4.5.181 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
+<!-- v4.5.182 알림 설정 — 3단 원탭 선택(알림 받기 · 소리·진동만 끄기 · 알림 끄기) + 저장 · 방해금지 시간 · 키워드 알림 -->
 <div id="notif-settings-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('notif-settings-modal')">
   <div class="modal-sheet ns171-sheet">
     <div class="sheet-grip"></div>
@@ -3415,8 +3415,8 @@
       
       <div class="inv-share-row" role="group" aria-label="안심 링크 공유">
         <button type="button" class="inv-share copy" onclick="copySafeLink()"><i aria-hidden="true"><svg class="duo mono gico sm" aria-hidden="true"><use href="#du-link2"/></svg></i>링크 복사</button>
-        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45181d" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
-        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45181d" alt="" width="46" height="46" decoding="async"></i>문자</button>
+        <button type="button" class="inv-share kakao" onclick="shareSafeKakao()"><i aria-hidden="true"><img src="/static/brand/kakaotalk.svg?v=45182" alt="" width="46" height="46" decoding="async"></i>카카오톡</button>
+        <button type="button" class="inv-share sms" onclick="shareSafeSms()"><i aria-hidden="true"><img src="/static/brand/sms.svg?v=45182" alt="" width="46" height="46" decoding="async"></i>문자</button>
         <button type="button" class="inv-share more" onclick="shareSafeMore()"><i aria-hidden="true">⋯</i>더보기</button>
       </div>
       <button type="button" class="btn btn-outline" onclick="closeModal('safe-link-modal')">닫기</button>
@@ -3509,7 +3509,7 @@
         <div class="inv-set-rows">
           <div class="inv-perk v140-perk-money v163-perk-free">
             <span class="ip-ico" aria-hidden="true"><svg class="duo" aria-hidden="true"><use href="#du-ticket"/></svg></span>
-            <span class="ip-body"><b class="v140-t1 v163-t1">안심이용료 <span class="v140-money">3회 무료</span></b><span class="ip-sub v163-sub">총 1,500원 혜택 · 친구 첫 픽 완료 시 양쪽 지급 (30일)</span></span>
+            <span class="ip-body"><b class="v140-t1 v163-t1">안심이용료 <span class="v140-money">500원 무료 쿠폰 3매</span></b><span class="ip-sub v163-sub">총 1,500원 혜택 · 친구 첫 픽 완료 시 양쪽 지급 (30일)</span></span>
             <span class="ip-ck" aria-hidden="true">✓</span>
           </div>
         </div>
@@ -3654,7 +3654,7 @@
   <div class="modal-sheet" id="voice-sheet">
     <div class="sheet-grip"></div>
     <div style="display:flex;align-items:center;gap:9px;">
-      <img class="v-avatar" src="/static/logo.svg?v=45181d" alt="픽런">
+      <img class="v-avatar" src="/static/logo.svg?v=45182" alt="픽런">
       <div style="flex:1;min-width:0;">
         <div class="sheet-title" style="margin:0;">픽런 AI 도우미</div>
         <div class="sheet-sub" style="margin:2px 0 0;">보내는 방법·수수료·정산·안전을 바로 답해 드려요<span class="v-ai-state" id="v-ai-state"></span></div>
@@ -3778,14 +3778,13 @@
     <div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-gift"/></svg>기프트픽</div>
     <div class="sheet-sub">상품권·커피쿠폰을 미개봉 그대로 안심 전달</div>
     <div class="sheet-body" id="gp172-body" data-clarity-mask="true">
-      <div class="gp62-flow">
-        <div class="gp62-step"><b aria-hidden="true">1</b><span><b>미개봉 확인</b><em>AI 1차 미개봉 확인 · 픽러너가 집는 순간 미개봉 사진을 남겨요</em></span></div>
-        <div class="gp62-step"><b aria-hidden="true">2</b><span><b>수령 확인</b><em>받는 분 수령 확인 · 전달 사진 + 수령 확인이 남아야 전달이 끝나요</em></span></div>
-        <div class="gp62-step"><b aria-hidden="true">3</b><span><b>완료 후 정산</b><em>수령 확인 전에는 픽러너에게 돈이 가지 않아요</em></span></div>
+      <!-- v4.5.182 P1-17 ① — 입력 단계가 아닌 상단 알약의 노랑 ① 강조 제거 · 차분한 1줄 흐름 안내 -->
+      <div class="gp62-flow v182-gp-flow" role="note" aria-label="진행 순서">
+        <span><b>미개봉 확인</b></span><i aria-hidden="true">›</i><span><b>수령 확인</b></span><i aria-hidden="true">›</i><span><b>완료 후 정산</b></span>
       </div>
 
       <div class="gp172-sec">
-        <div class="gp172-sec-h"><span class="gp172-k">공개 대표 사진</span><span class="gp172-sub">바코드 없는 앞면 사진 · 목록에 보여요</span></div>
+        <div class="gp172-sec-h"><span class="gp172-k">공개 대표 사진</span><span class="gp172-sub">바코드 없는 앞면 1장</span></div>
         <div class="gp172-photo-row">
           <button type="button" class="gp172-photo-btn" id="gp172-pub-btn" onclick="gp172PickPublic()" aria-label="공개 대표 사진 올리기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13.5" rx="3"/><circle cx="8.4" cy="10.2" r="1.5"/><path d="M4.8 16.6l4.2-4 3 2.6 2.9-2.4 4.6 3.9"/></svg>
@@ -3798,7 +3797,7 @@
           </div>
         </div>
         <div class="gp172-warn hidden" id="gp172-pub-warn" role="alert">바코드가 감지됐어요! 다른 사람이 쓸 수 있으니 가린 사진이나 앞면 사진을 올려 주세요.</div>
-        <!-- v4.5.181 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
+        <!-- v4.5.182 P0-6 — 바코드 자동 인식을 지원하지 않는 브라우저에서는 확인 체크 전까지 공개 대표 사진 등록을 막습니다 -->
         <div class="gp172-confirm hidden" id="gp172-pub-confirm" role="note">
           <b class="gp172-confirm-h">이 브라우저는 바코드 자동 인식을 지원하지 않아요</b>
           <span class="gp172-confirm-s">사진에 바코드가 없는 앞면 사진인지 직접 확인해 주세요. 확인 전에는 공개 대표 사진이 등록되지 않아요.</span>
@@ -3812,7 +3811,7 @@
       </div>
 
       <div class="gp172-sec">
-        <div class="gp172-sec-h"><span class="gp172-k">쿠폰·바코드 정보</span><span class="gp172-sub">수령 확인 시에만 전달 · 게시글에 보이지 않아요</span></div>
+        <div class="gp172-sec-h"><span class="gp172-k">쿠폰·바코드 정보</span><span class="gp172-sub">수령 확인 때만 전달 · 비공개</span></div>
         <button type="button" class="gp172-coupon-row" id="gp172-coupon-btn" onclick="gp172OpenCouponFlow()">
           <span class="gp172-coupon-thumb" id="gp172-coupon-thumb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7.5 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg></span>
           <span class="gp172-coupon-txt" id="gp172-coupon-txt"><b>쿠폰·바코드 정보</b><em>입력하기</em></span>
@@ -3851,6 +3850,12 @@
           <button type="button" class="gp68-chip" data-v="6900" onclick="gp68Price(this)">6,900원</button>
         </div>
         <div class="gp68-total" id="gp68-total" aria-live="polite">심부름비 4,900원 + 안심이용료 500원 = 총 5,400원</div>
+        <!-- v4.5.182 P0-14 — 하드코딩 대신 실제 체크(필수 동의) -->
+        <label class="gp182-consent" for="gp182-consent">
+          <input type="checkbox" id="gp182-consent" onchange="gp68Sync()">
+          <span class="gp182-consent-box" aria-hidden="true"></span>
+          <span class="gp182-consent-t">물품 대금 사전 정산 완료(현장 수금 없음) · 현금·30만 원 초과 고가품이 아님 확인 · 운송 중 파손·분실은 픽러너 귀책 시 배상에 동의합니다 <b>(필수)</b></span>
+        </label>
       </div>
       <div class="gp62-note" id="gp172-note"><svg class="duo ic" aria-hidden="true"><use href="#du-shield"/></svg><span id="gp172-note-t">바코드 자동 인식 · 도용 방지 비공개 보관 — 원본 바코드는 게시글과 픽러너에게 보이지 않아요</span></div>
     </div>
@@ -4500,7 +4505,7 @@
 <div id="v152-onboard" class="hidden" role="dialog" aria-modal="true" aria-label="픽런 이용 가이드">
   <div id="v152-ob-top">
     <div class="v152-ob-brand">
-      <img class="v152-ob-logo" src="/static/logo.svg?v=45181d" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
+      <img class="v152-ob-logo" src="/static/logo.svg?v=45182" alt="픽런 로고" width="28" height="28" decoding="sync" draggable="false">
       <span class="v152-ob-word">픽런</span>
       <span class="v152-ob-step" id="v152-ob-step">1 / 4</span>
     </div>
@@ -4641,7 +4646,7 @@
 
 <div id="v180-cap-pop" class="v180-cap-pop hidden" role="status" aria-live="polite"><button type="button" class="v180-cap-x" onclick="v180CapCancel()" aria-label="자동 읽기 취소"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-cap-scan"><span class="v180-cap-p" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false"><rect x="6" y="6" width="32" height="32" rx="9" stroke="#0F1E3C" stroke-width="2.2"/><path class="v180-cap-pl" d="M15 31V13h9.2c3.6 0 6.2 2.4 6.2 5.8 0 3.5-2.6 5.9-6.2 5.9H15" stroke="#0F1E3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 20.4l5.4 4.4-5.4 4.4" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="v180-cap-line" aria-hidden="true"></i></span><span><span class="v180-cap-st" id="v180-cap-st" style="display:block;">주소 찾는 중...</span><span class="v180-cap-sub" style="display:block;">사진 속 카톡·문자를 읽고 있어요</span></span></div><div class="v180-cap-bar" aria-hidden="true"><i id="v180-cap-bar-i"></i></div><div class="v180-cap-note">자동으로 읽은 주소·물건은 다를 수 있어요</div></div><div id="v180-pill" class="v180-pill hidden" role="status" aria-live="polite"><button type="button" class="v180-pill-btn" onclick="v180OpenTrack()" aria-label="진행 중인 픽 실시간 현황 보기"><span class="v180-pill-dot" aria-hidden="true"></span><span class="v180-pill-tx" id="v180-pill-tx">이동 중 · 동네 → 동네</span><span class="v180-pill-eta" id="v180-pill-eta">진행 중</span></button></div><div id="v180-trk" class="v180-trk hidden" role="dialog" aria-modal="true" aria-label="실시간 현황"><div class="v180-trk-head"><button type="button" class="v180-trk-x" onclick="v180CloseTrack()" aria-label="실시간 현황 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-trk-title"><b>실시간 현황</b><span id="v180-trk-sub">픽 위치</span></div><button type="button" class="v180-trk-help" onclick="v180OpenHelp()">도움말</button></div><div class="v180-trk-eta"><span>도착 예정</span><b id="v180-trk-eta">픽러너 출발 후 안내돼요</b></div><div class="v180-trk-steps" id="v180-trk-steps" aria-hidden="true"></div><div class="v180-trk-mapbox"><div class="v180-trk-map" id="v180-trk-map"></div><div class="v180-trk-mo" id="v180-trk-mo" aria-hidden="true"></div></div><div class="v180-trk-card"><span class="v180-dot" aria-hidden="true"></span><b id="v180-trk-card-b">픽 위치를 불러오는 중</b></div><button type="button" class="v180-trk-req" onclick="v180OpenReqAdd('')">요청사항 추가하기</button></div><div id="v180-help" class="v180-sheet hidden" role="dialog" aria-modal="true" aria-label="도움이 필요하신가요"><div class="v180-sheet-in"><div class="v180-sheet-h"><b>도움이 필요하신가요?</b><button type="button" class="v180-sheet-x" onclick="v180CloseHelp()" aria-label="도움말 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button type="button" class="v180-help-opt" onclick="v180HelpGo('status')">픽 진행 현황 문의<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('addr')">도착 주소 변경<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('req')">요청 사항 수정<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('issue')">지연 · 분쟁 신고<span aria-hidden="true">›</span></button><button type="button" class="v180-help-opt" onclick="v180HelpGo('etc')">기타 문의<span aria-hidden="true">›</span></button></div></div><div id="v180-addreq" class="v180-sheet hidden" role="dialog" aria-modal="true" aria-label="요청사항 추가"><div class="v180-sheet-in"><div class="v180-sheet-h"><b>요청사항 추가하기</b><button type="button" class="v180-sheet-x" onclick="v180CloseReqAdd()" aria-label="요청사항 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><textarea id="v180-add-txt" class="v180-add-txt" maxlength="120" placeholder="픽러너에게 전할 내용을 적어 주세요" data-clarity-mask="true"></textarea><button type="button" class="v180-add-send" onclick="v180SendReqAdd()">픽러너에게 보내기</button></div></div><div id="v180-inv" class="v180-inv hidden" role="dialog" aria-modal="true" aria-label="친구 초대"><div class="v180-inv-in"><button type="button" class="v180-inv-x" onclick="v180CloseInvite()" aria-label="친구 초대 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="v180-inv-poster"><svg class="v180-inv-art" viewBox="0 0 300 220" fill="none" aria-hidden="true" focusable="false"><ellipse cx="150" cy="202" rx="104" ry="12" fill="#0A1730"/><path d="M70 150c22-34 60-46 96-40 28 4 52 18 66 40" stroke="#FEBC0B" stroke-width="2.6" stroke-dasharray="2 8" stroke-linecap="round"/><rect x="34" y="58" width="96" height="86" rx="20" fill="#17305A" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="1.6"/><circle cx="82" cy="86" r="15" fill="#FEBC0B"/><path d="M74 91c2-2 5-3 8-3s6 1 8 3" stroke="#0F1E3C" stroke-width="2" stroke-linecap="round"/><circle cx="82" cy="84" r="4.6" fill="#0F1E3C"/><rect x="54" y="110" width="56" height="7" rx="3.5" fill="#FFFFFF" fill-opacity=".5"/><rect x="170" y="42" width="96" height="86" rx="20" fill="#FEBC0B"/><circle cx="218" cy="70" r="15" fill="#0F1E3C"/><circle cx="218" cy="67" r="4.6" fill="#FEBC0B"/><path d="M210 75c2-2 5-3 8-3s6 1 8 3" stroke="#FEBC0B" stroke-width="2" stroke-linecap="round"/><rect x="190" y="94" width="56" height="7" rx="3.5" fill="#191F28" fill-opacity=".7"/><rect x="198" y="106" width="40" height="7" rx="3.5" fill="#191F28" fill-opacity=".35"/><g transform="translate(128 96)"><circle cx="22" cy="22" r="22" fill="#0F1E3C" stroke="#FEBC0B" stroke-width="2.4"/><path d="M14 30V14h7.4c3 0 5.2 2 5.2 4.9 0 2.9-2.2 4.9-5.2 4.9h-3.6" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 24l5 4-5 4" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M132 52v14M139 45v9" stroke="#FEBC0B" stroke-width="2.6" stroke-linecap="round"/><path d="M168 150l6 6 10-12" stroke="#FEBC0B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="v180-inv-k">친구 초대</span><h2 class="v180-inv-h">둘 다 안심이용료<br>3회 무료</h2><div class="v180-inv-amt">총 1,500원</div><p class="v180-inv-sub">친구가 첫 픽을 완료하면<br>나도 친구도 안심이용료 3회 무료</p></div><div class="v180-inv-btns"><button type="button" class="v180-inv-kakao" onclick="v180InviteKakao()">카카오톡으로 초대하기</button><button type="button" class="v180-inv-link" onclick="v180InviteLink()">링크로 초대하기</button></div></div></div><div id="v180-oss" class="modal-backdrop hidden" onclick="if(event.target===this) v180CloseOss()"><div class="modal-sheet"><div class="sheet-grip"></div><button type="button" class="sheet-x" onclick="v180CloseOss()" aria-label="오픈소스 라이선스 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sheet-title"><svg class="duo ic" aria-hidden="true"><use href="#du-doc"/></svg>오픈소스 라이선스 고지</div><div class="sheet-body v180-oss-body"><div class="v180-oss-lead">픽런은 아래 오픈소스 소프트웨어와 글꼴을 사용합니다. 상업 이용이 허용된 MIT · Apache · BSD · OFL 라이선스만 사용하며 GPL 계열은 0건입니다.</div><h3>글꼴</h3><ul><li><b>Pretendard</b> — SIL Open Font License 1.1</li></ul><h3>화면 글자 인식(OCR)</h3><ul><li><b>Tesseract.js</b> · <b>tesseract.js-core</b> · <b>tessdata_fast 한국어</b> — Apache License 2.0</li></ul><h3>서버</h3><ul><li><b>Flask</b> · <b>Werkzeug</b> · <b>Jinja2</b> · <b>itsdangerous</b> · <b>click</b> · <b>MarkupSafe</b> — BSD 3-Clause</li><li><b>gunicorn</b> · <b>sentry-sdk</b> · <b>Blinker</b> · <b>urllib3</b> — MIT</li><li><b>cryptography</b> — Apache-2.0 OR BSD-3-Clause</li><li><b>certifi</b> — MPL-2.0 · <b>packaging</b> — Apache-2.0 OR BSD-2-Clause · <b>idna</b> — BSD-3-Clause</li></ul><h3>서비스에서 직접 불러오는 사업자 SDK</h3><ul><li>카카오맵·카카오 공유 SDK, 포트원 결제 SDK, Microsoft Clarity, Sentry — 각 사업자의 이용약관을 따르며 이 고지의 대상이 아닙니다.</li></ul><div class="v180-copy-note">픽런의 화면·문구·캐릭터·P 로고는 픽런 자체 제작물입니다 · 무단 복제·전재 금지</div><button type="button" class="btn btn-outline" onclick="v180CloseOss()">닫기</button></div></div></div>
 
-<script src="/static/app.v45181.js?v=45181d"></script>
+<script src="/static/app.v45182.js?v=45182"></script>
 
 </body>
 </html>

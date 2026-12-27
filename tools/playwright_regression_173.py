@@ -2,8 +2,8 @@
 """v4.5.173 영구 회귀 테스트 — P0 8건 핵심 자동 검사.
 
 검사 항목:
-  1) [P0-1] 홈 카드·지도 핀·지도 목록 금액 100% 일치 (번개픽 픽러너 +800원 포함 최종 실수령 8,810원)
-  2) [P0-2] `금액 높은순` 정렬이 화면에 보이는 최종 실수령 내림차순인지 (8,810 > 8,010 등)
+  1) [P0-1] 홈 카드·지도 핀·지도 목록 금액 100% 일치 (번개픽 픽러너 +800원 포함 최종 실수령 7,920원 — v4.5.182 P0-10 번개픽 이중계산 제거)
+  2) [P0-2] `금액 높은순` 정렬이 화면에 보이는 최종 실수령 내림차순인지 (8,010 > 7,920 등)
   3) [P0-3] 실수령 반올림 표기(`수수료 11% · 10원 단위 반올림`) · 라벨 통일(심부름비 / 안심이용료 500원 / 총액)
   4) [P0-8] 모든 예시 픽에 `예시` 칩 고정 · 예시 픽 상세의 거래 버튼(수락·쓱 담기) 0 · 예시 안내 문구
   5) [P0-6] 기프트픽 공개 대표 사진: BarcodeDetector 미지원 브라우저에서 무경고 통과 금지(확인 체크 전 차단) · 지원 브라우저는 자동 차단 경고
@@ -151,10 +151,11 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         home_amounts = sorted(c["net"] for c in cards)
         flash_card = next((c for c in cards if c["id"] == "call_seed_1"), None)
         if flash_card is not None:
-            ok("[%s] [P0-1] 홈 번개픽 픽 실수령 = 8,810원 (심부름비 9,000 − 11%% 990 + 번개픽 800)" % tag,
-               flash_card["net"] == 8810, "net=%s" % flash_card["net"])
+            # v4.5.182 P0-10 — call_seed_1: price 8,000(원금) → 7,120 + 번개픽 800 = 7,920 (이중 가산 0)
+            ok("[%s] [P0-1] 홈 번개픽 픽 실수령 = 7,920원 (심부름비 8,000 − 11%% 880 + 번개픽 800)" % tag,
+               flash_card["net"] == 7920, "net=%s" % flash_card["net"])
         else:
-            ok("[%s] [P0-1] 홈 번개픽 픽 실수령 8,810원" % tag, 8810 in home_amounts, "cards=%s" % home_amounts)
+            ok("[%s] [P0-1] 홈 번개픽 픽 실수령 7,920원" % tag, 7920 in home_amounts, "cards=%s" % home_amounts)
 
         # ── [P0-3] 반올림 표기(상세 시트) ──
         seed_id = (flash_card or seed_cards[0] or {}).get("id", "")
@@ -207,8 +208,8 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         nums = pg.evaluate("""() => [...document.querySelectorAll('#call-list .call-card.v2 .cc-net74 b.num')].map(b => Number(String(b.textContent || '0').replace(/[^0-9]/g, '')) || 0)""")
         ok("[%s] [P0-2] 금액 높은순 = 표시 실수령 내림차순" % tag,
            len(nums) >= 5 and all(nums[i] >= nums[i + 1] for i in range(len(nums) - 1)), nums)
-        ok("[%s] [P0-2] 금액 높은순에 8,810이 8,010보다 앞 (번개픽 할증 반영)" % tag,
-           (8810 not in nums) or (8010 not in nums) or (nums.index(8810) < nums.index(8010)), nums)
+        ok("[%s] [P0-2] 금액 높은순 내림차순 — 8,010이 7,920보다 앞" % tag,
+           (7920 not in nums) or (8010 not in nums) or (nums.index(8010) < nums.index(7920)), nums)
 
         # ── [P0-1] 지도 핀·지도 목록 = 홈과 같은 금액 ──
         pg.evaluate("() => { try { window.setHomeSort('near'); switchTab('map'); } catch (e) {} }")
@@ -225,8 +226,8 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
             ok("[%s] [P0-1] 지도 핀 금액 = 지도 목록 금액" % tag,
                sorted(p for p in mp["pins"] if p > 0) == sorted(a for a in mp["list"] if a > 0),
                {"pins": sorted(mp["pins"]), "list": sorted(mp["list"])})
-            ok("[%s] [P0-1] 지도 핀·목록에 번개픽 8,810원 존재" % tag,
-               8810 in mp["list"] and (8810 in mp["pins"]), {"pins": mp["pins"], "list": mp["list"]})
+            ok("[%s] [P0-1] 지도 핀·목록에 번개픽 7,920원 존재" % tag,
+               7920 in mp["list"] and (7920 in mp["pins"]), {"pins": mp["pins"], "list": mp["list"]})
             ok("[%s] [P0-8] 지도 목록의 예시 픽에 쓱 담기 버튼 0" % tag, mp["listDemoAdd"] == 0, mp["listDemoAdd"])
         else:
             ok("[%s] [P0-1] 지도 목록 표시" % tag, False, "지도 목록이 비어 있음")
@@ -243,6 +244,7 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
           const go = document.getElementById('gp68-go');
           const body = document.getElementById('gp172-body');
           const steps = [...document.querySelectorAll('.gp62-step > b')].map(b => ({ bg: cs(b, 'backgroundColor'), color: cs(b, 'color') }));
+          const flow = document.querySelector('#giftpick-modal .v182-gp-flow');
           const on = [...document.querySelectorAll('#giftpick-modal .gp68-form .gp68-chip.on')].map(b => ({ t: b.textContent.trim(), bg: cs(b, 'backgroundColor'), color: cs(b, 'color'), bc: cs(b, 'borderTopColor'), bw: cs(b, 'borderTopWidth'), fw: cs(b, 'fontWeight') }));
           const thumb = document.querySelector('#giftpick-modal .gp172-coupon-thumb');
           return {
@@ -252,6 +254,7 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
             goInFoot: !!(go && go.closest('.gp172-foot')), bodyHasGo: !!body.querySelector('#gp68-go'),
             footBottom: r(document.querySelector('.gp172-foot')) && r(document.querySelector('.gp172-foot')).bottom,
             scrollTop: body.scrollTop, steps,
+            flow: flow ? { t: flow.textContent.replace(/\s+/g, ' ').trim(), bg: cs(flow, 'backgroundColor'), color: cs(flow.querySelector('span'), 'color'), emoji: flow.querySelectorAll('b').length } : null,
             thumbBg: cs(thumb, 'backgroundColor'), thumbColor: cs(thumb, 'color'),
             onChips: on,
             total: (document.getElementById('gp68-total') || {}).textContent || '',
@@ -268,13 +271,15 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         ok("[%s] [P0-7] 최종 CTA 1개만 시그니처 노랑 #FEBC0B + #191F28 굵은 글씨" % tag,
            gp["goBg"] == "rgb(254, 188, 11)" and gp["goColor"] == "rgb(25, 31, 40)" and int(gp["goFw"] or 0) >= 700,
            {"bg": gp["goBg"], "color": gp["goColor"], "fw": gp["goFw"], "cta": gp["cta"]})
-        ok("[%s] [P0-7] 상단 3단계 — 1번만 #FEBC0B 노랑 원 · 2·3번 #E5E8EB 회색 원(#4E5968 숫자)" % tag,
-           len(gp["steps"]) == 3
-           and gp["steps"][0]["bg"] == "rgb(254, 188, 11)" and gp["steps"][0]["color"] == "rgb(25, 31, 40)"
-           and all(s["bg"] == "rgb(229, 232, 235)" and s["color"] == "rgb(78, 89, 104)" for s in gp["steps"][1:]),
-           gp["steps"])
-        ok("[%s] [P0-7] 쿠폰·바코드 아이콘 박스 #FFF4CC 연노랑 + #191F28 선" % tag,
-           gp["thumbBg"] == "rgb(255, 244, 204)" and gp["thumbColor"] == "rgb(25, 31, 40)",
+        # v4.5.182 P1-17 ① — 입력 단계가 아닌 상단 알약의 노랑 ① 제거 → 차분한 1줄 흐름 안내
+        ok("[%s] [P1-17] 상단 흐름 안내 = 1줄 '미개봉 확인 › 수령 확인 › 완료 후 정산' · 노란 원 0개(차분한 회색 #6B7684)" % tag,
+           len(gp["steps"]) == 0 and gp["flow"] is not None
+           and "미개봉 확인" in gp["flow"]["t"] and "수령 확인" in gp["flow"]["t"] and "완료 후 정산" in gp["flow"]["t"]
+           and gp["flow"]["bg"] == "rgb(248, 250, 252)" and gp["flow"]["color"] == "rgb(107, 118, 132)" and gp["flow"]["emoji"] == 3,
+           {"steps": gp["steps"], "flow": gp["flow"]})
+        # v4.5.182 P1-17 ② — 사진·쿠폰 영역 같은 톤으로 통일(연노랑 → 연회색 #F2F4F6 + #191F28)
+        ok("[%s] [P1-17] 쿠폰·바코드 아이콘 박스 통일 톤 #F2F4F6 + #191F28 선" % tag,
+           gp["thumbBg"] == "rgb(242, 244, 246)" and gp["thumbColor"] == "rgb(25, 31, 40)",
            {"bg": gp["thumbBg"], "color": gp["thumbColor"]})
         ok("[%s] [P0-7] 선택 칩 3줄 = 연회색 #F2F4F6 + 차콜 #191F28 테두리 + 굵은 글씨 (먹통 0)" % tag,
            len(gp["onChips"]) == 3 and all(c["bg"] == "rgb(242, 244, 246)" and c["color"] == "rgb(25, 31, 40)"
