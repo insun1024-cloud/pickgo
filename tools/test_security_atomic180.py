@@ -37,7 +37,26 @@ def client():
     return pickrun.app.test_client()
 
 
+def _seed_adult181(uid):
+    """v4.5.181 만 19세 미만·생년월일 미입력 러너 활동 하드 차단 — 테스트 러너 계정에 생년월일을 심습니다."""
+    try:
+        import sqlite3
+        conn = sqlite3.connect(pickrun.DB_PATH)
+        conn.execute("CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, nickname TEXT NOT NULL, verified INTEGER DEFAULT 0, auth_method TEXT DEFAULT 'demo', warning_count INTEGER DEFAULT 0)")
+        conn.execute("INSERT OR IGNORE INTO users (user_id, nickname, birthdate, adult_ok) VALUES (?, ?, '19900101', 1)", (uid, uid))
+        try:
+            conn.execute("UPDATE users SET birthdate = CASE WHEN IFNULL(birthdate, '') = '' THEN '19900101' ELSE birthdate END, adult_ok = 1 WHERE user_id = ?", (uid,))
+        except sqlite3.OperationalError:
+            pass
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+
 def hdr(uid, xff=None, extra=None):
+    if str(uid).startswith("runner") or str(uid).startswith("r_") or str(uid).startswith("race") or "runner" in str(uid):
+        _seed_adult181(uid)
     h = {"X-User": uid}
     if xff:
         h["X-Forwarded-For"] = xff
