@@ -41381,5 +41381,29 @@ if (el && SORT_LABEL179[cur] && el.textContent !== SORT_LABEL179[cur]) el.textCo
     } catch (e) {}
   }
 setInterval(syncSortLabel179, 500);
-try { window.__v179Boot = 1; } catch (e) {}
+
+  /* ⑧ 이동수단 전환 시 반경이 바뀌면 말없이 덮어쓰지 않고 토스트로 안내 */
+  try {
+    if (typeof window.setTransit === "function" && !window.setTransit.__v179t) {
+      var _st179 = window.setTransit;
+      window.setTransit = function (m) {
+        var before = 0;
+        try { before = Number(window.__prHomeRadius ? window.__prHomeRadius() : (window.homeRadius || 0)) || 0; } catch (e0) {}
+        var r = _st179.apply(this, arguments);
+        setTimeout(function () {
+          try {
+            var after = Number(window.__prHomeRadius ? window.__prHomeRadius() : (window.homeRadius || 0)) || 0;
+            if (after && after !== before) {
+              var lab = after >= 99999 ? "전체" : (after >= 1000 ? (after / 1000) + "km" : after + "m");
+              if (typeof window.showToast === "function") window.showToast("이동수단에 맞춰 반경을 " + lab + "로 조정했어요", "fast", 1800);
+            }
+          } catch (e2) {}
+        }, 60);
+        return r;
+      };
+      window.setTransit.__v179t = 1;
+    }
+  } catch (e) {}
+
+  try { window.__v179Boot = 1; } catch (e) {}
 })();

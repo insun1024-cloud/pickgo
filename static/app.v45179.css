@@ -26537,3 +26537,12 @@ input.v178-fs16,textarea.v178-fs16{font-size:16px !important}
 }
 #tab-calls #kr-filters .kr-dd::before { content: "" !important; display: block !important; position: absolute !important; left: 50% !important; top: 50% !important; width: 44px !important; height: 44px !important; transform: translate(-50%, -50%) !important; background: transparent !important; border-radius: 0 !important; }
 #tab-map .m46-tabs .m46-refresh, #tab-map.map46 .m46-tabs .m46-refresh { width: 44px !important; height: 44px !important; min-height: 44px !important; flex: 0 0 44px !important; }
+/* v4.5.179 홈 토스트는 헤더 아래 — 홈 기본 탭(요청서·시트·모달 없음)에서만 상단 고정 */
+body:has(#tab-calls:not(.hidden)):not(.req-on):not(.v85-modal-open):not(.v85-sheet-open) #toast.toast {
+  top: calc(env(safe-area-inset-top, 0px) + 72px) !important;
+  bottom: auto !important;
+}
+body:has(#tab-calls:not(.hidden)):not(.req-on):not(.v85-modal-open):not(.v85-sheet-open) #toast.toast.in { animation: prToastTopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+body:has(#tab-calls:not(.hidden)):not(.req-on):not(.v85-modal-open):not(.v85-sheet-open) #toast.toast.out { animation: prToastTopOut 0.22s cubic-bezier(0.4, 0, 0.2, 1) both !important; }
+@keyframes prToastTopIn { from { transform: translateX(-50%) translateY(-12px); opacity: .4; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+@keyframes prToastTopOut { from { transform: translateX(-50%) translateY(0); opacity: 1; } to { transform: translateX(-50%) translateY(-12px); opacity: .4; } }
