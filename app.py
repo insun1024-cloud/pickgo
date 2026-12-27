@@ -30,10 +30,10 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.184"
+APP_VERSION = "4.5.185"
 
 # ══════════════════════════════════════════════════════════════════════════
-# v4.5.184 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
+# v4.5.185 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
 #   서버 상수 · /api/policy · 템플릿 주입(window.PR_POLICY) · 약관(/terms)이 모두 이 파일을 본다.
 #   숫자·문구를 코드에 다시 적지 말고 POLICY[...] 로만 참조하세요(충돌 원천 차단).
 # ══════════════════════════════════════════════════════════════════════════
@@ -56,7 +56,7 @@ ANOMALY_EVENTS = []
 
 
 def sentry_anomaly(kind, **detail):
-    """v4.5.184 [ARCH-0] 이상치 경보 — price > 상한 · platform_net <= 0 · 자전거래 의심.
+    """v4.5.185 [ARCH-0] 이상치 경보 — price > 상한 · platform_net <= 0 · 자전거래 의심.
 
     SENTRY_ON(SENTRY_DSN 설정)일 때만 sentry_sdk.capture_message 로 보냅니다.
     로컬 테스트는 SENTRY_DSN="" 로 격리되어 외부 전송 0건이고, 호출 여부는 ANOMALY_EVENTS 로 검증합니다.
@@ -165,7 +165,7 @@ def call_transition_allowed(frm, to):
 
 
 def compute_call_totals(price, flash=0, urgent=0, coupon_saved=0):
-    """v4.5.184 단일 계산 — 요청자 총액 == 픽러너 실수령 + 플랫폼 몫 (1원 오차 0).
+    """v4.5.185 단일 계산 — 요청자 총액 == 픽러너 실수령 + 플랫폼 몫 (1원 오차 0).
 
     · price 는 '심부름비 원금' — 번개픽·긴급 할증은 price 에 합산하지 않습니다.
     · 11% 수수료는 price(원금)에서만 차감하고, 번개픽은 +800원을 따로 더합니다.
@@ -329,7 +329,7 @@ DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 
-# ── v4.5.184 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM) ──────────
+# ── v4.5.185 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM) ──────────
 #   · 키: Render 환경변수 PICKRUN_GATE_KEY(권장 · DB와 다른 곳에 보관)가 있으면 sha256(키),
 #         없으면 DATA_DIR/.gate_key 파일(0600)에 무작위 32바이트를 만들어 씁니다.
 #   · 저장 형식: "enc:v1:<urlsafe-b64(nonce12 + ciphertext)>" · 빈 값은 그대로 빈 문자열.
@@ -453,10 +453,10 @@ AI_HELP_SYSTEM = (
     "[요금·정산] 심부름비는 맡기는 분이 정하고 최소 3,400원(0~500m 기준)이다. 거리가 늘면 500m~1km 3,500원·1~2km 4,000원·2~3km 5,000원·3km 이상 6,000원부터 500m마다 500원이 더해진다."
     " 맡기는 분 안심이용료 500원, 픽러너 중개수수료는 심부름비의 11%(픽러너 89% 수령)다."
     " 픽러너 실수령은 심부름비에서 수수료 11%를 뺀 뒤 10원 단위 반올림한 금액이다(1원 단위 표기 금지)."
-    " 예: 심부름비 3,400원 → 수수료 374원 · 실수령 3,030원(요청자 결제 3,900원) / 3,500원 → 385원 · 3,120원 / 4,000원 → 440원 · 3,560원 / 5,000원 → 550원 · 4,450원 / 6,000원 → 660원 · 5,340원."
+    " 예: 심부름비 3,400원 → 수수료 370원 · 실수령 3,030원(요청자 결제 3,900원) / 3,500원 → 380원 · 3,120원 / 4,000원 → 440원 · 3,560원 / 5,000원 → 550원 · 4,450원 / 6,000원 → 660원 · 5,340원."
     " 지금은 결제 연동을 준비 중이고, 정식 오픈 후에는 결제금이 픽 완료 확인 때까지 결제대금예치(에스크로)로 안전하게 보관된 뒤 정산된다. 맡기는 분이 [픽 받았어요]를 누르면 즉시 정산된다."
     " 도보·자전거 한 손에 드는 5kg 이하만 1명이 접수하고 5kg 초과·대형·2인 운반·2명 이상 공동 운반·전문 이사는 중개하지 않는다(큰 짐은 용달·택배 안내). 케이크·꽃은 '차량 수평 운반'으로 등록해 차량 픽러너만 잡는다(도보·자전거 불가)."
-    " 2시간 무응답이면 자동 확정, 분쟁·이의·신고가 있으면 확인이 끝날 때까지 정산이 보류된다."
+    " 24시간 무응답이면 자동 확정, 분쟁·이의·신고가 있으면 확인이 끝날 때까지 정산이 보류된다."
     " 출금은 계좌 인증(1원 입금자명 4자리 확인)이 끝나야 된다.\n"
     "[취소·환불] 픽러너 수락 전·매칭 실패·출발 전 실수 취소는 전액 환불. 출발 후 취소는 제한되고,"
     " 승인 시 기본료 2,000원 + 이동 구간 50% 보상. 카드 환불은 카드사 처리로 3~7영업일 걸린다.\n"
@@ -542,8 +542,8 @@ PAY_METHODS = (
 )
 PAY_METHOD_NAMES = tuple(m[1] for m in PAY_METHODS)
 PAY_LINKED_METHODS = ("신용·체크카드",)
-PAY_PG_CANDIDATES = str(POLICY.get("pg_names") or "포트원(PortOne) · KICC(이지페이)")   # v4.5.184 [ARCH-0] 단일 원본
-# 번개픽: 요청자 +1,000원 → 픽러너 +800원 추가 지급 + 픽런 200원(수수료 포함) — v4.5.184 config/policy.json 단일 원본
+PAY_PG_CANDIDATES = str(POLICY.get("pg_names") or "포트원(PortOne) · KICC(이지페이)")   # v4.5.185 [ARCH-0] 단일 원본
+# 번개픽: 요청자 +1,000원 → 픽러너 +800원 추가 지급 + 픽런 200원(수수료 포함) — v4.5.185 config/policy.json 단일 원본
 FLASH_EXTRA = int(POLICY["flash_fee"])
 FLASH_PICKER_BONUS = int(POLICY["flash_runner"])
 FLASH_PLATFORM_SHARE = int(POLICY["flash_platform"])
@@ -577,7 +577,7 @@ HANDOFF_DISCLAIMER = "픽러너는 겉면 상태만 확인해 전달하며, 개�
 # ── v4.5.14 요금·수수료 최종 확정 ─────────────────────────────
 # 픽러너 중개수수료 11%(실수령 89%) · 요청자 안심이용료 500원 고정
 # 가벼운 일반 픽 최소 심부름비 3,400원 단일 기준 (거리로 강제 인상하지 않음)
-# v4.5.184 [ARCH-0] 요금 상수는 전부 config/policy.json 단일 원본에서 읽습니다.
+# v4.5.185 [ARCH-0] 요금 상수는 전부 config/policy.json 단일 원본에서 읽습니다.
 COMMISSION_RATE = float(POLICY["commission_rate"])
 COMMISSION_PCT = int(round(COMMISSION_RATE * 100))
 PICKER_SHARE_PCT = 100 - COMMISSION_PCT
@@ -646,7 +646,7 @@ BUSINESS_INFO = {
     "phone": str(POLICY["support_phone"]),
     "phone_note": "유선 상담은 ARS 안내, 모든 기록·분쟁은 앱 내 고객안내센터 채팅(24시간)",
     "email": "pickrun.kr@gmail.com",
-    "ecommerce_no": "신고 진행 중",
+    "ecommerce_no": "신고 예정 (2027년 1월 접수 예정)",
 }
 
 # 대면 전달에서 상대가 응답하지 않을 때 [도착 호출] 후 기다리는 시간(초).
@@ -1036,7 +1036,7 @@ def haversine_m(lat1, lng1, lat2, lng2):
 
 
 def fare_breakdown(price, flash=0, urgent=0, coupon_saved=0):
-    """v4.5.184 한 픽의 금액 3분해 — compute_call_totals 와 100% 같은 값(단일 계산).
+    """v4.5.185 한 픽의 금액 3분해 — compute_call_totals 와 100% 같은 값(단일 계산).
 
     client_total == runner(픽러너 실수령) + platform(픽런 몫) — 번개픽·긴급·쿠폰 포함.
     """
@@ -1046,7 +1046,7 @@ def fare_breakdown(price, flash=0, urgent=0, coupon_saved=0):
         "safe_fee": t["safe_fee"],
         "client_total": t["total"],
         "runner": t["net"],
-        "commission": int(round(t["fee"] * COMMISSION_RATE)),   # 11% 요율 값(예: 3,400 → 374 · 표시용)
+        "commission": t["commission"],   # v4.5.185 P1-11 — 실수령 반영 수수료(3,400 → 370 · 370 + 3,030 = 3,400)
         "platform": t["platform_gross"],
         "flash_fee": t["flash_fee"],
         "urgent_fee": t["urgent_fee"],
@@ -1977,13 +1977,13 @@ AI_RULE_TOPICS = (
     ("요금", ("수수료", "요금", "얼마", "가격", "비용", "이용료", "심부름비", "할증", "팁", "번개픽", "긴급", "실수령", "3,400", "3400", "3,900", "3900", "3,030", "3,026"),
      "요금은 심부름비(최소 3,400원 · 맡기는 분이 정함) + 안심이용료 500원 = 총 3,900원부터예요.\n"
      "· 거리 할증(심부름비): 500m~1km 3,500원 · 1~2km 4,000원 · 2~3km 5,000원 · 3km 이상 6,000원부터(500m마다 +500원) — 요청자 부담은 여기에 안심이용료 500원을 더해 4,000 · 4,500 · 5,500 · 6,500원부터\n"
-     "· 픽러너 수수료는 심부름비의 11%(10원 단위 반올림) — 3,400원이면 수수료 374원 · 실수령 3,030원 · 5,000원이면 550원 · 4,450원\n"
+     "· 픽러너 수수료는 심부름비의 11%(10원 단위 반올림) — 3,400원이면 수수료 370원 · 실수령 3,030원 · 5,000원이면 550원 · 4,450원\n"
      "· 긴급 할증: 패스트런 · 급해요 +1,000원(맨 위 우선 노출) · 번개픽 +1,000원(픽러너 +800원 추가 지급) / 오늘 중·내일 중은 긴급 할증 없음\n"
      "· 비·눈 팁은 맡기는 분이 선택해요. 물건값은 픽런이 받지 않아요."),
     ("정산", ("정산", "입금", "출금", "받을", "돈 들어", "수령", "계좌"),
      "맡기는 분이 [픽 받았어요]를 누르면 바로 정산돼요.\n"
-     "· 요청자가 이의 없이 완료사진 2컷(문 앞 호수 포함 1컷·건물 입구 1컷) 확인 후 2시간 지난 경우에만 자동 확정\n"
-     "· [미수령 신고]가 들어오면 2시간 자동 확정은 즉시 중단되고 24시간 소명 절차로 전환돼요(정산 보류 표시)\n"
+     "· 요청자가 이의 없이 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 확인 후 24시간 지난 경우에만 자동 확정\n"
+     "· [미수령 신고]가 들어오면 24시간 자동 확정은 즉시 중단되고 소명 절차로 전환돼요(정산 보류 표시)\n"
      "· 회사 선지급·선차감 없음 · 완료 확정 후 정산 · 환불·정산 여부는 양쪽 제출 자료를 기준으로 확인해요\n"
      "· 출금은 정산 계좌 인증(예금주 일치) 후 가능해요."),
     ("환불·취소", ("환불", "취소", "돈 돌려", "반환", "결제 취소"),
@@ -2012,7 +2012,7 @@ AI_RULE_TOPICS = (
      "· 운송 중 파손·분실은 해당 픽러너 본인 책임이며, 영수증·구매내역으로 확인된 실제 손해액·하드캡 1건당 최대 30만 원이에요\n"
      "· 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 운반할 수 없어요\n"
      "· 픽런은 이용자 간 거래 분쟁 중재로 정산 보류·증거 패키지 제공만 지원해요\n"
-     "· 완료 기준: 픽업 사진 1장 + 문 앞 호수 포함 사진 1장(+건물 입구 1컷) · 이상이 보이면 채팅에 사진을 남기고 바로 신고해 주세요"),
+     "· 완료 기준: 픽업 1컷 + 문 앞(호수 포함) 1컷 = 총 2컷 · 이상이 보이면 채팅에 사진을 남기고 바로 신고해 주세요"),
     ("직거래·제재", ("직거래", "계좌", "번호", "카톡", "연락처", "경고", "정지", "제재", "차단"),
      "앱 밖 직거래 유도와 연락처·계좌 공유는 금지예요. 채팅에 번호·계좌를 쓰면 자동으로 가려지고 경고가 표시돼요.\n"
      "· 1회 위반 경고 → 2회 7일 정지 → 3회 영구 정지 + 동일 명의 재가입 차단\n"
@@ -2081,9 +2081,9 @@ AI_RULE_TOPICS = (
      "· 카톡·문자 캡처 사진 한 장을 올리면 글자를 읽어 출발·도착·물건·희망시간·요청메모를 채워 줘요\n"
      "· 사진이 없으면 복사한 문장을 붙여넣거나 직접 적어도 돼요 · AI 도우미는 글로 물어보면 바로 답해요."),
     ("확인증", ("영수증", "이용 확인증", "확인증", "내역"),
-     "완료된 픽은 [내 픽]에서 이용 확인증을 볼 수 있어요. 완료사진 2컷(문 앞 호수 포함 1컷·건물 입구 1컷)·시각·금액이 남고, 픽러너 본인도 다시 볼 수 있어요.\n"
-     "· [픽 받았어요]를 누르면 정산이 확정돼요 · 요청자가 이의 없이 2시간 지난 경우에만 자동 확정\n"
-     "· [미수령 신고]가 들어오면 2시간 자동 확정은 즉시 중단되고 24시간 소명 절차로 전환돼요(정산 보류 표시)."),
+     "완료된 픽은 [내 픽]에서 이용 확인증을 볼 수 있어요. 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷)·시각·금액이 남고, 픽러너 본인도 다시 볼 수 있어요.\n"
+     "· [픽 받았어요]를 누르면 정산이 확정돼요 · 요청자가 이의 없이 24시간 지난 경우에만 자동 확정\n"
+     "· [미수령 신고]가 들어오면 24시간 자동 확정은 즉시 중단되고 소명 절차로 전환돼요(정산 보류 표시)."),
 )
 
 
@@ -2229,7 +2229,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v184";
+const CACHE_NAME = "pickrun-shell-v185";
 const SHELL = [
   "/",
   "/terms",
@@ -2358,7 +2358,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45184"
+SEED_VERSION = "45185"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -2373,7 +2373,7 @@ SEED_CALLS = [
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 8000,          # v4.5.184 P0-10 — price 는 원금(번개픽 +1,000원 합산 금지) · 총액 8000+500+1000=9,500
+        "price": 8000,          # v4.5.185 P0-10 — price 는 원금(번개픽 +1,000원 합산 금지) · 총액 8000+500+1000=9,500
         "client_fee": 1500,     # 안심이용료 500 + 번개픽 1,000
         "eta": "도보 3분 · 내 경로 +1분",
         "nearby": 1,
@@ -4027,7 +4027,7 @@ def serialize_calls(conn, uid=None):
             d["waited_sec"] = 0
         d["match_nudge_sec"] = MATCH_NUDGE_SEC
         d["net"] = _net(d.get("price") or 0)
-        # v4.5.184 번개픽·긴급·쿠폰을 한 곳에서 판정 — fare·net·delay 가 모두 같은 값
+        # v4.5.185 번개픽·긴급·쿠폰을 한 곳에서 판정 — fare·net·delay 가 모두 같은 값
         _pf_f, _pf_u, _pf_cp = _call_pricing_flags(r)
         # v4.5.91 제3자 실시간 위치 공유 — 픽러너 동의·픽업 후~도착 전에만 열림·완료/취소 즉시 만료
         d["track_consent"] = 1 if int(d.get("track_consent") or 0) else 0
@@ -4036,7 +4036,7 @@ def serialize_calls(conn, uid=None):
         d["track_state"] = ("ended" if d.get("status") in ("done", "canceled") else
                             ("ready" if (d.get("status") == "active" and int(d.get("step") or 0) >= 1 and d["track_consent"]) else
                              ("consented" if d["track_consent"] else "needs_consent")))
-        # v4.5.59 금액 3분해 — v4.5.184 번개픽·긴급·쿠폰 포함 compute_call_totals 와 같은 값
+        # v4.5.59 금액 3분해 — v4.5.185 번개픽·긴급·쿠폰 포함 compute_call_totals 와 같은 값
         d["fare"] = fare_breakdown(d.get("price") or 0, _pf_f, _pf_u, _pf_cp)
         # v4.5.59 예시 픽 구분 · 좌표 — 지도 핀과 목록이 같은 좌표 하나를 씁니다.
         d["demo"] = 1 if is_demo_call_id(d.get("id")) else 0  # v4.5.173 P0-8 — call_seed_·call_pungmu_ 모두 예시
@@ -4052,11 +4052,11 @@ def serialize_calls(conn, uid=None):
         d["runner_lng"] = rp["lng"]
         d["runner_loc_updated_at"] = rp["updated_at"]
         d["runner_loc_age"] = rp["age_sec"]
-        # v4.5.184 번개픽: 11% 수수료는 원금(price)에서만 차감, +800원은 그 위에 추가 지급
+        # v4.5.185 번개픽: 11% 수수료는 원금(price)에서만 차감, +800원은 그 위에 추가 지급
         d["flash"] = _pf_f
         d["flash_bonus"] = FLASH_PICKER_BONUS if _pf_f else 0
         d["net"] = d["fare"]["runner"]          # == _net(price) + 번개픽 800 (예: 8000 → 7120 + 800 = 7920)
-        d["commission"] = round(int(d.get("price") or 0) * COMMISSION_RATE)   # 11% 요율 값(표시용)
+        d["commission"] = int((d.get("fare") or {}).get("commission", int(d.get("price") or 0) - _net(d.get("price") or 0)))   # v4.5.185 P1-11 — 실수령 반영 수수료(3,400 → 370)
         d["picker_share_pct"] = PICKER_SHARE_PCT
         # v4.5.60 P0-4 — 지연 보상 차감: 남은 내역(delay_min·delay_amount·delay_state)과 규칙 계산값.
         d["planned_done_at"] = int(d.get("planned_done_at") or 0)
@@ -4070,7 +4070,7 @@ def serialize_calls(conn, uid=None):
         d["settlement_hold"] = 1 if int(d.get("settlement_hold") or 0) else 0
         d["fast_run"] = 1 if (int(d.get("fast_run") or 0) or int(d.get("urgent") or 0)) else 0
         d["fast_run_fee"] = 1000 if d["fast_run"] else 0
-        # v4.5.184 price 는 언제나 '심부름비 원금' — 긴급 할증은 pricing 의 urgent_fee 로만 더합니다
+        # v4.5.185 price 는 언제나 '심부름비 원금' — 긴급 할증은 pricing 의 urgent_fee 로만 더합니다
         d["base_price"] = int(d.get("price") or 0)
         d["urgent_fee_flag"] = _pf_u
         d["coupon_saved"] = _pf_cp
@@ -4118,13 +4118,13 @@ def serialize_calls(conn, uid=None):
     return out
 
 
-RECEIPT_AUTO_CONFIRM_SEC = 2 * 60 * 60  # 도어픽 2컷 완료 후 미응답 시 2시간 뒤 자동 확정
+RECEIPT_AUTO_CONFIRM_SEC = 24 * 60 * 60  # v4.5.185 P0-5 — 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료 후 미응답 시 24시간 뒤 자동 확정
 
 
 def auto_confirm_receipts(conn):
-    """도어픽 2컷 완료(done) 후 2시간이 지나도록 응답이 없으면 수령 확인으로 자동 확정합니다."""
+    """2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료(done) 후 24시간이 지나도록 응답이 없으면 수령 확인으로 자동 확정합니다."""
     now = int(time.time())
-    # v4.5.95 — 미수령 신고가 접수된 픽(정산 보류)은 2시간 자동 확정을 즉시 중단하고 24시간 소명 절차로 넘깁니다.
+    # v4.5.95 — 미수령 신고가 접수된 픽(정산 보류)은 자동 확정을 즉시 중단하고 소명 절차로 넘깁니다(v4.5.185: 자동 확정 24시간).
     conn.execute(
         "UPDATE calls SET receipt_confirmed = 1, receipt_at = done_at + ? "
         "WHERE status = 'done' AND receipt_confirmed = 0 AND done_at > 0 AND done_at + ? <= ? "
@@ -4188,7 +4188,7 @@ def save_photo_data(data_uri, cid, suffix=""):
 def _inline(text):
     """아주 작은 마크다운 인라인 서식기 (**굵게**, `코드`, [링크](주소))."""
     out = html_lib.escape(text, quote=False)
-    # v4.5.184 — 원시 마크다운 링크 정리:
+    # v4.5.185 — 원시 마크다운 링크 정리:
     #   [/oss](/oss) → <a href="/oss">오픈소스 라이선스 고지</a> · [도착 호출](설명) → 도착 호출(설명)
     _label183 = {"/oss": "오픈소스 라이선스 고지", "/terms": "이용약관", "/privacy": "개인정보처리방침"}
 
@@ -4205,6 +4205,9 @@ def _inline(text):
     out = re.sub(r"\[([^\]\n]*)\]\(([^)\n]*)\)", _md_link183, out)
     out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
     out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    # v4.5.185 P0-7 — 공식 이메일은 난독화 없이 평문 mailto 링크로(약관·개인정보·위치 정책 3개 페이지 공통)
+    out = re.sub(r"(?<![A-Za-z0-9_./:])pickrun\.kr@gmail\.com(?![A-Za-z0-9_])",
+                 '<a href="mailto:pickrun.kr@gmail.com">pickrun.kr@gmail.com</a>', out)
     return out
 
 
@@ -4415,7 +4418,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45184.css", "/static/app.v45184.js",
+        _gz_bundle = request.path in ("/static/app.v45185.css", "/static/app.v45185.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -4871,7 +4874,7 @@ def api_coupons():
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.184 L-10 ⑧ — 비로그인(미인증)은 401 · 익명 웰컴 쿠폰 자동 생성 중단(로그인 사용자만 발급)
+        # v4.5.185 L-10 ⑧ — 비로그인(미인증)은 401 · 익명 웰컴 쿠폰 자동 생성 중단(로그인 사용자만 발급)
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, coupons=[], available=0, applied=None, code="login_required",
                            error="쿠폰함은 로그인한 뒤 볼 수 있어요."), 401
@@ -5632,7 +5635,7 @@ def create_call():
     if not prepaid_ok:
         return jsonify(ok=False, error="물건값 입금 완료(현장 결제 없음) 확인이 필요해요."), 400
 
-    # ═══ v4.5.184 P0-13 — 결제 Fail-Open 0건 ═══════════════════════════════
+    # ═══ v4.5.185 P0-13 — 결제 Fail-Open 0건 ═══════════════════════════════
     #   · PG 키 설정 환경: 서버가 검증한 payment_id(PAID · 금액 일치 · 본인 것 · 미사용)가 없으면 400 차단.
     #   · 미연동 베타 환경: '결제 없음'을 숨기지 않고 beta_trial=true 를 명시한 요청만 체험 접수로 받습니다.
     #     (실결제가 된 것처럼 통과시키지 않습니다 — 응답에도 payment_status="beta_trial" 로 정직하게 알립니다.)
@@ -5658,9 +5661,12 @@ def create_call():
         _payment_status = "paid"
         _verified_payment_id = payment_id_in
     else:
-        if not beta_trial_in:
-            return jsonify(ok=False, code="payment_required", beta=True,
-                           error="지금은 결제 연동 준비 중이라 실제 결제 없이 접수할 수 있어요 · [결제 없이 접수]로 다시 시도해 주세요."), 400
+        # v4.5.185 P0-1 — Fail-Closed: PG 키가 없는 배포에서는 결제 완료로 처리하지 않습니다(503).
+        #   로컬 스모크 테스트에서만 PICKRUN_BETA_TRIAL_OK=1 로 '결제 없음 접수'를 허용합니다.
+        _beta_ok185 = str(os.environ.get("PICKRUN_BETA_TRIAL_OK") or "").strip().lower() in ("1", "true", "yes", "on")
+        if not (_beta_ok185 and beta_trial_in):
+            return jsonify(ok=False, code="payment_unavailable", configured=False,
+                           error="지금은 결제할 수 없어요. 잠시 후 다시 시도해 주세요."), 503
         _payment_status = "beta_trial"
 
     conn = get_db()
@@ -6217,7 +6223,7 @@ def step_call(cid):
 
 @app.post("/api/calls/<cid>/confirm-receipt")
 def confirm_receipt(cid):
-    """수령인(맡기는 분)이 [픽 받았어요]를 누르면 2시간 대기 없이 정산을 바로 확정합니다."""
+    """수령인(맡기는 분)이 [픽 받았어요]를 누르면 자동 확정(24시간) 대기 없이 정산을 바로 확정합니다."""
     uid = current_uid()
     conn = get_db()
     try:
@@ -6229,7 +6235,7 @@ def confirm_receipt(cid):
         if row["status"] == "canceled":
             return jsonify(ok=False, error="취소된 픽은 수령 확인을 할 수 없어요."), 400
         if row["status"] != "done":
-            return jsonify(ok=False, error="도어픽 2컷이 완료된 뒤에 [픽 받았어요]를 누를 수 있어요."), 400
+            return jsonify(ok=False, error="2컷(픽업 1컷 + 문 앞(호수 포함) 1컷)이 완료된 뒤에 [픽 받았어요]를 누를 수 있어요."), 400
         if row["receipt_confirmed"]:
             return jsonify(ok=True, already=True, receipt_confirmed=1, receipt_at=row["receipt_at"],
                            settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn, uid))
@@ -6244,7 +6250,7 @@ def confirm_receipt(cid):
 
 @app.post("/api/calls/<cid>/unreceived")
 def unreceived_report(cid):
-    """v4.5.95 미수령 신고 — 접수 즉시 2시간 자동 확정을 멈추고 정산 보류 · 24시간 소명 절차로 전환합니다.
+    """v4.5.95 미수령 신고 — 접수 즉시 자동 확정(24시간)을 멈추고 정산 보류 · 소명 절차로 전환합니다.
 
     · 맡기는 분만, 완료(done) 뒤 수령 확인 전에만 접수
     · 바로 차감·환불하지 않습니다(선차감 없음). 양쪽 제출 자료를 기준으로 환불·정산 여부를 확인해요.
@@ -6283,7 +6289,7 @@ def unreceived_report(cid):
         except sqlite3.Error:
             pass
         _log_event(conn, cid, "unreceived", "owner",
-                   "미수령 신고 접수 · 정산 보류 · 2시간 자동 확정 즉시 중단 · 24시간 소명 절차 전환")
+                   "미수령 신고 접수 · 정산 보류 · 자동 확정 즉시 중단 · 소명 절차 전환")
         conn.commit()
         return jsonify(ok=True, already=False, settlement_hold=1, unreceived_at=now,
                        message="미수령 신고가 접수됐어요 · 정산이 보류되고 24시간 소명 절차로 전환돼요",
@@ -6423,7 +6429,7 @@ def arrival_resolve(cid):
         _purge_runner_location(conn, cid)
         conn.commit()
         return jsonify(ok=True, resolved=action, settled=note, simulated=simulated,
-                       message=f"{note}으로 정리했어요 · 2시간 뒤 정산이 자동 확정됩니다",
+                       message=f"{note}으로 정리했어요 · 24시간 뒤 정산이 자동 확정됩니다",
                        calls=serialize_calls(conn, uid))
     finally:
         conn.close()
@@ -6566,9 +6572,9 @@ def ai_help():
 VOICE_HELP_SYSTEM = (
     "너는 픽런(PickRun)의 AI 도우미다. 첨부한 한국어 음성을 그대로 받아 적고, 픽런 규칙으로 2~3줄 답한다.\n"
     "[요금] 최소 3,400원, 요청자 안심이용료 500원, 픽러너 수수료 11% — 10원 단위 반올림 실수령 3,030원.\n"
-    "[요금 예시] 3,400원 → 수수료 374원·실수령 3,030원 / 4,000원 → 440원·3,560원 / 5,000원 → 550원·4,450원 / 6,000원 → 660원·5,340원.\n"
-    "[정산] [픽 받았어요] 즉시 정산, 2시간 무응답 자동 확정, 분쟁 시 보관.\n"
-    "[안전] 기본 도어픽(문 앞 사진 2컷), 위급 시 안심센터 → 112.\n"
+    "[요금 예시] 3,400원 → 수수료 370원·실수령 3,030원 / 4,000원 → 440원·3,560원 / 5,000원 → 550원·4,450원 / 6,000원 → 660원·5,340원.\n"
+    "[정산] [픽 받았어요] 즉시 정산, 24시간 무응답 자동 확정, 분쟁 시 보관.\n"
+    "[안전] 기본 도어픽(픽업 1컷 + 문 앞(호수 포함) 1컷 = 총 2컷), 위급 시 안심센터 → 112.\n"
     "[금지] 물건값·가치·품질 판단 금지, 물품 대금 미관여, 앱 밖 직거래·번호 공유 금지.\n"
     "반드시 JSON 하나만 출력한다: {\"text\": \"들은 말 그대로\", \"answer\": \"정중한 해요체 2~3줄 답변\"}"
 )
@@ -6741,7 +6747,7 @@ def get_chat(cid):
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.184 P0-12 — 비로그인 401 · 당사자가 아니면 403 (공개 픽·예시 대화방도 예외 없음)
+        # v4.5.185 P0-12 — 비로그인 401 · 당사자가 아니면 403 (공개 픽·예시 대화방도 예외 없음)
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, code="login_required", error="로그인한 뒤 대화를 볼 수 있어요."), 401
         row = _call_or_404(conn, cid)
@@ -6963,7 +6969,7 @@ def _log_event(conn, cid, kind, actor="", note=""):
 
 
 def _call_pricing_flags(row):
-    """v4.5.184 — 콜 1건의 (flash, 긴급할증 여부, 쿠폰할인) 를 서버가 한 곳에서 판정.
+    """v4.5.185 — 콜 1건의 (flash, 긴급할증 여부, 쿠폰할인) 를 서버가 한 곳에서 판정.
 
     · 긴급(urgent) 할증은 등록 때 speed=urgent 로 고른 경우에만 price 밖에서 +1,000원.
       [＋1,000원 올려 다시 알리기](boost_fee)는 이미 price 에 합산돼 있어 할증을 또 붙이지 않습니다.
@@ -6985,11 +6991,11 @@ def _call_pricing_flags(row):
     return flash, urgent, coupon_saved
 
 
-PG_FEE_RATE = 0.03   # v4.5.184 L-5 — PG 결제 수수료 추정(카드 3%) · 취소 보상 하드캡 계산용
+PG_FEE_RATE = 0.03   # v4.5.185 L-5 — PG 결제 수수료 추정(카드 3%) · 취소 보상 하드캡 계산용
 
 
 def cancel_compensation(price, pg_fee=None):
-    """v4.5.184 L-5 — 픽업 출발 후 '픽 요청자 사정 취소'·'판매자 노쇼' 때 픽러너 보상(역마진 방지 하드캡).
+    """v4.5.185 L-5 — 픽업 출발 후 '픽 요청자 사정 취소'·'판매자 노쇼' 때 픽러너 보상(역마진 방지 하드캡).
 
     보상 = min(2,000원 + 심부름비의 50%, 결제된 심부름비 − PG 수수료·실비) · 하드캡이 0 이하면 0원.
     """
@@ -8471,7 +8477,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45184') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45185') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -8530,7 +8536,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45184">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45185">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -8954,7 +8960,7 @@ _BAD_AMT_MSG183 = "0원 이하 금액은 심부름비로 넣을 수 없어요 ·
 
 
 def _amount_invalid_kind(text):
-    """v4.5.184 P1 — 파서 금액 차단: 음수(-1,000원 · -5천원 · -1만원)와 0원(0만원·0천원·영원)을 걸러냅니다."""
+    """v4.5.185 P1 — 파서 금액 차단: 음수(-1,000원 · -5천원 · -1만원)와 0원(0만원·0천원·영원)을 걸러냅니다."""
     s = str(text or "")
     if not s:
         return ""
@@ -8972,7 +8978,7 @@ def _amount_invalid_kind(text):
 
 
 def _voice_extract_price(raw):
-    """v4.5.184 P0-1 — 문장에서 심부름비만 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다.
+    """v4.5.185 P0-1 — 문장에서 심부름비만 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다.
 
     '현금 50만원 봉투 3900원'처럼 물건값과 심부름비가 함께 있으면
     심부름비 범위(3,400~100,000원)에 드는 '3900원'을 먼저 잡고, 50만원(물건값)은 심부름비로 오인하지 않습니다.
@@ -9239,7 +9245,7 @@ def parse_voice_pick(text):
 
     price, body = _voice_extract_price(raw)
     out["price"] = price
-    # v4.5.184 P1 — 음수(-1000원)·0원은 심부름비로 받지 않습니다(토스트 1건 + 금액 거부)
+    # v4.5.185 P1 — 음수(-1000원)·0원은 심부름비로 받지 않습니다(토스트 1건 + 금액 거부)
     _bad_amt183 = _amount_invalid_kind(raw)
     if _bad_amt183:
         out["price"] = 0
@@ -9479,7 +9485,7 @@ def parse_voice_pick(text):
         cand = re.sub(r"^.*(?:에서|부터)\s*", "", cand).strip()
         if 1 < len(cand) <= 12 and " " not in cand:
             out["to_loc"] = cand
-    # v4.5.184 P0-1 — 금지품목(현금 등)은 경고·차단, 심부름비 상한(100,000원) 초과는 보정·경고
+    # v4.5.185 P0-1 — 금지품목(현금 등)은 경고·차단, 심부름비 상한(100,000원) 초과는 보정·경고
     _bh = _voice_banned_hit(raw) or _voice_banned_hit(out.get("item", ""))
     if _bh:
         out.update(_voice_banned_payload(_bh))
@@ -9503,7 +9509,7 @@ VOICE_AI_SYSTEM = (
     "금액은 심부름비(3,400~100,000원)이며 물건값(예: 현금 50만원)이 아니다."
 )
 
-# v4.5.184 P0-1 — 한 문장에 '물건값(50만원)'과 '심부름비(3900원)'가 같이 나올 때
+# v4.5.185 P0-1 — 한 문장에 '물건값(50만원)'과 '심부름비(3900원)'가 같이 나올 때
 #   금액은 항상 심부름비만 잡습니다. 금지품목(현금·귀금속·신분증 등)이 보이면 접수 전에 차단합니다.
 VOICE_BANNED_ITEMS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표",
                       "신분증", "담배", "주류", "의약품", "처방약", "마약", "흉기")
@@ -9520,7 +9526,7 @@ def _voice_banned_hit(text):
 
 
 def _loc_clean182(value):
-    """v4.5.184 P0-1 — 도착지에 '까지'·물건값·금지품목·금액이 붙은 오염을 잘라 냅니다."""
+    """v4.5.185 P0-1 — 도착지에 '까지'·물건값·금지품목·금액이 붙은 오염을 잘라 냅니다."""
     t = re.sub(r"\s+", " ", str(value or "")).strip()
     if not t:
         return t
@@ -9702,7 +9708,7 @@ def voice_parse():
             _price_from_text = False
     except (TypeError, ValueError):
         parsed["price"] = 0
-    # v4.5.184 P1 — 음수(-1000원)·0원 금액 차단: 규칙·스캔·AI 어느 경로에서도 심부름비로 받지 않습니다
+    # v4.5.185 P1 — 음수(-1000원)·0원 금액 차단: 규칙·스캔·AI 어느 경로에서도 심부름비로 받지 않습니다
     _bad_amt_final = _amount_invalid_kind(text)
     if _bad_amt_final:
         parsed["price_invalid"] = _bad_amt_final
@@ -10011,12 +10017,12 @@ def auto_grant_invite_rewards(conn, participant_uids, call_id=""):
                 done_any = True
     return done_any
 
-# v4.5.184 P0-2 — 검수 중 익명 발급된 초대코드는 폐기(사용 불가)
+# v4.5.185 P0-2 — 검수 중 익명 발급된 초대코드는 폐기(사용 불가)
 REVOKED_INVITE_CODES = {"PR312629CB"}
 
 
 def _is_logged_in(uid, conn=None):
-    """v4.5.184 — 로그인 판정: 닉네임·생년월일로 가입된 users 행이 있어야 로그인입니다."""
+    """v4.5.185 — 로그인 판정: 닉네임·생년월일로 가입된 users 행이 있어야 로그인입니다."""
     if not uid:
         return False
     own = conn is None
@@ -10035,7 +10041,7 @@ def invite_new():
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.184 P0-2 — 비로그인 익명 초대코드 발급 차단(401). 로그인한 사람만 자기 코드를 만듭니다.
+        # v4.5.185 P0-2 — 비로그인 익명 초대코드 발급 차단(401). 로그인한 사람만 자기 코드를 만듭니다.
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, code="login_required",
                            error="초대 링크는 로그인한 뒤 만들 수 있어요."), 401
@@ -10865,7 +10871,7 @@ def call_evidence(cid):
             "call_id": cid, "item": row["item"], "from_loc": row["from_loc"], "to_loc": row["to_loc"],
             "pickup_photo": (dict(ex).get("pickup_photo") if ex else ""),
             "door_photo": row["photo_done"] or "",
-            "price": row["price"], "commission": round(int(row["price"]) * COMMISSION_RATE),
+            "price": row["price"], "commission": int(row["price"]) - _net(row["price"]),
             "net": _net(row["price"]), "tip_extra": (dict(ex).get("tip_extra") if ex else 0),
             "done_at": row["done_at"] or 0, "status": row["status"],
             "business": BUSINESS_INFO,
@@ -10888,7 +10894,7 @@ FAQ_ITEMS = (
     },
     {
         "q": "수수료 11%는 언제, 얼마나 떼나요?",
-        "a": "픽러너는 심부름비의 11%(받는 금액 89%)가 중개수수료로 차감된 금액을 수령합니다. 예: 5,000원 픽 → 550원 수수료 · 4,450원 수령. 요청자는 별도로 안심이용료 500원을 부담합니다. 정산은 [픽 받았어요] 즉시, 미확인 시 도어픽 2컷 등록 후 2시간 뒤 자동 확정됩니다.",
+        "a": "픽러너는 심부름비의 11%(받는 금액 89%)가 중개수수료로 차감된 금액을 수령합니다. 예: 5,000원 픽 → 550원 수수료 · 4,450원 수령. 요청자는 별도로 안심이용료 500원을 부담합니다. 정산은 [픽 받았어요] 즉시, 미확인 시 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 등록 후 24시간 뒤 자동 확정됩니다.",
     },
     {
         "q": "취소·환불은 어떻게 되나요?",
@@ -10916,7 +10922,7 @@ FAQ_ITEMS = (
     },
     {
         "q": "사업자 정보와 신고 현황은 어디서 확인하나요?",
-        "a": "픽런은 이동·전달만 중개하는 통신판매중개자입니다. 상호 픽런 · 대표 신인선 · 사업자등록번호 654-05-03925 · 사업장 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌) · 대표 전화 070-8983-9553(유선 상담은 ARS 안내, 모든 기록·분쟁은 앱 내 고객안내센터 채팅 24시간) · 이메일 pickrun.kr@gmail.com. 통신판매업 신고를 진행 중이며(2027년 1월 접수 예정), 위치기반서비스 사업 신고는 심사 중입니다. 신고번호가 발급되면 내 정보의 [사업자정보확인]과 공지사항에 바로 표시합니다.",
+        "a": "픽런은 이동·전달만 중개하는 통신판매중개자입니다. 상호 픽런 · 대표 신인선 · 사업자등록번호 654-05-03925 · 사업장 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌) · 대표 전화 070-8983-9553(유선 상담은 ARS 안내, 모든 기록·분쟁은 앱 내 고객안내센터 채팅 24시간) · 이메일 pickrun.kr@gmail.com. 통신판매업 신고는 2027년 1월 접수 예정이며, 위치기반서비스사업 신고도 2027년 1월 접수 예정입니다. 신고번호가 발급되면 내 정보의 [사업자정보확인]과 공지사항에 바로 표시합니다.",
     },
 )
 INQUIRY_FIELDS = ("매칭", "정산·결제", "채팅", "안전·신고", "분쟁·사고", "기타")
@@ -11207,6 +11213,16 @@ def policy_page(kind):
         if end in chunk:
             chunk = chunk.split(end, 1)[0]
     body_html = md_to_html(chunk) if chunk else "<p>문서를 불러오지 못했습니다.</p>"
+    if kind == "location":
+        # v4.5.185 P0-7 — 위치기반서비스 이용약관에 사업자 정보·신고 예정·ARS·평문 mailto 고지
+        body_html += ('<div class="biz-info-box" style="margin-top:18px;padding:12px 14px;border:1px solid var(--border);'
+                      'border-radius:12px;font-size:12.5px;line-height:1.75;">'
+                      '<strong>사업자 정보</strong><br>'
+                      '상호 픽런(PickRun) · 대표 신인선 · 사업자등록번호 654-05-03925<br>'
+                      '주소 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)<br>'
+                      '대표 전화(ARS) 070-8983-9553 (월~일 24시간 자동 안내)<br>'
+                      '위치기반서비스사업 신고 예정 (2027년 1월 접수 예정)<br>'
+                      '이메일 <a href="mailto:pickrun.kr@gmail.com">pickrun.kr@gmail.com</a></div>')
     return render_template("terms.html", terms_version=TERMS_VERSION, terms_effective_label=TERMS_EFFECTIVE_LABEL, terms_effective_date=TERMS_EFFECTIVE_DATE, body_html=body_html, app_version=APP_VERSION,
                            business=BUSINESS_INFO, doc_title=title, doc_kind=kind)
 
@@ -11279,7 +11295,7 @@ def account_delete_page():
 
 @app.get("/api/policy")
 def policy_index():
-    """v4.5.184 [ARCH-0] — 정책 문서 목록 + 단일 원본(config/policy.json) 값."""
+    """v4.5.185 [ARCH-0] — 정책 문서 목록 + 단일 원본(config/policy.json) 값."""
     return jsonify(ok=True, docs=[{"kind": k, "title": v[0], "url": f"/policy/{k}"} for k, v in POLICY_DOCS.items()],
                    values=POLICY, terms_version=TERMS_VERSION, terms_effective_date=TERMS_EFFECTIVE_DATE)
 
@@ -11717,8 +11733,9 @@ def portone_verify():
     except (TypeError, ValueError):
         amount = 0
     if not _portone_configured():
-        return jsonify(ok=True, configured=False, mode="screen", verified=False, amount=amount,
-                       message="결제 연동을 준비 중이라 결제 없이 화면 금액만 확인해요")
+        # v4.5.185 P0-1 — Fail-Closed: 미설정이면 결제 확인·완료 처리 금지(503)
+        return jsonify(ok=False, configured=False, mode="screen", verified=False, code="payment_unavailable",
+                       error="지금은 결제할 수 없어요. 잠시 후 다시 시도해 주세요."), 503
     if not payment_id or not re.match(r"^[A-Za-z0-9_\-]{4,80}$", payment_id):
         return jsonify(ok=False, error="결제 번호를 확인해 주세요."), 400
     if amount <= 0 or amount > PORTONE_MAX_AMOUNT:
@@ -11869,7 +11886,7 @@ def me_statement():
 
 
 def _biz_days_after182(ts, days):
-    """v4.5.184 P0-11 — 영업일(월~금) 기준 N일 뒤 시각."""
+    """v4.5.185 P0-11 — 영업일(월~금) 기준 N일 뒤 시각."""
     cur = datetime.datetime.fromtimestamp(int(ts), KST89)
     added = 0
     while added < int(days):
@@ -11882,7 +11899,7 @@ def _biz_days_after182(ts, days):
 @app.post("/api/me/payout")
 def my_payout():
     """픽런페이 정산 — 주 1회 무료 정산만 운영 · 1초 즉시 출금(실비 500원)은 정식 오픈 전까지 보류(미운영).
-    v4.5.184 P0-11 — ① 1초 즉시 출금 서버 400 차단 ② 본인 명의 정산 계좌 확인
+    v4.5.185 P0-11 — ① 1초 즉시 출금 서버 400 차단 ② 본인 명의 정산 계좌 확인
                     ③ 신규·고액(3만 원↑)·동일인 자전거래 의심 시 D+3~D+7 영업일 정산 보류 ④ 1일 출금 한도."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
@@ -12058,7 +12075,7 @@ def tts_speak():
 
 @app.post("/api/me/pay-convert")
 def my_pay_convert():
-    """v4.5.184 L-7 — 픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영). 사용처·유효기간·회수 조건을 먼저 공지한 뒤 운영합니다."""
+    """v4.5.185 L-7 — 픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영). 사용처·유효기간·회수 조건을 먼저 공지한 뒤 운영합니다."""
     return jsonify(ok=False, code="payout_paused", paused=True,
                    error="픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영)예요",
                    notice="운영 시 사용처(앱 내 결제·출금) · 유효기간(지급일부터 30일) · 회수 조건(현금 출금·미사용 만료·부정 사용)을 먼저 공지해요"), 400
@@ -12767,7 +12784,7 @@ def parse_scan_text(text):
     blocked_reason = ""
     if blocked:
         blocked_reason = "착불·대신 결제·입금 요청은 등록할 수 없어요 · 물건값은 미리 정산해 주세요"
-    # v4.5.184 P0-1 — 현금·귀금속·신분증 등 금지품목이 보이면 접수 전에 차단합니다.
+    # v4.5.185 P0-1 — 현금·귀금속·신분증 등 금지품목이 보이면 접수 전에 차단합니다.
     _ban182 = _voice_banned_hit(raw0)
     if _ban182 and not blocked:
         blocked = True
@@ -12952,7 +12969,7 @@ def parse_scan_text(text):
 
     # 7) 금액 — "4,500원" 우선, "5천원"도 읽고, 없으면 기준 추천(confirmed=False)
     price_found = False
-    # v4.5.184 P1 — 음수(-1000원)·0원 금액은 읽지 않고 거부합니다
+    # v4.5.185 P1 — 음수(-1000원)·0원 금액은 읽지 않고 거부합니다
     _bad_amt183 = _amount_invalid_kind(raw0_masked)
     if _bad_amt183:
         out["price_invalid"] = _bad_amt183
@@ -12981,7 +12998,7 @@ def parse_scan_text(text):
             try:
                 _mv182 = int(float(mm.group(1) or 1) * 10000)
                 if _mv182 > MAX_ERRAND_PRICE:
-                    # v4.5.184 P0-1 — 50만원 같은 물건값은 심부름비로 잡지 않습니다(이상치 경보)
+                    # v4.5.185 P0-1 — 50만원 같은 물건값은 심부름비로 잡지 않습니다(이상치 경보)
                     sentry_anomaly("scan_price_over_max", price=_mv182, text=raw0[:120])
                     out["price_over_max"] = _mv182
                     out["price_warning"] = f"심부름비는 최대 {MAX_ERRAND_PRICE:,}원까지예요. 금액을 다시 확인해 주세요."

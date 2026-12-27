@@ -138,7 +138,7 @@ MODE_BAR_JS = r"""() => {
   return { ok: true, h: Math.round(r.height), w: Math.round(r.width), x: Math.round(r.x), btns: btns };
 }"""
 
-# v4.5.184 — 홈 3D 히어로 제목·부제 말줄임 0건(양쪽 390×844·360×800) + 3D 일러스트 비겹침
+# v4.5.185 — 홈 3D 히어로 제목·부제 말줄임 0건(양쪽 390×844·360×800) + 3D 일러스트 비겹침
 HERO_CLIP184_JS = r"""() => {
   const t = document.getElementById('v179-hero-t');
   const s = document.getElementById('v179-hero-s');
@@ -154,7 +154,7 @@ HERO_CLIP184_JS = r"""() => {
            artVisible: getComputedStyle(art).display !== 'none' && ar.width > 40 && ar.height > 40 };
 }"""
 
-# v4.5.184 — 픽 올리기 상단 임시저장·닫기 가로 1줄 우측 정렬
+# v4.5.185 — 픽 올리기 상단 임시저장·닫기 가로 1줄 우측 정렬
 STEP3_HEAD184_JS = r"""() => {
   const d = document.getElementById('v180-draft-btn'), c = document.getElementById('v84-req-close'), h = document.querySelector('#tab-request .page-head.compact');
   if (!d || !c || !h) return { ok: false, err: 'no-head' };
@@ -284,7 +284,7 @@ def run_viewport(p, w, h, tag):
     he = pg.evaluate(HOME_ELLIPSIS_JS)
     ok("[%s] 홈 바깥 카드 말줄임 0건 (카드 %d장)" % (tag, he.get("n", 0)), he.get("n", 0) >= 3 and he.get("nBad", 1) == 0, he.get("bad"))
 
-    # 4-3) v4.5.184 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
+    # 4-3) v4.5.185 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
     hc = pg.evaluate(HERO_CLIP184_JS)
     ok("[%s] 홈 3D 히어로 제목·부제 잘림 0건 — '택배는 내일, 픽런은 오늘.' / '동네 0~500m · 3,900원부터' · scrollWidth<=clientWidth · '...' 0 · 3D 비겹침" % tag,
        hc.get("ok") and hc["title"]["t"] == "택배는 내일, 픽런은 오늘." and hc["sub"]["t"] == "동네 0~500m · 3,900원부터"

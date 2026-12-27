@@ -10,9 +10,26 @@
   "max_item_value": 300000,
   "over_3km_step_m": 500,
   "over_3km_step_fee": 500,
-  "distance_fee_table": [[500, 3400], [1000, 3500], [2000, 4000], [3000, 5000]],
+  "distance_fee_table": [
+    [
+      500,
+      3400
+    ],
+    [
+      1000,
+      3500
+    ],
+    [
+      2000,
+      4000
+    ],
+    [
+      3000,
+      5000
+    ]
+  ],
   "distance_fee_long": 6000,
-  "terms_version": "1.31",
+  "terms_version": "1.32",
   "terms_effective_date": "2026-12-27",
   "terms_effective_date_label": "2026년 12월 27일",
   "support_phone": "070-8983-9553",

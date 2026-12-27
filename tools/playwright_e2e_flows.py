@@ -1,0 +1,506 @@
+# -*- coding: utf-8 -*-
+"""v4.5.185 — E2E 방어막 (영구 · 배포 차단 게이트).
+
+매 배포마다 preflight.sh 가 자동 실행하고, 1건이라도 실패하면 배포를 막습니다.
+실제 화면(390×844 · Playwright)에서 사용자의 핵심 동선과 지난 P0 버그를 그대로 따라갑니다.
+
+검사 항목:
+  1) P0-1(a)(b) 출발지·도착지 선택 후 요청 탭 유지 + #req-from/#req-to 값 설정
+  2) P0-2(c) 3단계 유효 금액 + 필수 동의 ①·② → CTA(게스트) → auth-modal + step 3 유지
+  3) P0-5 금액 -5000 / 99999999 클램프(0~100,000원) · 0원 안내 순서 · CTA 비활성 일치
+  4) 뒤로가기 가드 — 2단계 뒤로 → 1단계 · 1단계 뒤로 → 홈
+  5) P0-3 기프트픽 받는 분 주소 → #req-to 설정 & route-in-to 변경 0 · 바코드 숫자 필터
+  6) P0-4 홈 [반경 넓혀 보기] 1클릭 → 라벨·토스트 1회씩 일치 · 전체에서 0건이면 [주소 다시 고르기]
+  7) 로그인 모달 '필수' 배지 색(연빨강 틴트 · 비회색) · 실제 저장 고지 · 통신판매업 통일
+  8) 2단계 초안 보존 — 작성 중 새로고침 · 수동 [임시저장] 후 새로고침 복원
+  9) .pr-q-hl 파란 하이라이트(#2563EB) 유지
+ 10) 정책 3페이지 — 원시 마크다운 0 · '판매자' 0 · 374원 0 · 1매+2시간 0 · 370원 · 180일+5·5·3년 · mailto·사업자 정보
+ 11) 결제 fail-closed — trial: true 0건 · payment_unavailable · syncHeroText179 폴링 0건 · 050 옛 문구 0
+
+실행:
+    SENTRY_DSN="" python3 tools/playwright_e2e_flows.py
+    PICKRUN_BASE=https://pickrun.kr SENTRY_DSN="" python3 tools/playwright_e2e_flows.py   # 라이브 비파괴 재검증
+"""
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/build/syslibs/usr/lib/x86_64-linux-gnu"):
+    if os.path.isdir(_libdir) and _libdir not in os.environ.get("LD_LIBRARY_PATH", ""):
+        os.environ["LD_LIBRARY_PATH"] = _libdir + ":" + os.environ.get("LD_LIBRARY_PATH", "")
+
+APP_JS = "app.v45185.js"
+APP_CSS = "app.v45185.css"
+
+INIT = """
+(function () {
+  try {
+    localStorage.setItem('pickrun_onboard_v152_done', '1');
+    localStorage.setItem('pickrun_loc_preperm_v152_done', '1');
+    localStorage.setItem('pickgo_route', JSON.stringify({ from: '김포 마전동', to: '김포 마전동' }));
+    localStorage.setItem('pickrun_splash', '1');
+    sessionStorage.setItem('pickrun_splash', '1');
+  } catch (e) {}
+  var mock = { getCurrentPosition: function (ok) { setTimeout(function () { try { ok({ coords: { latitude: 37.6120, longitude: 126.7326, accuracy: 7 } }); } catch (e) {} }, 30); }, watchPosition: function () { return 1; }, clearWatch: function () {} };
+  try { Object.defineProperty(navigator, 'geolocation', { configurable: true, get: function () { return mock; } }); } catch (e) {}
+  try { Object.defineProperty(navigator, 'webdriver', { get: () => false }); } catch (e) {}
+})();
+"""
+
+results = []
+
+
+def ok(name, cond, detail=""):
+    cond = bool(cond)
+    d = detail if isinstance(detail, str) else json.dumps(detail, ensure_ascii=False)
+    results.append((name, cond, d))
+    print(("  [PASS] " if cond else "  [FAIL] ") + name + (" — " + d[:420] if d else ""), flush=True)
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+def wait_health(base, timeout=30):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            with urllib.request.urlopen(base + "/healthz", timeout=2) as r:
+                if r.status == 200:
+                    return json.loads(r.read().decode())
+        except Exception:
+            time.sleep(0.4)
+    raise RuntimeError("server did not start: " + base)
+
+
+def http_text(base, path):
+    req = urllib.request.Request(base + path, headers={"Accept-Encoding": "identity", "User-Agent": "pickrun-e2e/185"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        raw = r.read()
+    try:
+        return raw.decode("utf-8")
+    except Exception:
+        import gzip
+        return gzip.decompress(raw).decode("utf-8", "replace")
+
+
+def strip_tags(s):
+    t = re.sub(r"<script[\s\S]*?</script>", " ", s)
+    t = re.sub(r"<style[\s\S]*?</style>", " ", t)
+    t = re.sub(r"<[^>]+>", " ", t)
+    return re.sub(r"\s+", " ", t)
+
+
+def open_home(p, base):
+    br = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                         locale="ko-KR", service_workers="block")
+    ctx.add_init_script(INIT)
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:200]))
+    pg.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
+    pg.wait_for_timeout(2400)
+    pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg.wait_for_timeout(1600)
+    try:
+        pg.wait_for_function("() => document.querySelectorAll('#call-list .call-card.v2').length >= 3", timeout=8000)
+    except Exception:
+        pass
+    pg.wait_for_timeout(500)
+    return br, pg, errs
+
+
+def wizard_state(pg):
+    return pg.evaluate("""() => ({
+      from: (document.getElementById('req-from') || {}).value || '',
+      to: (document.getElementById('req-to') || {}).value || '',
+      item: (document.getElementById('req-item') || {}).value || '',
+      step: Number(window.__w79Step) || 0,
+      tabReq: !document.getElementById('tab-request').classList.contains('hidden'),
+      tabCalls: !document.getElementById('tab-calls').classList.contains('hidden'),
+      price: (document.getElementById('req-price') || {}).value || '',
+      sel: Number(selectedPrice) || 0,
+      goT: (document.getElementById('req-bar-go-t') || {}).textContent || '',
+      goOff: !!(document.getElementById('req-bar-go') || {}).classList && document.getElementById('req-bar-go').classList.contains('off'),
+      auth: !document.getElementById('auth-modal').classList.contains('hidden'),
+      paywhy: (document.getElementById('v87-paywhy') || {}).textContent || '',
+    })""")
+
+
+def pick_addr_af75(pg, q):
+    pg.fill("#af75-q", q)
+    pg.wait_for_timeout(850)
+    row = pg.query_selector("#af75-list .af75-row")
+    if not row:
+        return False
+    row.click()
+    pg.wait_for_timeout(650)
+    go = pg.query_selector("#v591-cb-go")
+    if not go or not go.is_visible():
+        return False
+    go.click()
+    pg.wait_for_timeout(800)
+    return True
+
+
+def run_checks(p, base):
+    # ───────────────────────── 정적 · HTTP 검사 ─────────────────────────
+    js = http_text(base, "/static/" + APP_JS)
+    css = http_text(base, "/static/" + APP_CSS)
+    terms_html = http_text(base, "/terms")
+    priv_html = http_text(base, "/privacy")
+    loc_html = http_text(base, "/policy/location")
+    index_html = http_text(base, "/")
+    terms_txt = strip_tags(terms_html)
+    priv_txt = strip_tags(priv_html)
+    loc_txt = strip_tags(loc_html)
+    idx_txt = strip_tags(index_html)
+
+    # 11) 결제 fail-closed · 폴링 제거 · 옛 문구 0
+    ok("[11-a] 결제 fail-closed — JS trial: true 0건 · payment_unavailable 2곳 · !paid.ok 중단",
+       js.count("trial: true") == 0 and js.count("payment_unavailable") >= 2 and "if (!paid || !paid.ok) return;" in js
+       and "ok: true, trial: true" not in js,
+       "trial=%d pu=%d" % (js.count("trial: true"), js.count("payment_unavailable")))
+    ok("[11-b] syncHeroText179 500ms 폴링 0건", "setInterval(syncHeroText179" not in js)
+    ok("[11-c] 050 옛 문구 0건 · '정식 오픈 후 연동 예정' 통일",
+       "050 통화 · 완료 즉시 만료" not in index_html and "완료 즉시 만료" not in index_html
+       and "정식 오픈 후 연동 예정" in index_html and "정식 오픈 후 연동 예정" in js)
+    ok("[11-d] 통신판매업 = 신고 예정 (2027년 1월 접수 예정) · '신고 진행 중' 0건(현재 문구 · 개정 이력 1건만)",
+       "신고 예정 (2027년 1월 접수 예정)" in index_html and "통신판매업" in terms_txt
+       and "신고 진행 중" not in index_html and "신고 진행 중" not in js and terms_txt.count("신고 진행 중") <= 1
+       and "신고 예정 (2027년 1월 접수 예정)" in terms_txt)
+    ok("[11-e] 기프트픽 바코드 숫자만 입력 필터",
+       re.search(r'id="gp172-barcode"[^>]*oninput="this\.value=this\.value\.replace\(/\[\^0-9\]/g,\'\'\)"', index_html) is not None)
+
+    # 9) .pr-q-hl 파란 하이라이트 유지
+    _hlm = re.search(r"\.pr-q-hl\s*\{([^}]*)\}", css)
+    ok("[9-a] .pr-q-hl 파란 하이라이트(#2563EB) 유지 — CSS 규칙 + JS prHl182",
+       _hlm is not None and "#2563EB" in _hlm.group(1).upper() and "function prHl182" in js)
+    hl_eval = None
+    try:
+        br0, pg0, errs0 = open_home(p, base)
+        hl_eval = pg0.evaluate("() => (typeof window.prHl182 === 'function') ? window.prHl182('<b>이화</b>차 김포 이화', '이화') : ''")
+        br0.close()
+    except Exception as e:
+        hl_eval = "ERR:" + str(e)[:80]
+    ok("[9-b] 검색어 하이라이트 렌더 — 일치 부분만 span.pr-q-hl (이스케이프 유지)",
+       isinstance(hl_eval, str) and hl_eval.count('<span class="pr-q-hl">이화</span>') == 2 and "&lt;b&gt;" in hl_eval, str(hl_eval)[:160])
+
+    # 10) 정책 3페이지
+    ok("[10-a] /terms 원시 마크다운 0 · '판매자' 0 · 374원 0 · 1매+2시간 0 · 초대 500원 무료 쿠폰 3매(총 1,500원)",
+       "](http" not in terms_html and terms_html.count("](") == 0 and "판매자" not in terms_txt and "374원" not in terms_txt
+       and "1매 + 2시간" not in terms_txt and "1매 + ⚡ 2시간" not in terms_txt
+       and "500원 무료 쿠폰 3매" in terms_txt and "총 1,500원" in terms_txt)
+    ok("[10-b] /terms 정산 예시 = 수수료 370원 · 실수령 3,030원 (374원 0)",
+       "수수료 370원" in terms_txt and "3,030원" in terms_txt and "374원" not in terms_txt)
+    ok("[10-c] 180일 자동 삭제 + 전자상거래법 5년·5년·3년 예외 (/terms·/privacy)",
+       all(k in terms_txt for k in ("180일", "계약·청약철회 기록 5년", "대금결제·재화공급 기록 5년", "소비자 불만·분쟁처리 기록 3년"))
+       and all(k in priv_txt for k in ("180일", "계약·청약철회 기록 5년", "대금결제·재화공급 기록 5년", "소비자 불만·분쟁처리 기록 3년")))
+    ok("[10-d] 정책 3페이지 평문 mailto:pickrun.kr@gmail.com 링크",
+       all('href="mailto:pickrun.kr@gmail.com"' in h for h in (terms_html, priv_html, loc_html))
+       and "pickrun.kr@gmail.com" in loc_txt)
+    ok("[10-e] /policy/location 사업자 정보 + 위치기반서비스사업 신고 예정 고지",
+       all(k in loc_txt for k in ("픽런(PickRun)", "신인선", "654-05-03925", "070-8983-9553", "위치기반서비스사업 신고 예정", "2027년 1월 접수 예정"))
+       and "인천" in loc_txt)
+    ok("[10-f] 로그인 모달 고지 — 실제 저장(Render)·Cloudflare·Sentry·Microsoft Clarity 4곳·PASS·/privacy 링크",
+       all(k in idx_txt for k in ("서비스 서버(Render)", "Cloudflare", "Sentry", "Microsoft Clarity", "본인인증(PASS)", "저장 구조는"))
+       and "개인정보처리방침</a>" in index_html)
+
+    # ───────────────────────── 브라우저 동선 ─────────────────────────
+    br, pg, errs = open_home(p, base)
+
+    # 7) 로그인 모달 필수 배지 색 + 나이 안내
+    pg.evaluate("() => { try { openAuthModal(); } catch (e) {} }")
+    pg.wait_for_timeout(650)
+    badge = pg.evaluate("""() => {
+      const m = document.getElementById('auth-modal');
+      const em = m.querySelector('.acb-t em');
+      const cs = em ? getComputedStyle(em) : null;
+      const note = m.innerText.replace(/\\s+/g, ' ');
+      return { vis: !m.classList.contains('hidden'), txt: em ? em.textContent : '', bg: cs ? cs.backgroundColor : '', col: cs ? cs.color : '',
+               fw: cs ? cs.fontWeight : '', note: note.slice(0, 700) };
+    }""")
+    rgb_bg = re.findall(r"\d+", badge.get("bg") or "")
+    ok("[7-a] 로그인 모달 '필수' 배지 연빨강 틴트(#FEE2E2/#B91C1C · 700)",
+       badge["vis"] and badge["txt"] == "필수" and rgb_bg[:3] == ["254", "226", "226"] and badge["col"] == "rgb(185, 28, 28)" and str(badge["fw"]) in ("700", "bold"),
+       badge)
+    ok("[7-b] 만 19세 안내 문구 유지 · 어색한 줄바꿈 정리(keep-all/nowrap 스팬)",
+       "만 19세 이상만 가입할 수 있어요" in badge["note"] and "19세부터예요" in badge["note"]
+       and "auth-age-note" in index_html and "word-break:keep-all" in index_html)
+    pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} }")
+    pg.wait_for_timeout(400)
+
+    # 1) P0-1(a): 출발지 선택 후 요청 탭 유지 + 값 설정
+    pg.evaluate("() => { try { v589StartManual(); } catch (e) {} }")
+    pg.wait_for_timeout(800)
+    pg.evaluate("() => { try { openAddrFull('from'); } catch (e) {} }")
+    pg.wait_for_timeout(650)
+    picked_from = pick_addr_af75(pg, "마전역")
+    pg.wait_for_timeout(700)
+    s_from = wizard_state(pg)
+    ok("[1-a] P0-1(a) 출발지 선택 후 요청 탭 유지 · #req-from 설정 · 1단계 유지",
+       picked_from and s_from["from"] != "" and s_from["tabReq"] and not s_from["tabCalls"] and s_from["step"] == 1, s_from)
+
+    # 1) P0-1(b): 도착지 선택 후 요청 탭 유지 + 값 설정
+    pg.evaluate("() => { try { openAddrFull('to'); } catch (e) {} }")
+    pg.wait_for_timeout(650)
+    picked_to = pick_addr_af75(pg, "구래역")
+    pg.wait_for_timeout(900)
+    s_to = wizard_state(pg)
+    ok("[1-b] P0-1(b) 도착지 선택 후 요청 탭 유지 · #req-to 설정 · CTA '다음'",
+       picked_to and s_to["to"] != "" and s_to["from"] == s_from["from"] and s_to["tabReq"] and not s_to["tabCalls"]
+       and s_to["step"] == 1 and s_to["goT"] == "다음", s_to)
+
+    # 4-전) 뒤로가기 가드: 2단계 뒤로 → 1단계
+    pg.evaluate("() => { try { submitFromBar(); } catch (e) {} }")
+    pg.wait_for_timeout(800)
+    s2 = wizard_state(pg)
+    ok("[2-전] 1단계 → 2단계 진행", s2["step"] == 2 and s2["tabReq"], s2)
+    pg.go_back()
+    pg.wait_for_timeout(1000)
+    sb2 = wizard_state(pg)
+    ok("[4-a] 뒤로가기 가드 — 2단계 뒤로 → 1단계 복귀 · 요청 탭 유지",
+       sb2["step"] == 1 and sb2["tabReq"] and not sb2["tabCalls"] and sb2["from"] == s_from["from"], sb2)
+    pg.go_back()
+    pg.wait_for_timeout(1000)
+    sb1 = wizard_state(pg)
+    ok("[4-b] 뒤로가기 가드 — 1단계 뒤로 → 홈(픽 잡기) 복귀",
+       sb1["tabCalls"] and not sb1["tabReq"] and sb1["step"] <= 1, sb1)
+
+    # 2) P0-2(c) + 3) P0-5: 3단계 금액 클램프 · 안내 순서 · 동의 ①·② · CTA → auth-modal + step 3 유지
+    pg.evaluate("() => { try { v589StartManual(); } catch (e) {} }")
+    pg.wait_for_timeout(1000)
+    s_re = wizard_state(pg)
+    if s_re["step"] < 1:
+        # 초안이 없으면 주소부터 다시
+        pg.evaluate("() => { try { openAddrFull('from'); } catch (e) {} }")
+        pg.wait_for_timeout(600)
+        pick_addr_af75(pg, "마전역")
+        pg.evaluate("() => { try { openAddrFull('to'); } catch (e) {} }")
+        pg.wait_for_timeout(600)
+        pick_addr_af75(pg, "구래역")
+    if s_re["step"] == 1:
+        pg.evaluate("() => { try { submitFromBar(); } catch (e) {} }")
+        pg.wait_for_timeout(800)
+    pg.fill("#req-item", "테스트 물건")
+    pg.wait_for_timeout(700)
+    pg.evaluate("() => { try { submitFromBar(); } catch (e) {} }")
+    pg.wait_for_timeout(1100)
+    s3 = wizard_state(pg)
+    ok("[2-전2] 2단계 → 3단계 진행 (유효 금액 자동 세팅)",
+       s3["step"] == 3 and s3["tabReq"] and s3["sel"] >= 3400, s3)
+
+    # 동의 전: CTA 비활성
+    ok("[3-a] 3단계 동의 ①·② 전 CTA 비활성",
+       s3["goOff"] and "필수 동의" in s3["paywhy"], s3)
+
+    # 금액 -5000 → 0 클램프
+    pg.evaluate("""() => { window.__clampToasts = []; const t = window.showToast; window.showToast = function (m, k, d) { try { window.__clampToasts.push(String(m)); } catch (e) {} return t.apply(this, arguments); };
+      const e = document.getElementById('req-price'); e.value = '-5000'; e.dispatchEvent(new Event('input', { bubbles: true })); }""")
+    pg.wait_for_timeout(500)
+    sc1 = pg.evaluate("() => ({ price: document.getElementById('req-price').value, sel: Number(selectedPrice) || 0, why: (document.getElementById('v87-paywhy') || {}).textContent || '', toasts: (window.__clampToasts || []).slice() })")
+    ok("[3-b] 금액 -5000 → 0원 즉시 클램프 + 안내 1건",
+       sc1["price"] == "0" and sc1["sel"] == 0 and any("100,000원" in t for t in sc1["toasts"]) and len(sc1["toasts"]) == 1, sc1)
+    ok("[3-c] 금액 0원 안내 순서 — 최소금액 먼저(동의 안내보다 앞)",
+       sc1["why"].strip().startswith("최소 ") and "원 이상이어야" in sc1["why"] and "동의" not in sc1["why"], sc1["why"])
+
+    # 금액 99999999 → 100,000 클램프
+    pg.evaluate("""() => { const e = document.getElementById('req-price'); e.value = '99999999'; e.dispatchEvent(new Event('input', { bubbles: true })); }""")
+    pg.wait_for_timeout(600)
+    sc2 = pg.evaluate("() => ({ price: document.getElementById('req-price').value, sel: Number(selectedPrice) || 0, why: (document.getElementById('v87-paywhy') || {}).textContent || '' })")
+    ok("[3-d] 금액 99999999 → 100,000원 즉시 클램프",
+       sc2["price"].replace(",", "") == "100000" and sc2["sel"] == 100000, sc2)
+
+    # 유효 금액(10,000원)으로 되돌리고 동의 전 안내 = 동의 안내
+    pg.evaluate("""() => { const e = document.getElementById('req-price'); e.value = '10000'; e.dispatchEvent(new Event('input', { bubbles: true })); }""")
+    pg.wait_for_timeout(500)
+    sc3 = wizard_state(pg)
+    ok("[3-e] 유효 금액 + 동의 전 — CTA 비활성 · '필수 동의 ①·②' 안내",
+       sc3["sel"] == 10000 and sc3["goOff"] and "필수 동의" in sc3["paywhy"], sc3)
+
+    # 동의 ①·② 체크 → CTA 활성
+    pg.evaluate("""() => { ['req-prepaid', 'req-liab-ok'].forEach(function (id) { const el = document.getElementById(id); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }); }""")
+    pg.wait_for_timeout(500)
+    sc4 = wizard_state(pg)
+    ok("[2-a] 유효 금액 + 필수 동의 ①·② 후 CTA 활성",
+       sc4["sel"] == 10000 and not sc4["goOff"] and sc4["step"] == 3, sc4)
+
+    # 게스트 상태(로그인 안 함)에서 CTA 클릭 → auth-modal + step 3 유지
+    pg.click("#req-bar-go")
+    pg.wait_for_timeout(1100)
+    sc5 = wizard_state(pg)
+    ok("[2-b] P0-2(c) 3단계 CTA(게스트) → auth-modal 표시 · window.__w79Step === 3 · 요청 탭 유지",
+       sc5["auth"] and sc5["step"] == 3 and sc5["tabReq"] and sc5["sel"] == 10000, sc5)
+
+    # ── 5) P0-3 기프트픽 받는 분 주소 → #req-to / route-in-to 불변 ──
+    pg.reload(wait_until="domcontentloaded")
+    pg.wait_for_timeout(2400)
+    pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg.wait_for_timeout(1400)
+    rto_before = pg.evaluate("() => (document.getElementById('route-in-to') || {}).value || ''")
+    pg.evaluate("() => { try { openGiftpick(); } catch (e) {} }")
+    pg.wait_for_timeout(600)
+    gp_open = pg.evaluate("() => !document.getElementById('giftpick-modal').classList.contains('hidden')")
+    pg.evaluate("() => { try { gp68PickAddr(); } catch (e) {} }")
+    pg.wait_for_timeout(900)
+    af_title = pg.evaluate("() => (document.getElementById('af75-title') || {}).textContent || ''")
+    picked_gp = pick_addr_af75(pg, "구래역")
+    pg.wait_for_timeout(1200)
+    gp_after = pg.evaluate("""() => ({
+      to: (document.getElementById('req-to') || {}).value || '',
+      rto: (document.getElementById('route-in-to') || {}).value || '',
+      rtoAttr: (document.getElementById('route-in-to') || {}).getAttribute ? document.getElementById('route-in-to').getAttribute('value') : null,
+      gpVis: !document.getElementById('giftpick-modal').classList.contains('hidden'),
+      btn: (document.getElementById('gp68-addr-btn') || {}).textContent || '',
+      tabReq: !document.getElementById('tab-request').classList.contains('hidden'),
+    })""")
+    ok("[5-a] P0-3 기프트픽 받는 분 주소 → af75 '도착지 검색' → #req-to 설정 · 기프트픽 모달 복귀·라벨 갱신",
+       gp_open and af_title == "도착지 검색" and picked_gp and gp_after["to"] != "" and gp_after["gpVis"] and gp_after["btn"].find(gp_after["to"][:6]) >= 0,
+       {"title": af_title, "after": gp_after})
+    ok("[5-b] P0-3 홈 경로(route-in-to) 변경 0",
+       rto_before == "" and gp_after["rto"] == "" and gp_after["tabReq"], {"before": rto_before, "after": gp_after})
+
+    # 바코드 숫자 필터
+    pg.evaluate("() => { const b = document.getElementById('gp172-barcode'); if (b) { b.value = '12ab34-56'; b.dispatchEvent(new Event('input', { bubbles: true })); } }")
+    pg.wait_for_timeout(250)
+    bc_val = pg.evaluate("() => (document.getElementById('gp172-barcode') || {}).value || ''")
+    ok("[5-c] 기프트픽 바코드 입력칸 = 숫자만 유지", bc_val == "123456", bc_val)
+
+    # ── 8) 2단계 초안 보존: 자동 저장 → 새로고침 복원 · 수동 임시저장 후 새로고침 복원 ──
+    pg.reload(wait_until="domcontentloaded")
+    pg.wait_for_timeout(2400)
+    pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg.wait_for_timeout(1300)
+    pg.evaluate("() => { try { localStorage.removeItem('pickrun_req_draft_v128'); } catch (e) {} }")
+    pg.evaluate("() => { try { v589StartManual(); } catch (e) {} }")
+    pg.wait_for_timeout(800)
+    pg.evaluate("() => { try { openAddrFull('from'); } catch (e) {} }")
+    pg.wait_for_timeout(600)
+    pick_addr_af75(pg, "마전역")
+    pg.evaluate("() => { try { openAddrFull('to'); } catch (e) {} }")
+    pg.wait_for_timeout(600)
+    pick_addr_af75(pg, "구래역")
+    pg.wait_for_timeout(500)
+    pg.evaluate("() => { try { submitFromBar(); } catch (e) {} }")
+    pg.wait_for_timeout(800)
+    pg.fill("#req-item", "두부 한 모")
+    pg.wait_for_timeout(1500)  # 자동 저장(200ms 디바운스 + 900ms 인터벌)
+    draft_auto = pg.evaluate("() => { const d = localStorage.getItem('pickrun_req_draft_v128'); return d ? JSON.parse(d) : null; }")
+    pg.reload(wait_until="domcontentloaded")
+    pg.wait_for_timeout(2400)
+    pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg.wait_for_timeout(1800)  # v4.5.185 P1 — 새로고침 직후 초안 자동 복원 대기
+    dr1 = wizard_state(pg)
+    ok("[8-a] 2단계 작성 중 새로고침 → 초안(pickrun_req_draft_v128) 보존·2단계·물건·주소 복원",
+       bool(draft_auto) and draft_auto.get("req-item") == "두부 한 모" and dr1["item"] == "두부 한 모"
+       and dr1["step"] == 2 and dr1["tabReq"] and dr1["to"] != "" and dr1["from"] != "", dr1)
+
+    # 수동 [임시저장] 후 새로고침 복원
+    pg.fill("#req-item", "우유 두 팩")
+    pg.wait_for_timeout(300)
+    pg.evaluate("() => { try { localStorage.removeItem('pickrun_req_draft_v128'); } catch (e) {} }")
+    pg.wait_for_timeout(100)
+    pg.click("#v180-draft-btn")
+    pg.wait_for_timeout(500)
+    draft_manual = pg.evaluate("() => { const d = localStorage.getItem('pickrun_req_draft_v128'); return d ? JSON.parse(d) : null; }")
+    note_txt = pg.evaluate("() => (document.getElementById('v180-draft-note') || {}).textContent || ''")
+    pg.reload(wait_until="domcontentloaded")
+    pg.wait_for_timeout(2400)
+    pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg.wait_for_timeout(1800)  # 초안 자동 복원 대기
+    dr2 = wizard_state(pg)
+    ok("[8-b] 수동 [임시저장] → '임시저장됨' 표시 · 새로고침 후 초안 복원(2단계·물건)",
+       bool(draft_manual) and draft_manual.get("req-item") == "우유 두 팩" and "임시저장됨" in note_txt
+       and dr2["item"] == "우유 두 팩" and dr2["step"] == 2, {"note": note_txt, "state": dr2})
+
+    ok("[8-c] 두 동선 내 페이지 오류(pageerror) 0건", len(errs) == 0, errs[:4])
+    br.close()
+
+    # ── 6) P0-4 반경 넓혀 보기: 1클릭 1토스트 · 라벨 일치 · 전체(99999) · 0건이면 [주소 다시 고르기] ──
+    br2, pg2, errs2 = open_home(p, base)
+    r_start = pg2.evaluate("() => ({ hr: Number(window.__prHomeRadius ? window.__prHomeRadius() : homeRadius) || 0, lab: (document.getElementById('kr-dd-radius-t') || {}).textContent || '' })")
+    pg2.evaluate("""() => { window.__rsCalls = 0; const o = window.setHomeRadius; window.setHomeRadius = function () { window.__rsCalls++; return o.apply(this, arguments); };
+      window.__toasts185 = []; const t = window.showToast; window.showToast = function (m, k, d) { try { window.__toasts185.push(String(m)); } catch (e) {} return t.apply(this, arguments); }; }""")
+    steps = []
+    for i in range(3):
+        c0 = pg2.evaluate("() => window.__rsCalls")
+        t0 = pg2.evaluate("() => window.__toasts185.length")
+        pg2.evaluate("() => { try { widenBoundary(); } catch (e) { window.__we = String(e); } }")
+        pg2.wait_for_timeout(1700)
+        steps.append(pg2.evaluate("""(prev) => ({ hr: Number(homeRadius) || 0, lab: (document.getElementById('kr-dd-radius-t') || {}).textContent || '',
+          m46: (document.getElementById('m46-radius-t') || {}).textContent || '',
+          dcalls: window.__rsCalls - prev.c, newToasts: window.__toasts185.slice(prev.t), toastAll: window.__toasts185.slice() })""",
+                                  {"c": c0, "t": t0}))
+    ok("[6-a] P0-4 [반경 넓혀 보기] 1클릭 = setHomeRadius 1회 · 토스트 1회 · 라벨 일치(300m→1km→2km)",
+       steps[0]["lab"] == "1km" and steps[0]["dcalls"] == 1 and steps[0]["newToasts"] == ["반경을 1km로 넓혔어요"]
+       and steps[1]["lab"] == "2km" and steps[1]["dcalls"] == 1 and steps[1]["newToasts"] == ["반경을 2km로 넓혔어요"]
+       and steps[1]["hr"] == r_start["hr"] * 0 + steps[1]["hr"], steps[:2])
+    ok("[6-b] 전체(99999) 도달 — 라벨 '전체' 유지(2km로 덮어쓰기 0) · 토스트 1회 · m46 라벨도 '전체'",
+       steps[2]["hr"] == 99999 and steps[2]["lab"] == "전체" and steps[2]["m46"] == "전체"
+       and steps[2]["dcalls"] == 1 and steps[2]["newToasts"] == ["반경을 전체로 넓혔어요"]
+       and all("2,000m 안의" not in t for t in steps[2]["toastAll"]), steps[2])
+    pg2.wait_for_timeout(1200)
+    lab_late = pg2.evaluate("() => (document.getElementById('kr-dd-radius-t') || {}).textContent || ''")
+    ok("[6-c] 전체 상태 1.2초 뒤에도 라벨 '전체' 유지(homeRadius 99999)",
+       lab_late == "전체" and pg2.evaluate("() => Number(homeRadius) === 99999"), lab_late)
+    pg2.evaluate("() => { try { allCalls.length = 0; callsLoaded = true; renderCalls(); } catch (e) { window.__ee = String(e); } }")
+    pg2.wait_for_timeout(500)
+    empty = pg2.evaluate("() => ({ txt: document.getElementById('call-list').innerText.replace(/\\s+/g, ' ').slice(0, 400), ee: window.__ee || '' })")
+    ok("[6-d] P0-4 전체(99999) + 실제 0건 → [반경 넓혀 보기] 미노출 · [주소 다시 고르기] 교체",
+       "주소 다시 고르기" in empty["txt"] and "반경 넓혀 보기" not in empty["txt"], empty)
+    ok("[6-e] 반경 동선 pageerror 0건", len(errs2) == 0, errs2[:4])
+    br2.close()
+
+
+def main():
+    base = os.environ.get("PICKRUN_BASE", "").strip()
+    srv = None
+    tmpdir = None
+    if not base:
+        port = free_port()
+        tmpdir = tempfile.mkdtemp(prefix="pr185-e2e-")
+        env = dict(os.environ)
+        env["DATA_DIR"] = tmpdir
+        env["PORT"] = str(port)
+        env["SENTRY_DSN"] = ""
+        env.pop("CLARITY_PROJECT_ID", None)
+        env.pop("PICKRUN_BETA_TRIAL_OK", None)
+        srv = subprocess.Popen([sys.executable, os.path.join(REPO, "app.py")], cwd=REPO, env=env,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        base = "http://127.0.0.1:%d" % port
+    try:
+        h = wait_health(base)
+        print("E2E 방어막 v4.5.185 — base=%s · healthz=%s" % (base, h.get("version")))
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            run_checks(p, base)
+    finally:
+        if srv is not None:
+            srv.terminate()
+            try:
+                srv.wait(timeout=5)
+            except Exception:
+                pass
+    fails = [r for r in results if not r[1]]
+    print("=== e2e flows 185: %d PASS / %d FAIL ===" % (len(results) - len(fails), len(fails)))
+    if fails:
+        print("실패 목록: " + " | ".join(f[0] for f in fails))
+        sys.exit(1)
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

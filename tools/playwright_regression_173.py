@@ -300,7 +300,7 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         ok("[%s] [v183] 쿠폰·바코드 정보 = #FFFBEB 틴트 + #191F28 선 아이콘" % tag,
            gp["crowBg"] == "rgb(255, 251, 235)" and gp["thumbColor"] == "rgb(25, 31, 40)",
            {"rowBg": gp["crowBg"], "thumbBg": gp["thumbBg"], "color": gp["thumbColor"]})
-        # v4.5.184 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸만
+        # v4.5.185 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸만
         ok("[%s] [v184] 기프트픽 카드 ② — 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸(gp68-name·gp68-nick·gp68-addr)만" % tag,
            gp["card2Chips"] == 0 and gp["card2Title"] == "쿠폰·받는 분 정보"
            and gp["card2Inputs"] == ["gp68-name", "gp68-nick", "gp68-addr-btn"],

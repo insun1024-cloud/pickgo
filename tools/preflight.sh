@@ -14,6 +14,7 @@
 #   7) 임시 로컬 서버(임의 포트 · 임시 DATA_DIR) 위에서
 #        tools/playwright_ui_lint.py        UI·터치·16px·개인번호 린트
 #        tools/playwright_regression_173.py 회귀 173
+#        tools/playwright_e2e_flows.py      E2E 방어막(v4.5.185) — P0 동선·결제 fail-closed·정책 문구 (필수 차단 게이트)
 #        (tests/snapshots/*.png 기준선이 있으면) tools/snapshot_diff.py 시각 회귀
 #
 # 로그: ${PREFLIGHT_LOG_DIR:-/tmp/pickrun_preflight_<시각>}/NN_*.log
@@ -125,6 +126,7 @@ else
   echo "── 로컬 임시 서버: $PICKRUN_BASE"
   run_step "playwright_ui_lint"      "$PY" tools/playwright_ui_lint.py
   run_step "playwright_regression_173" "$PY" tools/playwright_regression_173.py
+  run_step "playwright_e2e_flows"    "$PY" tools/playwright_e2e_flows.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi
