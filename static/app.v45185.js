@@ -8767,7 +8767,7 @@ try { window.__prWidenFull185 = false; } catch (e) {}
 const sl = document.getElementById("bp-slider");
 if (sl) sl.value = String(saveM);
 var doneWiden179 = function (d) {
-try { window.__prQuietBoundary = false; } catch (e0) {}
+try { setTimeout(function () { window.__prQuietBoundary = false; }, 900); } catch (e0) {}
 var serverM = (d && Number(d.radius_m)) ? Number(d.radius_m) : saveM;
 var homeVal = nextHome >= 99999 ? 99999 : serverM;
 if (Number(homeRadius) !== homeVal) { try { window.__prWidenFull185 = nextHome >= 99999; setHomeRadius(homeVal); window.__prWidenFull185 = false; } catch (e1) {} }
@@ -14242,12 +14242,13 @@ saveBoundary(m);
 }
 async function saveBoundary(m) {
 try {
+const quietAtCall185 = !!window.__prQuietBoundary;   /* v4.5.185 P0-4 — 호출 시점 기준: 늦게 도착한 응답이 중복 토스트를 띄우지 않게 */
 const res = await fetch("api/boundary", {
 method: "POST", headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ radius_m: Number(m) || boundaryRadius, commute_from: myRoute.from, commute_to: myRoute.to })
 });
 const d = await res.json();
-if (res.ok && !window.__prQuietBoundary) showToast(d.message, "honey");
+if (res.ok && !quietAtCall185 && !window.__prQuietBoundary) showToast(d.message, "honey");
 return res.ok ? d : null;
 } catch (e) { return null; }
 }

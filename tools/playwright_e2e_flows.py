@@ -73,11 +73,15 @@ def free_port():
     return p
 
 
+UA185 = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+
+
 def wait_health(base, timeout=30):
     end = time.time() + timeout
     while time.time() < end:
         try:
-            with urllib.request.urlopen(base + "/healthz", timeout=2) as r:
+            req = urllib.request.Request(base + "/healthz", headers={"User-Agent": UA185, "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=10) as r:
                 if r.status == 200:
                     return json.loads(r.read().decode())
         except Exception:
@@ -86,7 +90,7 @@ def wait_health(base, timeout=30):
 
 
 def http_text(base, path):
-    req = urllib.request.Request(base + path, headers={"Accept-Encoding": "identity", "User-Agent": "pickrun-e2e/185"})
+    req = urllib.request.Request(base + path, headers={"Accept-Encoding": "identity", "Cache-Control": "no-cache", "User-Agent": UA185})
     with urllib.request.urlopen(req, timeout=20) as r:
         raw = r.read()
     try:
@@ -190,14 +194,26 @@ def run_checks(p, base):
     ok("[9-a] .pr-q-hl 파란 하이라이트(#2563EB) 유지 — CSS 규칙 + JS prHl182",
        _hlm is not None and "#2563EB" in _hlm.group(1).upper() and "function prHl182" in js)
     hl_eval = None
+    mail_rendered = {}
     try:
         br0, pg0, errs0 = open_home(p, base)
         hl_eval = pg0.evaluate("() => (typeof window.prHl182 === 'function') ? window.prHl182('<b>이화</b>차 김포 이화', '이화') : ''")
+        for path in ("/terms", "/privacy", "/policy/location"):
+            try:
+                pg0.goto(base + path, wait_until="domcontentloaded", timeout=45000)
+                pg0.wait_for_timeout(900)
+                mail_rendered[path] = pg0.evaluate("""() => { const as = [...document.querySelectorAll('a.pr-mail185')];
+                  return { n: as.length, ok: as.filter(a => String(a.getAttribute('href') || '').indexOf('mailto:pickrun.kr@gmail.com') === 0 && String(a.innerText || '').trim() === 'pickrun.kr@gmail.com').length,
+                           cf: document.documentElement.innerHTML.indexOf('email-protection') >= 0 }; }""")
+            except Exception as e:
+                mail_rendered[path] = {"err": str(e)[:80]}
         br0.close()
     except Exception as e:
         hl_eval = "ERR:" + str(e)[:80]
     ok("[9-b] 검색어 하이라이트 렌더 — 일치 부분만 span.pr-q-hl (이스케이프 유지)",
        isinstance(hl_eval, str) and hl_eval.count('<span class="pr-q-hl">이화</span>') == 2 and "&lt;b&gt;" in hl_eval, str(hl_eval)[:160])
+    ok("[10-g] 정책 3페이지 렌더 후 실제 mailto:pickrun.kr@gmail.com 링크 · 화면 평문 표시(Cloudflare 난독화 0)",
+       all(mail_rendered.get(x, {}).get("ok", 0) >= 1 and not mail_rendered.get(x, {}).get("cf", True) for x in ("/terms", "/privacy", "/policy/location")), mail_rendered)
 
     # 10) 정책 3페이지
     ok("[10-a] /terms 원시 마크다운 0 · '판매자' 0 · 374원 0 · 1매+2시간 0 · 초대 500원 무료 쿠폰 3매(총 1,500원)",
@@ -209,9 +225,9 @@ def run_checks(p, base):
     ok("[10-c] 180일 자동 삭제 + 전자상거래법 5년·5년·3년 예외 (/terms·/privacy)",
        all(k in terms_txt for k in ("180일", "계약·청약철회 기록 5년", "대금결제·재화공급 기록 5년", "소비자 불만·분쟁처리 기록 3년"))
        and all(k in priv_txt for k in ("180일", "계약·청약철회 기록 5년", "대금결제·재화공급 기록 5년", "소비자 불만·분쟁처리 기록 3년")))
-    ok("[10-d] 정책 3페이지 평문 mailto:pickrun.kr@gmail.com 링크",
-       all('href="mailto:pickrun.kr@gmail.com"' in h for h in (terms_html, priv_html, loc_html))
-       and "pickrun.kr@gmail.com" in loc_txt)
+    ok("[10-d] 정책 3페이지 공식 이메일 앵커(pr-mail185) — 주소 분리 렌더로 Cloudflare 난독화 회피",
+       all(('class="pr-mail185"' in h and 'data-u="pickrun.kr"' in h and 'data-d="gmail.com"' in h and 'pickrun.kr<span>@</span>gmail.com' in h) for h in (terms_html, priv_html, loc_html))
+       and "pickrun.kr<span>@</span>gmail.com" in loc_html)
     ok("[10-e] /policy/location 사업자 정보 + 위치기반서비스사업 신고 예정 고지",
        all(k in loc_txt for k in ("픽런(PickRun)", "신인선", "654-05-03925", "070-8983-9553", "위치기반서비스사업 신고 예정", "2027년 1월 접수 예정"))
        and "인천" in loc_txt)

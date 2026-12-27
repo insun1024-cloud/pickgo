@@ -4185,6 +4185,14 @@ def save_photo_data(data_uri, cid, suffix=""):
     return "uploads/" + name
 
 
+def mail185_html(subj=""):
+    """v4.5.185 P0-7 — 공식 이메일 앵커. Cloudflare Email Obfuscation 이 HTML 의 mailto/주소를 바꿔치지 못하게
+    소스에는 주소를 쪼개 두고, terms.html 스크립트가 실제 mailto: href 로 채웁니다(화면엔 평문 그대로)."""
+    sj = (' data-subj="%s"' % subj) if subj else ""
+    return ('<a class="pr-mail185" href="#" data-u="pickrun.kr" data-d="gmail.com"%s>'
+            'pickrun.kr<span>@</span>gmail.com</a>' % sj)
+
+
 def _inline(text):
     """아주 작은 마크다운 인라인 서식기 (**굵게**, `코드`, [링크](주소))."""
     out = html_lib.escape(text, quote=False)
@@ -4206,8 +4214,7 @@ def _inline(text):
     out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
     out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
     # v4.5.185 P0-7 — 공식 이메일은 난독화 없이 평문 mailto 링크로(약관·개인정보·위치 정책 3개 페이지 공통)
-    out = re.sub(r"(?<![A-Za-z0-9_./:])pickrun\.kr@gmail\.com(?![A-Za-z0-9_])",
-                 '<a href="mailto:pickrun.kr@gmail.com">pickrun.kr@gmail.com</a>', out)
+    out = re.sub(r"(?<![A-Za-z0-9_./:])pickrun\.kr@gmail\.com(?![A-Za-z0-9_])", lambda m: mail185_html(), out)
     return out
 
 
@@ -11222,7 +11229,7 @@ def policy_page(kind):
                       '주소 인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)<br>'
                       '대표 전화(ARS) 070-8983-9553 (월~일 24시간 자동 안내)<br>'
                       '위치기반서비스사업 신고 예정 (2027년 1월 접수 예정)<br>'
-                      '이메일 <a href="mailto:pickrun.kr@gmail.com">pickrun.kr@gmail.com</a></div>')
+                      '이메일 ' + mail185_html() + '</div>')
     return render_template("terms.html", terms_version=TERMS_VERSION, terms_effective_label=TERMS_EFFECTIVE_LABEL, terms_effective_date=TERMS_EFFECTIVE_DATE, body_html=body_html, app_version=APP_VERSION,
                            business=BUSINESS_INFO, doc_title=title, doc_kind=kind)
 
@@ -11284,11 +11291,10 @@ def account_delete_page():
 - 앱 안: 내 정보 → 1:1 문의 (24시간 접수)
 """
     body_html = md_to_html(body)
-    extra = ('<div style="margin:18px 0 6px"><a href="mailto:pickrun.kr@gmail.com'
-             '?subject=%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD" '
-             'style="display:inline-flex;align-items:center;justify-content:center;width:100%;'
-             'min-height:48px;padding:12px 16px;border-radius:12px;background:#FEBC0B;color:#191F28;'
-             'font-weight:900;text-decoration:none;font-size:14px">삭제 요청 메일 보내기</a></div>')
+    extra = ('<div style="margin:18px 0 6px">' + mail185_html("%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD").replace(
+             '<a class="pr-mail185"', '<a class="pr-mail185 pr-mail185-btn" style="display:inline-flex;align-items:center;justify-content:center;width:100%;'
+             'min-height:48px;padding:12px 16px;border-radius:12px;background:#FEBC0B;color:#191F28;font-weight:900;text-decoration:none;font-size:14px"').replace(
+             '>pickrun.kr<span>@</span>gmail.com</a>', '>삭제 요청 메일 보내기</a>') + '</div>')
     return render_template("terms.html", terms_version=TERMS_VERSION, terms_effective_label=TERMS_EFFECTIVE_LABEL, terms_effective_date=TERMS_EFFECTIVE_DATE, body_html=body_html + extra, app_version=APP_VERSION,
                            business=BUSINESS_INFO, doc_title="계정 삭제 안내", doc_kind="account-delete")
 

@@ -3348,7 +3348,7 @@ def client_checks():
     adh = ad.get_data(as_text=True)
     check("v4.5.32 ⑧ /account-delete 계정 삭제 안내 페이지 200",
           ad.status_code == 200 and "계정 삭제" in adh and "30일" in adh
-          and "pickrun.kr@gmail.com" in adh and "삭제 요청 메일 보내기" in adh,
+          and 'class="pr-mail185' in adh and "pickrun.kr<span>@</span>gmail.com" in adh and "삭제 요청 메일 보내기" in adh,
           f"{ad.status_code}")
 
     # ⑧ LBS — 완료·취소 즉시 픽러너 위치 좌표 파기
@@ -6836,7 +6836,7 @@ def client_checks():
     _terms93 = c.get("/terms").get_data(as_text=True)
     check("v4.5.95 19) 약관 — 전화·개인 메일·(v4.5.78 기준) 제거 · 공식 pickrun.kr@gmail.com만",
           "010-2715-3499" not in _terms93 and "insun1024@gmail.com" not in _terms93
-          and "(v4.5.78 기준)" not in _terms93 and "pickrun.kr@gmail.com" in _terms93
+          and "(v4.5.78 기준)" not in _terms93 and "pickrun.kr<span>@</span>gmail.com" in _terms93 and 'class="pr-mail185"' in _terms93
           and "유선 ARS 안내(070-8983-9553 · 월~일 24시간)" in _terms93 and "070-8983-9553" in _terms93)
     check("v4.5.95 20) 약관 — 결제수단 카드 결제 1종 · 신뢰 50점 시작·80점 고액 가드 · 5kg 이하 · 취소 일치",
           "결제 수단은" in terms and "카드 결제" in terms and "1종입니다" in terms and "를 중심으로 신용·체크카드" not in terms
