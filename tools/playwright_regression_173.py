@@ -107,7 +107,7 @@ def open_home(p, base, vw, vh, init, reduced=False):
     pg = ctx.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
-    pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(2400)
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
     pg.wait_for_timeout(1500)

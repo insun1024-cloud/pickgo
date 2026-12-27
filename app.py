@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.178"
+APP_VERSION = "4.5.179"
 
 # v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
 #   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
@@ -52,7 +52,7 @@ if SENTRY_DSN:
 #   비어 있으면 스크립트를 아예 넣지 않아 앱은 이전과 100% 동일하게 동작합니다.
 CLARITY_PROJECT_ID = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("CLARITY_PROJECT_ID", "").strip())
 
-# v4.5.178 기능 깃발 킬스위치 — 장애 시 Render 환경변수 1개만 켜면 재배포 없이 즉시 안전 차단(기본 전부 켜짐)
+# v4.5.179 기능 깃발 킬스위치 — 장애 시 Render 환경변수 1개만 켜면 재배포 없이 즉시 안전 차단(기본 전부 켜짐)
 #   PICKRUN_DISABLE_OCR / PICKRUN_DISABLE_GIFTPICK / PICKRUN_DISABLE_MAP_ROUTE = 1·true·on 이면 꺼짐
 PICKRUN_KILL_FLAGS = {
     "ocr": "PICKRUN_DISABLE_OCR",
@@ -62,7 +62,7 @@ PICKRUN_KILL_FLAGS = {
 
 
 def feature_flags():
-    """v4.5.178 기능 깃발 — 기본 전부 켜짐. 환경변수가 켜져 있으면 해당 기능만 끔(나머지는 무중단)."""
+    """v4.5.179 기능 깃발 — 기본 전부 켜짐. 환경변수가 켜져 있으면 해당 기능만 끔(나머지는 무중단)."""
     out = {}
     for key, env_name in PICKRUN_KILL_FLAGS.items():
         off = str(os.environ.get(env_name) or "").strip().lower() in ("1", "true", "yes", "on")
@@ -1917,7 +1917,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v178";
+const CACHE_NAME = "pickrun-shell-v179";
 const SHELL = [
   "/",
   "/terms",
@@ -1953,6 +1953,13 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/* v4.5.179 — 페이지에서 즉시 새 버전으로 바꾸라고 요청하면 대기 없이 교체 */
+self.addEventListener("message", (event) => {
+  try {
+    if (event.data === "SKIP_WAITING" || (event.data && event.data.type === "SKIP_WAITING")) self.skipWaiting();
+  } catch (e) {}
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -1963,8 +1970,9 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname === "/sw.js") return;
 
   if (req.mode === "navigate") {
+    /* v4.5.179 — HTML 문서는 항상 네트워크 우선(브라우저 캐시도 건너뜀) · 실패 시에만 캐시 폴백 */
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
@@ -2038,7 +2046,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45178"
+SEED_VERSION = "45179"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -3932,11 +3940,12 @@ def index():
     if _etag_hit(_etag):
         resp = make_response("", 304)
         resp.headers["ETag"] = _etag
-        resp.headers["Cache-Control"] = "no-cache"
+        # v4.5.179 — HTML 은 항상 재검증(no-cache, must-revalidate): 새 버전 배포 즉시 반영
+        resp.headers["Cache-Control"] = "no-cache, must-revalidate"
         return resp
     resp = make_response(_html)
     resp.headers["ETag"] = _etag
-    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["Cache-Control"] = "no-cache, must-revalidate"
     if not request.cookies.get("pickgo_uid"):
         resp.set_cookie(
             "pickgo_uid",
@@ -3974,7 +3983,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45178.css", "/static/app.v45178.js",
+        _gz_bundle = request.path in ("/static/app.v45179.css", "/static/app.v45179.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -4009,7 +4018,7 @@ def healthz():
 
 @app.get("/api/flags")
 def api_flags():
-    """v4.5.178 기능 깃발 킬스위치 — 기본 전부 켜짐, 장애 시 환경변수만 켜서 즉시 차단(재배포 0)."""
+    """v4.5.179 기능 깃발 킬스위치 — 기본 전부 켜짐, 장애 시 환경변수만 켜서 즉시 차단(재배포 0)."""
     resp = jsonify(ok=True, version=APP_VERSION, flags=feature_flags())
     resp.headers["Cache-Control"] = "no-store"
     return resp
@@ -4409,7 +4418,8 @@ def service_worker():
     resp = Response(SW_JS, mimetype="application/javascript")
     resp.headers["Content-Type"] = "application/javascript; charset=utf-8"
     resp.headers["Service-Worker-Allowed"] = "/"
-    resp.headers["Cache-Control"] = "no-cache"
+    # v4.5.179 — sw.js 는 최대 600초(10분) 캐시: 구버전 SW 고착 방지 + 부하 최소화
+    resp.headers["Cache-Control"] = "public, max-age=600, must-revalidate"
     return resp
 
 
@@ -7753,7 +7763,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45178') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45179') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -7812,7 +7822,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45178">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45179">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -11132,7 +11142,7 @@ def _scan_pretty(s):
     s = str(s or "").strip(" ,.·!?~")
     s = re.sub(r"^(?:주소|출발지|도착지|from|to)\s*[:：]?\s*", "", s, flags=re.I)
     s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
-    s = re.sub(r"([가-힣]{1,4}동)(?=[가-힣]{1,6}\d?(?:로|길)\d)", r"\1 ", s)   # v4.5.178 풍무동 유현로 · 마전동 완정로
+    s = re.sub(r"([가-힣]{1,4}동)(?=[가-힣]{1,6}\d?(?:로|길)\d)", r"\1 ", s)   # v4.5.179 풍무동 유현로 · 마전동 완정로
     s = re.sub(r"([가-힣])(\d)(?!(?:\d)*(?:로|길))", r"\1 \2", s)              # 김포한강2로·검단로458번길 보존
     s = re.sub(r"(\d)(?!(?:번|호|동|층|로|길|대로|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분|자루|봉|모둠))(?=[가-힣])", r"\1 ", s)
     s = re.sub(r"(\d(?:번|호|동|층|잔|벌|개|켤레|컬레|팩|병|봉지|장|권|통|조각|인분|세트|박스|줄|시|분|자루|봉|모둠))(?=[가-힣])",
@@ -11147,7 +11157,7 @@ def _scan_pretty(s):
     return s
 
 
-# ══════════════════ v4.5.178 — OCR 캡처 라벨 단위 주소 파싱 (출발지/도착지 · 변경 → 우선) ══════════════════
+# ══════════════════ v4.5.179 — OCR 캡처 라벨 단위 주소 파싱 (출발지/도착지 · 변경 → 우선) ══════════════════
 #  · Tesseract 한글 OCR은 "출 발 지 : 인 천 서 구"처럼 글자 사이에 공백을 넣으므로 줄마다 붙여 씁니다.
 #  · "출발지:"/"도착지:" 라벨(콜론이 ; · | 로 잘못 읽힌 경우 포함)부터 다음 라벨·시각 줄까지를 한 주소로 봅니다.
 #  · "원래 A였는데 → B로 변경" 구문은 변경 후 주소(B)만 도착지로 채택합니다.
@@ -11564,7 +11574,7 @@ def _scan_strip_chat_ui(text):
             continue
         if _SCAN_CHAT_UI_RE.match(t):
             continue
-        # v4.5.178 주소 라벨(출발지:·도착지: 등)은 이름으로 보고 지우지 않습니다.
+        # v4.5.179 주소 라벨(출발지:·도착지: 등)은 이름으로 보고 지우지 않습니다.
         if not re.match(r"^\s*(?:출\s*발\s*지?|도\s*착\s*지?|보\s*내\s*는\s*곳|보\s*내\s*실\s*곳|받\s*는\s*곳|받\s*을\s*곳|픽\s*업\s*지|배\s*달\s*지)\s*[:;：|]", t):
             t = re.sub(r"^[가-힣]{2,6}\s*[:：]\s*", "", t)      # "김민지: 풍무역에서…"
         t = re.sub(r"\([^()]{1,12}(?:동|님)\)", " ", t)         # 김민지(풍무동) · 프로필(사진)
@@ -11775,7 +11785,7 @@ def parse_scan_text(text):
     """
     state = {"masked": False}
     raw0 = str(text or "")
-    # v4.5.178 라벨 파서는 시각 줄(경계 표시)이 지워지기 전 원문에서 돌립니다 — 공동현관 비번·전화번호는 가린 사본.
+    # v4.5.179 라벨 파서는 시각 줄(경계 표시)이 지워지기 전 원문에서 돌립니다 — 공동현관 비번·전화번호는 가린 사본.
     raw_lbl = _scan_mask_pii(_scan_extract_gate(raw0)[0], {"masked": False})
     raw0 = _scan_strip_chat_ui(raw0)
     raw0, gate_pw = _scan_extract_gate(raw0)
@@ -11807,7 +11817,7 @@ def parse_scan_text(text):
         return out
 
     from_raw = to_raw = ""
-    # v4.5.178 라벨 단위 주소 파싱 — '출발지:'/'도착지:' 블록(→·변경 후 주소 우선)을 먼저 채택합니다.
+    # v4.5.179 라벨 단위 주소 파싱 — '출발지:'/'도착지:' 블록(→·변경 후 주소 우선)을 먼저 채택합니다.
     _lbl_from, _lbl_to = _scan_addr_label_parse(raw_lbl)
     _lbl_mode = bool(_lbl_from or _lbl_to)
     if _lbl_mode:
@@ -12256,7 +12266,7 @@ def scan_pick():
     text = str(data.get("text") or "")
     sample = str(data.get("sample") or "")
     image = str(data.get("image") or "").strip()
-    # v4.5.178 킬스위치 — PICKRUN_DISABLE_OCR 켜짐이면 사진 OCR(비전·0원 OCR)만 안전 차단(글 붙여넣기는 유지)
+    # v4.5.179 킬스위치 — PICKRUN_DISABLE_OCR 켜짐이면 사진 OCR(비전·0원 OCR)만 안전 차단(글 붙여넣기는 유지)
     if not feature_flags()["ocr"] and (image or str(data.get("source") or "").strip().lower() == "ocr"):
         return jsonify(ok=False, disabled=True,
                        error="사진 글자 읽기를 잠시 멈췄어요 · 아래에 대화 내용을 붙여넣어 주세요.")
@@ -12278,7 +12288,7 @@ def scan_pick():
     if len(text) > 2000:
         text = text[:2000]
     parsed = parse_scan_text(text)
-    # v4.5.178 OCR 오독 자가 검증 — 캡처 OCR(source=ocr) 결과가 짧거나 토막·주소 정합성 낮으면
+    # v4.5.179 OCR 오독 자가 검증 — 캡처 OCR(source=ocr) 결과가 짧거나 토막·주소 정합성 낮으면
     #   개인정보 없이 사유 코드만 Sentry 경고(OCR_LOW_CONFIDENCE)로 보냅니다. (SENTRY_DSN=""·localhost는 차단)
     ocr_warn = []
     if str(data.get("source") or "").strip().lower() == "ocr":
@@ -12290,7 +12300,7 @@ def scan_pick():
                    and not bool(data.get("text")), ocr_warn=ocr_warn, ms=500, engine="채팅·거래 캡처 (글자 인식)")
 
 
-# v4.5.178 OCR 자기 검증·수정 신호 — 개인정보 0%(사유·필드 코드만) · SENTRY_DSN="" 또는 localhost면 완전 차단
+# v4.5.179 OCR 자기 검증·수정 신호 — 개인정보 0%(사유·필드 코드만) · SENTRY_DSN="" 또는 localhost면 완전 차단
 _OCR_EVENT_SINK = None
 
 

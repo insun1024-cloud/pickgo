@@ -159,7 +159,7 @@ def main():
                                      has_touch=True, locale="ko-KR", service_workers="block")
                 ctx.add_init_script(INIT)
                 pg = ctx.new_page()
-                pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+                pg.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
                 pg.wait_for_timeout(2600)
                 pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
                 pg.wait_for_timeout(1500)

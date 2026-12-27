@@ -139,8 +139,53 @@ MODE_BAR_JS = r"""() => {
 }"""
 
 
+# ══════════════════ v4.5.179 추가 규칙 (18) ══════════════════
+V179_SCAN_JS = r"""() => {
+  const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+  const touchBad = [];
+  const els = [...document.querySelectorAll('button, [role="button"], a[href], select, .tab-btn')].filter(vis)
+    .filter(e => !e.closest('.leaflet-control-attribution') && !e.classList.contains('m46-grip'));
+  for (const e of els) {
+    const r = e.getBoundingClientRect();
+    if (r.width >= 44 && r.height >= 44) continue;
+    const b = getComputedStyle(e, '::before');
+    let pseudoOk = false;
+    if (b.content && b.content !== 'none' && b.display !== 'none') {
+      const pw = parseFloat(b.width) || 0, ph = parseFloat(b.height) || 0;
+      if (pw >= 44 && ph >= 44) pseudoOk = true;
+    }
+    if (!pseudoOk) touchBad.push((e.innerText || e.getAttribute('aria-label') || e.className || e.id || e.tagName).toString().replace(/\s+/g, ' ').slice(0, 16) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  const tabFs = [...document.querySelectorAll('.tabbar .tab-btn, .tabbar button')].filter(vis).map(e => parseFloat(getComputedStyle(e).fontSize));
+  const cardFs = [...document.querySelectorAll('#call-list .call-card.v2 .cc-l2, #call-list .call-card.v2 .cc-l3, #call-list .call-card.v2 .cc-title, #call-list .call-card.v2 .cc-net74')].filter(vis).map(e => parseFloat(getComputedStyle(e).fontSize));
+  const ctaBad = [...document.querySelectorAll('.btn-primary')].filter(vis).map(e => ({ t: (e.innerText || '').trim().slice(0, 10), fs: parseFloat(getComputedStyle(e).fontSize), fw: parseInt(getComputedStyle(e).fontWeight, 10) })).filter(x => x.fs < 16 || x.fw < 700);
+  const ids = {}; document.querySelectorAll('[id]').forEach(e => { ids[e.id] = (ids[e.id] || 0) + 1; });
+  const dupIds = Object.keys(ids).filter(k => ids[k] > 1);
+  const al = {}; [...document.querySelectorAll('[aria-label]')].filter(vis).forEach(e => { const k = e.getAttribute('aria-label'); al[k] = (al[k] || 0) + 1; });
+  const dupAria = Object.keys(al).filter(k => al[k] > 1 && k && k.length > 3).slice(0, 10);
+  const tb = [...document.querySelectorAll('a[target="_blank"]')].filter(a => /^\/(privacy|terms|policy\/)/.test(a.getAttribute('href') || '')).length;
+  const txt = document.body.innerText || '';
+  return { touchBad: touchBad.slice(0, 10), nTouchBad: touchBad.length, tabFs, cardFs, ctaBad, dupIds: dupIds.slice(0, 10), dupAria,
+           tb: tb, phone: txt.includes('010-2715-3499'), oldBrand: txt.includes('픽고'),
+           netLabels: document.querySelectorAll('#call-list .v179-net').length, cards: document.querySelectorAll('#call-list .call-card.v2').length };
+}"""
+
+V179_DEFAULT_JS = r"""() => {
+  const body = document.body;
+  const exVis = [...document.querySelectorAll('.cc-exchip77')].filter(e => getComputedStyle(e).display !== 'none').length;
+  const txt = body.innerText || '';
+  let footPad = '';
+  for (const sh of document.styleSheets) {
+    try { for (const r of sh.cssRules) { if (r.selectorText && r.selectorText.includes('.gp172-foot') && r.cssText && r.cssText.includes('safe-area-inset-bottom')) footPad = r.cssText; } } catch (e) {}
+  }
+  return { hide: body.classList.contains('v594-hide-ex'), toggle: !!document.getElementById('v594-exhide'), exVis, showsEx: txt.includes('예시 숨기기'),
+           cards: document.querySelectorAll('#call-list .call-card.v2').length, footPad };
+}"""
+
+
 def prep(pg, base):
-    pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+    # v4.5.179 — 예시 픽은 기본 숨김(?review=1 전용)이라 린트는 심사용 쿼리로 연다
+    pg.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(2500)
     try:
         pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
@@ -292,6 +337,8 @@ def run_viewport(p, w, h, tag):
     ok("[%s] 가는 길 — 출발·도착 핀·경로 끝점 모두 가시 영역(검색창 아래 ~ 시트 위) 안 · 확대·이동수단 바와 겹침 0" % tag,
        bool(a.get("ok")) and a.get("inViewFrom") is True and a.get("inViewTo") is True and a.get("pinInViewFrom") is True and a.get("pinInViewTo") is True and a.get("pinClear") is True,
        {"vis": (a.get("visTop"), a.get("visBottom")), "proj": (a.get("projFrom"), a.get("projTo")), "inView": (a.get("inViewFrom"), a.get("inViewTo"), a.get("pinInViewFrom"), a.get("pinInViewTo")), "pinClear": a.get("pinClear")})
+    ok("[%s] 가는 길 — 경로선 모든 점이 화면 좌우 16px 안쪽(잘림 0)" % tag,
+       bool(a.get("ok")) and a.get("edgeOk") is True, {"ext": a.get("ext"), "W": w})
     ok("[%s] 가는 길 0건 문구 — '이 경로 주변에 픽이 없어요' + [주변 전체 보기]만 (TMI 부제 0 · 히어로 숨김)" % tag,
        ("이 경로 주변에 픽이 없어요" in ra.get("listText", "")) and ("주변 전체 보기" in ra.get("listText", ""))
        and ra.get("spanN", 1) == 0 and "반경을 넓히거나" not in ra.get("listText", "")
@@ -303,6 +350,68 @@ def run_viewport(p, w, h, tag):
     b.close()
 
 
+def run_v179_rules(p, w, h, tag):
+    b = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    errs = []
+    ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR", service_workers="block")
+    ctx.add_init_script(INIT_NEAR)
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
+    pg.on("console", lambda m: errs.append("console:" + m.text[:160]) if m.type == "error" else None)
+    prep(pg, BASE)
+    r = pg.evaluate(V179_SCAN_JS)
+    ok("[%s] v179 터치 타깃 44×44 (::before 허용) 위반 0" % tag, r["nTouchBad"] == 0, r["touchBad"])
+    ok("[%s] v179 하단 탭 글씨 ≥12px" % tag, len(r["tabFs"]) >= 4 and all(x >= 12 for x in r["tabFs"]), r["tabFs"])
+    ok("[%s] v179 본문(카드) 글씨 ≥13px" % tag, len(r["cardFs"]) > 0 and all(x >= 13 for x in r["cardFs"]), r["cardFs"][:8])
+    ok("[%s] v179 주 CTA 16px Bold" % tag, len(r["ctaBad"]) == 0, r["ctaBad"][:4])
+    ok("[%s] v179 중복 id 0 · aria-label 중복 0" % tag, not r["dupIds"] and not r["dupAria"], {"ids": r["dupIds"], "aria": r["dupAria"]})
+    ok("[%s] v179 내부 문서링크 target=_blank 0" % tag, r["tb"] == 0, r["tb"])
+    ok("[%s] v179 개인번호·구브랜드 '픽고' 0" % tag, not r["phone"] and not r["oldBrand"], {"phone": r["phone"], "old": r["oldBrand"]})
+    ok("[%s] v179 카드 금액 옆 '실수령' 라벨(모든 카드)" % tag, r["cards"] > 0 and r["netLabels"] >= r["cards"], {"cards": r["cards"], "net": r["netLabels"]})
+    # 파랑 0건 · window.open 내부 경로 0건 · 공용 CSS/JS 원문
+    src = pg.evaluate(r"""async () => {
+      const h = await fetch('/').then(r => r.text());
+      const m = h.match(/\/static\/app\.v\d+\.(js)|(\/static\/app\.v\d+\.css)/g) || [];
+      const js = (m.find(x => x.endsWith('.js')) || '');
+      const css = (m.find(x => x.endsWith('.css')) || js.replace(/\.js$/, '.css'));
+      const j = js ? await fetch(js).then(r => r.text()) : '';
+      const c = css ? await fetch(css).then(r => r.text()) : '';
+      return { h: h, j: j, c: c };
+    }""")
+    allsrc = (src["h"] + src["j"] + src["c"]).upper()
+    ok("[%s] v179 파랑 #1B64DA · #2563EB 0건 (HTML·JS·CSS)" % tag, "1B64DA" not in allsrc and "2563EB" not in allsrc,
+       {"html": src["h"].upper().count("#1B64DA") + src["h"].upper().count("#2563EB"), "js": src["j"].upper().count("#1B64DA") + src["j"].upper().count("#2563EB"), "css": src["c"].upper().count("#1B64DA") + src["c"].upper().count("#2563EB")})
+    _wo_bad = [x for x in re.findall(r"window\.open\([^)]{0,60}", src["j"]) if x.lstrip("window.open(").lstrip("\"'").startswith("/") and "/shop/qr" not in x]
+    ok("[%s] v179 window.open 내부 문서·페이지 0건 (외부 지도·/shop/qr 예외)" % tag, not _wo_bad, _wo_bad[:3])
+    ok("[%s] v179 공지·화면 과장 문구 '5초면'·'5초 등록' 0" % tag, ("5초면 올려요" not in src["h"]) and ("5초면 맡겨요" not in src["h"]), "")
+    # 고객안내센터 .pay-strip flex 깨짐 제거 + 중복 부제·인용 박스 0
+    pg.evaluate("() => { try { openSub('cs'); } catch (e) {} }")
+    pg.wait_for_timeout(600)
+    cs = pg.evaluate("""() => { const s = document.getElementById('sub-cs'); if (!s || s.classList.contains('hidden')) return null; const ps = s.querySelector('.pay-strip'); const r = ps ? ps.getBoundingClientRect() : null; return { disp: ps ? getComputedStyle(ps).display : '', lines: ps ? Math.round((r.height) / Math.max(12, parseFloat(getComputedStyle(ps).fontSize) * 1.5)) : 0, quote: s.querySelectorAll('.intro-quote').length, txt: ps ? ps.innerText : '' }; }""")
+    ok("[%s] v179 고객안내센터 .pay-strip = block 한 문단 · 인용 박스 0" % tag, cs and cs["disp"] == "block" and cs["quote"] == 0 and "맡기는 분" in cs["txt"] and "픽러너" in cs["txt"], cs)
+    pg.evaluate("() => { try { backToMy(); } catch (e) {} }")
+    pg.wait_for_timeout(300)
+    # 게스트도 초대 모달 열람 (로그인 벽 0)
+    pg.evaluate("() => { try { openInviteQuick(); } catch (e) {} }")
+    pg.wait_for_timeout(600)
+    inv = pg.evaluate("() => { const m = document.getElementById('invite-modal'); return { open: !!(m && !m.classList.contains('hidden')), auth: !document.getElementById('auth-modal').classList.contains('hidden') }; }")
+    ok("[%s] v179 초대 모달 게스트 열람 가능(로그인 벽 0)" % tag, inv["open"] and not inv["auth"], inv)
+    ok("[%s] v179 콘솔 오류 0 · pageerror 0" % tag, len(errs) == 0, errs[:4])
+    ctx.close()
+
+    # 기본 화면: 예시 숨김 · 개발 토글 0 · safe-area
+    ctx2 = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR", service_workers="block")
+    ctx2.add_init_script(INIT_NEAR)
+    pg2 = ctx2.new_page()
+    pg2.goto(BASE + "/", wait_until="domcontentloaded", timeout=60000)
+    pg2.wait_for_timeout(2500)
+    d = pg2.evaluate(V179_DEFAULT_JS)
+    ok("[%s] v179 기본 화면 = 예시·배지·토글 숨김 (v594-hide-ex)" % tag, d["hide"] and not d["toggle"] and d["exVis"] == 0 and not d["showsEx"] and d["cards"] == 0, d)
+    ok("[%s] v179 기프트픽 하단 CTA safe-area (max 16px, env)" % tag, "env(safe-area-inset-bottom" in (d["footPad"] or "") and "max(16px" in (d["footPad"] or "").replace(" ", ""), (d["footPad"] or "")[:120])
+    ctx2.close()
+    b.close()
+
+
 def main():
     print("UI·DOM 린트 — BASE:", BASE, flush=True)
     try:
@@ -310,6 +419,8 @@ def main():
             for (w, h, tag) in VIEWPORTS:
                 print("\n=== %s ===" % tag, flush=True)
                 run_viewport(p, w, h, tag)
+                print("--- v4.5.179 규칙 [%s] ---" % tag, flush=True)
+                run_v179_rules(p, w, h, tag)
     except Exception as e:
         ok("린트 실행", False, str(e)[:200])
     fails = [r for r in results if not r[1]]
