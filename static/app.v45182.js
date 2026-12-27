@@ -27238,8 +27238,8 @@ why.hidden = true; why.textContent = "";
 var go = $("req-bar-go"), bar = $("req-bar");
 if (go && step === 3) {
 var selP = 0; try { selP = Number(selectedPrice) || 0; } catch (e) {}
-var cb = $("req-prepaid");
-var okConsent = !!(cb && cb.checked);
+var cb = $("req-prepaid"), cbB = $("req-liab-ok");
+var okConsent = !!(cb && cb.checked && cbB && cbB.checked);
 var okMin = !(selP > 0 && selP < minNow);
 var ok = okConsent && okMin;
 if (ok) { go.classList.remove("off"); go.setAttribute("aria-disabled", "false"); }
@@ -27256,20 +27256,23 @@ if (paywhy) {
 var txt = "";
 if (step === 3 && isOff) {
 var selP2 = 0; try { selP2 = Number(selectedPrice) || 0; } catch (e) {}
-var cb2 = $("req-prepaid");
-var consentOff = cb2 && cb2.type === "checkbox" && !cb2.checked;
+var cb2 = $("req-prepaid"), cb2b = $("req-liab-ok");
+/* v4.5.182 P0-3 — 3단계 필수 동의(① 물품 하자·사전 정산 / ② 운송 중 픽러너 귀책) 둘 다 체크해야 제출 가능 · 안내는 '위' 방향 */
+var consentOff = (cb2 && cb2.type === "checkbox" && !cb2.checked) || (cb2b && !cb2b.checked);
 if (selP2 > 0 && selP2 < minNow) txt = "최소 " + minNow.toLocaleString() + "원 이상이어야 픽을 올릴 수 있어요";
-else if (consentOff) txt = "아래 [필수 동의]를 체크하면 픽을 올릴 수 있어요";
+else if (consentOff) txt = "위 [필수 동의 ①·②]를 체크하면 픽을 올릴 수 있어요";
 else txt = "지금은 결제할 수 없어요 · 아래 안내를 확인해 주세요";
 }
 paywhy.textContent = txt;
 paywhy.classList.toggle("on", !!txt);
 }
-var cb3 = $("req-prepaid");
+["req-prepaid", "req-liab-ok"].forEach(function (idc) {
+var cb3 = $(idc);
 if (cb3 && !cb3.__v87bind) {
 cb3.__v87bind = 1;
 cb3.addEventListener("change", function () { setTimeout(syncPriceReason87, 0); });
 }
+});
     } catch (e) {}
 }
 window.syncPriceReason87 = syncPriceReason87;
@@ -42471,11 +42474,15 @@ if (typeof loadInquiries === "function") loadInquiries();
 var orig = window.submitFromBar;
 if (typeof orig !== "function") return;
 window.submitFromBar = function () {
+/* v4.5.182 P0-1 긴급 수정 — 3단계(최종 제출)일 때만 동의 ②를 검사합니다. 1·2단계 '다음'은 그대로 통과. */
+var _stp182s = Number(window.__w79Step || 1);
+if (_stp182s === 3) {
 var c = $181("req-liab-ok");
-if (c && !c.checked) {
+if (c && !c.checked && c.offsetParent !== null) {
 var box = $181("req-liab-box"); if (box) { box.classList.add("invalid"); if (box.scrollIntoView) { try { box.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} } }
 toast181("운송 중 픽러너 귀책 동의(필수 동의 ②)를 확인해 주세요.", "alert");
 return;
+}
 }
 return orig.apply(this, arguments);
 };
@@ -42542,13 +42549,17 @@ function allConsents182() {
 var a = $182("req-prepaid"), b = $182("req-liab-ok");
 return !!(a && a.checked && b && b.checked);
 }
+function isStep3_182() {
+try { return Number(window.__w79Step || 1) === 3; } catch (e) { return false; }
+}
 function syncConsent182() {
 try {
 var go = $182("req-bar-go");
 if (go) {
 var vals = function (id) { var el = $182(id); return el ? String(el.value || "").trim() : ""; };
 var ready = !!(vals("req-from") && vals("req-to") && vals("req-item"));
-var needConsent = !allConsents182();
+/* v4.5.182 P0-1 긴급 수정 — 동의 미체크로 버튼을 막는 것은 3단계에서만 (1·2단계 '다음'은 정상 통과) */
+var needConsent = isStep3_182() && !allConsents182();
 if (needConsent || !ready) {
 go.classList.add("off");
 go.setAttribute("aria-disabled", "true");
@@ -42594,17 +42605,23 @@ window.syncPriceReason87 = wsp182;
 }
 } catch (e) {}
 function blockNoConsent182() {
+/* v4.5.182 P0-1 긴급 수정 — 최종 제출(3단계)일 때만 동의를 검사합니다. 1·2단계 '다음'은 막지 않습니다. */
+if (!isStep3_182()) return false;
 if (allConsents182()) return false;
 try {
-var b2 = $182("req-liab-ok");
-var box = (b2 && !b2.checked) ? $182("req-liab-box") : $182("req-consent-box");
+var a2 = $182("req-prepaid"), b2 = $182("req-liab-ok");
+var onlyB = !!(a2 && a2.checked && b2 && !b2.checked);
+var box = onlyB ? $182("req-liab-box") : (b2 && !b2.checked && !(a2 && !a2.checked) ? $182("req-liab-box") : $182("req-consent-box"));
+if (!box) box = $182("req-liab-box") || $182("req-consent-box");
 if (box) {
 box.classList.add("invalid");
 if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 var err = $182("req-consent-err");
 if (err) err.classList.remove("hidden");
-if (typeof window.showToast === "function") window.showToast("위 [필수 동의 ①·②]를 체크해야 픽을 올릴 수 있어요.", "alert", 2400);
+var msg = (a2 && !a2.checked) ? "위 [필수 동의 ①]를 체크해야 픽을 올릴 수 있어요."
+: "운송 중 픽러너 귀책 동의(필수 동의 ②)를 확인해 주세요.";
+if (typeof window.showToast === "function") window.showToast(msg, "alert", 2400);
 } catch (e) {}
 return true;
 }

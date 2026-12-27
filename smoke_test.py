@@ -6206,7 +6206,9 @@ def client_checks():
           and "최소 심부름비는 <b>" in v4587_js and "회색 금액은 고를 수 없어요" in v4587_js
           and "회색 칩은" not in v4587_js
           and "최소 " + "\" + minNow.toLocaleString() + \"원 이상이어야 픽을 올릴 수 있어요" in v4587_js
-          and "아래 [필수 동의]를 체크하면 픽을 올릴 수 있어요" in v4587_js)
+          and "위 [필수 동의 ①·②]를 체크하면 픽을 올릴 수 있어요" in v4587_js
+          and "아래 [필수 동의]를 체크하면 픽을 올릴 수 있어요" not in v4587_js
+          and "cb2b && !cb2b.checked" in v4587_js)
     check("v4.5.87 5) 캡처 확인 — 초록·노랑 안내 박스 4개 → 1개 안내 박스(.v86-cf-guide)",
           "function guideBox86(" in body and "function guideLines86(" in body and 'id="v86-cf-guide"' in body
           and "h += guideBox86(f, fare);" in body

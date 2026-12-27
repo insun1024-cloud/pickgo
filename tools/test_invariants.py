@@ -266,6 +266,11 @@ def main():
        and "map-radius-empty v182-map-empty" in js and "지금은 지도에 뜬 픽이 없어요" in js
        and "widenBoundary()" in js and "+ 첫 픽 올리기" in js)
 
+    ok("(8-h) [P0-1 긴급] 동의 게이트는 3단계에서만 — submitFromBar 래퍼(3단계 검사) · blockNoConsent182(isStep3_182) · syncConsent182(needConsent=isStep3 && !allConsents) · 1·2단계 '다음' 막지 않음",
+       "if (_stp182s === 3) {" in js and "function isStep3_182()" in js
+       and "var needConsent = isStep3_182() && !allConsents182();" in js
+       and "if (!isStep3_182()) return false;" in js
+       and "var msg = (a2 && !a2.checked)" in js and "필수 동의 ②" in js)
     # JS 하이라이트 동작(quickjs) — 이스케이프 + 일치 부분만 강조
     try:
         import quickjs
