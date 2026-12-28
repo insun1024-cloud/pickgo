@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.187 — E2E 방어막 (영구 · 배포 차단 게이트).
+"""v4.5.188 — E2E 방어막 (영구 · 배포 차단 게이트).
 
 매 배포마다 preflight.sh 가 자동 실행하고, 1건이라도 실패하면 배포를 막습니다.
 실제 화면(390×844 · Playwright)에서 사용자의 핵심 동선과 지난 P0 버그를 그대로 따라갑니다.
@@ -37,8 +37,8 @@ for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace
     if os.path.isdir(_libdir) and _libdir not in os.environ.get("LD_LIBRARY_PATH", ""):
         os.environ["LD_LIBRARY_PATH"] = _libdir + ":" + os.environ.get("LD_LIBRARY_PATH", "")
 
-APP_JS = "app.v45187.js"
-APP_CSS = "app.v45187.css"
+APP_JS = "app.v45188.js"
+APP_CSS = "app.v45188.css"
 APP_CSS_TEXT = open(os.path.join(REPO, "static", APP_CSS), encoding="utf-8").read()
 
 INIT = """
@@ -235,7 +235,7 @@ def run_checks(p, base):
     ok("[10-f] 로그인 모달 고지 — 실제 저장(Render)·Cloudflare·Sentry·Microsoft Clarity 4곳·PASS·/privacy 링크",
        all(k in idx_txt for k in ("서비스 서버(Render)", "Cloudflare", "Sentry", "Microsoft Clarity", "본인인증(PASS)", "저장 구조는"))
        and "개인정보처리방침</a>" in index_html)
-    # v4.5.187 P1-5 — /terms/history 200 + noindex + /terms 본문 ≤40,000자 · 이력 링크 1개
+    # v4.5.188 P1-5 — /terms/history 200 + noindex + /terms 본문 ≤40,000자 · 이력 링크 1개
     hist_code, hist_html = 0, ""
     try:
         _hreq = urllib.request.Request(base + "/terms/history", headers={"User-Agent": UA185, "Cache-Control": "no-cache", "Accept-Encoding": "identity"})
@@ -380,7 +380,7 @@ def run_checks(p, base):
     ok("[3-e] 유효 금액 + 동의 전 — CTA 비활성 · '필수 확인 4가지' 안내",
        sc3["sel"] == 10000 and sc3["goOff"] and "필수 확인 4가지" in sc3["paywhy"], sc3)
 
-    # ── P0-1 (v4.5.187) 3단계 체크박스 4개(#1 고가품 · #2 안심이용료 · #3 필수 동의 ① · #4 필수 동의 ②) 4/4 게이트 ──
+    # ── P0-1 (v4.5.188) 3단계 체크박스 4개(#1 고가품 · #2 안심이용료 · #3 필수 동의 ① · #4 필수 동의 ②) 4/4 게이트 ──
     p01_boxes = pg.evaluate("""() => {
       const q = (s) => document.querySelector(s);
       return {
@@ -449,7 +449,7 @@ def run_checks(p, base):
     ok("[2-b] P0-2(c) 3단계 CTA(게스트) → auth-modal 표시 · window.__w79Step === 3 · 요청 탭 유지",
        sc5["auth"] and sc5["step"] == 3 and sc5["tabReq"] and sc5["sel"] == 10000, sc5)
 
-    # v4.5.187 P1 QA — 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림(openModal 미정의 오류 0)
+    # v4.5.188 P1 QA — 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림(openModal 미정의 오류 0)
     pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} try { switchTab('mypickgo'); } catch (e) {} }")
     pg.wait_for_timeout(900)
     biz_clicked = False
@@ -468,7 +468,7 @@ def run_checks(p, base):
        and "최종 수리 대기" not in biz_state["txt"]
        and not any("openModal is not defined" in str(e) for e in errs), biz_state)
 
-    # v4.5.187 QA — 인앱 약관 문서(#v179-doc-body) a.pr-mail185 에 mailto:pickrun.kr@gmail.com 연결
+    # v4.5.188 QA — 인앱 약관 문서(#v179-doc-body) a.pr-mail185 에 mailto:pickrun.kr@gmail.com 연결
     pg.evaluate("() => { try { closeModal('biz-modal'); } catch (e) {} try { switchTab('calls'); } catch (e) {} try { prSwitchDoc182('/terms', '이용약관'); } catch (e) {} }")
     pg.wait_for_timeout(1600)
     inapp_mail = pg.evaluate("""() => { const b = document.getElementById('v179-doc-body'); if (!b) return { n: 0 };
@@ -537,7 +537,7 @@ def run_checks(p, base):
     pg.reload(wait_until="domcontentloaded")
     pg.wait_for_timeout(2400)
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
-    pg.wait_for_timeout(1800)  # v4.5.187 P1 — 새로고침 직후 초안 자동 복원 대기
+    pg.wait_for_timeout(1800)  # v4.5.188 P1 — 새로고침 직후 초안 자동 복원 대기
     dr1 = wizard_state(pg)
     ok("[8-a] 2단계 작성 중 새로고침 → 초안(pickrun_req_draft_v128) 보존·2단계·물건·주소 복원",
        bool(draft_auto) and draft_auto.get("req-item") == "두부 한 모" and dr1["item"] == "두부 한 모"
@@ -599,7 +599,7 @@ def run_checks(p, base):
     ok("[6-e] 반경 동선 pageerror 0건", len(errs2) == 0, errs2[:4])
     br2.close()
 
-    # ── 11) v4.5.187 — 홈 빈 상태 미리보기 카드 제거(버튼 2개만) · 픽 카드 1px 둥근 테두리 띠 ──
+    # ── 11) v4.5.188 — 홈 빈 상태 미리보기 카드 제거(버튼 2개만) · 픽 카드 1px 둥근 테두리 띠 ──
     br3 = p.chromium.launch(headless=True, args=["--no-sandbox"])
     ctx3 = br3.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
                            locale="ko-KR", service_workers="block")
@@ -615,7 +615,7 @@ def run_checks(p, base):
       return { pe: !!document.getElementById('pe186-card'), peCls: document.querySelectorAll('[class*="pe186"]').length, kids: [...l.children].map(c => c.className),
         n: acts.length, acts, txt: (l.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
         hasPreviewWord: (l.innerText || '').includes('미리보기') || (l.innerText || '').includes('예시 픽 보기') }; }""")
-    ok("[11-a] v4.5.187 홈 빈 상태 = 미리보기 카드(pe186) 완전 제거 · empty-sign + 버튼 2개([+ 첫 픽 올리기] 노랑 · [반경 넓혀 보기] 흰 outline)만",
+    ok("[11-a] v4.5.188 홈 빈 상태 = 미리보기 카드(pe186) 완전 제거 · empty-sign + 버튼 2개([+ 첫 픽 올리기] 노랑 · [반경 넓혀 보기] 흰 outline)만",
        (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 2
        and em["acts"][0]["t"].startswith("+ 첫 픽 올리기") and em["acts"][0]["bg"] == "rgb(254, 188, 11)"
        and em["acts"][1]["t"].startswith("반경 넓혀 보기") and em["acts"][1]["bg"] == "rgb(255, 255, 255)", em)
@@ -629,14 +629,14 @@ def run_checks(p, base):
       let sel = null;
       if (cs[1]) { cs[1].classList.add('in-course'); sel = info(cs[1]); cs[1].classList.remove('in-course'); }
       return { n: cs.length, first, second, sel, gap: (first && second) ? Math.round(second.t - first.b) : null }; }""")
-    ok("[11-b] v4.5.187 홈 픽 카드 외곽 1px #E5E8EB 둥근 테두리 띠(radius 16px) · 카드 사이 8px 간격 · 선택(.in-course) 딥네이비(#0F1E3C) 1.5px 띠 · 흰 바탕",
+    ok("[11-b] v4.5.188 홈 픽 카드 외곽 1px #E5E8EB 둥근 테두리 띠(radius 16px) · 카드 사이 8px 간격 · 선택(.in-course) 딥네이비(#0F1E3C) 1.5px 띠 · 흰 바탕",
        cb["n"] >= 3 and cb["first"]["bw"] == "1px" and cb["first"]["bc"] == "rgb(229, 232, 235)" and cb["first"]["rad"] == "16px"
        and cb["first"]["bg"] == "rgb(255, 255, 255)" and cb["gap"] == 8
        and cb["sel"] and cb["sel"]["bw"] in ("1px", "1.5px") and cb["sel"]["bc"] == "rgb(15, 30, 60)"
        and "border: 1.5px solid #0F1E3C !important;" in APP_CSS_TEXT, cb)
-    ok("[11-c] v4.5.187 홈·카드 동선 pageerror 0건", len(errs3) == 0, errs3[:4])
+    ok("[11-c] v4.5.188 홈·카드 동선 pageerror 0건", len(errs3) == 0, errs3[:4])
 
-    # ── 12) v4.5.187 회원탈퇴 위치·절차 감사 (로컬 격리 서버에서만 계정 생성 — 라이브 비파괴) ──
+    # ── 12) v4.5.188 회원탈퇴 위치·절차 감사 (로컬 격리 서버에서만 계정 생성 — 라이브 비파괴) ──
     if "127.0.0.1" in base:
         ctx3.add_cookies([]) if False else None
         ctx4 = br3.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -678,18 +678,144 @@ def run_checks(p, base):
             pg4.evaluate("() => { try { v595DeleteCancel(); } catch (e) {} }")
             pg4.wait_for_timeout(600)
         backv = pg4.evaluate("""() => { const a = document.getElementById('account-modal'); const d = document.getElementById('delete-modal'); return { accOpen: !!a && !a.classList.contains('hidden'), delOpen: !!d && !d.classList.contains('hidden') }; }""")
-        ok("[12-a] v4.5.187 회원탈퇴 접근 — 내 정보 첫 화면 [계정설정] 보임 → 1탭 시트 → [회원 탈퇴] 스크롤 없이 바로 보임(2탭 이내)",
+        ok("[12-a] v4.5.188 회원탈퇴 접근 — 내 정보 첫 화면 [계정설정] 보임 → 1탭 시트 → [회원 탈퇴] 스크롤 없이 바로 보임(2탭 이내)",
            _au == 200 and myv["found"] and myv["vis"] and accv["open"] and accv["found"] and "회원 탈퇴" in accv["txt"] and accv["vis"],
            {"auth": _au, "my": myv, "acc": accv})
-        ok("[12-b] v4.5.187 회원탈퇴 절차 — 확인 체크박스 1개 + [계정 삭제하기](체크 전 비활성·체크 후 활성) + [취소] · 설문/추가인증(비밀번호·파일·설문 select) 0건",
+        ok("[12-b] v4.5.188 회원탈퇴 절차 — 확인 체크박스 1개 + [계정 삭제하기](체크 전 비활성·체크 후 활성) + [취소] · 설문/추가인증(비밀번호·파일·설문 select) 0건",
            bool(delv) and delv["open"] and delv["surveyLike"] == 0 and len(delv["inputs"]) == 1 and delv["inputs"][0].get("id") == "delete-agree"
            and delv["before"] is True and delv["after"] is False
            and any(b["txt"] == "계정 삭제하기" for b in delv["btns"]) and any(b["txt"] == "취소" for b in delv["btns"]), delv)
-        ok("[12-c] v4.5.187 회원탈퇴 취소 → 계정 관리 시트로 복귀 · pageerror 0",
+        ok("[12-c] v4.5.188 회원탈퇴 취소 → 계정 관리 시트로 복귀 · pageerror 0",
            backv["accOpen"] and not backv["delOpen"] and len(errs4) == 0, {"back": backv, "errs": errs4[:3]})
         ctx4.close()
     else:
-        ok("[12-a] v4.5.187 회원탈퇴 감사 — 라이브 비파괴 재검증에서는 계정 생성을 생략(로컬 격리 서버에서 수행)", True, "skipped-on-live")
+        ok("[12-a] v4.5.188 회원탈퇴 감사 — 라이브 비파괴 재검증에서는 계정 생성을 생략(로컬 격리 서버에서 수행)", True, "skipped-on-live")
+
+    # ── 13) v4.5.188 — 3버튼 통일 · 시트 문구 다이어트 · 사진 바로 갤러리 · 출발지 검색 4줄 · 빈 가짜 지도 숨김 ──
+    br5 = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    ctx5 = br5.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                           locale="ko-KR", service_workers="block")
+    _init188 = INIT.replace("localStorage.setItem('pickrun_splash', '1');",
+                            "localStorage.setItem('pickrun_splash', '1');"
+                            " localStorage.setItem('pickrun_saved_routes', JSON.stringify([{from:'마전동',to:'마전동',at:1},{from:'인천',to:'수원',at:2}]));"
+                            " localStorage.setItem('pickgo_favs_v91', JSON.stringify([{name:'부모님 댁', addr:'김포시 마전동 1033'}]));"
+                            " localStorage.setItem('pickgo_recent_addr_v2', JSON.stringify(['김포시 마산동 · 김포골드라인', '마전동 1033']));")
+    ctx5.add_init_script(_init188)
+    pg5 = ctx5.new_page()
+    errs5 = []
+    pg5.on("pageerror", lambda e: errs5.append("PAGEERR:" + str(e)[:200]))
+    pg5.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+    pg5.wait_for_timeout(2600)
+    pg5.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg5.wait_for_timeout(1600)
+
+    h188 = pg5.evaluate("""() => {
+      const r = (s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); const c = getComputedStyle(e); return { w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10, t: Math.round(b.top * 10) / 10, bg: c.backgroundColor, bw: c.borderTopWidth, bc: c.borderTopColor, rad: c.borderTopLeftRadius }; };
+      return { d: r('#pr-dong-btn'), g: r('#kro-gps'), s: r('#kr-one .kro-swap'), title: (document.getElementById('live-feed-title') || {}).innerText || '',
+               chips: [...document.querySelectorAll('#fav-route-row .fr-chip')].map(e => (e.innerText || '').trim()),
+               live: (document.getElementById('kr-live-text') || {}).innerText || '',
+               acts: [...document.querySelectorAll('#call-list .empty-sign .es-act')].map(e => ({ t: (e.innerText || '').trim(), svgs: e.querySelectorAll('svg').length })),
+               sortw: getComputedStyle(document.documentElement).getPropertyValue('--v188-sortw') };
+    }""")
+    ok("[13-a] v4.5.188 ① 동네·GPS·↑↓ 3버튼 통일(같은 36px 높이 · 흰 바탕 · 1px #E5E8EB · radius 12px)",
+       h188["d"]["h"] == 36 and h188["g"]["h"] == 36 and h188["s"]["h"] == 36 and h188["d"]["t"] == h188["g"]["t"] == h188["s"]["t"]
+       and all(h188[k]["bg"] == "rgb(255, 255, 255)" and h188[k]["bw"] == "1px" and h188[k]["bc"] == "rgb(229, 232, 235)" and h188[k]["rad"] == "12px" for k in ("d", "g", "s")), h188)
+    ok("[13-b] v4.5.188 ⑧ 같은 동네(마전동→마전동) 단일 표기 '마전동 픽' · 중복 저장 칩 필터 · 빈 상태 버튼 화살표 제거",
+       "마전동 → 마전동" not in h188["title"] and "마전동 픽" in h188["title"]
+       and all("마전동 → 마전동" not in c for c in h188["chips"]) and "인천 → 수원" in h188["chips"]
+       and all(a["svgs"] == 0 for a in h188["acts"]) and h188["sortw"].strip() != "", h188)
+
+    # 업로드 시트 문구 다이어트 + 사진 캡처로 올리기 → 한 번에 갤러리
+    pg5.evaluate("() => { try { openStart89(); } catch (e) {} }")
+    pg5.wait_for_timeout(750)
+    sh188 = pg5.evaluate("() => { const m = document.getElementById('v589-start'); return { txt: m ? m.innerText : '', k: !!m.querySelector('.v589-k') }; }")
+    ok("[13-c] v4.5.188 ② 무엇을 맡길까요? 시트 — '픽 올리기 · 요청자 전용' 제거 · 기프트픽 설명 '미개봉 그대로 안심 전달' 1줄",
+       sh188["k"] is False and "요청자 전용" not in sh188["txt"] and "무엇을 맡길까요?" in sh188["txt"]
+       and "미개봉 그대로 안심 전달" in sh188["txt"] and "상품권·커피쿠폰을" not in sh188["txt"], sh188)
+    got_fc1 = False
+    try:
+        with pg5.expect_file_chooser(timeout=5000) as fc1:
+            pg5.click("#v589-start .v589-scan")
+        got_fc1 = fc1.value is not None
+    except Exception:
+        got_fc1 = False
+    pg5.wait_for_timeout(300)
+    ok("[13-d] v4.5.188 ⑨ '사진 캡처로 올리기' 1탭 → 중간 시트 없이 바로 갤러리(file input) · scan-modal 미노출",
+       got_fc1 and pg5.evaluate("() => document.getElementById('scan-modal').classList.contains('hidden')"), {"fc": got_fc1})
+    pg5.evaluate("() => { try { closeStart89(); } catch (e) {} }")
+    pg5.wait_for_timeout(450)
+
+    # 1단계 — 배너 흰 바탕 · 가짜 지도 숨김 · 글 붙여넣기 분리 · 배너 → 갤러리
+    pg5.evaluate("() => { try { switchTab('request'); } catch (e) {} }")
+    pg5.wait_for_timeout(1100)
+    st188 = pg5.evaluate("""() => {
+      const cap = document.getElementById('v180-cap-top'); const cs = getComputedStyle(cap);
+      const mm = document.getElementById('v85-rt-map');
+      const pb = document.getElementById('v188-paste-btn'); const pr = pb ? pb.getBoundingClientRect() : null;
+      return { bg: cs.backgroundColor, bw: cs.borderTopWidth, bc: cs.borderTopColor, slogan: !!document.querySelector('.req-slogan78'),
+               mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
+               paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
+    }""")
+    ok("[13-e] v4.5.188 ⑤⑥ 1단계 — 배너 흰 바탕+1px #E5E8EB · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+       st188["bg"] == "rgb(255, 255, 255)" and st188["bw"] == "1px" and st188["bc"] == "rgb(229, 232, 235)" and not st188["slogan"]
+       and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
+    got_fc2 = False
+    try:
+        with pg5.expect_file_chooser(timeout=5000) as fc2:
+            pg5.click("#v180-cap-top")
+        got_fc2 = fc2.value is not None
+    except Exception:
+        got_fc2 = False
+    pg5.wait_for_timeout(300)
+    ok("[13-f] v4.5.188 ⑨ '카톡·문자 캡처로 자동 채우기' 1탭 → 바로 갤러리(file input) · scan-modal 미노출",
+       got_fc2 and pg5.evaluate("() => document.getElementById('scan-modal').classList.contains('hidden')"), {"fc": got_fc2})
+    pg5.click("#v188-paste-btn")
+    pg5.wait_for_timeout(600)
+    pa188 = pg5.evaluate("""() => { const m = document.getElementById('v188-paste'); const ta = document.getElementById('v188-paste-text');
+      return { open: !m.classList.contains('hidden'), title: (m.querySelector('.sheet-title') || {}).innerText || '',
+               ph: ta ? ta.placeholder : '', btns: [...m.querySelectorAll('.sheet-body button')].map(b => (b.innerText || '').trim()), txt: m.innerText.replace(/\\s+/g, ' ') }; }""")
+    ok("[13-g] v4.5.188 ⑨ '글 붙여넣기' 시트 — 제목·예시 1줄·자동 입력 버튼 1개 (긴 설명 0)",
+       pa188["open"] and pa188["title"].strip() == "글 붙여넣기" and pa188["ph"] == "예: 구래역에서 마전역까지 케이크 5,000원"
+       and pa188["btns"] == ["자동 입력"] and "사진" not in pa188["txt"], pa188)
+    pg5.evaluate("() => { try { closeModal('v188-paste'); } catch (e) {} }")
+    pg5.wait_for_timeout(300)
+
+    # 출발지 검색 — 티맵식 4줄 위계 + 내 저장(장소·경로 2탭 + 편집)
+    pg5.evaluate("() => { try { af75Close(); } catch (e) {} }")
+    pg5.wait_for_timeout(350)
+    pg5.evaluate("() => { try { openAddrFull('rfrom'); } catch (e) {} }")
+    pg5.wait_for_timeout(900)
+    af188 = pg5.evaluate("""() => {
+      const q = (s) => document.querySelector(s);
+      const pill = q('#af75-s-home .v188-pill'); const cs = pill ? getComputedStyle(pill) : null;
+      const chips = [...document.querySelectorAll('#af75-s-home .v591-af-chip')].map(e => (e.innerText || '').trim().replace(/\\s+/g, ' '));
+      const list = document.getElementById('af75-list');
+      return { open: !document.getElementById('af75').classList.contains('hidden'), rad: cs ? cs.borderTopLeftRadius : '', bw: cs ? cs.borderTopWidth : '',
+               chips, addrSearch: !!q('#af75-s-home .v188-af-addrsearch'), here: !!q('#af75-s-home .v188-af-here'),
+               hereTxt: q('#af75-s-home .v188-af-here') ? q('#af75-s-home .v188-af-here').innerText.trim() : '',
+               loc: q('#v188-af-locname') ? q('#v188-af-locname').innerText : '',
+               txt: list ? list.innerText.replace(/\\s+/g, ' ') : '', oldNow: !!q('.af75-now'), oldDong: !!q('#af75-dong-row'), oldAdd: !!q('.v591-af-add') };
+    }""")
+    ok("[13-h] v4.5.188 ④ 출발지 검색 — 알약 검색바 · 집·회사·저장 ›|주소검색 1줄 · 현재 동네|⌖ 현위치 1줄 · 최근 기록(편집) 바로 아래",
+       af188["open"] and af188["rad"] == "999px" and af188["bw"] == "1px" and af188["chips"][:3] == ["집", "회사", "저장 ›"]
+       and af188["addrSearch"] and af188["here"] and af188["hereTxt"] == "현위치" and af188["loc"] != ""
+       and "최근 기록" in af188["txt"] and "편집" in af188["txt"]
+       and "즐겨찾기" not in af188["txt"] and "별명을 붙여" not in af188["txt"] and not af188["oldNow"] and not af188["oldDong"] and not af188["oldAdd"], af188)
+    pg5.evaluate("() => { try { window.v591AfChip('fav'); } catch (e) {} }")
+    pg5.wait_for_timeout(650)
+    sv188 = pg5.evaluate("""() => { const s = document.getElementById('af75-s-saved'); return { open: !!s && !s.hidden, tabs: [...s.querySelectorAll('.v188-saved-tabs button')].map(b => (b.innerText || '').trim()),
+      edit: !!s.querySelector('#v188-saved-edit'), txt: s.innerText.replace(/\\s+/g, ' ') }; }""")
+    ok("[13-i] v4.5.188 ④ '저장 ›' → 내 저장 — 장소·경로 2탭 + 편집 · 장소 1개 노출",
+       sv188["open"] and sv188["tabs"] == ["장소", "경로"] and sv188["edit"] and "부모님 댁" in sv188["txt"], sv188)
+    pg5.evaluate("() => { try { v188SavedTab('route'); } catch (e) {} }")
+    pg5.wait_for_timeout(450)
+    svr188 = pg5.evaluate("() => { const l = document.getElementById('v188-saved-list'); return (l.innerText || '').replace(/\\s+/g, ' '); }")
+    ok("[13-j] v4.5.188 ④·⑧ 내 저장 > 경로 — 같은 동네 경로(마전동→마전동) 중복 필터 · 인천 → 수원 1건만",
+       "인천 → 수원" in svr188 and "마전동 → 마전동" not in svr188, svr188)
+    ok("[13-k] v4.5.188 pageerror 0", len(errs5) == 0, errs5[:3])
+    ctx5.close()
+    br5.close()
+
     ctx3.close()
     br3.close()
 
@@ -712,7 +838,7 @@ def main():
         base = "http://127.0.0.1:%d" % port
     try:
         h = wait_health(base)
-        print("E2E 방어막 v4.5.187 — base=%s · healthz=%s" % (base, h.get("version")))
+        print("E2E 방어막 v4.5.188 — base=%s · healthz=%s" % (base, h.get("version")))
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             run_checks(p, base)

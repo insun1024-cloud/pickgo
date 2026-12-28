@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# 픽런 배포 전 원클릭 검증 (v4.5.183) — 로컬 격리 실행 · SENTRY_DSN="" · 외부 서비스 무접촉
+# 픽런 배포 전 원클릭 검증 (v4.5.188 — 0~4중 방어막 단일 관문) — 로컬 격리 실행 · SENTRY_DSN="" · 외부 서비스 무접촉
 #
 # 실행: bash tools/preflight.sh            (저장소 어디서나 OK)
 #        KEEP_GOING=1 bash tools/preflight.sh  (실패해도 끝까지 돌려 전체 결과를 볼 때)
 #
 # 순서
+#   0) tools/test_dead_overlap_audit.py  [0중] 중복 setInterval·CSS·사라진 DOM 참조 감사 + 안전 죽은 CSS 청소 + 번들 상한
 #   1) tools/test_invariants.py        돈·보안 불변식 + 987/988 실브라우저
 #   2) tools/test_copy_lint.py         오타·금지어 린트
 #   2-1) tools/test_property_186.py    P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한 속성 테스트
@@ -70,7 +71,8 @@ summary() {
   echo "  ── PASS $PASS · FAIL $FAIL · 로그 $LOGDIR"
 }
 
-# ── 1~6: 서버 없이 도는 검사들 ─────────────────────────────────────────────
+# ── 0~6: 서버 없이 도는 검사들 (0중 감사가 먼저 안전 청소를 끝냅니다) ────────
+run_step "test_dead_overlap_audit" "$PY" tools/test_dead_overlap_audit.py
 run_step "test_invariants"      "$PY" tools/test_invariants.py
 run_step "test_copy_lint"       "$PY" tools/test_copy_lint.py
 run_step "test_property_186"    "$PY" tools/test_property_186.py

@@ -138,7 +138,7 @@ MODE_BAR_JS = r"""() => {
   return { ok: true, h: Math.round(r.height), w: Math.round(r.width), x: Math.round(r.x), btns: btns };
 }"""
 
-# v4.5.187 — 홈 3D 히어로 제목·부제 말줄임 0건(양쪽 390×844·360×800) + 3D 일러스트 비겹침
+# v4.5.188 — 홈 3D 히어로 제목·부제 말줄임 0건(양쪽 390×844·360×800) + 3D 일러스트 비겹침
 HERO_CLIP184_JS = r"""() => {
   const t = document.getElementById('v179-hero-t');
   const s = document.getElementById('v179-hero-s');
@@ -154,7 +154,7 @@ HERO_CLIP184_JS = r"""() => {
            artVisible: getComputedStyle(art).display !== 'none' && ar.width > 40 && ar.height > 40 };
 }"""
 
-# v4.5.187 — 픽 올리기 상단 임시저장·닫기 가로 1줄 우측 정렬
+# v4.5.188 — 픽 올리기 상단 임시저장·닫기 가로 1줄 우측 정렬
 STEP3_HEAD184_JS = r"""() => {
   const d = document.getElementById('v180-draft-btn'), c = document.getElementById('v84-req-close'), h = document.querySelector('#tab-request .page-head.compact');
   if (!d || !c || !h) return { ok: false, err: 'no-head' };
@@ -284,7 +284,7 @@ def run_viewport(p, w, h, tag):
     he = pg.evaluate(HOME_ELLIPSIS_JS)
     ok("[%s] 홈 바깥 카드 말줄임 0건 (카드 %d장)" % (tag, he.get("n", 0)), he.get("n", 0) >= 3 and he.get("nBad", 1) == 0, he.get("bad"))
 
-    # 4-3) v4.5.187 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
+    # 4-3) v4.5.188 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
     hc = pg.evaluate(HERO_CLIP184_JS)
     ok("[%s] 홈 3D 히어로 제목·부제 잘림 0건 — '택배는 내일, 픽런은 오늘.' / '동네 0~500m · 3,900원부터' · scrollWidth<=clientWidth · '...' 0 · 3D 비겹침" % tag,
        hc.get("ok") and hc["title"]["t"] == "택배는 내일, 픽런은 오늘." and hc["sub"]["t"] == "동네 0~500m · 3,900원부터"
@@ -513,7 +513,7 @@ def run_v179_rules(p, w, h, tag):
 
 
 # ══════════════════════════════════════════════════════════════════════════
-# v4.5.187 — 홈 필터줄 '가는 길만' 토글·칩 rect 겹침 0px 자동 검사 (영구)
+# v4.5.188 — 홈 필터줄 '가는 길만' 토글·칩 rect 겹침 0px 자동 검사 (영구)
 #   ON(노랑)·OFF(흰) × 도보·대중교통 × 글씨 1.0x·1.15x — 스위치 트랙·노브가
 #   라벨('가는 길만')을 절대 덮지 않는지 getBoundingClientRect()로 실측.
 #   (실폰 360px 캡처: 토글 동그라미가 '가'를 덮어 '는 길만'으로 잘려 보이던 버그)
@@ -593,9 +593,187 @@ def run_toggle_overlap_rules(p, w, h, tag):
                         and m.get("knobInsideTrack") and m.get("labelOverflow", 1) <= 0
                         and m.get("overlap", 1) <= 0 and m.get("rowOverflow", 1) <= 0
                         and m.get("rightMost", 9999) <= m.get("vw", 0) - 8)
-                ok("[%s] v4.5.187 '가는 길만' 토글↔글자 겹침 0px — %s · 글씨 %sx · %s (트랙 %.1fpx · 노브↔글자 %.1fpx · 칩 겹침 %.1fpx)" % (tag, mode, scale, state, m.get("trackW", 0), m.get("knobGap", 0), m.get("overlap", 0)),
+                ok("[%s] v4.5.188 '가는 길만' 토글↔글자 겹침 0px — %s · 글씨 %sx · %s (트랙 %.1fpx · 노브↔글자 %.1fpx · 칩 겹침 %.1fpx)" % (tag, mode, scale, state, m.get("trackW", 0), m.get("knobGap", 0), m.get("overlap", 0)),
                    cond, m)
-    ok("[%s] v4.5.187 필터줄 토글 검사 pageerror 0" % tag, len(errs) == 0, errs[:3])
+    ok("[%s] v4.5.188 필터줄 토글 검사 pageerror 0" % tag, len(errs) == 0, errs[:3])
+    ctx.close()
+    b.close()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# v4.5.188 — 3중 방어막(실브라우저 레이아웃·손맛 린트) 영구 규칙
+#   ① 토글·글자 겹침 0px (run_toggle_overlap_rules 에서 계속 검사)
+#   ② 정렬 변경 시 '가는 길만' 토글 좌우 이동 0px
+#   ③ 로그인 입력 포커스 전환(키보드 열림·종류 전환) 시 레이아웃/스크롤 점프 0px
+#   ④ 같은 줄 3버튼(동네·GPS·↑↓) 높이·테두리·배경 일관성
+#   ⑤ 빈 상태에서 가짜 미니 지도 미노출 + 둘 다 들어오면 표시
+#   ⑥ 1단계 배너 흰 바탕+1px #E5E8EB · 글 붙여넣기 분리 · 정렬 드롭다운 테두리/그림자
+# ══════════════════════════════════════════════════════════════════════════════
+def run_v188_rules(p, w, h, tag):
+    b = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                        locale="ko-KR", service_workers="block")
+    ctx.add_init_script(INIT_NEAR)
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
+    pg.goto(BASE + "/", wait_until="domcontentloaded", timeout=60000)
+    pg.wait_for_timeout(2600)
+    try:
+        pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    except Exception:
+        pass
+    pg.wait_for_timeout(1500)
+
+    # ④ 경로박스 우측 3버튼 통일 + GPS 손그림 SVG
+    bt = pg.evaluate("""() => {
+      const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); const s = getComputedStyle(e);
+        return { l: Math.round(b.left * 10) / 10, t: Math.round(b.top * 10) / 10, w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10,
+                 bg: s.backgroundColor, bw: s.borderTopWidth, bs: s.borderTopStyle, bc: s.borderTopColor, rad: s.borderTopLeftRadius }; };
+      const d = r(document.getElementById('pr-dong-btn')), g = r(document.getElementById('kro-gps')), s = r(document.querySelector('#kr-one .kro-swap'));
+      const sym = document.getElementById('du-gps');
+      return { d, g, s, useGps: !!document.querySelector('#kro-gps use[href="#du-gps"]'), sym: sym ? sym.innerHTML : '',
+               symVb: sym ? (sym.getAttribute('viewBox') || '') : '',
+               vw: innerWidth, rowRight: Math.max(d ? d.l + d.w : 0, g ? g.l + g.w : 0, s ? s.l + s.w : 0) };
+    }""")
+    same3 = bool(bt.get("d") and bt.get("g") and bt.get("s"))
+    if same3:
+        vals = [bt["d"], bt["g"], bt["s"]]
+        ok("[%s] v4.5.188 ④ 동네·GPS·↑↓ 3버튼 통일 — 같은 높이(%dpx) · 흰 바탕 · 1px #E5E8EB · radius 12px · 같은 줄" % (tag, vals[0]["h"]),
+           all(v["h"] == vals[0]["h"] and v["t"] == vals[0]["t"] for v in vals)
+           and all(v["h"] >= 32 and v["h"] <= 36 for v in vals)
+           and all(v["bg"] == "rgb(255, 255, 255)" and v["bw"] == "1px" and v["bs"] == "solid" and v["bc"] == "rgb(229, 232, 235)" and v["rad"] == "12px" for v in vals)
+           and bt["rowRight"] <= bt["vw"] - 8,
+           bt)
+    else:
+        ok("[%s] v4.5.188 ④ 경로박스 3버튼 존재" % tag, False, bt)
+    ok("[%s] v4.5.188 ① GPS 손그림 SVG — #du-gps · viewBox 24 · vector-effect non-scaling-stroke · 원+크로스헤어+중앙 도트" % tag,
+       bt.get("useGps") and bt.get("symVb") == "0 0 24 24" and bt.get("sym", "").count("non-scaling-stroke") >= 3
+       and bt.get("sym", "").count("<circle") >= 2 and "<path" in bt.get("sym", ""),
+       {"vb": bt.get("symVb"), "nonScaling": bt.get("sym", "").count("non-scaling-stroke"), "sym": bt.get("sym", "")[:140]})
+
+    # ② 정렬 변경 시 '가는 길만' 이동 0px
+    pos = []
+    for sname in ("near", "new", "pay", "light"):
+        pg.evaluate("(sn) => { try { setHomeSort(sn); } catch (e) {} }", sname)
+        pg.wait_for_timeout(420)
+        pos.append(pg.evaluate("""() => { const t = document.getElementById('kr-route-only').getBoundingClientRect();
+          const s = document.getElementById('lt-sort').getBoundingClientRect();
+          return { l: Math.round(t.left * 10) / 10, w: Math.round(t.width * 10) / 10, sw: Math.round(s.width * 10) / 10, txt: (document.getElementById('lt-sort-t') || {}).textContent || '' }; }"""))
+    pg.evaluate("() => { try { setHomeSort('near'); } catch (e) {} }")
+    ok("[%s] v4.5.188 ② 정렬 변경(내 길 가까운순↔최신순↔금액 높은순↔가벼운순) 시 '가는 길만' 이동 0px · 정렬 폭 고정 %spx" % (tag, pos[0].get("sw")),
+       len(set(x["l"] for x in pos)) == 1 and len(set(x["sw"] for x in pos)) == 1 and len(set(x["txt"] for x in pos)) == 4,
+       pos)
+
+    # ⑥ 정렬 드롭다운 테두리 + 그림자
+    try:
+        pg.evaluate("() => { try { toggleSortPop({ preventDefault: function () {}, stopPropagation: function () {} }); } catch (e) {} }")
+        pg.wait_for_timeout(450)
+        sp = pg.evaluate("""() => { const e = document.getElementById('sort-pop'); const cs = getComputedStyle(e); return { vis: !e.classList.contains('hidden'), bw: cs.borderTopWidth, bc: cs.borderTopColor, sh: cs.boxShadow }; }""")
+        ok("[%s] v4.5.188 ⑧ 정렬 드롭다운 — 1px #E5E8EB 테두리 + 부드러운 그림자" % tag,
+           sp.get("vis") and sp.get("bw") == "1px" and sp.get("bc") == "rgb(229, 232, 235)" and sp.get("sh") not in (None, "none", ""), sp)
+        pg.evaluate("() => { try { closeSortPop && closeSortPop(); } catch (e) {} var e = document.getElementById('sort-pop'); if (e) e.classList.add('hidden'); }")
+        pg.wait_for_timeout(200)
+    except Exception as e3:
+        ok("[%s] v4.5.188 ⑧ 정렬 드롭다운" % tag, False, str(e3)[:140])
+
+    # ⑤·⑥ 픽 올리기 1단계 — 배너 흰 바탕 · 빈 가짜 지도 미노출 · 글 붙여넣기 분리
+    pg.evaluate("() => { try { switchTab('request'); } catch (e) {} }")
+    pg.wait_for_timeout(1000)
+    s1 = pg.evaluate("""() => {
+      const cap = document.getElementById('v180-cap-top'); const cs = cap ? getComputedStyle(cap) : null;
+      const ic = document.querySelector('.v180-cap-ic'); const ics = ic ? getComputedStyle(ic) : null;
+      const mm = document.getElementById('v85-rt-map');
+      const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.height > 2 && r.width > 2; };
+      const pb = document.getElementById('v188-paste-btn');
+      return { capBg: cs ? cs.backgroundColor : '', capBw: cs ? cs.borderTopWidth : '', capBc: cs ? cs.borderTopColor : '',
+               icBg: ics ? ics.backgroundColor : '', slogan: !!document.querySelector('.req-slogan78'),
+               mmVis: vis(mm), mmCls: mm ? mm.className : '',
+               pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
+               capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
+    }""")
+    ok("[%s] v4.5.188 ⑤ 캡처 배너 — 흰 바탕 + 1px #E5E8EB · 노란 아이콘(#FEBC0B) 1개만 포인트 · 슬로건 0" % tag,
+       s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBw") == "1px" and s1.get("capBc") == "rgb(229, 232, 235)"
+       and s1.get("icBg") == "rgb(254, 188, 11)" and not s1.get("slogan"), s1)
+    ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,
+       (not s1.get("mmVis")) and "is-empty" in (s1.get("mmCls") or "")
+       and s1.get("pbVis") and s1.get("pbTxt") == "글 붙여넣기" and s1.get("pbTop") >= s1.get("capBottom") - 2, s1)
+    # 출발·도착을 실제 주소 검색으로 둘 다 고르면 그때만 진짜 미니 지도 카드가 나타나는지
+    try:
+        for which, qq in (("from", "마전역"), ("to", "구래역")):
+            pg.evaluate("(wh) => { try { openAddrFull(wh); } catch (e) {} }", which)
+            pg.wait_for_timeout(650)
+            pg.fill("#af75-q", qq)
+            pg.wait_for_timeout(900)
+            row = pg.query_selector("#af75-list .af75-row")
+            if row:
+                row.click()
+                pg.wait_for_timeout(650)
+                go = pg.query_selector("#v591-cb-go")
+                if go and go.is_visible():
+                    go.click()
+                pg.wait_for_timeout(800)
+        after = pg.evaluate("""() => {
+          const mm = document.getElementById('v85-rt-map');
+          const f = document.getElementById('req-from'), t = document.getElementById('req-to');
+          return { vis: !!(mm && getComputedStyle(mm).display !== 'none' && mm.getBoundingClientRect().height > 2),
+                   cls: mm ? mm.className : '', from: f ? f.value : '', to: t ? t.value : '',
+                   txt: mm ? (mm.innerText || '').replace(/\\s+/g, ' ').slice(0, 60) : '' };
+        }""")
+        ok("[%s] v4.5.188 ⑥ 출발·도착 둘 다 들어온 뒤에만 진짜 미니 지도 카드 노출(빈 상태에선 숨김)" % tag,
+           after.get("vis") is True and after.get("from") and after.get("to"), after)
+    except Exception as e4:
+        ok("[%s] v4.5.188 ⑥ 미니 지도 노출 전환" % tag, False, str(e4)[:140])
+
+    # ③ 로그인 시트 — 키보드 열림·종류 전환에도 입력칸·시트 점프 0px
+    try:
+        pg.evaluate("() => { try { openAuthModal(); } catch (e) {} }")
+        pg.wait_for_timeout(650)
+        pg.evaluate("() => { try { document.getElementById('auth-nick-visible').focus(); } catch (e) {} }")
+        pg.wait_for_timeout(350)
+        kb_h = max(360, int(h * 0.58))
+        pg.set_viewport_size({"width": w, "height": kb_h})
+        pg.wait_for_timeout(420)
+
+        def snap():
+            return pg.evaluate("""() => {
+              const r = (id) => { const e = document.getElementById(id); const b = e.getBoundingClientRect(); return [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; };
+              const sh = document.querySelector('#auth-modal .modal-sheet');
+              return { nick: r('auth-nick-visible'), birth: r('auth-birth'), sheet: (function () { const b = sh.getBoundingClientRect(); return [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; })(),
+                       shScroll: sh.scrollTop, winScroll: window.scrollY, st: window.__v188AuthState ? window.__v188AuthState() : null,
+                       fs: [getComputedStyle(document.getElementById('auth-nick-visible')).fontSize, getComputedStyle(document.getElementById('auth-birth')).fontSize] };
+            }""")
+        a = snap()
+        pg.evaluate("() => { try { document.getElementById('auth-birth').focus(); } catch (e) {} }")
+        pg.wait_for_timeout(380)
+        bb = snap()
+        # 키보드 종류 전환처럼 잠깐 커졌다가 다시 줄어드는 튕김 시뮬레이션
+        pg.set_viewport_size({"width": w, "height": h})
+        pg.wait_for_timeout(100)
+        pg.set_viewport_size({"width": w, "height": kb_h - 8})
+        pg.wait_for_timeout(260)
+        pg.set_viewport_size({"width": w, "height": kb_h})
+        pg.wait_for_timeout(380)
+        cc = snap()
+        d1 = [round(bb["nick"][i] - a["nick"][i], 1) for i in range(4)] + [round(bb["birth"][i] - a["birth"][i], 1) for i in range(4)]
+        d2 = [round(cc["nick"][i] - a["nick"][i], 1) for i in range(4)] + [round(cc["birth"][i] - a["birth"][i], 1) for i in range(4)]
+        ok("[%s] v4.5.188 ③ 로그인 시트 — 닉네임↔생년월일 포커스 전환 점프 0px · 키보드 잠금 · 스크롤 0 · 입력 16px" % tag,
+           all(abs(x) < 0.05 for x in d1) and all(abs(x) < 0.05 for x in d2)
+           and a.get("st", {}).get("lock") is True and bb.get("st", {}).get("lock") is True
+           and a["shScroll"] == 0 and bb["shScroll"] == 0 and cc["shScroll"] == 0 and a["winScroll"] == 0 and bb["winScroll"] == 0
+           and a["fs"] == ["16px", "16px"], {"d1": d1, "d2": d2, "a": a, "bb": bb, "cc": cc})
+        # 키보드 닫힘 → 잠금 해제
+        pg.set_viewport_size({"width": w, "height": h})
+        pg.wait_for_timeout(900)
+        rest = snap()
+        ok("[%s] v4.5.188 ③ 키보드 닫히면 로그인 시트 원위치 복귀(잠금 해제)" % tag,
+           rest.get("st", {}).get("lock") is False, rest.get("st"))
+        pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} }")
+        pg.wait_for_timeout(300)
+    except Exception as e5:
+        ok("[%s] v4.5.188 ③ 로그인 포커스 전환 점프 0px" % tag, False, str(e5)[:160])
+
+    ok("[%s] v4.5.188 pageerror 0" % tag, len(errs) == 0, errs[:3])
     ctx.close()
     b.close()
 
@@ -609,8 +787,10 @@ def main():
                 run_viewport(p, w, h, tag)
                 print("--- v4.5.179 규칙 [%s] ---" % tag, flush=True)
                 run_v179_rules(p, w, h, tag)
-                print("--- v4.5.187 토글 겹침 0px 규칙 [%s] ---" % tag, flush=True)
+                print("--- v4.5.188 토글 겹침 0px 규칙 [%s] ---" % tag, flush=True)
                 run_toggle_overlap_rules(p, w, h, tag)
+                print("--- v4.5.188 3중 린트 규칙 [%s] ---" % tag, flush=True)
+                run_v188_rules(p, w, h, tag)
     except Exception as e:
         ok("린트 실행", False, str(e)[:200])
     fails = [r for r in results if not r[1]]

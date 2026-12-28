@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.187 — 정적 금지 패턴 스캐너 (배포 차단 가드).
+"""v4.5.188 — 정적 금지 패턴 스캐너 (배포 차단 가드).
 
 소스만 읽어서 '돈·안전·법무' 직결 금지 패턴이 다시 들어오지 못하게 막습니다.
 
@@ -22,8 +22,8 @@ ROOT = os.path.dirname(HERE)
 TARGETS = [
     "templates/index.html",
     "templates/terms.html",
-    "static/app.v45187.js",
-    "static/app.v45187.css",
+    "static/app.v45188.js",
+    "static/app.v45188.css",
     "static/lazy/faq_cs.html",
     "static/lazy/terms_core.html",
     "terms.md",
@@ -36,7 +36,33 @@ RULES = [
     ("setInterval(syncHeroText (500ms 영구 폴링)", re.compile(r"setInterval\s*\(\s*syncHeroText")),
     ("1컷으로 완료 (2컷 증빙과 충돌)", re.compile(r"1컷으로\s*완료")),
     ("숨김 DOM 874원/374원 옛 값", re.compile(r">\s*(874|374)원\s*<")),
+    # ── v4.5.188 1중 보강: 이중 강조 배너 · 군더더기 · 옛 중간 시트 문구 ──
+    ("이중 강조 배너 옛 스타일 (#FFF7D6 + 1.5px #0F1E3C)", re.compile(r"v180-cap-top\s*\{[^}]*#FFF7D6|v180-cap-top\s*\{[^}]*border:\s*1\.5px solid #0F1E3C")),
+    ("한 장 시트 군더더기 라벨 '픽 올리기 · 요청자 전용'", re.compile(r"픽 올리기 · 요청자 전용")),
+    ("즐겨찾기 긴 설명 옛 문구", re.compile(r"별명을 붙여 저장해 두면 1탭으로 불러와요")),
+    ("점선 추가 박스 옛 문구 '+ 즐겨찾기 추가'", re.compile(r"\+ 즐겨찾기 추가")),
+    ("입력 화면 슬로건 옛 문구", re.compile(r"가는 길에 이웃 물건 하나")),
+    ("기프트픽 중복 설명 옛 문구", re.compile(r"상품권·커피쿠폰을 미개봉 그대로 안심 전달")),
 ]
+
+# v4.5.188 1중 보강 — 반드시 있어야 하는 새 가드(하나라도 사라지면 FAIL)
+REQUIRED = [
+    ("templates/index.html", "id=\"v188-photo-input\"", "사진 바로 갤러리 input"),
+    ("templates/index.html", "id=\"v188-paste\"", "글 붙여넣기 시트"),
+    ("templates/index.html", "예: 구래역에서 마전역까지 케이크 5,000원", "글 붙여넣기 예시 1줄"),
+    ("templates/index.html", "id=\"af75-s-saved\"", "내 저장(장소·경로 2탭)"),
+    ("templates/index.html", "vector-effect=\"non-scaling-stroke\"", "100x GPS SVG vector-effect"),
+    ("static/app.v45188.js", "window.v188PickPhoto = function", "사진 바로 갤러리 함수"),
+    ("static/app.v45188.js", "window.v188OpenPaste = function", "글 붙여넣기 함수"),
+    ("static/app.v45188.js", "v188-kblock", "로그인 키보드 고정"),
+    ("static/app.v45188.js", "--v188-sortw", "정렬 버튼 폭 고정"),
+    ("static/app.v45188.js", "window.v188SavedOpen = function", "내 저장 열기"),
+    ("static/app.v45188.js", "function v188MeasureSort()", "정렬 폭 측정"),
+    ("static/app.v45188.css", "#v85-rt-map.is-empty { display: none !important; }", "빈 가짜 지도 숨김"),
+    ("static/app.v45188.css", "#auth-modal.v188-kblock", "로그인 시트 키보드 잠금 CSS"),
+    ("static/app.v45188.css", "#tab-calls #kr-one #kro-gps,", "경로박스 3버튼 통일 대상"),
+]
+
 
 EMOJI_RE = re.compile(r"(?![\u2713\u2714])[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 
@@ -68,6 +94,14 @@ def main():
         emo = [(scan_line_no(text, m.start()), m.group(0)) for m in EMOJI_RE.finditer(text)]
         if emo:
             fails.append("%s [유니코드 이모지 0%% 원칙] %d건 — %s" % (rel, len(emo), str(emo[:5])))
+    for rel, needle, why in REQUIRED:
+        path = os.path.join(ROOT, rel)
+        checks += 1
+        if not os.path.exists(path):
+            fails.append("%s: 파일 없음 (%s)" % (rel, why))
+            continue
+        if needle not in open(path, encoding="utf-8").read():
+            fails.append("%s: [v4.5.188 필수] %s — '%s' 없음" % (rel, why, needle[:40]))
     print("정적 가드 스캔 대상 %d개 · 규칙 검사 %d건" % (len(TARGETS), checks))
     if fails:
         print("정적 가드 실패 %d건:" % len(fails))
