@@ -237,9 +237,10 @@ def run_checks(p, base):
     # v4.5.186 P1-5 — /terms/history 200 + noindex + /terms 본문 ≤40,000자 · 이력 링크 1개
     hist_code, hist_html = 0, ""
     try:
-        hist_resp = urllib.request.urlopen(base + "/terms/history", timeout=20)
-        hist_code = hist_resp.status
-        hist_html = hist_resp.read().decode("utf-8", "replace")
+        _hreq = urllib.request.Request(base + "/terms/history", headers={"User-Agent": UA185, "Cache-Control": "no-cache", "Accept-Encoding": "identity"})
+        with urllib.request.urlopen(_hreq, timeout=20) as _hresp:
+            hist_code = _hresp.status
+            hist_html = _hresp.read().decode("utf-8", "replace")
     except Exception:
         hist_code = 0
     terms_page_txt = strip_tags(terms_html.split("<main>")[1].split("</main>")[0]) if "<main>" in terms_html else terms_txt
