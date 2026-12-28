@@ -26328,3 +26328,14 @@ input::placeholder, textarea::placeholder { color: #6B7684 !important; opacity: 
 .v85-wc-dot { color: #5E6875 !important; }
 .app-footer .fl-dot, .app-footer .footer-hint, .app-footer .footer-ver, .app-footer .footer-hint b { color: #5E6875 !important; }
 .v135-wc, .v85-wc-st em { color: #5E6875 !important; }
+
+/* v4.5.186 QA2 — 360px 홈 경로바 실제 flex 컨테이너(#tab-calls #kr-one) 기준 말줄임 0 보정 */
+@media (max-width: 360px) {
+  #tab-calls #kr-one { padding: 6px 4px !important; gap: 2px !important; }
+  #tab-calls #kr-one .kro-from { flex: 1 1 auto !important; max-width: none !important; padding: 0 1px !important; }
+  #tab-calls #kr-one .kro-to { padding: 0 1px !important; }
+  #tab-calls #kr-one .kro-from span,
+  #tab-calls #kr-one .kro-to span { font-size: 14px !important; letter-spacing: -0.03em !important; }
+  #tab-calls #kr-one .v179-arrow { padding: 0 !important; font-size: 12px !important; }
+  #tab-calls #kr-one .pr-dong-chip { padding: 0 8px !important; }
+}
