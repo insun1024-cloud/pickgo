@@ -779,7 +779,7 @@ def run_v188_rules(p, w, h, tag):
 
 
 # ════════════════════════════════════════════════════════════════════════
-# v4.5.190 — ① 지도 #map-locate(내 위치) 클릭 가능 검사(영구) · 반경 라벨 10~11px
+# v4.5.191 — ① 지도 #map-locate(내 위치) 클릭 가능 검사(영구) · 반경 라벨 10~11px
 #            ⑥ 홈 필터 칩 연파랑 0 → 네이비/골드 브랜드 팔레트
 # ════════════════════════════════════════════════════════════════════════
 def run_v189_rules(p, w, h, tag):
@@ -804,7 +804,7 @@ def run_v189_rules(p, w, h, tag):
         return { bg: c.backgroundColor, bc: c.borderTopColor, color: c.color, bw: c.borderTopWidth }; };
       return { mode: g('kr-dd-mode'), rad: g('kr-dd-radius'), dong: g('pr-dong-btn') };
     }""")
-    ok("[%s] v4.5.190 ⑥ 홈 필터 칩 — 연파랑(#F8FAFC·#CBD5E1) 0 · 흰 바탕·1px #E5E8EB·네이비 글씨(#032456) · 동네 칩 통일 유지" % tag,
+    ok("[%s] v4.5.191 ⑥ 홈 필터 칩 — 연파랑(#F8FAFC·#CBD5E1) 0 · 흰 바탕·1px #E5E8EB·네이비 글씨(#032456) · 동네 칩 통일 유지" % tag,
        bool(hc.get("mode") and hc.get("rad") and hc.get("dong"))
        and all(hc[k]["bg"] == "rgb(255, 255, 255)" and hc[k]["bc"] == "rgb(229, 232, 235)" and hc[k]["bw"] == "1px" and hc[k]["color"] == "rgb(3, 36, 86)" for k in ("mode", "rad"))
        and hc["dong"]["bg"] == "rgb(255, 255, 255)" and hc["dong"]["bc"] == "rgb(229, 232, 235)", hc)
@@ -825,11 +825,11 @@ def run_v189_rules(p, w, h, tag):
                    vw: innerWidth, vh: innerHeight, hitOk: hitOk, hitId: hit ? (hit.id || hit.className || hit.tagName) : '',
                    fs: fs, disp: c.display, vis: c.visibility, txt: txt ? (txt.textContent || '') : '' };
         }""")
-        ok("[%s] v4.5.190 ① 지도 #map-locate — 우하단 절대배치 · 화면 안 노출 · elementFromPoint 클릭 가능" % tag,
+        ok("[%s] v4.5.191 ① 지도 #map-locate — 우하단 절대배치 · 화면 안 노출 · elementFromPoint 클릭 가능" % tag,
            bool(ml) and ml.get("pos") == "absolute" and ml.get("hitOk") and ml.get("disp") != "none" and ml.get("vis") != "hidden"
            and ml.get("l", -1) >= 0 and ml.get("t", -1) >= 0 and ml.get("l", 9999) + ml.get("w", 0) <= ml.get("vw", 0)
            and ml.get("t", 9999) + ml.get("h", 0) <= ml.get("vh", 0) and ml.get("l", 0) > ml.get("vw", 0) / 2 - 1, ml)
-        ok("[%s] v4.5.190 ① 지도 반경 라벨 '내 반경' 글씨 10~11px" % tag,
+        ok("[%s] v4.5.191 ① 지도 반경 라벨 '내 반경' 글씨 10~11px" % tag,
            bool(ml) and "내 반경" in (ml.get("txt") or "") and 10 <= ml.get("fs", 0) <= 11, ml)
         # 실제 클릭 → 내 위치 이동 핸들러(prGoMyLocation) 동작(pageerror 0)
         try:
@@ -837,20 +837,20 @@ def run_v189_rules(p, w, h, tag):
             pg.evaluate("() => { const e = document.getElementById('map-locate'); const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); (hit && hit.closest ? (hit.closest('#map-locate') || hit) : e).click(); }")
             pg.wait_for_timeout(600)
             after = pg.evaluate("() => ({ toast: (document.getElementById('toast') || {}).innerText || '', on: document.getElementById('map-locate').classList.contains('on') })")
-            ok("[%s] v4.5.190 ① 지도 #map-locate 실제 클릭 → 내 위치 이동 동작(토스트/활성 상태)" % tag,
+            ok("[%s] v4.5.191 ① 지도 #map-locate 실제 클릭 → 내 위치 이동 동작(토스트/활성 상태)" % tag,
                after["on"] or after["toast"] != before, after)
         except Exception as ec:
-            ok("[%s] v4.5.190 ① 지도 #map-locate 실제 클릭" % tag, False, str(ec)[:140])
+            ok("[%s] v4.5.191 ① 지도 #map-locate 실제 클릭" % tag, False, str(ec)[:140])
     except Exception as e1:
-        ok("[%s] v4.5.190 ① 지도 #map-locate 검사" % tag, False, str(e1)[:140])
+        ok("[%s] v4.5.191 ① 지도 #map-locate 검사" % tag, False, str(e1)[:140])
 
-    ok("[%s] v4.5.190 pageerror 0" % tag, len(errs) == 0, errs[:3])
+    ok("[%s] v4.5.191 pageerror 0" % tag, len(errs) == 0, errs[:3])
     ctx.close()
     b.close()
 
 
 # ════════════════════════════════════════════════════════════════════════
-# v4.5.190 — ① 지도 줌 컨트롤(#map-zoomctl) 잘림 0px + 자식 버튼(#mz-in·#mz-out) 중심 elementFromPoint 히트(영구)
+# v4.5.191 — ① 지도 줌 컨트롤(#map-zoomctl) 잘림 0px + 자식 버튼(#mz-in·#mz-out) 중심 elementFromPoint 히트(영구)
 #            ② 실제 − 클릭으로 줌 아웃 + 반경 중심(내 위치) 불변 — v4.5.189 44px 고정 폭 잘림 재발 방지
 # ════════════════════════════════════════════════════════════════════════
 ZOOM190_JS = r"""() => {
@@ -885,7 +885,7 @@ ZOOM190_JS = r"""() => {
 }"""
 
 
-def run_v190_rules(p, w, h, tag):
+def run_v191_rules(p, w, h, tag):
     b = p.chromium.launch(headless=True, args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True,
                         locale="ko-KR", service_workers="block")
@@ -904,12 +904,12 @@ def run_v190_rules(p, w, h, tag):
         pg.evaluate("() => { try { switchTab('map'); } catch (e) {} }")
         pg.wait_for_timeout(2600)
         zm = pg.evaluate(ZOOM190_JS)
-        ok("[%s] v4.5.190 ① 지도 줌 컨트롤 — 컨테이너 잘림 0 (scrollWidth<=clientWidth · scrollHeight<=clientHeight) · 버튼 2개 42×40 이상" % tag,
+        ok("[%s] v4.5.191 ① 지도 줌 컨트롤 — 컨테이너 잘림 0 (scrollWidth<=clientWidth · scrollHeight<=clientHeight) · 버튼 2개 42×40 이상" % tag,
            bool(zm) and zm["scrollW"] <= zm["clientW"] and zm["scrollH"] <= zm["clientH"]
            and zm["ctlW"] >= 90 and zm["zin"] and zm["zout"]
            and zm["zin"]["w"] >= 42 and zm["zin"]["h"] >= 40 and zm["zout"]["w"] >= 42 and zm["zout"]["h"] >= 40
            and zm["zout"]["r"] <= zm["clipR"] + 0.5, zm)
-        ok("[%s] v4.5.190 ① 지도 줌 #mz-in·#mz-out 중심 elementFromPoint = 자기 자신 100%% · − 글자 잘림 0px" % tag,
+        ok("[%s] v4.5.191 ① 지도 줌 #mz-in·#mz-out 중심 elementFromPoint = 자기 자신 100%% · − 글자 잘림 0px" % tag,
            bool(zm) and zm["zin"]["hitSelf"] and zm["zout"]["hitSelf"]
            and zm["zin"]["hitId"] == "mz-in" and zm["zout"]["hitId"] == "mz-out"
            and zm["zin"]["textFrac"] is not None and zm["zin"]["textFrac"] >= 0.99
@@ -925,13 +925,13 @@ def run_v190_rules(p, w, h, tag):
         lv2, c2, lab2 = lvl(), ctr(), lab()
         toast2 = pg.evaluate("() => { const t = document.getElementById('toast'); return t ? (t.innerText || '').replace(/\\n+/g, ' | ').slice(0, 120) : ''; }")
         center_same = bool(c0 and c2 and abs(c0[0] - c2[0]) < 1e-6 and abs(c0[1] - c2[1]) < 1e-6)
-        ok("[%s] v4.5.190 ① 지도 줌 − 실제 클릭 → 줌 아웃(레벨 변화) + 반경 중심(내 위치) 불변 · 반경 재설정 토스트 0" % tag,
+        ok("[%s] v4.5.191 ① 지도 줌 − 실제 클릭 → 줌 아웃(레벨 변화) + 반경 중심(내 위치) 불변 · 반경 재설정 토스트 0" % tag,
            lv0 is not None and lv1 != lv0 and lv2 == lv0 and center_same and lab0 == "내 위치" and lab2 == lab0
            and "맞췄어요" not in toast2,
            {"lv": [lv0, lv1, lv2], "c0": c0, "c2": c2, "lab": [lab0, lab2], "toast": toast2})
     except Exception as e1:
-        ok("[%s] v4.5.190 ① 지도 줌 컨트롤 검사" % tag, False, str(e1)[:160])
-    ok("[%s] v4.5.190 pageerror 0" % tag, len(errs) == 0, errs[:3])
+        ok("[%s] v4.5.191 ① 지도 줌 컨트롤 검사" % tag, False, str(e1)[:160])
+    ok("[%s] v4.5.191 pageerror 0" % tag, len(errs) == 0, errs[:3])
     ctx.close()
     b.close()
 
@@ -949,10 +949,10 @@ def main():
                 run_toggle_overlap_rules(p, w, h, tag)
                 print("--- v4.5.188 3중 린트 규칙 [%s] ---" % tag, flush=True)
                 run_v188_rules(p, w, h, tag)
-                print("--- v4.5.190 지도 내 위치·필터 칩 규칙 [%s] ---" % tag, flush=True)
+                print("--- v4.5.191 지도 내 위치·필터 칩 규칙 [%s] ---" % tag, flush=True)
                 run_v189_rules(p, w, h, tag)
-                print("--- v4.5.190 지도 줌 컨트롤 잘림 0·중심 히트 규칙 [%s] ---" % tag, flush=True)
-                run_v190_rules(p, w, h, tag)
+                print("--- v4.5.191 지도 줌 컨트롤 잘림 0·중심 히트 규칙 [%s] ---" % tag, flush=True)
+                run_v191_rules(p, w, h, tag)
     except Exception as e:
         ok("린트 실행", False, str(e)[:200])
     fails = [r for r in results if not r[1]]
