@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.185 [ARCH-0] 돈·보안 불변식 자동 테스트 게이트.
+"""v4.5.186 [ARCH-0] 돈·보안 불변식 자동 테스트 게이트.
 
 실행: SENTRY_DSN="" python3 tools/test_invariants.py   (종료 코드 0 = 전 항목 PASS)
 
-검사 7종(브리프 ARCH-0) + v4.5.185 신규 회귀(약관→개인정보 시트 전환 987 · 검색어 하이라이트/최근 날짜/2줄 메타 988).
+검사 7종(브리프 ARCH-0) + v4.5.186 신규 회귀(약관→개인정보 시트 전환 987 · 검색어 하이라이트/최근 날짜/2줄 메타 988).
 임시 DATA_DIR · Flask 테스트 클라이언트로만 확인합니다(라이브·Sentry 무접촉).
 Playwright 가 있으면 실제 브라우저로 987·988 렌더까지 확인하고, 없으면 해당 2건은 SKIP 으로 표시합니다.
 """
@@ -26,7 +26,7 @@ os.environ["DATA_DIR"] = DATA_DIR
 os.environ["SENTRY_DSN"] = ""
 os.environ.pop("CLARITY_PROJECT_ID", None)
 os.environ.pop("PICKRUN_RATE_LIMIT", None)
-# v4.5.185 P0-1 — 로컬 불변식 검증에서만 '결제 없음 접수'(명시 beta_trial)를 허용(운영은 fail-closed 503)
+# v4.5.186 P0-1 — 로컬 불변식 검증에서만 '결제 없음 접수'(명시 beta_trial)를 허용(운영은 fail-closed 503)
 os.environ["PICKRUN_BETA_TRIAL_OK"] = "1"
 
 import app as pickrun  # noqa: E402
@@ -66,7 +66,7 @@ def _read(*parts):
 
 
 def main():
-    print("v4.5.185 불변식 게이트 — DATA_DIR:", DATA_DIR, flush=True)
+    print("v4.5.186 불변식 게이트 — DATA_DIR:", DATA_DIR, flush=True)
     c = client()
     c.get("/")
     c.post("/api/auth", json={"nickname": "불변식검증", "birthdate": "19900101"})
@@ -186,12 +186,12 @@ def main():
        (r_n.status_code, r_ok.status_code, own_uid))
 
     # ── (4) 결제 Fail-Open 0건 ──
-    js = _read("static", "app.v45185.js")
+    js = _read("static", "app.v45186.js")
     src_fo = re.findall(r"if\s*\([^)\n]*configured[^)\n]*\)\s*return\s+true", js)
     r_fo = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역", "item": "결제 없는 등록 시도",
                                       "price": 3400, "prepaid_ok": True, "high_value_ok": True})
     j_fo = r_fo.get_json() or {}
-    # v4.5.185 P0-1 — fail-closed 기본값 검증: 테스트 플래그를 잠시 빼고 PG 미설정 서버가 503으로 거절하는지 확인
+    # v4.5.186 P0-1 — fail-closed 기본값 검증: 테스트 플래그를 잠시 빼고 PG 미설정 서버가 503으로 거절하는지 확인
     _bt_flag = os.environ.pop("PICKRUN_BETA_TRIAL_OK", None)
     r_bt = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역", "item": "베타 명시 등록",
                                       "price": 3400, "prepaid_ok": True, "high_value_ok": True, "beta_trial": True})
@@ -240,13 +240,13 @@ def main():
 
     # ── (7) 잔존 금지 문구 0건 ──
     files = {"app.py": _read("app.py"), "index.html": idx_html, "terms.md": terms_md, "js": js,
-             "css": _read("static", "app.v45185.css"), "terms.html": _read("templates", "terms.html")}
+             "css": _read("static", "app.v45186.css"), "terms.html": _read("templates", "terms.html")}
     banned = ["전화 고객센터를 운영하지 않습니다", "국내 최저", "010-2715-3499", "픽고", 'Kakao.init("1687855")']
     hits = {w: [f for f, t in files.items() if w in t] for w in banned}
     hits = {w: v for w, v in hits.items() if v}
     ok("(7) 잔존 금지 문구 0건 — 전화 고객센터 미운영·국내 최저·개인번호·픽고·Kakao.init(1687855)", not hits, hits)
 
-    # ── (8) v4.5.185 신규 회귀 — 987 약관→개인정보 시트 전환 · 988 검색 하이라이트/최근 날짜/2줄 메타 · 986 칩 상단 · 983 지도 빈 상태 ──
+    # ── (8) v4.5.186 신규 회귀 — 987 약관→개인정보 시트 전환 · 988 검색 하이라이트/최근 날짜/2줄 메타 · 986 칩 상단 · 983 지도 빈 상태 ──
     css = files["css"]
     z_doc = re.search(r"#v179-doc-modal\s*\{[^}]*z-index:\s*(\d+)", css)
     z_terms = re.search(r"#terms-modal\s*\{[^}]*z-index:\s*(\d+)", css)
@@ -270,7 +270,7 @@ def main():
        and 'class="af75-meta182"' in js and "pr-meta-cat" in js and "pr-meta-dist" in js
        and ".af75-meta182" in css and "font-weight:400" in css.replace(" ", ""),
        "")
-    ok("(8-d) [986] v4.5.185 지도 1줄 필터 = [이동수단 ▾](#m46-mode) + [200m·300m·500m·1km·2km] 합체(상단 mode-bar 제거) · [983] 지도 빈 상태 = 1줄 + 반경/첫 픽 버튼(노란 P·TMI 제거)",
+    ok("(8-d) [986] v4.5.186 지도 1줄 필터 = [이동수단 ▾](#m46-mode) + [200m·300m·500m·1km·2km] 합체(상단 mode-bar 제거) · [983] 지도 빈 상태 = 1줄 + 반경/첫 픽 버튼(노란 P·TMI 제거)",
        "m46-filter-row" in idx_html and 'id="m46-mode"' in idx_html and "toggleMapModePop94()" in idx_html
        and "v182-mode-top" not in css and "placeModeBar182" not in js and "v178-mode-bar" not in css
        and "MODE_ORDER183" in js and "reorderModePop183" in js
@@ -278,16 +278,19 @@ def main():
        and "map-radius-empty v182-map-empty" in js and "지금은 지도에 뜬 픽이 없어요" in js
        and "widenBoundary()" in js and "+ 첫 픽 올리기" in js)
 
-    ok("(8-h) [P0-1 긴급] 동의 게이트는 3단계에서만 — submitFromBar 래퍼(3단계 검사) · blockNoConsent182(isStep3_182) · syncConsent182(needConsent=isStep3 && !allConsents) · 1·2단계 '다음' 막지 않음",
+    ok("(8-h) [P0-1] 동의 게이트는 3단계에서만 — 4개 체크박스(고가품·안심이용료·필수 동의 ①·②) 4/4 만 통과 · submit 래퍼·submitRequest 첫 줄 재검증 · 같은 토스트",
        "if (_stp182s === 3) {" in js and "function isStep3_182()" in js
        and "var needConsent = isStep3_182() && !allConsents182();" in js
        and "if (!isStep3_182()) return false;" in js
-       and "var msg = (a2 && !a2.checked)" in js and "필수 동의 ②" in js)
+       and 'var f = document.querySelector("#w79-step3 .v595-fee-ok");' in js
+       and 'h = $182("req-high-value")' in js
+       and "window.allConsents186 = allConsents182;" in js
+       and 'showToast("필수 확인 4가지를 모두 체크해 주세요.", "alert", 2400);' in js)
     # JS 하이라이트 동작(quickjs) — 이스케이프 + 일치 부분만 강조
     try:
         import quickjs
         ctx = quickjs.Context()
-        i0 = js.index("/* v4.5.185 P0-20 · 실폰 987/988")
+        i0 = js.index("/* v4.5.186 P0-20 · 실폰 987/988")
         i1 = js.index('setAttribute("data-v182b", "1")', i0)
         i1 = js.index("})();", i1) + 5
         ctx.eval('var window=this; var document={documentElement:{setAttribute:function(){}},querySelectorAll:function(){return[];}};'

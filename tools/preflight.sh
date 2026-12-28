@@ -7,6 +7,8 @@
 # 순서
 #   1) tools/test_invariants.py        돈·보안 불변식 + 987/988 실브라우저
 #   2) tools/test_copy_lint.py         오타·금지어 린트
+#   2-1) tools/test_property_186.py    P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한 속성 테스트
+#   2-2) tools/test_static_guards.py   정적 금지 패턴 스캐너(trial: true · 010- · openModal( 등)
 #   3) tools/test_ocr_golden.py        OCR 파서 골든
 #   4) tools/test_pricing_golden.py    요금 계산 골든
 #   5) tools/test_placelabel_golden.py 장소 라벨 골든
@@ -14,7 +16,7 @@
 #   7) 임시 로컬 서버(임의 포트 · 임시 DATA_DIR) 위에서
 #        tools/playwright_ui_lint.py        UI·터치·16px·개인번호 린트
 #        tools/playwright_regression_173.py 회귀 173
-#        tools/playwright_e2e_flows.py      E2E 방어막(v4.5.185) — P0 동선·결제 fail-closed·정책 문구 (필수 차단 게이트)
+#        tools/playwright_e2e_flows.py      E2E 방어막(v4.5.186) — P0 동선·결제 fail-closed·정책 문구 (필수 차단 게이트)
 #        (tests/snapshots/*.png 기준선이 있으면) tools/snapshot_diff.py 시각 회귀
 #
 # 로그: ${PREFLIGHT_LOG_DIR:-/tmp/pickrun_preflight_<시각>}/NN_*.log
@@ -71,6 +73,8 @@ summary() {
 # ── 1~6: 서버 없이 도는 검사들 ─────────────────────────────────────────────
 run_step "test_invariants"      "$PY" tools/test_invariants.py
 run_step "test_copy_lint"       "$PY" tools/test_copy_lint.py
+run_step "test_property_186"    "$PY" tools/test_property_186.py
+run_step "test_static_guards"   "$PY" tools/test_static_guards.py
 run_step "test_ocr_golden"      "$PY" tools/test_ocr_golden.py
 run_step "test_pricing_golden"  "$PY" tools/test_pricing_golden.py
 run_step "test_placelabel_golden" "$PY" tools/test_placelabel_golden.py

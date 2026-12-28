@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.185 — E2E 방어막 (영구 · 배포 차단 게이트).
+"""v4.5.186 — E2E 방어막 (영구 · 배포 차단 게이트).
 
 매 배포마다 preflight.sh 가 자동 실행하고, 1건이라도 실패하면 배포를 막습니다.
 실제 화면(390×844 · Playwright)에서 사용자의 핵심 동선과 지난 P0 버그를 그대로 따라갑니다.
@@ -37,8 +37,8 @@ for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace
     if os.path.isdir(_libdir) and _libdir not in os.environ.get("LD_LIBRARY_PATH", ""):
         os.environ["LD_LIBRARY_PATH"] = _libdir + ":" + os.environ.get("LD_LIBRARY_PATH", "")
 
-APP_JS = "app.v45185.js"
-APP_CSS = "app.v45185.css"
+APP_JS = "app.v45186.js"
+APP_CSS = "app.v45186.css"
 
 INIT = """
 (function () {
@@ -228,12 +228,35 @@ def run_checks(p, base):
     ok("[10-d] 정책 3페이지 공식 이메일 앵커(pr-mail185) — 주소 분리 렌더로 Cloudflare 난독화 회피",
        all(('class="pr-mail185"' in h and 'data-u="pickrun.kr"' in h and 'data-d="gmail.com"' in h and 'pickrun.kr<span>@</span>gmail.com' in h) for h in (terms_html, priv_html, loc_html))
        and "pickrun.kr<span>@</span>gmail.com" in loc_html)
-    ok("[10-e] /policy/location 사업자 정보 + 위치기반서비스사업 신고 예정 고지",
-       all(k in loc_txt for k in ("픽런(PickRun)", "신인선", "654-05-03925", "070-8983-9553", "위치기반서비스사업 신고 예정", "2027년 1월 접수 예정"))
+    ok("[10-e] /policy/location 사업자 정보 + 위치기반서비스사업 접수 완료(최종 수리 대기) 고지",
+       all(k in loc_txt for k in ("픽런(PickRun)", "신인선", "654-05-03925", "070-8983-9553", "위치기반서비스사업 신고", "2026-12-22 민원 접수 완료 · 최종 수리 대기"))
        and "인천" in loc_txt)
     ok("[10-f] 로그인 모달 고지 — 실제 저장(Render)·Cloudflare·Sentry·Microsoft Clarity 4곳·PASS·/privacy 링크",
        all(k in idx_txt for k in ("서비스 서버(Render)", "Cloudflare", "Sentry", "Microsoft Clarity", "본인인증(PASS)", "저장 구조는"))
        and "개인정보처리방침</a>" in index_html)
+    # v4.5.186 P1-5 — /terms/history 200 + noindex + /terms 본문 ≤40,000자 · 이력 링크 1개
+    hist_code, hist_html = 0, ""
+    try:
+        hist_resp = urllib.request.urlopen(base + "/terms/history", timeout=20)
+        hist_code = hist_resp.status
+        hist_html = hist_resp.read().decode("utf-8", "replace")
+    except Exception:
+        hist_code = 0
+    terms_page_txt = strip_tags(terms_html.split("<main>")[1].split("</main>")[0]) if "<main>" in terms_html else terms_txt
+    ok("[10-h] /terms/history HTTP 200 + noindex + /terms 본문 ≤40,000자(2시간·5초·토스·3,000원 0 · 1컷 2/2컷 2/050 1) + 이력 링크 1개",
+       hist_code == 200 and '<meta name="robots" content="noindex">' in hist_html
+       and len(terms_page_txt) <= 40000
+       and all(w not in terms_page_txt for w in ("2시간", "5초", "토스", "3,000원"))
+       and terms_page_txt.count("1컷") == 2 and terms_page_txt.count("2컷") == 2 and terms_page_txt.count("050") == 1
+       and terms_html.count('href="/terms/history"') == 1 and "이전 버전 변경 이력 보기" in terms_html
+       and "인천광역시 검단구 완정로188번길 41, 206호(마전동, 드림빌)" in priv_txt
+       and all(u in h for h in (terms_html, priv_html, loc_html) for u in ("v1.33 · 시행일 2026-12-28",))
+       and "v1.33 · 시행일 2026-12-28" in index_html,
+       {"hist": hist_code, "terms_len": len(terms_page_txt), "1컷": terms_page_txt.count("1컷"), "2컷": terms_page_txt.count("2컷"), "050": terms_page_txt.count("050")})
+    ok("[10-i] /privacy 드림빌 주소 + 1컷 2/2컷 2/050 1 · 사업자정보 모달 위치기반서비스 접수 완료 문구 · openModal( 0건·openBizInfo() 1건",
+       "드림빌" in priv_txt and priv_txt.count("1컷") == 2 and priv_txt.count("2컷") == 2 and priv_txt.count("050") == 1
+       and "2026-12-22 민원 접수 완료 · 최종 수리 대기" in index_html
+       and "openModal(" not in index_html and 'onclick="openBizInfo()"' in index_html)
 
     # ───────────────────────── 브라우저 동선 ─────────────────────────
     br, pg, errs = open_home(p, base)
@@ -320,8 +343,8 @@ def run_checks(p, base):
        s3["step"] == 3 and s3["tabReq"] and s3["sel"] >= 3400, s3)
 
     # 동의 전: CTA 비활성
-    ok("[3-a] 3단계 동의 ①·② 전 CTA 비활성",
-       s3["goOff"] and "필수 동의" in s3["paywhy"], s3)
+    ok("[3-a] 3단계 필수 확인 4가지 전 CTA 비활성",
+       s3["goOff"] and "필수 확인 4가지" in s3["paywhy"], s3)
 
     # 금액 -5000 → 0 클램프
     pg.evaluate("""() => { window.__clampToasts = []; const t = window.showToast; window.showToast = function (m, k, d) { try { window.__clampToasts.push(String(m)); } catch (e) {} return t.apply(this, arguments); };
@@ -344,14 +367,69 @@ def run_checks(p, base):
     pg.evaluate("""() => { const e = document.getElementById('req-price'); e.value = '10000'; e.dispatchEvent(new Event('input', { bubbles: true })); }""")
     pg.wait_for_timeout(500)
     sc3 = wizard_state(pg)
-    ok("[3-e] 유효 금액 + 동의 전 — CTA 비활성 · '필수 동의 ①·②' 안내",
-       sc3["sel"] == 10000 and sc3["goOff"] and "필수 동의" in sc3["paywhy"], sc3)
+    ok("[3-e] 유효 금액 + 동의 전 — CTA 비활성 · '필수 확인 4가지' 안내",
+       sc3["sel"] == 10000 and sc3["goOff"] and "필수 확인 4가지" in sc3["paywhy"], sc3)
 
-    # 동의 ①·② 체크 → CTA 활성
-    pg.evaluate("""() => { ['req-prepaid', 'req-liab-ok'].forEach(function (id) { const el = document.getElementById(id); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }); }""")
+    # ── P0-1 (v4.5.186) 3단계 체크박스 4개(#1 고가품 · #2 안심이용료 · #3 필수 동의 ① · #4 필수 동의 ②) 4/4 게이트 ──
+    p01_boxes = pg.evaluate("""() => {
+      const q = (s) => document.querySelector(s);
+      return {
+        hasHv: !!q('#w79-step3 #req-high-value'), hasFee: !!q('#w79-step3 .v595-fee-ok'),
+        hasPre: !!q('#w79-step3 #req-prepaid'), hasLiab: !!q('#w79-step3 #req-liab-ok'),
+        req: ['#req-high-value', '#req-prepaid', '#req-liab-ok'].map(s => (q(s) || {}).required === true),
+        feeReq: (q('#w79-step3 .v595-fee-ok') || {}).required === true,
+        txt: (q('#w79-step3 .req-submit-card') || {}).innerText || ''
+      };
+    }""")
+    ok("[P0-1-e] 3단계 체크박스 4개 모두 required + '필수 동의 ①'·'필수 동의 ②' 텍스트 1건씩",
+       all([p01_boxes["hasHv"], p01_boxes["hasFee"], p01_boxes["hasPre"], p01_boxes["hasLiab"]])
+       and all(p01_boxes["req"]) and p01_boxes["feeReq"]
+       and p01_boxes["txt"].count("필수 동의 ①") == 1 and p01_boxes["txt"].count("필수 동의 ②") == 1
+       and "필수 동의 ① · 위 내용을 확인했어요 (필수)" in p01_boxes["txt"], p01_boxes)
+
+    pg.evaluate("""() => { document.querySelectorAll('#w79-step3 #req-high-value, #w79-step3 #req-prepaid, #w79-step3 #req-liab-ok, #w79-step3 .v595-fee-ok').forEach(e => { e.checked = false; e.dispatchEvent(new Event('change', { bubbles: true })); });
+      window.__p01Toast = []; const ot = window.showToast; window.showToast = function (m, k, d) { window.__p01Toast.push(String(m)); return ot.apply(this, arguments); }; }""")
+    pg.wait_for_timeout(400)
+
+    # (a) 1/4 — #3만 체크 → CTA disabled + 제출해도 로그인 모달·다음 단계 0건
+    pg.evaluate("""() => { const el = document.getElementById('req-prepaid'); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); window.__p01Toast = []; }""")
+    pg.wait_for_timeout(450)
+    s1 = wizard_state(pg)
+    pg.evaluate("() => { try { submitFromBar(); } catch (e) {} }")
+    pg.wait_for_timeout(700)
+    s1b = wizard_state(pg)
+    t1 = pg.evaluate("() => window.__p01Toast || []")
+    ok("[P0-1-a] 1/4(#3만 체크) → CTA disabled + 클릭해도 로그인 모달·다음 단계 0건 + 토스트 1건",
+       s1["goOff"] and s1["step"] == 3 and not s1b["auth"] and s1b["step"] == 3
+       and any("필수 확인 4가지를 모두 체크해 주세요." in t for t in t1),
+       {"s1": s1, "after": s1b, "toasts": t1})
+
+    # (b) 3/4 — #1·#3·#4 체크(안심이용료 #2만 미체크) → disabled
+    pg.evaluate("""() => { ['req-high-value', 'req-liab-ok'].forEach(id => { const el = document.getElementById(id); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }); }""")
+    pg.wait_for_timeout(450)
+    s2c = wizard_state(pg)
+    ok("[P0-1-b] 3/4(안심이용료 #2만 미체크) → CTA disabled",
+       s2c["goOff"] and s2c["step"] == 3, s2c)
+
+    # (d) #4만 unchecked로 바꾸고 버튼 enabled 속성을 강제 주입한 뒤 클릭 → 제출 차단 + 토스트 1건
+    pg.evaluate("""() => { const el = document.getElementById('req-liab-ok'); el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true }));
+      const go = document.getElementById('req-bar-go'); go.classList.remove('off'); go.classList.add('ready'); go.setAttribute('aria-disabled', 'false'); delete go.disabled;
+      window.__p01Toast = []; }""")
+    pg.wait_for_timeout(300)
+    pg.evaluate("() => { try { document.getElementById('req-bar-go').click(); } catch (e) {} }")
+    pg.wait_for_timeout(750)
+    s4 = wizard_state(pg)
+    t4 = pg.evaluate("() => window.__p01Toast || []")
+    ok("[P0-1-d] #4만 unchecked + 버튼 강제 enabled → 제출 차단 + 토스트 '필수 확인 4가지를 모두 체크해 주세요.' 1건",
+       not s4["auth"] and s4["step"] == 3 and sum(1 for t in t4 if "필수 확인 4가지를 모두 체크해 주세요." in t) == 1,
+       {"state": s4, "toasts": t4})
+
+    # (c) 4/4 체크 (#4 + 안심이용료 #2) → CTA enabled + 클릭 시 로그인 단계
+    pg.evaluate("""() => { const el = document.getElementById('req-liab-ok'); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true }));
+      const f = document.querySelector('#w79-step3 .v595-fee-ok'); if (f) { f.checked = true; f.dispatchEvent(new Event('change', { bubbles: true })); } }""")
     pg.wait_for_timeout(500)
     sc4 = wizard_state(pg)
-    ok("[2-a] 유효 금액 + 필수 동의 ①·② 후 CTA 활성",
+    ok("[2-a] P0-1-c 유효 금액 + 필수 확인 4/4 후 CTA 활성",
        sc4["sel"] == 10000 and not sc4["goOff"] and sc4["step"] == 3, sc4)
 
     # 게스트 상태(로그인 안 함)에서 CTA 클릭 → auth-modal + step 3 유지
@@ -360,6 +438,36 @@ def run_checks(p, base):
     sc5 = wizard_state(pg)
     ok("[2-b] P0-2(c) 3단계 CTA(게스트) → auth-modal 표시 · window.__w79Step === 3 · 요청 탭 유지",
        sc5["auth"] and sc5["step"] == 3 and sc5["tabReq"] and sc5["sel"] == 10000, sc5)
+
+    # v4.5.186 P1 QA — 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림(openModal 미정의 오류 0)
+    pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} try { switchTab('mypickgo'); } catch (e) {} }")
+    pg.wait_for_timeout(900)
+    biz_clicked = False
+    biz_btn = pg.query_selector('#tab-mypickgo .footer-link[onclick="openBizInfo()"]') or pg.query_selector('.footer-link[onclick="openBizInfo()"]')
+    try:
+        if biz_btn:
+            biz_btn.scroll_into_view_if_needed(timeout=5000)
+            biz_btn.click(timeout=5000)
+            biz_clicked = True
+    except Exception:
+        pass
+    pg.wait_for_timeout(500)
+    biz_state = pg.evaluate("""() => { const m = document.getElementById('biz-modal'); return { open: !!m && !m.classList.contains('hidden'), txt: m ? (m.innerText || '').replace(/\s+/g, ' ').slice(0, 500) : '', errs: (window.__bizErr || '') }; }""")
+    ok("[P1-6] 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림 · '2026-12-22 민원 접수 완료 · 최종 수리 대기' · openModal is not defined 0",
+       biz_clicked and biz_state["open"] and "2026-12-22 민원 접수 완료 · 최종 수리 대기" in biz_state["txt"]
+       and not any("openModal is not defined" in str(e) for e in errs), biz_state)
+
+    # v4.5.186 QA — 인앱 약관 문서(#v179-doc-body) a.pr-mail185 에 mailto:pickrun.kr@gmail.com 연결
+    pg.evaluate("() => { try { closeModal('biz-modal'); } catch (e) {} try { switchTab('calls'); } catch (e) {} try { prSwitchDoc182('/terms', '이용약관'); } catch (e) {} }")
+    pg.wait_for_timeout(1600)
+    inapp_mail = pg.evaluate("""() => { const b = document.getElementById('v179-doc-body'); if (!b) return { n: 0 };
+      const as = [...b.querySelectorAll('a.pr-mail185')];
+      return { n: as.length, ok: as.filter(a => String(a.getAttribute('href') || '').indexOf('mailto:pickrun.kr@gmail.com') === 0).length,
+               txt: as.length ? String(as[0].innerText || '').trim() : '' }; }""")
+    ok("[P1-7] 인앱 약관 문서 이메일 앵커 a.pr-mail185 → mailto:pickrun.kr@gmail.com 실제 연결",
+       inapp_mail.get("n", 0) >= 1 and inapp_mail.get("ok", 0) >= 1 and inapp_mail.get("txt") == "pickrun.kr@gmail.com", inapp_mail)
+    pg.evaluate("() => { try { closeModal('v179-doc-modal'); } catch (e) {} }")
+    pg.wait_for_timeout(300)
 
     # ── 5) P0-3 기프트픽 받는 분 주소 → #req-to / route-in-to 불변 ──
     pg.reload(wait_until="domcontentloaded")
@@ -418,7 +526,7 @@ def run_checks(p, base):
     pg.reload(wait_until="domcontentloaded")
     pg.wait_for_timeout(2400)
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
-    pg.wait_for_timeout(1800)  # v4.5.185 P1 — 새로고침 직후 초안 자동 복원 대기
+    pg.wait_for_timeout(1800)  # v4.5.186 P1 — 새로고침 직후 초안 자동 복원 대기
     dr1 = wizard_state(pg)
     ok("[8-a] 2단계 작성 중 새로고침 → 초안(pickrun_req_draft_v128) 보존·2단계·물건·주소 복원",
        bool(draft_auto) and draft_auto.get("req-item") == "두부 한 모" and dr1["item"] == "두부 한 모"
@@ -499,7 +607,7 @@ def main():
         base = "http://127.0.0.1:%d" % port
     try:
         h = wait_health(base)
-        print("E2E 방어막 v4.5.185 — base=%s · healthz=%s" % (base, h.get("version")))
+        print("E2E 방어막 v4.5.186 — base=%s · healthz=%s" % (base, h.get("version")))
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             run_checks(p, base)

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#122347">
+{% if noindex %}<meta name="robots" content="noindex">{% endif %}
 <meta name="description" content="{% if doc_title %}픽런(PickRun) {{ doc_title }}{% else %}픽런(PickRun) 이용약관, 개인정보처리방침, 운영정책{% endif %}">
 <link rel="icon" type="image/png" href="/static/favicon.png?v=4549">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=4549">
@@ -100,7 +101,7 @@
     <img src="/static/logo.png?v=4549" alt="픽런 로고">
     <div>
       <div class="t">{% if doc_title %}{{ doc_title }}{% else %}픽런 PickRun{% endif %}</div>
-      <div class="s">{% if doc_kind == 'privacy' %}픽런(PickRun) · 개인정보처리방침 v{{ terms_version }} · 시행일 {{ terms_effective_date }}{% elif doc_title %}픽런(PickRun) · {{ doc_title }}{% if terms_version %} v{{ terms_version }}{% endif %}{% else %}픽런(PickRun) · 약관 · 개인정보 · 운영정책 v{{ terms_version }}{% endif %}</div>
+      <div class="s">{% if doc_kind == 'privacy' %}픽런(PickRun) · 개인정보처리방침 v{{ terms_version }} · 시행일 {{ terms_effective_date }}{% elif doc_title %}픽런(PickRun) · {{ doc_title }}{% if terms_version %} v{{ terms_version }} · 시행일 {{ terms_effective_date }}{% endif %}{% else %}픽런(PickRun) · 약관 · 개인정보 · 운영정책 v{{ terms_version }} · 시행일 {{ terms_effective_date }}{% endif %}</div>
     </div>
     <a href="/">앱으로 돌아가기</a>
     {% if doc_title %}<a href="/terms" style="margin-left:8px;">이용약관</a>{% endif %}
