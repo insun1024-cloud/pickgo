@@ -26339,3 +26339,12 @@ input::placeholder, textarea::placeholder { color: #6B7684 !important; opacity: 
   #tab-calls #kr-one .v179-arrow { padding: 0 !important; font-size: 12px !important; }
   #tab-calls #kr-one .pr-dong-chip { padding: 0 8px !important; }
 }
+
+/* v4.5.186 P2-8 보정 — 홈 빈 상태 + 미리보기 카드가 390×844 첫 화면 안에 [예시 픽 보기] 버튼까지 들어오게 높이 압축 */
+#tab-calls #call-list .empty-sign { padding: 6px 14px 6px !important; margin-bottom: 4px !important; gap: 3px !important; }
+#tab-calls #call-list .empty-sign .es-badge { width: 36px !important; height: 36px !important; margin-bottom: 0 !important; }
+#tab-calls #call-list .empty-sign .es-acts { margin-top: 4px !important; }
+#tab-calls #call-list .pe186-card { margin-top: 8px !important; padding: 8px 12px 8px !important; }
+#tab-calls #call-list .pe186-row { padding: 4px 0 !important; }
+#tab-calls #call-list .pe186-head { margin-bottom: 3px !important; }
+#tab-calls #call-list .pe186-more { height: 32px !important; margin-top: 4px !important; }
