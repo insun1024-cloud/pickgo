@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""픽런 카피 린트(v4.5.189) — $0 오타·금지어 방어선.
+"""픽런 카피 린트(v4.5.190) — $0 오타·금지어 방어선.
 
 무료·외부 의존성 0. 텍스트만 읽어 검사합니다(서버·네트워크 무접촉).
 
@@ -10,9 +10,9 @@
                  처방약(금지 품목 안내·차단 목록·음성 파서 어휘 맥락 제외) · 술·담배 · 무조건 안전 · 100% 보장
 
 예외(명시 기록):
-  1) 업데이트 공지 역사 기록 — NOTICE_ITEMS 안에서 제목이 "v4.5.189" 이 아닌 지난 공지 항목은
+  1) 업데이트 공지 역사 기록 — NOTICE_ITEMS 안에서 제목이 "v4.5.190" 이 아닌 지난 공지 항목은
      그날의 기록이므로 금지어 검사에서 제외합니다(제외한 건수를 HISTORIC 으로 따로 출력).
-     현재 판(v4.5.189) 공지와 그 밖의 모든 문구는 검사합니다.
+     현재 판(v4.5.190) 공지와 그 밖의 모든 문구는 검사합니다.
   2) 처방약·주류·담배 — '금지 품목 안내·차단 목록·음성 파서 어휘' 맥락에서만 허용:
      같은 줄에 아래 ALLOW_CTX 키워드(금지·접수·운반·의약품·PR_BANNED·GUARD_WORDS·차단)가 있을 때만 통과.
      맥락 키워드가 없는 '처방약' 은 FAIL (예: 물건 예시로 처방약을 드는 문구).
@@ -32,7 +32,7 @@ TARGETS = [
     "templates/terms.html",
     "static/lazy/faq_cs.html",
     "static/lazy/terms_core.html",
-    "static/app.v45189.js",
+    "static/app.v45190.js",
     "app.py",
 ]
 for _extra in ("static/lazy/faq_cs.html", "static/lazy/terms_core.html"):
@@ -159,7 +159,7 @@ def mask_notice_history(rel, text):
         nonlocal historic
         if not entry:
             return
-        if "v4.5.189" in title:
+        if "v4.5.190" in title:
             return  # 현재 판 공지 → 검사 대상 유지
         historic += 1
         for k in entry:

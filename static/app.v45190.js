@@ -32,7 +32,7 @@ if (el && el.parentNode === z) z.parentNode.insertBefore(el, z.nextSibling);
 })();
 /*@@PR147:SCRIPT:11:@@*/
 /* ═══════════════════════════════════════════════════════════════════════
-   v4.5.189 [ARCH-0] 단일 원본 — 요금·상한은 서버가 템플릿에 주입한 window.PR_POLICY(config/policy.json)만 읽습니다.
+   v4.5.190 [ARCH-0] 단일 원본 — 요금·상한은 서버가 템플릿에 주입한 window.PR_POLICY(config/policy.json)만 읽습니다.
    숫자를 여기에 다시 적지 말고 prPol182("키") 로만 읽으세요.
    ═══════════════════════════════════════════════════════════════════════ */
 function prPol182(k) {
@@ -52,7 +52,7 @@ var v = p - p * rate;
 return Math.max(0, Math.floor(v / 10 + 0.5) * 10);
 }
 window.v565Net = v565Net;
-/* v4.5.189 P0-10 — 번개픽 +800원은 '원금(price)'에서 뗀 11% 수수료 위에 더합니다. 원금 예: 8000 → 7120 + 800 = 7920 */
+/* v4.5.190 P0-10 — 번개픽 +800원은 '원금(price)'에서 뗀 11% 수수료 위에 더합니다. 원금 예: 8000 → 7120 + 800 = 7920 */
 function prFinalNet(c) {
 var isObj = !!(c && typeof c === "object");
 var price = isObj ? (Number(c.price) || 0) : (Number(c) || 0);
@@ -66,7 +66,7 @@ if (isObj && Number(c.flash)) bonus = Number(c.flash_bonus || fbonus) || fbonus;
 return Math.max(0, base + bonus);
 }
 window.prFinalNet = prFinalNet;
-/* v4.5.189 P0-10 — 요청자 부담 총액 단일 계산 = 심부름비(원금) + 안심이용료 500 − 쿠폰 + 번개픽 1,000 + 긴급 1,000
+/* v4.5.190 P0-10 — 요청자 부담 총액 단일 계산 = 심부름비(원금) + 안심이용료 500 − 쿠폰 + 번개픽 1,000 + 긴급 1,000
    · 번개픽·긴급 할증은 price 에 합산하지 않습니다(원금에서만 11% 차감).
    · [＋1,000원 올려 다시 알리기](boost_fee)·추가 팁(tip_extra)은 이미 price 에 합산돼 있어 다시 더하지 않습니다.
    · 긴급(urgent)은 등록 때 speed=urgent 로 고른 경우에만 price 밖에서 +1,000원. */
@@ -90,7 +90,7 @@ saved = Math.max(0, Math.min(safe, safe - (Number(c.client_fee) || 0) + (Number(
 return Math.max(0, price + safe - saved + extra);
 }
 window.prFinalClient = prFinalClient;
-window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.189");
+window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.190");
 window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
 /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -142,7 +142,7 @@ let addrTarget = "to";
 let honeyPrice = 7000;
 let selectedPhoto = "";
 let selectedDoorPhoto = "";
-/* v4.5.189 P1-4 — 기본 무게 단일 상수(1kg 이하) · 1·2·3단계 공용 예상 시간 함수(6.3km = 약 90분) */
+/* v4.5.190 P1-4 — 기본 무게 단일 상수(1kg 이하) · 1·2·3단계 공용 예상 시간 함수(6.3km = 약 90분) */
 const DEFAULT_WEIGHT_KG = 1;
 function estimatePickMinutes(distanceKm) {
 const km = Number(distanceKm) || 0;
@@ -867,9 +867,11 @@ selectedWeightKg = raw > 0 ? raw : 0;
 selectedWeight = selectedWeightKg ? `직접 입력 ${selectedWeightKg}kg` : "직접 입력";
 selectedWeightLabel = selectedWeight;
 weightMode = "direct";
-if (inp) inp.classList.toggle("invalid", !(selectedWeightKg > 0));
+/* v4.5.190 P1-3 — 안내 범위(0.5~5kg) 밖 0 < kg < 0.5 를 입력하면 오류를 숨기지 않고 표시한다(빈칸은 기존처럼 숨김) */
+const underMin190 = raw > 0 && raw < 0.5;
+if (inp) inp.classList.toggle("invalid", !(selectedWeightKg > 0) || underMin190);
 const err = document.getElementById("weight-err");
-if (err) err.classList.add("hidden");
+if (err) err.classList.toggle("hidden", !underMin190);
 try { prWalkLimitNote(); } catch (e) {}
 updateFeeGuide();
 try { if (typeof paintWizard79 === "function") paintWizard79(); } catch (e) {}
@@ -979,7 +981,7 @@ bumpAmount();
 updateFeeSummary();
 updateFeeGuide();
 }
-/* v4.5.189 P0-14 — 최소 심부름비: config/policy.json(거리 표 · 3km 초과 500m당 +500원)만 읽습니다.
+/* v4.5.190 P0-14 — 최소 심부름비: config/policy.json(거리 표 · 3km 초과 500m당 +500원)만 읽습니다.
    · 거리 배수(band)만 있을 때: 0~500m 3,400 / ~1km 3,500 / ~2km 4,000 / ~3km 5,000 / 3km+ 6,000
    · distM(실측 m)이 있으면 서버 distance_fee_for 와 같은 식: 3km 초과분 ceil((m-3000)/500) × 500원
    · 2인 이상·5kg 초과는 접수 자체가 막혀 있어(<=5kg·1명) 정상 흐름에서는 닿지 않는 안전 가드입니다. */
@@ -1133,7 +1135,7 @@ updateFeeGuide();
 computeNearPick();
 paintReqEta183(from, to);
 }
-/* v4.5.189 — 픽 올리기 화면 예상 소요 시간: 거리·이동수단(도보 등) 기준 참고 값 */
+/* v4.5.190 — 픽 올리기 화면 예상 소요 시간: 거리·이동수단(도보 등) 기준 참고 값 */
 function paintReqEta183(from, to) {
 var box = document.getElementById("req-eta183");
 if (!box) return;
@@ -1325,7 +1327,7 @@ b.setAttribute("aria-pressed", on ? "true" : "false");
 setText("deadline-preview", deadlineText);
 setText("deadline-state", none ? "시각 제한 없이 오늘 안" : "직접 입력 가능");
 refreshDoorpickDefault(false);
-/* v4.5.189 P0-5 — 오늘 HH:MM 마감이 이미 지난 시각이면 경고(음성·캡처 파서로 과거 시간이 들어온 경우 포함) */
+/* v4.5.190 P0-5 — 오늘 HH:MM 마감이 이미 지난 시각이면 경고(음성·캡처 파서로 과거 시간이 들어온 경우 포함) */
 try {
 if (touched && typeof window.prDeadlinePast185 === "function" && window.prDeadlinePast185(deadlineText)) {
 var nowD = new Date();
@@ -1770,7 +1772,7 @@ const neg = /^\s*-/.test(textRaw);
 const maxP = prMaxPrice182();
 let raw = Number(textRaw.replace(/[^0-9]/g, "")) || 0;
 let clamped = "";
-/* v4.5.189 P0-5 — 음수·상한 초과를 입력 즉시 0~100,000원으로 클램프하고 안내는 1건만 */
+/* v4.5.190 P0-5 — 음수·상한 초과를 입력 즉시 0~100,000원으로 클램프하고 안내는 1건만 */
 if (neg) { raw = 0; clamped = "0"; }
 if (raw > maxP) { raw = maxP; clamped = maxP.toLocaleString(); }
 if (clamped !== "") {
@@ -1996,6 +1998,12 @@ const box = document.getElementById("req-consent-box");
 const err = document.getElementById("req-consent-err");
 if (box) box.classList.remove("invalid");
 if (err) err.classList.add("hidden");
+/* v4.5.190 P1-1 — 4개 필수 확인 카드(고가품·안심이용료·필수동의 1·2)에 붙은 invalid 표시도 함께 해제 */
+try {
+["req-liab-box"].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.remove("invalid"); });
+var hv = document.querySelector("#w79-step3 .hv-check"); if (hv) hv.classList.remove("invalid");
+var fee = document.querySelector("#w79-step3 .v595-fee-check"); if (fee) fee.classList.remove("invalid");
+} catch (e) {}
 }
 function markPreset(sel, el) {
 document.querySelectorAll(sel + " .preset-btn, " + sel + " .quick-amt").forEach(b => b.classList.remove("active"));
@@ -2159,14 +2167,18 @@ return hits;
 }
 function v597Step2Blocked() {
 const hits = checkPurposeGuard();
-if (!hits.length) return false;
+/* v4.5.190 P1-2 — 수금·대납 표현("대신 결제" 등)도 금지 품목과 똑같이 2단계에서 막는다(3단계 통과 0) */
+const payHit = checkPayKeywords();
+if (!hits.length && !payHit) return false;
 const banned = hits.indexOf(PURPOSE_BANNED_LABEL) >= 0;
-const msg = banned
+const msg = (payHit && !hits.length)
+? `"${payHit}" 수금·대납 표현은 등록할 수 없어요 · 3단계로 넘어갈 수 없어요`
+: (banned
 ? "담배·주류·의약품 등 금지 품목은 맡길 수 없어요 · 다른 물건을 적어 주세요"
-: `${hits.join(" · ")} 내용은 등록할 수 없어요 · 3단계로 넘어갈 수 없어요`;
+: `${(hits.length ? hits : [payHit]).join(" · ")} 내용은 등록할 수 없어요 · 3단계로 넘어갈 수 없어요`);
 try { showToast(msg, "alert", 3200); } catch (e) {}
 try {
-const err = document.getElementById("purpose-guard-err");
+const err = document.getElementById((payHit && !hits.length) ? "pay-keyword-err" : "purpose-guard-err");
 if (err && err.scrollIntoView) err.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (e) {}
 try {
@@ -2215,7 +2227,7 @@ const input = document.getElementById("req-photo");
 if (input) { try { input.click(); } catch (e) {} }
 }
 async function submitRequest() {
-/* v4.5.189 P0-1 — 제출 핸들러 첫 줄에서 체크박스 4개 DOM checked 재검증(버튼 강제 활성화 우회 차단) */
+/* v4.5.190 P0-1 — 제출 핸들러 첫 줄에서 체크박스 4개 DOM checked 재검증(버튼 강제 활성화 우회 차단) */
 { var _req186ok = true;
   ["req-high-value", "req-prepaid", "req-liab-ok"].forEach(function (idc) { var elc = document.getElementById(idc); if (!elc || !elc.checked) _req186ok = false; });
   var _fee186 = document.querySelector("#w79-step3 .v595-fee-ok");
@@ -2235,6 +2247,15 @@ if (err) err.classList.remove("hidden");
 const inp = document.getElementById("req-weight-kg");
 if (inp && inp.focus) inp.focus();
       showToast("무게(kg)를 1kg 이상 입력해 주세요.", "alert");
+return;
+}
+/* v4.5.190 P1-3 — 0.5kg 미만은 안내 범위(0.5~5kg) 밖이라 제출도 막는다 */
+if (weightMode === "direct" && selectedWeightKg > 0 && selectedWeightKg < 0.5) {
+const werr190 = document.getElementById("weight-err");
+if (werr190) werr190.classList.remove("hidden");
+const winp190 = document.getElementById("req-weight-kg");
+if (winp190 && winp190.focus) winp190.focus();
+      showToast("무게는 0.5~5kg 사이로 적어 주세요.", "alert");
 return;
 }
 const hit = checkPayKeywords();
@@ -2378,7 +2399,7 @@ document.head.appendChild(s);
 setTimeout(function () { done(!!(window.PortOne && window.PortOne.requestPayment)); }, 8000);
 });
 }
-/* v4.5.189 P0-1 — Fail-Open 0건(2곳): 결제 모듈이 미설정이면 결제를 '성공'으로 통과시키지 않고
+/* v4.5.190 P0-1 — Fail-Open 0건(2곳): 결제 모듈이 미설정이면 결제를 '성공'으로 통과시키지 않고
    결제를 중단합니다(payment_unavailable · 토스트 안내). */
 async function prPortonePay(amount) {
 const cfg = await prPortoneConfig();
@@ -2443,7 +2464,7 @@ playPickDing();
 try {
 const payAmount = (typeof requestPayTotal === "function") ? requestPayTotal() : 0;
 const paid = await prPortonePay(payAmount);
-if (!paid || !paid.ok) return;   /* v4.5.189 P0-1 — fail-closed 결과(ok:false)면 결제·등록 중단 */
+if (!paid || !paid.ok) return;   /* v4.5.190 P0-1 — fail-closed 결과(ok:false)면 결제·등록 중단 */
 await postRequest(false, paid);
 } finally {
 busyBtn(payBtn, false);
@@ -2520,7 +2541,7 @@ deadline: (speedMode === "daylong" || speedMode === "tomorrow") ? deadlineText :
 living_type: selectedLiving || "",
 level_carry: selectedLevelCarry,
 photo: selectedPhoto || null,
-/* v4.5.189 P0-14 — 동의 하드코딩 제거: 화면 체크박스의 실제 값만 보냅니다 */
+/* v4.5.190 P0-14 — 동의 하드코딩 제거: 화면 체크박스의 실제 값만 보냅니다 */
 prepaid_ok: !!(document.getElementById("req-prepaid") && document.getElementById("req-prepaid").checked),
 high_value_ok: !!(document.getElementById("req-high-value") && document.getElementById("req-high-value").checked),
 liab_ok: !!(document.getElementById("req-liab-ok") && document.getElementById("req-liab-ok").checked),
@@ -2533,12 +2554,12 @@ vehicle_entry: siteVehicle,
 voice_input: !!window.__pickVoiceUsed,
 flash: !!flashPick,
 contact_mode: contactMode,
-/* v4.5.189 P0-14 — 방수 팁은 실제 체크박스 값만 (하드코딩 true 금지) */
+/* v4.5.190 P0-14 — 방수 팁은 실제 체크박스 값만 (하드코딩 true 금지) */
 waterproof: !!(document.getElementById("req-waterproof") && document.getElementById("req-waterproof").checked),
 pay_method: selectedPay,
 reserve_flex: window.__prReserve89 || "",
 coupon_id: (couponApplied && couponDiscountNow()) ? couponApplied.id : 0,
-/* v4.5.189 P0-13 — 결제 상태를 서버가 검증: 실결제면 payment_id · 미연동 베타(결제 없음)이면 beta_trial=true */
+/* v4.5.190 P0-13 — 결제 상태를 서버가 검증: 실결제면 payment_id · 미연동 베타(결제 없음)이면 beta_trial=true */
 payment_id: (payment && payment.payment_id) ? payment.payment_id : "",
 beta_trial: !!(payment && payment.trial)
 };
@@ -2915,13 +2936,15 @@ var c = ch.charCodeAt(0);
 if (c >= 0xAC00 && c <= 0xD7A3) { var jong = (c - 0xAC00) % 28; return (jong === 0 || jong === 8) ? "\ub85c" : "\uc73c\ub85c"; }
 return "\uc73c\ub85c";
 }
-/* v4.5.189 — 숫자·단위(m·km)·동 이름 뒤 '로/으로' 조사 정확히 (200m으로 · 1km으로 · 전체로) */
+/* v4.5.190 — 숫자·단위(m·km)·동 이름 뒤 '로/으로' 조사 정확히 (200m으로 · 1km으로 · 전체로) */
 function roSuffix189(label) {
 var s = String(label == null ? "" : label).trim();
 if (!s) return "로";
 var ch = s.charAt(s.length - 1);
 var code = ch.charCodeAt(0);
 if (code >= 0xAC00 && code <= 0xD7A3) { var jong = (code - 0xAC00) % 28; return (jong === 0 || jong === 8) ? "로" : "으로"; }
+/* v4.5.190 — m(미터)·km(킬로미터)로 끝나면 받침 없이 읽으므로 '로' (300m로 · 1km로) */
+if (/[Mm]$/.test(s)) return "로";
 if (/[A-Za-z0-9]/.test(ch)) return "으로";
 return "로";
 }
@@ -5490,7 +5513,7 @@ return Math.max(1, Math.round(base * t.factor));
 function timeLabel59(c) {
 return transitLabel() + " " + modeMin59(c) + "분";
 }
-/* v4.5.189 법무 — 예상 소요 시간은 거리·이동수단 기준 '참고' 값임을 함께 표시(공정위 기만 표시 방어) */
+/* v4.5.190 법무 — 예상 소요 시간은 거리·이동수단 기준 '참고' 값임을 함께 표시(공정위 기만 표시 방어) */
 function etaRef183(c) {
 try {
 var m = Number(modeMin59(c)) || 0;
@@ -5529,7 +5552,7 @@ return areaNameOf(text) || shortPlace(text) || "인근";
 }
 function fare59(price) {
 const fee = Math.max(0, Math.round(Number(price) || 0));
-/* v4.5.189 P1-11 — 10원 단위 반올림 후 수수료(3,400 → 370) · 370 + 3,030 = 3,400 */
+/* v4.5.190 P1-11 — 10원 단위 반올림 후 수수료(3,400 → 370) · 370 + 3,030 = 3,400 */
 const commission = fee - v565Net(fee);
 return { fee: fee, safe: 500, client: fee + 500, runner: v565Net(fee), platform: commission + 500 };
 }
@@ -5771,7 +5794,7 @@ listEl.innerHTML = skeletonCards(3);
 return;
 }
 const routeEmpty = currentFilter === "route";
-/* v4.5.189 P0-4 — 이미 전체(99999)인데 0건이면 [반경 넓혀 보기] 대신 [주소 다시 고르기] */
+/* v4.5.190 P0-4 — 이미 전체(99999)인데 0건이면 [반경 넓혀 보기] 대신 [주소 다시 고르기] */
 const fullEmpty185 = hr >= 99999;
 const fullActs185 = [{ label: "+ 첫 픽 올리기", on: "switchTab('request')", noArrow: true }, { label: "주소 다시 고르기", on: "openAddrFull('from')", noArrow: true }];
 if (pickMode59 === "real") {
@@ -6180,7 +6203,7 @@ to: { input: "req-to", sugg: "req-to-sugg", wrap: "req-to-detail-wrap", detail: 
 rfrom: { input: "route-in-from", sugg: "route-in-from-sugg", wrap: "route-in-from-detail-wrap", detail: "route-in-from-detail", confirmed: null, kind: "from" },
 rto: { input: "route-in-to", sugg: "route-in-to-sugg", wrap: "route-in-to-detail-wrap", detail: "route-in-to-detail", confirmed: null, kind: "to" },
 pf: { input: "pl-addr-pf", sugg: "pl-addr-pf-sugg", wrap: "pl-addr-pf-wrap", detail: null, confirmed: null, kind: "to" },
-/* v4.5.189 ③ — 기프트픽 받는 분 주소 전용 슬롯(일반 픽 올리기 #req-to 와 완전 분리) */
+/* v4.5.190 ③ — 기프트픽 받는 분 주소 전용 슬롯(일반 픽 올리기 #req-to 와 완전 분리) */
 gto: { input: "gp68-to", sugg: null, wrap: null, detail: null, confirmed: null, kind: "to" }
 };
 function addrMatches(q) {
@@ -6436,7 +6459,7 @@ el.classList.add("v120-hidden");
 document.body.classList.remove("addr-full-on");
 const inp = document.getElementById("addr-full-input");
 if (inp && inp.blur) { try { inp.blur(); } catch (e) {} }
-/* v4.5.189 P0-3 — 주소 시트를 닫기만 했는데 기프트픽에서 왔으면 시트로 되돌아갑니다 */
+/* v4.5.190 P0-3 — 주소 시트를 닫기만 했는데 기프트픽에서 왔으면 시트로 되돌아갑니다 */
 try {
 if (window.__gp68AddrPending) {
 setTimeout(function () {
@@ -6802,7 +6825,7 @@ if (cb) PR_ADDR_WAIT.push(cb);
 if (PR_ADDR_FAIL) return;
 if (PR_ADDR_WAIT._busy) return;
 PR_ADDR_WAIT._busy = true;
-fetch(PR_ADDR_URL + "?v=45189", { cache: "force-cache" })
+fetch(PR_ADDR_URL + "?v=45190", { cache: "force-cache" })
 .then(r => r.json())
 .then(doc => {
 const P = doc.p || [];
@@ -7244,7 +7267,7 @@ brandPulse();
 return;
 }
 if (which === "gto") {
-/* v4.5.189 ③ — 기프트픽 받는 분 주소는 #gp68-to 에만 넣고 일반 픽 올리기 1단계(#req-to·가격·미니지도)는 건드리지 않습니다 */
+/* v4.5.190 ③ — 기프트픽 받는 분 주소는 #gp68-to 에만 넣고 일반 픽 올리기 1단계(#req-to·가격·미니지도)는 건드리지 않습니다 */
 window.__gp68AddrPending = false;
 try { if (typeof gp68Sync === "function") gp68Sync(); } catch (eG1) {}
 try { if (typeof gp68Reopen185 === "function") gp68Reopen185(); } catch (eG2) {}
@@ -7358,7 +7381,7 @@ const box = document.getElementById("bank-tiles");
 if (!box) return;
 box.innerHTML = PAYOUT_BANKS.map(b =>
 `<button type="button" class="bank-tile${bankPick === b.n ? " on" : ""}" role="radio" aria-checked="${bankPick === b.n}" aria-label="${b.n} 계좌 연결" onclick="pickPayoutBank('${b.n}')">
-        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45189" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
+        <span class="bt-logo" aria-hidden="true"><img src="/static/banks/${b.f}?v=45190" alt="" width="30" height="30" decoding="async"></span><span class="bt-nm">${b.n}</span>
       </button>`).join("");
 const sel = document.getElementById("v165-bank-extra");
 const isExtra = PAYOUT_BANKS_MORE.some(b => b.n === bankPick);
@@ -8343,7 +8366,7 @@ listEl.innerHTML = `<div class="map-radius-empty v178-empty-near">
           <button type="button" onclick="widenBoundary()">반경 넓히기</button>
         </div>`;
 } else {
-/* v4.5.189 P0-16 — 중복 노란 P 사각 아이콘·부제 TMI 제거: 1줄 + 누를 수 있는 버튼 2개만 */
+/* v4.5.190 P0-16 — 중복 노란 P 사각 아이콘·부제 TMI 제거: 1줄 + 누를 수 있는 버튼 2개만 */
 listEl.innerHTML = `<div class="map-radius-empty v182-map-empty">
           <b>지금은 지도에 뜬 픽이 없어요</b>
           <div class="v182-map-empty-acts">
@@ -8794,7 +8817,7 @@ tickPriorityPass(); updateBenefitCards();
 }
 }
 function widenBoundary() {
-/* v4.5.189 P0-4 — 한 번에 한 단계만, setHomeRadius·renderCalls·토스트 딱 1회씩.
+/* v4.5.190 P0-4 — 한 번에 한 단계만, setHomeRadius·renderCalls·토스트 딱 1회씩.
    nextHome=99999(전체)이면 슬라이더 기본값이 라벨·반경을 2km 등으로 덮어쓰지 못하게 막습니다. */
 const hr = Number(homeRadius) || 300;
 const nextHome = hr < 1000 ? 1000 : (hr < 2000 ? 2000 : 99999);
@@ -9060,7 +9083,7 @@ return { past, now };
 }
 function actRowHtml(r) {
 const thumb = r.photo
-? `<img src="${esc(r.photo)}?v=45189" alt="전달 인증샷" loading="lazy" decoding="async">`
+? `<img src="${esc(r.photo)}?v=45190" alt="전달 인증샷" loading="lazy" decoding="async">`
 : `<svg class="duo" aria-hidden="true"><use href="#du-${r.role === "deliver" ? "package" : "arrive"}"/></svg>`;
 const amount = r.role === "deliver" ? Number(r.net || 0) : Number(r.price || 0);
 const amountLabel = r.role === "deliver" ? "실수령" : "결제";
@@ -9275,7 +9298,7 @@ el.innerHTML = rows.map(r =>
 }
 function requestPayout(instant) {
 const isInstant = instant === true;
-/* v4.5.189 P0-11 · L-7 — 1초 즉시 출금은 정식 오픈 전까지 보류(미운영) */
+/* v4.5.190 P0-11 · L-7 — 1초 즉시 출금은 정식 오픈 전까지 보류(미운영) */
 if (isInstant) { showToast("1초 즉시 출금은 정식 오픈 전까지 보류(미운영)예요 · 주 1회 무료 정산을 이용해 주세요", "alert", 2600); return; }
 const bal = Number(String((document.getElementById("pw-balance") || {}).textContent || "0").replace(/[^0-9]/g, "")) || 0;
 if (bal <= 0) { showToast("출금할 수익이 아직 없어요 · 픽을 마치면 쌓여요", "alert"); return; }
@@ -11482,16 +11505,19 @@ setText("block-count-label", `${(data.items || []).length}명`);
 } catch (e) { showToast("해제가 잠깐 끊겼어요.", "alert"); }
 }
 const NOTICE_ITEMS = [
-  { t: "v4.5.189 업데이트 · 지도 내 위치 버튼 복구 · 약관 문구 통일 · 기프트픽 주소 분리 · 오탈자 정리", d: "2026.12.28", n: true,
+  { t: "v4.5.190 업데이트 · 지도 줌 버튼 잘림 수정 · 동의 오류문·무게·대납어 정리", d: "2026.12.29", n: true,
+b: "1) 픽존 지도 왼쪽 +/− 확대·축소 버튼이 잘려 −를 누를 수 없던 문제를 고쳐 두 버튼을 나란히 온전히 누를 수 있게 했어요. 2) 픽 올리기 3단계에서 필수 확인 4가지를 다 체크하면 빨간 오류 문구가 바로 사라져요. 3) '대신 결제' 같은 수금·대납 표현은 2단계에서 바로 막고, 무게 0.5kg 미만도 안내 오류를 띄우고 다음으로 넘어가지 않아요. 4) '1km로·300m로'처럼 조사를 바로잡았어요.",
+k: ["지도 줌 버튼 잘림 수정", "동의 오류문 정리", "수금·대납 2단계 차단", "무게 0.5kg 미만 차단", "조사 정리"] },
+  { t: "v4.5.190 업데이트 · 지도 내 위치 버튼 복구 · 약관 문구 통일 · 기프트픽 주소 분리 · 오탈자 정리", d: "2026.12.28", n: false,
 b: "1) 지도 탭 우하단 '내 위치' 버튼이 화면 밖으로 밀려 누를 수 없던 문제를 고쳐 늘 보이고 눌리게 했어요. 2) 약관 요약과 AI 상담의 노쇼 주체·지연 보상·원터치 입력 9종 안내를 약관 전문과 같은 기준으로 통일했어요. 3) 기프트픽 받는 분 주소를 골라도 일반 픽 올리기 1단계 도착지가 덮이지 않고 따로 저장돼요. 4) 친구 초대 위에 로그인 창이 겹치던 문제, 창이 둘 열렸을 때 Escape 한 번에 하나만 닫히도록 고쳤어요. 로그인 빈 칸은 위에서부터 차례로 안내해요. 5) 안내 문구에서 내부 개발 용어를 덜고, 반경 안내 '200m으로' 같은 조사와 작은 지도 글씨를 다듬었어요.",
 k: ["내 위치 버튼 복구", "약관 문구 통일", "기프트픽 주소 분리", "창 겹침 0", "오탈자 정리"] },
-{ t: "v4.5.189 업데이트 · 홈 3버튼 통일 · 출발지 검색 정리 · 사진 바로 올리기 · 4중 방어막", d: "2026.12.28", n: false,
+{ t: "v4.5.190 업데이트 · 홈 3버튼 통일 · 출발지 검색 정리 · 사진 바로 올리기 · 4중 방어막", d: "2026.12.28", n: false,
 b: "1) 홈 경로 오른쪽 동네·현위치·뒤집기 버튼을 흰 바탕에 얇은 테두리의 같은 모양으로 맞추고, 현위치 아이콘을 확대해도 선명한 손그림으로 바꿨어요. 2) 무엇을 맡길까요? 시트의 군더더기 문구를 덜고, 사진 캡처로 올리기와 카톡·문자 캡처로 자동 채우기를 누르면 중간 화면 없이 바로 사진을 고를 수 있어요. 글로된 요청은 배너 아래 글 붙여넣기로 한 번에 넣어요. 3) 출발지 검색을 알약 모양 검색창, 집·회사·저장, 현재 동네·현위치, 최근 기록 순서로 정리하고 저장한 장소와 경로는 장소·경로 두 칸에서 편집해요. 4) 출발지와 도착지를 다 넣기 전에는 빈 지도 카드를 보여 주지 않고, 같은 동네가 겹쳐 보이던 표기와 정렬 바꿀 때 흔들리던 필터 줄을 고정했어요. 5) 로그인 화면에서 닉네임과 생년월일을 오갈 때 화면이 튀지 않게 고정했어요.",
 k: ["홈 3버튼 통일", "사진 바로 올리기", "출발지 검색 정리", "로그인 흔들림 0", "4중 방어막"] },
-  { t: "v4.5.189 업데이트 · P0 5건 해결 · 2컷·24시간 통일 · 결제 안전 차단 · E2E 방어막", d: "2026.12.27", n: false,
+  { t: "v4.5.190 업데이트 · P0 5건 해결 · 2컷·24시간 통일 · 결제 안전 차단 · E2E 방어막", d: "2026.12.27", n: false,
 b: "1) 주소를 고르면 화면이 홈으로 튕기던 문제와 3단계에서 로그인 모달이 2단계로 돌아가던 문제를 고쳤어요. 2) 기프트픽 받는 분 주소가 도착지 칸에 정상 입력되고, 바코드는 숫자만 들어가요. 3) 홈 '반경 넓혀 보기'가 전체까지 한 번에 넓어지고, 전체에서도 0건이면 [주소 다시 고르기]로 바뀌어요. 4) 금액은 0~100,000원으로 즉시 제한되고, 결제가 준비되지 않은 환경에서는 결제 없이 통과시키지 않아요. 5) 도어픽 증빙은 픽업 1컷 + 문 앞(호수 포함) 1컷 = 총 2컷, 자동 확정은 24시간으로 약관·챗봇·화면을 통일했어요.",
 k: ["뒤로가기 충돌 해결", "기프트픽 주소", "반경 전체", "금액 제한", "2컷·24시간 통일"] },
-  { t: "v4.5.189 업데이트 · 홈 배너 문구 · 매칭 대기 3D 가방 · 기프트픽·올리기 정리", d: "2026.12.27", n: false,
+  { t: "v4.5.190 업데이트 · 홈 배너 문구 · 매칭 대기 3D 가방 · 기프트픽·올리기 정리", d: "2026.12.27", n: false,
 b: "1) 홈 맨 위 배너를 '택배는 내일, 픽런은 오늘.'과 '동네 0~500m · 3,900원부터'로 바꾸고, 문구가 잘리거나 3D 그림과 겹치지 않게 다듬었어요. 2) 매칭 대기 중 남색 카드에 둥실둥실 움직이는 3D 노란 가방을 넣었어요. 3) 기프트픽에서 입력칸과 겹치던 쿠폰 종류 칩 4개를 덜어내고 '쿠폰·받는 분 정보' 카드로 정리했어요. 4) 픽 올리기 화면 맨 위의 임시저장·닫기 버튼을 한 줄로 나란히 정렬했어요.",
 k: ["홈 배너 문구", "3D 노란 가방", "기프트픽 정리", "닫기·임시저장 1줄"] },
   { t: "v4.5.182 업데이트 · 단일 원본·돈 누수 차단·초대 공유 수리·지도 빈 화면 정리", d: "2026.12.27", n: false,
@@ -12997,7 +13023,7 @@ else if (ch === "억") { section += num; total += (section || 1) * 100000000; se
 }
 return total + section + num;
 }
-/* v4.5.189 P0-1 — 금액 후보를 모두 모으고 '심부름비 범위(<= max_errand_price)'에 드는 금액만 심부름비로 잡습니다.
+/* v4.5.190 P0-1 — 금액 후보를 모두 모으고 '심부름비 범위(<= max_errand_price)'에 드는 금액만 심부름비로 잡습니다.
    '현금 50만원 봉투 3900원' → 50만원(물건값)은 건너뛰고 3900원을 채택(500,500원 생성 0건). */
 function prMoneyCands182(s) {
 const out = [];
@@ -13856,7 +13882,7 @@ pickSpeed(when.indexOf("지금") >= 0 ? "normal" : "daylong");
 }
 const v598given = !!(p.price_from_text && Number(p.price) > 0);
 if (p.price_invalid) {
-/* v4.5.189 P1 — 음수·0원 금액은 거부하고 기존 금액 값을 그대로 둡니다 */
+/* v4.5.190 P1 — 음수·0원 금액은 거부하고 기존 금액 값을 그대로 둡니다 */
 } else if (v598given) {
 selectedPrice = Math.max(0, Math.min(prMaxPrice182(), Math.round(Number(p.price) || 0)));
 } else {
@@ -13962,7 +13988,7 @@ parsed.from_loc = parsed.from_loc || local.from_loc;
 parsed.to_loc = parsed.to_loc || local.to_loc;
 parsed.item = parsed.item || local.item;
 }
-/* v4.5.189 P1 — 음수(-1000원)·0원 금액 차단: 토스트 1건 + 금액은 거부(기존 값 유지) */
+/* v4.5.190 P1 — 음수(-1000원)·0원 금액 차단: 토스트 1건 + 금액은 거부(기존 값 유지) */
 var badAmt183 = String(parsed.price_invalid || "");
 if (!badAmt183) { try { badAmt183 = (typeof window.prBadAmount183 === "function") ? window.prBadAmount183(text) : ""; } catch (e0) { badAmt183 = ""; } }
 if (badAmt183) {
@@ -14291,7 +14317,7 @@ saveBoundary(m);
 }
 async function saveBoundary(m) {
 try {
-const quietAtCall185 = !!window.__prQuietBoundary;   /* v4.5.189 P0-4 — 호출 시점 기준: 늦게 도착한 응답이 중복 토스트를 띄우지 않게 */
+const quietAtCall185 = !!window.__prQuietBoundary;   /* v4.5.190 P0-4 — 호출 시점 기준: 늦게 도착한 응답이 중복 토스트를 띄우지 않게 */
 const res = await fetch("api/boundary", {
 method: "POST", headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ radius_m: Number(m) || boundaryRadius, commute_from: myRoute.from, commute_to: myRoute.to })
@@ -14349,7 +14375,7 @@ if (res.ok && d.card) renderCardRow(d.card);
 }
 let inviteLink = "";
 let pendingInviteCode = "";
-/* v4.5.189 L-2 — 친구초대 보상 문구는 config/policy.json 단일 원본 */
+/* v4.5.190 L-2 — 친구초대 보상 문구는 config/policy.json 단일 원본 */
 const INVITE_REWARD_TEXT = (window.PR_POLICY && window.PR_POLICY.invite_reward_text) || "안심이용료 500원 무료 쿠폰 3매(총 1,500원)";
 function openInviteQuick() {
 if (!prLoggedIn69()) { try { openAuthModal(); } catch (e) {} return; }
@@ -14410,7 +14436,7 @@ copyText(inviteShareText());
     showToast("공유 문구를 복사했어요 · 메신저에 붙여넣기", "honey");
 }
 let kakaoSdk172 = null;
-/* v4.5.189 P0-15 — Kakao.init 에는 숫자 앱 ID가 아니라 서버가 내려준 실제 JavaScript 키(PR_KAKAO_KEY)를 넣습니다.
+/* v4.5.190 P0-15 — Kakao.init 에는 숫자 앱 ID가 아니라 서버가 내려준 실제 JavaScript 키(PR_KAKAO_KEY)를 넣습니다.
    키가 없으면 SDK 초기화를 시도하지 않고 false → 클립보드 복사/기본 공유 시트로 안전하게 폴백합니다. */
 function kakaoJsKey182() {
 try { return String(window.PR_KAKAO_KEY || "").trim(); } catch (e) { return ""; }
@@ -16634,7 +16660,7 @@ catch (e) { location.href = "/shop/qr?name=" + encodeURIComponent(name); }
 }
 if (document.addEventListener) document.addEventListener("keydown", function (ev) {
 if (ev.key !== "Escape" && ev.key !== "Esc") return;
-/* v4.5.189 ④ — Escape 1회 = 최상단 모달 1개만 닫힘. DOM 순서가 아니라 z-index 가 높은 것(같으면 뒤쪽)을 고릅니다. */
+/* v4.5.190 ④ — Escape 1회 = 최상단 모달 1개만 닫힘. DOM 순서가 아니라 z-index 가 높은 것(같으면 뒤쪽)을 고릅니다. */
 const open = Array.prototype.slice.call(document.querySelectorAll(".modal-backdrop:not(.hidden):not(.closing)"));
 if (!open.length) return;
 ev.preventDefault();
@@ -16770,7 +16796,7 @@ if (box) Array.prototype.slice.call(box.querySelectorAll(".gp68-chip")).forEach(
 gp68Sync();
 }
 function gp68Sync() {
-/* v4.5.189 P0-3 — 기프트픽도 심부름비 + 안심이용료 500원 = 총액을 분명히 */
+/* v4.5.190 P0-3 — 기프트픽도 심부름비 + 안심이용료 500원 = 총액을 분명히 */
 var gpFee = Number(GP68.price || 0);
 var gpTotal = gpFee + 500;
 var go = document.getElementById("gp68-go");
@@ -16799,7 +16825,7 @@ gp68Sync();
 } catch (e) {}
 }
 function gp68PickAddr() {
-/* v4.5.189 ③ — 받는 분 주소는 전용 슬롯(gto → #gp68-to)에서 고름: 일반 픽 올리기 1단계 도착지·가격·탭 상태를 건드리지 않음 */
+/* v4.5.190 ③ — 받는 분 주소는 전용 슬롯(gto → #gp68-to)에서 고름: 일반 픽 올리기 1단계 도착지·가격·탭 상태를 건드리지 않음 */
 try { window.__gp68AddrPending = true; } catch (e0) {}
 try { closeModal("giftpick-modal"); } catch (e) {}
     setTimeout(function () {
@@ -16826,7 +16852,7 @@ gp68Toast((_g172.pubPending && !_g172.pubConfirmed)
 return;
 }
 if (!_g172.coupon || !_g172.coupon.token) { gp68Toast("쿠폰·바코드 정보를 먼저 입력해 주세요", "alert"); try { window.gp172OpenCouponFlow(); } catch (e0) {} return; }
-/* v4.5.189 P0-3/P0-14 — 기프트픽도 필수 동의(체크박스) 없이는 제출 버튼이 막힙니다 */
+/* v4.5.190 P0-3/P0-14 — 기프트픽도 필수 동의(체크박스) 없이는 제출 버튼이 막힙니다 */
 var _cst182 = document.getElementById("gp182-consent");
 if (!_cst182 || !_cst182.checked) {
 var _cl = document.querySelector(".gp182-consent"); if (_cl) { _cl.classList.add("invalid"); if (_cl.scrollIntoView) { try { _cl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e1) {} } }
@@ -16835,7 +16861,7 @@ return;
 }
 var go = document.getElementById("gp68-go");
 if (go) { go.disabled = true; }
-/* v4.5.189 P0-13 — 기프트픽도 결제 fail-closed: 미설정 환경에선 결제 없이 통과(beta_trial) 불가 */
+/* v4.5.190 P0-13 — 기프트픽도 결제 fail-closed: 미설정 환경에선 결제 없이 통과(beta_trial) 불가 */
 var _gpPay185 = null;
 try { _gpPay185 = await prPortonePay((Number(GP68.price) || 4900) + 500); } catch (eGp185) { _gpPay185 = null; }
 if (!_gpPay185 || !_gpPay185.ok) { if (go) go.disabled = false; return; }
@@ -16852,13 +16878,13 @@ mode: "기프트픽(미개봉 안심 전달) · 픽런페이",
 price: Number(GP68.price) || 4900,
 urgent: false, people_needed: 1, near_m: 0, speed: "normal", deadline: "",
 living_type: "", level_carry: 0, photo: _g172.pubData || null, gift_token: _g172.coupon.token,
-/* v4.5.189 P0-14 — 하드코딩 제거: 기프트픽 시트에서 확인한 실제 값만 */
+/* v4.5.190 P0-14 — 하드코딩 제거: 기프트픽 시트에서 확인한 실제 값만 */
 prepaid_ok: !!(document.getElementById("gp182-consent") && document.getElementById("gp182-consent").checked),
 high_value_ok: !!(document.getElementById("gp182-consent") && document.getElementById("gp182-consent").checked),
 voice_input: false, flash: false, contact_mode: "",
 waterproof: !!(document.getElementById("gp68-envelope") && document.getElementById("gp68-envelope").checked),
 pay_method: "신용·체크카드",
-/* v4.5.189 P0-13 — 서버가 검증한 결제 ID만 전달(결제 없음 우회 0) */
+/* v4.5.190 P0-13 — 서버가 검증한 결제 ID만 전달(결제 없음 우회 0) */
 payment_id: (_gpPay185 && _gpPay185.payment_id) ? _gpPay185.payment_id : ""
 })
 });
@@ -17000,7 +17026,7 @@ oneTo.classList.toggle("is-empty", !set);
 }
 var one = document.getElementById("kr-one");
 if (one) one.setAttribute("aria-label", set ? "가는 길 바꾸기 · " + krFromText() + " → " + krToText() : "도착지 검색 · 출발지는 내 위치");
-/* v4.5.189 ⑦ — 홈 도착지 버튼 aria-label을 지금 도착지에 맞춰 동적으로 갱신 */
+/* v4.5.190 ⑦ — 홈 도착지 버튼 aria-label을 지금 도착지에 맞춰 동적으로 갱신 */
 try {
 var toLabel189 = set ? ("도착지 " + krToText() + " 바꾸기") : "도착지 검색";
 var kroTo189 = document.querySelector("#kr-one .kro-to");
@@ -17225,7 +17251,7 @@ function paintFavRoutes() {
 var row = document.getElementById("fav-route-row");
 if (!row) return;
 var html = '<button type="button" class="fr-chip" onclick="useHomeWorkRoute()"><svg class="ln-ic" aria-hidden="true"><use href="#ln-home"/></svg>집 → 회사</button>';
-/* v4.5.189 ⑧ 출발 === 도착(마전동 → 마전동) 중복 칩 필터링 + 같은 라벨 한 번만 */
+/* v4.5.190 ⑧ 출발 === 도착(마전동 → 마전동) 중복 칩 필터링 + 같은 라벨 한 번만 */
 var seen188 = { "집 → 회사": 1 };
 favRoutes.forEach(function (r, i) {
 if (!r || (!r.from && !r.to)) return;
@@ -17263,7 +17289,7 @@ function saveCurrentFavRoute() {
 var from = String((myRoute && myRoute.from) || "").trim();
 var to = String((myRoute && myRoute.to) || "").trim();
 if (!from || !to) { showToast("도착지를 먼저 정해 주세요", "alert"); return; }
-/* v4.5.189 ⑧ 출발 === 도착 동네는 저장 길로 중복 저장하지 않음 */
+/* v4.5.190 ⑧ 출발 === 도착 동네는 저장 길로 중복 저장하지 않음 */
 try { if (placeLabel(from) === placeLabel(to)) { showToast("출발·도착이 같은 동네예요 · 이 길은 저장하지 않아요", "fast"); return; } } catch (e) {}
 if (favRoutes.some(function (r) { return r && r.from === from && r.to === to; })) {
       showToast("이미 저장된 길이에요", "fast");
@@ -19017,7 +19043,7 @@ if (typeof loadMyPickgo === "function") loadMyPickgo();
 if (typeof window.authStartNick === "function") {
 var origStartNick = window.authStartNick;
 window.authStartNick = function () {
-/* v4.5.189 ④ — 빈 값 제출은 화면 위에서부터(닉네임 → 생년월일 → 약관 동의) 순서로 검증 */
+/* v4.5.190 ④ — 빈 값 제출은 화면 위에서부터(닉네임 → 생년월일 → 약관 동의) 순서로 검증 */
 var _nickEl189 = document.getElementById("auth-nick-visible");
 var _nickVal189 = String((_nickEl189 && _nickEl189.value) || "").trim();
 if (!_nickVal189) { toast("닉네임을 적어 주세요", "alert", 2600); try { if (_nickEl189) _nickEl189.focus(); } catch (eN189) {} return; }
@@ -21640,7 +21666,7 @@ return r;
 function boot70() {
 try {
 var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.189") + " · 캐시 pickrun-shell-v189";
+if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.190") + " · 캐시 pickrun-shell-v190";
     } catch (e) {}
 ensureRoute();
 try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -22123,7 +22149,7 @@ var badge = isRoad ? '<span class="af75-badge">도로명</span>'
 : (kindTxt && kindTxt !== "kakao" ? '<span class="af75-badge jibun">' + esc75(kindTxt) + '</span>'
 : '<span class="af75-badge jibun">지번</span>');
 var sub = road && road !== c.name ? badge + _hl182(road, q) : (kindTxt && kindTxt !== "kakao" ? badge : "");
-/* v4.5.189 P0-20 — 오른쪽 2줄(위 업종·도로명/지번 · 아래 거리) 우측 정렬 · 힘 빼기 #8B95A1 */
+/* v4.5.190 P0-20 — 오른쪽 2줄(위 업종·도로명/지번 · 아래 거리) 우측 정렬 · 힘 빼기 #8B95A1 */
 var meta = '<span class="af75-meta182"><em class="pr-meta-cat">' + esc75(badgeTxt) + '</em>' +
 (c.dist ? '<span class="pr-meta-dist">' + esc75(c.dist) + '</span>' : '') + '</span>';
 return '<div class="af75-row" role="option" tabindex="0" onclick="af75PickRow(' + i + ')">' +
@@ -23732,7 +23758,7 @@ function bindCallTab78() {
 }
 function bindFab78() {
 }
-/* v4.5.189 ⑤ 입력 화면 슬로건 제거 — 여백 확보(함수·문구 삭제) */
+/* v4.5.190 ⑤ 입력 화면 슬로건 제거 — 여백 확보(함수·문구 삭제) */
 function syncTrustRing78() {
 var v = $("my46-bat");
 var ring = $("my46-ring");
@@ -24456,6 +24482,14 @@ if (typeof window.v597Step2Blocked === "function" && window.v597Step2Blocked()) 
 if (typeof weightMode !== "undefined" && weightMode === "direct" && !(Number(selectedWeightKg) > 0)) {
 toast79("무게(kg)를 1kg 이상 입력해 주세요", "alert");
 try { var wk = $("req-weight-kg"); if (wk) { wk.scrollIntoView({ block: "center", behavior: "smooth" }); wk.focus({ preventScroll: true }); } } catch (e) {}
+return;
+}
+/* v4.5.190 P1-3 — 0.5kg 미만은 2단계 '다음'에서도 막고 안내 오류·포커스 복귀 */
+if (typeof weightMode !== "undefined" && weightMode === "direct" && Number(selectedWeightKg) > 0 && Number(selectedWeightKg) < 0.5) {
+toast79("무게는 0.5~5kg 사이로 적어 주세요", "alert");
+try { showToast("무게는 0.5~5kg 사이로 적어 주세요", "alert", 2600); } catch (e) {}
+try { var wer190 = $("weight-err"); if (wer190) wer190.classList.remove("hidden"); } catch (e) {}
+try { var wk190 = $("req-weight-kg"); if (wk190) { wk190.scrollIntoView({ block: "center", behavior: "smooth" }); wk190.focus({ preventScroll: true }); } } catch (e) {}
 return;
 }
 goStep79(3);
@@ -25625,7 +25659,7 @@ sp.parentNode.insertBefore(more, sp.nextSibling);
 var cb = $("req-prepaid");
 if (cb) cb.addEventListener("change", function () { try { paintWizard85(); } catch (e) {} });
 }
-var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45189", "네이버페이": "/static/banks/naverpay.svg?v=45189", "토스페이": "/static/banks/tosspay.svg?v=45189" };
+var PAY_LOGO85 = { "카카오페이": "/static/banks/kakaopay.svg?v=45190", "네이버페이": "/static/banks/naverpay.svg?v=45190", "토스페이": "/static/banks/tosspay.svg?v=45190" };
 function paintPayRow85() {
 var card = q("#w79-step3 #pp-card");
 if (!card) return;
@@ -25635,7 +25669,7 @@ try { sel = (typeof selectedPay !== "undefined") ? selectedPay : ""; } catch (e)
 if (nm && nm.textContent !== "카드 결제") nm.textContent = "카드 결제";
 if (sb && sb.textContent !== "정식 오픈 후 · 신용·체크카드 1종") sb.textContent = "정식 오픈 후 · 신용·체크카드 1종";
 var badge = card.querySelector(".pp-badge");
-var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45189";
+var src = PAY_LOGO85[sel] || "/static/logo.svg?v=45190";
 if (badge && badge.getAttribute("data-logo") !== src) {
 badge.setAttribute("data-logo", src);
 badge.innerHTML = '<img class="v85-paylogo" src="' + src + '" alt="">';
@@ -25673,7 +25707,7 @@ paintPayRow85();
 var go = $("req-bar-go");
 if (go && step === 3) {
 var cb = $("req-prepaid");
-/* v4.5.189 P0-1 — 3단계 필수 체크박스 4개 모두 checked 일 때만 enabled */
+/* v4.5.190 P0-1 — 3단계 필수 체크박스 4개 모두 checked 일 때만 enabled */
 var ok = (typeof window.allConsents186 === "function") ? window.allConsents186() : !!(cb && cb.checked);
 go.classList.toggle("off", !ok);
 go.setAttribute("aria-disabled", ok ? "false" : "true");
@@ -26069,9 +26103,9 @@ qa(".v53-payquick .v53-pq").forEach(function (b) {
 var k = b.getAttribute("data-pq");
 var mk = q(".pq-mark", b);
 if (!mk) return;
-var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45189"
-: k === "naverpay" ? "/static/banks/naverpay.svg?v=45189"
-: k === "tosspay" ? "/static/banks/tosspay.svg?v=45189" : "";
+var want = k === "kakaopay" ? "/static/banks/kakaopay.svg?v=45190"
+: k === "naverpay" ? "/static/banks/naverpay.svg?v=45190"
+: k === "tosspay" ? "/static/banks/tosspay.svg?v=45190" : "";
 if (want) {
 if (mk.getAttribute("data-logo") !== want) {
 mk.setAttribute("data-logo", want);
@@ -26086,7 +26120,7 @@ qa("#pp-list .pp-row").forEach(function (row) {
 var k = row.getAttribute("data-key");
 var ico = q(".pp-ico", row);
 if (!ico) return;
-var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45189") : "";
+var want = (k === "kakaopay" || k === "naverpay" || k === "tosspay") ? ("/static/banks/" + k + ".svg?v=45190") : "";
 if (!want) return;
 if (ico.getAttribute("data-logo") !== want) {
 ico.setAttribute("data-logo", want);
@@ -26097,8 +26131,8 @@ var pm = q("#pay-modal .pm-ico");
 var cur = $("pp-current-name");
 if (pm && cur) {
 var nm = cur.textContent.trim();
-var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45189", "네이버페이": "/static/banks/naverpay.svg?v=45189", "토스페이": "/static/banks/tosspay.svg?v=45189" };
-var src = map[nm] || "/static/logo.svg?v=45189";
+var map = { "카카오페이": "/static/banks/kakaopay.svg?v=45190", "네이버페이": "/static/banks/naverpay.svg?v=45190", "토스페이": "/static/banks/tosspay.svg?v=45190" };
+var src = map[nm] || "/static/logo.svg?v=45190";
 if (pm.getAttribute("data-logo") !== src) {
 pm.setAttribute("data-logo", src);
 pm.innerHTML = '<img class="payu-logo" src="' + src + '" alt="">';
@@ -27445,7 +27479,7 @@ if (go && step === 3) {
 var selP = 0; try { selP = Number(selectedPrice) || 0; } catch (e) {}
 var cb = $("req-prepaid"), cbB = $("req-liab-ok");
 var okConsent = (typeof window.allConsents186 === "function") ? window.allConsents186() : !!(cb && cb.checked && cbB && cbB.checked);
-var okMin = selP >= minNow;   /* v4.5.189 P0-5 — 금액 0원도 최소금액 미달로 보고 CTA 비활성 */
+var okMin = selP >= minNow;   /* v4.5.190 P0-5 — 금액 0원도 최소금액 미달로 보고 CTA 비활성 */
 var ok = okConsent && okMin;
 if (ok) { go.classList.remove("off"); go.setAttribute("aria-disabled", "false"); }
 else { go.classList.add("off"); go.setAttribute("aria-disabled", "true"); }
@@ -27462,9 +27496,9 @@ var txt = "";
 if (step === 3 && isOff) {
 var selP2 = 0; try { selP2 = Number(selectedPrice) || 0; } catch (e) {}
 var cb2 = $("req-prepaid"), cb2b = $("req-liab-ok");
-/* v4.5.189 P0-1 — 3단계 필수 체크박스 4개(고가품 · 안심이용료 · 필수 동의 ① · 필수 동의 ②)를 모두 체크해야 제출 가능 */
+/* v4.5.190 P0-1 — 3단계 필수 체크박스 4개(고가품 · 안심이용료 · 필수 동의 ① · 필수 동의 ②)를 모두 체크해야 제출 가능 */
 var consentOff = (typeof window.allConsents186 === "function") ? !window.allConsents186() : ((cb2 && cb2.type === "checkbox" && !cb2.checked) || (cb2b && !cb2b.checked));
-if (selP2 < minNow) txt = "최소 " + minNow.toLocaleString() + "원 이상이어야 픽을 올릴 수 있어요";   /* v4.5.189 P0-5 — 0원도 최소금액 안내 먼저, 그다음 동의 */
+if (selP2 < minNow) txt = "최소 " + minNow.toLocaleString() + "원 이상이어야 픽을 올릴 수 있어요";   /* v4.5.190 P0-5 — 0원도 최소금액 안내 먼저, 그다음 동의 */
 else if (consentOff) txt = "위 [필수 확인 4가지]를 체크하면 픽을 올릴 수 있어요";
 else txt = "지금은 결제할 수 없어요 · 아래 안내를 확인해 주세요";
 }
@@ -27791,8 +27825,8 @@ if (cb) cb();
 })
 .catch(function () { loadSt[key] = 0; if (cb) cb(); });
 }
-window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45189", $("terms-core"), cb); };
-window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45189", $("faq-list"), cb); };
+window.prLoadTerms89 = function (cb) { lazyHtml("terms", "/static/lazy/terms_core.html?v=45190", $("terms-core"), cb); };
+window.prLoadFaq89 = function (cb) { lazyHtml("faq", "/static/lazy/faq_cs.html?v=45190", $("faq-list"), cb); };
 function wrapGlobal(name, before) {
 try {
 var orig = window[name];
@@ -27918,7 +27952,7 @@ window.closeStart89();
 try { window.resetDraft89(); } catch (e) {}
     setTimeout(function () {
 try {
-/* v4.5.189 ⑨ 중간 시트 제거 — 한 번 누르면 바로 갤러리(사진 선택) */
+/* v4.5.190 ⑨ 중간 시트 제거 — 한 번 누르면 바로 갤러리(사진 선택) */
 if (typeof window.v188PickPhoto === "function") window.v188PickPhoto();
 else if (typeof window.v86OpenCapture === "function") window.v86OpenCapture();
 else if (typeof openScanPick === "function") openScanPick();
@@ -29072,7 +29106,7 @@ function hideBar91() { var b = $91("v591-confirm-bar"); if (b) b.classList.add("
 function clockSvg91() {
 return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.4V12l3.2 1.9"/></svg>';
 }
-/* v4.5.189 ④ 티맵식 홈 — 즐겨찾기 섹션·긴 설명·점선 추가/현위치 박스 제거. 최근 기록(편집)만 바로 아래. */
+/* v4.5.190 ④ 티맵식 홈 — 즐겨찾기 섹션·긴 설명·점선 추가/현위치 박스 제거. 최근 기록(편집)만 바로 아래. */
 window.v591PaintAddrHome = function () {
 var AF = afState91();
 var box = $91("af75-list");
@@ -29179,7 +29213,7 @@ try { window.af75Complete(); } catch (e) {}
 };
 window.v591AfChip = function (kind) {
 if (kind === "fav") {
-/* v4.5.189 ④ 저장 › — 홈의 점선 박스 대신 내 저장(장소·경로 2탭 + 편집) 화면으로 */
+/* v4.5.190 ④ 저장 › — 홈의 점선 박스 대신 내 저장(장소·경로 2탭 + 편집) 화면으로 */
 try { if (window.v188SavedOpen) window.v188SavedOpen("place"); } catch (e) {}
 return;
 }
@@ -29865,7 +29899,7 @@ area.innerHTML =
 '<div class="v594-wn-places"><div class="v594-wn-from">' + fromTxt + '</div><div class="v594-wn-to">' + toTxt + '</div></div>' +
 '<div class="v594-wn-price"><b>' + fmt94(total) + '원</b><span>안심결제</span></div>' +
 '</div>' +
-'<span class="v184-wn-bag" aria-hidden="true"><img class="v184-wait-bag" src="/static/waiting-bag-3d.webp?v=45189" alt="" width="64" height="64" decoding="async"></span>' +
+'<span class="v184-wn-bag" aria-hidden="true"><img class="v184-wait-bag" src="/static/waiting-bag-3d.webp?v=45190" alt="" width="64" height="64" decoding="async"></span>' +
 '</div>' +
 '<div class="v594-wn-sub"><span>매칭 전 취소는 <b>수수료 0원 · 전액 환불</b>이에요</span><button type="button" class="v594-wn-cancel" onclick="v594OpenCancel(\'' + esc94(c.id) + '\')">요청 취소</button></div>' +
 '</div>' +
@@ -30415,7 +30449,7 @@ return r >= 1000 ? ((r / 1000) + "km") : (r + "m");
 }
 function homeRadiusLabel94(r) { return r >= 1000 ? ((r / 1000) + "km") : (r + "m"); }
 function ensureMapMode94() {
-/* v4.5.189 — 지도 1줄 필터: HTML 의 [이동수단 ▾] 버튼(#m46-mode)을 그대로 쓰고 팝오버만 보장합니다. */
+/* v4.5.190 — 지도 1줄 필터: HTML 의 [이동수단 ▾] 버튼(#m46-mode)을 그대로 쓰고 팝오버만 보장합니다. */
 var b = $("m46-mode");
 if (!b) {
 var tabs = document.querySelector(".m46-tabs");
@@ -30496,7 +30530,7 @@ var b = $("m46-mode"); if (b) b.setAttribute("aria-expanded", "false");
 }
 }, true);
 function applyRadius94(r, opts) {
-/* v4.5.189 P0-4 — 전체(99999)는 지도 원(최대 2km)과 분리: homeRadius 는 99999 그대로, 라벨은 '전체' */
+/* v4.5.190 P0-4 — 전체(99999)는 지도 원(최대 2km)과 분리: homeRadius 는 99999 그대로, 라벨은 '전체' */
 var full185 = Number(r) >= 99999;
 r = full185 ? 2000 : Math.max(200, Math.min(5000, Math.round((Number(r) || 300) / 100) * 100));
 if (window.__v594InSync) return;
@@ -30547,7 +30581,7 @@ if (typeof _onBoundary94 === "function") {
 window.onBoundarySlider = function (v) {
 var r = _onBoundary94.apply(this, arguments);
 try {
-/* v4.5.189 P0-4 — 전체(99999)를 고른 뒤 슬라이더 기본값(2km 등)이 라벨·반경을 덮어쓰지 못하게 차단 */
+/* v4.5.190 P0-4 — 전체(99999)를 고른 뒤 슬라이더 기본값(2km 등)이 라벨·반경을 덮어쓰지 못하게 차단 */
 if (Number(window.homeRadius) >= 99999 || window.__prWidenFull185) {
 var mt0 = $("m46-radius-t"); if (mt0) mt0.textContent = "전체";
 var rl0 = $("kr-dd-radius-t"); if (rl0) rl0.textContent = "전체";
@@ -31012,7 +31046,7 @@ history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
 window.prPortonePay = async function (amount) {
 var cfg = null;
 try { cfg = (typeof prPortoneConfig === "function") ? await prPortoneConfig() : null; } catch (e) {}
-/* v4.5.189 P0-1 — Fail-Open 2곳 제거: 미설정이면 결제 완료로 처리하지 않고 중단 */
+/* v4.5.190 P0-1 — Fail-Open 2곳 제거: 미설정이면 결제 완료로 처리하지 않고 중단 */
 if (!cfg || !cfg.configured) {
       try { toast94("지금은 결제할 수 없어요. 잠시 후 다시 시도해 주세요.", "alert"); } catch (eT) {}
 return { ok: false, code: "payment_unavailable", message: "지금은 결제할 수 없어요. 잠시 후 다시 시도해 주세요." };
@@ -32038,7 +32072,7 @@ if (d && d > hr) continue;
 try { if (typeof walkReady === "function" && !walkReady(c)) continue; } catch (e) {}
 }
 near++;
-var net = Number(prFinalNet(c)) || 0; /* v4.5.189 P0-1 — 집계도 같은 최종 실수령 */
+var net = Number(prFinalNet(c)) || 0; /* v4.5.190 P0-1 — 집계도 같은 최종 실수령 */
 if (net > best) best = net;
 var onway = false;
 try { onway = !!(typeof routeIsSet === "function" && routeIsSet() && typeof routeMatch === "function" && routeMatch(c)); } catch (e) {}
@@ -34479,7 +34513,7 @@ reserveLabel: window.__prReserveLabel89 || ""
 } catch (e) { d.state = {}; }
 return d;
 }
-/* v4.5.189 P0-5 — 첫 진입 오발동 차단: 실제로 무언가 입력·선택했을 때만 초안으로 칩니다.
+/* v4.5.190 P0-5 — 첫 진입 오발동 차단: 실제로 무언가 입력·선택했을 때만 초안으로 칩니다.
    (기본값: selectedWeightKg 1 · selectedPrice 3400 · peopleNeeded 1 · speed normal 은 '입력'이 아닙니다) */
 function prDraftHasContent128(d) {
 d = d || prDraftSnapshot128();
@@ -34497,7 +34531,7 @@ return !!(String(d["req-from"] || "").trim() || String(d["req-to"] || "").trim()
 function prDraftSave128() {
 try {
 var d = prDraftSnapshot128();
-/* v4.5.189 P1 — 새로고침 직후 빈 입력칸이 저장된 초안을 지우지 않게: 사용자가 작성을 시작(armed)했거나 복원 중일 때만 비우기 */
+/* v4.5.190 P1 — 새로고침 직후 빈 입력칸이 저장된 초안을 지우지 않게: 사용자가 작성을 시작(armed)했거나 복원 중일 때만 비우기 */
 if (prDraftHasContent128(d)) { window.__prDraftArmed128 = true; localStorage.setItem(DRAFT_KEY128, JSON.stringify(d)); }
 else if (window.__prDraftArmed128 || window.__v128Restoring) localStorage.removeItem(DRAFT_KEY128);
     } catch (e) {}
@@ -34671,7 +34705,7 @@ setTimeout(boot128, 500);
 setTimeout(boot128, 1500);
 setTimeout(boot128, 3000);
 setInterval(function () { try { prEnsureKakaoBounds128(); } catch (e) {} try { prSyncZoomButtons128(); } catch (e) {} }, 1200);
-/* v4.5.189 P1 — 2단계 작성 중 새로고침 → 초안(pickrun_req_draft_v128) 자동 보존·복원 */
+/* v4.5.190 P1 — 2단계 작성 중 새로고침 → 초안(pickrun_req_draft_v128) 자동 보존·복원 */
 function prBootDraftRestore185() {
 try {
 var d = prDraftRead128();
@@ -38735,7 +38769,7 @@ function n160(v) { var x = Number(v); return isFinite(x) ? x : 0; }
 function byId(id) { return document.getElementById(id); }
 function myUid160() { try { return String(myUid || ""); } catch (e) { return ""; } }
 function calls160() { try { return allCalls || []; } catch (e) { return []; } }
-function seed160(c) { /* v4.5.189 P0-8 — 서버 demo 플래그 단일 기준 */ try { if (typeof window.isSeed77 === "function") return !!window.isSeed77(c); } catch (e) {} return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
+function seed160(c) { /* v4.5.190 P0-8 — 서버 demo 플래그 단일 기준 */ try { if (typeof window.isSeed77 === "function") return !!window.isSeed77(c); } catch (e) {} return !!c && String(c.id || "").indexOf("call_seed_") === 0; }
 function findCall160(id) {
 var want = String(id || "");
 if (!want) return null;
@@ -39694,7 +39728,7 @@ if (d) {
 if (h) h += ' <i class="v151-sep" aria-hidden="true">·</i> ';
 h += '<span class="v162-here">여기서</span> <b class="v162-dist">' + esc162(d) + '</b>';
 }
-/* v4.5.189 — 카드에 예상 약 N분(이동수단 기준 참고) 정직 표시. 홈 카드 228px 한 줄에 들어가도록 거리·시간만 표시(경로는 지도 목록·상세에 유지) */
+/* v4.5.190 — 카드에 예상 약 N분(이동수단 기준 참고) 정직 표시. 홈 카드 228px 한 줄에 들어가도록 거리·시간만 표시(경로는 지도 목록·상세에 유지) */
 var eta162 = "";
 try {
 var ce162 = findCall162(cardId162(card));
@@ -39940,7 +39974,7 @@ if (gpsDistanceM(f.lat, f.lng, a.lat, a.lng) < 70 || gpsDistanceM(f.lat, f.lng, 
     } catch (e) {}
 if (tab.classList.contains("v162-gps-near") !== near) tab.classList.toggle("v162-gps-near", near);
 }
-var MODE_ORDER162 = ["walk", "transit", "bike", "moto", "car"]; /* v4.5.189 — 지도 1줄 필터 [이동수단 ▾] 순서: 도보·대중교통·자전거·오토바이·자동차 */
+var MODE_ORDER162 = ["walk", "transit", "bike", "moto", "car"]; /* v4.5.190 — 지도 1줄 필터 [이동수단 ▾] 순서: 도보·대중교통·자전거·오토바이·자동차 */
 function reorderModePop162() {
 var pop = byId("m46-mode-pop");
 if (!pop) return;
@@ -40146,9 +40180,9 @@ if (window.PR_COLOR_TOKENS_163) window.PR_COLOR_TOKENS_164 = window.PR_COLOR_TOK
 document.documentElement.setAttribute("data-color-unity", "164");
   } catch (e) {}
 })();
-/* v4.5.189 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
+/* v4.5.190 — 탭 슬라이드업 복구 · 홈 픽 카드 배지 포인트 · 기프트픽 상태 등급 · 돈·환불 내역 ·
    정산 계좌 등록 모달 · 내 픽 알약 필터 · + 올리기 2단 카드 메뉴
-   · 색·배치는 app.v45189.css 끝의 v4.5.189 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
+   · 색·배치는 app.v45190.css 끝의 v4.5.190 블록 · 기존 승인 화면·기능·3단계 마법사는 그대로 유지 */
 (function () {
 "use strict";
 window.__v165 = true;
@@ -40213,7 +40247,7 @@ if (ev.key === "Escape") { try { window.v165ClosePlusMenu(); } catch (e) {} }
 });
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.189 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
+   v4.5.190 — 공식 은행 로고 10곳 · 홈 카드 글씨 선명 · 오류 감지·자동 검사 · 도착 범위와 지연 알림
    (기존 승인 화면·기능·흐름·60분 초과 지연 차감 규칙은 그대로 두고 이번 판의 확정 4건만 연결)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -40348,7 +40382,7 @@ window.__v166Sending = false;
 };
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.189 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
+   v4.5.190 — 실크 탭 모션 0.62s · 반경 버튼 화살표·정중앙 · 올리기 기준선·하단 여백 · 제목 좌우 여백
    (CSS 중심 판: 기존 승인 화면·기능·흐름은 그대로 두고, 바뀐 탭바 높이에 맞춰 탭 알약 위치만 다시 잡습니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -40364,8 +40398,8 @@ window.addEventListener("resize", function () { setTimeout(v167Pill, 80); });
   } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.189 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
-   (곡선·시간은 app.v45189.css 끝의 v4.5.189 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
+   v4.5.190 — 애플 iOS 실크 모션 (탭 전환 0.62s · 하단 알약 0.52s)
+   (곡선·시간은 app.v45190.css 끝의 v4.5.190 블록 · 알약이 도착한 뒤에만 젤리가 이어지도록 0.52초에 맞춥니다)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
 "use strict";
@@ -40378,7 +40412,7 @@ else { setTimeout(v168Pill, 60); setTimeout(v168Pill, 700); }
   } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.189 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
+   v4.5.190 — 홈 픽 카드 배지 무한 흔들림(DOM thrashing) 수정
    (v160·v161·v162·v85·v151·v595·v118 장식이 서로 지우고 다시 넣던 반복을 끊음 · 색·모션·배치 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -40387,7 +40421,7 @@ try { window.__v169 = true; } catch (e) {}
 try { document.documentElement.setAttribute("data-color-unity", "169"); } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.189 — 픽 상세 시트 스크롤 끊김 수정
+   v4.5.190 — 픽 상세 시트 스크롤 끊김 수정
    (bindSheetSwipe 가 .modal-sheet.scrollTop 대신 터치 지점에서 찾은 실제 스크롤 영역(#call-sheet-body 등)을 판정 ·
     스크롤이 내려가 있으면 닫기 드래그를 시작하지 않음 · 색·모션·배치·문구 100% 그대로)
    ═══════════════════════════════════════════════════════════════════ */
@@ -40397,7 +40431,7 @@ try { window.__v170 = true; } catch (e) {}
 try { document.documentElement.setAttribute("data-color-unity", "170"); } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.189 — 8대 디테일 개편
+   v4.5.190 — 8대 디테일 개편
    (알림 3단 선택 · 번개픽 배지 폭 · 무문구 12갈래 스피너 · 드롭다운 실크 모션 ·
     상세 마감·신뢰 아이콘 톤 · 탭 스르륵 · 실도로 경로 · 슬림 드롭업)
    ═══════════════════════════════════════════════════════════════════ */
@@ -40412,7 +40446,7 @@ try { window.__v172 = true; } catch (e) {}
 try { document.documentElement.setAttribute("data-color-unity", "172"); } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════
-   v4.5.189 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
+   v4.5.190 런타임 — ① 기프트픽 e쿠폰 4단계 등록 ② 지도 토스트 고정·중복 방지
    ③ 바텀 시트 종료 뒤 transform:none · will-change:auto ④ + 시트 열림 완료 정리
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -40560,7 +40594,7 @@ try { if (typeof buzz === "function") buzz(18); } catch (e) {}
 return;
 }
 if (!res || !res.ok) {
-/* v4.5.189 P0-6 — 자동 인식을 지원하지 않거나 확인하지 못한 브라우저: 무경고 통과 금지.
+/* v4.5.190 P0-6 — 자동 인식을 지원하지 않거나 확인하지 못한 브라우저: 무경고 통과 금지.
              사용자가 '바코드가 없는 앞면 사진임을 확인했어요'를 체크해야 대표 사진으로 등록됩니다. */
 G.pubPending = dataUrl;
 G.pubConfirmed = false;
@@ -40664,7 +40698,7 @@ var im = gid("gp172-cs-img"); if (im) im.removeAttribute("src");
 };
 window.gp172CouponSave = async function () {
 var bc = gid("gp172-barcode") || {};
-var code = String(bc.value || "").replace(/[^0-9]/g, "");   /* v4.5.189 P0-3 — 바코드는 숫자만 */
+var code = String(bc.value || "").replace(/[^0-9]/g, "");   /* v4.5.190 P0-3 — 바코드는 숫자만 */
 if (bc.value !== code) bc.value = code;
 if (code.length < 4) { gtoast("바코드 숫자를 입력해 주세요", "alert"); try { bc.focus(); } catch (e) {} return; }
 if (!G.photoData) { gtoast("바코드가 보이는 원본 사진 1장을 선택해 주세요", "alert"); try { window.gp172OpenCouponFlow(); } catch (e2) {} return; }
@@ -40948,7 +40982,7 @@ window[name] = w;
 wrapGuard178("pr82RunScanImage", function () { toastOnce178("ocr", "사진 글자 읽기를 잠시 멈췄어요 · 아래에 대화 내용을 붙여넣어 주세요"); });
 wrapGuard178("pr86RunScanImage", function () { toastOnce178("ocr", "사진 글자 읽기를 잠시 멈췄어요 · 아래에 대화 내용을 붙여넣어 주세요"); });
 wrapGuard178("openGiftpick", function () { toastOnce178("giftpick", "기프트픽을 잠시 멈췄어요 · 곧 다시 열게요"); });
-/* v4.5.189 — 지도 상단 이동수단 바(#m46-mode-bar) 제거: 이동수단은 하단 시트 1줄 필터의 [이동수단 ▾] 팝오버로 합쳤습니다. */
+/* v4.5.190 — 지도 상단 이동수단 바(#m46-mode-bar) 제거: 이동수단은 하단 시트 1줄 필터의 [이동수단 ▾] 팝오버로 합쳤습니다. */
 function syncHero178() {
 var card = $178("v85-map-card");
 if (!card) return;
@@ -41291,7 +41325,7 @@ var cs = getComputedStyle(e);
 if (cs.display === "none" || cs.visibility === "hidden") continue;
 var _n180ox = parseFloat(e.style.getPropertyValue("--pp-ox")) || 0, _n180oy = parseFloat(e.style.getPropertyValue("--pp-oy")) || 0;
 var ax = r.left + r.width / 2 - _n180ox;
-var ay = r.bottom - _n180oy;  /* v4.5.189 시그니처 물방울 핀 — 꼬리 끝(아래 중앙)이 경로 끝점 · 회피 이동분(--pp-ox/oy) 보정 */
+var ay = r.bottom - _n180oy;  /* v4.5.190 시그니처 물방울 핀 — 꼬리 끝(아래 중앙)이 경로 끝점 · 회피 이동분(--pp-ox/oy) 보정 */
 var d = Math.sqrt((ax - x) * (ax - x) + (ay - y) * (ay - y));
 if (d < bd) { bd = d; best = { x: ax, y: ay, l: r.left, t: r.top, r: r.right, b: r.bottom, w: Math.round(r.width), h: Math.round(r.height) }; }
 }
@@ -41391,7 +41425,7 @@ setInterval(tick178, 250);
 })();
 (function(){try{window.__v179=true;document.documentElement.setAttribute("data-color-unity", "179");}catch(e){}})();
 /* ══════════════════════════════════════════════════════════════════════════
-   v4.5.189 런타임 — ① placeLabel 단일 함수 ② 초대 게스트 열람 ③ SW 버전 일치
+   v4.5.190 런타임 — ① placeLabel 단일 함수 ② 초대 게스트 열람 ③ SW 버전 일치
    ④ 앱 내 문서 모달 ⑤ 뒤로 가기(← 버튼 · 엣지 스와이프 · popstate) ⑥ 히어로 반경 문구
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -41453,7 +41487,7 @@ var st = $("invite-status"); if (st) st.textContent = "게스트도 혜택은 �
 function inviteNeedLogin179() {
 if (inviteReady179()) return false;
 try { window.__prAfterAuth179 = "invite"; } catch (e) {}
-/* v4.5.189 ④ — 친구 초대 시트 위에 로그인 모달이 겹치지 않게 초대 시트를 먼저 닫습니다(로그인 후 자동으로 다시 열림) */
+/* v4.5.190 ④ — 친구 초대 시트 위에 로그인 모달이 겹치지 않게 초대 시트를 먼저 닫습니다(로그인 후 자동으로 다시 열림) */
 try { var _inv189 = document.getElementById("v180-inv"); if (_inv189) _inv189.classList.add("hidden"); } catch (eInv189) {}
 try { var _invOld189 = document.getElementById("invite-modal"); if (_invOld189) _invOld189.classList.add("hidden"); } catch (eInv189b) {}
 try { if (typeof window.openAuthModal === "function") window.openAuthModal(); } catch (e) {}
@@ -41564,7 +41598,7 @@ var doc = new DOMParser().parseFromString(html, "text/html");
 var main = doc.querySelector("main") || doc.body;
 if (body && main) body.innerHTML = main.innerHTML || "<p>문서를 불러오지 못했어요.</p>";
 if (body) {
-/* v4.5.189 — 인앱 약관 문서(a.pr-mail185)에 실제 mailto: 연결(DOMParser 로 넣은 앵커는 href="#" 그대로) */
+/* v4.5.190 — 인앱 약관 문서(a.pr-mail185)에 실제 mailto: 연결(DOMParser 로 넣은 앵커는 href="#" 그대로) */
 var _mails = body.querySelectorAll("a.pr-mail185");
 Array.prototype.forEach.call(_mails, function (a) {
 var u = a.getAttribute("data-u") || "pickrun.kr", d = a.getAttribute("data-d") || "gmail.com";
@@ -41586,7 +41620,7 @@ var href = a.getAttribute("href") || "";
 if (!/^\/(privacy|terms|policy\/)/.test(href)) return;
 ev.preventDefault(); ev.stopPropagation();
 var ttl = href === "/privacy" ? "개인정보처리방침" : (href === "/terms" ? "이용약관" : (href === "/policy/location" ? "위치기반서비스 이용약관" : "약관"));
-/* v4.5.189 P0-21 (실폰 987) — 다른 시트를 먼저 닫고 문서 시트를 최상단으로 */
+/* v4.5.190 P0-21 (실폰 987) — 다른 시트를 먼저 닫고 문서 시트를 최상단으로 */
 if (typeof window.prSwitchDoc182 === "function") window.prSwitchDoc182(href, ttl); else openDocModal179(href, ttl);
     } catch (e) {}
 }, true);
@@ -41621,7 +41655,7 @@ if (t.kind === "sub") { if (typeof window.backToMy === "function") window.backTo
 }
 window.prCloseTopOverlay179 = closeTopOverlay179;
 window.prTopOverlay179 = function () { var t = topOverlay179(); return t ? t.kind + ":" + (t.el && t.el.id || "") : ""; };
-/* v4.5.189 P0-1/P0-2 — 히스토리 가드 단일 소유자(prGuard185).
+/* v4.5.190 P0-1/P0-2 — 히스토리 가드 단일 소유자(prGuard185).
    v179(오버레이) ↔ v182(올리기 위저드)가 각자 320ms·380ms 인터벌과 popstate 를 굴리면서
    서로의 history.back() 을 사용자 뒤로가기로 오인해 주소 선택 직후 홈으로 튕기고,
    3단계 CTA → 로그인 모달이 2단계로 되돌아가던 충돌을 한 곳으로 합칩니다. */
@@ -41774,13 +41808,13 @@ return "동네 " + (hr >= 1000 ? (hr / 1000) + "km" : hr + "m");
 }
 var lastHero179 = "";
 function syncHeroText179() {
-/* v4.5.189 홈 히어로 문구 고정 — 제목 '택배는 내일, 픽런은 오늘.' · 부제 '동네 0~500m · 3,900원부터' (반경이 바뀌어도 그대로) */
+/* v4.5.190 홈 히어로 문구 고정 — 제목 '택배는 내일, 픽런은 오늘.' · 부제 '동네 0~500m · 3,900원부터' (반경이 바뀌어도 그대로) */
 var t = $("v179-hero-t");
 if (t && t.textContent !== "택배는 내일, 픽런은 오늘.") t.textContent = "택배는 내일, 픽런은 오늘.";
 var s = $("v179-hero-s");
 if (s && s.textContent !== "동네 0~500m · 3,900원부터") s.textContent = "동네 0~500m · 3,900원부터";
 }
-/* v4.5.189 P2-18 — 고정 문구라 500ms 상시 폴링 제거(1회만 실행) */
+/* v4.5.190 P2-18 — 고정 문구라 500ms 상시 폴링 제거(1회만 실행) */
 syncHeroText179();
 try { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncHeroText179); } catch (e) {}
 var SORT_LABEL179 = { near: "내 길 가까운순", pay: "금액 높은순", new: "최신순", light: "가벼운순" };
@@ -41819,8 +41853,8 @@ window.setTransit.__v179t = 1;
 try { window.__v179Boot = 1; } catch (e) {}
 })();
 
-/* v4.5.189 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
-/* v4.5.189 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
+/* v4.5.190 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
+/* v4.5.190 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
 (function () {
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -41855,7 +41889,7 @@ try { if (ev.target && ev.target.closest && ev.target.closest("#tab-center74, #p
 
 /* ── 2) 작성 화면 상단: 캡처 자동 채우기 + 임시저장 + 캡처 읽는 중 미니 팝업 ── */
 window.v180OpenCapture = function () {
-/* v4.5.189 ⑨ 카톡·문자 캡처로 자동 채우기 — 한 번 누르면 바로 갤러리(사진 선택) */
+/* v4.5.190 ⑨ 카톡·문자 캡처로 자동 채우기 — 한 번 누르면 바로 갤러리(사진 선택) */
 try { if (typeof window.v188PickPhoto === "function") window.v188PickPhoto(); else if (typeof window.openScanPick === "function") window.openScanPick(); else if (typeof window.v86OpenCapture === "function") window.v86OpenCapture(); } catch (e) {}
 };
 var capT = null, capStageT = null, capOn = false;
@@ -41945,7 +41979,7 @@ toast("초안을 임시저장했어요 · 이 기기에만 저장돼요", "honey
 window.v180DraftClear = function () { try { localStorage.removeItem("pickrun_draft_v180"); localStorage.removeItem("pickrun_req_draft_v128"); if (typeof window.prDraftClear128 === "function") window.prDraftClear128(); } catch (e) {} };
 
 /* 물건 러프 6칩 */
-var CHIP_W = { "작은 물건": 1, "박스·쇼핑백": 3, "서류·봉투": 1, "반찬·음식": 2, "깨짐·케이크": 2, "기타": 0 }; /* v4.5.189 P1-4 — 기본 무게 0.5kg 삭제(1kg 이하 통일) */
+var CHIP_W = { "작은 물건": 1, "박스·쇼핑백": 3, "서류·봉투": 1, "반찬·음식": 2, "깨짐·케이크": 2, "기타": 0 }; /* v4.5.190 P1-4 — 기본 무게 0.5kg 삭제(1kg 이하 통일) */
 window.v180PickChip = function (el) {
 try {
 var lab = el.getAttribute("data-l") || el.textContent.trim();
@@ -42719,7 +42753,7 @@ if (typeof loadInquiries === "function") loadInquiries();
 var orig = window.submitFromBar;
 if (typeof orig !== "function") return;
 window.submitFromBar = function () {
-/* v4.5.189 P0-1 긴급 수정 — 3단계(최종 제출)일 때만 동의 ②를 검사합니다. 1·2단계 '다음'은 그대로 통과. */
+/* v4.5.190 P0-1 긴급 수정 — 3단계(최종 제출)일 때만 동의 ②를 검사합니다. 1·2단계 '다음'은 그대로 통과. */
 var _stp182s = Number(window.__w79Step || 1);
 if (_stp182s === 3) {
 var c = $181("req-liab-ok");
@@ -42782,7 +42816,7 @@ window.__v181 = true;
 try { document.documentElement.setAttribute("data-v181", "1"); } catch (e) {}
 })();
 /* ═══════════════════════════════════════════════════════════════════════════
-   v4.5.189 — P0-3 동의 게이트 · P0-6 위치 토스트 · P0-7 경로/핀/반경 · P0-8 뒤로가기
+   v4.5.190 — P0-3 동의 게이트 · P0-6 위치 토스트 · P0-7 경로/핀/반경 · P0-8 뒤로가기
               · 지도 이동수단 칩 지도 상단 정리(스쿨님 실폰 986) · 지도 빈 상태 버튼
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -42791,7 +42825,7 @@ function $182(id) { return document.getElementById(id); }
 
 /* ① P0-3 — 3단계 필수 동의(① 물품 하자·사전 정산 / ② 운송 중 픽러너 귀책) 모두 체크해야 제출 버튼 활성 */
 function allConsents182() {
-/* v4.5.189 P0-1 — 고가품(#1) · 안심이용료(#2) · 필수 동의 ①(#3) · 필수 동의 ②(#4) 4개 전부 checked */
+/* v4.5.190 P0-1 — 고가품(#1) · 안심이용료(#2) · 필수 동의 ①(#3) · 필수 동의 ②(#4) 4개 전부 checked */
 var a = $182("req-prepaid"), b = $182("req-liab-ok"), h = $182("req-high-value");
 var f = document.querySelector("#w79-step3 .v595-fee-ok");
 return !!(a && a.checked && b && b.checked && h && h.checked && f && f.checked);
@@ -42802,11 +42836,13 @@ try { return Number(window.__w79Step || 1) === 3; } catch (e) { return false; }
 }
 function syncConsent182() {
 try {
+/* v4.5.190 P1-1 — 4개 모두 체크돼 ready가 되면 남아 있던 '필수 동의 항목이에요' 오류문 즉시 제거 */
+if (allConsents182()) { try { clearConsentError(); } catch (e0) {} }
 var go = $182("req-bar-go");
 if (go) {
 var vals = function (id) { var el = $182(id); return el ? String(el.value || "").trim() : ""; };
 var ready = !!(vals("req-from") && vals("req-to") && vals("req-item"));
-/* v4.5.189 P0-1 긴급 수정 — 동의 미체크로 버튼을 막는 것은 3단계에서만 (1·2단계 '다음'은 정상 통과) */
+/* v4.5.190 P0-1 긴급 수정 — 동의 미체크로 버튼을 막는 것은 3단계에서만 (1·2단계 '다음'은 정상 통과) */
 var needConsent = isStep3_182() && !allConsents182();
 if (needConsent || !ready) {
 go.classList.add("off");
@@ -42829,19 +42865,21 @@ var el = $182(id);
 if (el && !el.__v182c) {
 el.__v182c = 1;
 el.addEventListener("change", function () {
+try { if (typeof clearConsentError === "function") clearConsentError(); } catch (e0) {}
 syncConsent182();
 setTimeout(function () { try { if (typeof window.syncPriceReason87 === "function") window.syncPriceReason87(); } catch (e) {} }, 0);
 setTimeout(syncConsent182, 80);
 });
 }
 });
-/* v4.5.189 P0-1 — 동적으로 붙는 #2 안심이용료(.v595-fee-ok) 체크도 같은 게이트로 */
+/* v4.5.190 P0-1 — 동적으로 붙는 #2 안심이용료(.v595-fee-ok) 체크도 같은 게이트로 */
 if (!window.__v186feeBind) {
 window.__v186feeBind = true;
 document.addEventListener("change", function (ev) {
 try {
 var t = ev.target;
 if (!t || !t.classList || !t.classList.contains("v595-fee-ok")) return;
+try { if (typeof clearConsentError === "function") clearConsentError(); } catch (e0) {}
 syncConsent182();
 setTimeout(function () { try { if (typeof window.syncPriceReason87 === "function") window.syncPriceReason87(); } catch (e) {} }, 0);
 setTimeout(syncConsent182, 80);
@@ -42866,7 +42904,7 @@ window.syncPriceReason87 = wsp182;
 }
 } catch (e) {}
 function blockNoConsent182() {
-/* v4.5.189 P0-1 — 최종 제출(3단계)일 때만 검사합니다. 1·2단계 '다음'은 막지 않습니다.
+/* v4.5.190 P0-1 — 최종 제출(3단계)일 때만 검사합니다. 1·2단계 '다음'은 막지 않습니다.
    4개 중 하나라도 미체크면 제출하지 않고 같은 토스트를 표시합니다. */
 if (!isStep3_182()) return false;
 if (allConsents182()) return false;
@@ -42969,10 +43007,10 @@ try { var t = $182("tab-request"); return !!(t && !t.classList.contains("hidden"
 function reqStep182() {
 try { return Number(window.__w79Step) || 1; } catch (e) { return 1; }
 }
-/* v4.5.189 P0-1/P0-2 — v182 자체 popstate·380ms 인터벌 제거: 히스토리는 v179 의 syncHist185 한 곳이 소유.
+/* v4.5.190 P0-1/P0-2 — v182 자체 popstate·380ms 인터벌 제거: 히스토리는 v179 의 syncHist185 한 곳이 소유.
    (위저드 뒤로가기: 1단계 → 홈, 2·3단계 → 이전 단계 는 histGuardBack185 가 그대로 처리) */
 
-/* ⑤ v4.5.189 — 상단 이동수단 바 제거 · 하단 시트 1줄 필터(이동수단 ▾ + 반경)로 합침 */
+/* ⑤ v4.5.190 — 상단 이동수단 바 제거 · 하단 시트 1줄 필터(이동수단 ▾ + 반경)로 합침 */
 var mo182 = 0;
 try {
 var tm182 = $182("tab-map");
@@ -42986,7 +43024,7 @@ syncConsent182();
 window.__v182 = true;
 try { document.documentElement.setAttribute("data-v182", "1"); } catch (e) {}
 })();
-/* v4.5.189 P0-20 · 실폰 987/988 — 검색어 일치 하이라이트(.pr-q-hl) · 최근 검색 날짜(MM.DD) · 약관 시트 전환(뒤 시트 퉁퉁) 수정 */
+/* v4.5.190 P0-20 · 실폰 987/988 — 검색어 일치 하이라이트(.pr-q-hl) · 최근 검색 날짜(MM.DD) · 약관 시트 전환(뒤 시트 퉁퉁) 수정 */
 (function () {
 "use strict";
 function escH(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -43066,7 +43104,7 @@ window.prSwitchDoc182.__v182 = 1;
 try { document.documentElement.setAttribute("data-v182b", "1"); } catch (e) {}
 })();
 
-/* ⓪ v4.5.189 — HTML 경량 유지(전송 문서 ≤366KB): 새 안내·조건 마크업은 여기서 주입합니다 */
+/* ⓪ v4.5.190 — HTML 경량 유지(전송 문서 ≤366KB): 새 안내·조건 마크업은 여기서 주입합니다 */
 function inject183() {
 try {
 if (!$("del183-retention")) {
@@ -43102,7 +43140,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 setTimeout(inject183, 400);
 setTimeout(inject183, 1500);
 
-/* ═══ v4.5.189 — ① 이동수단 팝오버 순서(도보·대중교통·자전거·오토바이·자동차)
+/* ═══ v4.5.190 — ① 이동수단 팝오버 순서(도보·대중교통·자전거·오토바이·자동차)
    ② 음수(-1000원)·0원 금액 클라이언트 이중 차단 ③ 공동현관 비번 출입 권한 확인 1줄
    ④ 부팅 중복 GET(me/prefs · notifications · benefit/priority) 1회 병합 ═══ */
 (function () {
@@ -43236,7 +43274,7 @@ try { window.fetch = wf183; } catch (e) {}
 try { document.documentElement.setAttribute("data-v183", "1"); } catch (e) {}
 
 /* ═══════════════════════════════════════════════════════════════════════
-   v4.5.189 — ③ 로그인 키보드 고정 · ④ 출발지 검색 4줄 · ⑨ 사진 바로 갤러리 + 글 붙여넣기
+   v4.5.190 — ③ 로그인 키보드 고정 · ④ 출발지 검색 4줄 · ⑨ 사진 바로 갤러리 + 글 붙여넣기
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
 "use strict";
@@ -43612,7 +43650,7 @@ return { lock: m.classList.contains("v188-kblock"), h: m.style.getPropertyValue(
 };
 })();
 
-/* v4.5.189 ⑧ 정렬 버튼 폭 고정 — 가장 긴 라벨('내 길 가까운순') 폭을 측정해 --v188-sortw로 고정(정렬 변경 시 '가는 길만' 이동 0px) */
+/* v4.5.190 ⑧ 정렬 버튼 폭 고정 — 가장 긴 라벨('내 길 가까운순') 폭을 측정해 --v188-sortw로 고정(정렬 변경 시 '가는 길만' 이동 0px) */
 (function () {
 function v188MeasureSort() {
   try {

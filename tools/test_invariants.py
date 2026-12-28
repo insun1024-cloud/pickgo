@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.189 [ARCH-0] 돈·보안 불변식 자동 테스트 게이트.
+"""v4.5.190 [ARCH-0] 돈·보안 불변식 자동 테스트 게이트.
 
 실행: SENTRY_DSN="" python3 tools/test_invariants.py   (종료 코드 0 = 전 항목 PASS)
 
-검사 7종(브리프 ARCH-0) + v4.5.189 신규 회귀(약관→개인정보 시트 전환 987 · 검색어 하이라이트/최근 날짜/2줄 메타 988).
+검사 7종(브리프 ARCH-0) + v4.5.190 신규 회귀(약관→개인정보 시트 전환 987 · 검색어 하이라이트/최근 날짜/2줄 메타 988).
 임시 DATA_DIR · Flask 테스트 클라이언트로만 확인합니다(라이브·Sentry 무접촉).
 Playwright 가 있으면 실제 브라우저로 987·988 렌더까지 확인하고, 없으면 해당 2건은 SKIP 으로 표시합니다.
 """
@@ -26,7 +26,7 @@ os.environ["DATA_DIR"] = DATA_DIR
 os.environ["SENTRY_DSN"] = ""
 os.environ.pop("CLARITY_PROJECT_ID", None)
 os.environ.pop("PICKRUN_RATE_LIMIT", None)
-# v4.5.189 P0-1 — 로컬 불변식 검증에서만 '결제 없음 접수'(명시 beta_trial)를 허용(운영은 fail-closed 503)
+# v4.5.190 P0-1 — 로컬 불변식 검증에서만 '결제 없음 접수'(명시 beta_trial)를 허용(운영은 fail-closed 503)
 os.environ["PICKRUN_BETA_TRIAL_OK"] = "1"
 
 import app as pickrun  # noqa: E402
@@ -66,7 +66,7 @@ def _read(*parts):
 
 
 def main():
-    print("v4.5.189 불변식 게이트 — DATA_DIR:", DATA_DIR, flush=True)
+    print("v4.5.190 불변식 게이트 — DATA_DIR:", DATA_DIR, flush=True)
     c = client()
     c.get("/")
     c.post("/api/auth", json={"nickname": "불변식검증", "birthdate": "19900101"})
@@ -186,12 +186,12 @@ def main():
        (r_n.status_code, r_ok.status_code, own_uid))
 
     # ── (4) 결제 Fail-Open 0건 ──
-    js = _read("static", "app.v45189.js")
+    js = _read("static", "app.v45190.js")
     src_fo = re.findall(r"if\s*\([^)\n]*configured[^)\n]*\)\s*return\s+true", js)
     r_fo = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역", "item": "결제 없는 등록 시도",
                                       "price": 3400, "prepaid_ok": True, "high_value_ok": True})
     j_fo = r_fo.get_json() or {}
-    # v4.5.189 P0-1 — fail-closed 기본값 검증: 테스트 플래그를 잠시 빼고 PG 미설정 서버가 503으로 거절하는지 확인
+    # v4.5.190 P0-1 — fail-closed 기본값 검증: 테스트 플래그를 잠시 빼고 PG 미설정 서버가 503으로 거절하는지 확인
     _bt_flag = os.environ.pop("PICKRUN_BETA_TRIAL_OK", None)
     r_bt = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역", "item": "베타 명시 등록",
                                       "price": 3400, "prepaid_ok": True, "high_value_ok": True, "beta_trial": True})
@@ -240,13 +240,13 @@ def main():
 
     # ── (7) 잔존 금지 문구 0건 ──
     files = {"app.py": _read("app.py"), "index.html": idx_html, "terms.md": terms_md, "js": js,
-             "css": _read("static", "app.v45189.css"), "terms.html": _read("templates", "terms.html")}
+             "css": _read("static", "app.v45190.css"), "terms.html": _read("templates", "terms.html")}
     banned = ["전화 고객센터를 운영하지 않습니다", "국내 최저", "010-2715-3499", "픽고", 'Kakao.init("1687855")']
     hits = {w: [f for f, t in files.items() if w in t] for w in banned}
     hits = {w: v for w, v in hits.items() if v}
     ok("(7) 잔존 금지 문구 0건 — 전화 고객센터 미운영·국내 최저·개인번호·픽고·Kakao.init(1687855)", not hits, hits)
 
-    # ── (8) v4.5.189 신규 회귀 — 987 약관→개인정보 시트 전환 · 988 검색 하이라이트/최근 날짜/2줄 메타 · 986 칩 상단 · 983 지도 빈 상태 ──
+    # ── (8) v4.5.190 신규 회귀 — 987 약관→개인정보 시트 전환 · 988 검색 하이라이트/최근 날짜/2줄 메타 · 986 칩 상단 · 983 지도 빈 상태 ──
     css = files["css"]
     z_doc = re.search(r"#v179-doc-modal\s*\{[^}]*z-index:\s*(\d+)", css)
     z_terms = re.search(r"#terms-modal\s*\{[^}]*z-index:\s*(\d+)", css)
@@ -270,7 +270,7 @@ def main():
        and 'class="af75-meta182"' in js and "pr-meta-cat" in js and "pr-meta-dist" in js
        and ".af75-meta182" in css and "font-weight:400" in css.replace(" ", ""),
        "")
-    ok("(8-d) [986] v4.5.189 지도 1줄 필터 = [이동수단 ▾](#m46-mode) + [200m·300m·500m·1km·2km] 합체(상단 mode-bar 제거) · [983] 지도 빈 상태 = 1줄 + 반경/첫 픽 버튼(노란 P·TMI 제거)",
+    ok("(8-d) [986] v4.5.190 지도 1줄 필터 = [이동수단 ▾](#m46-mode) + [200m·300m·500m·1km·2km] 합체(상단 mode-bar 제거) · [983] 지도 빈 상태 = 1줄 + 반경/첫 픽 버튼(노란 P·TMI 제거)",
        "m46-filter-row" in idx_html and 'id="m46-mode"' in idx_html and "toggleMapModePop94()" in idx_html
        and "v182-mode-top" not in css and "placeModeBar182" not in js and "v178-mode-bar" not in css
        and "MODE_ORDER183" in js and "reorderModePop183" in js
@@ -290,7 +290,7 @@ def main():
     try:
         import quickjs
         ctx = quickjs.Context()
-        i0 = js.index("/* v4.5.189 P0-20 · 실폰 987/988")
+        i0 = js.index("/* v4.5.190 P0-20 · 실폰 987/988")
         i1 = js.index('setAttribute("data-v182b", "1")', i0)
         i1 = js.index("})();", i1) + 5
         ctx.eval('var window=this; var document={documentElement:{setAttribute:function(){}},querySelectorAll:function(){return[];}};'
@@ -382,47 +382,47 @@ def main():
             skip("(8-f) Playwright 실브라우저 987·988 렌더", exc)
 
 
-    # ── v4.5.189 2중 불변식 — 실폰 제보 9건의 원칙이 다시 깨지지 않는지 (소스 불변식) ──
+    # ── v4.5.190 2중 불변식 — 실폰 제보 9건의 원칙이 다시 깨지지 않는지 (소스 불변식) ──
     _root188 = HERE
     _html188 = open(os.path.join(_root188, "templates", "index.html"), encoding="utf-8").read()
-    _js188 = open(os.path.join(_root188, "static", "app.v45189.js"), encoding="utf-8").read()
-    _css188 = open(os.path.join(_root188, "static", "app.v45189.css"), encoding="utf-8").read()
+    _js188 = open(os.path.join(_root188, "static", "app.v45190.js"), encoding="utf-8").read()
+    _css188 = open(os.path.join(_root188, "static", "app.v45190.css"), encoding="utf-8").read()
     _pre188 = open(os.path.join(_root188, "tools", "preflight.sh"), encoding="utf-8").read()
     _lint188 = open(os.path.join(_root188, "tools", "playwright_ui_lint.py"), encoding="utf-8").read()
     _e2e188 = open(os.path.join(_root188, "tools", "playwright_e2e_flows.py"), encoding="utf-8").read()
     _gps_sym188 = _html188.split('id="du-gps"')[1].split("</symbol>")[0] if 'id="du-gps"' in _html188 else ""
-    ok("(9-a) [v4.5.189] GPS 손그림 SVG 불변식 — #du-gps 24×24 · vector-effect non-scaling-stroke 3곳 · 원+크로스헤어+중앙 도트",
+    ok("(9-a) [v4.5.190] GPS 손그림 SVG 불변식 — #du-gps 24×24 · vector-effect non-scaling-stroke 3곳 · 원+크로스헤어+중앙 도트",
        'id="du-gps" viewBox="0 0 24 24"' in _html188 and _gps_sym188.count("non-scaling-stroke") == 3
        and _gps_sym188.count("<circle") == 2 and "<path" in _gps_sym188, "")
-    ok("(9-b) [v4.5.189] 빈 가짜 지도 미노출 불변식 — #v85-rt-map.is-empty display:none + paintRouteMap85 is-empty 토글",
+    ok("(9-b) [v4.5.190] 빈 가짜 지도 미노출 불변식 — #v85-rt-map.is-empty display:none + paintRouteMap85 is-empty 토글",
        "#v85-rt-map.is-empty { display: none !important; }" in _css188
        and 'box.classList.add("is-empty")' in _js188 and 'box.classList.remove("is-empty")' in _js188, "")
     _s589 = _js188.split("window.v589StartScan = function () {")[1][:700] if "window.v589StartScan = function () {" in _js188 else ""
     _s180 = _js188.split("window.v180OpenCapture = function () {")[1][:420] if "window.v180OpenCapture = function () {" in _js188 else ""
-    ok("(9-c) [v4.5.189] 사진 1탭 갤러리 불변식 — 두 진입점 모두 v188PickPhoto 직접 호출 · 중간 시트 경유 0 · 글 붙여넣기 시트 분리",
+    ok("(9-c) [v4.5.190] 사진 1탭 갤러리 불변식 — 두 진입점 모두 v188PickPhoto 직접 호출 · 중간 시트 경유 0 · 글 붙여넣기 시트 분리",
        "v188PickPhoto" in _s589 and "v188PickPhoto" in _s180 and "openScanPick" not in _s180.split("v188PickPhoto")[0]
        and 'id="v188-photo-input"' in _html188 and 'id="v188-paste"' in _html188 and 'id="v188-paste-btn"' in _html188
        and "예: 구래역에서 마전역까지 케이크 5,000원" in _html188, "")
-    ok("(9-d) [v4.5.189] 이중 강조 배너 0 불변식 — .v180-cap-top 흰 바탕 + 1px #E5E8EB · 옛 #FFF7D6/1.5px #0F1E3C 규칙 0 · 슬로건 0",
+    ok("(9-d) [v4.5.190] 이중 강조 배너 0 불변식 — .v180-cap-top 흰 바탕 + 1px #E5E8EB · 옛 #FFF7D6/1.5px #0F1E3C 규칙 0 · 슬로건 0",
        "border:1.5px solid #0F1E3C;border-radius:14px;background:#FFF7D6" not in _css188
        and "border:1px solid #E5E8EB;border-radius:14px;background:#FFFFFF" in _css188
        and "가는 길에 이웃 물건 하나" not in _html188 and "가는 길에 이웃 물건 하나" not in _js188
        and "function slogan78()" not in _js188, "")
-    ok("(9-e) [v4.5.189] 로그인 시트 키보드 고정 불변식 — v188-kblock 위 고정 + --v188-auth-h 잠금(줄어듦만 추종) + 입력 16px",
+    ok("(9-e) [v4.5.190] 로그인 시트 키보드 고정 불변식 — v188-kblock 위 고정 + --v188-auth-h 잠금(줄어듦만 추종) + 입력 16px",
        "v188-kblock" in _css188 and "v188-kblock" in _js188 and "--v188-auth-h" in _css188 and "--v188-auth-h" in _js188
        and "authLockApply188" in _js188 and "#auth-modal #auth-nick-visible," in _css188
        and "font-size: 16px !important;" in _css188.split("#auth-modal #auth-nick-visible,")[1][:160], "")
-    ok("(9-f) [v4.5.189] 정렬 0px·드롭다운 불변식 — --v188-sortw 폭 고정 + v188MeasureSort · #sort-pop 1px #E5E8EB 테두리",
+    ok("(9-f) [v4.5.190] 정렬 0px·드롭다운 불변식 — --v188-sortw 폭 고정 + v188MeasureSort · #sort-pop 1px #E5E8EB 테두리",
        "--v188-sortw" in _css188 and "--v188-sortw" in _js188 and "function v188MeasureSort()" in _js188
        and "border: 1px solid #E5E8EB !important;" in _css188.split(".sort-pop {")[-1][:400] if ".sort-pop {" in _css188 else False, "")
-    ok("(9-g) [v4.5.189] 출발지 검색 4줄 불변식 — 알약 검색바 · 집·회사·저장 › · 현재 동네|현위치 · 최근 기록(편집) · 내 저장(장소·경로 2탭) · 옛 점선 박스 0",
+    ok("(9-g) [v4.5.190] 출발지 검색 4줄 불변식 — 알약 검색바 · 집·회사·저장 › · 현재 동네|현위치 · 최근 기록(편집) · 내 저장(장소·경로 2탭) · 옛 점선 박스 0",
        'class="af75-search v188-pill"' in _html188 and 'id="af75-s-saved"' in _html188 and 'v188-af-here' in _html188
        and 'use href="#du-gps"' in _html188.split("v188-af-here")[1][:200]
        and "af75-now" not in _html188 and "af75-dong-row" not in _html188
        and "+ 즐겨찾기 추가" not in _html188 and "+ 즐겨찾기 추가" not in _js188
        and "별명을 붙여 저장해 두면" not in _html188 and "별명을 붙여 저장해 두면" not in _js188
        and 'id="v188-saved-tab-place"' in _html188 and 'id="v188-saved-tab-route"' in _html188, "")
-    ok("(9-h) [v4.5.189] 0~4중 방어막 등록 불변식 — preflight 0중 감사 · ui_lint v188 규칙 · e2e [13-] · 정적 가드 · 감사 도구",
+    ok("(9-h) [v4.5.190] 0~4중 방어막 등록 불변식 — preflight 0중 감사 · ui_lint v188 규칙 · e2e [13-] · 정적 가드 · 감사 도구",
        'run_step "test_dead_overlap_audit"' in _pre188 and "run_v188_rules" in _lint188 and "run_toggle_overlap_rules" in _lint188
        and "[13-d]" in _e2e188 and "[13-h]" in _e2e188
        and os.path.exists(os.path.join(_root188, "tools", "test_dead_overlap_audit.py"))
