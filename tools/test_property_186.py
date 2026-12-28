@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.186 — 결정론적 전수 조합 속성 테스트 (P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한).
+"""v4.5.187 — 결정론적 전수 조합 속성 테스트 (P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한).
 
 외부 서버·브라우저 없이 저장소 소스만으로 실행됩니다. preflight.sh 에서 smoke_test 앞뒤로
 영구 실행되어, 다음 세 가지 속성이 깨지면 배포를 막습니다.
@@ -18,7 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-JS_PATH = os.path.join(ROOT, "static", "app.v45186.js")
+JS_PATH = os.path.join(ROOT, "static", "app.v45187.js")
 HTML_PATH = os.path.join(ROOT, "templates", "index.html")
 POLICY_PATH = os.path.join(ROOT, "config", "policy.json")
 TERMS_PATH = os.path.join(ROOT, "terms.md")
@@ -153,7 +153,7 @@ function clamp186(textRaw) {
     if fails:
         print("속성 테스트 실패 %d건: %s" % (len(fails), fails))
         return 1
-    print("v4.5.186 속성 테스트 전체 통과 (%d건 PASS)" % passed)
+    print("v4.5.187 속성 테스트 전체 통과 (%d건 PASS)" % passed)
     return 0
 
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.186 — E2E 방어막 (영구 · 배포 차단 게이트).
+"""v4.5.187 — E2E 방어막 (영구 · 배포 차단 게이트).
 
 매 배포마다 preflight.sh 가 자동 실행하고, 1건이라도 실패하면 배포를 막습니다.
 실제 화면(390×844 · Playwright)에서 사용자의 핵심 동선과 지난 P0 버그를 그대로 따라갑니다.
@@ -37,8 +37,9 @@ for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace
     if os.path.isdir(_libdir) and _libdir not in os.environ.get("LD_LIBRARY_PATH", ""):
         os.environ["LD_LIBRARY_PATH"] = _libdir + ":" + os.environ.get("LD_LIBRARY_PATH", "")
 
-APP_JS = "app.v45186.js"
-APP_CSS = "app.v45186.css"
+APP_JS = "app.v45187.js"
+APP_CSS = "app.v45187.css"
+APP_CSS_TEXT = open(os.path.join(REPO, "static", APP_CSS), encoding="utf-8").read()
 
 INIT = """
 (function () {
@@ -228,13 +229,13 @@ def run_checks(p, base):
     ok("[10-d] 정책 3페이지 공식 이메일 앵커(pr-mail185) — 주소 분리 렌더로 Cloudflare 난독화 회피",
        all(('class="pr-mail185"' in h and 'data-u="pickrun.kr"' in h and 'data-d="gmail.com"' in h and 'pickrun.kr<span>@</span>gmail.com' in h) for h in (terms_html, priv_html, loc_html))
        and "pickrun.kr<span>@</span>gmail.com" in loc_html)
-    ok("[10-e] /policy/location 사업자 정보 + 위치기반서비스사업 접수 완료(최종 수리 대기) 고지",
-       all(k in loc_txt for k in ("픽런(PickRun)", "신인선", "654-05-03925", "070-8983-9553", "위치기반서비스사업 신고", "2026-12-22 민원 접수 완료 · 최종 수리 대기"))
-       and "인천" in loc_txt)
+    ok("[10-e] /policy/location 사업자 정보 + 위치기반서비스사업 신고 완료 고지",
+       all(k in loc_txt for k in ("픽런(PickRun)", "신인선", "654-05-03925", "070-8983-9553", "위치기반서비스사업 신고", "2026-12-24 신고 완료 (민원 2026-1721000-0464561)"))
+       and "인천" in loc_txt and "최종 수리 대기" not in loc_txt)
     ok("[10-f] 로그인 모달 고지 — 실제 저장(Render)·Cloudflare·Sentry·Microsoft Clarity 4곳·PASS·/privacy 링크",
        all(k in idx_txt for k in ("서비스 서버(Render)", "Cloudflare", "Sentry", "Microsoft Clarity", "본인인증(PASS)", "저장 구조는"))
        and "개인정보처리방침</a>" in index_html)
-    # v4.5.186 P1-5 — /terms/history 200 + noindex + /terms 본문 ≤40,000자 · 이력 링크 1개
+    # v4.5.187 P1-5 — /terms/history 200 + noindex + /terms 본문 ≤40,000자 · 이력 링크 1개
     hist_code, hist_html = 0, ""
     try:
         _hreq = urllib.request.Request(base + "/terms/history", headers={"User-Agent": UA185, "Cache-Control": "no-cache", "Accept-Encoding": "identity"})
@@ -256,8 +257,16 @@ def run_checks(p, base):
        {"hist": hist_code, "terms_len": len(terms_page_txt), "1컷": terms_page_txt.count("1컷"), "2컷": terms_page_txt.count("2컷"), "050": terms_page_txt.count("050")})
     ok("[10-i] /privacy 드림빌 주소 + 1컷 2/2컷 2/050 1 · 사업자정보 모달 위치기반서비스 접수 완료 문구 · openModal( 0건·openBizInfo() 1건",
        "드림빌" in priv_txt and priv_txt.count("1컷") == 2 and priv_txt.count("2컷") == 2 and priv_txt.count("050") == 1
-       and "2026-12-22 민원 접수 완료 · 최종 수리 대기" in index_html
+       and "2026-12-24 신고 완료 (민원 2026-1721000-0464561)" in index_html
+       and "최종 수리 대기" not in index_html and "민원 접수 완료" not in index_html
        and "openModal(" not in index_html and 'onclick="openBizInfo()"' in index_html)
+    _poljson = json.load(open(os.path.join(REPO, "config", "policy.json"), encoding="utf-8"))
+    ok("[10-j] LBS 신고 완료 문구 일관성 4곳 — 약관(/terms) · /policy/location · 사업자정보 모달(index) · config/policy.json",
+       all("2026-12-24 신고 완료 (민원 2026-1721000-0464561)" in x for x in (terms_html, loc_html, index_html))
+       and _poljson.get("lbs_report_text") == "2026-12-24 신고 완료 (민원 2026-1721000-0464561)"
+       and _poljson.get("lbs_report_no") == "2026-1721000-0464561" and _poljson.get("lbs_report_date") == "2026-12-24"
+       and all("최종 수리 대기" not in x for x in (terms_html, loc_html, index_html)),
+       {"policy": _poljson.get("lbs_report_text")})
 
     # ───────────────────────── 브라우저 동선 ─────────────────────────
     br, pg, errs = open_home(p, base)
@@ -371,7 +380,7 @@ def run_checks(p, base):
     ok("[3-e] 유효 금액 + 동의 전 — CTA 비활성 · '필수 확인 4가지' 안내",
        sc3["sel"] == 10000 and sc3["goOff"] and "필수 확인 4가지" in sc3["paywhy"], sc3)
 
-    # ── P0-1 (v4.5.186) 3단계 체크박스 4개(#1 고가품 · #2 안심이용료 · #3 필수 동의 ① · #4 필수 동의 ②) 4/4 게이트 ──
+    # ── P0-1 (v4.5.187) 3단계 체크박스 4개(#1 고가품 · #2 안심이용료 · #3 필수 동의 ① · #4 필수 동의 ②) 4/4 게이트 ──
     p01_boxes = pg.evaluate("""() => {
       const q = (s) => document.querySelector(s);
       return {
@@ -440,7 +449,7 @@ def run_checks(p, base):
     ok("[2-b] P0-2(c) 3단계 CTA(게스트) → auth-modal 표시 · window.__w79Step === 3 · 요청 탭 유지",
        sc5["auth"] and sc5["step"] == 3 and sc5["tabReq"] and sc5["sel"] == 10000, sc5)
 
-    # v4.5.186 P1 QA — 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림(openModal 미정의 오류 0)
+    # v4.5.187 P1 QA — 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림(openModal 미정의 오류 0)
     pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} try { switchTab('mypickgo'); } catch (e) {} }")
     pg.wait_for_timeout(900)
     biz_clicked = False
@@ -454,11 +463,12 @@ def run_checks(p, base):
         pass
     pg.wait_for_timeout(500)
     biz_state = pg.evaluate("""() => { const m = document.getElementById('biz-modal'); return { open: !!m && !m.classList.contains('hidden'), txt: m ? (m.innerText || '').replace(/\s+/g, ' ').slice(0, 500) : '', errs: (window.__bizErr || '') }; }""")
-    ok("[P1-6] 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림 · '2026-12-22 민원 접수 완료 · 최종 수리 대기' · openModal is not defined 0",
-       biz_clicked and biz_state["open"] and "2026-12-22 민원 접수 완료 · 최종 수리 대기" in biz_state["txt"]
+    ok("[P1-6] 내 정보 푸터 [사업자정보확인] 클릭 → openBizInfo() · 모달 열림 · '2026-12-24 신고 완료 (민원 2026-1721000-0464561)' · openModal is not defined 0",
+       biz_clicked and biz_state["open"] and "2026-12-24 신고 완료 (민원 2026-1721000-0464561)" in biz_state["txt"]
+       and "최종 수리 대기" not in biz_state["txt"]
        and not any("openModal is not defined" in str(e) for e in errs), biz_state)
 
-    # v4.5.186 QA — 인앱 약관 문서(#v179-doc-body) a.pr-mail185 에 mailto:pickrun.kr@gmail.com 연결
+    # v4.5.187 QA — 인앱 약관 문서(#v179-doc-body) a.pr-mail185 에 mailto:pickrun.kr@gmail.com 연결
     pg.evaluate("() => { try { closeModal('biz-modal'); } catch (e) {} try { switchTab('calls'); } catch (e) {} try { prSwitchDoc182('/terms', '이용약관'); } catch (e) {} }")
     pg.wait_for_timeout(1600)
     inapp_mail = pg.evaluate("""() => { const b = document.getElementById('v179-doc-body'); if (!b) return { n: 0 };
@@ -527,7 +537,7 @@ def run_checks(p, base):
     pg.reload(wait_until="domcontentloaded")
     pg.wait_for_timeout(2400)
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
-    pg.wait_for_timeout(1800)  # v4.5.186 P1 — 새로고침 직후 초안 자동 복원 대기
+    pg.wait_for_timeout(1800)  # v4.5.187 P1 — 새로고침 직후 초안 자동 복원 대기
     dr1 = wizard_state(pg)
     ok("[8-a] 2단계 작성 중 새로고침 → 초안(pickrun_req_draft_v128) 보존·2단계·물건·주소 복원",
        bool(draft_auto) and draft_auto.get("req-item") == "두부 한 모" and dr1["item"] == "두부 한 모"
@@ -589,6 +599,100 @@ def run_checks(p, base):
     ok("[6-e] 반경 동선 pageerror 0건", len(errs2) == 0, errs2[:4])
     br2.close()
 
+    # ── 11) v4.5.187 — 홈 빈 상태 미리보기 카드 제거(버튼 2개만) · 픽 카드 1px 둥근 테두리 띠 ──
+    br3 = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    ctx3 = br3.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                           locale="ko-KR", service_workers="block")
+    ctx3.add_init_script(INIT)
+    pg3 = ctx3.new_page()
+    errs3 = []
+    pg3.on("pageerror", lambda e: errs3.append("PAGEERR:" + str(e)[:200]))
+    pg3.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+    pg3.wait_for_timeout(2600)
+    pg3.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg3.wait_for_timeout(1400)
+    em = pg3.evaluate("""() => { const l = document.getElementById('call-list'); const acts = [...l.querySelectorAll('.empty-sign .es-act')].map(b => ({ t: (b.innerText || '').trim().replace(/\\s+/g, ' '), bg: getComputedStyle(b).backgroundColor, bd: getComputedStyle(b).borderColor }));
+      return { pe: !!document.getElementById('pe186-card'), peCls: document.querySelectorAll('[class*="pe186"]').length, kids: [...l.children].map(c => c.className),
+        n: acts.length, acts, txt: (l.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
+        hasPreviewWord: (l.innerText || '').includes('미리보기') || (l.innerText || '').includes('예시 픽 보기') }; }""")
+    ok("[11-a] v4.5.187 홈 빈 상태 = 미리보기 카드(pe186) 완전 제거 · empty-sign + 버튼 2개([+ 첫 픽 올리기] 노랑 · [반경 넓혀 보기] 흰 outline)만",
+       (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 2
+       and em["acts"][0]["t"].startswith("+ 첫 픽 올리기") and em["acts"][0]["bg"] == "rgb(254, 188, 11)"
+       and em["acts"][1]["t"].startswith("반경 넓혀 보기") and em["acts"][1]["bg"] == "rgb(255, 255, 255)", em)
+    pg3.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
+    pg3.wait_for_timeout(2600)
+    pg3.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    pg3.wait_for_timeout(1600)
+    cb = pg3.evaluate("""() => { const cs = [...document.querySelectorAll('#call-list .call-card.v2')];
+      const info = (c) => { const s = getComputedStyle(c); const r = c.getBoundingClientRect(); return { bw: s.borderTopWidth, bc: s.borderTopColor, rad: s.borderTopLeftRadius, t: Math.round(r.top), b: Math.round(r.bottom), bg: s.backgroundColor }; };
+      const first = cs[0] ? info(cs[0]) : null; const second = cs[1] ? info(cs[1]) : null;
+      let sel = null;
+      if (cs[1]) { cs[1].classList.add('in-course'); sel = info(cs[1]); cs[1].classList.remove('in-course'); }
+      return { n: cs.length, first, second, sel, gap: (first && second) ? Math.round(second.t - first.b) : null }; }""")
+    ok("[11-b] v4.5.187 홈 픽 카드 외곽 1px #E5E8EB 둥근 테두리 띠(radius 16px) · 카드 사이 8px 간격 · 선택(.in-course) 딥네이비(#0F1E3C) 1.5px 띠 · 흰 바탕",
+       cb["n"] >= 3 and cb["first"]["bw"] == "1px" and cb["first"]["bc"] == "rgb(229, 232, 235)" and cb["first"]["rad"] == "16px"
+       and cb["first"]["bg"] == "rgb(255, 255, 255)" and cb["gap"] == 8
+       and cb["sel"] and cb["sel"]["bw"] in ("1px", "1.5px") and cb["sel"]["bc"] == "rgb(15, 30, 60)"
+       and "border: 1.5px solid #0F1E3C !important;" in APP_CSS_TEXT, cb)
+    ok("[11-c] v4.5.187 홈·카드 동선 pageerror 0건", len(errs3) == 0, errs3[:4])
+
+    # ── 12) v4.5.187 회원탈퇴 위치·절차 감사 (로컬 격리 서버에서만 계정 생성 — 라이브 비파괴) ──
+    if "127.0.0.1" in base:
+        ctx3.add_cookies([]) if False else None
+        ctx4 = br3.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                               locale="ko-KR", service_workers="block")
+        ctx4.add_init_script(INIT)
+        pg4 = ctx4.new_page()
+        errs4 = []
+        pg4.on("pageerror", lambda e: errs4.append("PAGEERR:" + str(e)[:200]))
+        pg4.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+        pg4.wait_for_timeout(2400)
+        pg4.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+        pg4.wait_for_timeout(900)
+        _au = pg4.evaluate("""async () => { const r = await fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname: '탈퇴점검', birthdate: '19900101' }) }); return r.status; }""")
+        pg4.reload(wait_until="domcontentloaded")
+        pg4.wait_for_timeout(2400)
+        pg4.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+        pg4.wait_for_timeout(1200)
+        pg4.evaluate("() => { try { switchTab('mypickgo'); } catch (e) {} }")
+        pg4.wait_for_timeout(1200)
+        myv = pg4.evaluate("""() => { const btn = [...document.querySelectorAll('#tab-mypickgo button')].find(b => (b.innerText || '').trim() === '계정설정');
+          const r = btn ? btn.getBoundingClientRect() : null; return { found: !!btn, vis: !!r && r.top >= 56 && r.bottom <= window.innerHeight - 90, top: r ? Math.round(r.top) : null, bottom: r ? Math.round(r.bottom) : null, vh: window.innerHeight }; }""")
+        if myv["found"]:
+            pg4.evaluate("() => { const b = [...document.querySelectorAll('#tab-mypickgo button')].find(x => (x.innerText || '').trim() === '계정설정'); if (b) b.click(); }")
+            pg4.wait_for_timeout(800)
+        accv = pg4.evaluate("""() => { const m = document.getElementById('account-modal'); const b = document.getElementById('acc-delete-btn'); const r = b ? b.getBoundingClientRect() : null;
+          return { open: !!m && !m.classList.contains('hidden'), found: !!b, txt: b ? (b.innerText || '').trim() : '', vis: !!r && r.top >= 0 && r.bottom <= window.innerHeight, top: r ? Math.round(r.top) : null, vh: window.innerHeight }; }""")
+        if accv["found"]:
+            pg4.evaluate("() => { try { document.getElementById('acc-delete-btn').click(); } catch (e) {} }")
+            pg4.wait_for_timeout(700)
+        delv = pg4.evaluate("""() => { const m = document.getElementById('delete-modal'); if (!m) return null;
+          const inputs = [...m.querySelectorAll('input, select, textarea')].map(i => ({ id: i.id, type: i.type }));
+          const btns = [...m.querySelectorAll('button')].map(b => ({ id: b.id, txt: (b.innerText || '').trim(), dis: !!b.disabled }));
+          const chk = document.getElementById('delete-agree'); const cbtn = document.getElementById('delete-confirm-btn');
+          const before = cbtn ? !!cbtn.disabled : null;
+          if (chk) { chk.checked = true; chk.dispatchEvent(new Event('change', { bubbles: true })); }
+          const after = cbtn ? !!cbtn.disabled : null;
+          return { open: !m.classList.contains('hidden'), inputs, btns, before, after, surveyLike: m.querySelectorAll('select, textarea, input[type="password"], input[type="file"]').length }; }""")
+        if delv:
+            pg4.evaluate("() => { try { v595DeleteCancel(); } catch (e) {} }")
+            pg4.wait_for_timeout(600)
+        backv = pg4.evaluate("""() => { const a = document.getElementById('account-modal'); const d = document.getElementById('delete-modal'); return { accOpen: !!a && !a.classList.contains('hidden'), delOpen: !!d && !d.classList.contains('hidden') }; }""")
+        ok("[12-a] v4.5.187 회원탈퇴 접근 — 내 정보 첫 화면 [계정설정] 보임 → 1탭 시트 → [회원 탈퇴] 스크롤 없이 바로 보임(2탭 이내)",
+           _au == 200 and myv["found"] and myv["vis"] and accv["open"] and accv["found"] and "회원 탈퇴" in accv["txt"] and accv["vis"],
+           {"auth": _au, "my": myv, "acc": accv})
+        ok("[12-b] v4.5.187 회원탈퇴 절차 — 확인 체크박스 1개 + [계정 삭제하기](체크 전 비활성·체크 후 활성) + [취소] · 설문/추가인증(비밀번호·파일·설문 select) 0건",
+           bool(delv) and delv["open"] and delv["surveyLike"] == 0 and len(delv["inputs"]) == 1 and delv["inputs"][0].get("id") == "delete-agree"
+           and delv["before"] is True and delv["after"] is False
+           and any(b["txt"] == "계정 삭제하기" for b in delv["btns"]) and any(b["txt"] == "취소" for b in delv["btns"]), delv)
+        ok("[12-c] v4.5.187 회원탈퇴 취소 → 계정 관리 시트로 복귀 · pageerror 0",
+           backv["accOpen"] and not backv["delOpen"] and len(errs4) == 0, {"back": backv, "errs": errs4[:3]})
+        ctx4.close()
+    else:
+        ok("[12-a] v4.5.187 회원탈퇴 감사 — 라이브 비파괴 재검증에서는 계정 생성을 생략(로컬 격리 서버에서 수행)", True, "skipped-on-live")
+    ctx3.close()
+    br3.close()
+
 
 def main():
     base = os.environ.get("PICKRUN_BASE", "").strip()
@@ -608,7 +712,7 @@ def main():
         base = "http://127.0.0.1:%d" % port
     try:
         h = wait_health(base)
-        print("E2E 방어막 v4.5.186 — base=%s · healthz=%s" % (base, h.get("version")))
+        print("E2E 방어막 v4.5.187 — base=%s · healthz=%s" % (base, h.get("version")))
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             run_checks(p, base)

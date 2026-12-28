@@ -138,7 +138,7 @@ MODE_BAR_JS = r"""() => {
   return { ok: true, h: Math.round(r.height), w: Math.round(r.width), x: Math.round(r.x), btns: btns };
 }"""
 
-# v4.5.186 — 홈 3D 히어로 제목·부제 말줄임 0건(양쪽 390×844·360×800) + 3D 일러스트 비겹침
+# v4.5.187 — 홈 3D 히어로 제목·부제 말줄임 0건(양쪽 390×844·360×800) + 3D 일러스트 비겹침
 HERO_CLIP184_JS = r"""() => {
   const t = document.getElementById('v179-hero-t');
   const s = document.getElementById('v179-hero-s');
@@ -154,7 +154,7 @@ HERO_CLIP184_JS = r"""() => {
            artVisible: getComputedStyle(art).display !== 'none' && ar.width > 40 && ar.height > 40 };
 }"""
 
-# v4.5.186 — 픽 올리기 상단 임시저장·닫기 가로 1줄 우측 정렬
+# v4.5.187 — 픽 올리기 상단 임시저장·닫기 가로 1줄 우측 정렬
 STEP3_HEAD184_JS = r"""() => {
   const d = document.getElementById('v180-draft-btn'), c = document.getElementById('v84-req-close'), h = document.querySelector('#tab-request .page-head.compact');
   if (!d || !c || !h) return { ok: false, err: 'no-head' };
@@ -284,7 +284,7 @@ def run_viewport(p, w, h, tag):
     he = pg.evaluate(HOME_ELLIPSIS_JS)
     ok("[%s] 홈 바깥 카드 말줄임 0건 (카드 %d장)" % (tag, he.get("n", 0)), he.get("n", 0) >= 3 and he.get("nBad", 1) == 0, he.get("bad"))
 
-    # 4-3) v4.5.186 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
+    # 4-3) v4.5.187 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
     hc = pg.evaluate(HERO_CLIP184_JS)
     ok("[%s] 홈 3D 히어로 제목·부제 잘림 0건 — '택배는 내일, 픽런은 오늘.' / '동네 0~500m · 3,900원부터' · scrollWidth<=clientWidth · '...' 0 · 3D 비겹침" % tag,
        hc.get("ok") and hc["title"]["t"] == "택배는 내일, 픽런은 오늘." and hc["sub"]["t"] == "동네 0~500m · 3,900원부터"
@@ -512,6 +512,94 @@ def run_v179_rules(p, w, h, tag):
     b.close()
 
 
+# ══════════════════════════════════════════════════════════════════════════
+# v4.5.187 — 홈 필터줄 '가는 길만' 토글·칩 rect 겹침 0px 자동 검사 (영구)
+#   ON(노랑)·OFF(흰) × 도보·대중교통 × 글씨 1.0x·1.15x — 스위치 트랙·노브가
+#   라벨('가는 길만')을 절대 덮지 않는지 getBoundingClientRect()로 실측.
+#   (실폰 360px 캡처: 토글 동그라미가 '가'를 덮어 '는 길만'으로 잘려 보이던 버그)
+# ══════════════════════════════════════════════════════════════════════════
+TOGGLE_SCALE_JS = r"""(scale) => {
+  const row = document.getElementById('kr-filters');
+  if (!row) return;
+  const els = [...row.querySelectorAll('*')].filter(e => !e.closest('svg'));
+  els.forEach(e => {
+    if (!e.dataset.prOrigFs) e.dataset.prOrigFs = getComputedStyle(e).fontSize;
+    if (scale === 1) e.style.removeProperty('font-size');
+    else e.style.setProperty('font-size', (parseFloat(e.dataset.prOrigFs) * scale) + 'px', 'important');
+  });
+}"""
+
+TOGGLE_MEASURE_JS = r"""() => {
+  const q = (s) => document.querySelector(s);
+  const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+  const sw = q('#kr-route-only'), tr = sw && sw.querySelector('.ks-track'), kn = tr && tr.querySelector('i'), lb = q('#kr-route-only-t');
+  if (!sw || !tr || !kn || !lb) return { ok: false, missing: true };
+  const row = q('#kr-filters');
+  const items = [q('#kr-dd-mode'), q('#kr-dd-radius'), sw, q('#lt-sort')].filter(Boolean);
+  const rs = items.map(R);
+  let overlap = 0, overlapPair = '';
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+    const a = rs[i], b = rs[j];
+    const sameLine = a.t < b.b - 1 && b.t < a.b - 1;
+    if (!sameLine) continue;
+    const ov = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+    if (ov > overlap) { overlap = ov; overlapPair = (items[i].id || 'chip') + '↔' + (items[j].id || 'chip'); }
+  }
+  const trR = R(tr), knR = R(kn), lbR = R(lb), swR = R(sw);
+  return {
+    ok: true, checked: sw.getAttribute('aria-checked'),
+    trackW: Math.round(trR.w * 100) / 100, trackGap: Math.round((lbR.l - trR.r) * 100) / 100,
+    knobGap: Math.round((lbR.l - knR.r) * 100) / 100, knobInsideTrack: knR.l >= trR.l - 0.6 && knR.r <= trR.r + 0.6,
+    labelTxt: (lb.textContent || '').trim(), labelOverflow: lb.scrollWidth - lb.clientWidth,
+    overlap: Math.round(overlap * 100) / 100, overlapPair,
+    rowOverflow: row.scrollWidth - row.clientWidth, rightMost: Math.round(Math.max(...rs.map(r => r.r)) * 10) / 10, vw: window.innerWidth,
+    itemsW: rs.map(r => Math.round(r.w * 10) / 10),
+  };
+}"""
+
+
+def run_toggle_overlap_rules(p, w, h, tag):
+    b = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                        locale="ko-KR", service_workers="block")
+    ctx.add_init_script(INIT_NEAR)
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
+    pg.goto(BASE + "/", wait_until="domcontentloaded", timeout=60000)
+    pg.wait_for_timeout(2600)
+    try:
+        pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    except Exception:
+        pass
+    pg.wait_for_timeout(1300)
+    for mode in ("walk", "transit"):
+        pg.evaluate("(m) => { try { setTransit(m); } catch (e) {} }", mode)
+        pg.wait_for_timeout(350)
+        for scale in (1, 1.15):
+            pg.evaluate(TOGGLE_SCALE_JS, scale)
+            pg.wait_for_timeout(200)
+            pg.evaluate("() => { const b = document.getElementById('kr-route-only'); if (b && b.getAttribute('aria-checked') === 'true') b.click(); }")
+            pg.wait_for_timeout(350)
+            off = pg.evaluate(TOGGLE_MEASURE_JS)
+            pg.evaluate("() => { const b = document.getElementById('kr-route-only'); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }")
+            pg.wait_for_timeout(520)
+            on = pg.evaluate(TOGGLE_MEASURE_JS)
+            pg.evaluate("() => { const b = document.getElementById('kr-route-only'); if (b && b.getAttribute('aria-checked') === 'true') b.click(); }")
+            pg.wait_for_timeout(250)
+            for state, m, want in (("OFF", off, "false"), ("ON", on, "true")):
+                cond = (m.get("ok") and m.get("checked") == want and m.get("labelTxt") == "가는 길만"
+                        and m.get("trackW", 0) >= 24 and m.get("trackGap", -1) >= 0 and m.get("knobGap", -1) >= 0
+                        and m.get("knobInsideTrack") and m.get("labelOverflow", 1) <= 0
+                        and m.get("overlap", 1) <= 0 and m.get("rowOverflow", 1) <= 0
+                        and m.get("rightMost", 9999) <= m.get("vw", 0) - 8)
+                ok("[%s] v4.5.187 '가는 길만' 토글↔글자 겹침 0px — %s · 글씨 %sx · %s (트랙 %.1fpx · 노브↔글자 %.1fpx · 칩 겹침 %.1fpx)" % (tag, mode, scale, state, m.get("trackW", 0), m.get("knobGap", 0), m.get("overlap", 0)),
+                   cond, m)
+    ok("[%s] v4.5.187 필터줄 토글 검사 pageerror 0" % tag, len(errs) == 0, errs[:3])
+    ctx.close()
+    b.close()
+
+
 def main():
     print("UI·DOM 린트 — BASE:", BASE, flush=True)
     try:
@@ -521,6 +609,8 @@ def main():
                 run_viewport(p, w, h, tag)
                 print("--- v4.5.179 규칙 [%s] ---" % tag, flush=True)
                 run_v179_rules(p, w, h, tag)
+                print("--- v4.5.187 토글 겹침 0px 규칙 [%s] ---" % tag, flush=True)
+                run_toggle_overlap_rules(p, w, h, tag)
     except Exception as e:
         ok("린트 실행", False, str(e)[:200])
     fails = [r for r in results if not r[1]]

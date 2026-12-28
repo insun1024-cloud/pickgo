@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.186 — 정적 금지 패턴 스캐너 (배포 차단 가드).
+"""v4.5.187 — 정적 금지 패턴 스캐너 (배포 차단 가드).
 
 소스만 읽어서 '돈·안전·법무' 직결 금지 패턴이 다시 들어오지 못하게 막습니다.
 
@@ -22,8 +22,8 @@ ROOT = os.path.dirname(HERE)
 TARGETS = [
     "templates/index.html",
     "templates/terms.html",
-    "static/app.v45186.js",
-    "static/app.v45186.css",
+    "static/app.v45187.js",
+    "static/app.v45187.css",
     "static/lazy/faq_cs.html",
     "static/lazy/terms_core.html",
     "terms.md",
