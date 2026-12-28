@@ -778,6 +778,77 @@ def run_v188_rules(p, w, h, tag):
     b.close()
 
 
+# ════════════════════════════════════════════════════════════════════════
+# v4.5.189 — ① 지도 #map-locate(내 위치) 클릭 가능 검사(영구) · 반경 라벨 10~11px
+#            ⑥ 홈 필터 칩 연파랑 0 → 네이비/골드 브랜드 팔레트
+# ════════════════════════════════════════════════════════════════════════
+def run_v189_rules(p, w, h, tag):
+    b = p.chromium.launch(headless=True, args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                        locale="ko-KR", service_workers="block")
+    ctx.add_init_script(INIT_NEAR)
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
+    pg.goto(BASE + "/", wait_until="domcontentloaded", timeout=60000)
+    pg.wait_for_timeout(2600)
+    try:
+        pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
+    except Exception:
+        pass
+    pg.wait_for_timeout(1500)
+
+    # ⑥ 홈 필터 칩 — 연파랑(#F8FAFC·#CBD5E1) 0 · 흰 바탕 · 1px #E5E8EB · 네이비 글씨
+    hc = pg.evaluate("""() => {
+      const g = (id) => { const e = document.getElementById(id); if (!e) return null; const c = getComputedStyle(e);
+        return { bg: c.backgroundColor, bc: c.borderTopColor, color: c.color, bw: c.borderTopWidth }; };
+      return { mode: g('kr-dd-mode'), rad: g('kr-dd-radius'), dong: g('pr-dong-btn') };
+    }""")
+    ok("[%s] v4.5.189 ⑥ 홈 필터 칩 — 연파랑(#F8FAFC·#CBD5E1) 0 · 흰 바탕·1px #E5E8EB·네이비 글씨(#032456) · 동네 칩 통일 유지" % tag,
+       bool(hc.get("mode") and hc.get("rad") and hc.get("dong"))
+       and all(hc[k]["bg"] == "rgb(255, 255, 255)" and hc[k]["bc"] == "rgb(229, 232, 235)" and hc[k]["bw"] == "1px" and hc[k]["color"] == "rgb(3, 36, 86)" for k in ("mode", "rad"))
+       and hc["dong"]["bg"] == "rgb(255, 255, 255)" and hc["dong"]["bc"] == "rgb(229, 232, 235)", hc)
+
+    # ① 지도 탭 — #map-locate 화면 안 우하단 절대배치 + elementFromPoint 클릭 가능 + 반경 라벨 10~11px
+    try:
+        pg.evaluate("() => { try { switchTab('map'); } catch (e) {} }")
+        pg.wait_for_timeout(2400)
+        ml = pg.evaluate("""() => {
+          const e = document.getElementById('map-locate'); if (!e) return null;
+          const r = e.getBoundingClientRect(); const c = getComputedStyle(e);
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const hit = document.elementFromPoint(cx, cy);
+          const hitOk = !!(hit && (hit === e || e.contains(hit) || hit.closest && hit.closest('#map-locate') === e));
+          const txt = document.querySelector('#map-boundary-layer text') || [...document.querySelectorAll('#tab-map svg text')].find(t => (t.textContent || '').indexOf('내 반경') >= 0);
+          const fs = txt ? parseFloat(getComputedStyle(txt).fontSize) : 0;
+          return { pos: c.position, l: Math.round(r.left * 10) / 10, t: Math.round(r.top * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10,
+                   vw: innerWidth, vh: innerHeight, hitOk: hitOk, hitId: hit ? (hit.id || hit.className || hit.tagName) : '',
+                   fs: fs, disp: c.display, vis: c.visibility, txt: txt ? (txt.textContent || '') : '' };
+        }""")
+        ok("[%s] v4.5.189 ① 지도 #map-locate — 우하단 절대배치 · 화면 안 노출 · elementFromPoint 클릭 가능" % tag,
+           bool(ml) and ml.get("pos") == "absolute" and ml.get("hitOk") and ml.get("disp") != "none" and ml.get("vis") != "hidden"
+           and ml.get("l", -1) >= 0 and ml.get("t", -1) >= 0 and ml.get("l", 9999) + ml.get("w", 0) <= ml.get("vw", 0)
+           and ml.get("t", 9999) + ml.get("h", 0) <= ml.get("vh", 0) and ml.get("l", 0) > ml.get("vw", 0) / 2 - 1, ml)
+        ok("[%s] v4.5.189 ① 지도 반경 라벨 '내 반경' 글씨 10~11px" % tag,
+           bool(ml) and "내 반경" in (ml.get("txt") or "") and 10 <= ml.get("fs", 0) <= 11, ml)
+        # 실제 클릭 → 내 위치 이동 핸들러(prGoMyLocation) 동작(pageerror 0)
+        try:
+            before = pg.evaluate("() => (document.getElementById('toast') || {}).innerText || ''")
+            pg.evaluate("() => { const e = document.getElementById('map-locate'); const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); (hit && hit.closest ? (hit.closest('#map-locate') || hit) : e).click(); }")
+            pg.wait_for_timeout(600)
+            after = pg.evaluate("() => ({ toast: (document.getElementById('toast') || {}).innerText || '', on: document.getElementById('map-locate').classList.contains('on') })")
+            ok("[%s] v4.5.189 ① 지도 #map-locate 실제 클릭 → 내 위치 이동 동작(토스트/활성 상태)" % tag,
+               after["on"] or after["toast"] != before, after)
+        except Exception as ec:
+            ok("[%s] v4.5.189 ① 지도 #map-locate 실제 클릭" % tag, False, str(ec)[:140])
+    except Exception as e1:
+        ok("[%s] v4.5.189 ① 지도 #map-locate 검사" % tag, False, str(e1)[:140])
+
+    ok("[%s] v4.5.189 pageerror 0" % tag, len(errs) == 0, errs[:3])
+    ctx.close()
+    b.close()
+
+
 def main():
     print("UI·DOM 린트 — BASE:", BASE, flush=True)
     try:
@@ -791,6 +862,8 @@ def main():
                 run_toggle_overlap_rules(p, w, h, tag)
                 print("--- v4.5.188 3중 린트 규칙 [%s] ---" % tag, flush=True)
                 run_v188_rules(p, w, h, tag)
+                print("--- v4.5.189 지도 내 위치·필터 칩 규칙 [%s] ---" % tag, flush=True)
+                run_v189_rules(p, w, h, tag)
     except Exception as e:
         ok("린트 실행", False, str(e)[:200])
     fails = [r for r in results if not r[1]]

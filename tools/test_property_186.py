@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.188 — 결정론적 전수 조합 속성 테스트 (P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한).
+"""v4.5.189 — 결정론적 전수 조합 속성 테스트 (P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한).
 
 외부 서버·브라우저 없이 저장소 소스만으로 실행됩니다. preflight.sh 에서 smoke_test 앞뒤로
 영구 실행되어, 다음 세 가지 속성이 깨지면 배포를 막습니다.
@@ -18,7 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-JS_PATH = os.path.join(ROOT, "static", "app.v45188.js")
+JS_PATH = os.path.join(ROOT, "static", "app.v45189.js")
 HTML_PATH = os.path.join(ROOT, "templates", "index.html")
 POLICY_PATH = os.path.join(ROOT, "config", "policy.json")
 TERMS_PATH = os.path.join(ROOT, "terms.md")
@@ -150,7 +150,7 @@ function clamp186(textRaw) {
           and "1컷으로 완료" not in faq_cs and "1컷으로 완료" not in js and "1컷으로 완료" not in html)
 
 
-    # ── v4.5.188 속성 — 빈 상태 버튼(noArrow) · 같은 동네 단일 라벨 · 정렬 폭 고정 · 사진 1탭 직행 순서 ──
+    # ── v4.5.189 속성 — 빈 상태 버튼(noArrow) · 같은 동네 단일 라벨 · 정렬 폭 고정 · 사진 1탭 직행 순서 ──
     m_es = re.search(r"function emptySignHtml\(o\) \{.*?\nfunction skeletonCards", js, re.S)
     if m_es:
         es_src = m_es.group(0).rsplit("\nfunction skeletonCards", 1)[0]
@@ -168,11 +168,11 @@ function clamp186(textRaw) {
                 if "#du-arrow" in h1 or "#du-arrow" not in h2:
                     ok_noarrow = False
                     detail4 = lab
-            check("v4.5.188 빈 상태 버튼 화살표 속성 — noArrow:true 인 모든 라벨(6종)에서 #du-arrow 0개 · 기본값은 기존 화살표 유지", ok_noarrow, detail4)
+            check("v4.5.189 빈 상태 버튼 화살표 속성 — noArrow:true 인 모든 라벨(6종)에서 #du-arrow 0개 · 기본값은 기존 화살표 유지", ok_noarrow, detail4)
         except Exception as exc:
-            check("v4.5.188 빈 상태 버튼 화살표 속성(quickjs) 실행", False, repr(exc)[:200])
+            check("v4.5.189 빈 상태 버튼 화살표 속성(quickjs) 실행", False, repr(exc)[:200])
     else:
-        check("v4.5.188 빈 상태 버튼 화살표 속성 — emptySignHtml 추출", False, "not found")
+        check("v4.5.189 빈 상태 버튼 화살표 속성 — emptySignHtml 추출", False, "not found")
 
     # 같은 동네 단일 표기 속성 — 라벨 규칙(f===t → 'f 픽', 다르면 'f → t 픽')을 화면별로 모두 적용
     def _lbl(f, t):
@@ -184,15 +184,15 @@ function clamp186(textRaw) {
               and "(placeLabel(myRoute.from) === placeLabel(myRoute.to))" in js
               and "if (routeSame188(r)) return;" in js and "if (seen188[label]) return;" in js
               and "placeLabel(from) === placeLabel(to)" in js)
-    check("v4.5.188 같은 동네 단일 라벨 속성 — f===t 6쌍 모두 'X 픽'(화살표 0) · 다르면 'X → Y 픽' · 홈 제목·85제목·라이브·저장 칩·저장 차단 5곳 동일 규칙",
+    check("v4.5.189 같은 동네 단일 라벨 속성 — f===t 6쌍 모두 'X 픽'(화살표 0) · 다르면 'X → Y 픽' · 홈 제목·85제목·라이브·저장 칩·저장 차단 5곳 동일 규칙",
           props_ok and src_ok, {"props": props_ok, "src": src_ok})
-    check("v4.5.188 정렬 폭 고정 속성 — 4개 라벨 폭 최대값을 --v188-sortw 로 고정(정렬이 바뀌어도 옆 '가는 길만' 이동 0px) · 라벨 4종 정확",
+    check("v4.5.189 정렬 폭 고정 속성 — 4개 라벨 폭 최대값을 --v188-sortw 로 고정(정렬이 바뀌어도 옆 '가는 길만' 이동 0px) · 라벨 4종 정확",
           "function v188MeasureSort()" in js and 'var labels = ["내 길 가까운순", "금액 높은순", "최신순", "가벼운순"];' in js
-          and "width: var(--v188-sortw, auto) !important;" in open(os.path.join(ROOT, "static", "app.v45188.css"), encoding="utf-8").read()
+          and "width: var(--v188-sortw, auto) !important;" in open(os.path.join(ROOT, "static", "app.v45189.css"), encoding="utf-8").read()
           and 'data-sort="near"' in html and 'data-sort="light"' in html)
     s589 = js.split("window.v589StartScan = function () {")[1][:700] if "window.v589StartScan = function () {" in js else ""
     s180 = js.split("window.v180OpenCapture = function () {")[1][:420] if "window.v180OpenCapture = function () {" in js else ""
-    check("v4.5.188 사진 1탭 직행 순서 속성 — 두 진입점 모두 v188PickPhoto 가 첫 분기(중간 시트 openScanPick/v86OpenCapture 보다 먼저)",
+    check("v4.5.189 사진 1탭 직행 순서 속성 — 두 진입점 모두 v188PickPhoto 가 첫 분기(중간 시트 openScanPick/v86OpenCapture 보다 먼저)",
           "v188PickPhoto" in s589 and s589.index("v188PickPhoto") < s589.index("v86OpenCapture")
           and "v188PickPhoto" in s180 and s180.index("v188PickPhoto") < s180.index("openScanPick"),
           {"s589": s589[:120], "s180": s180[:120]})
@@ -201,7 +201,7 @@ function clamp186(textRaw) {
     if fails:
         print("속성 테스트 실패 %d건: %s" % (len(fails), fails))
         return 1
-    print("v4.5.188 속성 테스트 전체 통과 (%d건 PASS)" % passed)
+    print("v4.5.189 속성 테스트 전체 통과 (%d건 PASS)" % passed)
     return 0
 
 
