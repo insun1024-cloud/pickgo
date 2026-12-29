@@ -27232,7 +27232,7 @@ body.v195f-afopen .app-main { padding-bottom: 0 !important; }
 #tab-map.map46 .m46-seg .m46-tab b, #tab-map.map46 .m46-seg .m46-tab span { font-size: 15px !important; font-weight: 800 !important; }
 #tab-map.map46 .m46-tabs .m46-seg .m46-tab, #tab-map.map46 .m46-seg .m46-tab { height: 38px !important; min-height: 38px !important; }
 #tab-map #m46-mode { padding: 0 8px !important; font-size: 15px !important; }
-#tab-map #m46-filter-row #m46-mode, #tab-map #m46-filter-row #m46-mode-t { font-size: 15px !important; font-weight: 800 !important; }
+#tab-map #m46-filter-row #m46-mode, #tab-map #m46-filter-row #m46-mode-t, #tab-map #m46-filter-row #m46-mode span#m46-mode-t { font-size: 15px !important; font-weight: 800 !important; }
 #tab-map #m46-filter-row #m46-mode svg { width: 16px !important; height: 16px !important; }
 #tab-map.map46 #m46-mode, #tab-map.map46 #m46-mode-t { font-size: 15px !important; }
 #tab-map.map46 #m46-mode-t { font-weight: 800 !important; }
