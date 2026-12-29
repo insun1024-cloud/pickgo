@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.5.191 — 결정론적 전수 조합 속성 테스트 (P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한).
+"""v4.5.192 — 결정론적 전수 조합 속성 테스트 (P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한).
 
 외부 서버·브라우저 없이 저장소 소스만으로 실행됩니다. preflight.sh 에서 smoke_test 앞뒤로
 영구 실행되어, 다음 세 가지 속성이 깨지면 배포를 막습니다.
@@ -18,7 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-JS_PATH = os.path.join(ROOT, "static", "app.v45191.js")
+JS_PATH = os.path.join(ROOT, "static", "app.v45192.js")
 HTML_PATH = os.path.join(ROOT, "templates", "index.html")
 POLICY_PATH = os.path.join(ROOT, "config", "policy.json")
 TERMS_PATH = os.path.join(ROOT, "terms.md")
@@ -129,28 +129,32 @@ function clamp186(textRaw) {
     # ── 3. 취소 환불 상한 속성 ────────────────────────────────────────
     SAFE = 500
     BASE = 2000
+    PG_RATE = 0.03
     refunds_bad = []
     for fee in list(range(3400, 100001, 100)) + [3400, 4000, 5000, 10000, 99999, 100000]:
         paid = fee + SAFE                     # 요청자 결제 총액(심부름비 + 안심이용료)
         comp = min(BASE + fee * 0.5, paid)    # 픽러너 보상(기본료 2,000 + 이동구간 50%)
-        refund = max(0, min(paid - comp, fee - SAFE))  # 상한 = 결제 심부름비 - 안심이용료
-        if refund > fee - SAFE + 1e-9 or refund < 0 or refund > paid - comp + 1e-9:
+        cap = fee - round(fee * PG_RATE)      # v4.5.192 상한 = 심부름비 − PG 수수료(3%)
+        refund = max(0, min(paid - comp, cap))
+        if refund > cap + 1e-9 or refund < 0 or refund > paid - comp + 1e-9:
             refunds_bad.append((fee, refund))
-    check("환불 상한 — 전 구간 refund ≤ 결제 심부름비 - 안심이용료 · 3,400원 픽 상한 = 2,900원 · 음수 0",
-          len(refunds_bad) == 0 and 3400 - SAFE == 2900,
+    check("환불 상한 — 전 구간 refund ≤ 심부름비 − PG 수수료(3%) · 3,400원 픽 상한 = 3,298원 · 음수 0",
+          len(refunds_bad) == 0 and 3400 - round(3400 * PG_RATE) == 3298,
           refunds_bad[:3])
-    canon = "픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [결제 심부름비 - 안심이용료], 3,400원 픽 기준 최대 2,900원)"
+    canon = "픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [심부름비 − PG 수수료(3%)], 3,400원 픽 기준 최대 3,298원)"
     terms = open(TERMS_PATH, encoding="utf-8").read()
     faq_cs = open(os.path.join(ROOT, "static", "lazy", "faq_cs.html"), encoding="utf-8").read()
     terms_core = open(os.path.join(ROOT, "static", "lazy", "terms_core.html"), encoding="utf-8").read()
-    check("상한식 정본 문장 — FAQ(faq_cs) · 요약(terms_core) · /terms(terms.md) 3곳 동일",
+    check("상한식 정본 문장 — FAQ(faq_cs) · 요약(terms_core) · /terms(terms.md) 3곳 동일 (v4.5.192 통일)",
           canon in faq_cs and canon in terms_core and canon in terms)
-    check("v4.5.185~186 회귀 금지 — '최대 [결제 심부름비 - 안심이용료]' 3곳 · '1컷으로 완료' 0건",
-          terms.count("최대 [결제 심부름비 - 안심이용료]") >= 1 and "1컷으로 완료" not in terms
+    check("v4.5.185~186 회귀 금지 — '최대 [심부름비 − PG 수수료(3%)]' 3곳 · 구 문구 0건 · '1컷으로 완료' 0건",
+          terms.count("최대 [심부름비 − PG 수수료(3%)]") >= 1 and "결제 심부름비 - 안심이용료" not in terms
+          and "결제 심부름비 - 안심이용료" not in faq_cs and "결제 심부름비 - 안심이용료" not in terms_core
+          and "1컷으로 완료" not in terms
           and "1컷으로 완료" not in faq_cs and "1컷으로 완료" not in js and "1컷으로 완료" not in html)
 
 
-    # ── v4.5.191 속성 — 빈 상태 버튼(noArrow) · 같은 동네 단일 라벨 · 정렬 폭 고정 · 사진 1탭 직행 순서 ──
+    # ── v4.5.192 속성 — 빈 상태 버튼(noArrow) · 같은 동네 단일 라벨 · 정렬 폭 고정 · 사진 1탭 직행 순서 ──
     m_es = re.search(r"function emptySignHtml\(o\) \{.*?\nfunction skeletonCards", js, re.S)
     if m_es:
         es_src = m_es.group(0).rsplit("\nfunction skeletonCards", 1)[0]
@@ -168,11 +172,11 @@ function clamp186(textRaw) {
                 if "#du-arrow" in h1 or "#du-arrow" not in h2:
                     ok_noarrow = False
                     detail4 = lab
-            check("v4.5.191 빈 상태 버튼 화살표 속성 — noArrow:true 인 모든 라벨(6종)에서 #du-arrow 0개 · 기본값은 기존 화살표 유지", ok_noarrow, detail4)
+            check("v4.5.192 빈 상태 버튼 화살표 속성 — noArrow:true 인 모든 라벨(6종)에서 #du-arrow 0개 · 기본값은 기존 화살표 유지", ok_noarrow, detail4)
         except Exception as exc:
-            check("v4.5.191 빈 상태 버튼 화살표 속성(quickjs) 실행", False, repr(exc)[:200])
+            check("v4.5.192 빈 상태 버튼 화살표 속성(quickjs) 실행", False, repr(exc)[:200])
     else:
-        check("v4.5.191 빈 상태 버튼 화살표 속성 — emptySignHtml 추출", False, "not found")
+        check("v4.5.192 빈 상태 버튼 화살표 속성 — emptySignHtml 추출", False, "not found")
 
     # 같은 동네 단일 표기 속성 — 라벨 규칙(f===t → 'f 픽', 다르면 'f → t 픽')을 화면별로 모두 적용
     def _lbl(f, t):
@@ -184,15 +188,15 @@ function clamp186(textRaw) {
               and "(placeLabel(myRoute.from) === placeLabel(myRoute.to))" in js
               and "if (routeSame188(r)) return;" in js and "if (seen188[label]) return;" in js
               and "placeLabel(from) === placeLabel(to)" in js)
-    check("v4.5.191 같은 동네 단일 라벨 속성 — f===t 6쌍 모두 'X 픽'(화살표 0) · 다르면 'X → Y 픽' · 홈 제목·85제목·라이브·저장 칩·저장 차단 5곳 동일 규칙",
+    check("v4.5.192 같은 동네 단일 라벨 속성 — f===t 6쌍 모두 'X 픽'(화살표 0) · 다르면 'X → Y 픽' · 홈 제목·85제목·라이브·저장 칩·저장 차단 5곳 동일 규칙",
           props_ok and src_ok, {"props": props_ok, "src": src_ok})
-    check("v4.5.191 정렬 폭 고정 속성 — 4개 라벨 폭 최대값을 --v188-sortw 로 고정(정렬이 바뀌어도 옆 '가는 길만' 이동 0px) · 라벨 4종 정확",
+    check("v4.5.192 정렬 폭 고정 속성 — 4개 라벨 폭 최대값을 --v188-sortw 로 고정(정렬이 바뀌어도 옆 '가는 길만' 이동 0px) · 라벨 4종 정확",
           "function v188MeasureSort()" in js and 'var labels = ["내 길 가까운순", "금액 높은순", "최신순", "가벼운순"];' in js
-          and "width: var(--v188-sortw, auto) !important;" in open(os.path.join(ROOT, "static", "app.v45191.css"), encoding="utf-8").read()
+          and "width: var(--v188-sortw, auto) !important;" in open(os.path.join(ROOT, "static", "app.v45192.css"), encoding="utf-8").read()
           and 'data-sort="near"' in html and 'data-sort="light"' in html)
     s589 = js.split("window.v589StartScan = function () {")[1][:700] if "window.v589StartScan = function () {" in js else ""
     s180 = js.split("window.v180OpenCapture = function () {")[1][:420] if "window.v180OpenCapture = function () {" in js else ""
-    check("v4.5.191 사진 1탭 직행 순서 속성 — 두 진입점 모두 v188PickPhoto 가 첫 분기(중간 시트 openScanPick/v86OpenCapture 보다 먼저)",
+    check("v4.5.192 사진 1탭 직행 순서 속성 — 두 진입점 모두 v188PickPhoto 가 첫 분기(중간 시트 openScanPick/v86OpenCapture 보다 먼저)",
           "v188PickPhoto" in s589 and s589.index("v188PickPhoto") < s589.index("v86OpenCapture")
           and "v188PickPhoto" in s180 and s180.index("v188PickPhoto") < s180.index("openScanPick"),
           {"s589": s589[:120], "s180": s180[:120]})
@@ -201,7 +205,7 @@ function clamp186(textRaw) {
     if fails:
         print("속성 테스트 실패 %d건: %s" % (len(fails), fails))
         return 1
-    print("v4.5.191 속성 테스트 전체 통과 (%d건 PASS)" % passed)
+    print("v4.5.192 속성 테스트 전체 통과 (%d건 PASS)" % passed)
     return 0
 
 

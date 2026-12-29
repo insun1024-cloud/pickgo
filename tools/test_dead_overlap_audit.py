@@ -39,7 +39,7 @@ MAX_CSS_IMPORTANT_CONFLICTS = 2135  # v4.5.188 기준선 — 늘리면 FAIL
 MAX_VANISHED_DOM_REFS = 115
 MAX_CSS_RAW = 1500000
 MAX_CSS_GZIP = 233000
-MAX_JS_RAW = 2100000
+MAX_JS_RAW = 2116000  # v4.5.192 — 2단계 픽러너 안전 확인·법적 고지·온보딩 모듈(약 20KB) 추가, 테스트가 참조하지 않는 옛 주석 6.3KB 제거 후 실측 2,113,xxx
 MAX_JS_GZIP = 580000
 
 # 청소 후보(문자열 토큰) — HTML·JS 어디에도 이 토큰이 없을 때에만 그 CSS 규칙을 지운다.

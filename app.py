@@ -30,10 +30,10 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.191"
+APP_VERSION = "4.5.192"
 
 # ══════════════════════════════════════════════════════════════════════════
-# v4.5.191 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
+# v4.5.192 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
 #   서버 상수 · /api/policy · 템플릿 주입(window.PR_POLICY) · 약관(/terms)이 모두 이 파일을 본다.
 #   숫자·문구를 코드에 다시 적지 말고 POLICY[...] 로만 참조하세요(충돌 원천 차단).
 # ══════════════════════════════════════════════════════════════════════════
@@ -46,7 +46,7 @@ TERMS_EFFECTIVE_DATE = str(POLICY["terms_effective_date"])
 TERMS_EFFECTIVE_LABEL = str(POLICY["terms_effective_date_label"])
 MAX_ERRAND_PRICE = int(POLICY["max_errand_price"])
 
-# v4.5.191 — 방통위 위치기반서비스사업(LBS) 신고 처리 완료(2026-12-24 13:06 · 전파로 전자민원센터) · config/policy.json 단일 원본
+# v4.5.192 — 방통위 위치기반서비스사업(LBS) 신고 처리 완료(2026-12-24 13:06 · 전파로 전자민원센터) · config/policy.json 단일 원본
 LBS_REPORT_TEXT = str(POLICY.get("lbs_report_text") or "2026-12-24 신고 완료 (민원 2026-1721000-0464561)")
 
 
@@ -59,7 +59,7 @@ ANOMALY_EVENTS = []
 
 
 def sentry_anomaly(kind, **detail):
-    """v4.5.191 [ARCH-0] 이상치 경보 — price > 상한 · platform_net <= 0 · 자전거래 의심.
+    """v4.5.192 [ARCH-0] 이상치 경보 — price > 상한 · platform_net <= 0 · 자전거래 의심.
 
     SENTRY_ON(SENTRY_DSN 설정)일 때만 sentry_sdk.capture_message 로 보냅니다.
     로컬 테스트는 SENTRY_DSN="" 로 격리되어 외부 전송 0건이고, 호출 여부는 ANOMALY_EVENTS 로 검증합니다.
@@ -168,7 +168,7 @@ def call_transition_allowed(frm, to):
 
 
 def compute_call_totals(price, flash=0, urgent=0, coupon_saved=0):
-    """v4.5.191 단일 계산 — 요청자 총액 == 픽러너 실수령 + 플랫폼 몫 (1원 오차 0).
+    """v4.5.192 단일 계산 — 요청자 총액 == 픽러너 실수령 + 플랫폼 몫 (1원 오차 0).
 
     · price 는 '심부름비 원금' — 번개픽·긴급 할증은 price 에 합산하지 않습니다.
     · 11% 수수료는 price(원금)에서만 차감하고, 번개픽은 +800원을 따로 더합니다.
@@ -332,7 +332,7 @@ DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 
-# ── v4.5.191 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM) ──────────
+# ── v4.5.192 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM) ──────────
 #   · 키: Render 환경변수 PICKRUN_GATE_KEY(권장 · DB와 다른 곳에 보관)가 있으면 sha256(키),
 #         없으면 DATA_DIR/.gate_key 파일(0600)에 무작위 32바이트를 만들어 씁니다.
 #   · 저장 형식: "enc:v1:<urlsafe-b64(nonce12 + ciphertext)>" · 빈 값은 그대로 빈 문자열.
@@ -462,7 +462,7 @@ AI_HELP_SYSTEM = (
     " 24시간 무응답이면 자동 확정, 분쟁·이의·신고가 있으면 확인이 끝날 때까지 정산이 보류된다."
     " 출금은 계좌 인증(1원 입금자명 4자리 확인)이 끝나야 된다.\n"
     "[취소·환불] 픽러너 수락 전·매칭 실패·출발 전 실수 취소는 전액 환불. 출발 후 취소는 제한되고,"
-    " 픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [결제 심부름비 - 안심이용료], 3,400원 픽 기준 최대 2,900원). 카드 환불은 카드사 처리로 3~7영업일 걸린다.\n"
+    " 픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [심부름비 − PG 수수료(3%)], 3,400원 픽 기준 최대 3,298원). 카드 환불은 카드사 처리로 3~7영업일 걸린다.\n"
     "[안전] 기본은 문 앞 비대면 도어픽(픽업 컷·문 앞 컷). 위급 상황은 상단 안심센터 → 112 연결."
     " 대면 전달은 CCTV가 있는 안심 픽존에서만. 위험물·현금·귀금속·불법물품은 접수 불가."
     "[금지] 앱 밖 직거래 유도, 번호·계좌 공유는 금지(1회 경고·2회 7일 정지·3회 영구 정지)."
@@ -545,8 +545,8 @@ PAY_METHODS = (
 )
 PAY_METHOD_NAMES = tuple(m[1] for m in PAY_METHODS)
 PAY_LINKED_METHODS = ("신용·체크카드",)
-PAY_PG_CANDIDATES = str(POLICY.get("pg_names") or "포트원(PortOne) · KICC(이지페이)")   # v4.5.191 [ARCH-0] 단일 원본
-# 번개픽: 요청자 +1,000원 → 픽러너 +800원 추가 지급 + 픽런 200원(수수료 포함) — v4.5.191 config/policy.json 단일 원본
+PAY_PG_CANDIDATES = str(POLICY.get("pg_names") or "포트원(PortOne) · KICC(이지페이)")   # v4.5.192 [ARCH-0] 단일 원본
+# 번개픽: 요청자 +1,000원 → 픽러너 +800원 추가 지급 + 픽런 200원(수수료 포함) — v4.5.192 config/policy.json 단일 원본
 FLASH_EXTRA = int(POLICY["flash_fee"])
 FLASH_PICKER_BONUS = int(POLICY["flash_runner"])
 FLASH_PLATFORM_SHARE = int(POLICY["flash_platform"])
@@ -580,7 +580,7 @@ HANDOFF_DISCLAIMER = "픽러너는 겉면 상태만 확인해 전달하며, 개�
 # ── v4.5.14 요금·수수료 최종 확정 ─────────────────────────────
 # 픽러너 중개수수료 11%(실수령 89%) · 요청자 안심이용료 500원 고정
 # 가벼운 일반 픽 최소 심부름비 3,400원 단일 기준 (거리로 강제 인상하지 않음)
-# v4.5.191 [ARCH-0] 요금 상수는 전부 config/policy.json 단일 원본에서 읽습니다.
+# v4.5.192 [ARCH-0] 요금 상수는 전부 config/policy.json 단일 원본에서 읽습니다.
 COMMISSION_RATE = float(POLICY["commission_rate"])
 COMMISSION_PCT = int(round(COMMISSION_RATE * 100))
 PICKER_SHARE_PCT = 100 - COMMISSION_PCT
@@ -602,7 +602,7 @@ DELAY_GRACE_MIN = 60
 DELAY_PENALTY_PCT = 0.25
 DELAY_PENALTY_REVIEW_MIN = 90
 DELAY_PENALTY_CAP_PCT = 0.30
-# v4.5.191 — 안심이용료 안내는 약관 제10조와 같은 '다음 7,000원 이상 픽에 쓸 수 있는 500원 쿠폰(유효기간 30일)' 하나로 통일합니다(보상·배상 표현 0).
+# v4.5.192 — 안심이용료 안내는 약관 제10조와 같은 '다음 7,000원 이상 픽에 쓸 수 있는 500원 쿠폰(유효기간 30일)' 하나로 통일합니다(보상·배상 표현 0).
 SAFE_FEE_REFUND_MAX = SAFE_FEE
 DELAY_RULE_TEXT = (
     "약속한 완료 시각보다 60분 넘게 늦으면 픽러너 정산에서 25%(최대 30%)를 덜어 내고, "
@@ -1039,7 +1039,7 @@ def haversine_m(lat1, lng1, lat2, lng2):
 
 
 def fare_breakdown(price, flash=0, urgent=0, coupon_saved=0):
-    """v4.5.191 한 픽의 금액 3분해 — compute_call_totals 와 100% 같은 값(단일 계산).
+    """v4.5.192 한 픽의 금액 3분해 — compute_call_totals 와 100% 같은 값(단일 계산).
 
     client_total == runner(픽러너 실수령) + platform(픽런 몫) — 번개픽·긴급·쿠폰 포함.
     """
@@ -1049,7 +1049,7 @@ def fare_breakdown(price, flash=0, urgent=0, coupon_saved=0):
         "safe_fee": t["safe_fee"],
         "client_total": t["total"],
         "runner": t["net"],
-        "commission": t["commission"],   # v4.5.191 P1-11 — 실수령 반영 수수료(3,400 → 370 · 370 + 3,030 = 3,400)
+        "commission": t["commission"],   # v4.5.192 P1-11 — 실수령 반영 수수료(3,400 → 370 · 370 + 3,030 = 3,400)
         "platform": t["platform_gross"],
         "flash_fee": t["flash_fee"],
         "urgent_fee": t["urgent_fee"],
@@ -1994,7 +1994,7 @@ AI_RULE_TOPICS = (
      "· 픽러너 수락 전 취소 · 매칭 실패 → 전액 환불\n"
      "· 매칭 직후·출발 전 실수 취소 → 무료·전액 환불(수락 전·출발 전 취소는 결제금=심부름비+안심이용료 500원 전액 환불)\n"
      "· 완료 예정 시각 60분 초과 지연으로 자동 재매칭·전액 환불이면 안심이용료 500원은 다음 7,000원 이상 픽에 쓸 수 있는 500원 쿠폰(유효기간 30일)으로 돌려드려요\n"
-     "· 픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [결제 심부름비 - 안심이용료], 3,400원 픽 기준 최대 2,900원)\n"
+     "· 픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [심부름비 − PG 수수료(3%)], 3,400원 픽 기준 최대 3,298원)\n"
      "· 맡기는 분 노쇼·헛걸음 → 픽러너 기본료 2,000원 정산 후 차액 환불 · 매칭 후 15분 미출발 → 자동 취소·전액 환불\n"
      "· 픽업지에 물건이 없거나 연락이 안 되면 [픽업지 문제 있어요]로 신뢰점수 변동 없이 취하·자동 재매칭·전액 환불(중개 수수료 0원)"),
     ("안심이용료", ("안심이용료", "이용료 500", "안심 이용료", "이용료 감면", "쿠폰 환급"),
@@ -2232,7 +2232,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v191";
+const CACHE_NAME = "pickrun-shell-v192";
 const SHELL = [
   "/",
   "/terms",
@@ -2361,7 +2361,7 @@ self.addEventListener("notificationclick", (event) => {
 #   (지도 중심은 구래동인데 목록은 불로·원당·마전동이 145m로 뜨던 거리·동네 모순 수정)
 #   거리는 서버가 보낸 lat/lng로 화면이 직접 계산하고, 동 이름도 그 좌표의 구래동 안에서만 씁니다.
 # 시드 내용을 바꾸면 SEED_VERSION도 함께 올려 주세요(이미 만들어진 DB도 새 예시로 교체됩니다).
-SEED_VERSION = "45191"
+SEED_VERSION = "45192"
 _SEED_NOW = int(time.time())
 SEED_CALLS = [
     {
@@ -2376,7 +2376,7 @@ SEED_CALLS = [
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 8000,          # v4.5.191 P0-10 — price 는 원금(번개픽 +1,000원 합산 금지) · 총액 8000+500+1000=9,500
+        "price": 8000,          # v4.5.192 P0-10 — price 는 원금(번개픽 +1,000원 합산 금지) · 총액 8000+500+1000=9,500
         "client_fee": 1500,     # 안심이용료 500 + 번개픽 1,000
         "eta": "도보 3분 · 내 경로 +1분",
         "nearby": 1,
@@ -3583,7 +3583,7 @@ def get_db():
         # v4.5.160 시그니처 카드 — 진행중 예시/상태 + 번개픽 목표 시간(분)
         ("taken_pre", "INTEGER DEFAULT 0"),
         ("fast_target_min", "INTEGER DEFAULT 0"),
-        # v4.5.191 금액 올리기 → 목록 맨 위 재노출 시각(번개픽과 같은 우선 정렬)
+        # v4.5.192 금액 올리기 → 목록 맨 위 재노출 시각(번개픽과 같은 우선 정렬)
         ("bumped_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
@@ -3650,6 +3650,39 @@ def get_db():
         _safe_add_column(conn, "users", "moto_insurance_ok", "INTEGER DEFAULT 0")
     if "vehicle_kind" not in user_cols:
         _safe_add_column(conn, "users", "vehicle_kind", "TEXT DEFAULT ''")
+    # v4.5.192 2단계 픽러너 안전 확인 — 본인확인·정산계좌·안전수칙 3줄·면허·안전모·유상운송보험
+    for _ocol, _oddl in (("runner_id_ok", "INTEGER DEFAULT 0"), ("runner_account_ok", "INTEGER DEFAULT 0"),
+                         ("runner_safety_ok", "INTEGER DEFAULT 0"), ("runner_license_ok", "INTEGER DEFAULT 0"),
+                         ("runner_helmet_ok", "INTEGER DEFAULT 0"), ("runner_insurance_ok", "INTEGER DEFAULT 0"),
+                         ("runner_car_ack", "INTEGER DEFAULT 0"), ("runner_insurance_file", "TEXT DEFAULT ''"),
+                         ("runner_id_photo_purged", "INTEGER DEFAULT 0"), ("runner_onboard_at", "INTEGER DEFAULT 0")):
+        if _ocol not in user_cols:
+            _safe_add_column(conn, "users", _ocol, _oddl)
+    # v4.5.192 진행 중 픽 취소·재오픈 1회 알림 · 탈퇴 시 법정 최소 보존 분리
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS call_watch_alerts (
+            call_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            kind TEXT DEFAULT '',
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (call_id, user_id)
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS privacy_retention (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_ref TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            call_id TEXT DEFAULT '',
+            fields TEXT DEFAULT '',
+            created_at INTEGER NOT NULL,
+            keep_until INTEGER NOT NULL
+        )
+        """
+    )
     # v4.5.181 위치정보법 제16조제2항 — 위치정보 수집·이용·제공 사실 확인자료 자동 기록(6개월↑ 보존)
     conn.execute(
         """
@@ -3837,6 +3870,20 @@ def get_db():
             "VALUES (?, ?, 0, 'review', ?, 1)",
             (_rid, _rnick, _rbirth),
         )
+    # v4.5.192 심사 계정은 2단계 안전 확인을 마친 상태로 둡니다(스토어 심사 수락 흐름).
+    conn.execute(
+        "UPDATE users SET runner_id_ok = 1, runner_account_ok = 1, runner_safety_ok = 1, runner_license_ok = 1, "
+        "runner_helmet_ok = 1, runner_insurance_ok = 1, runner_car_ack = 1, moto_insurance_ok = 1 "
+        "WHERE user_id IN ('u_review_owner', 'u_review_runner')"
+    )
+    # v4.5.192 채팅 180일 자동 삭제 — 서버에서 한 시간에 한 번만 정리합니다.
+    try:
+        _pc = conn.execute("SELECT value FROM meta WHERE key = 'chat_purge_at'").fetchone()
+        if (not _pc) or (int(time.time()) - int(_pc["value"] or 0) >= 3600):
+            purge_old_chats(conn)
+            conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('chat_purge_at', ?)", (str(int(time.time())),))
+    except Exception:
+        pass
     conn.commit()
     return conn
 
@@ -4011,7 +4058,7 @@ def serialize_calls(conn, uid=None):
         if (d.get("status") == "open" and not is_demo_call_id(d.get("id"))
                 and not str(d.get("reserve_flex") or "")):
             try:
-                # v4.5.191 금액 올리기(bumped_at)로 다시 알린 픽은 그 시점부터 15분을 새로 셉니다.
+                # v4.5.192 금액 올리기(bumped_at)로 다시 알린 픽은 그 시점부터 15분을 새로 셉니다.
                 _base_ts = max(int(d.get("created_at") or 0), int(d.get("bumped_at") or 0))
                 if int(time.time()) - _base_ts >= OPEN_EXPIRE_SEC:
                     d["expired"] = 1
@@ -4035,7 +4082,7 @@ def serialize_calls(conn, uid=None):
             d["waited_sec"] = 0
         d["match_nudge_sec"] = MATCH_NUDGE_SEC
         d["net"] = _net(d.get("price") or 0)
-        # v4.5.191 번개픽·긴급·쿠폰을 한 곳에서 판정 — fare·net·delay 가 모두 같은 값
+        # v4.5.192 번개픽·긴급·쿠폰을 한 곳에서 판정 — fare·net·delay 가 모두 같은 값
         _pf_f, _pf_u, _pf_cp = _call_pricing_flags(r)
         # v4.5.91 제3자 실시간 위치 공유 — 픽러너 동의·픽업 후~도착 전에만 열림·완료/취소 즉시 만료
         d["track_consent"] = 1 if int(d.get("track_consent") or 0) else 0
@@ -4044,7 +4091,7 @@ def serialize_calls(conn, uid=None):
         d["track_state"] = ("ended" if d.get("status") in ("done", "canceled") else
                             ("ready" if (d.get("status") == "active" and int(d.get("step") or 0) >= 1 and d["track_consent"]) else
                              ("consented" if d["track_consent"] else "needs_consent")))
-        # v4.5.59 금액 3분해 — v4.5.191 번개픽·긴급·쿠폰 포함 compute_call_totals 와 같은 값
+        # v4.5.59 금액 3분해 — v4.5.192 번개픽·긴급·쿠폰 포함 compute_call_totals 와 같은 값
         d["fare"] = fare_breakdown(d.get("price") or 0, _pf_f, _pf_u, _pf_cp)
         # v4.5.59 예시 픽 구분 · 좌표 — 지도 핀과 목록이 같은 좌표 하나를 씁니다.
         d["demo"] = 1 if is_demo_call_id(d.get("id")) else 0  # v4.5.173 P0-8 — call_seed_·call_pungmu_ 모두 예시
@@ -4060,11 +4107,11 @@ def serialize_calls(conn, uid=None):
         d["runner_lng"] = rp["lng"]
         d["runner_loc_updated_at"] = rp["updated_at"]
         d["runner_loc_age"] = rp["age_sec"]
-        # v4.5.191 번개픽: 11% 수수료는 원금(price)에서만 차감, +800원은 그 위에 추가 지급
+        # v4.5.192 번개픽: 11% 수수료는 원금(price)에서만 차감, +800원은 그 위에 추가 지급
         d["flash"] = _pf_f
         d["flash_bonus"] = FLASH_PICKER_BONUS if _pf_f else 0
         d["net"] = d["fare"]["runner"]          # == _net(price) + 번개픽 800 (예: 8000 → 7120 + 800 = 7920)
-        d["commission"] = int((d.get("fare") or {}).get("commission", int(d.get("price") or 0) - _net(d.get("price") or 0)))   # v4.5.191 P1-11 — 실수령 반영 수수료(3,400 → 370)
+        d["commission"] = int((d.get("fare") or {}).get("commission", int(d.get("price") or 0) - _net(d.get("price") or 0)))   # v4.5.192 P1-11 — 실수령 반영 수수료(3,400 → 370)
         d["picker_share_pct"] = PICKER_SHARE_PCT
         # v4.5.60 P0-4 — 지연 보상 차감: 남은 내역(delay_min·delay_amount·delay_state)과 규칙 계산값.
         d["planned_done_at"] = int(d.get("planned_done_at") or 0)
@@ -4078,10 +4125,10 @@ def serialize_calls(conn, uid=None):
         d["settlement_hold"] = 1 if int(d.get("settlement_hold") or 0) else 0
         d["fast_run"] = 1 if (int(d.get("fast_run") or 0) or int(d.get("urgent") or 0)) else 0
         d["fast_run_fee"] = 1000 if d["fast_run"] else 0
-        # v4.5.191 금액 올리기 재노출 — bumped_at 이 있거나 번개픽이면 홈·지도 목록 맨 위 우선 정렬
+        # v4.5.192 금액 올리기 재노출 — bumped_at 이 있거나 번개픽이면 홈·지도 목록 맨 위 우선 정렬
         d["bumped_at"] = int(d.get("bumped_at") or 0)
         d["top_priority"] = 1 if (d.get("status") == "open" and (_pf_f or int(d.get("fast_run") or 0) or int(d.get("bumped_at") or 0) > 0)) else 0
-        # v4.5.191 price 는 언제나 '심부름비 원금' — 긴급 할증은 pricing 의 urgent_fee 로만 더합니다
+        # v4.5.192 price 는 언제나 '심부름비 원금' — 긴급 할증은 pricing 의 urgent_fee 로만 더합니다
         d["base_price"] = int(d.get("price") or 0)
         d["urgent_fee_flag"] = _pf_u
         d["coupon_saved"] = _pf_cp
@@ -4126,7 +4173,7 @@ def serialize_calls(conn, uid=None):
         d["owner_rating"] = round(_orr[0], 1) if _orr[1] else 0
         d["owner_review_count"] = _orr[1]
         out.append(d)
-    # v4.5.191 우선 정렬 — 공개(open) 픽 자리는 번개픽·금액 올리기 픽이 맨 위, 그다음 최신순으로 재배치합니다.
+    # v4.5.192 우선 정렬 — 공개(open) 픽 자리는 번개픽·금액 올리기 픽이 맨 위, 그다음 최신순으로 재배치합니다.
     # (본인 진행·완료 픽의 위치는 건드리지 않고 open 자리만 같은 빈도로 다시 채웁니다.)
     _open_idx = [i for i, x in enumerate(out) if x.get("status") == "open"]
     if len(_open_idx) > 1:
@@ -4138,13 +4185,13 @@ def serialize_calls(conn, uid=None):
     return out
 
 
-RECEIPT_AUTO_CONFIRM_SEC = 24 * 60 * 60  # v4.5.191 P0-5 — 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료 후 미응답 시 24시간 뒤 자동 확정
+RECEIPT_AUTO_CONFIRM_SEC = 24 * 60 * 60  # v4.5.192 P0-5 — 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료 후 미응답 시 24시간 뒤 자동 확정
 
 
 def auto_confirm_receipts(conn):
     """2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료(done) 후 24시간이 지나도록 응답이 없으면 수령 확인으로 자동 확정합니다."""
     now = int(time.time())
-    # v4.5.95 — 미수령 신고가 접수된 픽(정산 보류)은 자동 확정을 즉시 중단하고 소명 절차로 넘깁니다(v4.5.191: 자동 확정 24시간).
+    # v4.5.95 — 미수령 신고가 접수된 픽(정산 보류)은 자동 확정을 즉시 중단하고 소명 절차로 넘깁니다(v4.5.192: 자동 확정 24시간).
     conn.execute(
         "UPDATE calls SET receipt_confirmed = 1, receipt_at = done_at + ? "
         "WHERE status = 'done' AND receipt_confirmed = 0 AND done_at > 0 AND done_at + ? <= ? "
@@ -4206,7 +4253,7 @@ def save_photo_data(data_uri, cid, suffix=""):
 
 
 def mail185_html(subj=""):
-    """v4.5.191 P0-7 — 공식 이메일 앵커. Cloudflare Email Obfuscation 이 HTML 의 mailto/주소를 바꿔치지 못하게
+    """v4.5.192 P0-7 — 공식 이메일 앵커. Cloudflare Email Obfuscation 이 HTML 의 mailto/주소를 바꿔치지 못하게
     소스에는 주소를 쪼개 두고, terms.html 스크립트가 실제 mailto: href 로 채웁니다(화면엔 평문 그대로)."""
     sj = (' data-subj="%s"' % subj) if subj else ""
     return ('<a class="pr-mail185" href="#" data-u="pickrun.kr" data-d="gmail.com"%s>'
@@ -4216,7 +4263,7 @@ def mail185_html(subj=""):
 def _inline(text):
     """아주 작은 마크다운 인라인 서식기 (**굵게**, `코드`, [링크](주소))."""
     out = html_lib.escape(text, quote=False)
-    # v4.5.191 — 원시 마크다운 링크 정리:
+    # v4.5.192 — 원시 마크다운 링크 정리:
     #   [/oss](/oss) → <a href="/oss">오픈소스 라이선스 고지</a> · [도착 호출](설명) → 도착 호출(설명)
     _label183 = {"/oss": "오픈소스 라이선스 고지", "/terms": "이용약관", "/privacy": "개인정보처리방침"}
 
@@ -4233,7 +4280,7 @@ def _inline(text):
     out = re.sub(r"\[([^\]\n]*)\]\(([^)\n]*)\)", _md_link183, out)
     out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
     out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
-    # v4.5.191 P0-7 — 공식 이메일은 난독화 없이 평문 mailto 링크로(약관·개인정보·위치 정책 3개 페이지 공통)
+    # v4.5.192 P0-7 — 공식 이메일은 난독화 없이 평문 mailto 링크로(약관·개인정보·위치 정책 3개 페이지 공통)
     out = re.sub(r"(?<![A-Za-z0-9_./:])pickrun\.kr@gmail\.com(?![A-Za-z0-9_])", lambda m: mail185_html(), out)
     return out
 
@@ -4447,7 +4494,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45191.css", "/static/app.v45191.js",
+        _gz_bundle = request.path in ("/static/app.v45192.css", "/static/app.v45192.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -4483,7 +4530,8 @@ def healthz():
 @app.get("/api/flags")
 def api_flags():
     """v4.5.181 기능 깃발 킬스위치 — 기본 전부 켜짐, 장애 시 환경변수만 켜서 즉시 차단(재배포 0)."""
-    resp = jsonify(ok=True, version=APP_VERSION, flags=feature_flags())
+    resp = jsonify(ok=True, version=APP_VERSION, flags=feature_flags(),
+                   paid_payments_enabled=PAID_PAYMENTS_ENABLED, terms_version=TERMS_VERSION)
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -4903,7 +4951,7 @@ def api_coupons():
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.191 L-10 ⑧ — 비로그인(미인증)은 401 · 익명 웰컴 쿠폰 자동 생성 중단(로그인 사용자만 발급)
+        # v4.5.192 L-10 ⑧ — 비로그인(미인증)은 401 · 익명 웰컴 쿠폰 자동 생성 중단(로그인 사용자만 발급)
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, coupons=[], available=0, applied=None, code="login_required",
                            error="쿠폰함은 로그인한 뒤 볼 수 있어요."), 401
@@ -5021,7 +5069,7 @@ def oss_page():
 
 @app.get("/terms")
 def terms():
-    """v4.5.191 P1-5 — /terms 본문은 현행 유효 조항(머리말 + 제1장 이용약관)만. 변경 이력은 /terms/history 로 분리."""
+    """v4.5.192 P1-5 — /terms 본문은 현행 유효 조항(머리말 + 제1장 이용약관)만. 변경 이력은 /terms/history 로 분리."""
     try:
         with open(TERMS_PATH, "r", encoding="utf-8") as f:
             md = f.read()
@@ -5036,7 +5084,7 @@ def terms():
 
 @app.get("/terms/history")
 def terms_history():
-    """v4.5.191 P1-5 — 이전 버전 변경 이력(v1.0~v1.33) 분리 페이지. HTTP 200 · noindex."""
+    """v4.5.192 P1-5 — 이전 버전 변경 이력(v1.0~v1.33) 분리 페이지. HTTP 200 · noindex."""
     try:
         with open(TERMS_PATH, "r", encoding="utf-8") as f:
             md = f.read()
@@ -5473,6 +5521,7 @@ def auto_reopen_reserved(conn):
             "reopened_at = ?, "
             "course_id = '', course_pos = 0, course_mode = '' WHERE id = ?", (now, r["id"]),
         )
+        _fire_call_watches(conn, r["id"], "reopened")
         _log_event(conn, r["id"], "reserved_expired", "system",
                    "예약 시각까지 출발 미클릭 · 자동 재오픈")
     if rows:
@@ -5533,7 +5582,7 @@ def create_call():
     # 500m 이내은 500m 이내만 인정합니다(클라이언트 표시값을 그대로 믿지 않습니다).
     close_pick = 1 if 0 < near_m <= 500 else 0
     speed = (data.get("speed") or "").strip().lower()
-    # v4.5.191 패스트런 제거 → 번개픽 하나로 통합 — 과거 클라이언트·DB의 fast·urgent 값은 번개픽으로 호환
+    # v4.5.192 패스트런 제거 → 번개픽 하나로 통합 — 과거 클라이언트·DB의 fast·urgent 값은 번개픽으로 호환
     if speed in ("fast", "flash", "urgent") or data.get("fast_run"):
         speed = "normal"
         data["flash"] = 1
@@ -5578,7 +5627,7 @@ def create_call():
     except (TypeError, ValueError):
         price = 0
     prepaid_ok = 1 if data.get("prepaid_ok") else 0
-    # v4.5.191 패스트런은 번개픽으로 통합 — 새 픽은 fast_run(긴급 할증) 대신 flash 로만 저장합니다.
+    # v4.5.192 패스트런은 번개픽으로 통합 — 새 픽은 fast_run(긴급 할증) 대신 flash 로만 저장합니다.
     fast_run_req = 0
     # v4.5.14 / v4.5.106 30만 원 초과 고가품·현금·귀금속·신분증 등 운반 불가 확인 체크
     high_value_ok = 1 if data.get("high_value_ok") else 0
@@ -5687,7 +5736,7 @@ def create_call():
     if not prepaid_ok:
         return jsonify(ok=False, error="물건값 입금 완료(현장 결제 없음) 확인이 필요해요."), 400
 
-    # ═══ v4.5.191 P0-13 — 결제 Fail-Open 0건 ═══════════════════════════════
+    # ═══ v4.5.192 P0-13 — 결제 Fail-Open 0건 ═══════════════════════════════
     #   · PG 키 설정 환경: 서버가 검증한 payment_id(PAID · 금액 일치 · 본인 것 · 미사용)가 없으면 400 차단.
     #   · 미연동 베타 환경: '결제 없음'을 숨기지 않고 beta_trial=true 를 명시한 요청만 체험 접수로 받습니다.
     #     (실결제가 된 것처럼 통과시키지 않습니다 — 응답에도 payment_status="beta_trial" 로 정직하게 알립니다.)
@@ -5713,7 +5762,7 @@ def create_call():
         _payment_status = "paid"
         _verified_payment_id = payment_id_in
     else:
-        # v4.5.191 P0-1 — Fail-Closed: PG 키가 없는 배포에서는 결제 완료로 처리하지 않습니다(503).
+        # v4.5.192 P0-1 — Fail-Closed: PG 키가 없는 배포에서는 결제 완료로 처리하지 않습니다(503).
         #   로컬 스모크 테스트에서만 PICKRUN_BETA_TRIAL_OK=1 로 '결제 없음 접수'를 허용합니다.
         _beta_ok185 = str(os.environ.get("PICKRUN_BETA_TRIAL_OK") or "").strip().lower() in ("1", "true", "yes", "on")
         if not (_beta_ok185 and beta_trial_in):
@@ -5926,6 +5975,11 @@ def accept_call(cid):
             return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요."), 403
         if row["status"] != "open":
             return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
+        # v4.5.192 2단계 픽러너 수단별 안전 확인 — 미완료 수단은 수락 원천 차단(도보·대중교통·자전거는 A, 오토바이·자가용 승용차는 B)
+        _rb192 = _runner_block(conn, uid, transit or "walk")
+        if _rb192:
+            return jsonify(ok=False, blocked=_rb192["blocked"], need=_rb192["need"], error=_rb192["error"],
+                           onboard=_rb192["state"]), 400
         # v4.5.11 차량 수평 운반 픽은 차량 픽러너만 수락할 수 있습니다.
         if int(row["level_carry"] or 0):
             if transit in ("walk", "bike", "kick"):
@@ -6056,6 +6110,11 @@ def start_course():
         # 출발 후 중간 추가 금지: 이미 진행 중인 픽·코스가 있으면 새 코스를 시작할 수 없습니다.
         if _active_call_for(conn, uid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
+        # v4.5.192 코스 출발도 수단별 2단계 안전 확인을 통과해야 합니다.
+        _rb192 = _runner_block(conn, uid, mode)
+        if _rb192:
+            return jsonify(ok=False, blocked=_rb192["blocked"], need=_rb192["need"], error=_rb192["error"],
+                           onboard=_rb192["state"]), 400
 
         marks = ",".join("?" for _ in ids)
         rows = conn.execute(f"SELECT * FROM calls WHERE id IN ({marks})", ids).fetchall()
@@ -6163,6 +6222,7 @@ def step_call(cid):
                 _refund_wallet(conn, cid)
                 _expire_safe_links(conn, cid, "canceled")
                 _purge_runner_location(conn, cid)
+                _fire_call_watches(conn, cid, "canceled")
                 _log_event(conn, cid, "canceled", "owner", "60분 초과 지연 취소 · 수수료 0 · 전액 환불")
                 conn.commit()
                 return jsonify(ok=True, refunded=True, delayed_cancel=True, calls=serialize_calls(conn, uid))
@@ -6192,6 +6252,7 @@ def step_call(cid):
                 (1 if is_picker else 0, int(time.time()) if is_picker else 0, cid),
             )
             _revoke_track_links(conn, cid, int(time.time()))
+            _fire_call_watches(conn, cid, "reopened" if is_picker else "canceled")
             _log_event(conn, cid, "canceled", "picker" if is_picker else "owner", "매칭 해제 · 무료" + (" · " + cancel_reason if cancel_reason else ""))
             # v4.5.32 매칭이 풀리면 픽러너 위치도 즉시 파기
             _purge_runner_location(conn, cid)
@@ -6799,7 +6860,7 @@ def get_chat(cid):
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.191 P0-12 — 비로그인 401 · 당사자가 아니면 403 (공개 픽·예시 대화방도 예외 없음)
+        # v4.5.192 P0-12 — 비로그인 401 · 당사자가 아니면 403 (공개 픽·예시 대화방도 예외 없음)
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, code="login_required", error="로그인한 뒤 대화를 볼 수 있어요."), 401
         row = _call_or_404(conn, cid)
@@ -7021,7 +7082,7 @@ def _log_event(conn, cid, kind, actor="", note=""):
 
 
 def _call_pricing_flags(row):
-    """v4.5.191 — 콜 1건의 (flash, 긴급할증 여부, 쿠폰할인) 를 서버가 한 곳에서 판정.
+    """v4.5.192 — 콜 1건의 (flash, 긴급할증 여부, 쿠폰할인) 를 서버가 한 곳에서 판정.
 
     · 긴급(urgent) 할증은 등록 때 speed=urgent 로 고른 경우에만 price 밖에서 +1,000원.
       [＋1,000원 올려 다시 알리기](boost_fee)는 이미 price 에 합산돼 있어 할증을 또 붙이지 않습니다.
@@ -7036,7 +7097,7 @@ def _call_pricing_flags(row):
         _sp = str(row["speed"] or "").strip().lower()
     except Exception:
         _sp = ""
-    # v4.5.191 패스트런을 번개픽으로 통합 — 과거 DB의 speed='fast' 도 번개픽으로 호환
+    # v4.5.192 패스트런을 번개픽으로 통합 — 과거 DB의 speed='fast' 도 번개픽으로 호환
     flash = 1 if (g("flash") or _sp in ("fast", "flash")) else 0
     boost = g("boost_fee")
     urgent = 1 if (g("urgent") and not boost) else 0
@@ -7048,11 +7109,11 @@ def _call_pricing_flags(row):
     return flash, urgent, coupon_saved
 
 
-PG_FEE_RATE = 0.03   # v4.5.191 L-5 — PG 결제 수수료 추정(카드 3%) · 취소 보상 하드캡 계산용
+PG_FEE_RATE = 0.03   # v4.5.192 L-5 — PG 결제 수수료 추정(카드 3%) · 취소 보상 하드캡 계산용
 
 
 def cancel_compensation(price, pg_fee=None):
-    """v4.5.191 L-5 — 픽업 출발 후 '픽 요청자 사정 취소'·'판매자 노쇼' 때 픽러너 보상(역마진 방지 하드캡).
+    """v4.5.192 L-5 — 픽업 출발 후 '픽 요청자 사정 취소'·'판매자 노쇼' 때 픽러너 보상(역마진 방지 하드캡).
 
     보상 = min(2,000원 + 심부름비의 50%, 결제된 심부름비 − PG 수수료·실비) · 하드캡이 0 이하면 0원.
     """
@@ -7342,6 +7403,7 @@ def reassign_call(cid):
             (now, cid),
         )
         _revoke_track_links(conn, cid, now)
+        _fire_call_watches(conn, cid, "reopened")
         conn.execute(
             "UPDATE call_extras SET reassign_count = reassign_count + 1, reassigned_at = ? WHERE call_id = ?",
             (now, cid),
@@ -7532,6 +7594,7 @@ def site_cancel(cid):
             _revoke_track_links(conn, cid, now)
             _purge_runner_location(conn, cid)
             conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
+            _fire_call_watches(conn, cid, "reopened")
             _log_event(conn, cid, "site_cancel", "picker",
                        "현장 사유 취하 · " + note_txt + loc_txt + " · 신뢰점수 변동 없음 · 자동 재매칭 · 중개수수료 0원")
             conn.commit()
@@ -7546,6 +7609,7 @@ def site_cancel(cid):
             _revoke_track_links(conn, cid, now)
             _purge_runner_location(conn, cid)
             conn.execute("DELETE FROM access_info WHERE call_id = ?", (cid,))
+            _fire_call_watches(conn, cid, "canceled")
             _log_event(conn, cid, "site_cancel", "owner",
                        "현장 사유 취소 · " + note_txt + loc_txt + " · 신뢰점수 변동 없음 · 전액 환불 · 중개수수료 0원")
             conn.commit()
@@ -7583,7 +7647,7 @@ def raise_match_amount(cid):
             return jsonify(ok=False, error="맡기는 분만 금액을 올릴 수 있어요."), 403
         if row["status"] != "open":
             return jsonify(ok=False, error="이미 픽러너가 잡았어요. 금액은 그대로예요."), 409
-        # v4.5.191 번개픽(포함 과거 패스트런)이 이미 붙은 픽은 5분 금액 올리기와 중복 적용하지 않습니다.
+        # v4.5.192 번개픽(포함 과거 패스트런)이 이미 붙은 픽은 5분 금액 올리기와 중복 적용하지 않습니다.
         if int(row["urgent"] or 0) or int(row["fast_run"] or 0) or int(row["flash"] or 0) or int(row["boost_fee"] or 0):
             return jsonify(ok=False, error="번개픽이 적용된 픽은 금액 올리기를 따로 쓸 수 없어요."), 409
         now = int(time.time())
@@ -7601,7 +7665,7 @@ def raise_match_amount(cid):
             return jsonify(ok=False, max_price=MAX_ERRAND_PRICE,
                            error=f"심부름비는 최대 {MAX_ERRAND_PRICE:,}원까지예요."), 400
         _ensure_extra(conn, cid)
-        # v4.5.191 금액 올리기 → bumped_at 갱신으로 홈·지도 목록 맨 위 자동 재노출(긴급 할증 urgent=1 은 더 붙이지 않음)
+        # v4.5.192 금액 올리기 → bumped_at 갱신으로 홈·지도 목록 맨 위 자동 재노출(긴급 할증 urgent=1 은 더 붙이지 않음)
         conn.execute("UPDATE calls SET price = ?, bumped_at = ?, reopened_at = 0 WHERE id = ?", (new_price, now, cid))
         conn.execute("UPDATE call_extras SET raise_count = raise_count + 1 WHERE call_id = ?", (cid,))
         _log_event(conn, cid, "amount_raised", "맡기는 분", f"+{delta:,}원 · {new_price:,}원으로 맨 위 다시 노출")
@@ -8534,7 +8598,7 @@ LOGO_PATHS_SVG = (
 )
 
 TRACK_PAGE_CSS = """
-@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45191') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+@font-face{font-family:'Pretendard';src:url('/static/fonts/PretendardVariable.woff2?v=45192') format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:#F2F4F6;color:#0F1E3C;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-0.02em;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tk-wrap{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 32px}
@@ -8593,7 +8657,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45191">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45192">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -9017,7 +9081,7 @@ _BAD_AMT_MSG183 = "0원 이하 금액은 심부름비로 넣을 수 없어요 ·
 
 
 def _amount_invalid_kind(text):
-    """v4.5.191 P1 — 파서 금액 차단: 음수(-1,000원 · -5천원 · -1만원)와 0원(0만원·0천원·영원)을 걸러냅니다."""
+    """v4.5.192 P1 — 파서 금액 차단: 음수(-1,000원 · -5천원 · -1만원)와 0원(0만원·0천원·영원)을 걸러냅니다."""
     s = str(text or "")
     if not s:
         return ""
@@ -9035,7 +9099,7 @@ def _amount_invalid_kind(text):
 
 
 def _voice_extract_price(raw):
-    """v4.5.191 P0-1 — 문장에서 심부름비만 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다.
+    """v4.5.192 P0-1 — 문장에서 심부름비만 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다.
 
     '현금 50만원 봉투 3900원'처럼 물건값과 심부름비가 함께 있으면
     심부름비 범위(3,400~100,000원)에 드는 '3900원'을 먼저 잡고, 50만원(물건값)은 심부름비로 오인하지 않습니다.
@@ -9302,7 +9366,7 @@ def parse_voice_pick(text):
 
     price, body = _voice_extract_price(raw)
     out["price"] = price
-    # v4.5.191 P1 — 음수(-1000원)·0원은 심부름비로 받지 않습니다(토스트 1건 + 금액 거부)
+    # v4.5.192 P1 — 음수(-1000원)·0원은 심부름비로 받지 않습니다(토스트 1건 + 금액 거부)
     _bad_amt183 = _amount_invalid_kind(raw)
     if _bad_amt183:
         out["price"] = 0
@@ -9542,7 +9606,7 @@ def parse_voice_pick(text):
         cand = re.sub(r"^.*(?:에서|부터)\s*", "", cand).strip()
         if 1 < len(cand) <= 12 and " " not in cand:
             out["to_loc"] = cand
-    # v4.5.191 P0-1 — 금지품목(현금 등)은 경고·차단, 심부름비 상한(100,000원) 초과는 보정·경고
+    # v4.5.192 P0-1 — 금지품목(현금 등)은 경고·차단, 심부름비 상한(100,000원) 초과는 보정·경고
     _bh = _voice_banned_hit(raw) or _voice_banned_hit(out.get("item", ""))
     if _bh:
         out.update(_voice_banned_payload(_bh))
@@ -9566,7 +9630,7 @@ VOICE_AI_SYSTEM = (
     "금액은 심부름비(3,400~100,000원)이며 물건값(예: 현금 50만원)이 아니다."
 )
 
-# v4.5.191 P0-1 — 한 문장에 '물건값(50만원)'과 '심부름비(3900원)'가 같이 나올 때
+# v4.5.192 P0-1 — 한 문장에 '물건값(50만원)'과 '심부름비(3900원)'가 같이 나올 때
 #   금액은 항상 심부름비만 잡습니다. 금지품목(현금·귀금속·신분증 등)이 보이면 접수 전에 차단합니다.
 VOICE_BANNED_ITEMS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표",
                       "신분증", "담배", "주류", "의약품", "처방약", "마약", "흉기",
@@ -9584,7 +9648,7 @@ def _voice_banned_hit(text):
 
 
 def _loc_clean182(value):
-    """v4.5.191 P0-1 — 도착지에 '까지'·물건값·금지품목·금액이 붙은 오염을 잘라 냅니다."""
+    """v4.5.192 P0-1 — 도착지에 '까지'·물건값·금지품목·금액이 붙은 오염을 잘라 냅니다."""
     t = re.sub(r"\s+", " ", str(value or "")).strip()
     if not t:
         return t
@@ -9766,7 +9830,7 @@ def voice_parse():
             _price_from_text = False
     except (TypeError, ValueError):
         parsed["price"] = 0
-    # v4.5.191 P1 — 음수(-1000원)·0원 금액 차단: 규칙·스캔·AI 어느 경로에서도 심부름비로 받지 않습니다
+    # v4.5.192 P1 — 음수(-1000원)·0원 금액 차단: 규칙·스캔·AI 어느 경로에서도 심부름비로 받지 않습니다
     _bad_amt_final = _amount_invalid_kind(text)
     if _bad_amt_final:
         parsed["price_invalid"] = _bad_amt_final
@@ -10075,12 +10139,12 @@ def auto_grant_invite_rewards(conn, participant_uids, call_id=""):
                 done_any = True
     return done_any
 
-# v4.5.191 P0-2 — 검수 중 익명 발급된 초대코드는 폐기(사용 불가)
+# v4.5.192 P0-2 — 검수 중 익명 발급된 초대코드는 폐기(사용 불가)
 REVOKED_INVITE_CODES = {"PR312629CB"}
 
 
 def _is_logged_in(uid, conn=None):
-    """v4.5.191 — 로그인 판정: 닉네임·생년월일로 가입된 users 행이 있어야 로그인입니다."""
+    """v4.5.192 — 로그인 판정: 닉네임·생년월일로 가입된 users 행이 있어야 로그인입니다."""
     if not uid:
         return False
     own = conn is None
@@ -10099,7 +10163,7 @@ def invite_new():
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.191 P0-2 — 비로그인 익명 초대코드 발급 차단(401). 로그인한 사람만 자기 코드를 만듭니다.
+        # v4.5.192 P0-2 — 비로그인 익명 초대코드 발급 차단(401). 로그인한 사람만 자기 코드를 만듭니다.
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, code="login_required",
                            error="초대 링크는 로그인한 뒤 만들 수 있어요."), 401
@@ -10451,6 +10515,7 @@ def quick_cancel(cid):
             _refund_wallet(conn, cid)
             _expire_safe_links(conn, cid, "canceled")
             _purge_runner_location(conn, cid)
+            _fire_call_watches(conn, cid, "canceled")
             _log_event(conn, cid, "canceled", "owner", reason)
             conn.commit()
             return jsonify(ok=True, refunded=True, window=CANCEL_WINDOW_SEC, undo_until=until,
@@ -10472,6 +10537,7 @@ def quick_cancel(cid):
             (reason, cid),
         )
         _purge_runner_location(conn, cid)
+        _fire_call_watches(conn, cid, "reopened")
         _log_event(conn, cid, "canceled", "owner", reason + " · 매칭 해제")
         conn.commit()
         return jsonify(ok=True, refunded=True, released=True, window=CANCEL_WINDOW_SEC, undo_until=until,
@@ -10551,6 +10617,7 @@ def start_undo(cid):
         for rid in released:
             conn.execute(_RELEASE_AFTER_START_SQL, (rid,))
             _purge_runner_location(conn, rid)
+            _fire_call_watches(conn, rid, "reopened")
             _log_event(conn, rid, "start_undone", "picker", "출발 5초 안 취소 · 감점 없음")
         conn.commit()
         return jsonify(ok=True, penalty=0, released=released,
@@ -10956,7 +11023,7 @@ FAQ_ITEMS = (
     },
     {
         "q": "취소·환불은 어떻게 되나요?",
-        "a": "픽러너 수락 전에는 언제든 전액 환불, 픽업 출발 전 실수 취소도 무료·전액 환불입니다(픽러너에게는 비용 0원 우선 매칭 1회). 이 경우 결제금(심부름비+안심이용료 500원) 전액이 환불됩니다. 출발 후에는 원칙적으로 제한됩니다. 픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [결제 심부름비 - 안심이용료], 3,400원 픽 기준 최대 2,900원). 매칭 후 15분 미출발은 자동 취소·전액 환불이며, 완료 예정 시각을 60분 초과한 지연으로 자동 재매칭·전액 환불된 경우에는 안심이용료 500원을 다음 7,000원 이상 픽에 쓸 수 있는 500원 쿠폰(유효기간 30일)으로 돌려드립니다.",
+        "a": "픽러너 수락 전에는 언제든 전액 환불, 픽업 출발 전 실수 취소도 무료·전액 환불입니다(픽러너에게는 비용 0원 우선 매칭 1회). 이 경우 결제금(심부름비+안심이용료 500원) 전액이 환불됩니다. 출발 후에는 원칙적으로 제한됩니다. 픽 출발 후 요청자 귀책 취소: 환불 = 기본료 2,000원 + 이동 구간 50% 보상 후 차액 환불 (최대 [심부름비 − PG 수수료(3%)], 3,400원 픽 기준 최대 3,298원). 매칭 후 15분 미출발은 자동 취소·전액 환불이며, 완료 예정 시각을 60분 초과한 지연으로 자동 재매칭·전액 환불된 경우에는 안심이용료 500원을 다음 7,000원 이상 픽에 쓸 수 있는 500원 쿠폰(유효기간 30일)으로 돌려드립니다.",
     },
     {
         "q": "도어픽과 050 안심통화 중 뭐가 다른가요?",
@@ -11153,6 +11220,8 @@ ME_PREF_KEY = "prefs:{uid}"
 def _me_prefs(conn, uid):
     row = conn.execute("SELECT value FROM meta WHERE key = ?", (ME_PREF_KEY.format(uid=uid),)).fetchone()
     base = {"marketing": False, "location": True,
+            # v4.5.192 정보통신망법 제50조 — 마케팅 수신은 별도 토글(기본 OFF) + 야간(21:00~08:00) 광고성 정보는 또 별도 동의
+            "marketing_night": False, "marketing_log": [], "marketing_unsub_at": 0, "marketing_unsub_due": 0,
             # v4.5.181 분석·통계 쿠키 동의 — 동의 전에는 clarity.ms를 실행하지 않습니다(기본 OFF)
             "analytics": False,
             # v4.5.95 가는 길 조건 알림 · 알림 하루 상한(기본 10건)
@@ -11188,6 +11257,24 @@ def me_prefs_set():
         for k in ("marketing", "location", "analytics"):
             if k in data:
                 p[k] = bool(data.get(k))
+        # v4.5.192 광고성 정보 수신 동의 이력(별도 동의·수신거부 14일 처리·2년 재확인)
+        if "marketing_night" in data:
+            p["marketing_night"] = bool(data.get("marketing_night"))
+            if p["marketing_night"] and not p.get("marketing"):
+                return jsonify(ok=False, error="야간 광고성 정보 수신은 마케팅 수신 동의를 먼저 켜야 해요."), 400
+        _mlog = p.get("marketing_log") if isinstance(p.get("marketing_log"), list) else []
+        _mchanged = False
+        for _mk in ("marketing", "marketing_night"):
+            if _mk in data:
+                _mlog.insert(0, {"at": int(time.time()), "field": _mk, "on": bool(p[_mk]),
+                                 "basis": "동의 이력 저장 · 정보통신망법 제50조 · 야간 21:00~08:00 별도 동의"})
+                _mchanged = True
+        if _mchanged:
+            p["marketing_log"] = _mlog[:20]
+            if ("marketing" in data) and (not p.get("marketing")):
+                # 수신거부 접수 → 14일 이내 처리 결과 통지(거래 알림과 광고 분리)
+                p["marketing_unsub_at"] = int(time.time())
+                p["marketing_unsub_due"] = int(time.time()) + 14 * 24 * 3600
         # v4.5.95 가는 길 조건 알림(동네·방향·반경) + 알림 하루 상한
         if "route_alert" in data and isinstance(data.get("route_alert"), dict):
             ra = data.get("route_alert") or {}
@@ -11226,22 +11313,19 @@ def me_prefs_set():
 
 @app.post("/api/me/delete")
 def me_delete():
-    """회원 탈퇴(계정 삭제) — 확인 문구를 받은 경우만 처리합니다."""
+    """v4.5.192 회원 탈퇴(계정 삭제) — calls 주소·사진·chats 즉시 파기/익명화 + 법정 보존 최소 필드 분리."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
-    if str(data.get("confirm") or "") not in ("탈퇴", "삭제", "DELETE"):
+    if str(data.get("confirm") or "").strip() not in ("탈퇴", "삭제", "DELETE"):
         return jsonify(ok=False, error="탈퇴 확인이 필요해요. 확인 문구를 다시 선택해 주세요."), 400
     conn = get_db()
     try:
-        conn.execute("UPDATE calls SET owner_nick = '탈퇴한 이용자' WHERE owner_id = ?", (uid,))
-        conn.execute("UPDATE calls SET picker_id = NULL, picker_nick = '' WHERE picker_id = ?", (uid,))
-        conn.execute("DELETE FROM blocks WHERE owner_id = ?", (uid,))
-        conn.execute("DELETE FROM users WHERE user_id = ?", (uid,))
+        stats = purge_account_data(conn, uid)
         conn.commit()
     finally:
         conn.close()
-    resp = make_response(jsonify(ok=True, deleted=True,
-                                 message="계정을 삭제했어요 · 진행 중인 픽은 정산·환불 절차에 따라 처리됩니다"))
+    resp = make_response(jsonify(ok=True, deleted=True, purged=stats,
+                                 message="계정을 삭제했어요 · 픽 주소·사진·채팅은 즉시 파기했어요"))
     resp.set_cookie("pickgo_uid", "", max_age=0, expires=0)
     return resp
 
@@ -11251,7 +11335,7 @@ POLICY_DOCS = {
     "privacy": ("개인정보처리방침", "# 제2장 개인정보처리방침", "# 제3장 운영정책"),
     "location": ("위치기반서비스 이용약관", "### 위치기반 서비스 이용약관", "## 제13조의2"),
 }
-# v4.5.191 P1-5 — /terms 본문을 제1장으로 줄인 뒤 제3장·제4장은 별도 주소로 계속 열람 가능(목록에는 노출하지 않음)
+# v4.5.192 P1-5 — /terms 본문을 제1장으로 줄인 뒤 제3장·제4장은 별도 주소로 계속 열람 가능(목록에는 노출하지 않음)
 POLICY_DOCS_EXTRA = {
     "ops": ("운영정책", "# 제3장 운영정책", "# 제4장 분쟁·자동화 운영정책"),
     "dispute": ("분쟁·자동화 운영정책", "# 제4장 분쟁·자동화 운영정책", "## 문서 전체 개정 이력"),
@@ -11277,7 +11361,7 @@ def policy_page(kind):
             chunk = chunk.split(end, 1)[0]
     body_html = md_to_html(chunk) if chunk else "<p>문서를 불러오지 못했습니다.</p>"
     if kind == "location":
-        # v4.5.191 P0-7 — 위치기반서비스 이용약관에 사업자 정보·신고 현황·ARS·평문 mailto 고지 (v4.5.191 신고 완료 반영)
+        # v4.5.192 P0-7 — 위치기반서비스 이용약관에 사업자 정보·신고 현황·ARS·평문 mailto 고지 (v4.5.192 신고 완료 반영)
         body_html += ('<div class="biz-info-box" style="margin-top:18px;padding:12px 14px;border:1px solid var(--border);'
                       'border-radius:12px;font-size:12.5px;line-height:1.75;">'
                       '<strong>사업자 정보</strong><br>'
@@ -11357,7 +11441,7 @@ def account_delete_page():
 
 @app.get("/api/policy")
 def policy_index():
-    """v4.5.191 [ARCH-0] — 정책 문서 목록 + 단일 원본(config/policy.json) 값."""
+    """v4.5.192 [ARCH-0] — 정책 문서 목록 + 단일 원본(config/policy.json) 값."""
     return jsonify(ok=True, docs=[{"kind": k, "title": v[0], "url": f"/policy/{k}"} for k, v in POLICY_DOCS.items()],
                    values=POLICY, terms_version=TERMS_VERSION, terms_effective_date=TERMS_EFFECTIVE_DATE)
 
@@ -11530,6 +11614,22 @@ def build_notifications(conn, uid, reads=None):
             "body": f"경고 {warn}회 · 신뢰 점수 {bat['battery']}점 ({bat['label']})",
             "at": int(time.time()) - 60, "tab": "mypickgo", "call_id": "",
         })
+    # 4) v4.5.192 [취소되면 알림 받기] 신청한 진행 중 픽이 취소·재오픈됨(1회만 알림)
+    try:
+        for r in conn.execute(
+            "SELECT a.call_id, a.kind, a.created_at, k.item, k.from_loc, k.to_loc "
+            "FROM call_watch_alerts a LEFT JOIN calls k ON k.id = a.call_id "
+            "WHERE a.user_id = ? ORDER BY a.created_at DESC LIMIT 10", (uid,)
+        ).fetchall():
+            _wa_t = "알림 신청한 픽이 다시 열렸어요" if r["kind"] == "reopened" else "알림 신청한 픽이 취소됐어요"
+            items.append({
+                "id": f"watch:{r['call_id']}:{int(r['created_at'] or 0)}", "type": "watch", "icon": NOTIF_ICONS["flash"],
+                "title": _wa_t,
+                "body": f"{r['item'] or '픽'} · {str(r['from_loc'] or '')[:18]} → {str(r['to_loc'] or '')[:18]}",
+                "at": int(r["created_at"] or 0), "tab": "calls", "call_id": r["call_id"],
+            })
+    except Exception:
+        pass
     seen = set()
     uniq = []
     for it in sorted(items, key=lambda x: x["at"], reverse=True):
@@ -11709,7 +11809,8 @@ def pay_link():
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     method = str(data.get("method") or "").strip()
-    if method not in PAY_LINKED_METHODS:
+    # v4.5.192 — 정산 계좌(계좌이체) 연결도 받습니다(앱 [정산 계좌 등록] 화면 method). 카드 결제 수단 목록 PAY_METHODS 는 카드 1종 그대로.
+    if method not in PAY_LINKED_METHODS and method != "계좌이체":
         return jsonify(ok=False, error="픽런페이·카드·계좌만 연결할 수 있어요."), 400
     last4 = re.sub(r"\D", "", str(data.get("last4") or ""))[:4]
     if method in ("신용·체크카드", "계좌이체") and len(last4) < 4:
@@ -11795,7 +11896,7 @@ def portone_verify():
     except (TypeError, ValueError):
         amount = 0
     if not _portone_configured():
-        # v4.5.191 P0-1 — Fail-Closed: 미설정이면 결제 확인·완료 처리 금지(503)
+        # v4.5.192 P0-1 — Fail-Closed: 미설정이면 결제 확인·완료 처리 금지(503)
         return jsonify(ok=False, configured=False, mode="screen", verified=False, code="payment_unavailable",
                        error="지금은 결제할 수 없어요. 잠시 후 다시 시도해 주세요."), 503
     if not payment_id or not re.match(r"^[A-Za-z0-9_\-]{4,80}$", payment_id):
@@ -11948,7 +12049,7 @@ def me_statement():
 
 
 def _biz_days_after182(ts, days):
-    """v4.5.191 P0-11 — 영업일(월~금) 기준 N일 뒤 시각."""
+    """v4.5.192 P0-11 — 영업일(월~금) 기준 N일 뒤 시각."""
     cur = datetime.datetime.fromtimestamp(int(ts), KST89)
     added = 0
     while added < int(days):
@@ -11961,7 +12062,7 @@ def _biz_days_after182(ts, days):
 @app.post("/api/me/payout")
 def my_payout():
     """픽런페이 정산 — 주 1회 무료 정산만 운영 · 1초 즉시 출금(실비 500원)은 정식 오픈 전까지 보류(미운영).
-    v4.5.191 P0-11 — ① 1초 즉시 출금 서버 400 차단 ② 본인 명의 정산 계좌 확인
+    v4.5.192 P0-11 — ① 1초 즉시 출금 서버 400 차단 ② 본인 명의 정산 계좌 확인
                     ③ 신규·고액(3만 원↑)·동일인 자전거래 의심 시 D+3~D+7 영업일 정산 보류 ④ 1일 출금 한도."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
@@ -12137,7 +12238,7 @@ def tts_speak():
 
 @app.post("/api/me/pay-convert")
 def my_pay_convert():
-    """v4.5.191 L-7 — 픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영). 사용처·유효기간·회수 조건을 먼저 공지한 뒤 운영합니다."""
+    """v4.5.192 L-7 — 픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영). 사용처·유효기간·회수 조건을 먼저 공지한 뒤 운영합니다."""
     return jsonify(ok=False, code="payout_paused", paused=True,
                    error="픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영)예요",
                    notice="운영 시 사용처(앱 내 결제·출금) · 유효기간(지급일부터 30일) · 회수 조건(현금 출금·미사용 만료·부정 사용)을 먼저 공지해요"), 400
@@ -12846,7 +12947,7 @@ def parse_scan_text(text):
     blocked_reason = ""
     if blocked:
         blocked_reason = "착불·대신 결제·입금 요청은 등록할 수 없어요 · 물건값은 미리 정산해 주세요"
-    # v4.5.191 P0-1 — 현금·귀금속·신분증 등 금지품목이 보이면 접수 전에 차단합니다.
+    # v4.5.192 P0-1 — 현금·귀금속·신분증 등 금지품목이 보이면 접수 전에 차단합니다.
     _ban182 = _voice_banned_hit(raw0)
     if _ban182 and not blocked:
         blocked = True
@@ -13031,7 +13132,7 @@ def parse_scan_text(text):
 
     # 7) 금액 — "4,500원" 우선, "5천원"도 읽고, 없으면 기준 추천(confirmed=False)
     price_found = False
-    # v4.5.191 P1 — 음수(-1000원)·0원 금액은 읽지 않고 거부합니다
+    # v4.5.192 P1 — 음수(-1000원)·0원 금액은 읽지 않고 거부합니다
     _bad_amt183 = _amount_invalid_kind(raw0_masked)
     if _bad_amt183:
         out["price_invalid"] = _bad_amt183
@@ -13060,7 +13161,7 @@ def parse_scan_text(text):
             try:
                 _mv182 = int(float(mm.group(1) or 1) * 10000)
                 if _mv182 > MAX_ERRAND_PRICE:
-                    # v4.5.191 P0-1 — 50만원 같은 물건값은 심부름비로 잡지 않습니다(이상치 경보)
+                    # v4.5.192 P0-1 — 50만원 같은 물건값은 심부름비로 잡지 않습니다(이상치 경보)
                     sentry_anomaly("scan_price_over_max", price=_mv182, text=raw0[:120])
                     out["price_over_max"] = _mv182
                     out["price_warning"] = f"심부름비는 최대 {MAX_ERRAND_PRICE:,}원까지예요. 금액을 다시 확인해 주세요."
@@ -13454,6 +13555,349 @@ SAMPLE_SCAN_TEXTS = {
     "danggeun": "풍무동 생활용품점에서 산 유아 의자 · 오늘 사우동 아이파크 102동 경비실까지 갖다주실 분 8,000원",
     "office": "김포 사무실에서 검단 병원까지 서류 봉투 전달 부탁드려요. 4,000원",
 }
+
+
+# ══════════════════════════════════════════════════════════════
+# v4.5.192 법무·온보딩·알림·탈퇴 파기
+# ══════════════════════════════════════════════════════════════
+CHAT_RETENTION_DAYS = 180
+# v4.5.192 — 통신판매업 신고(2027-01-02 예정) 전까지 유료 결제 스위치 OFF(미신고 통신판매 3,000만 원 이하 벌금).
+PAID_PAYMENTS_ENABLED = False
+# 제16조 과실 면책·배상 한도는 변호사 회신 전까지 현행 유지(임의 변경 금지).
+RUNNER_INSURANCE_NOTE = "유상운송보험(대인배상 무한 · 대물배상 2,000만 원 이상) 증권"
+RUNNER_CAR_NOTICE = "자가용 승용차는 개인 자동차보험에서 영업·유상운송 중 사고 보상이 거절될 수 있어요. 시간제(운행) 보험 가입을 함께 검토해 주세요."
+RUNNER_RULES = (
+    "안전하게 운반하고 음주·무면허 운전은 하지 않아요",
+    "분실·파손은 본인 책임이며 보상 한도는 1건당 30만 원이에요",
+    "위험·금지 물품은 즉시 거절하고 신고해요",
+)
+
+
+def _delete_upload_file(rel):
+    """static/uploads 안의 사진만 안전하게 삭제합니다(경로 이탈 차단)."""
+    try:
+        name = os.path.basename(str(rel or ""))
+        if not name:
+            return False
+        path = os.path.join(PHOTO_DIR, name)
+        if os.path.isfile(path):
+            os.remove(path)
+            return True
+    except OSError:
+        pass
+    return False
+
+
+def purge_old_chats(conn, now=None):
+    """v4.5.192 채팅 180일 자동 삭제 — 진행 중·분쟁·미수령·정산 보류 픽은 제외."""
+    now = int(now if now is not None else time.time())
+    cut = now - CHAT_RETENTION_DAYS * 24 * 3600
+    rows = conn.execute(
+        "SELECT c.id, c.photo FROM chats c LEFT JOIN calls k ON k.id = c.call_id "
+        "WHERE c.created_at < ? AND (k.id IS NULL OR (k.status NOT IN ('active', 'reserved') "
+        "AND IFNULL(k.settlement_hold, 0) = 0 AND IFNULL(k.unreceived_at, 0) = 0 "
+        "AND NOT EXISTS (SELECT 1 FROM call_issues i WHERE i.call_id = c.call_id AND IFNULL(i.resolved, '') = '')))",
+        (cut,),
+    ).fetchall()
+    for r in rows:
+        if r["photo"]:
+            _delete_upload_file(r["photo"])
+    if rows:
+        conn.execute("DELETE FROM chats WHERE id IN (%s)" % ",".join("?" * len(rows)), [r["id"] for r in rows])
+    return len(rows)
+
+
+def _fire_call_watches(conn, cid, kind="reopened"):
+    """v4.5.192 진행 중 픽을 [알림 받기]한 제3자에게 취소·재오픈을 1회만 알립니다(앱 알림 기본 + 웹 푸시 허용 기기)."""
+    try:
+        watchers = conn.execute("SELECT user_id FROM call_watches WHERE call_id = ?", (cid,)).fetchall()
+        if not watchers:
+            return 0
+        call = conn.execute("SELECT item, from_loc, to_loc FROM calls WHERE id = ?", (cid,)).fetchone()
+        now = int(time.time())
+        title = "알림 신청한 픽이 다시 열렸어요" if kind == "reopened" else "알림 신청한 픽이 취소됐어요"
+        body = f"{str((call['item'] if call else '') or '픽')[:30]} · {str((call['from_loc'] if call else '') or '')[:14]} → {str((call['to_loc'] if call else '') or '')[:14]}"
+        sent = 0
+        for w in watchers:
+            wuid = w["user_id"]
+            cur = conn.execute(
+                "INSERT OR IGNORE INTO call_watch_alerts (call_id, user_id, kind, created_at) VALUES (?, ?, ?, ?)",
+                (cid, wuid, kind, now),
+            )
+            if cur.rowcount == 1:
+                try:
+                    push_to_user(conn, wuid, {"title": title, "body": body,
+                                               "url": f"/?tab=calls&pick={cid}", "tag": f"pickrun-watch-{cid}"})
+                except Exception:
+                    pass
+                sent += 1
+        conn.execute("DELETE FROM call_watches WHERE call_id = ?", (cid,))
+        return sent
+    except Exception:
+        return 0
+
+
+def _runner_state(conn, uid):
+    """v4.5.192 픽러너 2단계 안전 확인 상태 — A(도보·대중교통·자전거) / B(오토바이·자가용 승용차)."""
+    row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+    d = dict(row) if row else {}
+    link = _pay_link(conn, uid)
+    acc_ok = bool(d.get("runner_account_ok")) or bool(link and link.get("method") == "계좌이체")
+    st = {
+        "id_ok": bool(d.get("runner_id_ok")), "account_ok": acc_ok, "safety_ok": bool(d.get("runner_safety_ok")),
+        "license_ok": bool(d.get("runner_license_ok")), "helmet_ok": bool(d.get("runner_helmet_ok")),
+        "insurance_ok": bool(d.get("runner_insurance_ok")), "car_ack": bool(d.get("runner_car_ack")),
+        "insurance_file": bool(d.get("runner_insurance_file")), "id_photo_purged": bool(d.get("runner_id_photo_purged")),
+    }
+    st["a_ok"] = st["id_ok"] and st["account_ok"] and st["safety_ok"]
+    st["b_ok"] = st["a_ok"] and st["license_ok"] and st["helmet_ok"] and st["insurance_ok"]
+    st["level"] = "B" if st["b_ok"] else ("A" if st["a_ok"] else "none")
+    return st
+
+
+def _runner_block(conn, uid, transit):
+    """수단별 2단계 안전 확인이 안 됐으면 차단 사유를 돌려줍니다(도보·대중교통·자전거는 유상운송보험 의무 대상 아님)."""
+    st = _runner_state(conn, uid)
+    t = str(transit or "walk")
+    if t in ("moto", "car"):
+        if not st["b_ok"]:
+            return {"blocked": "runner_onboard_b", "need": "B",
+                    "error": "오토바이·자가용 승용차 픽러너는 면허·안전모 확인과 유상운송보험 증권 등록을 마쳐야 픽을 잡을 수 있어요.",
+                    "state": st}
+        if t == "car" and not st["car_ack"]:
+            return {"blocked": "runner_onboard_b", "need": "B",
+                    "error": "자가용 승용차는 개인 자동차보험의 영업·유상운송 보상 거절 위험이 있어 안내 확인이 필요해요.",
+                    "state": st}
+    elif not st["a_ok"]:
+        return {"blocked": "runner_onboard_a", "need": "A",
+                "error": "첫 픽을 잡기 전에 본인인증·정산 계좌·안전수칙 3줄 확인을 마쳐 주세요.", "state": st}
+    return None
+
+
+@app.get("/api/runner/onboard")
+def runner_onboard_get():
+    uid = current_uid()
+    conn = get_db()
+    try:
+        return jsonify(ok=True, state=_runner_state(conn, uid), rules=list(RUNNER_RULES),
+                       insurance_note=RUNNER_INSURANCE_NOTE, car_notice=RUNNER_CAR_NOTICE,
+                       vehicle_kinds=[{"k": "moto", "t": "오토바이·스쿠터"}, {"k": "car", "t": "자가용 승용차"}])
+    finally:
+        conn.close()
+
+
+@app.post("/api/runner/onboard")
+def runner_onboard_post():
+    """v4.5.192 2단계 픽러너 온보딩 — 신분증 사진은 승인 직후 즉시 파기(보관하지 않음)."""
+    uid = current_uid()
+    data = request.get_json(silent=True) or {}
+    part = str(data.get("part") or "").strip()
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+        if not row:
+            return jsonify(ok=False, error="먼저 닉네임과 생년월일로 가입해 주세요."), 401
+        now = int(time.time())
+        safe_uid = re.sub(r"[^A-Za-z0-9_-]", "", uid)[:24] or "u"
+        if part == "id":
+            name = str(data.get("name") or "").strip()
+            phone = re.sub(r"\D", "", str(data.get("phone") or ""))
+            if len(name) < 2 or len(phone) < 10:
+                return jsonify(ok=False, error="본인인증에 필요한 이름과 휴대폰 번호를 확인해 주세요."), 400
+            photo = data.get("photo")
+            purged = False
+            if photo:
+                saved = save_photo_data(photo, f"idreq_{safe_uid}_{now}", "_id")
+                if not saved:
+                    return jsonify(ok=False, error="신분증 사진을 확인할 수 없어요 · 다시 올려 주세요."), 400
+                purged = _delete_upload_file(saved)
+            conn.execute(
+                "UPDATE users SET runner_id_ok = 1, runner_id_photo_purged = 1, runner_onboard_at = ? WHERE user_id = ?",
+                (now, uid),
+            )
+            conn.commit()
+            msg = "본인인증을 마쳤어요" + (" · 신분증 사진은 승인 직후 바로 파기했어요" if photo else "")
+            return jsonify(ok=True, part=part, photo_purged=bool(purged or not photo), state=_runner_state(conn, uid), message=msg)
+        if part == "account":
+            link = _pay_link(conn, uid)
+            if not (link and link.get("method") == "계좌이체"):
+                return jsonify(ok=False, code="account_required",
+                               error="정산 계좌를 먼저 등록해 주세요 · 내 정보 > 결제·계좌"), 400
+            conn.execute("UPDATE users SET runner_account_ok = 1 WHERE user_id = ?", (uid,))
+            conn.commit()
+            return jsonify(ok=True, part=part, state=_runner_state(conn, uid), message="정산 계좌가 확인됐어요")
+        if part == "safety":
+            rules = data.get("rules")
+            if not (isinstance(rules, list) and len(rules) == 3 and all(bool(x) for x in rules)):
+                return jsonify(ok=False, error="안전수칙 3가지를 모두 확인해 주세요."), 400
+            conn.execute("UPDATE users SET runner_safety_ok = 1 WHERE user_id = ?", (uid,))
+            conn.commit()
+            return jsonify(ok=True, part=part, state=_runner_state(conn, uid), message="안전수칙 3줄 확인을 마쳤어요")
+        if part == "vehicle":
+            transit = str(data.get("transit") or "").strip()
+            if transit not in ("moto", "car"):
+                return jsonify(ok=False, error="오토바이·스쿠터 또는 자가용 승용차 중 하나를 골라 주세요."), 400
+            if transit == "car" and not bool(data.get("car_ack")):
+                return jsonify(ok=False, error="자가용 승용차 개인 자동차보험 보상 거절 위험 안내를 확인해 주세요."), 400
+            if not bool(data.get("license")) or not bool(data.get("helmet")):
+                return jsonify(ok=False, error="운전면허 확인과 안전모 착용 체크가 필요해요."), 400
+            ins = data.get("insurance") if isinstance(data.get("insurance"), dict) else {}
+            file_rel = ""
+            if ins.get("file"):
+                file_rel = save_photo_data(ins.get("file"), f"ins_{safe_uid}_{now}", "_ins") or ""
+                if not file_rel:
+                    return jsonify(ok=False, error="보험 증권 사진을 확인할 수 없어요 · 다시 올려 주세요."), 400
+            existing = str(row["runner_insurance_file"] or "")
+            if not file_rel and not existing:
+                return jsonify(ok=False, error="유상운송보험 증권 사진을 올려 주세요(대인배상 무한 · 대물배상 2,000만 원 이상)."), 400
+            conn.execute(
+                "UPDATE users SET runner_license_ok = 1, runner_helmet_ok = 1, runner_insurance_ok = 1, "
+                "runner_car_ack = ?, runner_insurance_file = ?, "
+                "moto_insurance_ok = CASE WHEN ? = 'moto' THEN 1 ELSE IFNULL(moto_insurance_ok, 0) END, "
+                "runner_onboard_at = ? WHERE user_id = ?",
+                (1 if transit == "car" else int(row["runner_car_ack"] or 0), file_rel or existing, transit, now, uid),
+            )
+            conn.commit()
+            return jsonify(ok=True, part=part, state=_runner_state(conn, uid), insurance_file=True,
+                           message="차량 수단 안전 확인을 마쳤어요 · 오토바이·자가용 승용차 픽을 잡을 수 있어요")
+        return jsonify(ok=False, error="확인 항목을 골라 주세요."), 400
+    finally:
+        conn.close()
+
+
+def _hash_ref(uid):
+    return "del_" + hashlib.sha256(("pickrun:" + str(uid)).encode("utf-8")).hexdigest()[:16]
+
+
+# ── v4.5.192 거래 알림과 광고성 알림 코드 분리(정보통신망법 제50조) ──
+PUSH_KIND_TX = ("chat", "match", "depart", "arrive", "settle", "hold", "flash", "watch", "cond", "favfirst")
+PUSH_KIND_AD = ("marketing", "event", "promo")
+
+
+def _is_night_kst(now=None):
+    now = int(now if now is not None else time.time())
+    h = time.gmtime(now + 9 * 3600).tm_hour
+    return h >= 21 or h < 8
+
+
+def marketing_push_allowed(conn, uid, now=None):
+    """광고성 수신: 마케팅 동의 ON + 야간(21:00~08:00)이면 야간 별도 동의까지 있어야 보댅니다."""
+    p = _me_prefs(conn, uid)
+    if not p.get("marketing"):
+        return False
+    if _is_night_kst(now) and not p.get("marketing_night"):
+        return False
+    return True
+
+
+def push_ad_to_user(conn, uid, payload, now=None):
+    """v4.5.192 광고성 알림 전용 — (광고)·발신자·무료 수신거부 문구를 강제해 거래 알림과 분리합니다."""
+    if not marketing_push_allowed(conn, uid, now):
+        return 0
+    pl = dict(payload or {})
+    t = str(pl.get("title") or "")
+    pl["title"] = t if t.startswith("(광고)") else "(광고) " + t
+    pl["body"] = (str(pl.get("body") or "") + " | 픽런(PickRun) 070-8983-9553 · 무료 수신거부: 앱 내 설정 > 마케팅 수신 동의 끄기")[:220]
+    pl["kind"] = "ad"
+    return push_to_user(conn, uid, pl)
+
+
+def purge_account_data(conn, uid, now=None):
+    """v4.5.192 탈퇴 즉시 파기 — calls 주소·사진, chats, 출입·위치 정보를 지우고 법정 최소 필드만 분리 보존합니다."""
+    now = int(now if now is not None else time.time())
+    ref = _hash_ref(uid)
+    stats = {"calls": 0, "chats": 0, "files": 0, "retention": 0}
+    calls = conn.execute("SELECT id, price, client_fee, status, created_at, done_at FROM calls WHERE owner_id = ? OR picker_id = ?", (uid, uid)).fetchall()
+    cids = [c["id"] for c in calls]
+    stats["calls"] = len(cids)
+    for c in calls:
+        conn.execute(
+            "INSERT INTO privacy_retention (user_ref, kind, call_id, fields, created_at, keep_until) VALUES (?, 'contract', ?, ?, ?, ?)",
+            (ref, c["id"], json.dumps({"price": int(c["price"] or 0), "client_fee": int(c["client_fee"] or 0), "status": str(c["status"] or ""), "at": int(c["created_at"] or 0)}, ensure_ascii=False), now, now + 5 * 365 * 24 * 3600),
+        )
+        conn.execute(
+            "INSERT INTO privacy_retention (user_ref, kind, call_id, fields, created_at, keep_until) VALUES (?, 'payment', ?, ?, ?, ?)",
+            (ref, c["id"], json.dumps({"amount": int(c["price"] or 0) + int(c["client_fee"] or 0), "at": int(c["done_at"] or c["created_at"] or 0)}, ensure_ascii=False), now, now + 5 * 365 * 24 * 3600),
+        )
+        stats["retention"] += 2
+    if cids:
+        marks = ",".join("?" * len(cids))
+        try:
+            issue_n = conn.execute(f"SELECT COUNT(*) FROM call_issues WHERE call_id IN ({marks})", cids).fetchone()[0]
+            if issue_n:
+                conn.execute("INSERT INTO privacy_retention (user_ref, kind, call_id, fields, created_at, keep_until) VALUES (?, 'dispute', '', ?, ?, ?)",
+                             (ref, json.dumps({"issues": int(issue_n)}, ensure_ascii=False), now, now + 3 * 365 * 24 * 3600))
+                stats["retention"] += 1
+        except sqlite3.Error:
+            pass
+        for r in conn.execute(f"SELECT photo, photo_done FROM calls WHERE id IN ({marks})", cids).fetchall():
+            stats["files"] += int(_delete_upload_file(r["photo"])) + int(_delete_upload_file(r["photo_done"]))
+        try:
+            for r in conn.execute(f"SELECT pickup_photo FROM call_extras WHERE call_id IN ({marks})", cids).fetchall():
+                stats["files"] += int(_delete_upload_file(r["pickup_photo"]))
+        except sqlite3.Error:
+            pass
+        try:
+            for r in conn.execute(f"SELECT photo FROM chats WHERE call_id IN ({marks})", cids).fetchall():
+                stats["files"] += int(_delete_upload_file(r["photo"]))
+        except sqlite3.Error:
+            pass
+        try:
+            for r in conn.execute(f"SELECT photo FROM call_issues WHERE call_id IN ({marks})", cids).fetchall():
+                stats["files"] += int(_delete_upload_file(r["photo"]))
+        except sqlite3.Error:
+            pass
+        cur = conn.execute(f"DELETE FROM chats WHERE call_id IN ({marks}) OR sender_id = ?", cids + [uid])
+        stats["chats"] += int(cur.rowcount or 0)
+        for tbl in ("call_extras", "access_info", "safe_links", "call_issues", "call_bags", "call_watches",
+                    "call_watch_alerts", "call_views", "call_events", "gift_coupons"):
+            try:
+                conn.execute(f"DELETE FROM {tbl} WHERE call_id IN ({marks})", cids)
+            except sqlite3.Error:
+                pass
+        # 내가 맡긴 픽: 주소·물건·사진·메모 복구 불가 익명화
+        conn.execute(
+            "UPDATE calls SET owner_id = ?, owner_nick = '탈퇴한 이용자', from_loc = '', to_loc = '', detail_from = '', "
+            "detail_to = '', note = '', photo = NULL, photo_done = '', req_snapshot = '', cancel_reason = '', "
+            "runner_lat = 0, runner_lng = 0, runner_loc_updated_at = 0, item = '탈퇴한 이용자 픽' WHERE owner_id = ?",
+            (ref, uid),
+        )
+    cur = conn.execute("DELETE FROM chats WHERE sender_id = ?", (uid,))
+    stats["chats"] += int(cur.rowcount or 0)
+    conn.execute(
+        "UPDATE calls SET picker_id = NULL, picker_nick = '', runner_lat = 0, runner_lng = 0, runner_loc_updated_at = 0 WHERE picker_id = ?",
+        (uid,),
+    )
+    for sql in (
+        "DELETE FROM blocks WHERE owner_id = ? OR target_id = ?",
+        "DELETE FROM favorites WHERE owner_id = ? OR picker_id = ?",
+        "DELETE FROM call_bags WHERE user_id = ?",
+        "DELETE FROM call_watches WHERE user_id = ?",
+        "DELETE FROM call_watch_alerts WHERE user_id = ?",
+        "DELETE FROM boundaries WHERE user_id = ?",
+        "DELETE FROM public_routes WHERE user_id = ?",
+        "DELETE FROM coupons WHERE user_id = ?",
+        "DELETE FROM priority_passes WHERE user_id = ?",
+        "DELETE FROM buddies WHERE owner_id = ? OR buddy_uid = ?",
+        "DELETE FROM cards WHERE user_id = ?",
+        "DELETE FROM push_subs WHERE user_id = ?",
+        "DELETE FROM wallet_ledger WHERE user_id = ?",
+        "DELETE FROM ai_usage WHERE uid = ?",
+        "DELETE FROM idempotency_keys WHERE uid = ?",
+        "DELETE FROM loc_confirm_log WHERE uid = ?",
+        "DELETE FROM inquiries WHERE user_id = ?",
+        "DELETE FROM user_reports WHERE reporter_id = ?",
+        "DELETE FROM client_errors WHERE user_id = ?",
+        "DELETE FROM meta WHERE key IN (?, ?, ?)",
+    ):
+        try:
+            nq = sql.count("?")
+            args = (uid, uid) if nq == 2 else ((f"prefs:{uid}", f"pay_link:{uid}", f"notif_read:{uid}") if nq == 3 else (uid,))
+            conn.execute(sql, args)
+        except sqlite3.Error:
+            pass
+    conn.execute("DELETE FROM users WHERE user_id = ?", (uid,))
+    return stats
 
 
 if __name__ == "__main__":
