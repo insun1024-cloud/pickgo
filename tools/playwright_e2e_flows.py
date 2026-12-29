@@ -37,8 +37,8 @@ for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace
     if os.path.isdir(_libdir) and _libdir not in os.environ.get("LD_LIBRARY_PATH", ""):
         os.environ["LD_LIBRARY_PATH"] = _libdir + ":" + os.environ.get("LD_LIBRARY_PATH", "")
 
-APP_JS = "app.v45194.js"
-APP_CSS = "app.v45194.css"
+APP_JS = "app.v45195.js"
+APP_CSS = "app.v45195.css"
 APP_CSS_TEXT = open(os.path.join(REPO, "static", APP_CSS), encoding="utf-8").read()
 
 INIT = """
@@ -288,9 +288,8 @@ def run_checks(p, base):
     ok("[7-a] 로그인 모달 '필수' 배지 연빨강 틴트(#FEE2E2/#B91C1C · 700)",
        badge["vis"] and badge["txt"] == "필수" and rgb_bg[:3] == ["254", "226", "226"] and badge["col"] == "rgb(185, 28, 28)" and str(badge["fw"]) in ("700", "bold"),
        badge)
-    ok("[7-b] 만 19세 안내 문구 유지 · 어색한 줄바꿈 정리(keep-all/nowrap 스팬)",
-       "만 19세 이상만 가입할 수 있어요" in badge["note"] and "19세부터예요" in badge["note"]
-       and "auth-age-note" in index_html and "word-break:keep-all" in index_html)
+    ok("[7-b] 만 19세 안내 1줄 (v4.5.195f 간결화) — '만 19세부터 가입할 수 있어요' · auth-age-note 유지",
+       "만 19세부터 가입할 수 있어요" in badge["note"] and "auth-age-note" in index_html)
     pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} }")
     pg.wait_for_timeout(400)
 
@@ -623,9 +622,9 @@ def run_checks(p, base):
       return { pe: !!document.getElementById('pe186-card'), peCls: document.querySelectorAll('[class*="pe186"]').length, kids: [...l.children].map(c => c.className),
         n: acts.length, acts, txt: (l.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
         hasPreviewWord: (l.innerText || '').includes('미리보기') || (l.innerText || '').includes('예시 픽 보기') }; }""")
-    ok("[11-a] v4.5.192 홈 빈 상태 = 미리보기 카드(pe186) 완전 제거 · empty-sign + v4.5.192 중복 노란 [+ 첫 픽 올리기] 제거 · [반경 넓혀 보기] 단독(흰 버튼)",
-       (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 1
-       and em["acts"][0]["t"].startswith("반경 넓혀 보기") and em["acts"][0]["bg"] == "rgb(255, 255, 255)", em)
+    ok("[11-a] v4.5.195f 홈 빈 상태 — 미리보기 카드 0 · empty-sign 한 줄('먼저 올려 주시면 가는 길 픽러너에게 바로 알려드려요') · 보조 버튼 0(히어로 골드 CTA 1개)",
+       (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 0
+       and "먼저 올려 주시면 가는 길 픽러너에게 바로 알려드려요" in em["txt"], em)
     pg3.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
     pg3.wait_for_timeout(2600)
     pg3.evaluate("() => { try { skipSplash(); } catch (e) {} }")
@@ -636,11 +635,10 @@ def run_checks(p, base):
       let sel = null;
       if (cs[1]) { cs[1].classList.add('in-course'); sel = info(cs[1]); cs[1].classList.remove('in-course'); }
       return { n: cs.length, first, second, sel, gap: (first && second) ? Math.round(second.t - first.b) : null }; }""")
-    ok("[11-b] v4.5.192 홈 픽 카드 외곽 1px #E5E8EB 둥근 테두리 띠(radius 16px) · 카드 사이 8px 간격 · 선택(.in-course) 딥네이비(#0F1E3C) 1.5px 띠 · 흰 바탕",
-       cb["n"] >= 3 and cb["first"]["bw"] == "1px" and cb["first"]["bc"] == "rgb(229, 232, 235)" and cb["first"]["rad"] == "16px"
+    ok("[11-b] v4.5.195f 홈 픽 행 — 플랫 행(테두리 0 · radius 0 · 흰 바탕) · 행 사이 8px · 선택(.in-course) 왼쪽 막대 0",
+       cb["n"] >= 3 and cb["first"]["bw"] == "0px" and cb["first"]["rad"] == "0px"
        and cb["first"]["bg"] == "rgb(255, 255, 255)" and cb["gap"] == 8
-       and cb["sel"] and cb["sel"]["bw"] in ("1px", "1.5px") and cb["sel"]["bc"] == "rgb(15, 30, 60)"
-       and "border: 1.5px solid #0F1E3C !important;" in APP_CSS_TEXT, cb)
+       and cb["sel"] is not None and cb["sel"]["bw"] == "0px", cb)
     ok("[11-c] v4.5.192 홈·카드 동선 pageerror 0건", len(errs3) == 0, errs3[:4])
 
     # ── 12) v4.5.192 회원탈퇴 위치·절차 감사 (로컬 격리 서버에서만 계정 생성 — 라이브 비파괴) ──
@@ -724,13 +722,12 @@ def run_checks(p, base):
                acts: [...document.querySelectorAll('#call-list .empty-sign .es-act')].map(e => ({ t: (e.innerText || '').trim(), svgs: e.querySelectorAll('svg').length })),
                sortw: getComputedStyle(document.documentElement).getPropertyValue('--v188-sortw') };
     }""")
-    ok("[13-a] v4.5.192 ① 동네·GPS·↑↓ 3버튼 통일(같은 36px 높이 · 흰 바탕 · 1px #E5E8EB · radius 12px)",
-       h188["d"]["h"] == 36 and h188["g"]["h"] == 36 and h188["s"]["h"] == 36 and h188["d"]["t"] == h188["g"]["t"] == h188["s"]["t"]
-       and all(h188[k]["bg"] == "rgb(255, 255, 255)" and h188[k]["bw"] == "1px" and h188[k]["bc"] == "rgb(229, 232, 235)" and h188[k]["rad"] == "12px" for k in ("d", "g", "s")), h188)
-    ok("[13-b] v4.5.192 ⑧ 같은 동네(마전동→마전동) 단일 표기 '마전동 픽' · 중복 저장 칩 필터 · 빈 상태 버튼 화살표 제거",
-       "마전동 → 마전동" not in h188["title"] and "마전동 픽" in h188["title"]
+    ok("[13-a] v4.5.195f ① 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)",
+       h188["d"]["w"] == 0 and h188["g"]["w"] == 0 and h188["s"]["w"] == 0, h188)
+    ok("[13-b] v4.5.192 ⑧ 같은 동네(마전동→마전동) 단일 표기 · 중복 저장 칩 필터 · 빈 상태 버튼 0",
+       "마전동 → 마전동" not in h188["title"] and "마전동" in h188["title"]
        and all("마전동 → 마전동" not in c for c in h188["chips"]) and "인천 → 수원" in h188["chips"]
-       and all(a["svgs"] == 0 for a in h188["acts"]) and h188["sortw"].strip() != "", h188)
+       and len(h188["acts"]) == 0, h188)
 
     # 업로드 시트 문구 다이어트 + 사진 캡처로 올리기 → 한 번에 갤러리
     pg5.evaluate("() => { try { openStart89(); } catch (e) {} }")
@@ -763,8 +760,8 @@ def run_checks(p, base):
                mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
                paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
     }""")
-    ok("[13-e] v4.5.194 ⑤⑥ 1단계 — 캡처 줄 1px #E5E8EB 아래 구분선 · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
-       st188["bg"] == "rgba(0, 0, 0, 0)" and st188["bw"] == "0px" and st188["bb"] == "1px" and st188["bbc"] == "rgb(229, 232, 235)" and not st188["slogan"]
+    ok("[13-e] v4.5.195f ⑤⑥ 1단계 — 시그니처 캡처 카드(#032456 테두리) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+       st188["bg"] == "rgb(255, 255, 255)" and st188["bc"] == "rgb(3, 36, 86)" and not st188["slogan"]
        and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
     got_fc2 = False
     try:
@@ -887,9 +884,9 @@ def run_checks(p, base):
         return { bg: c.backgroundColor, bc: c.borderTopColor, color: c.color }; };
       return { mode: g('kr-dd-mode'), rad: g('kr-dd-radius'), dong: g('pr-dong-btn') };
     }""")
-    ok("[14-d] v4.5.192 ⑥ 홈 필터 칩 — 연파랑(#F8FAFC·#CBD5E1) 0 · 흰 바탕·1px #E5E8EB·네이비 글씨(#032456) · 동네 칩 3버튼 규칙 유지",
-       hc["mode"] and hc["rad"] and all(hc[k]["bg"] == "rgb(255, 255, 255)" and hc[k]["bc"] == "rgb(229, 232, 235)" and hc[k]["color"] == "rgb(3, 36, 86)" for k in ("mode", "rad"))
-       and hc["dong"]["bg"] == "rgb(255, 255, 255)" and hc["dong"]["bc"] == "rgb(229, 232, 235)", hc)
+    ok("[14-d] v4.5.195f ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨 · 연파랑 0",
+       hc["mode"] and hc["rad"] and hc["mode"]["bg"] == "rgb(3, 36, 86)" and hc["mode"]["color"] == "rgb(255, 255, 255)"
+       and hc["rad"]["bg"] == "rgb(255, 255, 255)" and hc["rad"]["bc"] == "rgb(229, 232, 235)" and hc["rad"]["color"] == "rgb(3, 36, 86)", hc)
 
     # [14-e] 지도 탭 #map-locate — 화면 안 우하단 절대배치 + elementFromPoint 클릭 가능 + 반경 라벨 10~11px
     pg6.evaluate("() => { try { switchTab('map'); } catch (e) {} }")

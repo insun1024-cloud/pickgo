@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.194 [묵직하고 시원하게 리디자인 검증] — 새 화면이 요금·정책과 어긋나지 않게 잠그는 검사.
+"""v4.5.195 [묵직하고 시원하게 리디자인 검증] — 새 화면이 요금·정책과 어긋나지 않게 잠그는 검사.
 
 검사 항목
   A) 정적 — 홈 신뢰 섹션 요금이 config/policy.json 과 한 원도 어긋나지 않음 · 금지품목 5줄 · 개인번호 0 · 이모지 0
@@ -78,16 +78,19 @@ def check_a_static():
     policy = json.load(open(os.path.join(ROOT, "config", "policy.json"), encoding="utf-8"))
     base = int(policy["base_min_fee"]); safe = int(policy["safe_fee"]); total = int(policy["total_min_fee"])
     fmt = lambda n: "{:,}".format(n)
-    tr = html.split('id="v194-home-trust"')[1].split("</div>\n\n")[0] if 'id="v194-home-trust"' in html else ""
-    ok("[A-1] 홈 신뢰 섹션 — 이용 3단계 · 기본 요금표 · 안전·분쟁 절차 + 요금이 config/policy.json 과 일치(%s + %s = %s)" % (fmt(base), fmt(safe), fmt(total)),
-       'id="v194-home-trust"' in html and "이용 3단계" in tr and "기본 요금표" in tr and "안전·분쟁 절차" in tr
+    tr = html.split('id="v195-guide"')[1][:6000] if 'id="v195-guide"' in html else ""
+    extra = html.split('id="v195-home-extra"')[1].split('class="home-biz-link"')[0] if 'id="v195-home-extra"' in html else ""
+    ok("[A-1] v4.5.195 이용·요금·안전 안내(#sub-guide로 이동) — 이용 3단계 · 기본 요금표 · 안전·분쟁 절차 + 요금이 config/policy.json 과 일치(%s + %s = %s)" % (fmt(base), fmt(safe), fmt(total)),
+       'id="v195-guide"' in html and "이용 3단계" in tr and "기본 요금표" in tr and "안전·분쟁 절차" in tr
        and ("%s원부터" % fmt(base)) in tr and ("%s원" % fmt(safe)) in tr and ("%s원부터" % fmt(total)) in tr
-       and base + safe == total, {"base": base, "safe": safe, "total": total})
-    ok("[A-2] 홈 이용 3단계 3줄 · 안전·분쟁 절차 4줄",
+       and base + safe == total and 'id="v195-home-extra"' in html and "이런 때 써요!" in extra and "이용·요금·안전 안내" in extra,
+       {"base": base, "safe": safe, "total": total})
+    ok("[A-2] 이용 3단계 3줄 · 안전·분쟁 절차 4줄 · 홈 '이런 때 써요!' 4칸(직거래 픽업·편의점·마트·포장·카페·세탁물·서류)",
        all(x in tr for x in ("출발·도착 입력", "픽러너 수락·전달", "도착 사진 확인·정산"))
-       and all(x in tr for x in ("PASS 본인인증", "본인 명의 계좌", "픽업/도착 사진 기록", "분쟁 시 정산 보류")), None)
+       and all(x in tr for x in ("PASS 본인인증", "본인 명의 계좌", "픽업/도착 사진 기록", "분쟁 시 정산 보류"))
+       and all(x in extra for x in ("직거래 픽업", "편의점·마트", "포장·카페", "세탁물·서류")), None)
 
-    ph = html.split('id="v194-prohibited"')[1].split("<!-- v4.5.194 알림 설정")[0] if 'id="v194-prohibited"' in html else ""
+    ph = html.split('id="v194-prohibited"')[1].split("<!-- v4.5.195 알림 설정")[0] if 'id="v194-prohibited"' in html else ""
     items = re.findall(r"<li><b>([^<]+)</b>", ph)
     ok("[A-3] 금지품목 5줄 확인 바텀시트 — 제목 · 5줄(대리 처방·의약품 / 담배 / 주류 / 일반 자가용 여객 운송 / 무허가 자가용 이사·운반) · 인지 체크 · 취소/확인",
        "다음과 같은 요청은 이용할 수 없어요" in ph
@@ -99,7 +102,7 @@ def check_a_static():
 
     js = open(find_asset("js"), encoding="utf-8").read()
     css = open(find_asset("css"), encoding="utf-8").read()
-    new_css = css.split("/* ═══ v4.5.194 NEW")[1] if "/* ═══ v4.5.194 NEW" in css else ""
+    new_css = css.split("/* ═══ v4.5.195 NEW")[1] if "/* ═══ v4.5.195 NEW" in css else ""
     ok("[A-5] 개인번호 010-2715-3499 0건 · 이모지 0 · 새 CSS 에 opacity<1 0",
        "010-2715-3499" not in html and "010-2715-3499" not in js and "010-2715-3499" not in css
        and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in "".join(items))
@@ -130,23 +133,24 @@ def check_b_home(pg):
     pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} }")
     pg.wait_for_timeout(900)
     d = pg.evaluate("""() => {
-      const tr = document.getElementById('v194-home-trust');
+      const ex = document.getElementById('v195-home-extra');
       const list = document.getElementById('call-list');
-      if (!tr || !list) return { ok: false };
+      if (!ex || !list) return { ok: false };
       const R = e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(r.left), Math.round(r.right)]; };
-      const secs = [...tr.querySelectorAll('.v194-sec')];
-      const cs0 = getComputedStyle(secs[0]);
+      const uses = ex.querySelectorAll('.v195-use');
+      const gl = document.getElementById('v195-guide-link');
+      const gcs = gl ? getComputedStyle(gl) : null;
       const feeTxt = (document.getElementById('v194-fee-base') || {}).textContent + '|' + (document.getElementById('v194-fee-safe') || {}).textContent + '|' + (document.getElementById('v194-fee-total') || {}).textContent;
-      return { ok: true, after: R(tr)[0] >= R(list)[1] - 1, gap: Math.round(secs[1].getBoundingClientRect().top - secs[0].getBoundingClientRect().bottom),
-               n: secs.length, shadow: cs0.boxShadow, bg: cs0.backgroundColor, fee: feeTxt,
-               rows: tr.querySelectorAll('.v194-steps li').length, safe: tr.querySelectorAll('.v194-safe li').length,
-               trustText: tr.innerText.replace(/\\s+/g, ' '),
+      const g = document.getElementById('v195-guide');
+      return { ok: true, after: R(ex)[0] >= R(list)[1] - 1, uses: uses.length, exVis: getComputedStyle(ex).display !== 'none',
+               guideLink: gl ? (gl.innerText || '').replace(/\\s+/g, ' ').trim() : '', guideVis: !!(gcs && gcs.display !== 'none' && gl.getBoundingClientRect().height > 0),
+               fee: feeTxt, rows: g ? g.querySelectorAll('.v195-gsteps li').length : 0, safe: g ? g.querySelectorAll('.v195-gsafe li').length : 0,
                sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
     }""")
-    ok("[B-1] 홈 빈 상태 카드 아래에 신뢰 섹션 3단(이용 3단계 3줄 · 요금표 · 안전 4줄)이 8px 회색 띠로 구분", 
-       d.get("ok") and d["after"] and d["gap"] == 8 and d["n"] == 3 and d["rows"] == 3 and d["safe"] == 4
-       and d["shadow"] == "none" and d["bg"] == "rgb(255, 255, 255)", d)
-    ok("[B-2] 홈 신뢰 요금표 값 = 3,400원부터 | 500원 | 3,900원부터 · 390px 가로 넘침 0",
+    ok("[B-1] 홈 픽 0건일 때 목록 아래에 '이런 때 써요!' 4칸 + '이용·요금·안전 안내 ›' 링크 1개 (가이드 3단은 #sub-guide로 이동)",
+       d.get("ok") and d["after"] and d["exVis"] and d["uses"] == 4 and d["guideVis"]
+       and "이용·요금·안전 안내" in d["guideLink"] and d["rows"] == 3 and d["safe"] == 4, d)
+    ok("[B-2] 이용·요금·안전 안내 요금표 값 = 3,400원부터 | 500원 | 3,900원부터 · 390px 가로 넘침 0",
        d.get("fee") == "3,400원부터|500원|3,900원부터" and d["sw"] <= d["cw"] + 1, d)
 
 
@@ -266,8 +270,8 @@ def check_e_my(pg):
        d.get("ok") and d["vis"] and "로그인하고 시작하기" in d["hero"] and d["heroBg"] == "rgb(3, 36, 86)"
        and d["rows"] == ["쿠폰·포인트", "공지사항", "이용안내", "자주 묻는 질문", "고객지원", "이용 가이드 다시 보기"]
        and d["oldGridHidden"] and d["oldGuideHidden"], d)
-    ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.194) · 390px 가로 넘침 0",
-       d.get("verGap", -99) >= 6 and "v4.5.194" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
+    ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.195) · 390px 가로 넘침 0",
+       d.get("verGap", -99) >= 6 and "v4.5.195" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
 
 
 def check_f_talk(pg):
@@ -310,7 +314,7 @@ def main():
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     if not base:
         proc, base = start_server()
-    print("v4.5.194 묵직한 리디자인 검증 — base=%s" % base, flush=True)
+    print("v4.5.195 묵직한 리디자인 검증 — base=%s" % base, flush=True)
     try:
         check_a_static()
         with sync_playwright() as p:
@@ -340,7 +344,7 @@ def main():
             except Exception:
                 proc.kill()
     bad = [r for r in RESULTS if not r[1]]
-    print("v4.5.194 리디자인 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.195 리디자인 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     return 0 if not bad else 1
 
 

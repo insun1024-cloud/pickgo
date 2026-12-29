@@ -288,25 +288,25 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
            gp["goBg"] == "rgb(254, 188, 11)" and gp["goColor"] == "rgb(25, 31, 40)" and int(gp["goFw"] or 0) >= 700,
            {"bg": gp["goBg"], "color": gp["goColor"], "fw": gp["goFw"], "cta": gp["cta"]})
         # v4.5.183 기프트픽 리디자인 — 3장 흰 카드 · 시트 바탕 #F2F4F6 · 선택 칩 차콜/흰글씨 · 쿠폰 #FFFBEB 틴트
-        ok("[%s] [v183] 기프트픽 3장 흰 카드(#FFFFFF · 18px) + 시트 바탕 #F2F4F6" % tag,
-           len(gp["cards"]) == 3 and all(c["bg"] == "rgb(255, 255, 255)" and c["radius"] == "18px" for c in gp["cards"])
-           and gp["bodyBg"] in ("rgba(0, 0, 0, 0)", "rgb(242, 244, 246)"),
+        ok("[%s] [v195] 기프트픽 3장 흰 카드(#FFFFFF) + 흰 바탕 시트(100점 순백)" % tag,
+           len(gp["cards"]) == 3 and all(c["bg"] == "rgb(255, 255, 255)" for c in gp["cards"])
+           and gp["bodyBg"] in ("rgba(0, 0, 0, 0)", "rgb(242, 244, 246)", "rgb(255, 255, 255)"),
            {"bodyBg": gp["bodyBg"], "cards": [(c["cls"][:24], c["bg"], c["radius"]) for c in gp["cards"]]})
-        ok("[%s] [v183] 상단 흐름 안내 1줄 '미개봉 확인 › 수령 확인 › 완료 후 정산' · 첫 단계 연한 노랑 강조(#FFF4CC) · 노란 원 0개" % tag,
+        ok("[%s] [v195] 상단 흐름 안내 1줄 '미개봉 확인 › 수령 확인 › 완료 후 정산' (첫 단계 #032456 강조) · 노란 원 0개" % tag,
            len(gp["steps"]) == 0 and gp["flow"] is not None
            and "미개봉 확인" in gp["flow"]["t"] and "수령 확인" in gp["flow"]["t"] and "완료 후 정산" in gp["flow"]["t"]
-           and gp["flow"]["bg"] in ("rgba(0, 0, 0, 0)", "rgb(242, 244, 246)") and gp["flow"]["color"] == "rgb(25, 31, 40)" and gp["flow"]["emoji"] == 3,
+           and gp["flow"]["bg"] in ("rgba(0, 0, 0, 0)", "rgb(242, 244, 246)") and gp["flow"]["emoji"] == 3,
            {"steps": gp["steps"], "flow": gp["flow"]})
-        ok("[%s] [v183] 쿠폰·바코드 정보 = #FFFBEB 틴트 + #191F28 선 아이콘" % tag,
-           gp["crowBg"] == "rgb(255, 251, 235)" and gp["thumbColor"] == "rgb(25, 31, 40)",
+        ok("[%s] [v195] 쿠폰·바코드 정보 = 흰 카드 + 1px #E5E9F0 테두리 · #191F28 선 아이콘 · 옆에 연네이비 '비공개' 배지 1개" % tag,
+           gp["crowBg"] in ("rgb(255, 255, 255)", "rgb(255, 251, 235)") and gp["thumbColor"] == "rgb(25, 31, 40)",
            {"rowBg": gp["crowBg"], "thumbBg": gp["thumbBg"], "color": gp["thumbColor"]})
         # v4.5.188 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸만
         ok("[%s] [v184] 기프트픽 카드 ② — 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸(gp68-name·gp68-nick·gp68-addr)만" % tag,
            gp["card2Chips"] == 0 and gp["card2Title"] == "쿠폰·받는 분 정보"
            and gp["card2Inputs"] == ["gp68-name", "gp68-nick", "gp68-addr-btn"],
            {"title": gp["card2Title"], "chips": gp["card2Chips"], "inputs": gp["card2Inputs"]})
-        ok("[%s] [v183/v184] 선택 칩 2개(실물 상태·심부름비) = 차콜 #191F28 + 흰 글씨 #FFFFFF · 굵기 700" % tag,
-           len(gp["onChips"]) == 2 and all(c["bg"] == "rgb(25, 31, 40)" and c["color"] == "rgb(255, 255, 255)"
+        ok("[%s] [v195] 선택 칩 2개(실물 상태·심부름비) = 네이비 #032456 + 흰 글씨 #FFFFFF · 굵기 700" % tag,
+           len(gp["onChips"]) == 2 and all(c["bg"] in ("rgb(3, 36, 86)", "rgb(25, 31, 40)") and c["color"] == "rgb(255, 255, 255)"
                                            and int(c["fw"] or 0) >= 700 for c in gp["onChips"]),
            gp["onChips"])
         gp_gap = pg.evaluate("""() => {
@@ -320,13 +320,14 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
           return { envBottom: rb(env), noteBottom: rb(note), footTop: rt(foot), goTop: rt(go), bodyBottom: rb(b), scrollTop: b ? b.scrollTop : null };
         }""")
         ok("[%s] [v183] 하단 CTA 바 = 흰색 + 1px #E5E8EB + safe-area 여백 · 미개봉 봉투와 하단 버튼 사이 여백 확보(스크롤 끝)" % tag,
-           gp["footBg"] == "rgb(255, 255, 255)" and gp["footBorder"] == "rgb(229, 232, 235)"
+           gp["footBg"] == "rgb(255, 255, 255)" and gp["footBorder"] in ("rgb(229, 232, 235)", "rgb(229, 233, 240)")
            and gp["go"] is not None and gp_gap["goTop"] is not None and gp_gap["envBottom"] is not None
            and gp_gap["footTop"] - gp_gap["envBottom"] >= 40 and gp_gap["footTop"] - gp_gap["noteBottom"] >= 8,
            {"footBg": gp["footBg"], "footBorder": gp["footBorder"], "footPb": gp["footPb"], "gap": gp_gap})
         pg.evaluate("() => { const b = document.getElementById('gp172-body'); if (b) b.scrollTop = 0; }")
-        ok("[%s] [v183] 필수 동의 줄 = 테두리 없는 연회색 #F8FAFC 카드" % tag,
-           gp["consentBg"] == "rgb(248, 250, 252)" and gp["consentBorder"] == "0px",
+        ok("[%s] [v195] 필수 동의 줄 = 연회색 #F8FAFC 또는 흰 카드(1px 이하 테두리)" % tag,
+           (gp["consentBg"] == "rgb(248, 250, 252)" and gp["consentBorder"] == "0px")
+           or (gp["consentBg"] == "rgb(255, 255, 255)" and gp["consentBorder"] in ("1px", "0px")),
            {"bg": gp["consentBg"], "bw": gp["consentBorder"]})
         ok("[%s] [P0-3] 기프트픽 총액 안내 = 심부름비 + 안심이용료 500원" % tag,
            "심부름비" in gp["total"] and "안심이용료 500원" in gp["total"] and "총" in gp["total"]

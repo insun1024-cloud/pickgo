@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.194 [버그 차단 자동 검사 3종] — 재발 방지 잠금장치.
+"""v4.5.195 [버그 차단 자동 검사 3종] — 재발 방지 잠금장치.
 
 스쿨님 요청(2026-12-29): "업데이트할 때 딴 거 안 건드리는 자동 잠금장치" 중
 기존 검사(콘솔 에러·클릭)가 놓쳤던 진짜 버그 3가지를 배포 전에 기계적으로 막습니다.
@@ -265,7 +265,7 @@ def check_b(pg, base):
     pg.wait_for_timeout(1300)
     mv = pg.evaluate("""() => { const fv = document.querySelector('.app-footer .footer-ver'); const tb = document.querySelector('.tabbar'); if (!fv || !tb) return null; const r = fv.getBoundingClientRect(), t = tb.getBoundingClientRect(); return { ver: [Math.round(r.top), Math.round(r.bottom)], tab: [Math.round(t.top), Math.round(t.bottom)], gap: Math.round(t.top - r.bottom), txt: (fv.innerText || '').trim() }; }""")
     ok("[B-9] 내 정보 버전 표기 — 하단 탭바 위에 6px 이상 여유 두고 또렷하게 보임 (탭바 가림 0)",
-       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.194" in mv["txt"], mv)
+       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.195" in mv["txt"], mv)
     # 스크롤 끝에서도 확인
     pg.evaluate("() => { const am = document.querySelector('.app-main'); if (am) am.scrollTop = am.scrollHeight; }")
     pg.wait_for_timeout(500)
@@ -340,7 +340,7 @@ def main():
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     if not base:
         proc, base = start_server()
-    print("v4.5.194 버그 차단 검사 3종 — base=%s" % base, flush=True)
+    print("v4.5.195 버그 차단 검사 3종 — base=%s" % base, flush=True)
     try:
         check_a_static()
         with sync_playwright() as p:
@@ -366,7 +366,7 @@ def main():
             except Exception:
                 proc.kill()
     bad = [r for r in RESULTS if not r[1]]
-    print("v4.5.194 버그 차단 검사: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.195 버그 차단 검사: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     return 0 if not bad else 1
 
 

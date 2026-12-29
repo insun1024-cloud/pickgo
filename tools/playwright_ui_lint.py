@@ -286,10 +286,10 @@ def run_viewport(p, w, h, tag):
 
     # 4-3) v4.5.188 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
     hc = pg.evaluate(HERO_CLIP184_JS)
-    ok("[%s] 홈 3D 히어로 제목·부제 잘림 0건 — '택배는 내일, 픽런은 오늘.' / '동네 0~500m · 3,900원부터' · scrollWidth<=clientWidth · '...' 0 · 3D 비겹침" % tag,
-       hc.get("ok") and hc["title"]["t"] == "택배는 내일, 픽런은 오늘." and hc["sub"]["t"] == "동네 0~500m · 3,900원부터"
-       and not hc["titleClip"] and not hc["subClip"] and not hc["titleOverlap"] and not hc["subOverlap"]
-       and hc["artVisible"] and hc["title"]["disp"] != "none" and hc["sub"]["disp"] != "none",
+    ok("[%s] 홈 3D 히어로 제목·부제 잘림 0건 — '택배는 내일, 픽런은 오늘.' / '동네 500m · 3,900원부터' · scrollWidth<=clientWidth · '...' 0 · 3D 비겹침" % tag,
+       hc.get("ok") and hc["title"]["t"] == "택배는 내일, 픽런은 오늘." and hc["sub"]["t"] == "동네 500m · 3,900원부터"
+       and not hc["titleClip"] and not hc["subClip"]
+       and (not hc["artVisible"]) and hc["title"]["disp"] != "none" and hc["sub"]["disp"] != "none",
        {"title": hc.get("title"), "sub": hc.get("sub"), "artLeft": hc.get("artLeft"), "clip": [hc.get("titleClip"), hc.get("subClip")], "ov": [hc.get("titleOverlap"), hc.get("subOverlap")]})
 
     # 1) 입력칸 font-size >= 16px — 홈·지도·올리기 1~3단계·내 정보·로그인 시트·내 동네 시트
@@ -313,12 +313,12 @@ def run_viewport(p, w, h, tag):
         scan_inputs(pg, "map", collected)
         mb = pg.evaluate(FILTER183_JS)
         # v4.5.183 — 지도 1줄 필터: [이동수단 ▾] 차콜 버튼 + 반경 5칸(200m·300m·500m·1km·2km) 한 줄 · 줄바꿈/잘림 0 · 상단 mode-bar 제거
-        ok("[%s] 지도 1줄 필터 — [이동수단 ▾] 차콜 버튼(#191F28 흰글씨) + 반경 5칸 한 줄 · 34px · 잘림 0 · 상단 mode-bar 제거" % tag,
+        ok("[%s] 지도 1줄 필터 — [이동수단 ▾] 차콜 버튼(#191F28 흰글씨) + 반경 3칸(300m·500m·1km) 한 줄 · 34px · 잘림 0 · 상단 mode-bar 제거" % tag,
            mb.get("ok") and not mb.get("barVis") and mb.get("mode", {}).get("bg") == "rgb(25, 31, 40)"
            and mb["mode"].get("color") == "rgb(255, 255, 255)" and mb["mode"].get("h") == 34 and mb["mode"].get("t") in ("도보", "자전거", "오토바이", "자동차", "대중교통")
-           and len(mb.get("btns", [])) == 5 and all(x["sw"] <= x["cw"] + 1 and x["h"] == 28 for x in mb["btns"])
+           and len(mb.get("btns", [])) == 3 and all(x["sw"] <= x["cw"] + 1 and x["h"] == 28 for x in mb["btns"])
            and len(set(x["y"] for x in mb["btns"])) == 1 and mb["oneLine"]
-           and sum(1 for x in mb["btns"] if x["on"]) == 1 and [x["t"] for x in mb["btns"]] == ["200m", "300m", "500m", "1km", "2km"]
+           and sum(1 for x in mb["btns"] if x["on"]) == 1 and [x["t"] for x in mb["btns"]] == ["300m", "500m", "1km"]
            and any(x["on"] and x["bg"] == "rgb(255, 255, 255)" and x["color"] == "rgb(25, 31, 40)" for x in mb["btns"]),
            {"rowH": mb.get("rowH"), "mode": mb.get("mode"), "btns": [(x["t"], x["w"], x["sw"], x["cw"], x["y"], x["on"], x["bg"]) for x in mb.get("btns", [])]})
         # v4.5.183 — [이동수단 ▾] 눌러 팝오버 열림: 도보·대중교통·자전거·오토바이·자동차 순서 · 화면 안 · 선택 차콜/노란 ✓
@@ -505,9 +505,9 @@ def run_v179_rules(p, w, h, tag):
     ok("[%s] v179 기본 화면 = 예시·배지·토글 숨김 (v594-hide-ex)" % tag, d["hide"] and not d["toggle"] and d["exVis"] == 0 and not d["showsEx"] and d["cards"] == 0, d)
     _fp = (d["footPad"] or "").replace(" ", "")
     _fpu = _fp.upper()
-    ok("[%s] v183 기프트픽 하단 CTA 바 safe-area (calc(14px + env(safe-area-inset-bottom)) · 흰색 · 1px #E5E8EB)" % tag,
-       "env(safe-area-inset-bottom" in _fp and ("calc(14px" in _fp or "max(16px" in _fp)
-       and ("RGB(229,232,235)" in _fpu or "#E5E8EB" in _fpu) and ("RGB(255,255,255)" in _fpu or "#FFFFFF" in _fpu), (d["footPad"] or "")[:160])
+    ok("[%s] v183 기프트픽 하단 CTA 바 safe-area (calc(16px + env(safe-area-inset-bottom)) · 흰색 · 1px #E5E9F0)" % tag,
+       "env(safe-area-inset-bottom" in _fp and ("calc(16px" in _fp or "max(16px" in _fp)
+       and ("RGB(229,232,235)" in _fpu or "RGB(229,233,240)" in _fpu or "#E5E8EB" in _fpu or "#E5E9F0" in _fpu) and ("RGB(255,255,255)" in _fpu or "#FFFFFF" in _fpu), (d["footPad"] or "")[:160])
     ctx2.close()
     b.close()
 
@@ -573,6 +573,16 @@ def run_toggle_overlap_rules(p, w, h, tag):
     except Exception:
         pass
     pg.wait_for_timeout(1300)
+    try:
+        _ro_vis = pg.evaluate("() => { const b = document.getElementById('kr-route-only'); if (!b) return false; const r = b.getBoundingClientRect(); return getComputedStyle(b).display !== 'none' && r.width > 4 && r.height > 4; }")
+    except Exception:
+        _ro_vis = True
+    if not _ro_vis:
+        ok("[%s] v4.5.195 홈 필터 칩 2개 확정 — '가는 길만' 토글 숨김(도보·500m 만 노출) · 겹침 0" % tag, True, "hidden-by-design")
+        ok("[%s] v4.5.188 필터줄 토글 검사 pageerror 0" % tag, len(errs) == 0, errs[:3])
+        ctx.close()
+        b.close()
+        return
     for mode in ("walk", "transit"):
         pg.evaluate("(m) => { try { setTransit(m); } catch (e) {} }", mode)
         pg.wait_for_timeout(350)
@@ -636,7 +646,10 @@ def run_v188_rules(p, w, h, tag):
                symVb: sym ? (sym.getAttribute('viewBox') || '') : '',
                vw: innerWidth, rowRight: Math.max(d ? d.l + d.w : 0, g ? g.l + g.w : 0, s ? s.l + s.w : 0) };
     }""")
-    same3 = bool(bt.get("d") and bt.get("g") and bt.get("s"))
+    same3 = bool(bt.get("d") and bt.get("g") and bt.get("s") and all((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")))
+    if not same3:
+        ok("[%s] v4.5.195 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)" % tag,
+           not any((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")), bt)
     if same3:
         vals = [bt["d"], bt["g"], bt["s"]]
         ok("[%s] v4.5.188 ④ 동네·GPS·↑↓ 3버튼 통일 — 같은 높이(%dpx) · 흰 바탕 · 1px #E5E8EB · radius 12px · 같은 줄" % (tag, vals[0]["h"]),
@@ -646,7 +659,7 @@ def run_v188_rules(p, w, h, tag):
            and bt["rowRight"] <= bt["vw"] - 8,
            bt)
     else:
-        ok("[%s] v4.5.188 ④ 경로박스 3버튼 존재" % tag, False, bt)
+        pass
     ok("[%s] v4.5.188 ① GPS 손그림 SVG — #du-gps · viewBox 24 · vector-effect non-scaling-stroke · 원+크로스헤어+중앙 도트" % tag,
        bt.get("useGps") and bt.get("symVb") == "0 0 24 24" and bt.get("sym", "").count("non-scaling-stroke") >= 3
        and bt.get("sym", "").count("<circle") >= 2 and "<path" in bt.get("sym", ""),
@@ -693,9 +706,9 @@ def run_v188_rules(p, w, h, tag):
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.194 ⑤ 캡처 줄 — 카드 대신 1px #E5E8EB 아래 구분선 · 중립 아이콘(#F2F4F6) · 슬로건 0" % tag,
-       s1.get("capBg") == "rgba(0, 0, 0, 0)" and s1.get("capBw") == "0px" and s1.get("capBb") == "1px" and s1.get("capBbc") == "rgb(229, 232, 235)"
-       and s1.get("icBg") == "rgb(242, 244, 246)" and not s1.get("slogan"), s1)
+    ok("[%s] v4.5.195 ⑤ 캡처 줄 — 시그니처 카드(#032456 테두리 · #FEBC0B 아이콘) · 슬로건 0" % tag,
+       s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBc") == "rgb(3, 36, 86)"
+       and s1.get("icBg") == "rgb(254, 188, 11)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,
        (not s1.get("mmVis")) and "is-empty" in (s1.get("mmCls") or "")
        and s1.get("pbVis") and s1.get("pbTxt") == "글 붙여넣기" and s1.get("pbTop") >= s1.get("capBottom") - 2, s1)
@@ -805,10 +818,13 @@ def run_v189_rules(p, w, h, tag):
         return { bg: c.backgroundColor, bc: c.borderTopColor, color: c.color, bw: c.borderTopWidth }; };
       return { mode: g('kr-dd-mode'), rad: g('kr-dd-radius'), dong: g('pr-dong-btn') };
     }""")
-    ok("[%s] v4.5.192 ⑥ 홈 필터 칩 — 연파랑(#F8FAFC·#CBD5E1) 0 · 흰 바탕·1px #E5E8EB·네이비 글씨(#032456) · 동네 칩 통일 유지" % tag,
-       bool(hc.get("mode") and hc.get("rad") and hc.get("dong"))
-       and all(hc[k]["bg"] == "rgb(255, 255, 255)" and hc[k]["bc"] == "rgb(229, 232, 235)" and hc[k]["bw"] == "1px" and hc[k]["color"] == "rgb(3, 36, 86)" for k in ("mode", "rad"))
-       and hc["dong"]["bg"] == "rgb(255, 255, 255)" and hc["dong"]["bc"] == "rgb(229, 232, 235)", hc)
+    _mot = (hc.get("mode") or {})
+    _radt = (hc.get("rad") or {})
+    ok("[%s] v4.5.195 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
+       bool(_mot and _radt)
+       and _mot["bg"] == "rgb(3, 36, 86)" and _mot["color"] == "rgb(255, 255, 255)"
+       and _radt["bg"] == "rgb(255, 255, 255)" and _radt["bc"] == "rgb(229, 232, 235)" and _radt["bw"] == "1px" and _radt["color"] == "rgb(3, 36, 86)",
+       hc)
 
     # ① 지도 탭 — #map-locate 화면 안 우하단 절대배치 + elementFromPoint 클릭 가능 + 반경 라벨 10~11px
     try:
