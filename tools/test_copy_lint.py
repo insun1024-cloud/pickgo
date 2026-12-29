@@ -32,7 +32,7 @@ TARGETS = [
     "templates/terms.html",
     "static/lazy/faq_cs.html",
     "static/lazy/terms_core.html",
-    "static/app.v45192.js",
+    "static/app.v45193.js",
     "app.py",
 ]
 for _extra in ("static/lazy/faq_cs.html", "static/lazy/terms_core.html"):

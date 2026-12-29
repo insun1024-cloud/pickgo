@@ -37,8 +37,8 @@ for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace
     if os.path.isdir(_libdir) and _libdir not in os.environ.get("LD_LIBRARY_PATH", ""):
         os.environ["LD_LIBRARY_PATH"] = _libdir + ":" + os.environ.get("LD_LIBRARY_PATH", "")
 
-APP_JS = "app.v45192.js"
-APP_CSS = "app.v45192.css"
+APP_JS = "app.v45193.js"
+APP_CSS = "app.v45193.css"
 APP_CSS_TEXT = open(os.path.join(REPO, "static", APP_CSS), encoding="utf-8").read()
 
 INIT = """
@@ -759,12 +759,12 @@ def run_checks(p, base):
       const cap = document.getElementById('v180-cap-top'); const cs = getComputedStyle(cap);
       const mm = document.getElementById('v85-rt-map');
       const pb = document.getElementById('v188-paste-btn'); const pr = pb ? pb.getBoundingClientRect() : null;
-      return { bg: cs.backgroundColor, bw: cs.borderTopWidth, bc: cs.borderTopColor, slogan: !!document.querySelector('.req-slogan78'),
+      return { bg: cs.backgroundColor, bw: cs.borderTopWidth, bc: cs.borderTopColor, bb: cs.borderBottomWidth, bbc: cs.borderBottomColor, slogan: !!document.querySelector('.req-slogan78'),
                mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
                paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
     }""")
-    ok("[13-e] v4.5.192 ⑤⑥ 1단계 — 배너 흰 바탕+1px #E5E8EB · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
-       st188["bg"] == "rgb(255, 255, 255)" and st188["bw"] == "1px" and st188["bc"] == "rgb(229, 232, 235)" and not st188["slogan"]
+    ok("[13-e] v4.5.193 ⑤⑥ 1단계 — 캡처 줄 1px #E5E8EB 아래 구분선 · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+       st188["bg"] == "rgba(0, 0, 0, 0)" and st188["bw"] == "0px" and st188["bb"] == "1px" and st188["bbc"] == "rgb(229, 232, 235)" and not st188["slogan"]
        and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
     got_fc2 = False
     try:

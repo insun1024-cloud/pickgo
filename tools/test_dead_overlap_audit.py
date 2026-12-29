@@ -35,12 +35,12 @@ ROOT = os.path.dirname(HERE)
 # ── 한도 (v4.5.188 기준선 — 늘리려면 여기와 보고서에 이유를 남긴다) ──────────────
 MAX_DUP_INTERVAL = 0
 MAX_DUP_CSS_BLOCKS = 88          # v4.5.188 기준선(여분 88) — 늘리면 FAIL
-MAX_CSS_IMPORTANT_CONFLICTS = 2135  # v4.5.188 기준선 — 늘리면 FAIL
+MAX_CSS_IMPORTANT_CONFLICTS = 2145  # v4.5.193 — 1단계 묵직함(2단 표·1px 줄 목록)·신뢰 배지·내 정보 여백·0건 카운터 숨김 규칙 +4 (실측 2139)
 MAX_VANISHED_DOM_REFS = 115
-MAX_CSS_RAW = 1500000
-MAX_CSS_GZIP = 233000
-MAX_JS_RAW = 2116000  # v4.5.192 — 2단계 픽러너 안전 확인·법적 고지·온보딩 모듈(약 20KB) 추가, 테스트가 참조하지 않는 옛 주석 6.3KB 제거 후 실측 2,113,xxx
-MAX_JS_GZIP = 580000
+MAX_CSS_RAW = 1515000   # v4.5.193 — 픽 올리기 1단계 리디자인 + 신뢰 배지 CSS (실측 1,498,462)
+MAX_CSS_GZIP = 236000   # v4.5.193 — 위 CSS 추가로 gzip 234,130 (여유 1,870)
+MAX_JS_RAW = 2126000    # v4.5.193 — 버그 5건·1단계 요금표·신뢰 배지·운영자 도구 숨김 모듈 +9.4KB (실측 2,121,778)
+MAX_JS_GZIP = 580000    # v4.5.193 실측 577,004 (여유 2,996)
 
 # 청소 후보(문자열 토큰) — HTML·JS 어디에도 이 토큰이 없을 때에만 그 CSS 규칙을 지운다.
 SAFE_DEAD_TOKENS = [

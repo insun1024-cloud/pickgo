@@ -687,14 +687,15 @@ def run_v188_rules(p, w, h, tag):
       const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.height > 2 && r.width > 2; };
       const pb = document.getElementById('v188-paste-btn');
       return { capBg: cs ? cs.backgroundColor : '', capBw: cs ? cs.borderTopWidth : '', capBc: cs ? cs.borderTopColor : '',
+               capBb: cs ? cs.borderBottomWidth : '', capBbc: cs ? cs.borderBottomColor : '',
                icBg: ics ? ics.backgroundColor : '', slogan: !!document.querySelector('.req-slogan78'),
                mmVis: vis(mm), mmCls: mm ? mm.className : '',
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.188 ⑤ 캡처 배너 — 흰 바탕 + 1px #E5E8EB · 노란 아이콘(#FEBC0B) 1개만 포인트 · 슬로건 0" % tag,
-       s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBw") == "1px" and s1.get("capBc") == "rgb(229, 232, 235)"
-       and s1.get("icBg") == "rgb(254, 188, 11)" and not s1.get("slogan"), s1)
+    ok("[%s] v4.5.193 ⑤ 캡처 줄 — 카드 대신 1px #E5E8EB 아래 구분선 · 중립 아이콘(#F2F4F6) · 슬로건 0" % tag,
+       s1.get("capBg") == "rgba(0, 0, 0, 0)" and s1.get("capBw") == "0px" and s1.get("capBb") == "1px" and s1.get("capBbc") == "rgb(229, 232, 235)"
+       and s1.get("icBg") == "rgb(242, 244, 246)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,
        (not s1.get("mmVis")) and "is-empty" in (s1.get("mmCls") or "")
        and s1.get("pbVis") and s1.get("pbTxt") == "글 붙여넣기" and s1.get("pbTop") >= s1.get("capBottom") - 2, s1)

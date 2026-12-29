@@ -6,10 +6,13 @@
 바뀐 화면을 픽셀 단위로 비교합니다. 유료 SaaS·외부 서비스 0.
 
   이름              화면
-  home              홈(픽 잡기) — 주소바 + 픽 카드 목록
+  home              홈(픽 잡기) — 주소바 + 픽 카드 목록 (검수 ?review=1)
+  home_clean        비로그인 첫 화면 — 전폭 히어로 · 경로 카드 · 빈 상태 (v4.5.193 추가)
   map_1line         지도 1줄 필터 — [이동수단 ▾] + 반경 5칸(200m·300m·500m·1km·2km)
   search_hl         주소 검색 결과 — 검색어 하이라이트(.pr-q-hl)
+  request_step1     픽 올리기 1단계 — 2단 정렬 요금표 · 1px 줄 목록 (v4.5.193 추가)
   request_step3     픽 올리기 3단계 — 하드캡 동의 · 050 안심통화 · 예상 소요 시간
+  my_info           내 정보 — 안내 4칸 · 사업자 정보 · 버전 표기 (v4.5.193 추가)
   giftpick          기프트픽 — 3장 흰 카드(사진·쿠폰 / 쿠폰 종류 / 실물 상태)
 
 실행:
@@ -107,6 +110,14 @@ SHOTS = [
         ],
     },
     {
+        "name": "home_clean",
+        "steps": [
+            ("goto", "/"),
+            ("wait", 2800),
+            ("wait", 500),
+        ],
+    },
+    {
         "name": "map_1line",
         "steps": [
             ("goto", "/?review=1"),
@@ -130,6 +141,28 @@ SHOTS = [
             ("wait", 1500),
             ("js", hide_js([".pr-rec-date", ".af75-meta182 .pr-meta-dist"])),
             ("wait", 250),
+        ],
+    },
+    {
+        "name": "request_step1",
+        "steps": [
+            ("goto", "/?review=1"),
+            ("wait_fn", "() => document.querySelectorAll('#call-list .call-card.v2').length >= 3", 9000),
+            ("wait", 700),
+            ("js", "() => { try { switchTab('request'); } catch (e) {} }"),
+            ("wait", 1500),
+            ("js", hide_js([".v180-draft-note"])),
+            ("wait", 300),
+        ],
+    },
+    {
+        "name": "my_info",
+        "steps": [
+            ("goto", "/?review=1"),
+            ("wait_fn", "() => document.querySelectorAll('#call-list .call-card.v2').length >= 3", 9000),
+            ("wait", 700),
+            ("js", "() => { try { switchTab('mypickgo'); } catch (e) {} }"),
+            ("wait", 1200),
         ],
     },
     {

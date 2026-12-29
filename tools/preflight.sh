@@ -18,7 +18,9 @@
 #        tools/playwright_ui_lint.py        UI·터치·16px·개인번호 린트
 #        tools/playwright_regression_173.py 회귀 173
 #        tools/playwright_e2e_flows.py      E2E 방어막(v4.5.186) — P0 동선·결제 fail-closed·정책 문구 (필수 차단 게이트)
+#        tools/test_bug_guards_193.py       버그 차단 검사 3종(깨진 HTML 속성 · 390px 잘림/탭바 가림 · 비로그인 숫자 일치)
 #        (tests/snapshots/*.png 기준선이 있으면) tools/snapshot_diff.py 시각 회귀
+#   8) tools/scope_guard.py (선택)     PICKRUN_SCOPE_BASE=v4.5.192-stable 일 때만 — 범위 밖 변경 0줄 확인
 #
 # 로그: ${PREFLIGHT_LOG_DIR:-/tmp/pickrun_preflight_<시각>}/NN_*.log
 set -u
@@ -133,9 +135,15 @@ else
   run_step "playwright_ui_lint"      "$PY" tools/playwright_ui_lint.py
   run_step "playwright_regression_173" "$PY" tools/playwright_regression_173.py
   run_step "playwright_e2e_flows"    "$PY" tools/playwright_e2e_flows.py
+  run_step "test_bug_guards_193"     "$PY" tools/test_bug_guards_193.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi
+fi
+
+# ── 8: 범위 잠금장치(선택) — PICKRUN_SCOPE_BASE=v4.5.192-stable 처럼 기준 커밋을 주면 실행 ──
+if [ -n "${PICKRUN_SCOPE_BASE:-}" ]; then
+  run_step "scope_guard" "$PY" tools/scope_guard.py --base "$PICKRUN_SCOPE_BASE"
 fi
 
 cleanup
