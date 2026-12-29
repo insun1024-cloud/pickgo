@@ -1,25 +1,26 @@
-# v4.5.195 작업 범위 (기준: v4.5.193-stable = 2ba6f44)
+# v4.5.196 작업 범위 (기준: v4.5.193-stable = 2ba6f44)
 # 여기 적힌 파일 밖에서 git diff 가 나오면 tools/scope_guard.py 가 FAIL 시킵니다.
 # 한 줄 = 파일 경로 · 폴더(dir/) · 글롭(*).  '#' 뒤는 주석.
 
-# — 앱 본체 (묵직하고 시원하게 전 화면 리디자인 · 버전 4.5.195)
+# — 앱 본체 (묵직하고 시원하게 전 화면 리디자인 · 버전 4.5.196)
 app.py
 templates/index.html
-static/app.v45195.js
-static/app.v45195.css
+static/app.v45196.js
+static/app.v45196.css
 static/app.v45193.js
 static/app.v45193.css
 
-# — 자동 잠금장치 (범위 가드 · 버그 차단 검사 3종 유지 + v4.5.195 리디자인 검증 신설)
+# — 자동 잠금장치 (범위 가드 · 버그 차단 검사 3종 유지 + v4.5.196 리디자인 검증 신설)
 tools/preflight.sh
 tools/scope_guard.py
 tools/scope.txt
 tools/test_bug_guards_193.py
 tools/test_v194_redesign.py
+tools/test_swipe_back_196.py
 tools/test_dead_overlap_audit.py
 tools/snapshot_diff.py
 
-# — 버전 문자열만 4.5.195 로 바뀐 기존 검사 파일 + 스냅샷 기준선 갱신(스쿨님 승인 판)
+# — 버전 문자열만 4.5.196 로 바뀐 기존 검사 파일 + 스냅샷 기준선 갱신(스쿨님 승인 판)
 tools/playwright_e2e_flows.py
 tools/playwright_ui_lint.py
 tools/test_copy_lint.py
