@@ -1,27 +1,25 @@
-# v4.5.193 작업 범위 (기준: v4.5.192-stable = b14af70)
+# v4.5.194 작업 범위 (기준: v4.5.193-stable = 2ba6f44)
 # 여기 적힌 파일 밖에서 git diff 가 나오면 tools/scope_guard.py 가 FAIL 시킵니다.
 # 한 줄 = 파일 경로 · 폴더(dir/) · 글롭(*).  '#' 뒤는 주석.
 
-# — 앱 본체 (버그 5건 · 묵직한 1단계 · 신뢰 50점 배지 · 베타 티 정리 · 버전 4.5.193)
+# — 앱 본체 (묵직하고 시원하게 전 화면 리디자인 · 버전 4.5.194)
 app.py
 templates/index.html
+static/app.v45194.js
+static/app.v45194.css
 static/app.v45193.js
 static/app.v45193.css
-static/app.v45192.js
-static/app.v45192.css
-static/hero_pickrun_3d.webp
-static/hero_pickrun_3d_512.webp
-static/hero_pickrun_3d_640.webp
 
-# — 자동 잠금장치 3종 (범위 가드 · 버그 차단 검사 3종 · 스냅샷 확대)
+# — 자동 잠금장치 (범위 가드 · 버그 차단 검사 3종 유지 + v4.5.194 리디자인 검증 신설)
 tools/preflight.sh
 tools/scope_guard.py
 tools/scope.txt
 tools/test_bug_guards_193.py
+tools/test_v194_redesign.py
 tools/test_dead_overlap_audit.py
 tools/snapshot_diff.py
 
-# — 버전 문자열만 4.5.193 으로 바뀐 기존 검사 파일 + v4.5.193 디자인에 맞춘 캡처 줄 검사 2건
+# — 버전 문자열만 4.5.194 로 바뀐 기존 검사 파일 + 스냅샷 기준선 갱신(스쿨님 승인 판)
 tools/playwright_e2e_flows.py
 tools/playwright_ui_lint.py
 tools/test_copy_lint.py
@@ -29,8 +27,6 @@ tools/test_invariants.py
 tools/test_property_186.py
 tools/test_static_guards.py
 smoke_test.py
-
-# — 스냅샷 기준선 확대 (v4.5.193 통과 확인 뒤에만 갱신)
 tests/snapshots/
 
 # — 규칙 6 (기준선 갱신은 스쿨님 명시 승인 시에만 · 배포 보고에 '지시한 항목 외 변경 0줄')

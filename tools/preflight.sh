@@ -19,6 +19,7 @@
 #        tools/playwright_regression_173.py 회귀 173
 #        tools/playwright_e2e_flows.py      E2E 방어막(v4.5.186) — P0 동선·결제 fail-closed·정책 문구 (필수 차단 게이트)
 #        tools/test_bug_guards_193.py       버그 차단 검사 3종(깨진 HTML 속성 · 390px 잘림/탭바 가림 · 비로그인 숫자 일치)
+#        tools/test_v194_redesign.py        v4.5.194 묵직한 리디자인 검증(홈 신뢰 섹션 · 1층 헤더 · 금지품목 시트 · 한 줄 메뉴 · 빈 화면 · 1글자 검색)
 #        (tests/snapshots/*.png 기준선이 있으면) tools/snapshot_diff.py 시각 회귀
 #   8) tools/scope_guard.py (선택)     PICKRUN_SCOPE_BASE=v4.5.192-stable 일 때만 — 범위 밖 변경 0줄 확인
 #
@@ -136,6 +137,7 @@ else
   run_step "playwright_regression_173" "$PY" tools/playwright_regression_173.py
   run_step "playwright_e2e_flows"    "$PY" tools/playwright_e2e_flows.py
   run_step "test_bug_guards_193"     "$PY" tools/test_bug_guards_193.py
+  run_step "test_v194_redesign"      "$PY" tools/test_v194_redesign.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi
