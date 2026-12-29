@@ -16862,7 +16862,7 @@ var env = !!(document.getElementById("gp68-envelope") || {}).checked;
 var from = "현재 위치";
 var to = String((document.getElementById("gp68-to") || {}).value || "").trim();
 var toDetail = "";
-if (!name) { gp68Toast("어떤 쿠폰인지 적어 주세요 (예: 5만원 상품권)", "alert"); return; }
+if (!name) { gp68Toast("어떤 쿠폰인지 적어 주세요 (예: 아메리카노 쿠폰 2매)", "alert"); return; }
 if (!to) { gp68Toast("받는 분 주소를 골라 주세요", "alert"); gp68PickAddr(); return; }
 if (!from) { from = "현재 위치"; }
 var _g172 = window.GP172 || {};
