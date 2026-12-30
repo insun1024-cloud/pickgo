@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.197 [실기기 버그 제로 · 영구 모션/iOS 가드] Playwright 검증.
+"""v4.5.198 [실기기 버그 제로 · 영구 모션/iOS 가드] Playwright 검증.
 
 영구 가드 7종:
   1) P0 — 앱을 열고 스크롤·5초 대기해도 초안 때문에 #tab-request 로 자동 이동·새로고침 0
@@ -140,7 +140,7 @@ def main():
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     if not base:
         proc, base = start_server()
-    print("v4.5.197 실기기 버그 제로 · 모션/iOS 영구 가드 검증 — base=%s" % base, flush=True)
+    print("v4.5.198 실기기 버그 제로 · 모션/iOS 영구 가드 검증 — base=%s" % base, flush=True)
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(headless=True, args=["--no-sandbox"])
@@ -216,8 +216,8 @@ def main():
               return { hidden: b.classList.contains('hidden'), text: (b.textContent || '').trim(), svg: !!b.querySelector('svg'),
                        lines: Math.round(b.getBoundingClientRect().height) };
             }""")
-            ok("[5] 출발·도착이 서로 다를 때만 실제 거리·시간·요금 1줄(가짜 곡선 0)",
-               route and (not route["hidden"]) and (not route["svg"]) and ("km" in route["text"]) and ("원~" in route["text"]),
+            ok("[5] 출발·도착이 서로 다를 때만 실제 거리·시간·요금 1줄(가짜 곡선 0 · 총액 일치)",
+               route and (not route["hidden"]) and (not route["svg"]) and ("km" in route["text"]) and ("총 " in route["text"]) and ("원" in route["text"]),
                route)
 
             # 도착지 자동값 중복 제거
@@ -320,30 +320,25 @@ def main():
             pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} }")
             pg.wait_for_timeout(360)
 
-            # ── 7) 카테고리 타일 → 실크 푸시 + 예시·무게·카테고리 채움 ──
-            pg.evaluate("() => { try { switchTab('calls'); } catch (e) {} }")
-            pg.wait_for_timeout(600)
-            pg.evaluate("() => { window.v195UseTap('store'); }")
-            pg.wait_for_timeout(80)
-            pushed = pg.evaluate("""() => ({
+            # ── 7) 픽 올리기 안 카테고리 타일 → 탭 이동·튐 0 + 예시·무게·카테고리 채움 ──
+            pg.evaluate("() => { try { switchTab('request'); } catch (e) {} }")
+            pg.wait_for_timeout(700)
+            pg.evaluate("() => { var b = Array.prototype.find.call(document.querySelectorAll('#v198-use-box .v198-use'), function (x) { return x.getAttribute('data-cat') === 'store'; }); if (b) b.click(); }")
+            pg.wait_for_timeout(500)
+            filled = pg.evaluate("""() => ({
               req: !document.getElementById('tab-request').classList.contains('hidden'),
               push: document.getElementById('tab-request').classList.contains('v197-push-in'),
-              anim: getComputedStyle(document.getElementById('tab-request')).animationDuration,
+              scroll: document.getElementById('app-main') ? document.getElementById('app-main').scrollTop : 0,
+              tileCount: document.querySelectorAll('#v198-use-box .v198-use').length,
+              active: (document.querySelector('#v198-use-box .v198-use.on') || {}).getAttribute ? document.querySelector('#v198-use-box .v198-use.on').getAttribute('data-cat') : '',
               item: (document.getElementById('req-item') || {}).value || '',
               wk: (document.getElementById('req-weight-kg') || {}).value || '',
               cat: (document.getElementById('v196-cat') || {}).textContent || ''
             })""")
-            pg.wait_for_timeout(850)
-            filled = pg.evaluate("""() => ({
-              item: (document.getElementById('req-item') || {}).value || '',
-              wk: (document.getElementById('req-weight-kg') || {}).value || '',
-              cat: (document.getElementById('v196-cat') || {}).textContent || '',
-              pushGone: !document.getElementById('tab-request').classList.contains('v197-push-in')
-            })""")
-            ok("[14] 카테고리 타일 → 픽 올리기 실크 푸시(0.26s) + 카테고리 예시·무게·카테고리명 자동 세팅",
-               pushed["req"] and pushed["push"] and ("0.26s" in (pushed["anim"] or ""))
-               and filled["item"] and filled["wk"] in ("1", "2", "2.0") and ("편의점" in filled["cat"]) and filled["pushGone"],
-               {"push": pushed, "filled": filled})
+            ok("[14] 픽 올리기 안 카테고리 타일 4칸 — 탭 이동·튐 0 + 카테고리 예시·무게·카테고리명 자동 세팅",
+               filled["req"] and (not filled["push"]) and filled["scroll"] == 0 and filled["tileCount"] == 4
+               and filled["active"] == "store" and filled["item"] and filled["wk"] in ("1", "2", "2.0") and ("편의점" in filled["cat"]),
+               filled)
 
             # ── 8) 내 정보 입력칸 16px ──
             pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} switchTab('mypickgo'); }")

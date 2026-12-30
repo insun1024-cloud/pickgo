@@ -10,6 +10,7 @@
 #   2) tools/test_copy_lint.py         오타·금지어 린트
 #   2-1) tools/test_property_186.py    P0-1 체크박스 16조합 · 금액 클램프 · 환불 상한 속성 테스트
 #   2-2) tools/test_static_guards.py   정적 금지 패턴 스캐너(trial: true · 010- · openModal( 등)
+#   2-3) tools/test_sentry_scrub_198.py [P0] Sentry before_send/before_breadcrumb 개인정보 마스킹
 #   3) tools/test_ocr_golden.py        OCR 파서 골든
 #   4) tools/test_pricing_golden.py    요금 계산 골든
 #   5) tools/test_placelabel_golden.py 장소 라벨 골든
@@ -80,6 +81,8 @@ run_step "test_invariants"      "$PY" tools/test_invariants.py
 run_step "test_copy_lint"       "$PY" tools/test_copy_lint.py
 run_step "test_property_186"    "$PY" tools/test_property_186.py
 run_step "test_static_guards"   "$PY" tools/test_static_guards.py
+run_step "test_sentry_scrub_198" "$PY" tools/test_sentry_scrub_198.py
+run_step "test_pricing_guards_198" "$PY" tools/test_pricing_guards_198.py
 run_step "test_ocr_golden"      "$PY" tools/test_ocr_golden.py
 run_step "test_pricing_golden"  "$PY" tools/test_pricing_golden.py
 run_step "test_placelabel_golden" "$PY" tools/test_placelabel_golden.py
@@ -140,6 +143,7 @@ else
   run_step "test_v194_redesign"      "$PY" tools/test_v194_redesign.py
   run_step "test_swipe_back_196"     "$PY" tools/test_swipe_back_196.py
   run_step "test_motion_cls_197"     "$PY" tools/test_motion_cls_197.py
+  run_step "test_ui_guards_198"      "$PY" tools/test_ui_guards_198.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi

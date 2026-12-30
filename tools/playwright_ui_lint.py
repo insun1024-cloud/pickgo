@@ -180,11 +180,16 @@ FILTER183_JS = r"""() => {
     return { t: b.textContent.trim(), h: Math.round(br.height), w: Math.round(br.width), y: Math.round(br.top), sw: b.scrollWidth, cw: b.clientWidth, on: b.classList.contains('active'), bg: cs.backgroundColor, color: cs.color };
   });
   const pr = presets.getBoundingClientRect();
+  const presetsVis = getComputedStyle(presets).display !== 'none' && pr.height > 2;
+  const rad = document.getElementById('m46-radius');
+  const rr2 = rad ? rad.getBoundingClientRect() : null;
+  const rcs = rad ? getComputedStyle(rad) : null;
+  const radius = rad && rr2 ? { vis: rcs.display !== 'none' && rr2.height > 2, t: (rad.innerText || '').trim(), w: Math.round(rr2.width), h: Math.round(rr2.height), sw: rad.scrollWidth, cw: rad.clientWidth, bg: rcs.backgroundColor, color: rcs.color, y: Math.round(rr2.top), x: Math.round(rr2.left) } : null;
   const barVis = !!(bar && getComputedStyle(bar).display !== 'none' && bar.getBoundingClientRect().height > 2);
   return { ok: true, rowH: Math.round(rr.height), rowW: Math.round(rr.width), rowTop: Math.round(rr.top),
            mode: { t: (mode.innerText || '').trim(), h: Math.round(mr.height), w: Math.round(mr.width), bg: mcs.backgroundColor, color: getComputedStyle(mode.querySelector('span') || mode).color, aria: mode.getAttribute('aria-label') || '' },
-           presets: { w: Math.round(pr.width), h: Math.round(pr.height), y: Math.round(pr.top) },
-           btns: btns, barVis: barVis, oneLine: (mode.getBoundingClientRect().top + mode.getBoundingClientRect().height / 2) > pr.top && (mode.getBoundingClientRect().top < pr.bottom) };
+           presets: { w: Math.round(pr.width), h: Math.round(pr.height), y: Math.round(pr.top) }, presetsVis: presetsVis,
+           radius: radius, btns: presetsVis ? btns : [], barVis: barVis, oneLine: presetsVis ? ((mode.getBoundingClientRect().top + mode.getBoundingClientRect().height / 2) > pr.top && (mode.getBoundingClientRect().top < pr.bottom)) : !!(radius && radius.vis && Math.abs((mr.top + mr.height / 2) - (rr2.top + rr2.height / 2)) < 3 && mr.right <= rr2.left + 3) };
 }"""
 
 FILTER183_POP_JS = r"""() => {
@@ -313,14 +318,14 @@ def run_viewport(p, w, h, tag):
         scan_inputs(pg, "map", collected)
         mb = pg.evaluate(FILTER183_JS)
         # v4.5.183 — 지도 1줄 필터: [이동수단 ▾] 차콜 버튼 + 반경 5칸(200m·300m·500m·1km·2km) 한 줄 · 줄바꿈/잘림 0 · 상단 mode-bar 제거
-        ok("[%s] 지도 1줄 필터 — [이동수단 ▾] 차콜 버튼(#191F28 흰글씨) + 반경 3칸(300m·500m·1km) 한 줄 · 34px · 잘림 0 · 상단 mode-bar 제거" % tag,
+        ok("[%s] 지도 1줄 필터(v4.5.198) — [이동수단 ▾] 차콜 버튼 + 반경 1버튼(#m46-radius) 한 줄 · 34px · 잘림 0 · 프리셋은 접힘(컨트롤 ≤8)" % tag,
            mb.get("ok") and not mb.get("barVis") and mb.get("mode", {}).get("bg") == "rgb(25, 31, 40)"
            and mb["mode"].get("color") == "rgb(255, 255, 255)" and mb["mode"].get("h") == 34 and mb["mode"].get("t") in ("도보", "자전거", "오토바이", "자동차", "대중교통")
-           and len(mb.get("btns", [])) == 3 and all(x["sw"] <= x["cw"] + 1 and x["h"] == 28 for x in mb["btns"])
-           and len(set(x["y"] for x in mb["btns"])) == 1 and mb["oneLine"]
-           and sum(1 for x in mb["btns"] if x["on"]) == 1 and [x["t"] for x in mb["btns"]] == ["300m", "500m", "1km"]
-           and any(x["on"] and x["bg"] == "rgb(255, 255, 255)" and x["color"] == "rgb(25, 31, 40)" for x in mb["btns"]),
-           {"rowH": mb.get("rowH"), "mode": mb.get("mode"), "btns": [(x["t"], x["w"], x["sw"], x["cw"], x["y"], x["on"], x["bg"]) for x in mb.get("btns", [])]})
+           and not mb.get("presetsVis") and mb.get("radius", {}).get("vis")
+           and mb["radius"].get("h") == 34 and mb["radius"].get("sw") <= mb["radius"].get("cw") + 1
+           and mb["radius"].get("color") == "rgb(3, 36, 86)" and "500m" in mb["radius"].get("t", "")
+           and mb["oneLine"],
+           {"rowH": mb.get("rowH"), "mode": mb.get("mode"), "presetsVis": mb.get("presetsVis"), "radius": mb.get("radius")})
         # v4.5.183 — [이동수단 ▾] 눌러 팝오버 열림: 도보·대중교통·자전거·오토바이·자동차 순서 · 화면 안 · 선택 차콜/노란 ✓
         try:
             pg.evaluate("() => { try { toggleMapModePop94(); } catch (e) {} }")
@@ -578,7 +583,7 @@ def run_toggle_overlap_rules(p, w, h, tag):
     except Exception:
         _ro_vis = True
     if not _ro_vis:
-        ok("[%s] v4.5.197 홈 필터 칩 2개 확정 — '가는 길만' 토글 숨김(도보·500m 만 노출) · 겹침 0" % tag, True, "hidden-by-design")
+        ok("[%s] v4.5.198 홈 필터 칩 2개 확정 — '가는 길만' 토글 숨김(도보·500m 만 노출) · 겹침 0" % tag, True, "hidden-by-design")
         ok("[%s] v4.5.188 필터줄 토글 검사 pageerror 0" % tag, len(errs) == 0, errs[:3])
         ctx.close()
         b.close()
@@ -648,7 +653,7 @@ def run_v188_rules(p, w, h, tag):
     }""")
     same3 = bool(bt.get("d") and bt.get("g") and bt.get("s") and all((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")))
     if not same3:
-        ok("[%s] v4.5.197 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)" % tag,
+        ok("[%s] v4.5.198 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)" % tag,
            not any((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")), bt)
     if same3:
         vals = [bt["d"], bt["g"], bt["s"]]
@@ -706,9 +711,9 @@ def run_v188_rules(p, w, h, tag):
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.197 ⑤ 캡처 줄 — 시그니처 카드(#032456 테두리 · #FEBC0B 아이콘) · 슬로건 0" % tag,
-       s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBc") == "rgb(3, 36, 86)"
-       and s1.get("icBg") == "rgb(254, 188, 11)" and not s1.get("slogan"), s1)
+    ok("[%s] v4.5.198 ⑤ 캡처 줄 — 조용한 카드(#DDE3EA 테두리 · #FFF4D1 아이콘) · 슬로건 0" % tag,
+       s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBc") == "rgb(221, 227, 234)"
+       and s1.get("icBg") == "rgb(255, 244, 209)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,
        (not s1.get("mmVis")) and ("is-empty" in (s1.get("mmCls") or "") or "hidden" in (s1.get("mmCls") or ""))
        and s1.get("pbVis") and s1.get("pbTxt") == "글 붙여넣기" and s1.get("pbTop") >= s1.get("capBottom") - 2, s1)
@@ -820,7 +825,7 @@ def run_v189_rules(p, w, h, tag):
     }""")
     _mot = (hc.get("mode") or {})
     _radt = (hc.get("rad") or {})
-    ok("[%s] v4.5.197 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
+    ok("[%s] v4.5.198 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
        bool(_mot and _radt)
        and _mot["bg"] == "rgb(3, 36, 86)" and _mot["color"] == "rgb(255, 255, 255)"
        and _radt["bg"] == "rgb(255, 255, 255)" and _radt["bc"] == "rgb(229, 232, 235)" and _radt["bw"] == "1px" and _radt["color"] == "rgb(3, 36, 86)",
