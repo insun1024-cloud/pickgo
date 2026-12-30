@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.201 [묵직하고 시원하게 리디자인 검증] — 새 화면이 요금·정책과 어긋나지 않게 잠그는 검사.
+"""v4.5.202 [묵직하고 시원하게 리디자인 검증] — 새 화면이 요금·정책과 어긋나지 않게 잠그는 검사.
 
 검사 항목
   A) 정적 — 홈 신뢰 섹션 요금이 config/policy.json 과 한 원도 어긋나지 않음 · 금지품목 5줄 · 개인번호 0 · 이모지 0
@@ -81,7 +81,7 @@ def check_a_static():
     tr = html.split('id="v195-guide"')[1][:6000] if 'id="v195-guide"' in html else ""
     extra = html.split('id="v195-home-extra"')[1].split('class="home-biz-link"')[0] if 'id="v195-home-extra"' in html else ""
     usebox = html.split('id="v198-use-box"')[1][:4000] if 'id="v198-use-box"' in html else ""
-    ok("[A-1] v4.5.201 이용·요금·안전 안내(#sub-guide로 이동) — 이용 3단계 · 기본 요금표 · 안전·분쟁 절차 + 요금이 config/policy.json 과 일치(%s + %s = %s)" % (fmt(base), fmt(safe), fmt(total)),
+    ok("[A-1] v4.5.202 이용·요금·안전 안내(#sub-guide로 이동) — 이용 3단계 · 기본 요금표 · 안전·분쟁 절차 + 요금이 config/policy.json 과 일치(%s + %s = %s)" % (fmt(base), fmt(safe), fmt(total)),
        'id="v195-guide"' in html and "이용 3단계" in tr and "기본 요금표" in tr and "안전·분쟁 절차" in tr
        and ("%s원부터" % fmt(base)) in tr and ("%s원" % fmt(safe)) in tr and ("%s원부터" % fmt(total)) in tr
        and base + safe == total and 'id="v195-home-extra"' in html and "이용·요금·안전 안내" in extra
@@ -92,7 +92,7 @@ def check_a_static():
        and all(x in tr for x in ("PASS 본인인증", "본인 명의 계좌", "픽업/도착 사진 기록", "분쟁 시 정산 보류"))
        and all(x in usebox for x in ("편의점·마트", "세탁물·수선", "직거래 대신 픽업", "포장·카페")), None)
 
-    ph = html.split('id="v194-prohibited"')[1].split("<!-- v4.5.201 알림 설정")[0] if 'id="v194-prohibited"' in html else ""
+    ph = html.split('id="v194-prohibited"')[1].split("<!-- v4.5.202 알림 설정")[0] if 'id="v194-prohibited"' in html else ""
     items = re.findall(r"<li><b>([^<]+)</b>", ph)
     ok("[A-3] 금지품목 5줄 확인 바텀시트 — 제목 · 5줄(대리 처방·의약품 / 담배 / 주류 / 일반 자가용 여객 운송 / 무허가 자가용 이사·운반) · 인지 체크 · 취소/확인",
        "다음과 같은 요청은 이용할 수 없어요" in ph
@@ -104,7 +104,7 @@ def check_a_static():
 
     js = open(find_asset("js"), encoding="utf-8").read()
     css = open(find_asset("css"), encoding="utf-8").read()
-    new_css = css.split("/* ═══ v4.5.201 NEW")[1] if "/* ═══ v4.5.201 NEW" in css else ""
+    new_css = css.split("/* ═══ v4.5.202 NEW")[1] if "/* ═══ v4.5.202 NEW" in css else ""
     ok("[A-5] 개인번호 010-2715-3499 0건 · 이모지 0 · 새 CSS 에 opacity<1 0",
        "010-2715-3499" not in html and "010-2715-3499" not in js and "010-2715-3499" not in css
        and not any(0x1F300 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF for ch in "".join(items))
@@ -272,8 +272,8 @@ def check_e_my(pg):
        d.get("ok") and d["vis"] and "로그인하고 시작하기" in d["hero"] and d["heroBg"] == "rgb(3, 36, 86)"
        and d["rows"] == ["쿠폰·포인트", "공지사항", "이용안내", "자주 묻는 질문", "고객지원", "이용 가이드 다시 보기"]
        and d["oldGridHidden"] and d["oldGuideHidden"], d)
-    ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.201) · 390px 가로 넘침 0",
-       d.get("verGap", -99) >= 6 and "v4.5.201" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
+    ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.202) · 390px 가로 넘침 0",
+       d.get("verGap", -99) >= 6 and "v4.5.202" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
 
 
 def check_f_talk(pg):
@@ -316,7 +316,7 @@ def main():
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     if not base:
         proc, base = start_server()
-    print("v4.5.201 묵직한 리디자인 검증 — base=%s" % base, flush=True)
+    print("v4.5.202 묵직한 리디자인 검증 — base=%s" % base, flush=True)
     try:
         check_a_static()
         with sync_playwright() as p:
@@ -346,7 +346,7 @@ def main():
             except Exception:
                 proc.kill()
     bad = [r for r in RESULTS if not r[1]]
-    print("v4.5.201 리디자인 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.202 리디자인 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     return 0 if not bad else 1
 
 
