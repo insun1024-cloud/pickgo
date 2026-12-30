@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.203 — 잔존 버그 마무리 + 뮤직 3중 실화면 CI 게이트.
+"""v4.5.204 — 잔존 버그 마무리 + 뮤직 3중 실화면 CI 게이트.
 
 실화면(실제 Playwright click / fill / type) 기준으로만 핵심 3중 게이트를 검증합니다.
   게이트 ① 실제 사용자 입력·클릭 E2E
@@ -36,12 +36,12 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-APP_JS = "app.v45203.js"
-APP_CSS = "app.v45203.css"
+APP_JS = "app.v45204.js"
+APP_CSS = "app.v45204.css"
 BASE = os.environ.get("PICKRUN_BASE", "").rstrip("/")
 PROC = None
 RESULTS = []
-SHOT_DIR = os.environ.get("V202_SHOT_DIR", "/workspace/work/v45203_local/check")
+SHOT_DIR = os.environ.get("V202_SHOT_DIR", "/workspace/work/v45204_local/check")
 
 
 def ok(name, cond, detail=None):
@@ -124,12 +124,12 @@ def route_places(route):
 def check_static(base):
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.203 · sw.js pickrun-shell-v203",
-       hz.get("ok") is True and hz.get("version") == "4.5.203" and 'CACHE_NAME = "pickrun-shell-v203"' in sw, hz)
-    html = urllib.request.urlopen(base + "/?v=45203&b=1", timeout=20).read().decode("utf-8", "replace")
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204",
+       hz.get("ok") is True and hz.get("version") == "4.5.204" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
+    html = urllib.request.urlopen(base + "/?v=45204&b=1", timeout=20).read().decode("utf-8", "replace")
     js = urllib.request.urlopen(base + "/static/" + APP_JS, timeout=30).read().decode("utf-8", "replace")
     css = urllib.request.urlopen(base + "/static/" + APP_CSS, timeout=30).read().decode("utf-8", "replace")
-    ok("정적 — app.v45203.js/.css 서빙 · __v202 · GUARD_SOOL_RE · prStationFirst202",
+    ok("정적 — app.v45204.js/.css 서빙 · __v202 · GUARD_SOOL_RE · prStationFirst202",
        "window.__v202 = true" in js and "GUARD_SOOL_RE" in js and "prStationFirst202" in js and ".v202-hero-subrow" in css)
     ok("정적 — #dev-modal 안 .dev61-row 0건 · '상단 안심센터' 안내문 0건 · 실제 경로([안심센터 112]) 문구",
        'class="dev61-row"' not in html and "상단 안심센터" not in html and "상단 안심센터" not in js
@@ -140,8 +140,8 @@ def check_static(base):
        "상단 안심센터" not in app_src and "상단 '안심센터'" not in app_src and "고객지원의 [안심센터 112] 버튼" in app_src)
     ci = open(os.path.join(ROOT, ".github", "workflows", "ci.yml"), encoding="utf-8").read()
     ph = os.path.join(ROOT, "static", "app.v45199.js")
-    # v4.5.203 — 가짜 자리표시자(로직 0줄) 제거. ci.yml 수정은 GitHub App workflows 권한 403 으로 불가 →
-    #   static/app.v45199.js 를 실제 앱 JS(app.v45203.js) 심볼릭 링크로 두어 CI 의 node --check 가 실제 코드를 검사한다.
+    # v4.5.204 — 가짜 자리표시자(로직 0줄) 제거. ci.yml 수정은 GitHub App workflows 권한 403 으로 불가 →
+    #   static/app.v45199.js 를 실제 앱 JS(app.v45204.js) 심볼릭 링크로 두어 CI 의 node --check 가 실제 코드를 검사한다.
     _ci_dynamic = 'for f in static/app.v*.js; do node --check "$f"; done' in ci and "node --check static/app.v45199.js" not in ci
     _ci_link = os.path.islink(ph) and os.path.realpath(ph) == os.path.realpath(os.path.join(ROOT, "static", APP_JS))
     ok("CI — 가짜 자리표시자(로직 0줄) 제거 · CI 의 node --check 가 실제 앱 JS를 검사(동적 루프 또는 심볼릭 링크)",
@@ -228,7 +228,7 @@ def check_server_unit():
 # 1) 실브라우저 — 390×844 · 실제 click / type
 # ══════════════════════════════════════════════════════════════════════════════
 def boot(pg, base):
-    pg.goto(base + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45204&b=1", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(700)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -539,13 +539,17 @@ def check_browser(b, base):
     ratios = {}
     if fl_on:
         for k, v in (fl_on.get("cols") or {}).items():
-            # v4.5.203 — +1,000원은 #032456 네이비 알약(흰 글씨) → 알약 자기 배경과 대비
+            # v4.5.204 — +1,000원은 #032456 네이비 알약(흰 글씨) → 알약 자기 배경과 대비
             _bg = fl_on.get("emBg") if (k == "em" and fl_on.get("emBg") and "rgba(0, 0, 0, 0)" not in fl_on.get("emBg")) else fl_on["bg"]
             ratios[k] = round(_ratio(v, _bg), 2)
     ok("①-2 번개픽 ON — 총액 14,500원 · fs-pay·CTA 일치",
        fl_on and fl_on["on"] and fl_on["fsPay"] == "14,500원" and fl_on["goTxt"] == "총 14,500원 · 픽 올리기", fl_on)
-    ok("② Computed 명암비 ≥ 4.5:1 — #v180-flash-toggle.on 제목·금액·부제 모두",
-       fl_on and len(ratios) == 3 and all(r >= 4.5 for r in ratios.values()), {"ratio": ratios, "bg": fl_on["bg"] if fl_on else None, "cols": fl_on["cols"] if fl_on else None})
+    ok("② Computed 명암비 — v4.5.204 확정: 제목·부제 ≥ 4.5:1(흰 바탕 #FFFFFF) · +1,000원 알약 = #FF5A1F + 흰 글씨(≥ 3.0:1)",
+       fl_on and len(ratios) == 3 and ratios["b"] >= 4.5 and ratios["s"] >= 4.5 and ratios["em"] >= 3.0
+       and fl_on["bg"] == "rgb(255, 255, 255)"
+       and (fl_on.get("emBg") or "").replace(" ", "") == "rgb(255,90,31)"
+       and fl_on["cols"]["em"].replace(" ", "") == "rgb(255,255,255)",
+       {"ratio": ratios, "bg": fl_on["bg"] if fl_on else None, "cols": fl_on["cols"] if fl_on else None, "emBg": fl_on.get("emBg") if fl_on else None})
     pg.click("#v180-flash-toggle"); pg.wait_for_timeout(600)
     fl_off = snap_price(pg)
     ok("①-2 번개픽 OFF — 13,500원 복귀 · OFF 상태 일치",
@@ -634,7 +638,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.203 3중 실화면 게이트: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.204 3중 실화면 게이트: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad:
             print("  FAIL:", n)

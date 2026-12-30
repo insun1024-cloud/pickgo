@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.203 실브라우저 검증 — 90점 4건 정밀수정.
+"""v4.5.204 실브라우저 검증 — 90점 4건 정밀수정.
 
 ① '강남역' 한 글자씩 입력(강→강남→강남역) + 전체 붙여넣기 — '주소를 찾고 있어요...' 로딩만 ·
    '진주/강남동' 0프레임(매 rAF 샘플링) · 응답 확정 뒤 최신 결과만 표시 · 서비스 권역 밖 약한 자모 일치 필터
-② 3단계 번개픽 카드 WCAG 대비 4.5:1 이상(#FF5A1F + #032456 글자 · v4.5.203) · 기프트픽 빈칸이면
+② 3단계 번개픽 카드 WCAG 대비 4.5:1 이상(#FF5A1F + #032456 글자 · v4.5.204) · 기프트픽 빈칸이면
    제출 버튼 .off(회색·aria-disabled) → 사진·주소·동의 등 모두 채우면 즉시 .ready(노랑)
 ③ 고객지원 '안심센터 112' 칩 1탭 → AI 문구 없이 '112(경찰)에 전화할까요?' 확인 시트(tel:112 · 취소)
 ④ 오프닝 1.5s P 로고 애니메이션 원복 · PretendardVariable.woff2 버전 쿼리 제거(영구 캐시 헤더)
@@ -30,7 +30,7 @@ ROOT = os.path.dirname(HERE)
 BASE = os.environ.get("PICKRUN_BASE", "").rstrip("/")
 PROC = None
 RESULTS = []
-SHOT_DIR = os.environ.get("V200_SHOT_DIR", "/workspace/work/v45203_local")
+SHOT_DIR = os.environ.get("V200_SHOT_DIR", "/workspace/work/v45204_local")
 
 
 def ok(name, cond, detail=None):
@@ -80,7 +80,7 @@ CONTRAST_JS = r"""() => {
     out.push({text:own.slice(0,40), fg:cs.color, bg:'rgb('+Math.round(bg.r)+','+Math.round(bg.g)+','+Math.round(bg.b)+')', ratio:Math.round(ratio(fg2,bg)*100)/100, fs:cs.fontSize});
   }
   var rcs=getComputedStyle(root);
-  return {rootBg:rcs.backgroundColor, rootColor:rcs.color, cls:root.className, items:out};
+  return {rootBg:rcs.backgroundColor, rootColor:rcs.color, rootBorder:rcs.borderTopColor, rootBorderW:rcs.borderTopWidth, cls:root.className, items:out};
 }"""
 
 
@@ -93,16 +93,16 @@ def main():
         # HTTP 정적 검증 — 버전 · 폰트 무쿼리 · 영구 캐시 · 오프닝 CSS 원복
         # ══════════════════════════════════════════════════════════════════
         hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-        ok("HTTP ① /healthz = version 4.5.203", hz.get("ok") is True and hz.get("version") == "4.5.203", hz)
+        ok("HTTP ① /healthz = version 4.5.204", hz.get("ok") is True and hz.get("version") == "4.5.204", hz)
         sw = urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-        ok("HTTP ② sw.js CACHE_NAME = pickrun-shell-v203", 'const CACHE_NAME = "pickrun-shell-v203";' in sw, sw[:120])
-        html = urllib.request.urlopen(BASE + "/?v=45203&b=1", timeout=15).read().decode("utf-8", "replace")
-        ok("HTTP ③ index.html = app.v45203.css/js · 폰트 preload 버전 쿼리 0",
-           '/static/app.v45203.css?v=45203&b=1' in html and '/static/app.v45203.js?v=45203&b=1' in html
+        ok("HTTP ② sw.js CACHE_NAME = pickrun-shell-v204", 'const CACHE_NAME = "pickrun-shell-v204";' in sw, sw[:120])
+        html = urllib.request.urlopen(BASE + "/?v=45204&b=1", timeout=15).read().decode("utf-8", "replace")
+        ok("HTTP ③ index.html = app.v45204.css/js · 폰트 preload 버전 쿼리 0",
+           '/static/app.v45204.css?v=45204&b=1' in html and '/static/app.v45204.js?v=45204&b=1' in html
            and 'href="/static/fonts/PretendardVariable.woff2" crossorigin' in html
            and 'PretendardVariable.woff2?v=' not in html,
-           {"css": '/static/app.v45203.css?v=45203&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
-        css = urllib.request.urlopen(BASE + "/static/app.v45203.css", timeout=20).read().decode("utf-8", "replace")
+           {"css": '/static/app.v45204.css?v=45204&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
+        css = urllib.request.urlopen(BASE + "/static/app.v45204.css", timeout=20).read().decode("utf-8", "replace")
         ok("HTTP ④ @font-face = PretendardVariable.woff2 버전 쿼리 0 (두 @font-face 모두)",
            css.count('url("/static/fonts/PretendardVariable.woff2") format("woff2")') == 2
            and 'PretendardVariable.woff2?v=' not in css)
@@ -132,7 +132,7 @@ def main():
             ctx0 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR")
             pg0 = ctx0.new_page(); errs0 = []
             pg0.on("pageerror", lambda e: errs0.append(str(e)[:200]))
-            pg0.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
+            pg0.goto(BASE + "/?v=45204&b=1", wait_until="domcontentloaded", timeout=60000)
             samples = []
             t0 = time.time()
             for _ in range(34):
@@ -150,7 +150,7 @@ def main():
             durs = set(s.get("dur") for s in samples if s.get("dur"))
             ok("④-a 오프닝 애니메이션 = 1.5s (0.75s 아님) · 로고가 화면에 보이는 구간 존재",
                durs == {"1.5s"} and len(visible) >= 3, {"durs": list(durs), "visible": len(visible), "n": len(samples)})
-            ok("④-b 오프닝은 1.5s 애니메이션 뒤 닫힘(약 1.3~2.6초 · 즉시 0.75s 종료 아님) · v4.5.203 1208: 보이는 '건너뛰기' 글씨 UI 제거(투명 탭은 유지)",
+            ok("④-b 오프닝은 1.5s 애니메이션 뒤 닫힘(약 1.3~2.6초 · 즉시 0.75s 종료 아님) · v4.5.204 1208: 보이는 '건너뛰기' 글씨 UI 제거(투명 탭은 유지)",
                gone_at is not None and 1250 <= gone_at <= 3000
                and not any((s.get("skip") or "").strip() for s in samples),
                {"gone_at": gone_at, "first": samples[:3]})
@@ -171,7 +171,7 @@ def main():
             pg = ctx.new_page(); errs = []; cons = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.on("console", lambda m: cons.append(m.text[:200] + " @ " + str((m.location or {}).get("url", ""))[:120]) if m.type == "error" else None)
-            pg.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(BASE + "/?v=45204&b=1", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_timeout(800)
             pg.evaluate(INIT_FLAGS)
             pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -252,11 +252,17 @@ def main():
             pg.evaluate("()=>{ var btn=document.getElementById('v180-flash-toggle'); if(btn && !btn.classList.contains('on')) btn.click(); }")
             pg.wait_for_timeout(600)
             ct = pg.evaluate(CONTRAST_JS)
-            minr = min([x["ratio"] for x in ct["items"]]) if ct and ct["items"] else 0
-            ok("②-a 3단계 번개픽 카드 ON — 배경 #FF5A1F(오렌지-레드 · v4.5.203 4:0 승인) · 글자 대비 전 항목 WCAG 4.5:1 이상",
-               ct is not None and "on" in ct["cls"] and ct["rootBg"] == "rgb(255, 90, 31)"
-               and len(ct["items"]) >= 3 and minr >= 4.5,
-               {"rootBg": ct and ct["rootBg"], "items": ct and ct["items"]})
+            _tit = next((x for x in (ct or {}).get("items", []) if "번개픽으로" in x["text"]), None)
+            _pill = next((x for x in (ct or {}).get("items", []) if "+1,000원" in x["text"]), None)
+            _oth = [x for x in (ct or {}).get("items", []) if x is not _pill]
+            minr = min([x["ratio"] for x in _oth]) if _oth else 0
+            ok("②-a 3단계 번개픽 카드 ON — v4.5.204 확정: 흰 바탕 + 1.5px #FF5A1F 테두리 + 제목 #032456 + +1,000원 알약(#FF5A1F·흰 글씨) · 본문 대비 4.5:1 이상",
+               ct is not None and "on" in ct["cls"] and ct["rootBg"] == "rgb(255, 255, 255)"
+               and ct.get("rootBorder") == "rgb(255, 90, 31)" and len(ct["items"]) >= 3
+               and _tit is not None and _tit["fg"] == "rgb(3, 36, 86)"
+               and _pill is not None and _pill["fg"] == "rgb(255, 255, 255)" and _pill["bg"].replace(" ", "") == "rgb(255,90,31)"
+               and minr >= 4.5,
+               {"rootBg": ct and ct["rootBg"], "border": ct and ct.get("rootBorder"), "minr": minr, "items": ct and ct["items"]})
             pg.evaluate("()=>{var t=document.getElementById('v180-flash-toggle'); if(t) t.scrollIntoView({block:'center'});}"); pg.wait_for_timeout(200)
             pg.screenshot(path=os.path.join(SHOT_DIR, "local_step3_flash_390.png"))
 
@@ -430,7 +436,7 @@ def main():
                     if not uniq or uniq[-1] != v: uniq.append(v)
                 return max(0, len(uniq) - 2), uniq
             n1, u1 = intermediates(h1); n2, u2 = intermediates(h2)
-            ok("1201-c [내 주변 픽] ↔ [가는 길 픽] 전환 — v4.5.203 1209: 시트 높이 고정(위아래 이동 0px) · 중간 높이 프레임 0 · height transition 제거(양방향)",
+            ok("1201-c [내 주변 픽] ↔ [가는 길 픽] 전환 — v4.5.204 1209: 시트 높이 고정(위아래 이동 0px) · 중간 높이 프레임 0 · height transition 제거(양방향)",
                n1 == 0 and n2 == 0 and len(set(u1)) == 1 and len(set(u2)) == 1
                and mp["trans"].split(",")[0].strip().startswith("0s"),
                {"near_to_route": u1[:10], "route_to_near": u2[:10], "trans": mp["trans"]})
@@ -442,7 +448,7 @@ def main():
             PROC.terminate()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.203 4건 정밀수정 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.204 4건 정밀수정 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad:
             print("  FAIL:", n)

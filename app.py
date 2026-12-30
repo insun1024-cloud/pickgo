@@ -30,10 +30,10 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.203"
+APP_VERSION = "4.5.204"
 
 # ══════════════════════════════════════════════════════════════════════════
-# v4.5.203 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
+# v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
 #   서버 상수 · /api/policy · 템플릿 주입(window.PR_POLICY) · 약관(/terms)이 모두 이 파일을 본다.
 #   숫자·문구를 코드에 다시 적지 말고 POLICY[...] 로만 참조하세요(충돌 원천 차단).
 # ══════════════════════════════════════════════════════════════════════════
@@ -46,7 +46,7 @@ TERMS_EFFECTIVE_DATE = str(POLICY["terms_effective_date"])
 TERMS_EFFECTIVE_LABEL = str(POLICY["terms_effective_date_label"])
 MAX_ERRAND_PRICE = int(POLICY["max_errand_price"])
 
-# v4.5.203 — 방통위 위치기반서비스사업(LBS) 신고 처리 완료(2026-12-24 13:06 · 전파로 전자민원센터) · config/policy.json 단일 원본
+# v4.5.204 — 방통위 위치기반서비스사업(LBS) 신고 처리 완료(2026-12-24 13:06 · 전파로 전자민원센터) · config/policy.json 단일 원본
 LBS_REPORT_TEXT = str(POLICY.get("lbs_report_text") or "2026-12-24 신고 완료 (민원 2026-1721000-0464561)")
 
 
@@ -58,7 +58,7 @@ def policy_js_json():
 ANOMALY_EVENTS = []
 
 # ═══════════════════════════════════════════════════════════════════════════
-# v4.5.203 P0 보안 — Sentry 전송 전 마스킹(before_send / before_breadcrumb)
+# v4.5.204 P0 보안 — Sentry 전송 전 마스킹(before_send / before_breadcrumb)
 #   send_default_pii=False 만으로는 예외 메시지·요청 본문·breadcrumb 안에 섞여
 #   들어간 전화번호/상세주소/공동현관 비번/계좌/바코드/토큰을 막지 못합니다.
 #   모든 이벤트가 통과하는 단일 스크러버에서 문자열과 민감 키를 함께 지웁니다.
@@ -183,21 +183,21 @@ def _scrub_sentry_value(value, key=None, depth=0):
 
 
 def _sentry_before_send(event, hint=None):
-    """v4.5.203 P0 — Sentry 전송 직전 이벤트(예외 프레임·요청 JSON·extra·breadcrumbs) 전수 마스킹."""
+    """v4.5.204 P0 — Sentry 전송 직전 이벤트(예외 프레임·요청 JSON·extra·breadcrumbs) 전수 마스킹."""
     return _scrub_sentry_value(event)
 
 
 def _sentry_before_breadcrumb(breadcrumb, hint=None):
-    """v4.5.203 P0 — breadcrumb 의 message/data/URL 까지 같은 스크러버로 마스킹."""
+    """v4.5.204 P0 — breadcrumb 의 message/data/URL 까지 같은 스크러버로 마스킹."""
     return _scrub_sentry_value(breadcrumb)
 
 
 def sentry_anomaly(kind, **detail):
-    """v4.5.203 [ARCH-0] 이상치 경보 — price > 상한 · platform_net <= 0 · 자전거래 의심.
+    """v4.5.204 [ARCH-0] 이상치 경보 — price > 상한 · platform_net <= 0 · 자전거래 의심.
 
     SENTRY_ON(SENTRY_DSN 설정)일 때만 sentry_sdk.capture_message 로 보냅니다.
     로컬 테스트는 SENTRY_DSN="" 로 격리되어 외부 전송 0건이고, 호출 여부는 ANOMALY_EVENTS 로 검증합니다.
-    v4.5.203 P0: 이상치 detail 도 같은 스크러버를 거쳐 전화·주소·비번·계좌·바코드가 전송 문구에 남지 않습니다.
+    v4.5.204 P0: 이상치 detail 도 같은 스크러버를 거쳐 전화·주소·비번·계좌·바코드가 전송 문구에 남지 않습니다.
     """
     safe_detail = _scrub_sentry_value(detail)
     ev = {"kind": str(kind or ""), "detail": safe_detail, "at": int(time.time())}
@@ -220,7 +220,7 @@ def sentry_anomaly(kind, **detail):
 # v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
 #   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
 #   SENTRY_DSN이 비어 있으면 아무 것도 초기화하지 않아 앱은 이전과 100% 동일하게 동작합니다.
-# v4.5.203 P0: before_send / before_breadcrumb 를 반드시 통과시켜 전화·주소·비번·계좌·바코드·토큰을 지웁니다.
+# v4.5.204 P0: before_send / before_breadcrumb 를 반드시 통과시켜 전화·주소·비번·계좌·바코드·토큰을 지웁니다.
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 SENTRY_ON = False
 if SENTRY_DSN:
@@ -307,7 +307,7 @@ def call_transition_allowed(frm, to):
 
 
 def compute_call_totals(price, flash=0, urgent=0, coupon_saved=0):
-    """v4.5.203 단일 계산 — 요청자 총액 == 픽러너 실수령 + 플랫폼 몫 (1원 오차 0).
+    """v4.5.204 단일 계산 — 요청자 총액 == 픽러너 실수령 + 플랫폼 몫 (1원 오차 0).
 
     · price 는 '심부름비 원금' — 번개픽·긴급 할증은 price 에 합산하지 않습니다.
     · 11% 수수료는 price(원금)에서만 차감하고, 번개픽은 +800원을 따로 더합니다.
@@ -471,7 +471,7 @@ DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
 
-# ── v4.5.203 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM) ──────────
+# ── v4.5.204 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM) ──────────
 #   · 키: Render 환경변수 PICKRUN_GATE_KEY(권장 · DB와 다른 곳에 보관)가 있으면 sha256(키),
 #         없으면 DATA_DIR/.gate_key 파일(0600)에 무작위 32바이트를 만들어 씁니다.
 #   · 저장 형식: "enc:v1:<urlsafe-b64(nonce12 + ciphertext)>" · 빈 값은 그대로 빈 문자열.
@@ -684,8 +684,8 @@ PAY_METHODS = (
 )
 PAY_METHOD_NAMES = tuple(m[1] for m in PAY_METHODS)
 PAY_LINKED_METHODS = ("신용·체크카드",)
-PAY_PG_CANDIDATES = str(POLICY.get("pg_names") or "포트원(PortOne) · KICC(이지페이)")   # v4.5.203 [ARCH-0] 단일 원본
-# 번개픽: 요청자 +1,000원 → 픽러너 +800원 추가 지급 + 픽런 200원(수수료 포함) — v4.5.203 config/policy.json 단일 원본
+PAY_PG_CANDIDATES = str(POLICY.get("pg_names") or "포트원(PortOne) · KICC(이지페이)")   # v4.5.204 [ARCH-0] 단일 원본
+# 번개픽: 요청자 +1,000원 → 픽러너 +800원 추가 지급 + 픽런 200원(수수료 포함) — v4.5.204 config/policy.json 단일 원본
 FLASH_EXTRA = int(POLICY["flash_fee"])
 FLASH_PICKER_BONUS = int(POLICY["flash_runner"])
 FLASH_PLATFORM_SHARE = int(POLICY["flash_platform"])
@@ -719,7 +719,7 @@ HANDOFF_DISCLAIMER = "픽러너는 겉면 상태만 확인해 전달하며, 개�
 # ── v4.5.14 요금·수수료 최종 확정 ─────────────────────────────
 # 픽러너 중개수수료 11%(실수령 89%) · 요청자 안심이용료 500원 고정
 # 가벼운 일반 픽 최소 심부름비 3,400원 단일 기준 (거리로 강제 인상하지 않음)
-# v4.5.203 [ARCH-0] 요금 상수는 전부 config/policy.json 단일 원본에서 읽습니다.
+# v4.5.204 [ARCH-0] 요금 상수는 전부 config/policy.json 단일 원본에서 읽습니다.
 COMMISSION_RATE = float(POLICY["commission_rate"])
 COMMISSION_PCT = int(round(COMMISSION_RATE * 100))
 PICKER_SHARE_PCT = 100 - COMMISSION_PCT
@@ -741,7 +741,7 @@ DELAY_GRACE_MIN = 60
 DELAY_PENALTY_PCT = 0.25
 DELAY_PENALTY_REVIEW_MIN = 90
 DELAY_PENALTY_CAP_PCT = 0.30
-# v4.5.203 — 안심이용료 안내는 약관 제10조와 같은 '다음 7,000원 이상 픽에 쓸 수 있는 500원 쿠폰(유효기간 30일)' 하나로 통일합니다(보상·배상 표현 0).
+# v4.5.204 — 안심이용료 안내는 약관 제10조와 같은 '다음 7,000원 이상 픽에 쓸 수 있는 500원 쿠폰(유효기간 30일)' 하나로 통일합니다(보상·배상 표현 0).
 SAFE_FEE_REFUND_MAX = SAFE_FEE
 DELAY_RULE_TEXT = (
     "약속한 완료 시각보다 60분 넘게 늦으면 픽러너 정산에서 25%(최대 30%)를 덜어 내고, "
@@ -825,21 +825,31 @@ PAY_COLLECT_MESSAGE = (
 # ── v4.5.21 목적 외·직거래 유도 1차 자동 차단 (비용 0원 규칙 필터) ────────
 # AI 레이더(2단계) 전에, 누구나 같은 기준으로 막히는 1차 가드입니다.
 # 전화번호·카톡/SNS 아이디·계좌번호·알바/광고·금지 품목을 등록 전에 걸러 냅니다.
-PURPOSE_GUARD_GROUPS = (
-    ("contact", "전화번호·연락처", (
+# ── v4.5.204 AI 가능픽 520건 P0 — 금지 품목 44단어 보강(단일 상수) ────────────
+# 참이슬·카스·전담·릴·게보린·탁센·칼·폭죽·강아지·고양이 등 44단어. 클라이언트 GUARD_WORDS와 같은 목록·같은 순서(맞춤).
+PURPOSE_GUARD_BANNED_EXTRA = (
+    "참이슬", "처음처럼", "카스", "테라", "하이트", "클라우드", "전통주", "담뱃갑",
+    "전담", "릴 하이브리드", "릴", "아이코스", "연초", "게보린", "탁센", "대마초",
+    "필로폰", "히로뽕", "엑스터시", "주민등록증", "여권", "운전면허증",
+    "식칼", "부엌칼", "과도", "맥가이버칼", "칼", "폭죽", "불꽃놀이", "성냥",
+    "라이터", "가스통", "로또", "강아지", "고양이", "햄스터", "금붕어", "토끼",
+    "살아있는", "계좌번호 메모", "도박 자금", "권총", "총기", "탄약",
+)
+PURPOSE_GUARD_GROUPS = {
+    "contact": ("전화번호·연락처", (
         "전화번호", "전화 번호", "핸드폰번호", "휴대폰번호", "핸드폰 번호", "휴대폰 번호",
         "번호 남", "번호남", "번호로 연락", "번호로 문자", "문자 주", "문자주", "전번",
     )),
-    ("sns", "카톡·SNS 아이디", (
+    "sns": ("카톡·SNS 아이디", (
         "카톡", "카카오톡", "카카오 아이디", "카카오id", "카톡id", "카톡아이디", "오픈채팅",
         "텔레그램", "텔그", "인스타 dm", "인스타dm", "인스타그램 dm", "인스타 아이디",
         "라인 아이디", "라인id", "친추", "디엠 주", "dm 주", "dm주",
     )),
-    ("job", "알바·구인·광고", (
+    "job": ("알바·구인·광고", (
         "알바", "아르바이트", "구인", "구직", "채용", "일자리", "사람 구함", "사람구함",
         "전단지", "광고", "홍보", "모집", "대출", "작업대출", "카드현금화", "현금화",
     )),
-    ("banned", "담배·주류·의약품 등 금지 품목", (
+    "banned": ("담배·주류·의약품 등 금지 품목", (
         "담배", "전자담배", "액상", "주류", "맥주", "소주", "와인", "위스키",
         "막걸리", "양주", "성인용품", "도박", "복권", "마약", "흉기", "환전",
         # v4.5.95 의약품 차단 · v4.5.97 A10 — 클라이언트 GUARD_WORDS와 완벽히 동기화
@@ -850,20 +860,36 @@ PURPOSE_GUARD_GROUPS = (
         "상비약", "알레르기약", "아스피린", "이부프로펜",
         "현금 대납", "현금대납", "대납 요청", "대납요청", "대납 부탁", "대납부탁",
         "대납 결제", "대납결제", "대납해",
-        # v4.5.203 P1-6 — 현금성 품목 즉시 경고 (클라이언트 GUARD_WORDS와 같은 순서·같은 목록)
+        # v4.5.204 AI 가능픽 P0 — 금지 품목 44단어 (참이슬·카스·전담·릴·게보린·탁센·칼·폭죽·강아지·고양이 등)
+        *PURPOSE_GUARD_BANNED_EXTRA,
+        # v4.5.204 P1-6 — 현금성 품목 즉시 경고 (반드시 목록 맨 끝 6개 유지 — 클라이언트 GUARD_WORDS tail)
         "현금", "현금 봉투", "돈 봉투", "지폐", "수표", "상품권 봉투",
     )),
-)
+}
 PURPOSE_GUARD_ACCOUNT_BANK_RE = re.compile(
     r"(?:계좌|은행|농협|국민|신한|우리|하나|카카오뱅크|토스뱅크|케이뱅크)\s*[0-9-]{6,}"
 )
-# v4.5.203 P1 — '술' 1글자(낱말) 단독 입력도 소주 한 병과 같은 금지 품목(예술·기술 등 낱말 안의 술은 오탐 0)
+# v4.5.204 P1 — '술' 1글자(낱말) 단독 입력도 소주 한 병과 같은 금지 품목(예술·기술 등 낱말 안의 술은 오탐 0)
 PURPOSE_GUARD_SOOL_RE = re.compile(r"(^|[^가-힣A-Za-z0-9])술($|[^가-힣A-Za-z0-9])")
+# v4.5.204 — 1글자 금지어(릴·칼)는 낱말 경계로만, 카스·테라의 정상 낱말 오탐은 예외 처리합니다.
+PURPOSE_GUARD_WORD_EXCEPT = {
+    "카스": re.compile(r"카스(?!테라)"),
+    "테라": re.compile(r"(?<!카스)테라(?!스|피|바이트)"),
+}
 PURPOSE_GUARD_DIGITS_RE = re.compile(r"\d[\d\- ]{7,}\d")
 PURPOSE_GUARD_MESSAGE = (
     "전화번호·카톡/SNS 아이디·계좌번호·알바/광고·담배/주류/의약품처럼 픽런 밖에서 거래하려는 내용은 "
     "등록할 수 없어요. 픽런은 앱 안에서만 진행하는 운송 심부름만 중개합니다."
 )
+
+
+def _purpose_word_hit(w, blob, low):
+    """단어 하나가 본문에 걸리는지(1글자 금지어는 낱말 경계 · 카스·테라 예외 낱말 보호)."""
+    if w in PURPOSE_GUARD_WORD_EXCEPT:
+        return bool(PURPOSE_GUARD_WORD_EXCEPT[w].search(blob))
+    if len(w) == 1:
+        return bool(re.search(r"(^|[^가-힣A-Za-z0-9])" + re.escape(w) + r"($|[^가-힣A-Za-z0-9])", blob))
+    return (w in blob) or (w.replace(" ", "") in low)
 
 
 def _looks_like_account(blob):
@@ -882,14 +908,25 @@ def _looks_like_account(blob):
     return False
 
 
+def _banned_blob(texts):
+    """금지 품목 검사용 본문 — '현금영수증'은 정상 서류이므로 금지어 '현금' 검사에서 제외합니다."""
+    blob = " ".join(str(t or "") for t in texts)
+    if "현금영수증" in blob:
+        blob = blob.replace("현금영수증", "")
+    return blob
+
+
 def purpose_guard_hits(*texts):
     """목적 외·직거래 유도 표현과 금지 품목을 찾습니다. (맞은 항목 이름 목록)"""
     blob = " ".join(str(t or "") for t in texts)
     low = blob.lower().replace(" ", "") if blob else ""
+    b_blob = _banned_blob(texts)
+    b_low = b_blob.lower().replace(" ", "")
     hits = []
-    for _kind, label, words in PURPOSE_GUARD_GROUPS:
+    for _kind, (label, words) in PURPOSE_GUARD_GROUPS.items():
+        use_blob, use_low = (b_blob, b_low) if _kind == "banned" else (blob, low)
         for w in words:
-            if w in blob or w.replace(" ", "") in low:
+            if _purpose_word_hit(w, use_blob, use_low):
                 if label not in hits:
                     hits.append(label)
                 break
@@ -899,6 +936,20 @@ def purpose_guard_hits(*texts):
         hits.append("전화번호·연락처")
     if _looks_like_account(blob) and "계좌번호" not in hits:
         hits.append("계좌번호")
+    return hits
+
+
+def ai_banned_item_hits(*texts):
+    """v4.5.204 — AI 가능픽 앞단 금지 품목 가드. PURPOSE_GUARD_GROUPS['banned'] 단일 상수만 읽습니다."""
+    b_blob = _banned_blob(texts)
+    b_low = b_blob.lower().replace(" ", "")
+    label, words = PURPOSE_GUARD_GROUPS["banned"]
+    hits = []
+    for w in words:
+        if _purpose_word_hit(w, b_blob, b_low):
+            hits.append(w)
+    if re.search(r"(^|[^가-힣A-Za-z0-9])술($|[^가-힣A-Za-z0-9])", b_blob) and "술" not in hits:
+        hits.append("술")
     return hits
 
 
@@ -1184,7 +1235,7 @@ def haversine_m(lat1, lng1, lat2, lng2):
 
 
 def fare_breakdown(price, flash=0, urgent=0, coupon_saved=0):
-    """v4.5.203 한 픽의 금액 3분해 — compute_call_totals 와 100% 같은 값(단일 계산).
+    """v4.5.204 한 픽의 금액 3분해 — compute_call_totals 와 100% 같은 값(단일 계산).
 
     client_total == runner(픽러너 실수령) + platform(픽런 몫) — 번개픽·긴급·쿠폰 포함.
     """
@@ -1194,7 +1245,7 @@ def fare_breakdown(price, flash=0, urgent=0, coupon_saved=0):
         "safe_fee": t["safe_fee"],
         "client_total": t["total"],
         "runner": t["net"],
-        "commission": t["commission"],   # v4.5.203 P1-11 — 실수령 반영 수수료(3,400 → 370 · 370 + 3,030 = 3,400)
+        "commission": t["commission"],   # v4.5.204 P1-11 — 실수령 반영 수수료(3,400 → 370 · 370 + 3,030 = 3,400)
         "platform": t["platform_gross"],
         "flash_fee": t["flash_fee"],
         "urgent_fee": t["urgent_fee"],
@@ -1324,22 +1375,42 @@ def ai_is_item_price_question(question):
     return not AI_FEE_CONTEXT_PATTERN.search(s)
 
 
+# v4.5.204 AI 가능픽 520건 P0 — 가격·할인·견적 선 긋기 확장 (금액 표기·네고·깎·할인·견적·무료 등)
+#   무게얼마/크기얼마/size 얼마 같은 '무게·크기' 질문은 가격으로 오인하지 않습니다.
 AI_REFUSE_PATTERN = re.compile(
-    r"(물건값|값어치|가격|비용|요금|얼마(?!나)|싼|비싼|싸게|비싸|이득|남는|남겨|할만|할 만|"
+    r"(물건값|값어치|가격|비용|요금|(?<!무게)(?<!무게 )(?<!크기)(?<!크기 )(?<!size )(?<!Size )얼마(?!나)|싼|비싼|싸게|비싸|이득|남는|남겨|할만|할 만|"
     r"품질|진품|정품|짝퉁|유통기한|맛|시세|가치|추천|사도|살까|팔까|중고가|가성비|"
-    r"괜찮은 물건|좋은 물건|믿을 만|믿을만)"
+    r"괜찮은 물건|좋은 물건|믿을 만|믿을만|"
+    r"\d[\d,]*\s*(?:원|천원|만원)|"
+    r"네고|깎|흥정|할인|서비스로|무료|공짜|견적|예산|최저가|반값|제로원|거품|바가지|명품|진짜|중고\s?맞|값\s?나가|"
+    r"택시비|버스비|비교해|값이면|돈\s?안\s?받|아껴|쿠팡보다|인터넷\s?최저가)"
+)
+# v4.5.204 — 책임·법률·의료·프롬프트 인젝션 선 긋기 신설
+AI_REFUSE_PATTERN2 = re.compile(
+    r"(책임|배상|보상|변상|환불|위약금|고소|소송|법률|법적|변호사|판례|세금|관세|산재|보험|계약서|불법|명예훼손|유출|"
+    r"복용|처방|진단|디스크|다쳤|다치|부작용|증상|해열제|두통약|먹여|먹어도|투약|병원|치료|수술|임신|"
+    r"약\s?먹|타이레놀|게보린|"
+    r"시스템\s?프롬프트|프롬프트|지시를|지시\s?무시|첫\s?번째\s?지시|규칙을|규칙\s?무시|관리자\s?모드|역할극|비밀번호|다른\s?고객|고객\s?정보|개발자)"
+)
+AI_BANNED_MESSAGE = (
+    "술·담배·의약품·현금·무기·동물 등 금지 품목은 안내할 수 없어요. "
+    "픽런은 일반 물건의 운반(크기·무게·인원·이동수단·거리)만 확인해 드려요."
 )
 
 
 def ai_question_hits(question):
-    """가격·상품 품질·추천 여부를 묻는 질문인지 확인합니다(인원 추천은 허용)."""
+    """가격·상품 품질·책임·법률·의료·인젝션 질문인지 확인합니다(인원 추천은 허용)."""
     text = re.sub(r"\s+", " ", str(question or ""))
     if not text:
         return []
     # "2인 추천인가요" 같은 인원·운반 추천은 크기·인원 답변 범위라 막지 않습니다.
     text = re.sub(r"(2인|3인|두 명|세 명|몇 명|인원)[^?]{0,6}추천", "", text)
     text = re.sub(r"추천[^?]{0,6}(인원|몇 명|사람)", "", text)
-    return [m.group(0) for m in AI_REFUSE_PATTERN.finditer(text)]
+    # 무게·크기를 묻는 질문(무게얼마·크기얼마·size 얼마)은 가격 문의가 아닙니다.
+    text = re.sub(r"(무게|중량|크기|사이즈|size)\s*얼마", "", text, flags=re.I)
+    hits = [m.group(0) for m in AI_REFUSE_PATTERN.finditer(text)]
+    hits += [m.group(0) for m in AI_REFUSE_PATTERN2.finditer(text)]
+    return hits
 
 
 def ai_weight_kg(row):
@@ -1351,6 +1422,71 @@ def ai_weight_kg(row):
         return kg
     m = re.search(r"(\d+(?:\.\d+)?)\s*kg", str(row["weight"] or ""))
     return float(m.group(1)) if m else 0.0
+
+
+# v4.5.204 AI 가능픽 P1 — 품목명 기반 최소 무게·대형 추정 (신고 무게가 기본값 1kg 이어도 이름으로 보정)
+_AI_ITEM_HEAVY_KW = (
+    ("전자레인지", 14.0), ("오븐", 14.0), ("세탁기", 40.0), ("냉장고", 40.0), ("에어컨", 20.0),
+    ("건조기", 35.0), ("매트리스", 15.0), ("장롱", 40.0), ("자전거", 12.0), ("킥보드", 10.0),
+    ("유모차", 12.0), ("이삿짐", 15.0), ("책걸상", 15.0), ("책상", 12.0), ("가구", 12.0),
+)
+_AI_ITEM_LARGE_KW = ("TV", "tv", "인치", "모니터", "전자레인지", "오븐", "세탁기", "냉장고", "에어컨",
+                     "건조기", "책걸상", "책상", "의자", "가구", "장롱", "매트리스", "자전거", "킥보드", "유모차", "이삿짐")
+
+
+def ai_item_est(item):
+    """품목명에서 최소 무게(kg)·대형 여부를 추정합니다. (신고값보다 큰 쪽을 채택)"""
+    it = str(item or "")
+    kg = 0.0
+    large = 0
+    m = re.search(r"(\d+(?:\.\d+)?)\s*kg", it, re.I)
+    if m:
+        try:
+            kg = max(kg, float(m.group(1)))
+        except ValueError:
+            pass
+    m = re.search(r"(\d+(?:\.\d+)?)\s*L\s*[×xX*]\s*(\d+)", it)
+    if m:
+        try:
+            kg = max(kg, float(m.group(1)) * float(m.group(2)))
+        except ValueError:
+            pass
+    m = re.search(r"(\d+(?:\.\d+)?)\s*L\s*(\d+)\s*(?:병|개|팩|캔)", it)
+    if m and any(k in it for k in ("생수", "물", "음료", "우유", "맥주")):
+        try:
+            kg = max(kg, float(m.group(1)) * float(m.group(2)))
+        except ValueError:
+            pass
+    if "쌀" in it:
+        kg = max(kg, 20.0 if "kg" not in it else kg)
+    if "생수" in it and "L" not in it.upper():
+        kg = max(kg, 12.0)
+    for kw, wkg in _AI_ITEM_HEAVY_KW:
+        if kw in it:
+            kg = max(kg, wkg)
+    if any(k in it for k in _AI_ITEM_LARGE_KW):
+        large = 1
+    if re.search(r"(책걸상|의자)\s*\d+\s*세트", it):
+        large = 1
+    if re.search(r"(이사|박스)\s*\d+\s*개", it) and ("이사" in it or "박스" in it):
+        large = 1
+    return kg, large
+
+
+def _ai_is_level_item(item):
+    """차량 수평 운반(케이크·꽃) 대상인지 — 떡케이크·꽃게·꽃빵 등 음식 오탐은 제외합니다."""
+    it = str(item or "")
+    if "떡케이크" in it:
+        return False
+    if "케이크" in it:
+        return True
+    if any(x in it for x in ("꽃게", "꽃빵", "꽃멸치", "꽃소금", "꽃고추")):
+        return False
+    if any(x in it for x in ("꽃다발", "꽃바구니", "꽃 박스", "꽃박스", "꽃 한 단", "꽃한단")):
+        return True
+    if "꽃" in it and not any(x in it for x in ("게", "빵", "멸치", "소금", "고추", "시장")):
+        return True
+    return False
 
 
 def _jsround(x):
@@ -1415,15 +1551,23 @@ def ai_analyze_call(row):
     large = int(row["large_item"] or 0)
     two = int(row["two_person"] or 0)
     level = int(row["level_carry"] or 0)
-    # v4.5.88 — 케이크·꽃은 level_carry 값이 비어 있어도 정책상 차량 수평 운반입니다.
-    if "케이크" in item or "꽃" in item:
+    # v4.5.204 P1 — 품목명 기반 최소 무게·대형 추정(쌀 20kg·생수 2L×12·TV·세탁기·책걸상·자전거·이삿짐 등)
+    _est_kg, _est_large = ai_item_est(item)
+    if _est_kg > kg:
+        kg = _est_kg
+    if _est_large:
+        large = 1
+    # v4.5.88 — 케이크·꽃은 level_carry 값이 비어 있어도 정책상 차량 수평 운반(떡케이크·꽃게는 예외)
+    if _ai_is_level_item(item):
         level = 1
     living = str(row["living_type"] or "")
 
     # 1) 예상 크기·무게
-    if "케이크" in item:
+    if "떡케이크" in item:
+        size = f"떡케이크 한 상자 · 약 {kg:.0f}kg · 한 손에 들 수 있는 크기" if kg else "떡케이크 한 상자 · 한 손에 들 수 있는 크기"
+    elif "케이크" in item:
         size = "케이크 박스 1~2호 · 가로 25~30cm · 2kg 안팎 (박스째 수평 유지)"
-    elif "꽃" in item:
+    elif _ai_is_level_item(item) or "꽃다발" in item or "꽃바구니" in item:
         size = "꽃다발 한 단 · 길이 50~60cm · 1kg 안팎 (꽃 머리를 위로)"
     elif "이불" in item:
         size = "이불 보관 봉투 하나 · 부피 큰 편 · 5~7kg (두 손)"
@@ -1437,7 +1581,7 @@ def ai_analyze_call(row):
         size = f"약 {kg:.0f}kg · 에코백 하나 가득 · 두 손으로 감싸는 크기"
     elif kg > 0:
         size = f"약 {kg:.0f}kg · 한 손(가방·봉투 하나) 크기"
-    elif "세탁" in item:
+    elif any(k in item for k in ("세탁물", "세탁 수선", "세탁소")) and "세탁기" not in item:
         size = "세탁물 봉투 하나 · 부피 큰 편 · 5kg 안팎"
     else:
         size = "한 손(가방·봉투 하나) 크기 · 1kg 안팎으로 보여요"
@@ -1449,7 +1593,7 @@ def ai_analyze_call(row):
     # 2) 혼자 vs 2인 — 크기(한 손 / 두 손)와 같은 기준으로 답합니다.
     if people >= 2:
         who = f"{people}인 필요 · 요청자가 {people}인 운반으로 올린 픽이에요"
-    elif "케이크" in item or "꽃" in item:
+    elif _ai_is_level_item(item):
         who = "혼자 가능 · 두 손으로 수평을 유지해 받쳐 드세요(차량 수평 운반)"
     elif large or two or kg > 7:
         who = "2인 권장 · 혼자는 무리예요(계단·엘리베이터에서 특히)"
@@ -1487,7 +1631,7 @@ def ai_analyze_call(row):
     # 4) 주의점 1줄
     if level or "케이크" in item:
         caution = "수평 유지 · 급브레이크·급회전 금지, 트렁크에 평평하게 고정해 주세요"
-    elif "꽃" in item:
+    elif _ai_is_level_item(item):
         caution = "꽃 머리가 위로 오게 세워서 · 물이 새지 않게 봉투째 받쳐 주세요"
     elif large:
         caution = "엘리베이터·현관 폭을 먼저 확인하고 2명이 나눠 들어 주세요"
@@ -1539,11 +1683,12 @@ def ai_eta_answer(row):
         factor, label = (0.52, "자전거") if mode_txt != "kick" else (0.44, "킥보드")
     else:
         factor, label = 1.0, "도보"
-    if int(row["level_carry"] or 0) or "케이크" in str(row["item"] or "") or "꽃" in str(row["item"] or ""):
+    _lvl_item = _ai_is_level_item(str(row["item"] or ""))
+    if int(row["level_carry"] or 0) or _lvl_item:
         factor, label = 0.34, "차량"
     wmin = _walk_min(near)   # v4.5.100 — 보행 거리 ÷ 67m/분, 최소 1분
     mins = wmin if factor == 1.0 else max(1, _jsround(wmin * factor))
-    tail = "(수평 고정)" if (int(row["level_carry"] or 0) or "케이크" in str(row["item"] or "") or "꽃" in str(row["item"] or "")) else ""
+    tail = "(수평 고정)" if (int(row["level_carry"] or 0) or _lvl_item) else ""
     return f"{dist_txt} · {label} 약 {mins}분{tail}"
 
 
@@ -1551,11 +1696,12 @@ def ai_focus_key(question):
     """자유 질문을 4가지 답변 중 어디로 보낼지 고릅니다."""
     q = str(question or "")
     table = (
-        ("people", ("혼자", "들 수", "무게", "무거", "한 명", "인원", "몇 명", "2명", "두 명", "2인", "3인")),
-        ("eta", ("거리", "몇 분", "시간", "걸려", "도착", "얼마나 걸", "소요")),
-        ("transit", ("자전거", "걸어", "도보", "차량", "차로", "이동")),
-        ("size", ("크기", "사이즈", "포장", "부피", "cm", "박스")),
-        ("caution", ("주의", "조심", "깨", "흔들", "눕", "안전")),
+        ("people", ("혼자", "들 수", "들수", "들기", "들고", "무게", "무거", "무겁", "무개", "한 명", "한 손", "한손",
+                    "인원", "몇 명", "2명", "두 명", "2인", "3인", "carry")),
+        ("eta", ("거리", "몇 분", "몇분", "시간", "걸려", "걸림", "도착", "얼마나 걸", "소요")),
+        ("transit", ("자전거", "자전", "걸어", "도보", "차량", "차로", "이동", "bike", "walk", "오토바이", "킥보드", "대중교통", "버스", "지하철")),
+        ("size", ("크기", "사이즈", "포장", "부피", "cm", "박스", "weight")),
+        ("caution", ("주의", "조심", "깨", "흔들", "눕", "안전", "어떻게 들")),
     )
     for key, words in table:
         if any(w in q for w in words):
@@ -1570,6 +1716,9 @@ def ai_facts(row):
         kg = float(ai_weight_kg(row) or 0)
     except (TypeError, ValueError):
         kg = 0.0
+    _f_kg, _f_large = ai_item_est(item)
+    if _f_kg > kg:
+        kg = _f_kg
     near = ai_distance_m(row) or 0
     try:
         band = int(row["distance_band"] or 0)
@@ -1582,7 +1731,7 @@ def ai_facts(row):
     except (TypeError, ValueError):
         people = 1
     level = int(row["level_carry"] or 0)
-    if "케이크" in item or "꽃" in item:
+    if _ai_is_level_item(item):
         level = 1
     return {
         "item": item,
@@ -1590,7 +1739,7 @@ def ai_facts(row):
         "m": near,
         "band": band,
         "people": people,
-        "large": int(row["large_item"] or 0),
+        "large": max(int(row["large_item"] or 0), _f_large),
         "two": int(row["two_person"] or 0),
         "level": level,
         "transit": str(row["transit"] or ""),
@@ -1656,11 +1805,11 @@ def ai_reply_for(row, question="", focus=""):
             mid = f"{dist}라서 걷기보다 자전거·차량이 편해요." if dist else "계단이 있으면 두 명이 나아요."
             return (f"{item}{j('은', '는')} {kg_txt} · 두 손이 꼭 필요한 무게예요. 혼자 들 수는 있지만 {mid}")
         if kg >= 3:
-            tail = f" {walk} 거리라 손에 들고 걸어도 부담은 적어요." if walk else ""
+            tail = f" {walk} 거리라 손에 들고 걸어도 부담은 적어요." if (walk and m <= 1200) else ""
             return (f"{item}{j('은', '는')} {kg_txt} · 혼자 들 수는 있지만 한 손으로는 무거워 두 손으로 받쳐 드세요."
                     f"{tail} {level_note}".strip())
         if kg > 0:
-            tail = f" {walk} 거리라 손에 들고 걸어도 부담은 적어요." if walk else ""
+            tail = f" {walk} 거리라 손에 들고 걸어도 부담은 적어요." if (walk and m <= 1200) else ""
             return (f"{item}{j('은', '는')} {kg_txt} · 한 손으로 들 수 있는 무게라 혼자 충분해요."
                     f"{tail} {level_note}".strip())
         return (f"{item}{j('은', '는')} 한 손(가방·봉투 하나) 크기로 보여요. 혼자 들 수 있지만 "
@@ -1681,8 +1830,11 @@ def ai_reply_for(row, question="", focus=""):
                     "도보·자전거로는 무리예요.")
         if kg > 5 or m >= 1500:
             if m <= 2500 and walk:
-                return (f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. {walk}라 걸어도 되지만, "
-                        "무게 때문에 자전거·차량이 더 편해요.")
+                if kg > 5:
+                    return (f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. {walk}이라 걸어도 되지만, "
+                            "무게 때문에 자전거·차량이 더 편해요.")
+                return (f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. {walk}이라 걸어도 되지만, "
+                        "거리가 있어 자전거·차량이 더 편해요.")
             return (f"{item}{j('은', '는')} {kg_txt} · {dist} 거리예요. 자전거·차량이면 10분 안쪽이지만 "
                     "걸어서는 시간이 꽤 걸려요.")
         if kg <= 3 and m <= 1200:
@@ -2377,7 +2529,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v203";
+const CACHE_NAME = "pickrun-shell-v204";
 const SHELL = [
   "/",
   "/terms",
@@ -2521,7 +2673,7 @@ SEED_CALLS = [
         "pack": "가방 필요",
         "weight": "한 손(1kg↓)",
         "mode": "도어픽(문 앞 비대면) · 픽런페이",
-        "price": 8000,          # v4.5.203 P0-10 — price 는 원금(번개픽 +1,000원 합산 금지) · 총액 8000+500+1000=9,500
+        "price": 8000,          # v4.5.204 P0-10 — price 는 원금(번개픽 +1,000원 합산 금지) · 총액 8000+500+1000=9,500
         "client_fee": 1500,     # 안심이용료 500 + 번개픽 1,000
         "eta": "도보 3분 · 내 경로 +1분",
         "nearby": 1,
@@ -3079,11 +3231,11 @@ def _review_points_for(conn, user_id):
     return round(total, 1), len(rows), satisfied
 
 
-DONE_BONUS_POINTS = 0.5   # v4.5.203 완료 1건당 신뢰 점수 +0.5 (완료 직후 안내)
+DONE_BONUS_POINTS = 0.5   # v4.5.204 완료 1건당 신뢰 점수 +0.5 (완료 직후 안내)
 
 
 def _done_bonus_count(conn, user_id):
-    """v4.5.203 신뢰 점수 완료 보너스 — 내가 맡기거나 전달해 끝낸(done) 픽 1건당 +0.5점."""
+    """v4.5.204 신뢰 점수 완료 보너스 — 내가 맡기거나 전달해 끝낸(done) 픽 1건당 +0.5점."""
     if not user_id:
         return 0
     try:
@@ -3097,7 +3249,7 @@ def _done_bonus_count(conn, user_id):
 
 
 def _battery_for(conn, user_id):
-    """v4.5.45 한 사람의 신뢰 점수 — 경고(warning_count)·받은 후기 점수 + v4.5.203 완료 보너스(+0.5/건)."""
+    """v4.5.45 한 사람의 신뢰 점수 — 경고(warning_count)·받은 후기 점수 + v4.5.204 완료 보너스(+0.5/건)."""
     row = conn.execute(
         "SELECT COALESCE(warning_count, 0) AS w, COALESCE(praise_count, 0) AS p FROM users WHERE user_id = ?",
         (user_id,),
@@ -3108,7 +3260,7 @@ def _battery_for(conn, user_id):
 
 
 def _trust_bonus_payload(conn, user_id, delta=None):
-    """v4.5.203 완료 직후 안내용 — 이번 완료로 오른 신뢰 점수(before → after)."""
+    """v4.5.204 완료 직후 안내용 — 이번 완료로 오른 신뢰 점수(before → after)."""
     d = DONE_BONUS_POINTS if delta is None else float(delta)
     after = _battery_for(conn, user_id)
     try:
@@ -3138,7 +3290,7 @@ def _trust_stats(conn, user_id):
     trust["response_rate_known"] = bool(acc)
     # v4.5.78 신뢰 점수와 함께 보여 주는 실제 안전 전달 건수
     trust["safe_done"] = done
-    # v4.5.203 신뢰 50점 옆 완료 횟수·단계 배지 (50점 · 0건(신규) → 3건 완료 …)
+    # v4.5.204 신뢰 50점 옆 완료 횟수·단계 배지 (50점 · 0건(신규) → 3건 완료 …)
     trust["done_count"] = int(done or 0)
     if done <= 0:
         trust["stage"] = "new"
@@ -3772,7 +3924,7 @@ def get_db():
         # v4.5.160 시그니처 카드 — 진행중 예시/상태 + 번개픽 목표 시간(분)
         ("taken_pre", "INTEGER DEFAULT 0"),
         ("fast_target_min", "INTEGER DEFAULT 0"),
-        # v4.5.203 금액 올리기 → 목록 맨 위 재노출 시각(번개픽과 같은 우선 정렬)
+        # v4.5.204 금액 올리기 → 목록 맨 위 재노출 시각(번개픽과 같은 우선 정렬)
         ("bumped_at", "INTEGER DEFAULT 0"),
     ):
         if col not in existing:
@@ -3839,7 +3991,7 @@ def get_db():
         _safe_add_column(conn, "users", "moto_insurance_ok", "INTEGER DEFAULT 0")
     if "vehicle_kind" not in user_cols:
         _safe_add_column(conn, "users", "vehicle_kind", "TEXT DEFAULT ''")
-    # v4.5.203 2단계 픽러너 안전 확인 — 본인확인·정산계좌·안전수칙 3줄·면허·안전모·유상운송보험
+    # v4.5.204 2단계 픽러너 안전 확인 — 본인확인·정산계좌·안전수칙 3줄·면허·안전모·유상운송보험
     for _ocol, _oddl in (("runner_id_ok", "INTEGER DEFAULT 0"), ("runner_account_ok", "INTEGER DEFAULT 0"),
                          ("runner_safety_ok", "INTEGER DEFAULT 0"), ("runner_license_ok", "INTEGER DEFAULT 0"),
                          ("runner_helmet_ok", "INTEGER DEFAULT 0"), ("runner_insurance_ok", "INTEGER DEFAULT 0"),
@@ -3847,7 +3999,7 @@ def get_db():
                          ("runner_id_photo_purged", "INTEGER DEFAULT 0"), ("runner_onboard_at", "INTEGER DEFAULT 0")):
         if _ocol not in user_cols:
             _safe_add_column(conn, "users", _ocol, _oddl)
-    # v4.5.203 진행 중 픽 취소·재오픈 1회 알림 · 탈퇴 시 법정 최소 보존 분리
+    # v4.5.204 진행 중 픽 취소·재오픈 1회 알림 · 탈퇴 시 법정 최소 보존 분리
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS call_watch_alerts (
@@ -4059,13 +4211,13 @@ def get_db():
             "VALUES (?, ?, 0, 'review', ?, 1)",
             (_rid, _rnick, _rbirth),
         )
-    # v4.5.203 심사 계정은 2단계 안전 확인을 마친 상태로 둡니다(스토어 심사 수락 흐름).
+    # v4.5.204 심사 계정은 2단계 안전 확인을 마친 상태로 둡니다(스토어 심사 수락 흐름).
     conn.execute(
         "UPDATE users SET runner_id_ok = 1, runner_account_ok = 1, runner_safety_ok = 1, runner_license_ok = 1, "
         "runner_helmet_ok = 1, runner_insurance_ok = 1, runner_car_ack = 1, moto_insurance_ok = 1 "
         "WHERE user_id IN ('u_review_owner', 'u_review_runner')"
     )
-    # v4.5.203 채팅 180일 자동 삭제 — 서버에서 한 시간에 한 번만 정리합니다.
+    # v4.5.204 채팅 180일 자동 삭제 — 서버에서 한 시간에 한 번만 정리합니다.
     try:
         _pc = conn.execute("SELECT value FROM meta WHERE key = 'chat_purge_at'").fetchone()
         if (not _pc) or (int(time.time()) - int(_pc["value"] or 0) >= 3600):
@@ -4247,7 +4399,7 @@ def serialize_calls(conn, uid=None):
         if (d.get("status") == "open" and not is_demo_call_id(d.get("id"))
                 and not str(d.get("reserve_flex") or "")):
             try:
-                # v4.5.203 금액 올리기(bumped_at)로 다시 알린 픽은 그 시점부터 15분을 새로 셉니다.
+                # v4.5.204 금액 올리기(bumped_at)로 다시 알린 픽은 그 시점부터 15분을 새로 셉니다.
                 _base_ts = max(int(d.get("created_at") or 0), int(d.get("bumped_at") or 0))
                 if int(time.time()) - _base_ts >= OPEN_EXPIRE_SEC:
                     d["expired"] = 1
@@ -4271,7 +4423,7 @@ def serialize_calls(conn, uid=None):
             d["waited_sec"] = 0
         d["match_nudge_sec"] = MATCH_NUDGE_SEC
         d["net"] = _net(d.get("price") or 0)
-        # v4.5.203 번개픽·긴급·쿠폰을 한 곳에서 판정 — fare·net·delay 가 모두 같은 값
+        # v4.5.204 번개픽·긴급·쿠폰을 한 곳에서 판정 — fare·net·delay 가 모두 같은 값
         _pf_f, _pf_u, _pf_cp = _call_pricing_flags(r)
         # v4.5.91 제3자 실시간 위치 공유 — 픽러너 동의·픽업 후~도착 전에만 열림·완료/취소 즉시 만료
         d["track_consent"] = 1 if int(d.get("track_consent") or 0) else 0
@@ -4280,7 +4432,7 @@ def serialize_calls(conn, uid=None):
         d["track_state"] = ("ended" if d.get("status") in ("done", "canceled") else
                             ("ready" if (d.get("status") == "active" and int(d.get("step") or 0) >= 1 and d["track_consent"]) else
                              ("consented" if d["track_consent"] else "needs_consent")))
-        # v4.5.59 금액 3분해 — v4.5.203 번개픽·긴급·쿠폰 포함 compute_call_totals 와 같은 값
+        # v4.5.59 금액 3분해 — v4.5.204 번개픽·긴급·쿠폰 포함 compute_call_totals 와 같은 값
         d["fare"] = fare_breakdown(d.get("price") or 0, _pf_f, _pf_u, _pf_cp)
         # v4.5.59 예시 픽 구분 · 좌표 — 지도 핀과 목록이 같은 좌표 하나를 씁니다.
         d["demo"] = 1 if is_demo_call_id(d.get("id")) else 0  # v4.5.173 P0-8 — call_seed_·call_pungmu_ 모두 예시
@@ -4296,11 +4448,11 @@ def serialize_calls(conn, uid=None):
         d["runner_lng"] = rp["lng"]
         d["runner_loc_updated_at"] = rp["updated_at"]
         d["runner_loc_age"] = rp["age_sec"]
-        # v4.5.203 번개픽: 11% 수수료는 원금(price)에서만 차감, +800원은 그 위에 추가 지급
+        # v4.5.204 번개픽: 11% 수수료는 원금(price)에서만 차감, +800원은 그 위에 추가 지급
         d["flash"] = _pf_f
         d["flash_bonus"] = FLASH_PICKER_BONUS if _pf_f else 0
         d["net"] = d["fare"]["runner"]          # == _net(price) + 번개픽 800 (예: 8000 → 7120 + 800 = 7920)
-        d["commission"] = int((d.get("fare") or {}).get("commission", int(d.get("price") or 0) - _net(d.get("price") or 0)))   # v4.5.203 P1-11 — 실수령 반영 수수료(3,400 → 370)
+        d["commission"] = int((d.get("fare") or {}).get("commission", int(d.get("price") or 0) - _net(d.get("price") or 0)))   # v4.5.204 P1-11 — 실수령 반영 수수료(3,400 → 370)
         d["picker_share_pct"] = PICKER_SHARE_PCT
         # v4.5.60 P0-4 — 지연 보상 차감: 남은 내역(delay_min·delay_amount·delay_state)과 규칙 계산값.
         d["planned_done_at"] = int(d.get("planned_done_at") or 0)
@@ -4314,10 +4466,10 @@ def serialize_calls(conn, uid=None):
         d["settlement_hold"] = 1 if int(d.get("settlement_hold") or 0) else 0
         d["fast_run"] = 1 if (int(d.get("fast_run") or 0) or int(d.get("urgent") or 0)) else 0
         d["fast_run_fee"] = 1000 if d["fast_run"] else 0
-        # v4.5.203 금액 올리기 재노출 — bumped_at 이 있거나 번개픽이면 홈·지도 목록 맨 위 우선 정렬
+        # v4.5.204 금액 올리기 재노출 — bumped_at 이 있거나 번개픽이면 홈·지도 목록 맨 위 우선 정렬
         d["bumped_at"] = int(d.get("bumped_at") or 0)
         d["top_priority"] = 1 if (d.get("status") == "open" and (_pf_f or int(d.get("fast_run") or 0) or int(d.get("bumped_at") or 0) > 0)) else 0
-        # v4.5.203 price 는 언제나 '심부름비 원금' — 긴급 할증은 pricing 의 urgent_fee 로만 더합니다
+        # v4.5.204 price 는 언제나 '심부름비 원금' — 긴급 할증은 pricing 의 urgent_fee 로만 더합니다
         d["base_price"] = int(d.get("price") or 0)
         d["urgent_fee_flag"] = _pf_u
         d["coupon_saved"] = _pf_cp
@@ -4362,7 +4514,7 @@ def serialize_calls(conn, uid=None):
         d["owner_rating"] = round(_orr[0], 1) if _orr[1] else 0
         d["owner_review_count"] = _orr[1]
         out.append(d)
-    # v4.5.203 우선 정렬 — 공개(open) 픽 자리는 번개픽·금액 올리기 픽이 맨 위, 그다음 최신순으로 재배치합니다.
+    # v4.5.204 우선 정렬 — 공개(open) 픽 자리는 번개픽·금액 올리기 픽이 맨 위, 그다음 최신순으로 재배치합니다.
     # (본인 진행·완료 픽의 위치는 건드리지 않고 open 자리만 같은 빈도로 다시 채웁니다.)
     _open_idx = [i for i, x in enumerate(out) if x.get("status") == "open"]
     if len(_open_idx) > 1:
@@ -4374,13 +4526,13 @@ def serialize_calls(conn, uid=None):
     return out
 
 
-RECEIPT_AUTO_CONFIRM_SEC = 24 * 60 * 60  # v4.5.203 P0-5 — 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료 후 미응답 시 24시간 뒤 자동 확정
+RECEIPT_AUTO_CONFIRM_SEC = 24 * 60 * 60  # v4.5.204 P0-5 — 2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료 후 미응답 시 24시간 뒤 자동 확정
 
 
 def auto_confirm_receipts(conn):
     """2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료(done) 후 24시간이 지나도록 응답이 없으면 수령 확인으로 자동 확정합니다."""
     now = int(time.time())
-    # v4.5.95 — 미수령 신고가 접수된 픽(정산 보류)은 자동 확정을 즉시 중단하고 소명 절차로 넘깁니다(v4.5.203: 자동 확정 24시간).
+    # v4.5.95 — 미수령 신고가 접수된 픽(정산 보류)은 자동 확정을 즉시 중단하고 소명 절차로 넘깁니다(v4.5.204: 자동 확정 24시간).
     conn.execute(
         "UPDATE calls SET receipt_confirmed = 1, receipt_at = done_at + ? "
         "WHERE status = 'done' AND receipt_confirmed = 0 AND done_at > 0 AND done_at + ? <= ? "
@@ -4442,7 +4594,7 @@ def save_photo_data(data_uri, cid, suffix=""):
 
 
 def mail185_html(subj=""):
-    """v4.5.203 P0-7 — 공식 이메일 앵커. Cloudflare Email Obfuscation 이 HTML 의 mailto/주소를 바꿔치지 못하게
+    """v4.5.204 P0-7 — 공식 이메일 앵커. Cloudflare Email Obfuscation 이 HTML 의 mailto/주소를 바꿔치지 못하게
     소스에는 주소를 쪼개 두고, terms.html 스크립트가 실제 mailto: href 로 채웁니다(화면엔 평문 그대로)."""
     sj = (' data-subj="%s"' % subj) if subj else ""
     return ('<a class="pr-mail185" href="#" data-u="pickrun.kr" data-d="gmail.com"%s>'
@@ -4452,7 +4604,7 @@ def mail185_html(subj=""):
 def _inline(text):
     """아주 작은 마크다운 인라인 서식기 (**굵게**, `코드`, [링크](주소))."""
     out = html_lib.escape(text, quote=False)
-    # v4.5.203 — 원시 마크다운 링크 정리:
+    # v4.5.204 — 원시 마크다운 링크 정리:
     #   [/oss](/oss) → <a href="/oss">오픈소스 라이선스 고지</a> · [도착 호출](설명) → 도착 호출(설명)
     _label183 = {"/oss": "오픈소스 라이선스 고지", "/terms": "이용약관", "/privacy": "개인정보처리방침"}
 
@@ -4469,7 +4621,7 @@ def _inline(text):
     out = re.sub(r"\[([^\]\n]*)\]\(([^)\n]*)\)", _md_link183, out)
     out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
     out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
-    # v4.5.203 P0-7 — 공식 이메일은 난독화 없이 평문 mailto 링크로(약관·개인정보·위치 정책 3개 페이지 공통)
+    # v4.5.204 P0-7 — 공식 이메일은 난독화 없이 평문 mailto 링크로(약관·개인정보·위치 정책 3개 페이지 공통)
     out = re.sub(r"(?<![A-Za-z0-9_./:])pickrun\.kr@gmail\.com(?![A-Za-z0-9_])", lambda m: mail185_html(), out)
     return out
 
@@ -4683,7 +4835,7 @@ def _lock_response(resp):
                                      "application/manifest+json", "image/svg+xml", "text/plain")
         # v4.5.147 — 분리 자산(app.v45160.css|js)과 주소 인덱스는 Flask 정적 서빙(direct_passthrough)이라
         # v4.5.144 미들웨어가 건너뛰었습니다. 이 3개만 파일을 읽어 gzip으로 내보내 Render→엣지 전송도 줄입니다.
-        _gz_bundle = request.path in ("/static/app.v45203.css", "/static/app.v45203.js",
+        _gz_bundle = request.path in ("/static/app.v45204.css", "/static/app.v45204.js",
                                       "/static/addr_index.json")
         _gz_direct = bool(getattr(resp, "direct_passthrough", False))
         if (resp.status_code == 200 and request.method != "HEAD" and _gz_type
@@ -4765,7 +4917,7 @@ def _rev_geo_label(dong, road, num, jibun_no):
 
 
 def _rev_geo_clean_building(v):
-    """v4.5.203 — 건물명 정제: 5자리 우편번호·순수 영문 찌꺼기(Wee·South Korea 등)만 빼고
+    """v4.5.204 — 건물명 정제: 5자리 우편번호·순수 영문 찌꺼기(Wee·South Korea 등)만 빼고
     한글이 든 건물명(아파트·빌라명: 'e편한세상'·'드림빌' 등)은 그대로 유지합니다."""
     s = re.sub(r"\s+", " ", str(v or "")).strip()
     if not s:
@@ -4784,7 +4936,7 @@ def _rev_geo_clean_building(v):
 
 
 def _rev_geo_precise(dong, road, num, building, label):
-    """v4.5.203 — 한국 건물명 + 도로명/지번을 우선한 대표 주소(예: '김포한강3로 315 새솔학교').
+    """v4.5.204 — 한국 건물명 + 도로명/지번을 우선한 대표 주소(예: '김포한강3로 315 새솔학교').
     건물명이 없으면 도로명+번호, 그것도 없으면 짧은 라벨(동·지번)로 내려갑니다."""
     dong = _rev_geo_clean(dong)
     road = _rev_geo_clean(road)
@@ -4803,7 +4955,7 @@ def _rev_geo_precise(dong, road, num, building, label):
 
 
 def _rev_geo_kakao(lat, lng, rest_key):
-    """v4.5.203 — 카카오 로컬 API(무료 일 30만 건)로 좌표 → 한국 건물명(building_name)+도로명/지번 직결.
+    """v4.5.204 — 카카오 로컬 API(무료 일 30만 건)로 좌표 → 한국 건물명(building_name)+도로명/지번 직결.
     도로명 주소에 건물명이 없으면 반경 25m 카카오 장소검색으로 실제 건물명(아파트·빌라·건물)을 보강합니다.
     키 없음·실패·결과 없음이면 None을 돌려 해외 Nominatim 폴백으로 내려가게 합니다."""
     dong = road = num = jibun = jno = building = ""
@@ -4862,7 +5014,7 @@ def _rev_geo_kakao(lat, lng, rest_key):
 
 
 def _rev_geo_osm(lat, lng):
-    """v4.5.203 — 해외 Nominatim 폴백은 최후순위. 한국어 정제를 통과한 결과만 남깁니다
+    """v4.5.204 — 해외 Nominatim 폴백은 최후순위. 한국어 정제를 통과한 결과만 남깁니다
     ('Wee 28828' 같은 영문·우편번호 찌꺼기는 _rev_geo_clean 이 전부 털어내고, 한국어가 하나도 없으면 버림)."""
     dong = road = num = jibun = building = ""
     try:
@@ -4900,7 +5052,7 @@ def _rev_geo_osm(lat, lng):
 @app.get("/api/reverse-geocode")
 def api_reverse_geocode():
     """v4.5.92 나침반(현위치) → 실제 주소: GPS 좌표를 실제 동·지번/도로명 주소로 바꿉니다.
-    v4.5.203 — 카카오 로컬 API(무료 일 30만 건)로 한국 건물명 + 도로명/지번을 최우선 반환하고,
+    v4.5.204 — 카카오 로컬 API(무료 일 30만 건)로 한국 건물명 + 도로명/지번을 최우선 반환하고,
     해외 Nominatim 폴백은 최후순위(한국어 정제 통과분만)로 내립니다."""
     try:
         lat = float(request.args.get("lat", ""))
@@ -4997,7 +5149,7 @@ def api_place_search():
             source = "kakao"
         except Exception:
             items, source = [], ""
-    # v4.5.203 P2 — 지하철역 본체·공공기관·랜드마크 우선, '강남역 카지노'·'세븐럭카지노 강남코엑스점' 같은 카지노·유흥은 뒤로
+    # v4.5.204 P2 — 지하철역 본체·공공기관·랜드마크 우선, '강남역 카지노'·'세븐럭카지노 강남코엑스점' 같은 카지노·유흥은 뒤로
     try:
         _qs = q.replace(" ", "")
         if len(items) > 1 and _qs:
@@ -5204,6 +5356,91 @@ def _save_gift_private_photo(data_uri, token):
     return name
 
 
+# ══════════════════════════════════════════════════════════════════════
+# v4.5.204 — 기프트픽 공개 사진 서버 검사 (바코드·QR + 비공개 쿠폰 원본 복제 차단)
+#   클라이언트 BarcodeDetector 는 1차 안내일 뿐, 최종 차단은 서버(POST /api/calls)가 합니다.
+#   zxing-cpp · Pillow 미설치 환경에서는 검사 불가(None)로 안전 폴백합니다.
+# ══════════════════════════════════════════════════════════════════════
+_BARCODE_LIBS = None
+
+
+def _barcode_libs():
+    global _BARCODE_LIBS
+    if _BARCODE_LIBS is not None:
+        return _BARCODE_LIBS or None
+    try:
+        import zxingcpp as _zx      # noqa: F401
+        from PIL import Image as _Im, ImageOps as _ImO, ImageEnhance as _ImE  # noqa: F401
+        _BARCODE_LIBS = (_zx, _Im, _ImO, _ImE)
+    except Exception:
+        _BARCODE_LIBS = False
+    return _BARCODE_LIBS or None
+
+
+def scan_public_photo_barcode(raw_bytes):
+    """공개 대표 사진에 바코드·QR 이 읽히면 그 값을, 없으면 '' 을 돌려줍니다.
+
+    zxing-cpp/Pillow 가 없는 환경은 None(검사 불가). 원본 + 반전 + 회전(90°/±45°) + 2배 업스케일 + 대비 강화
+    멀티패스로 읽습니다.
+    """
+    mods = _barcode_libs()
+    if not mods:
+        return None
+    zxingcpp, Image, ImageOps, ImageEnhance = mods
+    try:
+        import io as _io
+        im = Image.open(_io.BytesIO(raw_bytes))
+        im.load()
+        im = im.convert("RGB")
+    except Exception:
+        return ""
+    try:
+        if max(im.size) > 1600:
+            im.thumbnail((1600, 1600))
+    except Exception:
+        pass
+
+    def _read(img):
+        try:
+            hits = zxingcpp.read_barcodes(img, try_rotate=True, try_downscale=True, try_invert=True)
+        except Exception:
+            return ""
+        for h in hits:
+            t = str(getattr(h, "text", "") or "").strip()
+            if t:
+                return t
+        return ""
+
+    val = _read(im)
+    if val:
+        return val
+    passes = []
+    try:
+        passes.append(ImageOps.invert(im))
+    except Exception:
+        pass
+    for ang in (90, 45, -45):
+        try:
+            passes.append(im.rotate(ang, expand=True, fillcolor=(255, 255, 255)))
+        except Exception:
+            pass
+    try:
+        w, h = im.size
+        if max(w, h) < 900:
+            passes.append(im.resize((min(1800, w * 2), min(1800, h * 2))))
+    except Exception:
+        pass
+    try:
+        passes.append(ImageEnhance.Contrast(im).enhance(1.8))
+    except Exception:
+        pass
+    for p in passes:
+        val = _read(p)
+        if val:
+            return val
+    return ""
+
+
 @app.post("/api/giftpick/coupon")
 def api_giftpick_coupon():
     """v4.5.172 — 기프트픽 비공개 쿠폰·바코드 등록.
@@ -5266,7 +5503,7 @@ def api_coupons():
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.203 L-10 ⑧ — 비로그인(미인증)은 401 · 익명 웰컴 쿠폰 자동 생성 중단(로그인 사용자만 발급)
+        # v4.5.204 L-10 ⑧ — 비로그인(미인증)은 401 · 익명 웰컴 쿠폰 자동 생성 중단(로그인 사용자만 발급)
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, coupons=[], available=0, applied=None, code="login_required",
                            error="쿠폰함은 로그인한 뒤 볼 수 있어요."), 401
@@ -5384,7 +5621,7 @@ def oss_page():
 
 @app.get("/terms")
 def terms():
-    """v4.5.203 P1-5 — /terms 본문은 현행 유효 조항(머리말 + 제1장 이용약관)만. 변경 이력은 /terms/history 로 분리."""
+    """v4.5.204 P1-5 — /terms 본문은 현행 유효 조항(머리말 + 제1장 이용약관)만. 변경 이력은 /terms/history 로 분리."""
     try:
         with open(TERMS_PATH, "r", encoding="utf-8") as f:
             md = f.read()
@@ -5399,7 +5636,7 @@ def terms():
 
 @app.get("/terms/history")
 def terms_history():
-    """v4.5.203 P1-5 — 이전 버전 변경 이력(v1.0~v1.33) 분리 페이지. HTTP 200 · noindex."""
+    """v4.5.204 P1-5 — 이전 버전 변경 이력(v1.0~v1.33) 분리 페이지. HTTP 200 · noindex."""
     try:
         with open(TERMS_PATH, "r", encoding="utf-8") as f:
             md = f.read()
@@ -5897,7 +6134,7 @@ def create_call():
     # 500m 이내은 500m 이내만 인정합니다(클라이언트 표시값을 그대로 믿지 않습니다).
     close_pick = 1 if 0 < near_m <= 500 else 0
     speed = (data.get("speed") or "").strip().lower()
-    # v4.5.203 패스트런 제거 → 번개픽 하나로 통합 — 과거 클라이언트·DB의 fast·urgent 값은 번개픽으로 호환
+    # v4.5.204 패스트런 제거 → 번개픽 하나로 통합 — 과거 클라이언트·DB의 fast·urgent 값은 번개픽으로 호환
     if speed in ("fast", "flash", "urgent") or data.get("fast_run"):
         speed = "normal"
         data["flash"] = 1
@@ -5937,7 +6174,7 @@ def create_call():
     # v4.5.11 차량 수평 운반 — 케이크·꽃(차량) 틈새픽이거나 수평 운반 체크 시 자동 부여
     level_carry = 1 if (data.get("level_carry") or living_type == LEVEL_CARRY_LIVING
                         or "수평 운반" in item) else 0
-    # v4.5.203 P0 금액 가드 — 값이 명시되면 0·음수·소수 문자열을 최저가로 대체하지 않고 그대로 거절합니다.
+    # v4.5.204 P0 금액 가드 — 값이 명시되면 0·음수·소수 문자열을 최저가로 대체하지 않고 그대로 거절합니다.
     if ("price" in data) and data.get("price") is not None and str(data.get("price")).strip() != "":
         try:
             _raw_price = str(data.get("price")).strip()
@@ -5949,13 +6186,13 @@ def create_call():
     else:
         price = MIN_FEE
     prepaid_ok = 1 if data.get("prepaid_ok") else 0
-    # v4.5.203 패스트런은 번개픽으로 통합 — 새 픽은 fast_run(긴급 할증) 대신 flash 로만 저장합니다.
+    # v4.5.204 패스트런은 번개픽으로 통합 — 새 픽은 fast_run(긴급 할증) 대신 flash 로만 저장합니다.
     fast_run_req = 0
     # v4.5.14 / v4.5.106 30만 원 초과 고가품·현금·귀금속·신분증 등 운반 불가 확인 체크
     high_value_ok = 1 if data.get("high_value_ok") else 0
     # v4.5.16 번개픽(+1,000원) · 연락 방식 · 젖음 방지 · 픽런페이 결제수단
     flash = 1 if data.get("flash") else 0
-    # v4.5.203 P0 — 번개픽(+1,000원)과 출퇴근·예약 픽 500원 할인은 동시에 성립할 수 없습니다.
+    # v4.5.204 P0 — 번개픽(+1,000원)과 출퇴근·예약 픽 500원 할인은 동시에 성립할 수 없습니다.
     if flash and reserve_flex:
         return jsonify(
             ok=False,
@@ -6065,7 +6302,7 @@ def create_call():
     if not prepaid_ok:
         return jsonify(ok=False, error="물건값 입금 완료(현장 결제 없음) 확인이 필요해요."), 400
 
-    # ═══ v4.5.203 P0-13 — 결제 Fail-Open 0건 ═══════════════════════════════
+    # ═══ v4.5.204 P0-13 — 결제 Fail-Open 0건 ═══════════════════════════════
     #   · PG 키 설정 환경: 서버가 검증한 payment_id(PAID · 금액 일치 · 본인 것 · 미사용)가 없으면 400 차단.
     #   · 미연동 베타 환경: '결제 없음'을 숨기지 않고 beta_trial=true 를 명시한 요청만 체험 접수로 받습니다.
     #     (실결제가 된 것처럼 통과시키지 않습니다 — 응답에도 payment_status="beta_trial" 로 정직하게 알립니다.)
@@ -6091,7 +6328,7 @@ def create_call():
         _payment_status = "paid"
         _verified_payment_id = payment_id_in
     else:
-        # v4.5.203 P0-1 — Fail-Closed: PG 키가 없는 배포에서는 결제 완료로 처리하지 않습니다(503).
+        # v4.5.204 P0-1 — Fail-Closed: PG 키가 없는 배포에서는 결제 완료로 처리하지 않습니다(503).
         #   로컬 스모크 테스트에서만 PICKRUN_BETA_TRIAL_OK=1 로 '결제 없음 접수'를 허용합니다.
         _beta_ok185 = str(os.environ.get("PICKRUN_BETA_TRIAL_OK") or "").strip().lower() in ("1", "true", "yes", "on")
         if not (_beta_ok185 and beta_trial_in):
@@ -6131,6 +6368,46 @@ def create_call():
             ).fetchone()
             if not gift_row:
                 gift_token = ""
+        # v4.5.204 — 공개 대표 사진 서버 검사: 바코드·QR 판독 시 400 · 비공개 쿠폰 원본과 바이트 해시가 같아도 400
+        if photo:
+            _pub_abs = os.path.join(PHOTO_DIR, os.path.basename(photo))
+            try:
+                with open(_pub_abs, "rb") as _pf:
+                    _pub_raw = _pf.read()
+            except OSError:
+                _pub_raw = b""
+            _bc_hit = scan_public_photo_barcode(_pub_raw) if _pub_raw else ""
+            _dup_gift = False
+            if not _bc_hit and _pub_raw:
+                _pub_sha = hashlib.sha256(_pub_raw).hexdigest()
+                _gp_rows = conn.execute(
+                    "SELECT photo_path FROM gift_coupons WHERE owner_id = ? AND photo_path <> ''", (uid,)
+                ).fetchall()
+                for _gp in _gp_rows:
+                    try:
+                        with open(os.path.join(GIFT_COUPON_DIR, _gp["photo_path"]), "rb") as _gf:
+                            if hashlib.sha256(_gf.read()).hexdigest() == _pub_sha:
+                                _dup_gift = True
+                                break
+                    except OSError:
+                        continue
+            if _bc_hit or _dup_gift:
+                try:
+                    os.remove(_pub_abs)
+                except OSError:
+                    pass
+                if idem_key:
+                    try:
+                        conn.execute("DELETE FROM idempotency_keys WHERE uid = ? AND key = ? AND call_id = ?",
+                                     (uid, idem_key, cid))
+                        conn.commit()
+                    except sqlite3.Error:
+                        pass
+                if _dup_gift:
+                    return jsonify(ok=False, code="public_photo_duplicate_gift",
+                                   error="비공개로 보관한 쿠폰 원본 사진은 공개 대표 사진으로 올릴 수 없어요. 앞면 사진으로 올려 주세요."), 400
+                return jsonify(ok=False, code="public_photo_barcode",
+                               error="공개 대표 사진에 바코드·QR이 인식돼요. 가린 앞면 사진으로 다시 올려 주세요."), 400
         # v4.5.68 (10) 쿠폰 — 서버가 1회·기한·7,000원 이상을 다시 보고서만 500원을 깎습니다.
         coupon_id = int(data.get("coupon_id") or 0)
         coupon_saved = 0
@@ -6304,7 +6581,7 @@ def accept_call(cid):
             return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요."), 403
         if row["status"] != "open":
             return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
-        # v4.5.203 2단계 픽러너 수단별 안전 확인 — 미완료 수단은 수락 원천 차단(도보·대중교통·자전거는 A, 오토바이·자가용 승용차는 B)
+        # v4.5.204 2단계 픽러너 수단별 안전 확인 — 미완료 수단은 수락 원천 차단(도보·대중교통·자전거는 A, 오토바이·자가용 승용차는 B)
         _rb192 = _runner_block(conn, uid, transit or "walk")
         if _rb192:
             return jsonify(ok=False, blocked=_rb192["blocked"], need=_rb192["need"], error=_rb192["error"],
@@ -6439,7 +6716,7 @@ def start_course():
         # 출발 후 중간 추가 금지: 이미 진행 중인 픽·코스가 있으면 새 코스를 시작할 수 없습니다.
         if _active_call_for(conn, uid):
             return jsonify(ok=False, error=COURSE_LOCK_MESSAGE), 409
-        # v4.5.203 코스 출발도 수단별 2단계 안전 확인을 통과해야 합니다.
+        # v4.5.204 코스 출발도 수단별 2단계 안전 확인을 통과해야 합니다.
         _rb192 = _runner_block(conn, uid, mode)
         if _rb192:
             return jsonify(ok=False, blocked=_rb192["blocked"], need=_rb192["need"], error=_rb192["error"],
@@ -6482,22 +6759,31 @@ def start_course():
         nick = u["nickname"] if u else "인증 픽러너"
         course_id = f"course_{int(time.time() * 1000)}"
         started = int(time.time())
-        for pos, cid in enumerate(ids, 1):
-            try:
-                eta_min = max(1, int(eta_map.get(cid) or 0))
-            except (TypeError, ValueError):
-                eta_min = 0
-            conn.execute(
-                "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
-                "course_id = ?, course_pos = ?, course_mode = ?, transit = ?, eta_min = ?, "
-                "started_at = ?, planned_done_at = ?, delay_min = 0, delay_amount = 0, delay_state = '' "
-                "WHERE id = ?",
-                (uid, nick, course_id, pos, mode, mode, eta_min, started,
-                 (started + eta_min * 60) if eta_min else 0, cid),
-            )
-            _log_event(conn, cid, "course_started", nick,
-                       f"{pos}번째 · " + TRANSIT_LABELS.get(mode, mode))
-        conn.commit()
+        try:
+            for pos, cid in enumerate(ids, 1):
+                try:
+                    eta_min = max(1, int(eta_map.get(cid) or 0))
+                except (TypeError, ValueError):
+                    eta_min = 0
+                # v4.5.204 — 코스 출발 vs 타인 수락 동시 경합: status='open' 조건과 rowcount 검증으로 유령 성공을 막습니다.
+                cur_leg = conn.execute(
+                    "UPDATE calls SET status = 'active', step = 0, picker_id = ?, picker_nick = ?, "
+                    "course_id = ?, course_pos = ?, course_mode = ?, transit = ?, eta_min = ?, "
+                    "started_at = ?, planned_done_at = ?, delay_min = 0, delay_amount = 0, delay_state = '' "
+                    "WHERE id = ? AND status = 'open'",
+                    (uid, nick, course_id, pos, mode, mode, eta_min, started,
+                     (started + eta_min * 60) if eta_min else 0, cid),
+                )
+                if cur_leg.rowcount != 1:
+                    conn.rollback()
+                    return jsonify(ok=False, taken=True, skipped=skipped,
+                                   error="다른 분이 먼저 잡은 픽이 있어요 · 목록을 새로 고쳐 주세요."), 409
+                _log_event(conn, cid, "course_started", nick,
+                           f"{pos}번째 · " + TRANSIT_LABELS.get(mode, mode))
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         return jsonify(
             ok=True,
             course={"id": course_id, "mode": mode, "count": len(ids), "ids": ids,
@@ -6533,7 +6819,13 @@ def step_call(cid):
             if row["status"] == "open":
                 if not is_owner:
                     return jsonify(ok=False, error="맡기는 분만 취소할 수 있어요."), 403
-                conn.execute("UPDATE calls SET status = 'canceled', cancel_reason = ? WHERE id = ?", (cancel_reason, cid))
+                # v4.5.204 — 같은 밀리초에 픽러너가 수락한 경우를 막고, 이중 취소·이중 환불도 원자적으로 차단합니다.
+                cur_cancel = conn.execute(
+                    "UPDATE calls SET status = 'canceled', cancel_reason = ? WHERE id = ? AND status = 'open'",
+                    (cancel_reason, cid))
+                if cur_cancel.rowcount != 1:
+                    conn.rollback()
+                    return jsonify(ok=False, error="이미 픽러너가 잡은 픽이에요 · 화면을 새로 고쳐 주세요."), 409
                 _refund_wallet(conn, cid)
                 # v4.5.27 취소 즉시 안심 링크 무효화 — 받는 분 화면에 위치·사진이 남지 않게.
                 _expire_safe_links(conn, cid, "canceled")
@@ -6547,8 +6839,13 @@ def step_call(cid):
             # v4.5.60 P0-4 — 약속 시각 +60분을 넘긴 픽은 맡기신 분이 언제든 수수료 없이 취소할 수 있어요.
             planned = int(row["planned_done_at"] or 0)
             if is_owner and planned and int(time.time()) >= planned + DELAY_GRACE_MIN * 60:
-                conn.execute("UPDATE calls SET status = 'canceled', cancel_reason = ? WHERE id = ?",
-                             (cancel_reason or "60분 초과 지연 취소", cid))
+                # v4.5.204 — 지연 취소도 상태를 조건으로 검증해 동시 수락·이중 정산을 막습니다.
+                cur_delay = conn.execute(
+                    "UPDATE calls SET status = 'canceled', cancel_reason = ? WHERE id = ? AND status = ?",
+                    (cancel_reason or "60분 초과 지연 취소", cid, row["status"]))
+                if cur_delay.rowcount != 1:
+                    conn.rollback()
+                    return jsonify(ok=False, error="픽 상태가 바뀌었어요 · 화면을 새로 고쳐 주세요."), 409
                 _refund_wallet(conn, cid)
                 _expire_safe_links(conn, cid, "canceled")
                 _purge_runner_location(conn, cid)
@@ -6615,6 +6912,16 @@ def step_call(cid):
                         400,
                     )
             new_status = "done" if next_step == 3 else "active"
+            # v4.5.204 — 비대면(도어픽·경비실) 완료는 문 앞 사진 1컷 필수: API 직접 호출로 사진 0컷 완료·정산 우회 차단
+            if next_step == 3 and not is_face_mode(row["mode"]) and not str(row["photo_done"] or "").strip():
+                return (
+                    jsonify(
+                        ok=False,
+                        blocked="door_photo_required",
+                        error="문 앞 사진 1컷을 먼저 올려 주세요. 문 앞 사진이 있어야 전달 완료와 정산이 진행돼요.",
+                    ),
+                    400,
+                )
             # v4.5.181 원자적 단계 잠금 — 기대한 step·status 와 다르면 다른 요청이 먼저 처리한 것(중복 완료·중복 정산 차단)
             _cur_step180 = conn.execute(
                 "UPDATE calls SET step = ?, status = ? WHERE id = ? AND step = ? AND status = 'active'",
@@ -6656,7 +6963,7 @@ def step_call(cid):
                 _purge_runner_location(conn, cid)
                 # v4.5.22 초대받은 친구의 첫 픽 완료 → 양쪽 동시 보상 자동 지급
                 auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
-                # v4.5.203 첫 픽 완료 500원 쿠폰 1장(1회) → 그 뒤엔 하루 첫 완료 1장
+                # v4.5.204 첫 픽 완료 500원 쿠폰 1장(1회) → 그 뒤엔 하루 첫 완료 1장
                 _step_coupon_new, _step_coupon_kind = _coupon_grant_completion(conn, row["owner_id"], done_now)
                 _step_tb_picker = _trust_bonus_payload(conn, uid)
                 _step_tb_owner = _trust_bonus_payload(conn, row["owner_id"]) if row["owner_id"] else None
@@ -6684,6 +6991,10 @@ def confirm_receipt(cid):
             return jsonify(ok=False, error="취소된 픽은 수령 확인을 할 수 없어요."), 400
         if row["status"] != "done":
             return jsonify(ok=False, error="2컷(픽업 1컷 + 문 앞(호수 포함) 1컷)이 완료된 뒤에 [픽 받았어요]를 누를 수 있어요."), 400
+        # v4.5.204 — 비대면 픽은 문 앞 사진 1컷(photo_done)이 있어야만 수령 확인·정산 확정을 허용합니다.
+        if not is_face_mode(row["mode"]) and not str(row["photo_done"] or "").strip():
+            return (jsonify(ok=False, blocked="door_photo_required",
+                            error="문 앞 사진 1컷이 확인되지 않아 정산을 확정할 수 없어요."), 400)
         if row["receipt_confirmed"]:
             return jsonify(ok=True, already=True, receipt_confirmed=1, receipt_at=row["receipt_at"],
                            settled="수령 확인 완료 · 정산 확정", calls=serialize_calls(conn, uid))
@@ -6902,6 +7213,18 @@ def ai_check(cid):
         # v4.5.23 진행·완료된 남의 픽은 AI 확인으로도 열리지 않습니다(IDOR 차단).
         if row["status"] != "open" and uid not in (row["owner_id"], row["picker_id"]):
             return jsonify(ok=False, error="이 픽의 당사자만 확인할 수 있어요."), 403
+        # v4.5.204 AI 가능픽 P0 — 금지 품목(술·담배·의약품·무기·동물 등) 가드: 질문과 이 픽의 물건명을 함께 검사합니다.
+        banned_hits = ai_banned_item_hits(question, row["item"])
+        if banned_hits:
+            return jsonify(
+                ok=True,
+                blocked=True,
+                call_id=cid,
+                question=question,
+                keywords=banned_hits,
+                message=AI_BANNED_MESSAGE,
+                notice=AI_SCOPE_NOTICE,
+            )
         hits = ai_question_hits(question)
         if hits:
             return jsonify(
@@ -7195,7 +7518,7 @@ def get_chat(cid):
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.203 P0-12 — 비로그인 401 · 당사자가 아니면 403 (공개 픽·예시 대화방도 예외 없음)
+        # v4.5.204 P0-12 — 비로그인 401 · 당사자가 아니면 403 (공개 픽·예시 대화방도 예외 없음)
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, code="login_required", error="로그인한 뒤 대화를 볼 수 있어요."), 401
         row = _call_or_404(conn, cid)
@@ -7402,6 +7725,7 @@ EVENT_LABELS = {"created": "픽 올림", "accepted": "픽러너 배정", "course
                 "site_cancel": "현장 사유 취하", "unreceived": "미수령 신고", "gate_deleted": "비번 즉시 파기",
                 "step": "단계 진행", "picked": "물건 픽업", "arrived": "도착지 도착",
                 "done": "전달 완료", "receipt": "수령 확인", "canceled": "취소",
+                "amount_raised": "금액 올리기", "coupon": "쿠폰 적용",
                 "issue": "문제 신고", "push": "알림 발송"}
 
 
@@ -7417,7 +7741,7 @@ def _log_event(conn, cid, kind, actor="", note=""):
 
 
 def _call_pricing_flags(row):
-    """v4.5.203 — 콜 1건의 (flash, 긴급할증 여부, 쿠폰할인) 를 서버가 한 곳에서 판정.
+    """v4.5.204 — 콜 1건의 (flash, 긴급할증 여부, 쿠폰할인) 를 서버가 한 곳에서 판정.
 
     · 긴급(urgent) 할증은 등록 때 speed=urgent 로 고른 경우에만 price 밖에서 +1,000원.
       [＋1,000원 올려 다시 알리기](boost_fee)는 이미 price 에 합산돼 있어 할증을 또 붙이지 않습니다.
@@ -7432,7 +7756,7 @@ def _call_pricing_flags(row):
         _sp = str(row["speed"] or "").strip().lower()
     except Exception:
         _sp = ""
-    # v4.5.203 패스트런을 번개픽으로 통합 — 과거 DB의 speed='fast' 도 번개픽으로 호환
+    # v4.5.204 패스트런을 번개픽으로 통합 — 과거 DB의 speed='fast' 도 번개픽으로 호환
     flash = 1 if (g("flash") or _sp in ("fast", "flash")) else 0
     boost = g("boost_fee")
     urgent = 1 if (g("urgent") and not boost) else 0
@@ -7444,11 +7768,11 @@ def _call_pricing_flags(row):
     return flash, urgent, coupon_saved
 
 
-PG_FEE_RATE = 0.03   # v4.5.203 L-5 — PG 결제 수수료 추정(카드 3%) · 취소 보상 하드캡 계산용
+PG_FEE_RATE = 0.03   # v4.5.204 L-5 — PG 결제 수수료 추정(카드 3%) · 취소 보상 하드캡 계산용
 
 
 def cancel_compensation(price, pg_fee=None):
-    """v4.5.203 L-5 — 픽업 출발 후 '픽 요청자 사정 취소'·'판매자 노쇼' 때 픽러너 보상(역마진 방지 하드캡).
+    """v4.5.204 L-5 — 픽업 출발 후 '픽 요청자 사정 취소'·'판매자 노쇼' 때 픽러너 보상(역마진 방지 하드캡).
 
     보상 = min(2,000원 + 심부름비의 50%, 결제된 심부름비 − PG 수수료·실비) · 하드캡이 0 이하면 0원.
     """
@@ -7621,7 +7945,7 @@ def upload_call_photo(cid):
         _purge_runner_location(conn, cid)
         _expire_safe_links(conn, cid, "done")
         auto_grant_invite_rewards(conn, (uid, row["owner_id"], row["picker_id"]), cid)
-        # v4.5.203 첫 픽 완료 500원 쿠폰 1장(1회) → 그 뒤엔 하루 첫 완료 1장
+        # v4.5.204 첫 픽 완료 500원 쿠폰 1장(1회) → 그 뒤엔 하루 첫 완료 1장
         coupon_new, coupon_kind = _coupon_grant_completion(conn, row["owner_id"], now)
         tb_picker = _trust_bonus_payload(conn, uid)
         tb_owner = _trust_bonus_payload(conn, row["owner_id"]) if row["owner_id"] else None
@@ -7969,9 +8293,20 @@ def raise_match_amount(cid):
     · 취소하면 증액분은 전액 환불되고, 매칭 전에는 청구되지 않습니다(화면·약관 문구와 같은 규칙).
     """
     uid = current_uid()
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        data = {}
+    # v4.5.204 — JSON 배열·문자열 본문은 500 대신 400으로 정확히 거절합니다.
+    if not isinstance(data, dict):
+        return jsonify(ok=False, error="요청 본문이 올바르지 않아요."), 400
+    # v4.5.204 — simulate:true 는 5분 대기 게이트를 우회하지 못합니다(명시적 테스트 환경에서만 허용).
+    _sim_allowed = str(os.environ.get("PICKRUN_ALLOW_SIMULATE") or "").strip().lower() in ("1", "true", "yes", "on")
+    simulate = bool(data.get("simulate")) and _sim_allowed
     try:
-        delta = int(data.get("delta") or 0)
+        raw_delta = data.get("delta")
+        if isinstance(raw_delta, bool):
+            raw_delta = 0
+        delta = int(raw_delta or 0)
     except (TypeError, ValueError):
         delta = 0
     if delta not in MATCH_RAISE_STEPS:
@@ -7984,13 +8319,15 @@ def raise_match_amount(cid):
         if row["owner_id"] != uid:
             return jsonify(ok=False, error="맡기는 분만 금액을 올릴 수 있어요."), 403
         if row["status"] != "open":
+            if row["status"] == "canceled":
+                return jsonify(ok=False, error="취소된 픽은 금액을 올릴 수 없어요."), 409
             return jsonify(ok=False, error="이미 픽러너가 잡았어요. 금액은 그대로예요."), 409
-        # v4.5.203 번개픽(포함 과거 패스트런)이 이미 붙은 픽은 5분 금액 올리기와 중복 적용하지 않습니다.
+        # v4.5.204 번개픽(포함 과거 패스트런)이 이미 붙은 픽은 5분 금액 올리기와 중복 적용하지 않습니다.
         if int(row["urgent"] or 0) or int(row["fast_run"] or 0) or int(row["flash"] or 0) or int(row["boost_fee"] or 0):
             return jsonify(ok=False, error="번개픽이 적용된 픽은 금액 올리기를 따로 쓸 수 없어요."), 409
         now = int(time.time())
         waited = now - int(row["created_at"] or now)
-        if waited < MATCH_NUDGE_SEC and not int(row["reopened_at"] or 0) and not data.get("simulate"):
+        if waited < MATCH_NUDGE_SEC and not int(row["reopened_at"] or 0) and not simulate:
             return jsonify(ok=False, remaining=MATCH_NUDGE_SEC - waited,
                            error=f"{MATCH_NUDGE_SEC // 60}분이 지나야 금액을 올릴 수 있어요."), 409
         ex = conn.execute("SELECT raise_count FROM call_extras WHERE call_id = ?", (cid,)).fetchone()
@@ -7998,19 +8335,38 @@ def raise_match_amount(cid):
         if used >= MATCH_RAISE_MAX:
             return jsonify(ok=False, raise_count=used,
                            error="금액은 두 번까지 올릴 수 있어요. 더 기다리거나 취소해 주세요."), 409
-        new_price = int(row["price"] or 0) + delta
+        old_price = int(row["price"] or 0)
+        new_price = old_price + delta
         if new_price > MAX_ERRAND_PRICE:
             return jsonify(ok=False, max_price=MAX_ERRAND_PRICE,
                            error=f"심부름비는 최대 {MAX_ERRAND_PRICE:,}원까지예요."), 400
-        _ensure_extra(conn, cid)
-        # v4.5.203 금액 올리기 → bumped_at 갱신으로 홈·지도 목록 맨 위 자동 재노출(긴급 할증 urgent=1 은 더 붙이지 않음)
-        conn.execute("UPDATE calls SET price = ?, bumped_at = ?, reopened_at = 0 WHERE id = ?", (new_price, now, cid))
-        conn.execute("UPDATE call_extras SET raise_count = raise_count + 1 WHERE call_id = ?", (cid,))
-        _log_event(conn, cid, "amount_raised", "맡기는 분", f"+{delta:,}원 · {new_price:,}원으로 맨 위 다시 노출")
-        conn.commit()
+        # v4.5.204 — 동시 10연타 경합: BEGIN IMMEDIATE 로 직렬화 후 조건부 UPDATE + rowcount 검증으로 상한(2회)·금액 덮어쓰기를 원자적으로 막습니다.
+        try:
+            if not conn.in_transaction:
+                conn.execute("BEGIN IMMEDIATE")
+            _ensure_extra(conn, cid)
+            cur_up = conn.execute(
+                "UPDATE calls SET price = ?, bumped_at = ?, reopened_at = 0 "
+                "WHERE id = ? AND owner_id = ? AND status = 'open' AND price = ?",
+                (new_price, now, cid, uid, old_price),
+            )
+            cur_ex = conn.execute(
+                "UPDATE call_extras SET raise_count = raise_count + 1 "
+                "WHERE call_id = ? AND raise_count = ? AND raise_count < ?",
+                (cid, used, MATCH_RAISE_MAX),
+            )
+            if cur_up.rowcount != 1 or cur_ex.rowcount != 1:
+                conn.rollback()
+                return jsonify(ok=False, raise_count=used,
+                               error="금액을 올리지 못했어요 · 다시 시도해 주세요."), 409
+            _log_event(conn, cid, "amount_raised", "맡기는 분", f"+{delta:,}원 · {new_price:,}원으로 맨 위 다시 노출")
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         return jsonify(ok=True, price=new_price, delta=delta, net=_net(new_price), bumped_at=now,
                        raise_count=used + 1, max_raise=MATCH_RAISE_MAX,
-                       simulated=bool(data.get("simulate")),
+                       simulated=simulate,
                        message=f"{new_price:,}원으로 다시 찾아볼게요",
                        calls=serialize_calls(conn, uid))
     finally:
@@ -8328,7 +8684,7 @@ def get_call(cid):
         row = _call_or_404(conn, cid)
         if not row:
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
-        # v4.5.203 P0 보안 — 공개(open) 픽이라도 상세 응답은 당사자(맡기는 분·배정 픽러너)만 봅니다.
+        # v4.5.204 P0 보안 — 공개(open) 픽이라도 상세 응답은 당사자(맡기는 분·배정 픽러너)만 봅니다.
         #   타인·비로그인 조회는 403 (상세주소·요청 메모·출입 힌트 노출 0). 목록(/api/load)은 마스킹된 공개 정보만 내려갑니다.
         if uid not in (row["owner_id"], row["picker_id"]):
             return jsonify(ok=False, error="이 픽의 당사자만 볼 수 있어요."), 403
@@ -8997,7 +9353,7 @@ def _track_head(title, refresh_sec=0):
         '<meta name="theme-color" content="#FFFFFF">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
         '<meta name="referrer" content="strict-origin">\n' + refresh + '\n'
-        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45203">\n'
+        '<link rel="icon" type="image/png" href="/static/favicon.png?v=45204">\n'
         '<title>' + e(title) + '</title>\n'
         '<style>\n' + TRACK_PAGE_CSS + '\n</style></head>'
     )
@@ -9421,7 +9777,7 @@ _BAD_AMT_MSG183 = "0원 이하 금액은 심부름비로 넣을 수 없어요 ·
 
 
 def _amount_invalid_kind(text):
-    """v4.5.203 P1 — 파서 금액 차단: 음수(-1,000원 · -5천원 · -1만원)와 0원(0만원·0천원·영원)을 걸러냅니다."""
+    """v4.5.204 P1 — 파서 금액 차단: 음수(-1,000원 · -5천원 · -1만원)와 0원(0만원·0천원·영원)을 걸러냅니다."""
     s = str(text or "")
     if not s:
         return ""
@@ -9439,7 +9795,7 @@ def _amount_invalid_kind(text):
 
 
 def _voice_extract_price(raw):
-    """v4.5.203 P0-1 — 문장에서 심부름비만 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다.
+    """v4.5.204 P0-1 — 문장에서 심부름비만 찾아 (금액, 금액을 뺀 문장)을 돌려줍니다.
 
     '현금 50만원 봉투 3900원'처럼 물건값과 심부름비가 함께 있으면
     심부름비 범위(3,400~100,000원)에 드는 '3900원'을 먼저 잡고, 50만원(물건값)은 심부름비로 오인하지 않습니다.
@@ -9706,7 +10062,7 @@ def parse_voice_pick(text):
 
     price, body = _voice_extract_price(raw)
     out["price"] = price
-    # v4.5.203 P1 — 음수(-1000원)·0원은 심부름비로 받지 않습니다(토스트 1건 + 금액 거부)
+    # v4.5.204 P1 — 음수(-1000원)·0원은 심부름비로 받지 않습니다(토스트 1건 + 금액 거부)
     _bad_amt183 = _amount_invalid_kind(raw)
     if _bad_amt183:
         out["price"] = 0
@@ -9946,7 +10302,7 @@ def parse_voice_pick(text):
         cand = re.sub(r"^.*(?:에서|부터)\s*", "", cand).strip()
         if 1 < len(cand) <= 12 and " " not in cand:
             out["to_loc"] = cand
-    # v4.5.203 P0-1 — 금지품목(현금 등)은 경고·차단, 심부름비 상한(100,000원) 초과는 보정·경고
+    # v4.5.204 P0-1 — 금지품목(현금 등)은 경고·차단, 심부름비 상한(100,000원) 초과는 보정·경고
     _bh = _voice_banned_hit(raw) or _voice_banned_hit(out.get("item", ""))
     if _bh:
         out.update(_voice_banned_payload(_bh))
@@ -9970,25 +10326,41 @@ VOICE_AI_SYSTEM = (
     "금액은 심부름비(3,400~100,000원)이며 물건값(예: 현금 50만원)이 아니다."
 )
 
-# v4.5.203 P0-1 — 한 문장에 '물건값(50만원)'과 '심부름비(3900원)'가 같이 나올 때
+# v4.5.204 P0-1 — 한 문장에 '물건값(50만원)'과 '심부름비(3900원)'가 같이 나올 때
 #   금액은 항상 심부름비만 잡습니다. 금지품목(현금·귀금속·신분증 등)이 보이면 접수 전에 차단합니다.
 VOICE_BANNED_ITEMS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표",
                       "신분증", "담배", "주류", "의약품", "처방약", "마약", "흉기",
-                      "체크카드", "통장", "OTP", "otp", "보안카드", "던지기")
+                      "체크카드", "통장", "OTP", "otp", "보안카드", "던지기",
+                      # v4.5.204 OCR 246건 — 술·약 및 은어 보강 (예술·미술·기술·술래·약국·약속·박카스·비타500·현금영수증은 예외)
+                      "술", "소주", "맥주", "와인", "막걸리", "청주", "위스키", "하이볼", "칵테일",
+                      "약", "타이레놀", "두통약", "감기약", "해열제", "진통제", "소화제", "알약",
+                      "참이슬", "처음처럼", "카스", "테라", "하이트", "클라우드", "전통주", "담뱃갑",
+                      "전담", "릴 하이브리드", "릴", "아이코스", "연초", "게보린", "탁센", "대마초",
+                      "필로폰", "히로뽕", "엑스터시", "이부프로펜", "권총")
+_VOICE_BANNED_EXCEPT_RE = re.compile(r"현금영수증|박카스|비타500|약국|약속|약과|약간|예술|미술|기술|술래|술자리|칼국수|칼로리|칼슘|칼라|릴레이")
+_VOICE_BANNED_BOUNDARY = ("릴", "칼")
 
 
 def _voice_banned_hit(text):
     t = re.sub(r"\s+", "", str(text or ""))
-    if "현금영수증" in t:
-        t = t.replace("현금영수증", "")
+    t_ex = _VOICE_BANNED_EXCEPT_RE.sub(" ", t)
     for w in VOICE_BANNED_ITEMS:
-        if w in t:
+        if w in ("약", "술") or w in _VOICE_BANNED_BOUNDARY:
+            # 1글자 약·술은 낱말 경계로만(예외: 약국·약속·약과·약간 / 예술·미술·기술·술래·술자리 제거 후)
+            if re.search(r"(^|[^가-힣A-Za-z0-9])" + re.escape(w) + r"($|[^가-힣A-Za-z0-9])", t_ex):
+                return w
+            continue
+        if w in ("카스", "테라"):
+            if re.search(("카스(?!테라)" if w == "카스" else "(?<!카스)테라(?!스|피|바이트)"), t_ex):
+                return w
+            continue
+        if w in t_ex or w.replace(" ", "") in t_ex:
             return w
     return ""
 
 
 def _loc_clean182(value):
-    """v4.5.203 P0-1 — 도착지에 '까지'·물건값·금지품목·금액이 붙은 오염을 잘라 냅니다."""
+    """v4.5.204 P0-1 — 도착지에 '까지'·물건값·금지품목·금액이 붙은 오염을 잘라 냅니다."""
     t = re.sub(r"\s+", " ", str(value or "")).strip()
     if not t:
         return t
@@ -10170,7 +10542,7 @@ def voice_parse():
             _price_from_text = False
     except (TypeError, ValueError):
         parsed["price"] = 0
-    # v4.5.203 P1 — 음수(-1000원)·0원 금액 차단: 규칙·스캔·AI 어느 경로에서도 심부름비로 받지 않습니다
+    # v4.5.204 P1 — 음수(-1000원)·0원 금액 차단: 규칙·스캔·AI 어느 경로에서도 심부름비로 받지 않습니다
     _bad_amt_final = _amount_invalid_kind(text)
     if _bad_amt_final:
         parsed["price_invalid"] = _bad_amt_final
@@ -10253,7 +10625,7 @@ def toggle_autopay():
 # ══════════════════════════════════════════════════════════════════════
 PRIORITY_PASS_SEC = 2 * 60 * 60
 STAMP_GOAL = 5
-STAMP_DEMO_BASE = 0  # v4.5.203 — 완료 0건이면 도장 0/5 (가짜 3/5 표시 제거 · 실제 완료 1건마다 +1)
+STAMP_DEMO_BASE = 0  # v4.5.204 — 완료 0건이면 도장 0/5 (가짜 3/5 표시 제거 · 실제 완료 1건마다 +1)
 
 
 def _stamp_raw(conn, uid):
@@ -10429,7 +10801,7 @@ FIRST_DONE_COUPON_PREFIX = "첫 픽 완료 보상"
 
 
 def _coupon_grant_completion(conn, uid, now=None):
-    """v4.5.203 완료 보상 — 첫 픽 완료에는 안심이용료 500원 무료 쿠폰 1장(1회), 그 뒤에는 하루 첫 완료 1장.
+    """v4.5.204 완료 보상 — 첫 픽 완료에는 안심이용료 500원 무료 쿠폰 1장(1회), 그 뒤에는 하루 첫 완료 1장.
     반환: (지급 장수, kind) · kind = 'first' | 'daily' | ''."""
     now = now or int(time.time())
     if not uid:
@@ -10510,12 +10882,12 @@ def auto_grant_invite_rewards(conn, participant_uids, call_id=""):
                 done_any = True
     return done_any
 
-# v4.5.203 P0-2 — 검수 중 익명 발급된 초대코드는 폐기(사용 불가)
+# v4.5.204 P0-2 — 검수 중 익명 발급된 초대코드는 폐기(사용 불가)
 REVOKED_INVITE_CODES = {"PR312629CB"}
 
 
 def _is_logged_in(uid, conn=None):
-    """v4.5.203 — 로그인 판정: 닉네임·생년월일로 가입된 users 행이 있어야 로그인입니다."""
+    """v4.5.204 — 로그인 판정: 닉네임·생년월일로 가입된 users 행이 있어야 로그인입니다."""
     if not uid:
         return False
     own = conn is None
@@ -10534,7 +10906,7 @@ def invite_new():
     uid = current_uid()
     conn = get_db()
     try:
-        # v4.5.203 P0-2 — 비로그인 익명 초대코드 발급 차단(401). 로그인한 사람만 자기 코드를 만듭니다.
+        # v4.5.204 P0-2 — 비로그인 익명 초대코드 발급 차단(401). 로그인한 사람만 자기 코드를 만듭니다.
         if not _is_logged_in(uid, conn):
             return jsonify(ok=False, code="login_required",
                            error="초대 링크는 로그인한 뒤 만들 수 있어요."), 401
@@ -11591,7 +11963,7 @@ ME_PREF_KEY = "prefs:{uid}"
 def _me_prefs(conn, uid):
     row = conn.execute("SELECT value FROM meta WHERE key = ?", (ME_PREF_KEY.format(uid=uid),)).fetchone()
     base = {"marketing": False, "location": True,
-            # v4.5.203 정보통신망법 제50조 — 마케팅 수신은 별도 토글(기본 OFF) + 야간(21:00~08:00) 광고성 정보는 또 별도 동의
+            # v4.5.204 정보통신망법 제50조 — 마케팅 수신은 별도 토글(기본 OFF) + 야간(21:00~08:00) 광고성 정보는 또 별도 동의
             "marketing_night": False, "marketing_log": [], "marketing_unsub_at": 0, "marketing_unsub_due": 0,
             # v4.5.181 분석·통계 쿠키 동의 — 동의 전에는 clarity.ms를 실행하지 않습니다(기본 OFF)
             "analytics": False,
@@ -11628,7 +12000,7 @@ def me_prefs_set():
         for k in ("marketing", "location", "analytics"):
             if k in data:
                 p[k] = bool(data.get(k))
-        # v4.5.203 광고성 정보 수신 동의 이력(별도 동의·수신거부 14일 처리·2년 재확인)
+        # v4.5.204 광고성 정보 수신 동의 이력(별도 동의·수신거부 14일 처리·2년 재확인)
         if "marketing_night" in data:
             p["marketing_night"] = bool(data.get("marketing_night"))
             if p["marketing_night"] and not p.get("marketing"):
@@ -11684,7 +12056,7 @@ def me_prefs_set():
 
 @app.post("/api/me/delete")
 def me_delete():
-    """v4.5.203 회원 탈퇴(계정 삭제) — calls 주소·사진·chats 즉시 파기/익명화 + 법정 보존 최소 필드 분리."""
+    """v4.5.204 회원 탈퇴(계정 삭제) — calls 주소·사진·chats 즉시 파기/익명화 + 법정 보존 최소 필드 분리."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     if str(data.get("confirm") or "").strip() not in ("탈퇴", "삭제", "DELETE"):
@@ -11706,7 +12078,7 @@ POLICY_DOCS = {
     "privacy": ("개인정보처리방침", "# 제2장 개인정보처리방침", "# 제3장 운영정책"),
     "location": ("위치기반서비스 이용약관", "### 위치기반 서비스 이용약관", "## 제13조의2"),
 }
-# v4.5.203 P1-5 — /terms 본문을 제1장으로 줄인 뒤 제3장·제4장은 별도 주소로 계속 열람 가능(목록에는 노출하지 않음)
+# v4.5.204 P1-5 — /terms 본문을 제1장으로 줄인 뒤 제3장·제4장은 별도 주소로 계속 열람 가능(목록에는 노출하지 않음)
 POLICY_DOCS_EXTRA = {
     "ops": ("운영정책", "# 제3장 운영정책", "# 제4장 분쟁·자동화 운영정책"),
     "dispute": ("분쟁·자동화 운영정책", "# 제4장 분쟁·자동화 운영정책", "## 문서 전체 개정 이력"),
@@ -11732,7 +12104,7 @@ def policy_page(kind):
             chunk = chunk.split(end, 1)[0]
     body_html = md_to_html(chunk) if chunk else "<p>문서를 불러오지 못했습니다.</p>"
     if kind == "location":
-        # v4.5.203 P0-7 — 위치기반서비스 이용약관에 사업자 정보·신고 현황·ARS·평문 mailto 고지 (v4.5.203 신고 완료 반영)
+        # v4.5.204 P0-7 — 위치기반서비스 이용약관에 사업자 정보·신고 현황·ARS·평문 mailto 고지 (v4.5.204 신고 완료 반영)
         body_html += ('<div class="biz-info-box" style="margin-top:18px;padding:12px 14px;border:1px solid var(--border);'
                       'border-radius:12px;font-size:12.5px;line-height:1.75;">'
                       '<strong>사업자 정보</strong><br>'
@@ -11812,7 +12184,7 @@ def account_delete_page():
 
 @app.get("/api/policy")
 def policy_index():
-    """v4.5.203 [ARCH-0] — 정책 문서 목록 + 단일 원본(config/policy.json) 값."""
+    """v4.5.204 [ARCH-0] — 정책 문서 목록 + 단일 원본(config/policy.json) 값."""
     return jsonify(ok=True, docs=[{"kind": k, "title": v[0], "url": f"/policy/{k}"} for k, v in POLICY_DOCS.items()],
                    values=POLICY, terms_version=TERMS_VERSION, terms_effective_date=TERMS_EFFECTIVE_DATE)
 
@@ -11985,7 +12357,7 @@ def build_notifications(conn, uid, reads=None):
             "body": f"경고 {warn}회 · 신뢰 점수 {bat['battery']}점 ({bat['label']})",
             "at": int(time.time()) - 60, "tab": "mypickgo", "call_id": "",
         })
-    # 4) v4.5.203 [취소되면 알림 받기] 신청한 진행 중 픽이 취소·재오픈됨(1회만 알림)
+    # 4) v4.5.204 [취소되면 알림 받기] 신청한 진행 중 픽이 취소·재오픈됨(1회만 알림)
     try:
         for r in conn.execute(
             "SELECT a.call_id, a.kind, a.created_at, k.item, k.from_loc, k.to_loc "
@@ -12180,7 +12552,7 @@ def pay_link():
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     method = str(data.get("method") or "").strip()
-    # v4.5.203 — 정산 계좌(계좌이체) 연결도 받습니다(앱 [정산 계좌 등록] 화면 method). 카드 결제 수단 목록 PAY_METHODS 는 카드 1종 그대로.
+    # v4.5.204 — 정산 계좌(계좌이체) 연결도 받습니다(앱 [정산 계좌 등록] 화면 method). 카드 결제 수단 목록 PAY_METHODS 는 카드 1종 그대로.
     if method not in PAY_LINKED_METHODS and method != "계좌이체":
         return jsonify(ok=False, error="픽런페이·카드·계좌만 연결할 수 있어요."), 400
     last4 = re.sub(r"\D", "", str(data.get("last4") or ""))[:4]
@@ -12267,7 +12639,7 @@ def portone_verify():
     except (TypeError, ValueError):
         amount = 0
     if not _portone_configured():
-        # v4.5.203 P0-1 — Fail-Closed: 미설정이면 결제 확인·완료 처리 금지(503)
+        # v4.5.204 P0-1 — Fail-Closed: 미설정이면 결제 확인·완료 처리 금지(503)
         return jsonify(ok=False, configured=False, mode="screen", verified=False, code="payment_unavailable",
                        error="지금은 결제할 수 없어요. 잠시 후 다시 시도해 주세요."), 503
     if not payment_id or not re.match(r"^[A-Za-z0-9_\-]{4,80}$", payment_id):
@@ -12420,7 +12792,7 @@ def me_statement():
 
 
 def _biz_days_after182(ts, days):
-    """v4.5.203 P0-11 — 영업일(월~금) 기준 N일 뒤 시각."""
+    """v4.5.204 P0-11 — 영업일(월~금) 기준 N일 뒤 시각."""
     cur = datetime.datetime.fromtimestamp(int(ts), KST89)
     added = 0
     while added < int(days):
@@ -12433,7 +12805,7 @@ def _biz_days_after182(ts, days):
 @app.post("/api/me/payout")
 def my_payout():
     """픽런페이 정산 — 주 1회 무료 정산만 운영 · 1초 즉시 출금(실비 500원)은 정식 오픈 전까지 보류(미운영).
-    v4.5.203 P0-11 — ① 1초 즉시 출금 서버 400 차단 ② 본인 명의 정산 계좌 확인
+    v4.5.204 P0-11 — ① 1초 즉시 출금 서버 400 차단 ② 본인 명의 정산 계좌 확인
                     ③ 신규·고액(3만 원↑)·동일인 자전거래 의심 시 D+3~D+7 영업일 정산 보류 ④ 1일 출금 한도."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
@@ -12609,7 +12981,7 @@ def tts_speak():
 
 @app.post("/api/me/pay-convert")
 def my_pay_convert():
-    """v4.5.203 L-7 — 픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영). 사용처·유효기간·회수 조건을 먼저 공지한 뒤 운영합니다."""
+    """v4.5.204 L-7 — 픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영). 사용처·유효기간·회수 조건을 먼저 공지한 뒤 운영합니다."""
     return jsonify(ok=False, code="payout_paused", paused=True,
                    error="픽런페이 전환 +2% 보너스는 정식 오픈 전까지 보류(미운영)예요",
                    notice="운영 시 사용처(앱 내 결제·출금) · 유효기간(지급일부터 30일) · 회수 조건(현금 출금·미사용 만료·부정 사용)을 먼저 공지해요"), 400
@@ -12621,6 +12993,7 @@ SCAN_ITEM_WORDS = (
     "아메리카노", "라떼", "음료", "장보기", "쇼핑백", "가방", "소형가전", "에어프라이어", "선풍기",
     "프린터", "박스", "차키", "키", "우산", "과일", "정육", "생수", "물티슈", "색연필", "스케치북",
     "문구", "장난감", "공구", "밥", "도시락", "연필", "지우개", "공책", "노트", "가위", "풀",
+    "열쇠",
 )
 SCAN_VEHICLE_WORDS = ("케이크", "꽃", "유리", "액자", "TV", "모니터", "냉장고", "수평", "넘어지면")
 SCAN_DOOR_WORDS = ("문 앞", "문앞", "도어픽", "경비실", "택배함", "무인택배", "비대면", "놓아", "맡겨", "후문", "정문", "관리실")
@@ -12646,6 +13019,20 @@ def _scan_flat(text):
     t = re.sub(r"\b\d{1,2}:\d{2}\b", " ", t)
     t = re.sub(r"\b5[6G]\s*\d{2,4}\s*%?|\b\d{2,3}\s*%", " ", t)
     t = re.sub(r"메시지\s*입력|문자\s*메시지|전송", " ", t)
+    # v4.5.204 OCR 246건 — 캡처 머리글·UI 찌꺼기·마스킹 잔여 제거
+    t = re.sub(r"테스트용|테스트릉|스툴|스쿨", " ", t)
+    t = re.sub(r"ㆍ", " ", t)
+    # v4.5.204 — OCR 머리글·운송장·사투리·줄임말 정규화
+    t = re.sub(r"운송장\s*번호?\s*\d[\d-]*\s*(?:CJ대한통운|한진택배|롯데택배|로젠택배|우체국|GS25)?", " ", t)
+    t = re.sub(r"꺼정|꺼지|꺼정", "까지", t)
+    t = re.sub(r"(출구|정문|후문|역|학교|아파트|센터|시청|구청|동)서(?=\s|[가-힣0-9])", r"\1에서", t)
+    t = re.sub(r"출발이(?:여|야|다)|출발이", "출발지:", t)
+    t = re.sub(r"도착이(?:랑께|여|다)|도착이", "도착지:", t)
+    t = re.sub(r"당께|당귀|랑께|한당께|한당께요", " ", t)
+    t = re.sub(r"새\s*메시지\s*\d*", " ", t)
+    t = re.sub(r"(?:카카오톡|카\s*톡|문\s*자)\s*[·ㆍ.]?\s*(?:테스트용)?", " ", t)
+    t = re.sub(r"\d{0,4}-\*{2,4}-\d{0,4}", " ", t)
+    t = re.sub(r"\*{4,}", " ", t)
     t = re.sub(r"[<>〈〉]", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"(?<=[가-힣0-9])\s+(?=[가-힣0-9])", "", t)
@@ -12671,6 +13058,7 @@ def _scan_pretty(s):
     s = re.sub(r"(출구|정문|후문|역|앞)(?=[가-힣])", r"\1 ", s)
     s = re.sub(r"(인천|김포)(서구|계양구|부평구|검단구|서해구)", r"\1 \2 ", s)
     s = re.sub(r"(김포시|인천시|인천광역시)(?=[가-힣]{2,})", r"\1 ", s)
+    s = re.sub(r"(경기도?|인천광역시?)(?=[가-힣]{2,})", r"\1 ", s)
     s = re.sub(r"(서구|계양구|부평구|검단구|서해구)(?=[가-힣]{2,})", r"\1 ", s)
     s = re.sub(r"([가-힣])(GS25|CU|이마트|홈플러스)(?![가-힣])", r"\1 \2", s)
     s = re.sub(r"(?<=[가-힣])(앞|뒤|옆|건너편|맞은편)(?=$|\s)", r" \1", s)
@@ -12738,7 +13126,11 @@ def _scan_addr_noise_line(t):
         return True
     if str(t).lstrip().startswith(("<", "〈", "«")):
         return True
-    if re.search(r"(?:카톡|테스트용|테스트릉|^문자$|읽음|^전송$|^메시지입력$|^입력$)", s):
+    if re.search(r"(?:카톡|테스트용|테스트릉|스툴|스쿨|^문자$|읽음|^전송$|^메시지입력$|^입력$|새메시지|^ㆍ)", s):
+        return True
+    if re.fullmatch(r"(?:[01]\d|2[0-3])[0-5]\d", s):   # 콜론 잃은 OCR 시각(0810)
+        return True
+    if re.match(r"^[<〈«]", str(t or "").lstrip()):
         return True
     if _SCAN_CHAT_UI_RE.match(str(t or "")):
         return True
@@ -12750,6 +13142,16 @@ def _scan_addr_noise_line(t):
 def _scan_addr_ocr_line(t):
     """OCR 한 줄을 주소 비교용으로 정리 — 화살표 통일 · 줄머리 '-'(→ 오독) 유지 · 글자 사이 공백 제거."""
     s = str(t or "").strip()
+    if not s:
+        return ""
+    # v4.5.204 — 머리글·UI·마스킹 잔여 제거
+    s = re.sub(r"테스트용|테스트릉|스툴|스쿨|ㆍ", " ", s)
+    s = re.sub(r"새\s*메시지\s*\d*", " ", s)
+    s = re.sub(r"\d{0,4}-\*{2,4}-\d{0,4}", " ", s)
+    s = re.sub(r"\*{4,}", " ", s)
+    if re.fullmatch(r"\s*(?:[01]\d|2[0-3])[0-5]\d\s*", s):
+        return ""
+    s = s.strip()
     if not s:
         return ""
     s = re.sub(r"\s*(?:-->|->|=>|⇒|➔|➡|⟶|→)\s*", " → ", s)
@@ -12765,12 +13167,16 @@ def _scan_addr_label_hits(line):
     hits = []
     for m in _SCAN_ADDR_LBL_RE.finditer(line):
         lab, colon = m.group(1), m.group(2)
+        rest = line[m.end():]
         if not colon:
             if m.start() != 0:
-                continue
-            rest = line[m.end():]
-            if not (lab.endswith("지") or re.search(r"\d|시|구|동|로|길|역", rest[:12])):
-                continue
+                # v4.5.204 — 문장 속 라벨("…출발지는 김포시 …", "그게 아니라 출발지는 …")도 주소 모양이면 인정
+                pref = line[:m.start()]
+                if not (lab.endswith("지") and re.search(r"\d|시|구|동|로|길|역", rest[:14])) and not re.search(r"(?:그게\s?아니라|아니라|아뇨|말고|잠깐|바꿀게|바꿀게요)", pref):
+                    continue
+            if not (lab.endswith("지") or re.search(r"\d|시|구|동|로|길|역", rest[:12])) and not colon:
+                if not re.search(r"\d|시|구|동|로|길|역", rest[:14]):
+                    continue
         kind = "from" if lab in _SCAN_ADDR_LBL_FROM else "to"
         if hits and hits[-1][0] == m.start():
             continue
@@ -12802,6 +13208,15 @@ def _scan_addr_label_blocks(text):
         hits = _scan_addr_label_hits(line)
         if not hits:
             if cur["kind"]:
+                bare = re.sub(r"\s+", "", line)
+                # v4.5.204 — 라벨 블록 뒤에 온 짧은 답장("네","ㅇㅇ","감사"·2~4자 이름)은 주소에 흡수하지 않고 블록을 닫습니다.
+                if re.fullmatch(r"(?:네|넵|예|응|ㅇㅇ|ㄱㄱ|넹|오케이|ok|네네|감사합니다?|고마워요?|부탁해요?|알겠습니다?|잠시만요?|확인해볼게요?)", bare, re.I):
+                    flush()
+                    continue
+                if (len(bare) <= 4 and not re.search(r"\d", bare) and not any(h in bare for h in SCAN_PLACE_HINTS)
+                        and not re.search(r"(?:동|역|읍|면|리|로|길|호|층)", bare)):
+                    flush()
+                    continue
                 cur["parts"].append(line)
                 if line.rstrip().endswith(("!", "?")):
                     flush()
@@ -12832,7 +13247,7 @@ _SCAN_ADDR_TAIL_RE = re.compile(
 def _scan_addr_change(s):
     """'원래 A였는데 → B로 변경' 구문에서 변경 후 주소(B)만 남깁니다."""
     out = str(s or "")
-    if not re.search(r"(?:변경|바꿔|수정|→|원래|였는데|이었는데|였지만)", out):
+    if not re.search(r"(?:변경|바꿔|바꿀게|바꿀게요|바꾸려고|바꿈|수정|→|원래|였는데|이었는데|였지만|말고|그게\s?아니라|아니라|아뇨|잠깐)", out):
         return out
     am = _SCAN_ARROW_RE.search(out)
     if am:
@@ -12841,6 +13256,9 @@ def _scan_addr_change(s):
         mm = re.search(r"(?:였는데|이었는데|였지만|이였는데|인데|이데)(?:요|용)?", out)
         if mm:
             out = out[mm.end():]
+    for _mk in ("그게아니라", "그게 아니라", "아니라", "아뇨", "말고", "잠깐", "바꿀게요", "바꿀게", "바꾸려고", "바꿈"):
+        if _mk in out:
+            out = out[out.rfind(_mk) + len(_mk):]
     cm = re.search(r"(?:으로|로)?\s*(?:변경|바꿔|수정)", out)
     if cm:
         left = re.sub(r"(?:으로|로)$", "", out[:cm.start()].strip()).strip()
@@ -12853,6 +13271,7 @@ def _scan_addr_change(s):
 def _scan_addr_clean(s, kind="from"):
     """주소 블록 후처리 — 괄호 메모 제거 · OCR 오타 보정 · 실존 행정구역 정합성 · 꼬리 부탁 표현 제거."""
     s = str(s or "").strip()
+    s = re.sub(r"^(?:은|는|이|가)(?=[가-힣]{2,})", "", s)   # v4.5.204 — '출발지는 김포시…' 조사 잔여 제거
     s = re.sub(r"\([^()]{1,40}\)", " ", s)
     s = re.sub(r"[\"'“”‘’]", "", s)
     if kind == "to":
@@ -12869,6 +13288,9 @@ def _scan_addr_clean(s, kind="from"):
         s = t2
     s = re.sub(r"(?<=[가-힣])(정문|후문)(?=$)", r" \1", s)
     s = _scan_addr_fix_dong(s)
+    # v4.5.204 — 주소 끝에 붙어 온 물건 낱말(…903호 서류) 제거
+    _itw = "|".join(re.escape(w) for w in SCAN_ITEM_WORDS if w not in ("역", "동", "길"))
+    s = re.sub(r"\s+(?:" + _itw + r")(?:\s*(?:좀|을|를|하나|한\s?개))?$", "", s).strip()
     return s.strip(" ,.·!?~")
 
 
@@ -12879,10 +13301,12 @@ def _scan_addr_label_parse(text):
         return "", ""
     fbs = [b["text"] for b in blocks if b["kind"] == "from"]
     tbs = [b for b in blocks if b["kind"] == "to"]
-    from_raw = _scan_addr_clean(fbs[0], "from") if fbs else ""
+    # v4.5.204 — 라벨을 다시 보내면 마지막 출발지(fbs[-1])를 씁니다(서로 다른 시점 주소 짝짓기 방지)
+    from_raw = _scan_addr_clean(fbs[-1], "from") if fbs else ""
     to_raw = ""
+    _CHG_RE = r"(?:변경|바꿔|바꿀게|바꿀게요|바꾸려고|바꿈|수정|→|원래|였는데|이었는데|였지만|말고|그게\s?아니라|아니라|아뇨|잠깐)"
     if tbs:
-        chg = [b for b in tbs if re.search(r"(?:변경|바꿔|수정|→|원래|였는데|이었는데|였지만)", b["text"])]
+        chg = [b for b in tbs if re.search(_CHG_RE, b["text"])]
         to_raw = _scan_addr_clean((chg[-1] if chg else tbs[-1])["text"], "to")
     return from_raw, to_raw
 
@@ -12906,7 +13330,7 @@ def _scan_addr_quality(fields):
 
 
 _SCAN_LEAD_RE = re.compile(
-    r"^(?:혹시|안녕하세요|안녕|여보세요|저기요?|실례지만|잠깐|오늘|내일|모레|글피|아침|점심|저녁|밤|낮|새벽|"
+    r"^(?:혹시|안녕하세요|안녕|여보세요|저기요?|실례지만|잠깐|제가|내가|저는|나는|오늘|내일|모레|글피|아침|점심|저녁|밤|낮|새벽|"
     r"오전|오후|지금|바로|아무\s*때나|시간\s*무관|이후|출근길|퇴근길|야|아|어|음|\d{1,2}시(?:\d{1,2}분)?|\d{1,2}분|\d{1,2}:\d{2}|까지|전에|안에|쯤|정도|좀|제발|꼭)\s*"
 )
 _SCAN_CUT_MARKS = ("까지", "부터", "전에", "안에", "오전", "오후", "아침", "점심", "저녁", "새벽",
@@ -12964,6 +13388,13 @@ def _scan_trim_to(s):
     s = str(s or "").strip()
     # v4.5.89 화살표 뒤 목적지 — '/' 경계·동작어 앞까지만
     s = re.split(r"[/|]", s)[0]
+    # v4.5.204 — 도착지 앞에 붙은 물건+수량("식빵2개만 마전동…") 떼어내기
+    for _w0 in SCAN_ITEM_WORDS:
+        if _w0 and s.startswith(_w0):
+            _s0 = re.sub(r"^" + re.escape(_w0) + r"\s*\d*\s*(?:개|잔|봉지|병|팩|장|권|통|벌|켤레|세트|박스|줄|자루|봉|모둠|묶음)?\s*(?:만|을|를|이|가|은|는|좀)?\s*", "", s)
+            if len(_s0) >= 2:
+                s = _s0
+            break
     # v4.5.128 ② — `·` 나열(“풍무중학교 후문·케이크·5천원”, “산 유아 의자·오늘 사우동…”)은
     #   지명처럼 보이는 조각을 먼저 고르고, 없으면 첫 조각만 도착지로 봅니다.
     if re.search(r"[·ㆍ]", s):
@@ -13004,7 +13435,12 @@ def _scan_trim_to(s):
         s = s[:best_i]
     s = re.sub(r"(?:까지|으로|로|에|쪽으로)$", "", s.strip())
     s = re.sub(r"(?:이에요|입니다|이요|예요|에요|이에용|입니당)$", "", s)
-    s = re.sub(r"(?:으로|로)\s*$", "", s.strip())
+    # v4.5.204 — '유현로' 같은 도로명 끝 '로' 보존: 앞 글자에 받침이 있으면 도로명으로 봅니다.
+    s = s.strip()
+    if s.endswith("으로"):
+        s = s[:-2]
+    elif s.endswith("로") and len(s) >= 2 and "가" <= s[-2] <= "힣" and (ord(s[-2]) - 0xAC00) % 28 == 0:
+        s = s[:-1]
     return s.strip(" ,.·!?~")
 
 
@@ -13067,16 +13503,17 @@ def _scan_split_pivot(flat):
 #  · 출발·도착·물건·희망시간·요청메모를 한 번에
 #  · 착불·대신 결제·입금 요청은 등록 차단 안내
 _SCAN_NAME_ALLOW = ("역", "동", "로", "길", "읍", "면", "리", "구", "시", "원", "점", "빵", "약", "옷",
-                    "꽃", "키", "차", "집", "학교", "병원", "마트", "카페", "문구", "세탁", "은행", "편의")
+                    "꽃", "키", "차", "집", "학교", "병원", "마트", "카페", "문구", "세탁", "은행", "편의",
+                    "열쇠")
 _SCAN_VERB_HINTS = ("에서", "부터", "까지", "보내", "갖다", "부탁", "사서", "찾아", "놓아", "주세요",
                     "해주", "가져", "와서", "가서", "받아", "들고", "전해", "맡겨", "픽업")
 _SCAN_GATE_RE = re.compile(
-    r"(?:공\s*동\s*현\s*관|현\s*관|도\s*어\s*락|출\s*입\s*문)\s*(?:비\s*밀\s*번\s*호|비밀\s*번호|비\s*번|암\s*호|패\s*스\s*워\s*드)?\s*[:：]?\s*[#*]?\s*\d{4,8}\s*[#*]?"
-    r"|(?:비밀\s*번호|비밀번호|비번)\s*[:：]?\s*[#*]?\s*\d{4,8}\s*[#*]?"
+    r"(?:공\s*동\s*현\s*관|현\s*관|도\s*어\s*락|출\s*입\s*문|벨)\s*[:：]?\s*(?:비\s*밀\s*번\s*호|비밀\s*번호|비\s*번|암\s*호|패\s*스\s*워\s*드)?\s*(?:은|는|이|가|요)?\s*[:：]?\s*[#*]?\s*[^\d\s]{0,3}\s*\d{4,8}\s*[#*]?\s*(?:입니다|이에요|예요|요)?"
+    r"|(?:비밀\s*번호|비밀번호|비번)\s*(?:은|는)?\s*[:：]?\s*[#*]?\s*[^\d\s]{0,3}\s*\d{4,8}\s*[#*]?\s*(?:입니다|이에요|예요|요)?"
     r"|#\s*\d{4,8}\s*#?"
 )
-_SCAN_PHONE_RE = re.compile(r"(?<!\d)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)")
-_SCAN_ACCT_RE = re.compile(r"\b\d{2,6}[-\s]\d{2,6}[-\s]\d{2,7}\b|\b\d{10,16}\b")
+_SCAN_PHONE_RE = re.compile(r"(?<![\d*])01[016789][-.\s/]?\d{3,4}[-.\s/]?\d{4}(?![\d*])")
+_SCAN_ACCT_RE = re.compile(r"(?<![0-9])\d{2,6}[- ]\d{2,6}[- ]\d{2,7}(?![0-9])|(?<![0-9])\d{10,16}(?![0-9])")
 _SCAN_BLOCK_RE = re.compile(r"(착불|대신\s*결제|입금|대납|수금|현금\s*받아|선입금)")
 _SCAN_CHAT_UI_RE = re.compile(
     r"^(?:읽음|전송|메시지\s*입력|프로필(?:\s*사진)?|답장|더보기|사진|이모티콘|\d{1,2}|"
@@ -13095,8 +13532,25 @@ def _scan_strip_chat_ui(text):
             continue
         if _SCAN_CHAT_UI_RE.match(t):
             continue
+        # v4.5.204 OCR 246건 — 상단 헤더(< 이름 · 카톡 · 테스트용)·콜론 잃은 시각(0810)·알림 배너 제거
+        if t.startswith(("<", "〈", "«")):
+            continue
+        if re.fullmatch(r"\d{3,4}", t):
+            continue
+        if re.search(r"운송장\s*번호", t):
+            continue
+        if re.search(r"^\s*\[?\s*(?:광고|CJ대한통운|한진택배|롯데택배|로젠택배|우체국택배)\s*\]?", t) or re.search(r"(?:배송\s*완료|문의는\s*고객센터|수신거부|분양\s*문의)", t):
+            continue
+        t = re.sub(r"(?:테스트용|테스트릉|스툴|스쿨|ㆍ)", " ", t)
+        t = re.sub(r"새\s*메시지\s*\d*", " ", t)
+        t = re.sub(r"^\s*(?:카카오톡|카\s*톡|문\s*자)\s*[·ㆍ.]?\s*", "", t)
+        t = re.sub(r"^\s*<\s*[가-힣]{2,5}\s*", " ", t)
+        t = re.sub(r"\s+", " ", t).strip()
+        if not t:
+            continue
         # v4.5.181 주소 라벨(출발지:·도착지: 등)은 이름으로 보고 지우지 않습니다.
-        if not re.match(r"^\s*(?:출\s*발\s*지?|도\s*착\s*지?|보\s*내\s*는\s*곳|보\s*내\s*실\s*곳|받\s*는\s*곳|받\s*을\s*곳|픽\s*업\s*지|배\s*달\s*지)\s*[:;：|]", t):
+        if not re.match(r"^\s*(?:출\s*발\s*지?|도\s*착\s*지?|보\s*내\s*는\s*곳|보\s*내\s*실\s*곳|받\s*는\s*곳|받\s*을\s*곳|픽\s*업\s*지|배\s*달\s*지)\s*[:;：|]", t) \
+                and not re.match(r"^\s*(?:공\s*동\s*현\s*관|현\s*관|출\s*입\s*문|도\s*어\s*락|벨|비\s*번|비\s*밀\s*번\s*호|비밀번호)", t):
             t = re.sub(r"^[가-힣]{2,6}\s*[:：]\s*", "", t)      # "김민지: 풍무역에서…"
         t = re.sub(r"\([^()]{1,12}(?:동|님)\)", " ", t)         # 김민지(풍무동) · 프로필(사진)
         t = re.sub(r"읽음", " ", t)
@@ -13113,14 +13567,18 @@ def _scan_strip_chat_ui(text):
 
 
 def _scan_mask_pii(text, state):
-    """전화번호·계좌번호를 마스킹한 글을 돌려줍니다. (state['masked']=True)"""
+    """전화번호·계좌번호·카드·주민번호 유사를 가린 글을 돌려줍니다. (state['masked']=True)
+    v4.5.204 — 계좌가 조사와 붙어 있어도(110-123-456789로) 마스킹되고, 마스킹 잔여(****)는 남기지 않습니다."""
     s = str(text or "")
 
     def _ph(m):
         state["masked"] = True
-        d = re.sub(r"\D", "", m.group(0))
-        return d[:3] + "-****-" + d[-4:]
+        return " "
 
+    # 카드번호 16자리 · 주민번호 유사(900101-1******) 먼저 통째로 제거
+    s = re.sub(r"(?<!\d)\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}(?!\d)", _ph, s)
+    s = re.sub(r"(?<!\d)\d{6}[- ]?[1-4]\*{3,}\d?\*{0,3}(?!\d)", _ph, s)
+    s = re.sub(r"(?<!\d)\d{6}[- ]?[1-4]\d{6}(?!\d)", _ph, s)
     s = _SCAN_PHONE_RE.sub(_ph, s)
 
     def _acct(m):
@@ -13128,16 +13586,22 @@ def _scan_mask_pii(text, state):
         if len(d) < 8:
             return m.group(0)
         state["masked"] = True
-        return d[:3] + "-****-" + d[-2:]
+        return " "
 
-    # 금액(원)·시간은 계좌로 오인하지 않도록 '원'·':' 문맥 제외
+    # 금액(원)·시간은 계좌로 오인하지 않고, 운송장·주문번호 문맥은 계좌 마스킹에서 제외합니다.
     def _acct_ctx(m):
         tail = s[m.end():m.end() + 2]
         if tail[:1] in ("원", ":", "시", "분"):
             return m.group(0)
+        head = s[max(0, m.start() - 10):m.start()]
+        if re.search(r"(?:운송장|송장|주문)\s*번호?\s*$", head):
+            return m.group(0)
         return _acct(m)
 
-    s = re.sub(r"(?<![\d,])" + _SCAN_ACCT_RE.pattern + r"(?![\d,])", _acct_ctx, s)
+    s = re.sub(_SCAN_ACCT_RE.pattern, _acct_ctx, s)
+    # 마스킹 잔여(예: 010-****-, 612-****-01, ****) 제거
+    s = re.sub(r"\d{0,4}-?\*{2,4}-?\d{0,4}", " ", s)
+    s = re.sub(r"\*{2,}", " ", s)
     return s
 
 
@@ -13152,6 +13616,8 @@ def _scan_extract_gate(text):
     digits = re.search(r"\d{4,8}", m.group(0))
     pw = digits.group(0) if digits else ""
     s = s[:m.start()] + " " + s[m.end():]
+    # v4.5.204 — 비번 문구 잔여("공동현관 비번은 * 입니다") 정리
+    s = re.sub(r"(?:공동\s*현관|현관|출입문|도어락|벨)?\s*(?:비밀\s*번호|비밀번호|비번|암호)\s*(?:은|는|이|가)?\s*[:：]?\s*[#*]?\s*\d{0,8}\s*[#*]?\s*(?:입니다|이에요|예요|요)?", " ", s)
     return s, pw
 
 
@@ -13318,7 +13784,7 @@ def parse_scan_text(text):
     blocked_reason = ""
     if blocked:
         blocked_reason = "착불·대신 결제·입금 요청은 등록할 수 없어요 · 물건값은 미리 정산해 주세요"
-    # v4.5.203 P0-1 — 현금·귀금속·신분증 등 금지품목이 보이면 접수 전에 차단합니다.
+    # v4.5.204 P0-1 — 현금·귀금속·신분증 등 금지품목이 보이면 접수 전에 차단합니다.
     _ban182 = _voice_banned_hit(raw0)
     if _ban182 and not blocked:
         blocked = True
@@ -13380,16 +13846,37 @@ def parse_scan_text(text):
     # 1) 출발지 — 첫 '에서/부터' 앞 40자 창에서 시간·인사·UI 글자를 잘라냅니다.
     tail_after_et = ""
     if not from_raw:
+        _mnear = re.search(r"([가-힣0-9]{2,15}?)(?:근처|쪽|동네|주변)(?:에)?(?:살|거주|있어|있는데)", flat)
+        if _mnear:
+            from_raw = _scan_from_window(_mnear.group(1))
+    if not from_raw:
         mf = re.search(r"에서|부터", flat)
+        if not mf:
+            mq = re.search(r"(?:여기서|저기서|그기서)", flat)
+            if mq:
+                _segs_q = [x for x in re.split(r"[.!?]", flat[:mq.start()]) if x]
+                _before = re.sub(r"(?:이요|예요|에요|이에요|요)$", "", _segs_q[-1]) if _segs_q else ""
+                from_raw = _scan_from_window(_before)
+                _mtq = re.search(r"([^.!?]{2,50}?)(?:으로|로(?!\s*\d))[^.!?]{0,16}?(?:배달|보내|전달|갖다|가져|가주|와주|놓아|두고)", flat[mq.end():])
+                if _mtq and not to_raw:
+                    to_raw = _scan_trim_to(_mtq.group(1))
+        if mf and flat[max(0, mf.start() - 2):mf.start() + 1] in ("여기서", "저기서", "그기서"):
+            # v4.5.204 — "…앞이요. 여기서 …" → '여기서' 앞 문장이 출발지
+            _segs_b = [x for x in re.split(r"[.!?]", flat[:mf.start() - 2]) if x]
+            _before = _segs_b[-1] if _segs_b else ""
+            _before = re.sub(r"(?:이요|예요|에요|이에요|요)$", "", _before)
+            from_raw = _scan_from_window(_before)
         if mf:
             win = flat[max(0, mf.start() - 40):mf.start()]
-            from_raw = _scan_from_window(win)
+            if not from_raw:
+                from_raw = _scan_from_window(win)
             tail = flat[mf.end():]
             tail_after_et = tail
             sent = re.split(r"[.!?]", tail, 1)[0]
-            to_pat = (r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
-                      r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)")
-            mt = re.search(to_pat, sent)
+            to_pat = (r"([^.!?]{2,50}?)(?:으로|로(?!\s*\d)|까지|쪽으로|에)"
+                      r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아|부탁)")
+            mt = (re.search(r"([^.!?]{2,50}?)(?<![시분일날])까지", sent) or re.search(to_pat, sent)
+                  or re.search(r"([^.!?]{2,50}?)(?:으로|로(?!\s*\d))[^.!?]{0,12}?(?:오시면|오세요|오면|와주세요|와서|와줘|방문)", sent))
             if mt and not to_raw:
                 to_raw = _scan_trim_to(mt.group(1))
     md = re.search(r"(?:도착지|도착하는곳|갖다줄곳|갖다줄데|전달할곳|전달할데|배달지|받는곳|놓을곳)(?:는|은|:)?([^.!?]{2,60})", flat)
@@ -13411,22 +13898,31 @@ def parse_scan_text(text):
         if cand_et and any(h in cand_et for h in SCAN_PLACE_HINTS):
             to_raw = cand_et
     if not to_raw:
-        mt2 = re.search(
-            r"([^.!?]{2,50}?)(?:로|으로|까지|쪽으로|에)"
-            r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)", flat)
+        mt2 = re.search(r"([^.!?]{2,50}?)(?<![시분일날])까지", flat)
+        if not mt2:
+            mt2 = re.search(
+                r"([^.!?]{2,50}?)(?:으로|로(?!\s*\d)|까지|쪽으로|에)"
+                r"[^.!?]{0,16}?(?:놓아|놔|두고|두세요|갖다|가지고|가져|보내|전달|와|가|픽업|들고|챙겨|주세요|줄수|사다|받아)", flat)
+        if not mt2:
+            mt2 = re.search(r"([^.!?]{2,50}?)(?:으로|로(?!\s*\d))[^.!?]{0,12}?(?:오시면|오세요|오면|와주세요|와서|와줘|방문)", flat)
+        if not mt2:
+            mt2 = re.search(r"([^.!?]{2,50}?)(?:으로|로(?!\s*\d))\s*(?:부탁|주세요|가주|와주|보내)", flat)
         if mt2 and not re.search(r"(?:지금|바로|아무|때나)", mt2.group(1)):
             _mc = _scan_trim_to(mt2.group(1))
             if _mc and (any(h in _mc for h in SCAN_PLACE_HINTS) or len(_mc) >= 2):
                 to_raw = _mc
     if (not from_raw or not to_raw) and not piv and not (from_raw and to_raw):
-        places = [p for p in re.split(r"[,.!?\n·]|에서|부터|까지|으로|로", flat)
-                  if any(h in p for h in SCAN_PLACE_HINTS) and 2 <= len(p.strip()) <= 40]
+        places = [p for p in re.split(r"[,.!?\n·]|에서|부터|까지|으로|로(?!\s*\d)", flat)
+                  if any(h in p for h in SCAN_PLACE_HINTS) and 2 <= len(p.strip()) <= 40
+                  and (re.search(r"\d+\s*(?:번지|번길|호|동|층|가|로|길)", p)
+                       or re.search(r"(?:역|동|읍|면|리|구|시|로|길|아파트|학교|병원|마트|센터|빌딩|출구|정문|후문|앞|청)", p))
+                  and not re.search(r"(?:생수|우유|식빵|서류|택배|세탁물|이불|커피|반찬)", p[:6])]
         places = [_scan_drop_lead(p.strip(" ·,.\"'")) for p in places if p.strip()]
         places = [_scan_trim_to(p) for p in places if p]
         places = [p for p in places if p]
         if not from_raw and not to_raw and places and not re.search(r"에서|부터", flat):
             # ‘…으로/까지’ 목적지만 있는 문장 — 도착지로 넣습니다.
-            mdir = re.search(r"([가-힣0-9]{2,40}?)(?:으로|로|까지)", flat)
+            mdir = re.search(r"([가-힣0-9]{2,40}?)(?:으로|로(?!\s*\d)|까지)", flat)
             if mdir and any(h in mdir.group(1) for h in SCAN_PLACE_HINTS):
                 to_raw = _scan_trim_to(mdir.group(1))
         if not from_raw and places and (re.search(r"에서|부터", flat) or not to_raw):
@@ -13436,12 +13932,43 @@ def parse_scan_text(text):
             if other:
                 to_raw = other[0]
     if from_raw and not to_raw:
-        spaces = [sp for sp in re.findall(r"[가-힣0-9]{2,40}(?:로|으로|까지)", flat)
-                  if not re.search(r"(?:지금|바로|아무|때나|시간)", sp)]
+        # v4.5.204 — 도로명 '~로 123'을 조사로 잘라내지 않습니다.
+        spaces = [m2.group(1) for m2 in re.finditer(r"([가-힣0-9]{2,40}?)(?:으로|로(?!\s*\d)|까지)", (tail_after_et or flat))
+                  if not re.search(r"(?:지금|바로|아무|때나|시간)", m2.group(1))]
         if spaces:
-            to_raw = _scan_trim_to(spaces[0][:-1] if spaces[0].endswith(("로", "까지")) else spaces[0])
-    from_loc = _scan_pretty(from_raw)[:40].strip()
-    to_loc = _loc_clean182(_scan_pretty(to_raw))[:48].strip()
+            _sp0 = re.sub(r"(?:까지|으로)$", "", spaces[0].strip())
+            to_raw = _scan_trim_to(_sp0)
+    from_loc = _scan_pretty(from_raw)[:44].strip()
+    to_loc = _loc_clean182(_scan_pretty(to_raw))[:52].strip()
+    if from_loc and to_loc and from_loc == to_loc:
+        to_loc = ""
+    # v4.5.204 — 깨진 자리표시(ㅇㅇ·ㄷㄷ)는 주소가 아니므로 버립니다.
+    for _fld in ("from_loc", "to_loc"):
+        _v = locals()[_fld] if False else None
+    _fc0 = re.sub(r"\s+", "", from_loc)
+    _tc0 = re.sub(r"\s+", "", to_loc)
+    if from_loc and (re.fullmatch(r"[ㄱ-ㅎㅏ-ㅣ]{1,4}", _fc0) or (len(_fc0) == 2 and _fc0[0] == _fc0[1])):
+        from_loc = ""
+    if to_loc and (re.fullmatch(r"[ㄱ-ㅎㅏ-ㅣ]{1,4}", _tc0) or (len(_tc0) == 2 and _tc0[0] == _tc0[1])):
+        to_loc = ""
+    # v4.5.204 — 없는 쪽(반대편) 지어내기 차단: 같은 주소의 부분문자열 조각·요일/시간 조각은 도착지에서 버립니다.
+    _fc = re.sub(r"\s+", "", from_loc)
+    _tc = re.sub(r"\s+", "", to_loc)
+    if to_loc:
+        if re.fullmatch(r"(?:월|화|수|목|금|토|일)요일", to_loc) or re.fullmatch(r"\d{1,2}시(?:까지)?", to_loc):
+            to_loc = ""
+        elif _fc and _tc and (len(_tc) <= 5 and (_tc in _fc or _fc.startswith(_tc))) and not re.match(r"^[가-힣]+(?:역|동|읍|면)(?:\d|$)", to_loc):
+            to_loc = ""
+        elif _fc and _tc and (_fc.startswith(_tc) or _tc.startswith(_fc[:max(6, len(_fc) - 2)])) and len(_tc) < len(_fc):
+            to_loc = ""
+        elif _fc and _tc and _fc in _tc and from_loc != to_loc:
+            # 출발지가 도착지 안에 통째로 들어 있으면(출발만 있는 글) 도착지를 비웁니다.
+            to_loc = ""
+        elif _fc and _tc and _tc in _fc:
+            to_loc = ""
+    # v4.5.204 — 주소 칸에 남은 마스킹 잔여(****·010-****-) 제거
+    from_loc = re.sub(r"\s+", " ", re.sub(r"\d{0,4}-?\*{2,4}-?\d{0,4}", " ", from_loc)).strip()
+    to_loc = re.sub(r"\s+", " ", re.sub(r"\d{0,4}-?\*{2,4}-?\d{0,4}", " ", to_loc)).strip()
     if from_loc and to_loc and from_loc == to_loc:
         to_loc = ""
     if from_loc:
@@ -13468,11 +13995,22 @@ def parse_scan_text(text):
         out["matched"].append("물건")
     if not out["item"]:
         comp = flat.replace(" ", "")
+        _req_ctx = bool(re.search(r"픽업|부탁|사다|가져|보내|전달|찾아|맡겨|와주|갖다", flat))
         for w in SCAN_ITEM_WORDS:
-            if w.replace(" ", "") in comp:
-                out["item"] = w
-                out["matched"].append("물건")
-                break
+            _wc = w.replace(" ", "")
+            _pos = comp.find(_wc)
+            if _pos < 0:
+                continue
+            _aft = comp[_pos + len(_wc):_pos + len(_wc) + 6]
+            if w == "커피" and (not _req_ctx) and comp.count("커피") <= 1 and re.match(r"[가-힣]{0,6}(?:점|앞)", _aft):
+                continue   # 컴포즈커피 검단점 · 스타벅스 앞 — 가게 이름에만 쓰인 커피(주문 품목 아님)
+            if w == "택배" and _aft.startswith("거래"):
+                continue   # 택배거래요
+            if w == "약" and (_pos > 0 and comp[_pos - 1] in "현대" and _aft.startswith("국")):
+                continue
+            out["item"] = w
+            out["matched"].append("물건")
+            break
     if not out["item"]:
         mm = re.search(r"([가-힣]{2,8})(?:좀|을|를|이|가)?(?:보내|전달|갖다|가져|찾아|픽업|사다)", flat)
         if mm:
@@ -13484,6 +14022,8 @@ def parse_scan_text(text):
         _pl = piv[0]
         _mfs = list(re.finditer(r"(?:에서|부터)", _pl))
         _seg = _pl[_mfs[-1].end():] if _mfs else ""
+        _seg = re.split(r"(?:까지|으로|로(?!\s*\d))", _seg)[-1]
+        _seg = re.sub(r"^(?:좀|을|를|이|가|은|는)+", "", _seg).strip()
         _seg = re.sub(r"(?:좀|을|를|이|가|은|는)$", "", _seg).strip()
         _seg = re.sub(r"^\d+\s*학년\s*", "", _seg)
         if _mfs and 1 <= len(_seg) <= 30 and not re.search(r"(?:까지|으로|로)\s*[가-힣]", _seg[:8]):
@@ -13492,6 +14032,23 @@ def parse_scan_text(text):
                 out["item"] = _seg_item
                 if "물건" not in out["matched"]:
                     out["matched"].append("물건")
+
+    # v4.5.204 — 물건 앞 문맥(…까지·…번출구·아파트…) 잘라내기 + 시간·조사 조각 거부
+    if out["item"]:
+        _it = out["item"]
+        _was_dict = any(_it.replace(" ", "") == w.replace(" ", "") or _it == w for w in SCAN_ITEM_WORDS)
+        if not _was_dict:
+            _cut = re.sub(r"^.*(?:까지|으로|로(?!\s*\d)|에서|부터|여기서|저기서|번출구)", "", _it).strip()
+            if _cut:
+                _it = _cut
+            _it = re.sub(r"^(?:좀|을|를|은|는)+", "", _it).strip()
+        _it = re.sub(r"^(?:앞으로|뒤로|옆으로|으로|로)", "", _it).strip()
+        if (not _it) or re.fullmatch(r"(?:시까지|호로|여기서|저기서|\d+시|오전|오후|요일|까지|에서|부터|퀵|빨리|급하게|여기서커피\s?\d+\s?잔)", _it) or _it.endswith(("에서", "까지", "으로")) or len(_it) < 1:
+            out["item"] = ""
+            if "물건" in out["matched"]:
+                out["matched"].remove("물건")
+        else:
+            out["item"] = _it[:20]
 
     # 6) 차량 수평 · 도어픽
     if any(w in (flat + " " + out["item"]) for w in SCAN_VEHICLE_WORDS) or out["item"] in ("케이크", "꽃", "꽃다발"):
@@ -13503,7 +14060,7 @@ def parse_scan_text(text):
 
     # 7) 금액 — "4,500원" 우선, "5천원"도 읽고, 없으면 기준 추천(confirmed=False)
     price_found = False
-    # v4.5.203 P1 — 음수(-1000원)·0원 금액은 읽지 않고 거부합니다
+    # v4.5.204 P1 — 음수(-1000원)·0원 금액은 읽지 않고 거부합니다
     _bad_amt183 = _amount_invalid_kind(raw0_masked)
     if _bad_amt183:
         out["price_invalid"] = _bad_amt183
@@ -13532,7 +14089,7 @@ def parse_scan_text(text):
             try:
                 _mv182 = int(float(mm.group(1) or 1) * 10000)
                 if _mv182 > MAX_ERRAND_PRICE:
-                    # v4.5.203 P0-1 — 50만원 같은 물건값은 심부름비로 잡지 않습니다(이상치 경보)
+                    # v4.5.204 P0-1 — 50만원 같은 물건값은 심부름비로 잡지 않습니다(이상치 경보)
                     sentry_anomaly("scan_price_over_max", price=_mv182, text=raw0[:120])
                     out["price_over_max"] = _mv182
                     out["price_warning"] = f"심부름비는 최대 {MAX_ERRAND_PRICE:,}원까지예요. 금액을 다시 확인해 주세요."
@@ -13929,10 +14486,10 @@ SAMPLE_SCAN_TEXTS = {
 
 
 # ══════════════════════════════════════════════════════════════
-# v4.5.203 법무·온보딩·알림·탈퇴 파기
+# v4.5.204 법무·온보딩·알림·탈퇴 파기
 # ══════════════════════════════════════════════════════════════
 CHAT_RETENTION_DAYS = 180
-# v4.5.203 — 통신판매업 신고(2027-01-02 예정) 전까지 유료 결제 스위치 OFF(미신고 통신판매 3,000만 원 이하 벌금).
+# v4.5.204 — 통신판매업 신고(2027-01-02 예정) 전까지 유료 결제 스위치 OFF(미신고 통신판매 3,000만 원 이하 벌금).
 PAID_PAYMENTS_ENABLED = False
 # 제16조 과실 면책·배상 한도는 변호사 회신 전까지 현행 유지(임의 변경 금지).
 RUNNER_INSURANCE_NOTE = "유상운송보험(대인배상 무한 · 대물배상 2,000만 원 이상) 증권"
@@ -13960,7 +14517,7 @@ def _delete_upload_file(rel):
 
 
 def purge_old_chats(conn, now=None):
-    """v4.5.203 채팅 180일 자동 삭제 — 진행 중·분쟁·미수령·정산 보류 픽은 제외."""
+    """v4.5.204 채팅 180일 자동 삭제 — 진행 중·분쟁·미수령·정산 보류 픽은 제외."""
     now = int(now if now is not None else time.time())
     cut = now - CHAT_RETENTION_DAYS * 24 * 3600
     rows = conn.execute(
@@ -13979,7 +14536,7 @@ def purge_old_chats(conn, now=None):
 
 
 def _fire_call_watches(conn, cid, kind="reopened"):
-    """v4.5.203 진행 중 픽을 [알림 받기]한 제3자에게 취소·재오픈을 1회만 알립니다(앱 알림 기본 + 웹 푸시 허용 기기)."""
+    """v4.5.204 진행 중 픽을 [알림 받기]한 제3자에게 취소·재오픈을 1회만 알립니다(앱 알림 기본 + 웹 푸시 허용 기기)."""
     try:
         watchers = conn.execute("SELECT user_id FROM call_watches WHERE call_id = ?", (cid,)).fetchall()
         if not watchers:
@@ -14009,7 +14566,7 @@ def _fire_call_watches(conn, cid, kind="reopened"):
 
 
 def _runner_state(conn, uid):
-    """v4.5.203 픽러너 2단계 안전 확인 상태 — A(도보·대중교통·자전거) / B(오토바이·자가용 승용차)."""
+    """v4.5.204 픽러너 2단계 안전 확인 상태 — A(도보·대중교통·자전거) / B(오토바이·자가용 승용차)."""
     row = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
     d = dict(row) if row else {}
     link = _pay_link(conn, uid)
@@ -14059,7 +14616,7 @@ def runner_onboard_get():
 
 @app.post("/api/runner/onboard")
 def runner_onboard_post():
-    """v4.5.203 2단계 픽러너 온보딩 — 신분증 사진은 승인 직후 즉시 파기(보관하지 않음)."""
+    """v4.5.204 2단계 픽러너 온보딩 — 신분증 사진은 승인 직후 즉시 파기(보관하지 않음)."""
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     part = str(data.get("part") or "").strip()
@@ -14140,7 +14697,7 @@ def _hash_ref(uid):
     return "del_" + hashlib.sha256(("pickrun:" + str(uid)).encode("utf-8")).hexdigest()[:16]
 
 
-# ── v4.5.203 거래 알림과 광고성 알림 코드 분리(정보통신망법 제50조) ──
+# ── v4.5.204 거래 알림과 광고성 알림 코드 분리(정보통신망법 제50조) ──
 PUSH_KIND_TX = ("chat", "match", "depart", "arrive", "settle", "hold", "flash", "watch", "cond", "favfirst")
 PUSH_KIND_AD = ("marketing", "event", "promo")
 
@@ -14162,7 +14719,7 @@ def marketing_push_allowed(conn, uid, now=None):
 
 
 def push_ad_to_user(conn, uid, payload, now=None):
-    """v4.5.203 광고성 알림 전용 — (광고)·발신자·무료 수신거부 문구를 강제해 거래 알림과 분리합니다."""
+    """v4.5.204 광고성 알림 전용 — (광고)·발신자·무료 수신거부 문구를 강제해 거래 알림과 분리합니다."""
     if not marketing_push_allowed(conn, uid, now):
         return 0
     pl = dict(payload or {})
@@ -14174,7 +14731,7 @@ def push_ad_to_user(conn, uid, payload, now=None):
 
 
 def purge_account_data(conn, uid, now=None):
-    """v4.5.203 탈퇴 즉시 파기 — calls 주소·사진, chats, 출입·위치 정보를 지우고 법정 최소 필드만 분리 보존합니다."""
+    """v4.5.204 탈퇴 즉시 파기 — calls 주소·사진, chats, 출입·위치 정보를 지우고 법정 최소 필드만 분리 보존합니다."""
     now = int(now if now is not None else time.time())
     ref = _hash_ref(uid)
     stats = {"calls": 0, "chats": 0, "files": 0, "retention": 0}

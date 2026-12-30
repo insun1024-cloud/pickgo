@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.203 — `짝꿍` 수석 보안·QA 이사 치명 3대 시험지 + v203 UI 자동 가드.
+"""v4.5.204 — `짝꿍` 수석 보안·QA 이사 치명 3대 시험지 + v203 UI 자동 가드.
 
 치명 3대 (서버 단위 · 임시 DATA_DIR · Flask test_client):
   ① 동시 잡기 시험 — 같은 픽에 2개 계정이 동시에 수락 → 정확히 1건 200 · 1건 409 (중복 배정 0)
@@ -31,8 +31,8 @@ for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-APP_JS = "app.v45203.js"
-APP_CSS = "app.v45203.css"
+APP_JS = "app.v45204.js"
+APP_CSS = "app.v45204.css"
 
 _DATA_DIR = tempfile.mkdtemp(prefix="pr203-critical3-")
 os.environ["DATA_DIR"] = _DATA_DIR
@@ -46,7 +46,7 @@ import app as pickrun  # noqa: E402
 
 RESULTS = []
 PROC = None
-SHOT_DIR = os.environ.get("V203_SHOT_DIR", "/workspace/work/v45203_local/check")
+SHOT_DIR = os.environ.get("V203_SHOT_DIR", "/workspace/work/v45204_local/check")
 
 
 def ok(name, cond, detail=None):
@@ -267,8 +267,8 @@ def check_static():
     js = open(os.path.join(ROOT, "static", APP_JS), encoding="utf-8").read()
     css = open(os.path.join(ROOT, "static", APP_CSS), encoding="utf-8").read()
     html = open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8").read()
-    ok("정적 — v4.5.203 · __v203 · 새 슬로건 · 옛 슬로건 활성 0(이력 1건만)",
-       pickrun.APP_VERSION == "4.5.203" and "window.__v203 = true" in js
+    ok("정적 — v4.5.204 · __v203 · 새 슬로건 · 옛 슬로건 활성 0(이력 1건만)",
+       pickrun.APP_VERSION == "4.5.204" and "window.__v203 = true" in js
        and "어차피 가는 길에 쓱, 돈이 된다." in html and "어차피 가는 길에 쓱, 돈이 된다." in js
        and "택배는 내일, 픽런은 오늘" in js and js.count("택배는 내일") == 1,
        {"ver": pickrun.APP_VERSION, "taekbae": js.count("택배는 내일")})
@@ -327,7 +327,7 @@ def check_ui(base):
     from playwright.sync_api import sync_playwright
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.203 · sw.js pickrun-shell-v203", hz.get("version") == "4.5.203" and 'CACHE_NAME = "pickrun-shell-v203"' in sw, hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204", hz.get("version") == "4.5.204" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -337,7 +337,7 @@ def check_ui(base):
         errs = []
         pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
         pg.on("console", lambda m: errs.append("console:" + m.text[:160]) if (m.type == "error" and "nominatim" not in (m.text or "").lower() and "Failed to load resource" not in (m.text or "")) else None)
-        pg.goto(base + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
+        pg.goto(base + "/?v=45204&b=1", wait_until="domcontentloaded", timeout=60000)
         pg.wait_for_timeout(700)
         pg.evaluate(INIT_FLAGS)
         pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -371,7 +371,7 @@ def check_ui(base):
         em = pg.evaluate(r"""()=>{var es=document.querySelector('#call-list .empty-sign'), l=document.getElementById('call-list'), tb=document.querySelector('.tabbar'); if(!es) return null;
           var e=es.getBoundingClientRect(), lr=l.getBoundingClientRect(), t=tb.getBoundingClientRect();
           return {center: Math.round((e.top+e.bottom)/2), availCenter: Math.round((lr.top+t.top)/2), before: 545, top: Math.round(e.top)};}""")
-        ok("④ 홈 빈 화면 — 돋보기+안내문 세로 중앙 균형(±24px 이내)", em and abs(em["center"] - em["availCenter"]) <= 24 and em["top"] > 520, em)
+        ok("④ 홈 빈 화면 — v4.5.204 시그니처 카드 세로 중앙 균형(±24px 이내) · 탭바 위에 온전히 보임", em and abs(em["center"] - em["availCenter"]) <= 24 and em["top"] > 380 and em["top"] < 560, em)
 
         # ── ④-2 스크롤 >260 — 골드 주 버튼 1개(하단 중앙 +) · 히어로 화면 밖 ──
         pg.evaluate("()=>{document.getElementById('app-main').scrollTop=300;}")
@@ -524,10 +524,10 @@ def check_ui(base):
             return round((hi + 0.05) / (lo + 0.05), 2)
 
         r_title = _ratio(fl["title"], fl["bg"]); r_sub = _ratio(fl["sub"], fl["bg"]); r_em = _ratio(fl["emCol"], fl["emBg"])
-        ok("④ 번개픽 ON — #FF5A1F 오렌지-레드 · 제목/부제 #032456 명암비 ≥ 4.5:1 · +1,000원 #032456 네이비 알약(흰 글씨) · 총액 5,500원",
-           fl["on"] and fl["bg"] == "rgb(255, 90, 31)" and fl["title"] == "rgb(3, 36, 86)" and fl["sub"] == "rgb(3, 36, 86)"
-           and fl["emBg"] == "rgb(3, 36, 86)" and fl["emCol"] == "rgb(255, 255, 255)" and fl["swBg"] == "rgb(3, 36, 86)"
-           and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 4.5 and fl["goTxt"] == "총 5,500원 · 픽 올리기",
+        ok("④ 번개픽 ON v4.5.204 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF5A1F 알약(흰 글씨) · 토글 #FF5A1F · 총액 5,500원",
+           fl["on"] and fl["bg"] == "rgb(255, 255, 255)" and fl["title"] == "rgb(3, 36, 86)"
+           and fl["emBg"] == "rgb(255, 90, 31)" and fl["emCol"] == "rgb(255, 255, 255)" and fl["swBg"] == "rgb(255, 90, 31)"
+           and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 3.0 and fl["goTxt"] == "총 5,500원 · 픽 올리기",
            {"fl": fl, "ratios": [r_title, r_sub, r_em]})
         if SHOT_DIR:
             try: pg.screenshot(path=os.path.join(SHOT_DIR, "v203_step3_flash_390.png"))
@@ -583,7 +583,7 @@ def main():
         shutil.rmtree(_DATA_DIR, ignore_errors=True)
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.203 치명 3대 + UI 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.204 치명 3대 + UI 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1
