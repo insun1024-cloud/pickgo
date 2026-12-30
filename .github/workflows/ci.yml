@@ -1,11 +1,5 @@
-# 픽런(PickRun) 무료($0) 자동 차단막 — GitHub Actions
-# main에 올리거나 PR을 열 때마다: 의존성 설치 → 정적 가드 → 카피 린트 → 불변식 → Sentry 마스킹 → 금액 가드 → smoke_test 전체 실행
-# 1건이라도 실패하면 빨간 X로 표시되어 배포 전에 잡습니다. (공개 저장소 표준 러너 = 무료 · 보통 1~3분)
-# 화면·디자인·기능·버전(4.5.199)은 건드리지 않고 CI 설정만 연결합니다.
-#
-# 제외한 골든 테스트(이유):
-#   - tools/test_pricing_golden.py · tools/test_ocr_golden.py: Playwright 크로미움 브라우저와 저장소 밖 OCR 샘플 사진(/workspace/work/addr_chat_samples)이 필요해
-#     키 없는 CI(Ubuntu)에서는 100% PASS가 보장되지 않으므로 로컬 preflight에서 계속 실행합니다.
+# 픽런 무료($0) 자동 차단막 — main push·PR마다 문법·정적가드·카피·불변식·Sentry·금액·smoke_test
+# 실행 Python 은 3.12 (smoke_test.py f-string 이 3.12 문법) · 3.11 도 함께 설치 · 골든 2종(pricing·ocr)은 Playwright·샘플 필요로 제외
 name: CI · 자동 차단막
 
 on:
@@ -22,42 +16,41 @@ concurrency:
 
 jobs:
   guard:
-    name: 자동 차단막 (키 없는 Ubuntu · 무료)
+    name: 자동 차단막 (무료)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       SENTRY_DSN: ""
       CLARITY_PROJECT_ID: ""
     steps:
-      - name: 저장소 가져오기
-        uses: actions/checkout@v4
-
-      - name: Python 3.12 준비 (pip 캐시)
+      - uses: actions/checkout@v4
+      - name: Python 3.11 준비 (pip 캐시)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Python 3.12 준비 (실제 검사용)
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements.txt
-
-      - name: 의존성 설치 (requirements.txt + pillow)
+      - name: 의존성 설치
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pillow
-
-      - name: 1) 정적 금지 패턴 스캐너 (test_static_guards)
+      - name: py_compile
+        run: python -m py_compile app.py smoke_test.py
+      - name: JS 문법 검사
+        run: node --check static/app.v45199.js
+      - name: 1) 정적 가드
         run: python3 tools/test_static_guards.py
-
-      - name: 2) 카피 린트 (test_copy_lint)
+      - name: 2) 카피 린트
         run: python3 tools/test_copy_lint.py
-
-      - name: 3) 돈·보안 불변식 (test_invariants)
+      - name: 3) 불변식
         run: python3 tools/test_invariants.py
-
-      - name: 4) Sentry 개인정보 마스킹 (test_sentry_scrub_198)
+      - name: 4) Sentry 마스킹
         run: python3 tools/test_sentry_scrub_198.py
-
-      - name: 5) 금액·로직 가드 (test_pricing_guards_198)
+      - name: 5) 금액 가드
         run: python3 tools/test_pricing_guards_198.py
-
-      - name: 6) 배포 패키지 스모크 (smoke_test)
-        run: python3 smoke_test.py
+      - name: 6) 스모크
+        run: python smoke_test.py
