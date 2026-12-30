@@ -86,7 +86,7 @@ def Numberish(v):
 
 def check(name, cond, detail=""):
     mark = "PASS" if cond else "FAIL"
-    print(f"[{mark}] {name}" + (f" — {detail}" if detail else ""))
+    print(f"[{mark}] {name}" + (f" — {detail}" if detail else ""), flush=True)
     if not cond:
         failures.append(name)
 
@@ -5909,6 +5909,8 @@ def client_checks():
                 if fn in ("app.v45202.css", "app.v45202.js"):
                     continue  # v4.5.159 — 템플릿에서 나눠진 앱 코드(로고·아이콘 SVG 아님)
                 fp = os.path.join(root, fn)
+                if os.path.islink(fp):
+                    continue  # v4.5.202 — app.v45199.js 는 app.v45202.js 심볼릭 링크(같은 파일 중복 검사 제외)
                 try:
                     txt = open(fp, encoding="utf-8", errors="ignore").read()
                 except OSError:
