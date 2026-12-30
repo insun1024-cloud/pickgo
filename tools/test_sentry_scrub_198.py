@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.199 P0 보안 — Sentry before_send / before_breadcrumb / anomaly 마스킹 영구 회귀 테스트.
+"""v4.5.200 P0 보안 — Sentry before_send / before_breadcrumb / anomaly 마스킹 영구 회귀 테스트.
 
 실행: SENTRY_DSN="" python3 tools/test_sentry_scrub_198.py
 외부 Sentry 로 전송하지 않습니다. 실제 init 인자와 스크러버 결과를 로컬에서만 검증합니다.
@@ -63,7 +63,7 @@ def main():
     event = {
         "event_id": "abc123",
         "level": "error",
-        "release": "pickrun@4.5.199",
+        "release": "pickrun@4.5.200",
         "message": "failed delivery to " + raw["detail"] + " / " + raw["phone_dash"],
         "exception": {"values": [{"type": "ValueError", "value": "gate " + raw["gate"] + " acct " + raw["bank"],
                                   "stacktrace": {"frames": [

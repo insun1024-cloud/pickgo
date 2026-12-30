@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.199 [엣지 스와이프 뒤로가기 검증] — iOS 감각 왼쪽 끝 24px 스와이프.
+"""v4.5.200 [엣지 스와이프 뒤로가기 검증] — iOS 감각 왼쪽 끝 24px 스와이프.
 
 검사 항목(사용자 요청 2026-12-30):
   A) 왼쪽 끝 24px 이내에서만 잠금(제스처 락) — 24px 밖(x=100)에서는 절대 안 잡힘
@@ -119,7 +119,7 @@ def main():
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     if not base:
         proc, base = start_server()
-    print("v4.5.199 엣지 스와이프 뒤로가기 검증 — base=%s" % base, flush=True)
+    print("v4.5.200 엣지 스와이프 뒤로가기 검증 — base=%s" % base, flush=True)
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(headless=True, args=["--no-sandbox"])
@@ -217,7 +217,7 @@ def main():
             except Exception:
                 proc.kill()
     bad = [r for r in RESULTS if not r[1]]
-    print("v4.5.199 엣지 스와이프 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.200 엣지 스와이프 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     return 0 if not bad else 1
 
 

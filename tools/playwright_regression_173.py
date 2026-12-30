@@ -264,6 +264,7 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
             vh: window.innerHeight, vw: window.innerWidth,
             sheetBottom: r(sh) && r(sh).bottom, sheetTop: r(sh) && r(sh).top,
             go: r(go), goBg: cs(go, 'backgroundColor'), goColor: cs(go, 'color'), goFw: cs(go, 'fontWeight'),
+            goAria: go ? go.getAttribute('aria-disabled') : null, goOff: !!(go && go.classList.contains('off')),
             goInFoot: !!(go && go.closest('.gp172-foot')), bodyHasGo: !!body.querySelector('#gp68-go'),
             footBottom: r(document.querySelector('.gp172-foot')) && r(document.querySelector('.gp172-foot')).bottom,
             scrollTop: body.scrollTop, steps,
@@ -284,9 +285,10 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
            gp["goInFoot"] and (not gp["bodyHasGo"]) and gp["scrollTop"] == 0
            and gp["go"] is not None and gp["go"]["bottom"] <= gp["vh"] and gp["go"]["top"] >= 0,
            {"go": gp["go"], "vh": gp["vh"], "scrollTop": gp["scrollTop"]})
-        ok("[%s] [P0-7] 최종 CTA 1개만 시그니처 노랑 #FEBC0B + #191F28 굵은 글씨" % tag,
-           gp["goBg"] == "rgb(254, 188, 11)" and gp["goColor"] == "rgb(25, 31, 40)" and int(gp["goFw"] or 0) >= 700,
-           {"bg": gp["goBg"], "color": gp["goColor"], "fw": gp["goFw"], "cta": gp["cta"]})
+        ok("[%s] [v4.5.200] 기프트픽 빈 상태 — 최종 CTA 1개 · 필수 항목 비어 .off(회색 #E5E8EB · aria-disabled=true · 노란 활성 아님) · 문구는 총액 유지" % tag,
+           gp["goBg"] == "rgb(229, 232, 235)" and gp["goColor"] == "rgb(139, 149, 161)" and int(gp["goFw"] or 0) >= 700
+           and gp["goAria"] == "true" and gp["goOff"],
+           {"bg": gp["goBg"], "color": gp["goColor"], "fw": gp["goFw"], "cta": gp["cta"], "aria": gp["goAria"]})
         # v4.5.183 기프트픽 리디자인 — 3장 흰 카드 · 시트 바탕 #F2F4F6 · 선택 칩 차콜/흰글씨 · 쿠폰 #FFFBEB 틴트
         ok("[%s] [v195] 기프트픽 3장 흰 카드(#FFFFFF) + 흰 바탕 시트(100점 순백)" % tag,
            len(gp["cards"]) == 3 and all(c["bg"] == "rgb(255, 255, 255)" for c in gp["cards"])
@@ -300,7 +302,7 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         ok("[%s] [v195] 쿠폰·바코드 정보 = 흰 카드 + 1px #E5E9F0 테두리 · #191F28 선 아이콘 · 옆에 연네이비 '비공개' 배지 1개" % tag,
            gp["crowBg"] in ("rgb(255, 255, 255)", "rgb(255, 251, 235)") and gp["thumbColor"] == "rgb(25, 31, 40)",
            {"rowBg": gp["crowBg"], "thumbBg": gp["thumbBg"], "color": gp["thumbColor"]})
-        # v4.5.199 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 받는 분 닉네임 칸 삭제 · 제목 '쿠폰·받는 분 정보' · 이름+주소 2칸
+        # v4.5.200 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 받는 분 닉네임 칸 삭제 · 제목 '쿠폰·받는 분 정보' · 이름+주소 2칸
         ok("[%s] [v197] 기프트픽 카드 ② — 쿠폰 종류 4칩 삭제 · 받는 분 닉네임 칸 삭제 · 제목 '쿠폰·받는 분 정보' · 이름+주소 2칸" % tag,
            gp["card2Chips"] == 0 and gp["card2Title"] == "쿠폰·받는 분 정보"
            and gp["card2Inputs"] == ["gp68-name", "gp68-addr-btn"],
