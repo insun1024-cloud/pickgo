@@ -2,3 +2,11 @@
 __pycache__/
 *.pyc
 static/uploads/*
+
+# 보안 — SQLite DB 파일(개인정보·주소·전화번호 포함)은 git에 올리지 않습니다
+pickgo.db
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
