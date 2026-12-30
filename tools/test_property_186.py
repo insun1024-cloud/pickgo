@@ -18,7 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-JS_PATH = os.path.join(ROOT, "static", "app.v45202.js")
+JS_PATH = os.path.join(ROOT, "static", "app.v45203.js")
 HTML_PATH = os.path.join(ROOT, "templates", "index.html")
 POLICY_PATH = os.path.join(ROOT, "config", "policy.json")
 TERMS_PATH = os.path.join(ROOT, "terms.md")
@@ -192,7 +192,7 @@ function clamp186(textRaw) {
           props_ok and src_ok, {"props": props_ok, "src": src_ok})
     check("v4.5.192 정렬 폭 고정 속성 — 4개 라벨 폭 최대값을 --v188-sortw 로 고정(정렬이 바뀌어도 옆 '가는 길만' 이동 0px) · 라벨 4종 정확",
           "function v188MeasureSort()" in js and 'var labels = ["내 길 가까운순", "금액 높은순", "최신순", "가벼운순"];' in js
-          and "width: var(--v188-sortw, auto) !important;" in open(os.path.join(ROOT, "static", "app.v45202.css"), encoding="utf-8").read()
+          and "width: var(--v188-sortw, auto) !important;" in open(os.path.join(ROOT, "static", "app.v45203.css"), encoding="utf-8").read()
           and 'data-sort="near"' in html and 'data-sort="light"' in html)
     s589 = js.split("window.v589StartScan = function () {")[1][:700] if "window.v589StartScan = function () {" in js else ""
     s180 = js.split("window.v180OpenCapture = function () {")[1][:420] if "window.v180OpenCapture = function () {" in js else ""

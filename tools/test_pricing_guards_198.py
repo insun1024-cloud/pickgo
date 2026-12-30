@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v4.5.202 P0 금액·로직 가드 회귀 테스트.
+"""v4.5.203 P0 금액·로직 가드 회귀 테스트.
 
 1) 최소 심부름비 미달(0원·거리 최소 미달) 서버 400 차단
 2) 번개픽(+1,000원)과 출퇴근·예약 500원 할인 동시 선택 서버 400 차단
@@ -84,7 +84,7 @@ r = c.post("/api/calls", json=payload(price=999999))
 ok("서버 상한 초과(999,999) → 400", r.status_code == 400, f"{r.status_code}")
 
 # 클라이언트 가드 존재 확인 (소스 레벨 + 실제 동작은 Playwright 검증)
-js = open(os.path.join(HERE, "static", "app.v45202.js"), encoding="utf-8").read()
+js = open(os.path.join(HERE, "static", "app.v45203.js"), encoding="utf-8").read()
 ok("클라: 기프트픽 소수점 거절 · 정수 범위 · 합계/버튼 동기 함수 존재",
    "숫자만 입력해 주세요 · 소수점·음수는 넣을 수 없어요" in js
    and "function gpFeeValidQ(n)" in js and "function gpSyncQ()" in js

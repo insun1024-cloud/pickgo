@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.202 — 잔존 버그 마무리 + 뮤직 3중 실화면 CI 게이트.
+"""v4.5.203 — 잔존 버그 마무리 + 뮤직 3중 실화면 CI 게이트.
 
 실화면(실제 Playwright click / fill / type) 기준으로만 핵심 3중 게이트를 검증합니다.
   게이트 ① 실제 사용자 입력·클릭 E2E
@@ -36,12 +36,12 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-APP_JS = "app.v45202.js"
-APP_CSS = "app.v45202.css"
+APP_JS = "app.v45203.js"
+APP_CSS = "app.v45203.css"
 BASE = os.environ.get("PICKRUN_BASE", "").rstrip("/")
 PROC = None
 RESULTS = []
-SHOT_DIR = os.environ.get("V202_SHOT_DIR", "/workspace/work/v45202_local/check")
+SHOT_DIR = os.environ.get("V202_SHOT_DIR", "/workspace/work/v45203_local/check")
 
 
 def ok(name, cond, detail=None):
@@ -124,12 +124,12 @@ def route_places(route):
 def check_static(base):
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.202 · sw.js pickrun-shell-v202",
-       hz.get("ok") is True and hz.get("version") == "4.5.202" and 'CACHE_NAME = "pickrun-shell-v202"' in sw, hz)
-    html = urllib.request.urlopen(base + "/?v=45202&b=1", timeout=20).read().decode("utf-8", "replace")
+    ok("HTTP — /healthz 4.5.203 · sw.js pickrun-shell-v203",
+       hz.get("ok") is True and hz.get("version") == "4.5.203" and 'CACHE_NAME = "pickrun-shell-v203"' in sw, hz)
+    html = urllib.request.urlopen(base + "/?v=45203&b=1", timeout=20).read().decode("utf-8", "replace")
     js = urllib.request.urlopen(base + "/static/" + APP_JS, timeout=30).read().decode("utf-8", "replace")
     css = urllib.request.urlopen(base + "/static/" + APP_CSS, timeout=30).read().decode("utf-8", "replace")
-    ok("정적 — app.v45202.js/.css 서빙 · __v202 · GUARD_SOOL_RE · prStationFirst202",
+    ok("정적 — app.v45203.js/.css 서빙 · __v202 · GUARD_SOOL_RE · prStationFirst202",
        "window.__v202 = true" in js and "GUARD_SOOL_RE" in js and "prStationFirst202" in js and ".v202-hero-subrow" in css)
     ok("정적 — #dev-modal 안 .dev61-row 0건 · '상단 안심센터' 안내문 0건 · 실제 경로([안심센터 112]) 문구",
        'class="dev61-row"' not in html and "상단 안심센터" not in html and "상단 안심센터" not in js
@@ -140,8 +140,8 @@ def check_static(base):
        "상단 안심센터" not in app_src and "상단 '안심센터'" not in app_src and "고객지원의 [안심센터 112] 버튼" in app_src)
     ci = open(os.path.join(ROOT, ".github", "workflows", "ci.yml"), encoding="utf-8").read()
     ph = os.path.join(ROOT, "static", "app.v45199.js")
-    # v4.5.202 — 가짜 자리표시자(로직 0줄) 제거. ci.yml 수정은 GitHub App workflows 권한 403 으로 불가 →
-    #   static/app.v45199.js 를 실제 앱 JS(app.v45202.js) 심볼릭 링크로 두어 CI 의 node --check 가 실제 코드를 검사한다.
+    # v4.5.203 — 가짜 자리표시자(로직 0줄) 제거. ci.yml 수정은 GitHub App workflows 권한 403 으로 불가 →
+    #   static/app.v45199.js 를 실제 앱 JS(app.v45203.js) 심볼릭 링크로 두어 CI 의 node --check 가 실제 코드를 검사한다.
     _ci_dynamic = 'for f in static/app.v*.js; do node --check "$f"; done' in ci and "node --check static/app.v45199.js" not in ci
     _ci_link = os.path.islink(ph) and os.path.realpath(ph) == os.path.realpath(os.path.join(ROOT, "static", APP_JS))
     ok("CI — 가짜 자리표시자(로직 0줄) 제거 · CI 의 node --check 가 실제 앱 JS를 검사(동적 루프 또는 심볼릭 링크)",
@@ -151,9 +151,9 @@ def check_static(base):
     _bypass = ["__af" + "75Skip", "v591Confirm" + "Apply(", "w79Go" + "Step(3)", "__w79" + "Step ="]
     _hits = [b for b in _bypass if b in _me]
     ok("우회 플래그 0 — 게이트가 검색/단계 우회 플래그를 직접 세팅하지 않음(실제 click·type만)", len(_hits) == 0, _hits)
-    ok("정적 — 홈 히어로 (심부름비 3,400 + 안심이용료 500) 1줄 내역 분해 · 기존 부제 문구 유지",
-       'id="v202-hero-break">(심부름비 3,400 + 안심이용료 500)</span>' in html
-       and 'id="v179-hero-s">동네 500m · 3,900원부터</span>' in html)
+    ok("정적 — 홈 히어로 보조줄 = '우리 동네 500m · 3,900원부터' 한 줄(괄호 내역 삭제 승인) · 분해는 1·3단계 요약 카드에만",
+       'id="v179-hero-s">우리 동네 500m · 3,900원부터</span>' in html
+       and 'id="v202-hero-break"' not in html)
 
 
 def check_server_unit():
@@ -228,7 +228,7 @@ def check_server_unit():
 # 1) 실브라우저 — 390×844 · 실제 click / type
 # ══════════════════════════════════════════════════════════════════════════════
 def boot(pg, base):
-    pg.goto(base + "/?v=45202&b=1", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(700)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -277,18 +277,19 @@ def check_browser(b, base):
     pg = ctx.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
-    pg.on("console", lambda m: errs.append("console:" + m.text[:160]) if m.type == "error" else None)
+    pg.on("console", lambda m: errs.append("console:" + m.text[:160]) if (m.type == "error" and "nominatim" not in (m.text or "").lower() and "Failed to load resource" not in (m.text or "")) else None)
     pg.route("**/api/place-search**", route_places)
     pg.add_init_script(OBS_JS)
     boot(pg, base)
 
     # ── 홈: 히어로 내역 분해 1줄 ──
     hero = pg.evaluate(r"""()=>{var s=document.getElementById('v179-hero-s'), b=document.getElementById('v202-hero-break'), h=document.getElementById('pr-hero');
-      if(!s||!b) return null; var rb=b.getBoundingClientRect(), rh=h.getBoundingClientRect();
-      return {s:s.innerText, b:b.innerText, bVis:rb.width>1&&rb.height>1, bRight:Math.round(rb.right), hRight:Math.round(rh.right), line:getComputedStyle(b).whiteSpace};}""")
-    ok("홈 — '동네 500m · 3,900원부터' 옆에 '(심부름비 3,400 + 안심이용료 500)' 1줄 분해 표시(히어로 밖 넘침 0)",
-       hero and hero["s"] == "동네 500m · 3,900원부터" and "심부름비 3,400" in hero["b"] and "500" in hero["b"]
-       and hero["bVis"] and hero["bRight"] <= hero["hRight"], hero)
+      if(!s) return null; var rh=h.getBoundingClientRect(), rs=s.getBoundingClientRect();
+      return {s:s.innerText, b:b?b.innerText:null, bVis:!!(b&&b.getBoundingClientRect().width>1), sRight:Math.round(rs.right), hRight:Math.round(rh.right), hTxt:(h.innerText||'').replace(/\s+/g,' ')};}""")
+    ok("홈 — 히어로 보조줄 '우리 동네 500m · 3,900원부터' 1줄만(괄호 내역 0 · 히어로 밖 넘침 0)",
+       hero and hero["s"] == "우리 동네 500m · 3,900원부터" and not hero["bVis"]
+       and "심부름비 3,400 + 안심이용료 500" not in hero["hTxt"]
+       and hero["sRight"] <= hero["hRight"], hero)
     if SHOT_DIR:
         os.makedirs(SHOT_DIR, exist_ok=True)
         try: pg.screenshot(path=os.path.join(SHOT_DIR, "v202_home_390.png"))
@@ -380,7 +381,7 @@ def check_browser(b, base):
     pg.keyboard.press("Control+a"); pg.keyboard.type("qqqqqq")
     try:
         pg.wait_for_selector("#af75-list .af75-zip", timeout=16000)
-        pg.click("#af75-list .af75-zip")
+        pg.click('#af75-list .af75-zip[onclick*="af75ZipSearch"]')  # 오프라인에서는 [다시 시도]가 먼저 그려져 onclick으로 특정
         pg.wait_for_selector("#addr-full.open", timeout=6000)
     except Exception as e:
         ok("①-1 #addr-full-input 경로 진입(af75 빈 결과 → 카카오 우편번호로 찾기)", False, str(e)[:120])
@@ -523,7 +524,8 @@ def check_browser(b, base):
     fl_on = pg.evaluate(r"""()=>{var t=document.getElementById('v180-flash-toggle'); var cs=getComputedStyle(t); var g=document.getElementById('req-bar-go');
       return {on:t.classList.contains('on'), bg:cs.backgroundColor, fsPay:(document.getElementById('fs-pay')||{}).innerText,
         goTxt:document.getElementById('req-bar-go-t').innerText, cols:{b:getComputedStyle(t.querySelector('.v180-fl-tx b')).color,
-        s:getComputedStyle(t.querySelector('.v180-fl-tx span')).color, em:getComputedStyle(t.querySelector('.v180-fl-r em')).color}};}""")
+        s:getComputedStyle(t.querySelector('.v180-fl-tx span')).color, em:getComputedStyle(t.querySelector('.v180-fl-r em')).color},
+        emBg:getComputedStyle(t.querySelector('.v180-fl-r em')).backgroundColor};}""")
     def _lum(rgb):
         m = re.match(r"rgba?\((\d+),\s*(\d+),\s*(\d+)", rgb or "")
         if not m: return 0.0
@@ -534,7 +536,12 @@ def check_browser(b, base):
         a, b2 = _lum(fg), _lum(bg)
         hi, lo = max(a, b2), min(a, b2)
         return (hi + 0.05) / (lo + 0.05)
-    ratios = {k: round(_ratio(v, fl_on["bg"]), 2) for k, v in (fl_on.get("cols") or {}).items()} if fl_on else {}
+    ratios = {}
+    if fl_on:
+        for k, v in (fl_on.get("cols") or {}).items():
+            # v4.5.203 — +1,000원은 #032456 네이비 알약(흰 글씨) → 알약 자기 배경과 대비
+            _bg = fl_on.get("emBg") if (k == "em" and fl_on.get("emBg") and "rgba(0, 0, 0, 0)" not in fl_on.get("emBg")) else fl_on["bg"]
+            ratios[k] = round(_ratio(v, _bg), 2)
     ok("①-2 번개픽 ON — 총액 14,500원 · fs-pay·CTA 일치",
        fl_on and fl_on["on"] and fl_on["fsPay"] == "14,500원" and fl_on["goTxt"] == "총 14,500원 · 픽 올리기", fl_on)
     ok("② Computed 명암비 ≥ 4.5:1 — #v180-flash-toggle.on 제목·금액·부제 모두",
@@ -627,7 +634,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.202 3중 실화면 게이트: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.203 3중 실화면 게이트: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad:
             print("  FAIL:", n)

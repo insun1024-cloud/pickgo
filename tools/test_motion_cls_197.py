@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.202 [실기기 버그 제로 · 영구 모션/iOS 가드] Playwright 검증.
+"""v4.5.203 [실기기 버그 제로 · 영구 모션/iOS 가드] Playwright 검증.
 
 영구 가드 7종:
   1) P0 — 앱을 열고 스크롤·5초 대기해도 초안 때문에 #tab-request 로 자동 이동·새로고침 0
@@ -140,7 +140,7 @@ def main():
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     if not base:
         proc, base = start_server()
-    print("v4.5.202 실기기 버그 제로 · 모션/iOS 영구 가드 검증 — base=%s" % base, flush=True)
+    print("v4.5.203 실기기 버그 제로 · 모션/iOS 영구 가드 검증 — base=%s" % base, flush=True)
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(headless=True, args=["--no-sandbox"])

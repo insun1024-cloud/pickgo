@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.202 실브라우저 UI 가드 — 2차 QA에서 발견된 P0/P1 회귀 방지.
+"""v4.5.203 실브라우저 UI 가드 — 2차 QA에서 발견된 P0/P1 회귀 방지.
 
 1) 설정 시트를 5번 열고 닫아도 '친구 초대' 카드는 정확히 1개 · .sheet-body 자식/높이 안정
 2) 홈을 끝까지 스크롤한 뒤 '이용·요금·안전 안내' 진입 → 메인 스크롤 0 · H1/뒤로가기 헤더 아래 노출
@@ -70,7 +70,7 @@ def main():
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)[:160]))
-            pg.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded")
+            pg.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded")
             pg.wait_for_timeout(1200)
             pg.evaluate("""()=>{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');}""")
             pg.reload(wait_until="networkidle")
@@ -102,7 +102,7 @@ def main():
             # 3) 데스크톱 1920 프레임
             ctx2 = b.new_context(viewport={"width": 1920, "height": 945}, locale="ko-KR")
             pg2 = ctx2.new_page()
-            pg2.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded"); pg2.wait_for_timeout(1000)
+            pg2.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded"); pg2.wait_for_timeout(1000)
             pg2.evaluate("""()=>{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');}""")
             pg2.reload(wait_until="networkidle"); pg2.wait_for_timeout(700)
             pg2.evaluate("openGiftpick()"); pg2.wait_for_timeout(250)
@@ -138,7 +138,7 @@ def main():
                 pg.wait_for_timeout(60)
                 gres.append((val, pg.evaluate("""()=>{let g=document.getElementById('gp68-go'),f=document.getElementById('v195f-gp-fee'),i=document.getElementById('v197-gp-fee');return {dis:g.disabled,go:g.textContent,tot:f.textContent,iv:i.value};}""")))
             gdict = dict(gres)
-            # v4.5.202 P1-4 — 999,999 는 오류 차단 대신 100,000원으로 자동 보정(clamp) · 총 100,500원
+            # v4.5.203 P1-4 — 999,999 는 오류 차단 대신 100,000원으로 자동 보정(clamp) · 총 100,500원
             ok("기프트픽 직접 금액 — 3900.5/0/1,000 거절 · 999,999→100,000 자동 보정(총 100,500원) · 3,900 허용(4,400원 동기)",
                gdict["3900.5"]["dis"] and gdict["0"]["dis"] and gdict["1000"]["dis"]
                and gdict["999999"]["dis"] is False and gdict["999999"]["iv"] == "100,000"
@@ -180,7 +180,7 @@ def main():
             except Exception: PROC.kill()
 
     bad = [r for r in RESULTS if not r[1]]
-    print("v4.5.202 UI 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.203 UI 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     return 0 if not bad else 1
 
 

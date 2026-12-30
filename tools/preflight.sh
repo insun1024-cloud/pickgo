@@ -148,6 +148,7 @@ else
   run_step "test_v200_4fixes"       "$PY" tools/test_v200_4fixes.py
   run_step "test_v201_backlog"      "$PY" tools/test_v201_backlog.py
   run_step "test_v202_guards"       "$PY" tools/test_v202_guards.py
+  run_step "test_critical3_203"     "$PY" tools/test_critical3_203.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi

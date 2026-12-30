@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.202 백로그 6건 + 실기기 1209·1211·1212~1214·1215·1217 실브라우저·서버 검증.
+"""v4.5.203 백로그 6건 + 실기기 1209·1211·1212~1214·1215·1217 실브라우저·서버 검증.
 
 1) 카카오 로컬 API(무료) 우선 역지오코딩 — 한국 건물명 + 도로명 직결 / 해외 Nominatim 폴백은 최후순위 + 한국어 정제('Wee 28828' 영구 퇴출)
 2) 사업자 정보 1줄 통합 — [사업자 정보 ›] 1개 · 공정위 사업자정보확인은 상세 시트 안
@@ -32,7 +32,7 @@ ROOT = os.path.dirname(HERE)
 BASE = os.environ.get("PICKRUN_BASE", "").rstrip("/")
 PROC = None
 RESULTS = []
-SHOT_DIR = os.environ.get("V201_SHOT_DIR", "/workspace/work/v45202_local")
+SHOT_DIR = os.environ.get("V201_SHOT_DIR", "/workspace/work/v45203_local")
 
 
 def ok(name, cond, detail=None):
@@ -169,7 +169,7 @@ def check_server_revgeo():
            and "dapi.kakao.com/v2/local/geo/coord2address.json" in app_src
            and "dapi.kakao.com/v2/local/search/keyword.json" in app_src
            and "KAKAO_REST_API_KEY" in app_src)
-        js_src = open(os.path.join(ROOT, "static", "app.v45202.js"), encoding="utf-8").read()
+        js_src = open(os.path.join(ROOT, "static", "app.v45203.js"), encoding="utf-8").read()
         ok("REV-7 JS — hereAddr·af75RevGeo 모두 서버(카카오 REST) 우선 → Kakao JS → Nominatim(한국어 정제) 최후순위",
            'var kakaoJs = function () {' in js_src and 'if (d && d.ok && (d.label || d.precise))' in js_src
            and 'if (!full || !/[가-힣]/.test(full)) { fin(null); return; }' in js_src)
@@ -192,7 +192,7 @@ def check_browser(b):
     errs = []
     pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
     pg.on("console", lambda m: errs.append("console:" + m.text[:160]) if m.type == "error" else None)
-    pg.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(700)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -200,9 +200,9 @@ def check_browser(b):
 
     # ── HTTP/버전 ──
     hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-    ok("HTTP — /healthz 4.5.202 · sw.js pickrun-shell-v202",
-       hz.get("ok") is True and hz.get("version") == "4.5.202"
-       and 'CACHE_NAME = "pickrun-shell-v202"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
+    ok("HTTP — /healthz 4.5.203 · sw.js pickrun-shell-v203",
+       hz.get("ok") is True and hz.get("version") == "4.5.203"
+       and 'CACHE_NAME = "pickrun-shell-v203"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
 
     # ── ③ 사업자 정보 1줄 통합 ──
     pg.evaluate("()=>{ try{ switchTab('mypickgo'); }catch(e){} }")
@@ -322,7 +322,7 @@ def check_browser(b):
        {"near": mn["sheetH"], "route": mr["sheetH"], "hs": sorted(set(sw1["h"])) if sw1 else None, "mt": sorted(set(sw1["mt"])) if sw1 else None})
     ok("⑥-1212~1214 [가는 길 픽] 선택 탭도 미드나잇 네이비 · [경로 넣기] 골드는 그대로(기존 디자인 미훼손)",
        mr and mr["tabBg"] == "rgb(3, 36, 86)" and mr["tabColor"] == "rgb(255, 255, 255)" and mr["goBg"] == "rgb(254, 188, 11)", mr)
-    css_txt = urllib.request.urlopen(BASE + "/static/app.v45202.css", timeout=20).read().decode("utf-8", "replace")
+    css_txt = urllib.request.urlopen(BASE + "/static/app.v45203.css", timeout=20).read().decode("utf-8", "replace")
     ok("⑥-1212~1214 CSS — [주변 전체 보기] 포함 .map-radius-empty 버튼 미드나잇 네이비(#032456) 통일 규칙 존재",
        'body #tab-map .map-radius-empty:not(.v199-route-noroute) button:not([onclick="widenBoundary()"]){background:#032456!important' in css_txt, None)
     # 1211 지도 토스트 — 밝은 흰색 알약
@@ -348,7 +348,7 @@ def check_browser(b):
     ok("⑦-1215 하단 5탭 — 알약(indicator)·탭 버튼 transition 모두 0.26s cubic-bezier(0.34, 1.28, 0.64, 1) 단일 커브",
        tb and tb["pill"].count("cubic-bezier(0.34, 1.28, 0.64, 1)") >= 2 and "0.26s" in tb["pill"]
        and "cubic-bezier(0.34, 1.28, 0.64, 1)" in tb["btn"] and "0.26s" in tb["btn"], tb)
-    js_txt = urllib.request.urlopen(BASE + "/static/app.v45202.js", timeout=20).read().decode("utf-8", "replace")
+    js_txt = urllib.request.urlopen(BASE + "/static/app.v45203.js", timeout=20).read().decode("utf-8", "replace")
     ok("⑦-1215 JS SLIDE_MS = 260 · CSS prPageSlideUp 0.26s 단일 커브 · 하단 5탭 디자인/배치 규칙 무변경",
        "var SLIDE_MS = 260;" in js_txt and "animation:prPageSlideUp 0.26s cubic-bezier(0.34,1.28,0.64,1) both!important" in css_txt)
 
@@ -394,7 +394,7 @@ def check_splash(b):
     # 오프닝: 보이는 '건너뛰기' 글씨 0 · 1.5s P 애니메이션 그대로 · 아무 데나 탭 즉시 닫힘
     ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR")
     pg = ctx.new_page()
-    pg.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
     t0 = time.time(); samples = []
     for _ in range(34):
         s = pg.evaluate(r"""()=>{var s=document.getElementById('splash'); if(!s) return {gone:true};
@@ -424,7 +424,7 @@ def check_splash(b):
     # 아무 데나 탭 → 즉시 닫힘
     ctx2 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True, has_touch=True, locale="ko-KR")
     pg2 = ctx2.new_page()
-    pg2.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded", timeout=60000)
+    pg2.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded", timeout=60000)
     pg2.wait_for_timeout(250)
     pg2.tap("#splash")
     pg2.wait_for_timeout(400)
@@ -453,7 +453,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.202 백로그 6건+실기기 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.203 백로그 6건+실기기 검증: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad:
             print("  FAIL:", n)

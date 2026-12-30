@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.202 실브라우저 검증 — P0 옛 금액 잔존(SSOT) + P1 1~6 + 픽존 지도 긴급 3건.
+"""v4.5.203 실브라우저 검증 — P0 옛 금액 잔존(SSOT) + P1 1~6 + 픽존 지도 긴급 3건.
 
 ① 구래역→역삼역(33,500) 확정 후 도착지 장기동(1.4km) 변경 → 요약·경로·CTA·2·3단계 모두 4,500 일치(33,500 잔존 0)
 ② 장기동→강남역(먼 곳) 반대 방향 즉시 갱신
@@ -114,7 +114,7 @@ def main():
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)[:200]))
-            pg.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded")
+            pg.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded")
             pg.wait_for_timeout(1100)
             pg.evaluate(INIT_FLAGS)
             pg.reload(wait_until="networkidle")
@@ -321,7 +321,7 @@ def main():
             pg.evaluate("()=>{ window.__t199addr.defer.res({json:function(){return Promise.resolve([{display_name:'테스트주소B, 서울 강남구', lat:37.5, lon:127.0}]);}}); }")
             pg.wait_for_timeout(180)
             ld5 = pg.evaluate("""()=>{var box=document.getElementById('addr-full-list'); return {txt:String(box.innerText||''), rows:box.querySelectorAll('.af-row').length, html:String(box.innerHTML||'')};}""")
-            js_text = urllib.request.urlopen(BASE + "/static/app.v45202.js?v=45202", timeout=15).read().decode("utf-8", "replace")
+            js_text = urllib.request.urlopen(BASE + "/static/app.v45203.js?v=45203", timeout=15).read().decode("utf-8", "replace")
             ok("⑦-d AbortController + reqId — 새 입력 시 이전 요청 abort · 늦은 응답 폐기 · 최신 응답만 표시",
                ab1["fetchN"] == 1 and ab1["signalSeen"] and ab1["st"]["hasAbort"] and ab1["st"]["abortSupported"]
                and ab2["aborted"] >= 1 and ab2["st"]["reqId"] > ab1["st"]["reqId"]
@@ -336,7 +336,7 @@ def main():
             pg2 = ctx2.new_page()
             errs2 = []
             pg2.on("pageerror", lambda e: errs2.append(str(e)[:160]))
-            pg2.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded")
+            pg2.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded")
             pg2.wait_for_timeout(1000)
             pg2.evaluate(INIT_FLAGS)
             pg2.reload(wait_until="networkidle")
@@ -395,7 +395,7 @@ def main():
             pg.evaluate("switchTab('request')"); pg.wait_for_timeout(300)
             pg.evaluate("()=>{ if ((Number(window.__w79Step)||1) !== 2) { try{ w79GoStep(2); }catch(e){} } }")
             pg.wait_for_timeout(300)
-            # v4.5.202 — 2단계 '자세히 설정' 기본 접힘: 예약·번개픽 옵션은 펼쳐야 보임
+            # v4.5.203 — 2단계 '자세히 설정' 기본 접힘: 예약·번개픽 옵션은 펼쳐야 보임
             pg.evaluate("()=>{ var t=document.getElementById('v581-extra-toggle'); var ex=document.getElementById('v581-extra'); if(t && ex && !ex.classList.contains('open')) t.click(); }")
             pg.wait_for_timeout(240)
             pg.evaluate("()=>{ window.v589SetReserve('any','내일 아무 때나'); }")
@@ -436,7 +436,7 @@ def main():
                gg5["hidden"] and gg6["hidden"] and (not gg5["invalid"]) and (not gg6["invalid"]), {"생수": gg5, "식빵": gg6})
             # 서버 금지 목록 == 클라이언트 목록 (같은 순서 · 현금성 6개 포함)
             app_src = open(os.path.join(ROOT, "app.py"), encoding="utf-8").read()
-            js_src = open(os.path.join(ROOT, "static", "app.v45202.js"), encoding="utf-8").read()
+            js_src = open(os.path.join(ROOT, "static", "app.v45203.js"), encoding="utf-8").read()
             m_cli = re.search(r'\["담배·주류·의약품 등 금지 품목", \[(.*?)\]\]', js_src, re.S)
             cli_words = re.findall(r'"([^"]+)"', m_cli.group(1)) if m_cli else []
             cash = ["현금", "현금 봉투", "돈 봉투", "지폐", "수표", "상품권 봉투"]
@@ -449,7 +449,7 @@ def main():
             pg3 = ctx3.new_page()
             errs3 = []
             pg3.on("pageerror", lambda e: errs3.append("pageerror:" + str(e)[:200]))
-            pg3.goto(BASE + "/?v=45202&b=1", wait_until="domcontentloaded")
+            pg3.goto(BASE + "/?v=45203&b=1", wait_until="domcontentloaded")
             pg3.wait_for_timeout(1000)
             pg3.evaluate(INIT_FLAGS)
             pg3.reload(wait_until="networkidle")
@@ -533,7 +533,7 @@ def main():
                 PROC.kill()
 
     bad = [r for r in RESULTS if not r[1]]
-    print("v4.5.202 가격 SSOT·지도 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.203 가격 SSOT·지도 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     return 0 if not bad else 1
 
 
