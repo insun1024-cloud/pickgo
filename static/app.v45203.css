@@ -27964,3 +27964,5 @@ html body #v180-flash-toggle .v180-fl-r { gap: 7px !important; }
 html body #v180-flash-toggle .v180-fl-r em,
 html body #v180-flash-toggle.on[role="switch"] .v180-fl-r em { font-size: 12px !important; padding: 5px 8px !important; }
 html body #v180-flash-toggle .v180-fl-tx b { font-size: 14.5px !important; }
+html body #w79-step2 .upload.ai-upload .upload-thumb-wrap { background: #F4F6F9 !important; color: #032456 !important; }
+html body #w79-step2 .upload.ai-upload .upload-thumb-wrap svg { background: #F4F6F9 !important; color: #032456 !important; --i1: #032456 !important; --i2: #032456 !important; }

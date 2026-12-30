@@ -459,7 +459,8 @@ def check_ui(base):
           var cat=document.getElementById('v196-cat'); var cr=cat?cat.getBoundingClientRect():null; var tt=document.querySelector('.v152-s2-title').getBoundingClientRect(); var bar=document.getElementById('req-bar').getBoundingClientRect();
           var qi=[...document.querySelectorAll('#v87-quickitems .v87-qi')].map(function(e){var c=getComputedStyle(e); return {t:e.innerText.trim(), on:e.classList.contains('on'), bg:c.backgroundColor, col:c.color};});
           var up=document.querySelector('#w79-step2 .upload-pill'); var upc=up?getComputedStyle(up):null;
-          return {ovTitle: cr?ov(cr,tt):-1, ovBar: cr?ov(cr,bar):-1, qi:qi, upBg:upc?upc.backgroundColor:null, upCol:upc?upc.color:null};}""")
+          var uic=document.querySelector('#w79-step2 .upload.ai-upload .upload-thumb-wrap'); var uicc=uic?getComputedStyle(uic):null;
+          return {ovTitle: cr?ov(cr,tt):-1, ovBar: cr?ov(cr,bar):-1, qi:qi, upBg:upc?upc.backgroundColor:null, upCol:upc?upc.color:null, upIcBg:uicc?uicc.backgroundColor:null, upIcCol:uicc?uicc.color:null};}""")
         ok("④ P2-1 2단계 제목('무엇을 보낼까요?') 위 카테고리 칩 겹침 0px · 하단바 겹침 0",
            s2["ovTitle"] == 0 and s2["ovBar"] == 0, {"ovTitle": s2["ovTitle"], "ovBar": s2["ovBar"]})
         ok("④ 2단계 '자주 쓰는 물건' 6칩 — 비선택 연회색(#F4F6F9) · 선택 #032456 네이비 + 흰 글씨",
@@ -470,8 +471,9 @@ def check_ui(base):
         ok("④ 2단계 칩 선택 — 1개만 #032456 채움 + 흰 800 글씨 · 나머지 연회색 유지",
            len(selq) == 1 and selq[0]["t"] == "깨짐·케이크" and selq[0]["bg"] == "rgb(3, 36, 86)" and selq[0]["col"] == "rgb(255, 255, 255)"
            and selq[0]["fw"] == "800" and all(x["bg"] == "rgb(244, 246, 249)" for x in q1 if not x["on"]), q1)
-        ok("④ 2단계 사진 추가 '추가' 알약 — 골드 아님(흰 바탕 + #032456 테두리/글씨)",
-           s2["upBg"] == "rgb(255, 255, 255)" and s2["upCol"] == "rgb(3, 36, 86)", s2)
+        ok("④ 2단계 사진 추가 '추가' 알약 — 골드 아님(흰 바탕 + #032456 테두리/글씨) · 사진 아이콘 박스 연노랑 0(#F4F6F9 + #032456)",
+           s2["upBg"] == "rgb(255, 255, 255)" and s2["upCol"] == "rgb(3, 36, 86)"
+           and s2.get("upIcBg") == "rgb(244, 246, 249)" and s2.get("upIcCol") == "rgb(3, 36, 86)", s2)
         if SHOT_DIR:
             try: pg.screenshot(path=os.path.join(SHOT_DIR, "v203_step2_sel_390.png"))
             except Exception: pass
