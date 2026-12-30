@@ -28102,7 +28102,14 @@ body.req-on.v204-flash-toast-top #toast.toast,
 body.v204-flash-toast-top #toast.toast {
   top: calc(env(safe-area-inset-top, 0px) + 64px) !important;
   bottom: auto !important;
+  z-index: 1200 !important;
+  background: #FFFFFF !important;
+  color: #032456 !important;
+  border: 1px solid rgba(3, 36, 54, 0.12) !important;
+  box-shadow: 0 12px 30px rgba(3, 36, 54, 0.22) !important;
 }
+body.v204-flash-toast-top #toast.toast .toast-msg,
+body.v204-flash-toast-top #toast.toast .toast-msg b { color: #032456 !important; font-weight: 700 !important; }
 
 /* ⑤ 픽존 세그먼트 슬라이딩 알약 (iOS Segmented Control · 0.26s) */
 html body #tab-map.map46 .m46-seg,
