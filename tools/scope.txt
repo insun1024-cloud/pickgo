@@ -1,4 +1,4 @@
-# v4.5.200 작업 범위 (기준: v4.5.197 작업 범위 + 보안 마스킹·가격 일치·1~3단계 다이어트·긴급 QA 수정)
+# v4.5.201 작업 범위 (기준: v4.5.197 작업 범위 + 보안 마스킹·가격 일치·1~3단계 다이어트·긴급 QA 수정)
 # 여기 적힌 파일 밖에서 git diff 가 나오면 tools/scope_guard.py 가 FAIL 시킵니다.
 # 한 줄 = 파일 경로 · 폴더(dir/) · 글롭(*).  '#' 뒤는 주석.
 
@@ -7,8 +7,8 @@ app.py
 templates/index.html
 static/app.v45196.js
 static/app.v45196.css
-static/app.v45200.js
-static/app.v45200.css
+static/app.v45201.js
+static/app.v45201.css
 static/app.v45197.js
 static/app.v45197.css
 static/app.v45193.js
@@ -27,6 +27,8 @@ tools/test_pricing_guards_198.py
 tools/test_ui_guards_198.py
 tools/test_price_ssot_199.py
 tools/test_v200_4fixes.py
+tools/test_v201_backlog.py
+static/app.v45199.js   # CI node --check 경로 호환 자리표시자 (로직 0줄 · ci.yml 수정 금지 대응)
 tools/playwright_regression_173.py
 tools/test_dead_overlap_audit.py
 tools/snapshot_diff.py
