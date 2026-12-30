@@ -34,13 +34,13 @@ ROOT = os.path.dirname(HERE)
 
 # ── 한도 (v4.5.188 기준선 — 늘리려면 여기와 보고서에 이유를 남긴다) ──────────────
 MAX_DUP_INTERVAL = 0
-MAX_DUP_CSS_BLOCKS = 96          # v4.5.198f — 100점 최종 통합 CSS(배지 4단·카테고리 4색·10개 화면)로 여분 91 (실측 91)
-MAX_CSS_IMPORTANT_CONFLICTS = 2290  # v4.5.198 — 우선순위 5종·지도·타일·재주문 CSS 추가 (실측 2260)
+MAX_DUP_CSS_BLOCKS = 96          # v4.5.199f — 100점 최종 통합 CSS(배지 4단·카테고리 4색·10개 화면)로 여분 91 (실측 91)
+MAX_CSS_IMPORTANT_CONFLICTS = 2290  # v4.5.199 — 우선순위 5종·지도·타일·재주문 CSS 추가 (실측 2260)
 MAX_VANISHED_DOM_REFS = 115
-MAX_CSS_RAW = 1600000   # v4.5.198 — 픽 올리기 정리·지도·타일·재주문·정기픽·스와이프 CSS 추가 후 실측 1,578,362
-MAX_CSS_GZIP = 260000   # v4.5.198 — 긴급 QA 대응 CSS 추가 후 실측 250,013 · 한도 260KB
-MAX_JS_RAW = 2270000    # v4.5.198 — 실기기 버그 제로·모션 가드 모듈 추가 후 실측 2,233,168
-MAX_JS_GZIP = 625000    # v4.5.198 — 긴급 QA 대응 JS 추가 후 실측 614,593 · 한도 625KB
+MAX_CSS_RAW = 1620000   # v4.5.199 — 옛금액 SSOT·P1 6종·픽존 지도 긴급 CSS 추가 후 실측 1,604,012
+MAX_CSS_GZIP = 262000   # v4.5.199 — 옛금액 SSOT·P1 6종·픽존 지도 긴급 CSS 추가 후 실측 251,093 · 한도 262KB
+MAX_JS_RAW = 2330000    # v4.5.199 — 옛금액 SSOT·P1 6종·픽존 지도 긴급 JS 추가 후 실측 2,300,275
+MAX_JS_GZIP = 640000    # v4.5.199 — 옛금액 SSOT·P1 6종·픽존 지도 긴급 JS 추가 후 실측 623,218 · 한도 640KB
 
 # 청소 후보(문자열 토큰) — HTML·JS 어디에도 이 토큰이 없을 때에만 그 CSS 규칙을 지운다.
 SAFE_DEAD_TOKENS = [

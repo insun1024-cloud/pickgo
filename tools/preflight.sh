@@ -144,6 +144,7 @@ else
   run_step "test_swipe_back_196"     "$PY" tools/test_swipe_back_196.py
   run_step "test_motion_cls_197"     "$PY" tools/test_motion_cls_197.py
   run_step "test_ui_guards_198"      "$PY" tools/test_ui_guards_198.py
+  run_step "test_price_ssot_199"     "$PY" tools/test_price_ssot_199.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi

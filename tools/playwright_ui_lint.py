@@ -318,7 +318,7 @@ def run_viewport(p, w, h, tag):
         scan_inputs(pg, "map", collected)
         mb = pg.evaluate(FILTER183_JS)
         # v4.5.183 — 지도 1줄 필터: [이동수단 ▾] 차콜 버튼 + 반경 5칸(200m·300m·500m·1km·2km) 한 줄 · 줄바꿈/잘림 0 · 상단 mode-bar 제거
-        ok("[%s] 지도 1줄 필터(v4.5.198) — [이동수단 ▾] 차콜 버튼 + 반경 1버튼(#m46-radius) 한 줄 · 34px · 잘림 0 · 프리셋은 접힘(컨트롤 ≤8)" % tag,
+        ok("[%s] 지도 1줄 필터(v4.5.199) — [이동수단 ▾] 차콜 버튼 + 반경 1버튼(#m46-radius) 한 줄 · 34px · 잘림 0 · 프리셋은 접힘(컨트롤 ≤8)" % tag,
            mb.get("ok") and not mb.get("barVis") and mb.get("mode", {}).get("bg") == "rgb(25, 31, 40)"
            and mb["mode"].get("color") == "rgb(255, 255, 255)" and mb["mode"].get("h") == 34 and mb["mode"].get("t") in ("도보", "자전거", "오토바이", "자동차", "대중교통")
            and not mb.get("presetsVis") and mb.get("radius", {}).get("vis")
@@ -583,7 +583,7 @@ def run_toggle_overlap_rules(p, w, h, tag):
     except Exception:
         _ro_vis = True
     if not _ro_vis:
-        ok("[%s] v4.5.198 홈 필터 칩 2개 확정 — '가는 길만' 토글 숨김(도보·500m 만 노출) · 겹침 0" % tag, True, "hidden-by-design")
+        ok("[%s] v4.5.199 홈 필터 칩 2개 확정 — '가는 길만' 토글 숨김(도보·500m 만 노출) · 겹침 0" % tag, True, "hidden-by-design")
         ok("[%s] v4.5.188 필터줄 토글 검사 pageerror 0" % tag, len(errs) == 0, errs[:3])
         ctx.close()
         b.close()
@@ -653,7 +653,7 @@ def run_v188_rules(p, w, h, tag):
     }""")
     same3 = bool(bt.get("d") and bt.get("g") and bt.get("s") and all((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")))
     if not same3:
-        ok("[%s] v4.5.198 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)" % tag,
+        ok("[%s] v4.5.199 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)" % tag,
            not any((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")), bt)
     if same3:
         vals = [bt["d"], bt["g"], bt["s"]]
@@ -711,7 +711,7 @@ def run_v188_rules(p, w, h, tag):
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.198 ⑤ 캡처 줄 — 조용한 카드(#DDE3EA 테두리 · #FFF4D1 아이콘) · 슬로건 0" % tag,
+    ok("[%s] v4.5.199 ⑤ 캡처 줄 — 조용한 카드(#DDE3EA 테두리 · #FFF4D1 아이콘) · 슬로건 0" % tag,
        s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBc") == "rgb(221, 227, 234)"
        and s1.get("icBg") == "rgb(255, 244, 209)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,
@@ -825,7 +825,7 @@ def run_v189_rules(p, w, h, tag):
     }""")
     _mot = (hc.get("mode") or {})
     _radt = (hc.get("rad") or {})
-    ok("[%s] v4.5.198 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
+    ok("[%s] v4.5.199 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
        bool(_mot and _radt)
        and _mot["bg"] == "rgb(3, 36, 86)" and _mot["color"] == "rgb(255, 255, 255)"
        and _radt["bg"] == "rgb(255, 255, 255)" and _radt["bc"] == "rgb(229, 232, 235)" and _radt["bw"] == "1px" and _radt["color"] == "rgb(3, 36, 86)",
