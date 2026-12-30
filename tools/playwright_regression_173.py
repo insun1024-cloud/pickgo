@@ -273,7 +273,7 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
             card2Title: (() => { const k = document.querySelector('#giftpick-modal .gp183-card2 .gp68-k'); return k ? k.textContent.trim() : ''; })(),
             card2Chips: document.querySelectorAll('#giftpick-modal .gp183-card2 .gp68-chip, #giftpick-modal #gp68-chips').length,
             card2Inputs: [...document.querySelectorAll('#giftpick-modal .gp183-card2 input, #giftpick-modal .gp183-card2 .gp68-addr')].map(e => e.id),
-            total: (document.getElementById('gp68-total') || {}).textContent || '',
+            total: (document.getElementById('v195f-gp-fee') || {}).textContent || '',
             cta: (go || {}).textContent || '',
           };
         }""")
@@ -300,10 +300,10 @@ def run_viewport(p, base, vw, vh, init, tag, img_clean, img_barcode, reduced=Fal
         ok("[%s] [v195] 쿠폰·바코드 정보 = 흰 카드 + 1px #E5E9F0 테두리 · #191F28 선 아이콘 · 옆에 연네이비 '비공개' 배지 1개" % tag,
            gp["crowBg"] in ("rgb(255, 255, 255)", "rgb(255, 251, 235)") and gp["thumbColor"] == "rgb(25, 31, 40)",
            {"rowBg": gp["crowBg"], "thumbBg": gp["thumbBg"], "color": gp["thumbColor"]})
-        # v4.5.188 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸만
-        ok("[%s] [v184] 기프트픽 카드 ② — 쿠폰 종류 4칩 삭제 · 제목 '쿠폰·받는 분 정보' · 입력 3칸(gp68-name·gp68-nick·gp68-addr)만" % tag,
+        # v4.5.197 기프트픽 카드 ② — 겹치던 쿠폰 종류 4칩 삭제 · 받는 분 닉네임 칸 삭제 · 제목 '쿠폰·받는 분 정보' · 이름+주소 2칸
+        ok("[%s] [v197] 기프트픽 카드 ② — 쿠폰 종류 4칩 삭제 · 받는 분 닉네임 칸 삭제 · 제목 '쿠폰·받는 분 정보' · 이름+주소 2칸" % tag,
            gp["card2Chips"] == 0 and gp["card2Title"] == "쿠폰·받는 분 정보"
-           and gp["card2Inputs"] == ["gp68-name", "gp68-nick", "gp68-addr-btn"],
+           and gp["card2Inputs"] == ["gp68-name", "gp68-addr-btn"],
            {"title": gp["card2Title"], "chips": gp["card2Chips"], "inputs": gp["card2Inputs"]})
         ok("[%s] [v195] 선택 칩 2개(실물 상태·심부름비) = 네이비 #032456 + 흰 글씨 #FFFFFF · 굵기 700" % tag,
            len(gp["onChips"]) == 2 and all(c["bg"] in ("rgb(3, 36, 86)", "rgb(25, 31, 40)") and c["color"] == "rgb(255, 255, 255)"

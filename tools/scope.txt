@@ -1,4 +1,4 @@
-# v4.5.196 작업 범위 (기준: v4.5.193-stable = 2ba6f44)
+# v4.5.197 작업 범위 (기준: v4.5.196 작업 범위 + 실기기 버그 제로·모션/iOS 영구 가드)
 # 여기 적힌 파일 밖에서 git diff 가 나오면 tools/scope_guard.py 가 FAIL 시킵니다.
 # 한 줄 = 파일 경로 · 폴더(dir/) · 글롭(*).  '#' 뒤는 주석.
 
@@ -7,6 +7,8 @@ app.py
 templates/index.html
 static/app.v45196.js
 static/app.v45196.css
+static/app.v45197.js
+static/app.v45197.css
 static/app.v45193.js
 static/app.v45193.css
 
@@ -17,6 +19,8 @@ tools/scope.txt
 tools/test_bug_guards_193.py
 tools/test_v194_redesign.py
 tools/test_swipe_back_196.py
+tools/test_motion_cls_197.py
+tools/playwright_regression_173.py
 tools/test_dead_overlap_audit.py
 tools/snapshot_diff.py
 

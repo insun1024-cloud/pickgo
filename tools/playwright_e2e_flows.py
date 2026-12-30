@@ -37,8 +37,8 @@ for _libdir in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace
     if os.path.isdir(_libdir) and _libdir not in os.environ.get("LD_LIBRARY_PATH", ""):
         os.environ["LD_LIBRARY_PATH"] = _libdir + ":" + os.environ.get("LD_LIBRARY_PATH", "")
 
-APP_JS = "app.v45196.js"
-APP_CSS = "app.v45196.css"
+APP_JS = "app.v45197.js"
+APP_CSS = "app.v45197.css"
 APP_CSS_TEXT = open(os.path.join(REPO, "static", APP_CSS), encoding="utf-8").read()
 
 INIT = """
@@ -288,7 +288,7 @@ def run_checks(p, base):
     ok("[7-a] 로그인 모달 '필수' 배지 연빨강 틴트(#FEE2E2/#B91C1C · 700)",
        badge["vis"] and badge["txt"] == "필수" and rgb_bg[:3] == ["254", "226", "226"] and badge["col"] == "rgb(185, 28, 28)" and str(badge["fw"]) in ("700", "bold"),
        badge)
-    ok("[7-b] 만 19세 안내 1줄 (v4.5.196f 간결화) — '만 19세부터 가입할 수 있어요' · auth-age-note 유지",
+    ok("[7-b] 만 19세 안내 1줄 (v4.5.197f 간결화) — '만 19세부터 가입할 수 있어요' · auth-age-note 유지",
        "만 19세부터 가입할 수 있어요" in badge["note"] and "auth-age-note" in index_html)
     pg.evaluate("() => { try { closeModal('auth-modal'); } catch (e) {} }")
     pg.wait_for_timeout(400)
@@ -546,9 +546,15 @@ def run_checks(p, base):
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
     pg.wait_for_timeout(1800)  # v4.5.192 P1 — 새로고침 직후 초안 자동 복원 대기
     dr1 = wizard_state(pg)
-    ok("[8-a] 2단계 작성 중 새로고침 → 초안(pickrun_req_draft_v128) 보존·2단계·물건·주소 복원",
-       bool(draft_auto) and draft_auto.get("req-item") == "두부 한 모" and dr1["item"] == "두부 한 모"
-       and dr1["step"] == 2 and dr1["tabReq"] and dr1["to"] != "" and dr1["from"] != "", dr1)
+    # v4.5.197 P0 — 새로고침 직후 초안 때문에 '픽 올리기'로 자동 점프하지 않는다. 직접 올리기를 눌렀을 때만 복원.
+    stay_home = (not dr1["tabReq"]) and dr1["tabCalls"]
+    pg.evaluate("() => { try { v589StartManual(); } catch (e) {} }")
+    pg.wait_for_timeout(1000)
+    dr1r = wizard_state(pg)
+    ok("[8-a] 2단계 작성 중 새로고침 → 초안 보존 · 자동 점프 0(홈 유지) · 직접 올리기로 2단계·물건·주소 복원",
+       bool(draft_auto) and draft_auto.get("req-item") == "두부 한 모" and stay_home
+       and dr1r["item"] == "두부 한 모" and dr1r["step"] == 2 and dr1r["tabReq"]
+       and dr1r["to"] != "" and dr1r["from"] != "", {"afterReload": dr1, "afterManual": dr1r})
 
     # 수동 [임시저장] 후 새로고침 복원
     pg.fill("#req-item", "우유 두 팩")
@@ -564,9 +570,14 @@ def run_checks(p, base):
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
     pg.wait_for_timeout(1800)  # 초안 자동 복원 대기
     dr2 = wizard_state(pg)
-    ok("[8-b] 수동 [임시저장] → '임시저장됨' 표시 · 새로고침 후 초안 복원(2단계·물건)",
+    stay_home2 = (not dr2["tabReq"]) and dr2["tabCalls"]
+    pg.evaluate("() => { try { v589StartManual(); } catch (e) {} }")
+    pg.wait_for_timeout(1000)
+    dr2r = wizard_state(pg)
+    ok("[8-b] 수동 [임시저장] → '임시저장됨' 표시 · 새로고침 후 자동 점프 0 · 직접 올리기로 초안 복원(2단계·물건)",
        bool(draft_manual) and draft_manual.get("req-item") == "우유 두 팩" and "임시저장됨" in note_txt
-       and dr2["item"] == "우유 두 팩" and dr2["step"] == 2, {"note": note_txt, "state": dr2})
+       and stay_home2 and dr2r["item"] == "우유 두 팩" and dr2r["step"] == 2,
+       {"note": note_txt, "afterReload": dr2, "afterManual": dr2r})
 
     ok("[8-c] 두 동선 내 페이지 오류(pageerror) 0건", len(errs) == 0, errs[:4])
     br.close()
@@ -622,7 +633,7 @@ def run_checks(p, base):
       return { pe: !!document.getElementById('pe186-card'), peCls: document.querySelectorAll('[class*="pe186"]').length, kids: [...l.children].map(c => c.className),
         n: acts.length, acts, txt: (l.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
         hasPreviewWord: (l.innerText || '').includes('미리보기') || (l.innerText || '').includes('예시 픽 보기') }; }""")
-    ok("[11-a] v4.5.196f 홈 빈 상태 — 미리보기 카드 0 · empty-sign 한 줄('먼저 올려 주시면 가는 길 픽러너에게 바로 알려드려요') · 보조 버튼 0(히어로 골드 CTA 1개)",
+    ok("[11-a] v4.5.197f 홈 빈 상태 — 미리보기 카드 0 · empty-sign 한 줄('먼저 올려 주시면 가는 길 픽러너에게 바로 알려드려요') · 보조 버튼 0(히어로 골드 CTA 1개)",
        (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 0
        and "먼저 올려 주시면 가는 길 픽러너에게 바로 알려드려요" in em["txt"], em)
     pg3.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
@@ -635,7 +646,7 @@ def run_checks(p, base):
       let sel = null;
       if (cs[1]) { cs[1].classList.add('in-course'); sel = info(cs[1]); cs[1].classList.remove('in-course'); }
       return { n: cs.length, first, second, sel, gap: (first && second) ? Math.round(second.t - first.b) : null }; }""")
-    ok("[11-b] v4.5.196f 홈 픽 행 — 플랫 행(테두리 0 · radius 0 · 흰 바탕) · 행 사이 8px · 선택(.in-course) 왼쪽 막대 0",
+    ok("[11-b] v4.5.197f 홈 픽 행 — 플랫 행(테두리 0 · radius 0 · 흰 바탕) · 행 사이 8px · 선택(.in-course) 왼쪽 막대 0",
        cb["n"] >= 3 and cb["first"]["bw"] == "0px" and cb["first"]["rad"] == "0px"
        and cb["first"]["bg"] == "rgb(255, 255, 255)" and cb["gap"] == 8
        and cb["sel"] is not None and cb["sel"]["bw"] == "0px", cb)
@@ -722,7 +733,7 @@ def run_checks(p, base):
                acts: [...document.querySelectorAll('#call-list .empty-sign .es-act')].map(e => ({ t: (e.innerText || '').trim(), svgs: e.querySelectorAll('svg').length })),
                sortw: getComputedStyle(document.documentElement).getPropertyValue('--v188-sortw') };
     }""")
-    ok("[13-a] v4.5.196f ① 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)",
+    ok("[13-a] v4.5.197f ① 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)",
        h188["d"]["w"] == 0 and h188["g"]["w"] == 0 and h188["s"]["w"] == 0, h188)
     ok("[13-b] v4.5.192 ⑧ 같은 동네(마전동→마전동) 단일 표기 · 중복 저장 칩 필터 · 빈 상태 버튼 0",
        "마전동 → 마전동" not in h188["title"] and "마전동" in h188["title"]
@@ -760,7 +771,7 @@ def run_checks(p, base):
                mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
                paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
     }""")
-    ok("[13-e] v4.5.196f ⑤⑥ 1단계 — 시그니처 캡처 카드(#032456 테두리) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+    ok("[13-e] v4.5.197f ⑤⑥ 1단계 — 시그니처 캡처 카드(#032456 테두리) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
        st188["bg"] == "rgb(255, 255, 255)" and st188["bc"] == "rgb(3, 36, 86)" and not st188["slogan"]
        and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
     got_fc2 = False
@@ -884,7 +895,7 @@ def run_checks(p, base):
         return { bg: c.backgroundColor, bc: c.borderTopColor, color: c.color }; };
       return { mode: g('kr-dd-mode'), rad: g('kr-dd-radius'), dong: g('pr-dong-btn') };
     }""")
-    ok("[14-d] v4.5.196f ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨 · 연파랑 0",
+    ok("[14-d] v4.5.197f ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨 · 연파랑 0",
        hc["mode"] and hc["rad"] and hc["mode"]["bg"] == "rgb(3, 36, 86)" and hc["mode"]["color"] == "rgb(255, 255, 255)"
        and hc["rad"]["bg"] == "rgb(255, 255, 255)" and hc["rad"]["bc"] == "rgb(229, 232, 235)" and hc["rad"]["color"] == "rgb(3, 36, 86)", hc)
 

@@ -578,7 +578,7 @@ def run_toggle_overlap_rules(p, w, h, tag):
     except Exception:
         _ro_vis = True
     if not _ro_vis:
-        ok("[%s] v4.5.196 홈 필터 칩 2개 확정 — '가는 길만' 토글 숨김(도보·500m 만 노출) · 겹침 0" % tag, True, "hidden-by-design")
+        ok("[%s] v4.5.197 홈 필터 칩 2개 확정 — '가는 길만' 토글 숨김(도보·500m 만 노출) · 겹침 0" % tag, True, "hidden-by-design")
         ok("[%s] v4.5.188 필터줄 토글 검사 pageerror 0" % tag, len(errs) == 0, errs[:3])
         ctx.close()
         b.close()
@@ -648,7 +648,7 @@ def run_v188_rules(p, w, h, tag):
     }""")
     same3 = bool(bt.get("d") and bt.get("g") and bt.get("s") and all((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")))
     if not same3:
-        ok("[%s] v4.5.196 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)" % tag,
+        ok("[%s] v4.5.197 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)" % tag,
            not any((bt.get(k) or {}).get("w", 0) > 4 for k in ("d", "g", "s")), bt)
     if same3:
         vals = [bt["d"], bt["g"], bt["s"]]
@@ -706,11 +706,11 @@ def run_v188_rules(p, w, h, tag):
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.196 ⑤ 캡처 줄 — 시그니처 카드(#032456 테두리 · #FEBC0B 아이콘) · 슬로건 0" % tag,
+    ok("[%s] v4.5.197 ⑤ 캡처 줄 — 시그니처 카드(#032456 테두리 · #FEBC0B 아이콘) · 슬로건 0" % tag,
        s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBc") == "rgb(3, 36, 86)"
        and s1.get("icBg") == "rgb(254, 188, 11)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,
-       (not s1.get("mmVis")) and "is-empty" in (s1.get("mmCls") or "")
+       (not s1.get("mmVis")) and ("is-empty" in (s1.get("mmCls") or "") or "hidden" in (s1.get("mmCls") or ""))
        and s1.get("pbVis") and s1.get("pbTxt") == "글 붙여넣기" and s1.get("pbTop") >= s1.get("capBottom") - 2, s1)
     # 출발·도착을 실제 주소 검색으로 둘 다 고르면 그때만 진짜 미니 지도 카드가 나타나는지
     try:
@@ -820,7 +820,7 @@ def run_v189_rules(p, w, h, tag):
     }""")
     _mot = (hc.get("mode") or {})
     _radt = (hc.get("rad") or {})
-    ok("[%s] v4.5.196 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
+    ok("[%s] v4.5.197 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
        bool(_mot and _radt)
        and _mot["bg"] == "rgb(3, 36, 86)" and _mot["color"] == "rgb(255, 255, 255)"
        and _radt["bg"] == "rgb(255, 255, 255)" and _radt["bc"] == "rgb(229, 232, 235)" and _radt["bw"] == "1px" and _radt["color"] == "rgb(3, 36, 86)",

@@ -186,7 +186,7 @@ def main():
        (r_n.status_code, r_ok.status_code, own_uid))
 
     # ── (4) 결제 Fail-Open 0건 ──
-    js = _read("static", "app.v45196.js")
+    js = _read("static", "app.v45197.js")
     src_fo = re.findall(r"if\s*\([^)\n]*configured[^)\n]*\)\s*return\s+true", js)
     r_fo = c.post("/api/calls", json={"from_loc": "김포 구래역", "to_loc": "인천 마전역", "item": "결제 없는 등록 시도",
                                       "price": 3400, "prepaid_ok": True, "high_value_ok": True})
@@ -240,7 +240,7 @@ def main():
 
     # ── (7) 잔존 금지 문구 0건 ──
     files = {"app.py": _read("app.py"), "index.html": idx_html, "terms.md": terms_md, "js": js,
-             "css": _read("static", "app.v45196.css"), "terms.html": _read("templates", "terms.html")}
+             "css": _read("static", "app.v45197.css"), "terms.html": _read("templates", "terms.html")}
     banned = ["전화 고객센터를 운영하지 않습니다", "국내 최저", "010-2715-3499", "픽고", 'Kakao.init("1687855")']
     hits = {w: [f for f, t in files.items() if w in t] for w in banned}
     hits = {w: v for w, v in hits.items() if v}
@@ -385,8 +385,8 @@ def main():
     # ── v4.5.192 2중 불변식 — 실폰 제보 9건의 원칙이 다시 깨지지 않는지 (소스 불변식) ──
     _root188 = HERE
     _html188 = open(os.path.join(_root188, "templates", "index.html"), encoding="utf-8").read()
-    _js188 = open(os.path.join(_root188, "static", "app.v45196.js"), encoding="utf-8").read()
-    _css188 = open(os.path.join(_root188, "static", "app.v45196.css"), encoding="utf-8").read()
+    _js188 = open(os.path.join(_root188, "static", "app.v45197.js"), encoding="utf-8").read()
+    _css188 = open(os.path.join(_root188, "static", "app.v45197.css"), encoding="utf-8").read()
     _pre188 = open(os.path.join(_root188, "tools", "preflight.sh"), encoding="utf-8").read()
     _lint188 = open(os.path.join(_root188, "tools", "playwright_ui_lint.py"), encoding="utf-8").read()
     _e2e188 = open(os.path.join(_root188, "tools", "playwright_e2e_flows.py"), encoding="utf-8").read()
@@ -394,9 +394,10 @@ def main():
     ok("(9-a) [v4.5.192] GPS 손그림 SVG 불변식 — #du-gps 24×24 · vector-effect non-scaling-stroke 3곳 · 원+크로스헤어+중앙 도트",
        'id="du-gps" viewBox="0 0 24 24"' in _html188 and _gps_sym188.count("non-scaling-stroke") == 3
        and _gps_sym188.count("<circle") == 2 and "<path" in _gps_sym188, "")
-    ok("(9-b) [v4.5.192] 빈 가짜 지도 미노출 불변식 — #v85-rt-map.is-empty display:none + paintRouteMap85 is-empty 토글",
-       "#v85-rt-map.is-empty { display: none !important; }" in _css188
-       and 'box.classList.add("is-empty")' in _js188 and 'box.classList.remove("is-empty")' in _js188, "")
+    ok("(9-b) [v4.5.197] 빈 가짜 지도 미노출 불변식 — #v85-rt-map.v197-rt-one.hidden display:none + paintRouteMap85 hidden 토글 + 가짜 곡선 SVG 0",
+       "#v85-rt-map.v197-rt-one.hidden { display: none !important; }" in _css188
+       and 'box.classList.add("hidden")' in _js188 and 'box.classList.remove("hidden")' in _js188
+       and "v197-rt-one" in _js188 and 'd.innerHTML = \'<b id="v85-rm-main"></b>\';' in _js188, "")
     _s589 = _js188.split("window.v589StartScan = function () {")[1][:700] if "window.v589StartScan = function () {" in _js188 else ""
     _s180 = _js188.split("window.v180OpenCapture = function () {")[1][:420] if "window.v180OpenCapture = function () {" in _js188 else ""
     ok("(9-c) [v4.5.192] 사진 1탭 갤러리 불변식 — 두 진입점 모두 v188PickPhoto 직접 호출 · 중간 시트 경유 0 · 글 붙여넣기 시트 분리",
