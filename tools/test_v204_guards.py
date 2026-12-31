@@ -92,7 +92,7 @@ def check_static():
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
        'APP_VERSION = "4.5.204"' in app_src and 'pickrun-shell-v204' in app_src
-       and "app.v45204.js?v=45207&b=1" in html and "app.v45204.css?v=45207&b=1" in html
+       and "app.v45204.js?v=45208&b=1" in html and "app.v45204.css?v=45208&b=1" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",

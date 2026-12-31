@@ -11,7 +11,7 @@
    2) 김포골드라인 인접역 + 주요 동네 14쌍의 거리(m)·최소 심부름비·총액(안심이용료 500원 포함) 상한/하한
    3) 풍무역↔사우역 과거 버그 값(9.3km · 최소 12,500원 · 총 13,000원) 절대 재발 0
    4) 거리 → 최소 심부름비 계산 경로(computeDist79 → prFallbackGeo88 → geoFromTable88 → PR_AREA_GEO) 유지
-   5) 캐시 우회 쿼리스트링 ?v=45207&b=1 (index.html · smoke_test)
+   5) 캐시 우회 쿼리스트링 ?v=45208&b=1 (index.html · smoke_test)
   를 고정 검사합니다.
 
 실행: python3 tools/test_v207_distance_guard.py
@@ -182,13 +182,13 @@ def main():
        fee_for_m(500) == 3400 and fee_for_m(1000) == 3500 and fee_for_m(2000) == 4000
        and fee_for_m(3000) == 5000 and fee_for_m(3562) == 7000 and fee_for_m(5176) == 8500)
 
-    # ── 7) 캐시 우회 쿼리 ?v=45207&b=1 ─────────────────────────────────────
-    ok("11 index.html 활성 자산 ?v=45207&b=1 (CSS 1 · JS 2) · 구 쿼리 ?v=45206&b=1 0",
-       html.count("/static/app.v45204.css?v=45207&b=1") == 1
-       and html.count("/static/app.v45204.js?v=45207&b=1") == 2
+    # ── 7) 캐시 우회 쿼리 ?v=45208&b=1 ─────────────────────────────────────
+    ok("11 index.html 활성 자산 ?v=45208&b=1 (CSS 1 · JS 2) · 구 쿼리 ?v=45206&b=1 0",
+       html.count("/static/app.v45204.css?v=45208&b=1") == 1
+       and html.count("/static/app.v45204.js?v=45208&b=1") == 2
        and "?v=45206&b=1" not in html)
-    ok("12 smoke_test.py 도 ?v=45207&b=1 사용 (?v=45206&b=1 0)",
-       "?v=45207&b=1" in smoke and "?v=45206&b=1" not in smoke)
+    ok("12 smoke_test.py 도 ?v=45208&b=1 사용 (?v=45206&b=1 0)",
+       "?v=45208&b=1" in smoke and "?v=45206&b=1" not in smoke)
 
     bad = [n for n, good in RESULTS if not good]
     print("=" * 60)
