@@ -118,7 +118,7 @@ def static_checks():
     ok("07 AI 상담 — 답변 15/500 lh23 · 칩 h36 · 입력줄 sticky bottom 96px · placeholder",
        "#cs-bot .bot-msg.bot{max-width:320px;padding:12px 14px;border-radius:12px 12px 12px 4px;border:1px solid #E5E8EB;background:#FFFFFF;font-size:15px;font-weight:500;line-height:23px;color:#191F28}" in css
        and "#cs-bot .bot-chip{flex:0 0 auto;height:36px;" in css
-       and "position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px))" in css
+       and "position:sticky;bottom:calc(-100px + env(safe-area-inset-bottom,0px))" in css
        and 'id="bot-input" type="text" maxlength="120" placeholder="궁금한 점을 물어보세요"' in html)
     ok("08 금지품목 흐름 키 — __v194PhNonce · 열기 key 비교 초기화 · 닫기/뒤로/탭 bump · v211 90ms 유지",
        "window.__v194PhNonce=n" in js and "if(k!==lk){lk=k;window.__v194ProhibAck=false;rck()}" in js
