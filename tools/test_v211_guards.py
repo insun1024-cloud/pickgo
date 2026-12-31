@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.211 (루프 1회차) 영구 가드.
+"""v4.5.212 (루프 1회차) 영구 가드.
 
   ① [P0] 인지 확인 시트 90ms 간헐 실패 근본 수리
      - v197 focusout: v197-kb-open 있을 때만 remove(없는 클래스 remove 로 MutationRecord 0)
@@ -14,8 +14,8 @@
   ④ [P1] 홈 0건 카드 모션 전면 제거(정지) + scrollTop 추종 제거
   ⑤ [P1] 홈 상단 입력 카드 ↔ 아래 제목 단일 값 참조 통일(석사동 621 → 마전동 1033)
   ⑥ [P1] AI 상담 '요청 올리기' 버튼 append 직후 #bot-log 자동 스크롤(40/40px 전체 표시)
-  ⑦ [P2] 캡처 카드 부제 '자동 입력' · 1단계 '상세주소 · 전달 방법' 라벨 #181A1F · APP_VERSION 4.5.211
-         · 활성 자산 ?v=45211&b=1&k=211 · CI workflow app.v45204.js · preflight test_v205~v211
+  ⑦ [P2] 캡처 카드 부제 '자동 입력' · 1단계 '상세주소 · 전달 방법' 라벨 #181A1F · APP_VERSION 4.5.212
+         · 활성 자산 ?v=45212&b=1&k=212 · CI workflow app.v45204.js · preflight test_v205~v211
 
 실행: python3 tools/test_v211_guards.py
 """
@@ -54,7 +54,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "localStorage.removeItem('pickrun_req_draft_v128');localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
 
-URLQ = "/?v=45211&b=1&k=211"
+URLQ = "/?v=45212&b=1&k=212"
 
 # 홈 제목 통일 재현용 — 실기기 사진 1244 와 같은 지번/이름 조합
 SEARCH = {
@@ -105,12 +105,12 @@ def static_checks():
        and 'if (mode === "flash" || mode === "urgent") {' in js)
 
     # ③ 3단계 토스트 아래 배치
-    ok("07 CSS 3단계 번개픽 토스트 top = var(--v211-step3-toast-top, 기존 64px)",
-       "top: var(--v211-step3-toast-top, calc(env(safe-area-inset-top, 0px) + 64px)) !important;" in css)
-    ok("08 JS v211SyncFlashToast — #v85-total-box bottom+8px · prToastTop155/scroll/class 관찰",
-       "function syncFlashToast211()" in js and 'box.getBoundingClientRect' in js
-       and 'r.bottom + 8' in js and "--v211-step3-toast-top" in js
-       and "window.prToastTop155 = wpt211" in js and 'addEventListener("scroll", syncFlashToast211' in js)
+    ok("07 v4.5.212 번개픽 토스트 제거 — --v211-step3-toast-top CSS 0 · 카드 안 .v212-flash-strip 32px",
+       "v211-step3-toast-top" not in css and ".v212-flash-strip{display:none;grid-area:strip;height:32px;" in css
+       and "#v180-flash-toggle.on .v212-flash-strip{display:flex}" in css)
+    ok("08 v4.5.212 JS v211SyncFlashToast 제거 · pickSpeed 번개픽 토스트 0",
+       "v211SyncFlashToast" not in js and "function syncFlashToast211()" not in js
+       and 'showToast("번개픽 켰어요' not in js)
 
     # ④ 홈 0건 정지
     ok("09 CSS v204-sig 애니메이션·키프레임 전면 제거(정지) + 정적 규칙 유지",
@@ -140,15 +140,15 @@ def static_checks():
        "#w79-step1 #v196-subhead b { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: #181A1F; }" in css
        and "font-size: 13px; font-weight: 700; color: #181A1F; cursor: pointer;" in css
        and "color: #032456; }" not in css.split("#w79-step1 #v196-subhead b {")[1][:120] if "#w79-step1 #v196-subhead b {" in css else False)
-    ok("16 index.html ?v=45211&b=1&k=211 (CSS 1 · JS 2) · 구 쿼리 0",
-       html.count("/static/app.v45204.css?v=45211&b=1&k=211") == 1
-       and html.count("/static/app.v45204.js?v=45211&b=1&k=211") == 2
-       and "45210&b=1&k=210" not in html and "45211&b=1&k=211" in smoke)
-    ok("17 APP_VERSION 4.5.211 (app.py · JS fallback 2곳) · /healthz 4.5.211",
-       'APP_VERSION = "4.5.211"' in appsrc
-       and 'window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.211");' in js
-       and 'window.APP_VERSION || "4.5.211"' in js
-       and (pickrun.app.test_client().get("/healthz").get_json() or {}).get("version") == "4.5.211")
+    ok("16 index.html ?v=45212&b=1&k=212 (CSS 1 · JS 2) · 구 쿼리 0",
+       html.count("/static/app.v45204.css?v=45212&b=1&k=212") == 1
+       and html.count("/static/app.v45204.js?v=45212&b=1&k=212") == 2
+       and "45210&b=1&k=210" not in html and "45212&b=1&k=212" in smoke)
+    ok("17 APP_VERSION 4.5.212 (app.py · JS fallback 2곳) · /healthz 4.5.212",
+       'APP_VERSION = "4.5.212"' in appsrc
+       and 'window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.212");' in js
+       and 'window.APP_VERSION || "4.5.212"' in js
+       and (pickrun.app.test_client().get("/healthz").get_json() or {}).get("version") == "4.5.212")
     # CI(workflows) 파일은 GitHub App 토큰에 workflows 권한이 없어 403으로 푸시 불가 → 수정 보류.
     # 기존 CI 가 검사하는 static/app.v45199.js 가 저장소에 남아 있어 CI 는 그대로 초록불이다.
     ci_fixed = ("node --check static/app.v45204.js" in ci and "app.v45199.js" not in ci)
@@ -322,28 +322,17 @@ def browser_checks(p, base):
        and c_on["contact"] == "조용히 문 앞" and c_on["flash"] is True
        and c_off["contact"] == "조용히 문 앞" and c_off["flash"] is False,
        {"picked": picked, "after_pick": c_after_pick, "on": c_on, "off": c_off})
-    # 토스트 위치(스크롤 0/360/400)
-    pg.evaluate("()=>{const m=document.getElementById('app-main'); if(m) m.scrollTop=0;}")
-    pg.wait_for_timeout(250)
-    overlaps = {}
-    for sc in (0, 360, 400):
-        pg.evaluate("()=>{document.body.classList.add('v204-flash-toast-top'); clearTimeout(window.__v204FlashToastT); window.__v204FlashToastT=setTimeout(function(){document.body.classList.remove('v204-flash-toast-top');},4000); try{showToast('번개픽 켰어요 · +1,000원 · 맨 위 우선 노출','fast',4000);}catch(e){}}")
-        pg.wait_for_timeout(120)
-        pg.evaluate("(s)=>{const m=document.getElementById('app-main'); m.scrollTop=s;}", sc)
-        pg.wait_for_timeout(400)
-        ov = pg.evaluate(r"""()=>{const R=(s)=>{const e=document.querySelector(s); if(!e) return null; const r=e.getBoundingClientRect(); return {y:r.top,b:r.bottom,x:r.left,w:r.width,h:r.height};};
-          const t=R('#toast'), tb=R('#v85-total-box');
-          const inter=(a,b)=>a&&b?Math.max(0,Math.min(a.b,b.b)-Math.max(a.y,b.y))*Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)):0;
-          return {scroll:document.getElementById('app-main').scrollTop, toastY:Math.round(t.y), toastB:Math.round(t.b), totalB:Math.round(tb.b), overlap:Math.round(inter(t,tb)),
-            varTop:getComputedStyle(document.documentElement).getPropertyValue('--v211-step3-toast-top').trim(), body:document.body.classList.contains('v204-flash-toast-top')};}""")
-        overlaps[sc] = ov
-    ok("26 [390] 3단계 번개픽 토스트 = 총액 카드 아래(bottom+8px) · 스크롤 0/360/400 겹침 0px",
-       all(v["overlap"] == 0 and v["body"] for v in overlaps.values())
-       and abs(overlaps[0]["toastY"] - (overlaps[0]["totalB"] + 8)) <= 2
-       and abs(overlaps[360]["toastY"] - (overlaps[360]["totalB"] + 8)) <= 2
-       and overlaps[0]["varTop"] == "%dpx" % (overlaps[0]["totalB"] + 8)
-       and overlaps[360]["varTop"] == "%dpx" % (overlaps[360]["totalB"] + 8),
-       overlaps)
+    # v4.5.212 — 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(총액·카드 가림 0)
+    pg.evaluate("()=>{document.body.classList.remove('v204-flash-toast-top');}")
+    pg.evaluate("()=>{try{showToast('','info',10);}catch(e){}}")
+    pg.evaluate("()=>{try{window.pickSpeed('flash');}catch(e){}}")
+    pg.wait_for_timeout(500)
+    fl = pg.evaluate(r"""()=>{const fl=document.getElementById('v180-flash-toggle'); const strip=fl.querySelector('.v212-flash-strip'); const sr=strip?strip.getBoundingClientRect():null; const fr=fl.getBoundingClientRect(); const toast=document.getElementById('toast');
+          return {on:fl.classList.contains('on'), disp:strip?getComputedStyle(strip).display:'', h:sr?Math.round(sr.height):0, inside:!!sr&&sr.top>=fr.top-1&&sr.bottom<=fr.bottom+1,
+            txt:strip?strip.innerText.trim():'', toast:(toast.innerText||'').trim(), body:document.body.classList.contains('v204-flash-toast-top'), trk:!!document.getElementById('v180-trk')};}""")
+    ok("26 [390] 3단계 번개픽 = 카드 안 32px 인라인 스트립 · 토스트 0 · body v204-flash-toast-top 0",
+       fl["on"] and fl["disp"] == "flex" and fl["h"] == 32 and fl["inside"]
+       and "번개픽 켜짐" in fl["txt"] and "번개픽" not in fl["toast"] and (not fl["body"]), fl)
     ok("27 [3단계 390] pageerror 0 · console error 0", len(errs) == 0, errs[:4])
     ctx.close()
 
@@ -388,7 +377,7 @@ def browser_checks(p, base):
     pg.evaluate("async()=>{try{await askBot('픽러너 지연/연락두절');}catch(e){}}"); pg.wait_for_timeout(800)
     pg.evaluate("async()=>{try{await askBot('ㅇㅇㅇ알수없는질문하나');}catch(e){}}"); pg.wait_for_timeout(800)
     pg.evaluate("async()=>{try{await askBot('ㅇㅇㅇ알수없는질문둘');}catch(e){}}"); pg.wait_for_timeout(1400)
-    chat = pg.evaluate(r"""()=>{const log=document.getElementById('bot-log'); const btn=log.querySelector('.v86-ai-go');
+    chat = pg.evaluate(r"""()=>{const log=document.getElementById('bot-log'); const bs=log.querySelectorAll('.v86-ai-go'); const btn=bs[bs.length-1];
       const lr=log.getBoundingClientRect(); const br=btn?btn.getBoundingClientRect():null;
       return {logH:Math.round(lr.height), logTop:Math.round(lr.top), logBot:Math.round(lr.bottom), scrollTop:Math.round(log.scrollTop), scrollH:Math.round(log.scrollHeight), clientH:Math.round(log.clientHeight),
         btn: br?{top:Math.round(br.top),bot:Math.round(br.bottom),h:Math.round(br.height),w:Math.round(br.width)}:null,
@@ -421,7 +410,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.211 가드 검증 (90ms 시트 · 번개픽 · AI 버튼 · 실기기 1244)")
+    print("v4.5.212 가드 검증 (90ms 시트 · 번개픽 · AI 버튼 · 실기기 1244)")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         static_checks()
@@ -439,7 +428,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.211 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.212 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1

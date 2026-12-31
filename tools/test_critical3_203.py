@@ -268,19 +268,19 @@ def check_static():
     css = open(os.path.join(ROOT, "static", APP_CSS), encoding="utf-8").read()
     html = open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8").read()
     ok("정적 — v4.5.204 · __v203 · 새 슬로건 · 옛 슬로건 활성 0(이력 1건만)",
-       pickrun.APP_VERSION == "4.5.211" and "window.__v203 = true" in js
-       and "어차피 가는 길에 쓱, 돈이 된다." in html and "어차피 가는 길에 쓱, 돈이 된다." in js
+       pickrun.APP_VERSION == "4.5.212" and "window.__v203 = true" in js
+       and "3,900원부터" in html and "3,900원부터" in js
        and "택배는 내일, 픽런은 오늘" in js and js.count("택배는 내일") == 1,
        {"ver": pickrun.APP_VERSION, "taekbae": js.count("택배는 내일")})
-    ok("정적 — 홈 히어로 보조줄 단일 '우리 동네 500m · 3,900원부터' · 괄호 내역(#v202-hero-break) 0 · 푸터 전국형",
-       'id="v179-hero-s">우리 동네 500m · 3,900원부터</span>' in html and "v202-hero-break" not in html
+    ok("정적 — 홈 히어로 보조줄 단일 '가는 길 심부름 · 0원 추가' · 괄호 내역(#v202-hero-break) 0 · 푸터 전국형",
+       'id="v179-hero-s">가는 길 심부름 · 0원 추가</span>' in html and "v202-hero-break" not in html
        and "우리 동네 심부름 · 0~500m 3,900원부터" in html)
     ok("정적 — 가입/로그인 약관 동의 체크 토스트('약관 동의를 확인했어요') 호출 0",
        "약관 동의를 확인했어요" not in js)
     ok("정적 — 4:0 위계 CSS(제목 18px·900 / 금액 23px·900) · 번개픽 #FF5A1F · #FEBC0B 골드 주 CTA 1개",
        ".cc-l1 .cc-title { font-size: 18px !important; font-weight: 900 !important;" in css
        and ".cc-net74 .num { font-size: 23px !important; font-weight: 900 !important;" in css
-       and "#v180-flash-toggle.on[role=\"switch\"] { background: #FF5A1F !important;" in css
+       and "#v180-flash-toggle.on[role=\"switch\"] { background: #FF3A1F !important;" in css
        and "body.v203-fab-gold" in css and "v203-fab-gold" in js)
     ok("정적 — 1단계 '자주 맡기는 일' · 부제 '누르면 물건 예시가 채워져요' · '이런 때 써요!' 활성 0",
        'id="v198-use-h">자주 맡기는 일</h2><span>누르면 물건 예시가 채워져요</span>' in html)
@@ -327,7 +327,7 @@ def check_ui(base):
     from playwright.sync_api import sync_playwright
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204", hz.get("version") == "4.5.211" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204", hz.get("version") == "4.5.212" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -354,8 +354,8 @@ def check_ui(base):
         ok("④ 스크롤 0 — 골드 주 버튼 정확히 1개 = 상단 히어로(#pr-voice-btn) · 하단 중앙 + 는 흰 바탕 네이비 라인(골드 0)",
            len(g0) == 1 and g0[0] == "pr-voice-btn" and hero["fabBg"] == "rgb(255, 255, 255)" and hero["fabCol"] == "rgb(3, 36, 86)",
            {"gold": g0, "fabBg": hero["fabBg"], "fabCol": hero["fabCol"]})
-        ok("④ 새 슬로건 '어차피 가는 길에 쓱, 돈이 된다.' 표시 · 활성 UI 에 '택배는 내일' 0건 · 보조줄 '우리 동네 500m · 3,900원부터' 1줄(괄호 0)",
-           hero["t"] == "어차피 가는 길에 쓱, 돈이 된다." and hero["s"] == "우리 동네 500m · 3,900원부터" and not hero["brk"]
+        ok("④ 히어로 계기판 '3,900원부터' 표시 · 활성 UI 에 '택배는 내일' 0건 · 보조줄 '가는 길 심부름 · 0원 추가' 1줄(괄호 0)",
+           hero["t"] == "3,900원부터" and hero["s"] == "가는 길 심부름 · 0원 추가" and not hero["brk"]
            and "택배는 내일" not in hero["txt"] and "심부름비 3,400 + 안심이용료 500" not in hero["txt"],
            {"t": hero["t"], "s": hero["s"], "brk": hero["brk"]})
         ok("④ 히어로 '픽 올리기' 황금 비율 — 17px · 800 (텍스트 span 포함) · 고대비 #032456",
@@ -392,12 +392,12 @@ def check_ui(base):
         pg.click("#v589-start .v589-big:not(.v589-scan):not(.v589-gift)"); pg.wait_for_timeout(1200)
         cap = pg.evaluate(r"""()=>{var c=document.getElementById('v180-cap-top'); var cs=getComputedStyle(c); var ic=document.querySelector('.v180-cap-ic'); var ics=getComputedStyle(ic); var b=c.querySelector('b'); var bs=getComputedStyle(b);
           return {bc:cs.borderTopColor, bw:parseFloat(cs.borderTopWidth), icBg:ics.backgroundColor, icCol:ics.color, bFs:bs.fontSize, bFw:bs.fontWeight, bCol:bs.color};}""")
-        ok("④ 1단계 시그니처 캡처 카드 — 연회색(#E5E8EB) 테두리 · 시그니처 노랑(#FEBC0B) 아이콘 박스 + 차콜(#181A1F) 아이콘·제목 16px·800",
-           cap["bc"] == "rgb(229, 232, 235)" and cap["bw"] >= 1 and cap["icBg"] == "rgb(254, 188, 11)" and cap["icCol"] == "rgb(24, 26, 31)"
-           and cap["bFs"] == "16px" and cap["bFw"] == "800" and cap["bCol"] == "rgb(24, 26, 31)", cap)
+        ok("④ 1단계 시그니처 캡처 카드 — 연회색(#E5E8EB) 테두리 · #F2F4F6/#032456 아이콘 박스 · 제목 14px·700 #191F28",
+           cap["bc"] == "rgb(229, 232, 235)" and cap["bw"] >= 1 and cap["icBg"] == "rgb(242, 244, 246)" and cap["icCol"] == "rgb(3, 36, 86)"
+           and cap["bFs"] == "14px" and cap["bFw"] == "700" and cap["bCol"] == "rgb(25, 31, 40)", cap)
         h1 = pg.evaluate(r"""()=>{var a=document.getElementById('v195-h-from'), b=document.getElementById('v195-h-to'), i=document.getElementById('req-from'); var ca=getComputedStyle(a), ci=getComputedStyle(i); return {hFs:ca.fontSize, hFw:ca.fontWeight, hCol:ca.color, iFs:ci.fontSize, iFw:ci.fontWeight, iCol:ci.color, pH:Math.round(a.getBoundingClientRect().height), rowH:Math.round(document.querySelector('#v195-s1 .v195-row').getBoundingClientRect().height)};}""")
-        ok("④ 1단계 출발·도착 탁탁 위계 — 제목 21px·900 차콜 #181A1F · 입력 19px·800 차콜 · 58px 줄",
-           h1["hFs"] == "21px" and h1["hFw"] == "900" and h1["hCol"] == "rgb(24, 26, 31)" and h1["iFs"] == "19px" and h1["iFw"] == "800" and h1["iCol"] == "rgb(24, 26, 31)" and h1["rowH"] == 58, h1)
+        ok("④ 1단계 출발·도착 위계 — 제목 22px·800 #191F28 · 입력 19px·800 차콜 · 58px 줄",
+           h1["hFs"] == "22px" and h1["hFw"] == "800" and h1["hCol"] == "rgb(25, 31, 40)" and h1["iFs"] == "19px" and h1["iFw"] == "800" and h1["iCol"] == "rgb(24, 26, 31)" and h1["rowH"] == 58, h1)
         t0 = pg.evaluate(r"""()=>({tiles:[...document.querySelectorAll('#w79-step1 .v198-use')].map(function(e){return Math.round(e.getBoundingClientRect().top*10)/10;}),
           feeB:document.getElementById('v193-fee').getBoundingClientRect().bottom, barT:document.getElementById('req-bar').getBoundingClientRect().top})""")
         pg.click('#w79-step1 .v198-use[data-cat="store"]'); pg.wait_for_timeout(700)
@@ -484,9 +484,9 @@ def check_ui(base):
         chips = pg.evaluate(r"""()=>({items:[...document.querySelectorAll('#price-presets .quick-amt')].filter(function(e){return getComputedStyle(e).display!=='none';}).map(function(e){return [e.innerText.trim(), e.disabled, Math.round(e.getBoundingClientRect().height)];}),
           priceFs:getComputedStyle(document.getElementById('req-price')).fontSize, priceFw:getComputedStyle(document.getElementById('req-price')).fontWeight})""")
         ct = [x[0] for x in chips["items"]]
-        ok("④ 3단계 빠른 칩 — +1,000 · +2,000 · 추천가 (3칩 · 모두 활성 44px) · 입력 금액 24px·900",
+        ok("④ 3단계 빠른 칩 — +1,000 · +2,000 · 추천가 (3칩 · 모두 활성 44px) · 입력 금액 28px·800",
            ct == ["+1,000", "+2,000", "추천가"] and all((not x[1]) and x[2] >= 44 for x in chips["items"])
-           and chips["priceFs"] == "24px" and chips["priceFw"] == "900", chips)
+           and chips["priceFs"] == "28px" and chips["priceFw"] == "800", chips)
         pg.click("#req-price"); pg.keyboard.press("Control+a"); pg.keyboard.type("1000"); pg.wait_for_timeout(800)
         low = pg.evaluate(r"""()=>{var g=document.getElementById('req-bar-go'); return {brk:document.getElementById('v85-total-break').textContent, tot:document.getElementById('v85-total-pay').textContent,
           fsPay:document.getElementById('fs-pay').textContent, asFee:document.getElementById('as-fee').textContent, note:document.getElementById('v579-paynote-t').textContent,
@@ -524,9 +524,9 @@ def check_ui(base):
             return round((hi + 0.05) / (lo + 0.05), 2)
 
         r_title = _ratio(fl["title"], fl["bg"]); r_sub = _ratio(fl["sub"], fl["bg"]); r_em = _ratio(fl["emCol"], fl["emBg"])
-        ok("④ 번개픽 ON v4.5.204 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF5A1F 알약(흰 글씨) · 토글 #FF5A1F · 총액 9,500원",
+        ok("④ 번개픽 ON v4.5.212 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF3A1F 알약(흰 글씨) · 토글 #FF3A1F · 총액 9,500원",
            fl["on"] and fl["bg"] == "rgb(255, 255, 255)" and fl["title"] == "rgb(3, 36, 86)"
-           and fl["emBg"] == "rgb(255, 90, 31)" and fl["emCol"] == "rgb(255, 255, 255)" and fl["swBg"] == "rgb(255, 90, 31)"
+           and fl["emBg"] == "rgb(255, 58, 31)" and fl["emCol"] == "rgb(255, 255, 255)" and fl["swBg"] == "rgb(255, 58, 31)"
            and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 3.0 and fl["goTxt"] == "총 9,500원 · 픽 올리기",
            {"fl": fl, "ratios": [r_title, r_sub, r_em]})
         if SHOT_DIR:

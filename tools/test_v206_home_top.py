@@ -6,7 +6,7 @@
      번개 벡터가 원(209,71) 정중앙에 오차 0 · 원 밖으로 뚫고 나감 0 · 연노랑 채움 0 · 이모지 0
   2) 홈 상단 히어로 문구·버튼 크기: 슬로건 23px/1.3 · max-width 200px(390 2줄 고아 줄 0) ·
      주 버튼 높이 53px · 글씨 17px/800 · 라벨 '픽 올리기' 4글자(기호 0)
-  3) 캐시 우회 쿼리스트링 ?v=45211&b=1 (index.html ↔ smoke_test)
+  3) 캐시 우회 쿼리스트링 ?v=45212&b=1 (index.html ↔ smoke_test)
 
 실행: python3 tools/test_v206_home_top.py
 """
@@ -124,18 +124,19 @@ def main():
 
     # ── 2) 히어로 문구·버튼 크기 황금 비율 ──────────────────────────────────
     title_rules = re.findall(r"[^{}]*b#v179-hero-t[^{}]*\{[^}]*\}", css)
-    ok("09 슬로건 #v179-hero-t — 23px · line-height 1.3 · max-width 200px (27px·26px 잔재 0)",
-       any("max-width: 200px !important" in r and "font-size: 23px !important" in r
-           and "line-height: 1.3 !important" in r and "word-break: keep-all !important" in r for r in title_rules)
+    ok("09 슬로건 #v179-hero-t — 34px · line-height 40px · max-width 300px · nowrap (v4.5.212 계기판 3단)",
+       any("max-width: 300px !important" in r and "font-size: 34px !important" in r
+           and "line-height: 40px !important" in r and "word-break: keep-all !important" in r
+           and "white-space: nowrap !important" in r for r in title_rules)
        and len(title_rules) >= 3
        and not any(re.search(r"font-size:\s*(26|27)px", r) for r in title_rules),
        [r.strip()[:90] for r in title_rules])
-    ok("10 슬로건 2줄 고아 줄 방지 폭 — 390 23px/200px · 360 22px/188px · 330 21px/178px",
-       "@media (max-width: 360px)" in css and "font-size: 22px !important; max-width: 188px !important" in css
-       and "font-size: 21px !important; max-width: 178px !important" in css)
+    ok("10 슬로건 360/330px 축소 폭 — 360 32px/280px · 330 30px/260px",
+       "@media (max-width: 360px)" in css and "font-size: 32px !important; max-width: 280px !important" in css
+       and "font-size: 30px !important; max-width: 260px !important" in css)
     btn_rules = re.findall(r"[^{}]*#pr-voice-btn[^{}]*\{[^}]*\}", css)
-    ok("11 주 버튼 #pr-voice-btn — 높이 53px · min-height 53px · 글씨 17px/800 (60px·19px 잔재 0)",
-       any("height: 53px !important; min-height: 53px !important" in r and "font-size: 17px !important; font-weight: 800 !important" in r
+    ok("11 주 버튼 #pr-voice-btn — 높이 56px · min-height 56px · 글씨 17px/800 (60px·19px 잔재 0)",
+       any("height: 56px !important; min-height: 56px !important" in r and "font-size: 17px !important; font-weight: 800 !important" in r
            for r in btn_rules)
        and any("font-size: 17px !important; font-weight: 800 !important" in r for r in btn_rules)
        and not any(re.search(r"height:\s*60px|font-size:\s*19px", r) for r in btn_rules),
@@ -149,9 +150,9 @@ def main():
        ".pr-hero.compact.v179-hero { background: #032456 !important; padding: 22px 16px 20px !important" in css)
 
     # ── 3) 캐시 우회 쿼리스트링 ─────────────────────────────────────────────
-    ok("14 index.html 활성 자산 ?v=45211&b=1 (CSS 1 · JS 2) · 구 쿼리 0",
-       html.count("/static/app.v45204.css?v=45211&b=1&k=211") == 1
-       and html.count("/static/app.v45204.js?v=45211&b=1&k=211") == 2
+    ok("14 index.html 활성 자산 ?v=45212&b=1 (CSS 1 · JS 2) · 구 쿼리 0",
+       html.count("/static/app.v45204.css?v=45212&b=1&k=212") == 1
+       and html.count("/static/app.v45204.js?v=45212&b=1&k=212") == 2
        and "?v=45204&b=1" not in html)
 
     bad = [n for n, good in RESULTS if not good]

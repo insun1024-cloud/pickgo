@@ -125,7 +125,7 @@ def check_static(base):
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
     ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204",
-       hz.get("ok") is True and hz.get("version") == "4.5.211" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
+       hz.get("ok") is True and hz.get("version") == "4.5.212" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
     html = urllib.request.urlopen(base + "/?v=45204&b=1", timeout=20).read().decode("utf-8", "replace")
     js = urllib.request.urlopen(base + "/static/" + APP_JS, timeout=30).read().decode("utf-8", "replace")
     css = urllib.request.urlopen(base + "/static/" + APP_CSS, timeout=30).read().decode("utf-8", "replace")
@@ -151,8 +151,8 @@ def check_static(base):
     _bypass = ["__af" + "75Skip", "v591Confirm" + "Apply(", "w79Go" + "Step(3)", "__w79" + "Step ="]
     _hits = [b for b in _bypass if b in _me]
     ok("우회 플래그 0 — 게이트가 검색/단계 우회 플래그를 직접 세팅하지 않음(실제 click·type만)", len(_hits) == 0, _hits)
-    ok("정적 — 홈 히어로 보조줄 = '우리 동네 500m · 3,900원부터' 한 줄(괄호 내역 삭제 승인) · 분해는 1·3단계 요약 카드에만",
-       'id="v179-hero-s">우리 동네 500m · 3,900원부터</span>' in html
+    ok("정적 — 홈 히어로 보조줄 = '가는 길 심부름 · 0원 추가' 한 줄(괄호 내역 삭제 승인)",
+       'id="v179-hero-s">가는 길 심부름 · 0원 추가</span>' in html
        and 'id="v202-hero-break"' not in html)
 
 
@@ -286,8 +286,8 @@ def check_browser(b, base):
     hero = pg.evaluate(r"""()=>{var s=document.getElementById('v179-hero-s'), b=document.getElementById('v202-hero-break'), h=document.getElementById('pr-hero');
       if(!s) return null; var rh=h.getBoundingClientRect(), rs=s.getBoundingClientRect();
       return {s:s.innerText, b:b?b.innerText:null, bVis:!!(b&&b.getBoundingClientRect().width>1), sRight:Math.round(rs.right), hRight:Math.round(rh.right), hTxt:(h.innerText||'').replace(/\s+/g,' ')};}""")
-    ok("홈 — 히어로 보조줄 '우리 동네 500m · 3,900원부터' 1줄만(괄호 내역 0 · 히어로 밖 넘침 0)",
-       hero and hero["s"] == "우리 동네 500m · 3,900원부터" and not hero["bVis"]
+    ok("홈 — 히어로 보조줄 '가는 길 심부름 · 0원 추가' 1줄만(괄호 내역 0 · 히어로 밖 넘침 0)",
+       hero and hero["s"] == "가는 길 심부름 · 0원 추가" and not hero["bVis"]
        and "심부름비 3,400 + 안심이용료 500" not in hero["hTxt"]
        and hero["sRight"] <= hero["hRight"], hero)
     if SHOT_DIR:
@@ -544,10 +544,10 @@ def check_browser(b, base):
             ratios[k] = round(_ratio(v, _bg), 2)
     ok("①-2 번개픽 ON — 총액 14,500원 · fs-pay·CTA 일치",
        fl_on and fl_on["on"] and fl_on["fsPay"] == "14,500원" and fl_on["goTxt"] == "총 14,500원 · 픽 올리기", fl_on)
-    ok("② Computed 명암비 — v4.5.204 확정: 제목·부제 ≥ 4.5:1(흰 바탕 #FFFFFF) · +1,000원 알약 = #FF5A1F + 흰 글씨(≥ 3.0:1)",
+    ok("② Computed 명암비 — v4.5.212 확정: 제목·부제 ≥ 4.5:1(흰 바탕 #FFFFFF) · +1,000원 알약 = #FF3A1F + 흰 글씨(≥ 3.0:1)",
        fl_on and len(ratios) == 3 and ratios["b"] >= 4.5 and ratios["s"] >= 4.5 and ratios["em"] >= 3.0
        and fl_on["bg"] == "rgb(255, 255, 255)"
-       and (fl_on.get("emBg") or "").replace(" ", "") == "rgb(255,90,31)"
+       and (fl_on.get("emBg") or "").replace(" ", "") == "rgb(255,58,31)"
        and fl_on["cols"]["em"].replace(" ", "") == "rgb(255,255,255)",
        {"ratio": ratios, "bg": fl_on["bg"] if fl_on else None, "cols": fl_on["cols"] if fl_on else None, "emBg": fl_on.get("emBg") if fl_on else None})
     pg.click("#v180-flash-toggle"); pg.wait_for_timeout(600)
@@ -559,7 +559,10 @@ def check_browser(b, base):
     pg.click("#w79-back"); pg.wait_for_timeout(450)
     pg.click("#w79-back"); pg.wait_for_timeout(550)
     back1 = snap_price(pg)
-    pg.click("#req-bar-go"); pg.wait_for_timeout(650)   # 1 → 2 (이미 확인한 흐름: 시트 없이)
+    pg.evaluate("()=>{document.getElementById('req-bar-go').click();}"); pg.wait_for_timeout(550)
+    # v4.5.212 — 뒤로 간 새 흐름은 금지 인지 시트를 다시 연다(미체크 초기화) → 체크 후 확인
+    pg.evaluate("()=>{const m=document.getElementById('v194-prohibited'); if(m&&!m.classList.contains('hidden')){document.querySelector('label.v194-ph-check').click(); setTimeout(function(){document.getElementById('v194-ph-ok').click();},80);}}")
+    pg.wait_for_timeout(900)
     s2b = pg.evaluate("()=>window.__w79Step")
     pg.click("#req-bar-go"); pg.wait_for_timeout(1000)   # 2 → 3
     back3 = snap_price(pg)

@@ -19035,7 +19035,7 @@ body.req-on .req-bar .rb-go { min-width: 0 !important; box-sizing: border-box !i
 html, body { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body, button, input, textarea, select { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif !important; }
-:is(.ps-step.current .ps-dot, .ps-step.current .ps-label, .af-hl, .addr-full-list .af-row .af-t .af-hl, .af-ri-chips .af-hl, .btn.btn-final, .cplus, .v567-warn b, .af-cur, .af-dep66, .pr-bub, #tab-calls #call-list .call-card.v2 .cc-add2.added .cc-num, .course-float .cf-k, #call-list .call-card.v2 .cc-price .num, .trk-go.trk-go-photo .tg-txt span, .michint70 b, .aim70 b, .ck70, .cc-add2.added .cc-num, .v53-mapctl button.on, #tab-map.map46 .m46-tab.active, .act-tab.active, .talk-chip.active, #tab-mypickgo .my-page-head .my-head-t h1, #tab-mypickgo .my46-account .ma-id b, #my-guest-card53 .my71-pb b, #tab-mypickgo .my46-bat .mb46-v, #tab-mypickgo .my71-sum button b, .tabbar .tab-btn.active > span:last-child, .tabbar .tab-btn.active > span:not(.tab-hl):not(.fab), .st72 .s72-labs b.now, .trk-go.trk-go-arrive .tg-txt span, #tab-calls #call-list .call-card.v2 .cc-price .num, #call-list .call-card.v2 .cc-price .num, .map-calls .call-card.v2 .cc-price .num, #call-list .call-card.v2 .cc-add2 .cplus, .map-calls .call-card.v2 .cc-add2 .cplus, .cc-net74 .num, #call-list .call-card.v2 .cc-add2 .cplus, #call-list .call-card.v2 .cc-add2 .ck70, #tab-calls #call-list .call-card.v2 .cc-add2.added, #call-list .call-card.v2 .cc-add2.added, .map-calls .call-card.v2 .cc-add2.added, #tab-map.map46 #map-call-list .call-card.v2 .cc-add2.added, #tab-calls #call-list .call-card.v2 .cc-add2.added .cc-num, #tab-calls #call-list .call-card.v2 .cc-add2 .cc-num, #call-list .call-card.v2 .cc-add2 .cc-num, .map-calls .call-card.v2 .cc-add2 .cc-num, .cc-add2.added .cc-num, #tab-map.map46 .m46-tabs .m46-seg .m46-tab b, .m46-seg .m46-tab b, #tab-map.map46 .m46-tabs .m46-seg .m46-tab.active, .m46-seg .m46-tab.active, #tab-map #map-call-list .m59-amt, #map-call-list .m59-amt, #map-call-list .mcall .mc-l3 .cc-net74 .num, .qc53 .qc-n75, .qc53 .qc-t, .qc53 .qc-t b, .qc53 .qc-t i, .qc53 .qc-x, #live-strip #live-strip-text, #live-strip .ls-cta73 .ls-count, #live-strip .ls-cta73 .ls-go, #live-strip .ls-cta73 .ls-go, .af75-kind.on, .af75-done, .af75-pin-set, .af75-pin-mark span, .af75-pin-name b, .af75-dlg-tag, .af75-dlg-card h3, .af75-dlg-main, .af75-dlg-sub, #call-list .call-card.v2 .cc-net74 b.num, #map-call-list .mcall .cc-net74 b.num, #tab-mypickgo .mb46-ring b, .tab-btn .tab-bag78, #w79-prog-t b, #tab-request .req-step .rs-no, .v579-paynote b, .v579-payinfo b, .v580-cc-t, .v580-cc-no, .v580-cc-yes, #tab-calls .pr-hero.compact .ph-copy b, #tab-calls .pr-hero.compact .pr-voice-btn, #tab-calls .pr-hero.compact .pr-voice-btn span, #consent-modal .cs-row b em, #consent-modal .cs-all b, #scan-modal .scan-main-btn .sm-body b, #tab-calls #call-list .call-card.v2 .cc-net74 b.num, #call-list .call-card.v2 .cc-net74 b.num, #scan-modal .sheet-title, #auth-modal .auth-consent-row .acb-t em, .tabbar .tab-btn.active:not(.center) > span:not(.tab-hl), #tab-calls #call-list .call-card.v2 .cc-main .cc-add2, #call-list .call-card.v2 .cc-main .cc-add2, #map-call-list .call-card.v2 .cc-add2, .map-calls .call-card.v2 .cc-add2, .mcall .mc-add, #tab-map.map46 #map-call-list .mcall .mc-add, #tab-mypickgo .v84-tr-grade, .v84-req-close, .v84-exhead b, .v85-title, .v85-hero-k, .v85-hero-copy b, .v85-hero-cta, .v85-cat, .v85-safe-strip b, #tab-calls .list-tools .lt-count, .v85-counts b, #call-list .call-card.v2 .cc-title, #call-list .call-card.v2 .cc-whenchip, #call-list .call-card.v2 .cc-net74 .num, #call-list .call-card.v2 .cc-net74 .won, #call-list .call-card.v2 .cc-add2, #call-list .call-card.v2 .cc-add2.more, #call-list .call-card.v2 .cc-add2.added, .v85-st-c, .v85-st.on em, #v85-rt-map .v85-rm-info b, #v85-rt-map .v85-rm-info .v85-rm-arrow, #w79-step3 .v579-paynote b, #w79-step3 .amount-input, #w79-step3 .amount-unit, #w79-step3 .quick-amt, #w79-step3 .quick-amt.low, #w79-step3 .quick-amt.off, #w79-step3 .quick-amt:disabled, #w79-step3 .reco-fee b, #w79-step3 .fee-guard b, #w79-step3 .reco-fee button, .v85-total-box .v85-tb-top span, .v85-total-box .v85-tb-top b, .v85-total-box .v85-tb-sub b, .v85-total-box .v85-tb-info, #w79-step3 .pp-card .pp-name, #w79-step3 .pp-card .pp-change, .v85-note-row label, #req-consent-box .v85-consent-main, #req-consent-box .v85-consent-more, body.req-on .req-bar .w79-back, body.req-on .req-bar .rb-go, #call-sheet-body .sh-name, #call-sheet-body .sheet-hero .sh-won, #call-sheet-body .fc59-row.net .fc59-v, .v85-wait-card .v85-wc-top b, .v85-wc-dot, .v85-wc-st.on em, .v85-dn-i, #call-sheet-body .sheet-go-cta.v85-sticky, #call-sheet-body .sheet-bag-cta, .v85-earn-k, .v85-earn-v, .v85-earn-v small, .v85-trust-l b, .v85-trust-r b, .v85-trust-r span, .v85-bag-head b, .v85-bag-head span, .v85-bag-slot.on, .v85-nowpick .v85-np-head b, .v85-nowpick .v85-np-title, .v85-p3-dot, .v85-p3.on em, .v85-empty-pick button, .v85-auth-login b, .v85-ai-badge, .v85-ai-tools button, .v53-pq .pq-mark .v85-pq-p, .v85-dash-head h1, .v85-trust3 b, .v85-map-card .v85-mc-title, .v85-map-card .v85-mc-price b, .v85-map-card .v85-mc-btns button, .v86-hero-k, .v86-hero-head b, .v86-hero-btns button, .v86-scan-fallback b, .v86-scan-fallback button, .v86-cf-title, .v86-cf-row .k, .v86-cf-row .v, .v86-cf-row .edit, .v86-cf-panel .pl, .v86-cf-cand b, .v86-cf-cand .pick, .v86-cf-fare .fl, .v86-cf-fare .ft span, .v86-cf-fare .ft b, .v86-cf-fare .fs b, .v86-cf-save, .v86-cf-ok, .v86-cf-fallback > b, .v86-cf-fallback button, .v86-ai-go, .v86-hero-fare b, #w79-step3 #v87-minwhy b, body.req-on .req-bar .v87-paywhy, .v86-cf-guide .gl-t b, #tab-request #v87-quickitems .v87-qi-k, #tab-request #v87-quickitems .v87-qi, #voice-modal .v-input-row .v-send, #ai-modal .ai-head .sheet-title, .ai-fee .ai-value, #call-sheet-body .fc59-row.nowreq .fc59-v) { font-weight: 700 !important; }
+:is(.ps-step.current .ps-dot, .ps-step.current .ps-label, .af-hl, .addr-full-list .af-row .af-t .af-hl, .af-ri-chips .af-hl, .btn.btn-final, .cplus, .v567-warn b, .af-cur, .af-dep66, .pr-bub, #tab-calls #call-list .call-card.v2 .cc-add2.added .cc-num, .course-float .cf-k, #call-list .call-card.v2 .cc-price .num, .trk-go.trk-go-photo .tg-txt span, .michint70 b, .aim70 b, .ck70, .cc-add2.added .cc-num, .v53-mapctl button.on, #tab-map.map46 .m46-tab.active, .act-tab.active, .talk-chip.active, #tab-mypickgo .my-page-head .my-head-t h1, #tab-mypickgo .my46-account .ma-id b, #my-guest-card53 .my71-pb b, #tab-mypickgo .my46-bat .mb46-v, #tab-mypickgo .my71-sum button b, .tabbar .tab-btn.active > span:last-child, .tabbar .tab-btn.active > span:not(.tab-hl):not(.fab), .st72 .s72-labs b.now, .trk-go.trk-go-arrive .tg-txt span, #tab-calls #call-list .call-card.v2 .cc-price .num, #call-list .call-card.v2 .cc-price .num, .map-calls .call-card.v2 .cc-price .num, #call-list .call-card.v2 .cc-add2 .cplus, .map-calls .call-card.v2 .cc-add2 .cplus, .cc-net74 .num, #call-list .call-card.v2 .cc-add2 .cplus, #call-list .call-card.v2 .cc-add2 .ck70, #tab-calls #call-list .call-card.v2 .cc-add2.added, #call-list .call-card.v2 .cc-add2.added, .map-calls .call-card.v2 .cc-add2.added, #tab-map.map46 #map-call-list .call-card.v2 .cc-add2.added, #tab-calls #call-list .call-card.v2 .cc-add2.added .cc-num, #tab-calls #call-list .call-card.v2 .cc-add2 .cc-num, #call-list .call-card.v2 .cc-add2 .cc-num, .map-calls .call-card.v2 .cc-add2 .cc-num, .cc-add2.added .cc-num, #tab-map.map46 .m46-tabs .m46-seg .m46-tab b, .m46-seg .m46-tab b, #tab-map.map46 .m46-tabs .m46-seg .m46-tab.active, .m46-seg .m46-tab.active, #tab-map #map-call-list .m59-amt, #map-call-list .m59-amt, #map-call-list .mcall .mc-l3 .cc-net74 .num, .qc53 .qc-n75, .qc53 .qc-t, .qc53 .qc-t b, .qc53 .qc-t i, .qc53 .qc-x, #live-strip #live-strip-text, #live-strip .ls-cta73 .ls-count, #live-strip .ls-cta73 .ls-go, #live-strip .ls-cta73 .ls-go, .af75-kind.on, .af75-done, .af75-pin-set, .af75-pin-mark span, .af75-pin-name b, .af75-dlg-tag, .af75-dlg-card h3, .af75-dlg-main, .af75-dlg-sub, #call-list .call-card.v2 .cc-net74 b.num, #map-call-list .mcall .cc-net74 b.num, #tab-mypickgo .mb46-ring b, .tab-btn .tab-bag78, #w79-prog-t b, #tab-request .req-step .rs-no, .v579-paynote b, .v579-payinfo b, .v580-cc-t, .v580-cc-no, .v580-cc-yes, #tab-calls .pr-hero.compact .ph-copy b, #tab-calls .pr-hero.compact .pr-voice-btn, #tab-calls .pr-hero.compact .pr-voice-btn span, #consent-modal .cs-row b em, #consent-modal .cs-all b, #scan-modal .scan-main-btn .sm-body b, #tab-calls #call-list .call-card.v2 .cc-net74 b.num, #call-list .call-card.v2 .cc-net74 b.num, #scan-modal .sheet-title, #auth-modal .auth-consent-row .acb-t em, .tabbar .tab-btn.active:not(.center) > span:not(.tab-hl), #tab-calls #call-list .call-card.v2 .cc-main .cc-add2, #call-list .call-card.v2 .cc-main .cc-add2, #map-call-list .call-card.v2 .cc-add2, .map-calls .call-card.v2 .cc-add2, .mcall .mc-add, #tab-map.map46 #map-call-list .mcall .mc-add, #tab-mypickgo .v84-tr-grade, .v84-req-close, .v84-exhead b, .v85-title, .v85-hero-k, .v85-hero-copy b, .v85-hero-cta, .v85-cat, .v85-safe-strip b, #tab-calls .list-tools .lt-count, .v85-counts b, #call-list .call-card.v2 .cc-title, #call-list .call-card.v2 .cc-whenchip, #call-list .call-card.v2 .cc-net74 .num, #call-list .call-card.v2 .cc-net74 .won, #call-list .call-card.v2 .cc-add2, #call-list .call-card.v2 .cc-add2.more, #call-list .call-card.v2 .cc-add2.added, .v85-st-c, .v85-st.on em, #v85-rt-map .v85-rm-info b, #v85-rt-map .v85-rm-info .v85-rm-arrow, #w79-step3 .v579-paynote b, #w79-step3 .amount-input, #w79-step3 .amount-unit, #w79-step3 .quick-amt, #w79-step3 .quick-amt.low, #w79-step3 .quick-amt.off, #w79-step3 .quick-amt:disabled, #w79-step3 .reco-fee b, #w79-step3 .fee-guard b, #w79-step3 .reco-fee button, .v85-total-box .v85-tb-top span, .v85-total-box .v85-tb-sub b, .v85-total-box .v85-tb-info, #w79-step3 .pp-card .pp-name, #w79-step3 .pp-card .pp-change, .v85-note-row label, #req-consent-box .v85-consent-main, #req-consent-box .v85-consent-more, body.req-on .req-bar .w79-back, body.req-on .req-bar .rb-go, #call-sheet-body .sh-name, #call-sheet-body .sheet-hero .sh-won, #call-sheet-body .fc59-row.net .fc59-v, .v85-wait-card .v85-wc-top b, .v85-wc-dot, .v85-wc-st.on em, .v85-dn-i, #call-sheet-body .sheet-go-cta.v85-sticky, #call-sheet-body .sheet-bag-cta, .v85-earn-k, .v85-earn-v, .v85-earn-v small, .v85-trust-l b, .v85-trust-r b, .v85-trust-r span, .v85-bag-head b, .v85-bag-head span, .v85-bag-slot.on, .v85-nowpick .v85-np-head b, .v85-nowpick .v85-np-title, .v85-p3-dot, .v85-p3.on em, .v85-empty-pick button, .v85-auth-login b, .v85-ai-badge, .v85-ai-tools button, .v53-pq .pq-mark .v85-pq-p, .v85-dash-head h1, .v85-trust3 b, .v85-map-card .v85-mc-title, .v85-map-card .v85-mc-price b, .v85-map-card .v85-mc-btns button, .v86-hero-k, .v86-hero-head b, .v86-hero-btns button, .v86-scan-fallback b, .v86-scan-fallback button, .v86-cf-title, .v86-cf-row .k, .v86-cf-row .v, .v86-cf-row .edit, .v86-cf-panel .pl, .v86-cf-cand b, .v86-cf-cand .pick, .v86-cf-fare .fl, .v86-cf-fare .ft span, .v86-cf-fare .ft b, .v86-cf-fare .fs b, .v86-cf-save, .v86-cf-ok, .v86-cf-fallback > b, .v86-cf-fallback button, .v86-ai-go, .v86-hero-fare b, #w79-step3 #v87-minwhy b, body.req-on .req-bar .v87-paywhy, .v86-cf-guide .gl-t b, #tab-request #v87-quickitems .v87-qi-k, #tab-request #v87-quickitems .v87-qi, #voice-modal .v-input-row .v-send, #ai-modal .ai-head .sheet-title, .ai-fee .ai-value, #call-sheet-body .fc59-row.nowreq .fc59-v) { font-weight: 700 !important; }
 
 #app-main, .app-main { padding-bottom: calc(118px + env(safe-area-inset-bottom)) !important; }
 body.req-on #app-main { padding-bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
@@ -19109,8 +19109,9 @@ body.af75-kb #af75-s-detail .af75-fields { padding-bottom: 18px !important; }
 #w79-step2 > #v589-reserve { margin: 8px 16px 4px !important; }
 #v589-reserve .v589-rv-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 #v589-reserve .v589-rv-k {
-  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 8px; border-radius: 999px;
   background: #191F28; color: #FFFFFF; font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+  flex: 0 0 auto; width: auto; max-width: none; white-space: nowrap;
 }
 #v589-reserve .v589-rv-head b { font-size: 13px; font-weight: 700; color: #191F28; letter-spacing: -0.02em; }
 #v589-reserve .v589-rv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -21389,7 +21390,7 @@ body.v105-map-tab.kb-on .tabbar { display: grid !important; }
 }
 /*@@PR147:STYLE:110:IGlkPSJ2NDUxMzAtY3NzIg==@@*/
 
-#v589-reserve .v589-rv-k .v589-rv-opt { font-style: normal; font-weight: 600; font-size: 11.5px; color: rgba(255,255,255,0.78); margin-left: 2px; letter-spacing: 0; }
+#v589-reserve .v589-rv-k .v589-rv-opt { position: static; flex: 0 0 auto; font-style: normal; font-weight: 600; font-size: 11.5px; color: rgba(255,255,255,0.78); margin-left: 2px; letter-spacing: 0; white-space: nowrap; }
 body.v592-home-empty #app-main { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
 body.v592-home-empty #tab-calls > .home-biz-link { margin-bottom: 8px !important; }
 #tab-mypickgo .my46-account.bottom { gap: 6px !important; }
@@ -25830,7 +25831,7 @@ body:has(#gp172-cal:not(.hidden)) #gp172-coupon .sheet-x{visibility:hidden !impo
 #v86-confirm #v86-cf-foot .v86-cf-save { display: block !important; width: auto !important; height: 28px !important; margin: 0 auto 6px !important; padding: 2px 8px !important; font-size: 12px !important; font-weight: 700 !important; color: #8A94A3 !important; text-decoration: underline !important; text-underline-offset: 2px; }
 #v86-confirm .v86-cf-ok { height: 56px !important; background: #FEBC0B !important; font-size: 17px !important; font-weight: 800 !important; box-shadow: 0 6px 16px rgba(254,188,11,.28) !important; }
 
-#tab-mypickgo .my46-grid.my-guest-menu button .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick*="guestAuth69('coupon')"] .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openTerms()"] .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('help')"] .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('cs')"] .mg46-ico,#tab-mypickgo .my46-grid.v591-grid>button.v591-mi .mg46-ico{background:#F2F4F6 !important;border-radius:50% !important}#tab-mypickgo .my46-grid.my-guest-menu button .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick*="guestAuth69('coupon')"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openTerms()"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('help')"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('cs')"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.v591-grid>button.v591-mi .mg46-ico .ln-ic{--i1:#191F28 !important;--i2:#191F28 !important;color:#191F28 !important}#v152-guide-replay{width:auto !important;height:auto !important;min-height:28px !important;margin:6px auto 0 !important;padding:4px 10px !important;gap:5px !important;border:0 !important;border-radius:8px !important;background:transparent !important;font-size:12.5px !important;font-weight:600 !important;color:#6B7684 !important}#v152-guide-replay svg{width:14px !important;height:14px !important;flex:0 0 14px !important;color:#6B7684 !important}#v152-guide-replay:active{background:#F2F4F6 !important}#w79-step3 .amount-display{display:flex !important;align-items:baseline !important;justify-content:flex-start !important;gap:0 !important}#w79-step3 .amount-input{flex:0 0 auto !important;width:auto !important;min-width:1ch !important;padding-right:0 !important;field-sizing:content}#w79-step3 .amount-unit{margin-left:2px !important}#tab-request #w79-step3 .req-submit-card{margin:12px 16px 0 !important;padding:12px !important;background:#FFFFFF !important;border:1px solid #E5E8EB !important;border-radius:16px !important;box-shadow:none !important;display:flex !important;flex-direction:column !important;gap:8px !important}#w79-step3 .req-submit-card>.hv-check,#w79-step3 .req-submit-card>.v595-fee-check,#w79-step3 .req-submit-card>#req-consent-box.check-box{display:flex !important;align-items:flex-start !important;gap:9px !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:10px 12px !important;border:1px solid #E5E8EB !important;border-radius:12px !important;background:#F7F8FA !important;font-size:12.5px !important;font-weight:600 !important;line-height:1.45 !important;color:#191F28 !important}#w79-step3 .req-submit-card>.hv-check input,#w79-step3 .req-submit-card>.v595-fee-check input,#w79-step3 .req-submit-card>#req-consent-box input[type="checkbox"]{flex:0 0 18px !important;width:18px !important;height:18px !important;margin:1px 0 0 !important;accent-color:#191F28 !important}#w79-step3 .req-submit-card>.hv-check span{font-size:12.5px !important;line-height:1.45 !important}#w79-step3 .req-submit-card>#req-consent-box{align-items:flex-start !important}#w79-step3 .req-submit-card>#req-consent-box>span{font-size:12.5px !important;font-weight:700 !important;margin-left:0 !important}#w79-step3 .req-submit-card>#req-consent-box .v85-consent-main{font-size:12.5px !important}#w79-step3 .req-submit-card>#req-consent-box .v85-consent-more{height:24px !important;padding:0 2px !important;font-size:12px !important}#w79-step3 .req-submit-card .disclaimer-line,#w79-step3 #req-consent-err{margin:0 !important;font-size:11.5px !important}#w79-step3 .pp-escrow{display:flex !important;align-items:flex-start !important;gap:6px !important;margin:8px 2px 0 !important;padding:0 !important;font-size:12px !important;font-weight:600 !important;line-height:1.45 !important;color:#6B7684 !important}#w79-step3 .pp-escrow svg,#w79-step3 .pp-escrow .duo{width:14px !important;height:14px !important;flex:0 0 14px !important;margin-top:1px !important;--i1:#6B7684 !important;--i2:#6B7684 !important;color:#6B7684 !important}body.req-on .req-bar{padding-bottom:max(12px,env(safe-area-inset-bottom,0px)) !important}#tab-map.map46 .m46-sheet{height:min(var(--sheet-h,398px),calc(100% - 300px)) !important}#tab-map.map46 .m46-grip{flex:0 0 18px !important;height:18px !important;min-height:18px !important}#tab-map.map46 .m46-grip::after{font-size:11.5px !important}#tab-map.map46 #v85-map-card{display:flex !important;align-items:center !important;gap:8px !important;margin:2px 12px 6px !important;padding:8px 10px 8px 12px !important;border-radius:14px !important;box-shadow:none !important}#tab-map.map46 #v85-map-card .v85-mc-top{flex:1 1 auto !important;min-width:0 !important;align-items:center !important;gap:8px !important}#tab-map.map46 #v85-map-card .v85-mc-l{flex:1 1 auto !important;min-width:0 !important}#tab-map.map46 #v85-map-card .v85-mc-title{font-size:13.5px !important}#tab-map.map46 #v85-map-card .v85-mc-route{margin-top:1px !important;font-size:11.5px !important}#tab-map.map46 #v85-map-card .v85-mc-meta{display:none !important}#tab-map.map46 #v85-map-card .v85-mc-price em{display:none !important}#tab-map.map46 #v85-map-card .v85-mc-price b{font-size:16px !important}#tab-map.map46 #v85-map-card .v85-mc-btns{flex:0 0 auto !important;margin-top:0 !important;gap:6px !important}#tab-map.map46 #v85-map-card .v85-mc-btns button{height:34px !important;border-radius:10px !important;font-size:12.5px !important}#tab-map.map46 #v85-map-card .v85-mc-detail{flex:0 0 auto !important;width:auto !important;padding:0 12px !important}#tab-map.map46 #v85-map-card .v85-mc-add{flex:0 0 auto !important;padding:0 12px !important}#tab-map.map46 .m46-tabs{height:38px !important;padding:0 12px 2px !important;gap:6px !important;border-bottom:0 !important}#tab-map.map46 .m46-tabs .m46-seg,#tab-map.map46 .m46-seg{height:34px !important;padding:2px !important}#tab-map.map46 .m46-tabs .m46-seg .m46-tab,#tab-map.map46 .m46-seg .m46-tab{height:30px !important;min-height:30px !important;font-size:12.5px !important}#tab-map.map46 .m46-tabs .m46-refresh{width:32px !important;height:32px !important;min-height:32px !important}#tab-map #boundary-panel.slim,#tab-map.map46 #boundary-panel.slim{margin:0 12px 2px !important;padding:0 !important}#tab-map #boundary-panel.slim .bp-presets,#tab-map.map46 #boundary-panel.slim .bp-presets,#boundary-panel.slim.radius-open .bp-presets{margin:2px 0 0 !important;padding:2px !important;gap:2px !important;height:32px !important}#tab-map #boundary-panel.slim .bp-presets button,#tab-map.map46 #boundary-panel.slim .bp-presets button{height:28px !important;min-height:28px !important;font-size:12px !important}#tab-map.map46 .map-zoomctl,#tab-map .map-zoomctl{left:12px !important;right:auto !important;top:auto !important;bottom:68px !important;flex-direction:row !important;gap:6px !important;border-radius:14px !important}#tab-map.map46 .map-zoomctl .mz-btn{width:40px !important;height:40px !important;border-radius:12px !important}#tab-request #w79-step2 #req-basic-card,#tab-request #w79-step2 .req-when-card{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 16px !important;border-radius:0 !important}#w79-step2 #req-basic-card>.field{padding:8px 0 0 !important}#w79-step2 #req-item{background:#FFFFFF !important;border:1px solid #E5E8EB !important}#w79-step2 .upload.ai-upload{background:#FFFFFF !important;border:1px solid #E5E8EB !important}#tab-request #speed-seg.v175-speed{gap:8px !important}#tab-request #speed-seg.v175-speed .speed-opt{border-width:1.5px !important;padding:11px 13px !important;gap:1px 10px !important;background:#FFFFFF !important}#tab-request #speed-seg.v175-speed .speed-opt.active{border-width:1.5px !important;border-color:#191F28 !important;background:#FFFBEB !important;box-shadow:none !important}#tab-request #speed-seg.v175-speed .so-top{min-height:22px !important;align-items:center !important}#tab-request #speed-seg.v175-speed .so-bar{grid-column:2 !important;margin:0 !important;padding:0 !important;background:transparent !important;font-size:12px !important;line-height:1.3 !important;letter-spacing:-0.01em !important}#tab-request .living-chip.pill,#tab-request .living-chip.pill.is-carry{background:#F2F4F6 !important;border:1px solid transparent !important;color:#191F28 !important}#tab-request .living-chip.pill b,#tab-request .living-chip.pill.is-carry b{color:#191F28 !important}#tab-request .living-chip.pill .hand-ico,#tab-request .living-chip.pill.is-carry .hand-ico{--i1:#191F28 !important;--i2:#191F28 !important;color:#191F28 !important}#tab-request .living-chip.pill.active,#tab-request .living-chip.pill.is-carry.active{background:#191F28 !important;border-color:#191F28 !important;color:#FFFFFF !important}#tab-request .living-chip.pill.active b{color:#FFFFFF !important}@media (max-height:830px){#tab-map.map46 .m46-map{min-height:268px !important}#tab-map.map46 .m46-sheet{height:min(var(--sheet-h,398px),calc(100% - 268px)) !important}}#v589-reserve{background:#FFFFFF !important;border:1px solid #E5E8EB !important}#v589-reserve .v589-rv-chip{border-color:#E5E8EB !important}#v589-reserve .v589-rv-chip.on{background:#191F28 !important;border-color:#191F28 !important;color:#FFFFFF !important}#v589-reserve .v589-rv-note b{color:#191F28 !important}
+#tab-mypickgo .my46-grid.my-guest-menu button .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick*="guestAuth69('coupon')"] .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openTerms()"] .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('help')"] .mg46-ico,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('cs')"] .mg46-ico,#tab-mypickgo .my46-grid.v591-grid>button.v591-mi .mg46-ico{background:#F2F4F6 !important;border-radius:50% !important}#tab-mypickgo .my46-grid.my-guest-menu button .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick*="guestAuth69('coupon')"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openTerms()"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('help')"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.my-guest-menu button[onclick="openSub('cs')"] .mg46-ico .ln-ic,#tab-mypickgo .my46-grid.v591-grid>button.v591-mi .mg46-ico .ln-ic{--i1:#191F28 !important;--i2:#191F28 !important;color:#191F28 !important}#v152-guide-replay{width:auto !important;height:auto !important;min-height:28px !important;margin:6px auto 0 !important;padding:4px 10px !important;gap:5px !important;border:0 !important;border-radius:8px !important;background:transparent !important;font-size:12.5px !important;font-weight:600 !important;color:#6B7684 !important}#v152-guide-replay svg{width:14px !important;height:14px !important;flex:0 0 14px !important;color:#6B7684 !important}#v152-guide-replay:active{background:#F2F4F6 !important}#w79-step3 .amount-display{display:flex !important;align-items:baseline !important;justify-content:flex-start !important;gap:0 !important}#w79-step3 .amount-input{flex:0 0 auto !important;width:auto !important;min-width:1ch !important;padding-right:0 !important;field-sizing:content}#w79-step3 .amount-unit{margin-left:2px !important}#tab-request #w79-step3 .req-submit-card{margin:12px 16px 0 !important;padding:12px !important;background:#FFFFFF !important;border:1px solid #E5E8EB !important;border-radius:16px !important;box-shadow:none !important;display:flex !important;flex-direction:column !important;gap:8px !important}#w79-step3 .req-submit-card>.hv-check,#w79-step3 .req-submit-card>.v595-fee-check,#w79-step3 .req-submit-card>#req-consent-box.check-box{display:flex !important;align-items:flex-start !important;gap:9px !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:10px 12px !important;border:1px solid #E5E8EB !important;border-radius:12px !important;background:#F7F8FA !important;font-size:12.5px !important;font-weight:600 !important;line-height:1.45 !important;color:#191F28 !important}#w79-step3 .req-submit-card>.hv-check input,#w79-step3 .req-submit-card>.v595-fee-check input,#w79-step3 .req-submit-card>#req-consent-box input[type="checkbox"]{flex:0 0 18px !important;width:18px !important;height:18px !important;margin:1px 0 0 !important;accent-color:#191F28 !important}#w79-step3 .req-submit-card>.hv-check span{font-size:12.5px !important;line-height:1.45 !important}#w79-step3 .req-submit-card>#req-consent-box{align-items:flex-start !important}#w79-step3 .req-submit-card>#req-consent-box>span{font-size:12.5px !important;font-weight:700 !important;margin-left:0 !important}#w79-step3 .req-submit-card>#req-consent-box .v85-consent-main{font-size:12.5px !important}#w79-step3 .req-submit-card>#req-consent-box .v85-consent-more{height:24px !important;padding:0 2px !important;font-size:12px !important}#w79-step3 .req-submit-card .disclaimer-line,#w79-step3 #req-consent-err{margin:0 !important;font-size:11.5px !important}#w79-step3 .pp-escrow{display:flex !important;align-items:flex-start !important;gap:6px !important;margin:8px 2px 0 !important;padding:0 !important;font-size:12px !important;font-weight:600 !important;line-height:1.45 !important;color:#6B7684 !important}#w79-step3 .pp-escrow svg,#w79-step3 .pp-escrow .duo{width:14px !important;height:14px !important;flex:0 0 14px !important;margin-top:1px !important;--i1:#6B7684 !important;--i2:#6B7684 !important;color:#6B7684 !important}body.req-on .req-bar{padding-bottom:max(12px,env(safe-area-inset-bottom,0px)) !important}#tab-map.map46 .m46-sheet{height:min(var(--sheet-h,398px),calc(100% - 300px)) !important}#tab-map.map46 .m46-grip{flex:0 0 18px !important;height:18px !important;min-height:18px !important}#tab-map.map46 .m46-grip::after{font-size:11.5px !important}#tab-map.map46 #v85-map-card{display:flex !important;align-items:center !important;gap:8px !important;margin:2px 12px 6px !important;padding:8px 10px 8px 12px !important;border-radius:14px !important;box-shadow:none !important}#tab-map.map46 #v85-map-card .v85-mc-top{flex:1 1 auto !important;min-width:0 !important;align-items:center !important;gap:8px !important}#tab-map.map46 #v85-map-card .v85-mc-l{flex:1 1 auto !important;min-width:0 !important}#tab-map.map46 #v85-map-card .v85-mc-title{font-size:13.5px !important}#tab-map.map46 #v85-map-card .v85-mc-route{margin-top:1px !important;font-size:11.5px !important}#tab-map.map46 #v85-map-card .v85-mc-meta{display:none !important}#tab-map.map46 #v85-map-card .v85-mc-price em{display:none !important}#tab-map.map46 #v85-map-card .v85-mc-price b{font-size:16px !important}#tab-map.map46 #v85-map-card .v85-mc-btns{flex:0 0 auto !important;margin-top:0 !important;gap:6px !important}#tab-map.map46 #v85-map-card .v85-mc-btns button{height:34px !important;border-radius:10px !important;font-size:12.5px !important}#tab-map.map46 #v85-map-card .v85-mc-detail{flex:0 0 auto !important;width:auto !important;padding:0 12px !important}#tab-map.map46 #v85-map-card .v85-mc-add{flex:0 0 auto !important;padding:0 12px !important}#tab-map.map46 .m46-tabs{height:38px !important;padding:0 12px 2px !important;gap:6px !important;border-bottom:0 !important}#tab-map.map46 .m46-tabs .m46-seg,#tab-map.map46 .m46-seg{height:34px !important;padding:2px !important}#tab-map.map46 .m46-tabs .m46-seg .m46-tab,#tab-map.map46 .m46-seg .m46-tab{height:30px !important;min-height:30px !important;font-size:12.5px !important}#tab-map.map46 .m46-tabs .m46-refresh{width:32px !important;height:32px !important;min-height:32px !important}#tab-map #boundary-panel.slim,#tab-map.map46 #boundary-panel.slim{margin:0 12px 2px !important;padding:0 !important}#tab-map #boundary-panel.slim .bp-presets,#tab-map.map46 #boundary-panel.slim .bp-presets,#boundary-panel.slim.radius-open .bp-presets{margin:2px 0 0 !important;padding:2px !important;gap:2px !important;height:32px !important}#tab-map #boundary-panel.slim .bp-presets button,#tab-map.map46 #boundary-panel.slim .bp-presets button{height:28px !important;min-height:28px !important;font-size:12px !important}#tab-map.map46 .map-zoomctl,#tab-map .map-zoomctl{left:12px !important;right:auto !important;top:auto !important;bottom:68px !important;flex-direction:row !important;gap:6px !important;border-radius:14px !important}#tab-map.map46 .map-zoomctl .mz-btn{width:40px !important;height:40px !important;border-radius:12px !important}#tab-request #w79-step2 #req-basic-card,#tab-request #w79-step2 .req-when-card{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 16px !important;border-radius:0 !important}#w79-step2 #req-basic-card>.field{padding:8px 0 0 !important}#w79-step2 #req-item{background:#FFFFFF !important;border:1px solid #E5E8EB !important}#w79-step2 .upload.ai-upload{background:#FFFFFF !important;border:1px solid #E5E8EB !important}#tab-request #speed-seg.v175-speed{gap:8px !important}#tab-request #speed-seg.v175-speed .speed-opt{border-width:1.5px !important;padding:11px 13px !important;gap:1px 10px !important;background:#FFFFFF !important}#tab-request #speed-seg.v175-speed .speed-opt.active{border-width:1.5px !important;border-color:#191F28 !important;background:#FFFFFF !important;box-shadow:none !important}#tab-request #speed-seg.v175-speed .so-top{min-height:22px !important;align-items:center !important}#tab-request #speed-seg.v175-speed .so-bar{grid-column:2 !important;margin:0 !important;padding:0 !important;background:transparent !important;font-size:12px !important;line-height:1.3 !important;letter-spacing:-0.01em !important}#tab-request .living-chip.pill,#tab-request .living-chip.pill.is-carry{background:#F2F4F6 !important;border:1px solid transparent !important;color:#191F28 !important}#tab-request .living-chip.pill b,#tab-request .living-chip.pill.is-carry b{color:#191F28 !important}#tab-request .living-chip.pill .hand-ico,#tab-request .living-chip.pill.is-carry .hand-ico{--i1:#191F28 !important;--i2:#191F28 !important;color:#191F28 !important}#tab-request .living-chip.pill.active,#tab-request .living-chip.pill.is-carry.active{background:#191F28 !important;border-color:#191F28 !important;color:#FFFFFF !important}#tab-request .living-chip.pill.active b{color:#FFFFFF !important}@media (max-height:830px){#tab-map.map46 .m46-map{min-height:268px !important}#tab-map.map46 .m46-sheet{height:min(var(--sheet-h,398px),calc(100% - 268px)) !important}}#v589-reserve{background:#FFFFFF !important;border:1px solid #E5E8EB !important}#v589-reserve .v589-rv-chip{border-color:#E5E8EB !important}#v589-reserve .v589-rv-chip.on{background:#191F28 !important;border-color:#191F28 !important;color:#FFFFFF !important}#v589-reserve .v589-rv-note b{color:#191F28 !important}
 
 #tab-map.map46 #v85-map-card:empty,#tab-map.map46 #v85-map-card.v178-hide{display:none !important}
 #tab-map.map46 .m46-tabs .m46-seg{flex:1 1 auto !important}
@@ -26079,7 +26080,6 @@ body.v180-route-tab .v142-chip-ov,body.v180-route-tab .v142-radius-chip{display:
 .af75-meta182 .pr-meta-cat,.af75-meta182 .pr-meta-dist{font-size:12px;font-weight:400;color:#8B95A1;letter-spacing:-0.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
 .pr-rec-date{flex:0 0 auto;margin-left:auto;padding-left:8px;font-size:12px;font-weight:400;color:#8B95A1;white-space:nowrap;}
 
-/* ═══ v4.5.204 — ① 지도 1줄 필터(이동수단 ▾ + 반경 5칸) ② 홈 주소바 겹침 해제 ③ 기프트픽 3장 카드 ④ 법무·안내 UI ═══ */
 #tab-map #boundary-panel.slim{padding:6px 14px 6px !important;}
 #tab-map #m46-filter-row{display:flex !important;align-items:center !important;gap:6px !important;width:100% !important;min-width:0 !important;box-sizing:border-box !important;margin:0 0 4px !important;}
 #tab-map #m46-filter-row #m46-mode{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;height:34px !important;min-height:34px !important;margin:0 !important;padding:0 8px 0 11px !important;gap:3px !important;border:0 !important;border-radius:11px !important;background:#191F28 !important;color:#FFFFFF !important;font-family:inherit !important;font-size:13px !important;font-weight:800 !important;letter-spacing:-0.02em !important;white-space:nowrap !important;cursor:pointer !important;box-shadow:0 1px 3px rgba(25,31,40,.16) !important;-webkit-tap-highlight-color:transparent !important;}
@@ -26281,7 +26281,6 @@ input::placeholder, textarea::placeholder { color: #6B7684 !important; opacity: 
 #tab-calls #call-list .empty-sign .es-badge { width: 36px !important; height: 36px !important; margin-bottom: 0 !important; }
 #tab-calls #call-list .empty-sign .es-acts { margin-top: 4px !important; }
 
-/* ═══ v4.5.204 — ① 홈 픽 카드 1px 둥근 테두리 띠(선택 1.5px 딥네이비) ② 필터줄 '가는 길만' 겹침 0 ③ 상단 남색 띠 끝자락 가림 ═══ */
 #tab-calls#tab-calls #call-list .call-card.v2.v151-slim.v160-card {
   border: 1px solid #E5E8EB !important;
   border-radius: 16px !important;
@@ -26657,7 +26656,7 @@ body.req-on .app-header { display: none !important; }
 #tab-request #w79-page #v184-req-head::before { content: ""; position: absolute; left: -16px; right: -16px; top: 0; bottom: 0; background: #FFFFFF; border-bottom: 1px solid #E5E8EB; z-index: 0; pointer-events: none; }
 #tab-request #w79-page #v184-req-head > * { position: relative; z-index: 1; }
 #tab-request #w79-page #v184-req-head p { display: none !important; }
-#tab-request #w79-page #v184-req-head h1 { flex: 1 1 auto; min-width: 0; font-size: 20px !important; line-height: 28px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; color: #191F28 !important; }
+#tab-request #w79-page #v184-req-head h1 { flex: 1 1 auto; min-width: 0; font-size: 17px !important; line-height: 24px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; color: #191F28 !important; }
 #tab-request #v184-req-head .v194-hd-back { flex: 0 0 44px; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #191F28; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 #tab-request #v184-req-head .v194-hd-back svg { width: 22px; height: 22px; display: block; }
 #tab-request #v184-req-head .v194-hd-back:active { background: #F2F4F6; }
@@ -26779,8 +26778,8 @@ body.req-on, body.req-on #app-main { background: #FFFFFF !important; }
 
 /* 시그니처 카톡·문자 캡처 카드 — 1.5px #032456 네이비 선 + #FEBC0B 노란 아이콘 사각형 */
 #tab-request #v180-cap-top { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; box-sizing: border-box !important; margin: 14px 0 10px !important; padding: 14px 14px !important; background: #FFFFFF !important; border: 1.5px solid #032456 !important; border-radius: 14px !important; box-shadow: none !important; text-align: left !important; cursor: pointer; }
-#tab-request #v180-cap-top .v180-cap-ic { flex: 0 0 46px !important; width: 46px !important; height: 46px !important; border-radius: 12px !important; background: #FEBC0B !important; color: #191F28 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
-#tab-request #v180-cap-top .v180-cap-ic svg { width: 24px !important; height: 24px !important; color: #191F28 !important; }
+#tab-request #v180-cap-top .v180-cap-ic { flex: 0 0 24px !important; width: 24px !important; height: 24px !important; border-radius: 8px !important; background: #F2F4F6 !important; color: #032456 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+#tab-request #v180-cap-top .v180-cap-ic svg { width: 16px !important; height: 16px !important; color: #032456 !important; }
 #tab-request #v180-cap-top .v180-cap-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 #tab-request #v180-cap-top .v180-cap-tx b { display: block; font-size: 15.5px !important; line-height: 1.3 !important; font-weight: 800 !important; letter-spacing: -0.03em !important; color: #111827 !important; word-break: keep-all; }
 #tab-request #v180-cap-top .v180-cap-tx span { display: block; font-size: 12.5px !important; line-height: 1.4 !important; font-weight: 500 !important; color: #6B7684 !important; letter-spacing: -0.01em; }
@@ -26819,14 +26818,14 @@ body.req-on, body.req-on #app-main { background: #FFFFFF !important; }
 #w79-step1 #v195-s1 .v195-row input:read-only { cursor: pointer; }
 #w79-step1 #v195-s1 .v195-aim { flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 10px !important; background: #F2F4F6 !important; color: #191F28 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer; }
 #w79-step1 #v195-s1 .v195-aim svg { width: 20px !important; height: 20px !important; color: #191F28 !important; }
-#w79-step1 #v195-s1 .addr-detail { margin: 8px 0 0 !important; padding: 0 !important; }
-#w79-step1 #v195-s1 .addr-detail input { width: 100% !important; height: 52px !important; min-height: 52px !important; margin: 0 !important; padding: 0 14px !important; box-sizing: border-box !important; border: 1px solid #E5E8EB !important; border-radius: 10px !important; background: #FFFFFF !important; font-family: inherit !important; font-size: 15.5px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; color: #111827 !important; }
-#w79-step1 #v195-s1 .addr-detail input::placeholder { color: #8B95A1 !important; font-weight: 500 !important; opacity: 1 !important; }
+#w79-step1 .addr-detail { margin: 8px 0 0 !important; padding: 0 !important; }
+#w79-step1 .addr-detail input { width: 100% !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box !important; border: 1px solid #E5E8EB !important; border-radius: 12px !important; background: #FFFFFF !important; font-family: inherit !important; font-size: 14px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; color: #191F28 !important; }
+#w79-step1 .addr-detail input::placeholder { color: #B0B8C1 !important; font-weight: 600 !important; opacity: 1 !important; }
 #w79-step1 #v195-s1 .v195-detail-always.addr-detail.hidden { display: block !important; }
 #w79-step1 #v195-s1 .addr-sugg { margin-top: 6px; }
 #w79-step1 #v195-s1 .v195-chips { display: flex; gap: 8px; margin: 10px 0 0; }
-#w79-step1 #v195-s1 .v195-chip { flex: 1 1 0; min-width: 0; height: 46px; margin: 0; padding: 0 6px; box-sizing: border-box; border: 1px solid #E5E8EB; border-radius: 10px; background: #FFFFFF; color: #4E5968; font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
-#w79-step1 #v195-s1 .v195-chip.on { background: #111827; border-color: #111827; color: #FFFFFF; }
+#w79-step1 .pm-chip{height:36px;padding:0 12px;border:1px solid #D1D6DB;border-radius:999px;background:#FFFFFF;color:#191F28;font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent}
+#w79-step1 .pm-chip.on{border-color:#191F28;background:#191F28;color:#FFFFFF}
 
 #w79-step1 #v193-fee { margin: 0 !important; padding: 0 !important; background: #FFFFFF !important; border: 0 !important; border-top: 1px solid #E5E8EB !important; border-bottom: 1px solid #E5E8EB !important; border-radius: 0 !important; }
 #w79-step1 #v193-fee .v193-frow { min-height: 46px; padding: 0 2px; }
@@ -26920,8 +26919,6 @@ body.req-on #tab-request { padding-bottom: calc(148px + env(safe-area-inset-bott
 body.req-on #w79-page { padding-bottom: 40px !important; }
 body.req-on #w79-step1 { padding-bottom: 16px !important; }
 
-/* ═══ v4.5.204d — 홈 최종 디자인: 미드나이트 네이비 #032456 + 골드 #FEBC0B · 2줄 히어로 · 1줄 경로 · 필터 2개 · 당근형 플랫 행 ═══ */
-
 /* ① Hero — 풀블리드 #032456 · 3D 일러스트 제거 · 2줄 큰 제목 · 골드 풀폭 버튼(10px) */
 #tab-calls .pr-hero.compact.v179-hero { background: #032456 !important; padding: 22px 16px 20px !important; min-height: 0 !important; display: block !important; border-radius: 0 !important; }
 #tab-calls .pr-hero.v179-hero .v180-hero-art { display: none !important; }
@@ -26989,7 +26986,6 @@ body.req-on #w79-step1 { padding-bottom: 16px !important; }
 /* ⑤ 사업자 정보 링크 — 하단 탭바 위 여유(+24px) */
 #tab-calls .home-biz-link { margin-bottom: 24px !important; }
 
-/* ⑥ 선택 상태 통일 — Step 1 칩 · 입력 포커스 · 기프트픽 칩 = 미드나이트 네이비 #032456 (흰 글씨) · 골드는 주 CTA 1곳만 */
 #w79-step1 #v195-s1 .v195-chip.on { background: #032456 !important; border-color: #032456 !important; color: #FFFFFF !important; }
 #w79-step1 #v195-s1 .v195-row:focus-within { border-color: #032456 !important; }
 #w79-step1 #v195-s1 .v195-row input { color: #191F28 !important; }
@@ -27562,7 +27558,7 @@ input, textarea, select { font-size: max(16px, 1em) !important; }
 #w79-step3 .amount-unit { font-size: 15px !important; font-weight: 700 !important; color: #4E5968 !important; }
 #w79-step3 .quick-amt:disabled, #w79-step3 .quick-amt.off, #w79-step3 .quick-amt.low { display: none !important; }
 #w79-step3 #price-presets { margin-top: 4px !important; }
-#w79-step3 .v85-total-box { padding: 14px 16px !important; border-radius: 16px !important; }
+#w79-step3 .v85-total-box { padding: 16px 20px !important; border-radius: 16px !important; }
 #w79-step3 .v85-total-box .v85-tb-top span { font-size: 13px !important; }
 #w79-step3 .v85-total-box .v85-tb-top b, #w79-step3 #v85-total-pay { font-size: 34px !important; line-height: 1.05 !important; font-weight: 800 !important; letter-spacing: -0.045em !important; color: #FEBC0B !important; }
 #w79-step3 .v579-paynote { padding: 9px 12px !important; font-size: 12px !important; line-height: 1.45 !important; }
@@ -27647,7 +27643,7 @@ body.req-on #w79-page { padding-bottom: calc(92px + env(safe-area-inset-bottom, 
 #tab-map #boundary-panel.radius-open #m46-filter-row .bp-presets,
 #tab-map.map46 #boundary-panel.radius-open #m46-filter-row .bp-presets { display: flex !important; flex: 1 1 auto !important; }
 #tab-map #m46-filter-row #m46-radius { white-space: nowrap !important; }
-/* ② 빈 상태 하단 시트는 콘텐츠 높이만(빈 흰 공간 제거) · 지도는 flex:1 로 넉넉히(60%+) · 확대/축소·내 위치 절대 가림 없음 */
+
 #tab-map.map46 { min-height: 0 !important; }
 #tab-map.map46 .m46-map { flex: 1 1 auto !important; min-height: 300px !important; }
 #tab-map.map46 .m46-sheet:not(.expanded):has(#map-call-list .map-radius-empty) {
@@ -27743,7 +27739,7 @@ body #biz-legal .v201-biz-single .v196-biz-t{color:#191F28!important;text-decora
 .v201-ic-butter{background:#FFF4CC;color:#7A5B00}
 .v201-ic-blue{background:#E9F0FA;color:#2B4C7E}
 .v201-ic-slate{background:#EEF2F6;color:#44556B}
-.v201-ic-sage{background:#E7F2EC;color:#2E6A56}
+.v201-ic-sage{background:#F2F4F6;color:#032456}
 .v201-ic-lavender{background:#F0EEF8;color:#4C4A7C}
 .v201-ic-peach{background:#FAEFE4;color:#7C5935}
 #tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu){display:block!important;margin:12px 14px 0!important;padding:0!important;border:1px solid #EEF1F5!important;border-radius:18px!important;background:#FFFFFF!important;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
@@ -27759,8 +27755,8 @@ body #biz-legal .v201-biz-single .v196-biz-t{color:#191F28!important;text-decora
 #tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-butter .ln-ic{color:#7A5B00!important;--i1:#7A5B00!important;--i2:#7A5B00!important}
 #tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-blue .mg46-ico{background:#E9F0FA!important}
 #tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-blue .ln-ic{color:#2B4C7E!important;--i1:#2B4C7E!important;--i2:#2B4C7E!important}
-#tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-sage .mg46-ico{background:#E7F2EC!important}
-#tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-sage .ln-ic{color:#2E6A56!important;--i1:#2E6A56!important;--i2:#2E6A56!important}
+#tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-sage .mg46-ico{background:#F2F4F6!important}
+#tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-sage .ln-ic{color:#032456!important;--i1:#032456!important;--i2:#032456!important}
 #tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-peach .mg46-ico{background:#FAEFE4!important}
 #tab-mypickgo:not(.guest59) .my46-grid.v591-grid:not(.my-guest-menu)>button.v591-mi.v201-ic-peach .ln-ic{color:#7C5935!important;--i1:#7C5935!important;--i2:#7C5935!important}
 body #tab-mypickgo .my46-invite .mi46-ico{width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:10px!important;background:#FFF4CC!important}
@@ -27815,19 +27811,17 @@ body .app-main>section.page-in,body .app-main>section.v129-tab-r,body .app-main>
 
 /* ═══════════════════════════════════════════════════════════════════════
    v4.5.204 — 완성판: 새 슬로건 · A+B 스크롤 연동 골드 주 CTA 1개 · 4:0 위계
-   · 번개픽 #FF5A1F · 1단계 탁탁 위계(연노랑 0) · 토스트 제목 겹침 0 · 3단계 빠른 칩
+   · 번개픽 #FF3A1F · 1단계 탁탁 위계(연노랑 0) · 토스트 제목 겹침 0 · 3단계 빠른 칩
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ① 홈 히어로 — 새 슬로건 2줄 + 보조줄 13px + 골드 주 버튼 확대(19px·800) */
 html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy > b#v179-hero-t { max-width: 300px !important; font-size: 23px !important; line-height: 1.3 !important; font-weight: 800 !important; letter-spacing: -0.03em !important; word-break: keep-all !important; }
-html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy .v202-hero-subrow #v179-hero-s { font-size: 13px !important; font-weight: 700 !important; color: #D3DDF0 !important; }
+html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy .v202-hero-subrow #v179-hero-s { font-size: 15px !important; font-weight: 600 !important; color: #D3DDF0 !important; }
 html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy .v202-hero-subrow #v202-hero-break { font-size: 12px !important; font-weight: 600 !important; color: #AFC0DA !important; }
-html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-cta#pr-voice-btn { height: 53px !important; min-height: 53px !important; margin-top: 16px !important; border-radius: 12px !important; font-size: 17px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; gap: 8px !important; color: #032456 !important; background: #FEBC0B !important; }
+html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-cta#pr-voice-btn { height: 56px !important; min-height: 56px !important; margin-top: 12px !important; border-radius: 14px !important; font-size: 17px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; gap: 8px !important; color: #032456 !important; background: #FEBC0B !important; }
 html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-cta#pr-voice-btn span { font-size: 17px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; color: #032456 !important; }
 html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-cta#pr-voice-btn .v192-cta-arrow { font-size: 25px !important; font-weight: 800 !important; line-height: 1 !important; margin-left: 2px !important; color: #032456 !important; }
 
-/* ② A+B 스크롤 연동 — 기본: 하단 중앙 + 는 깔끔한 네이비 라인 아이콘(골드 0)
-      body.v203-fab-gold: 히어로 CTA가 화면 밖으로 나가면 골드(#FEBC0B)로 부드럽게 전환 */
 html body .tabbar .tab-btn.center .fab.fab74:not(.lift79),
 html body .tabbar .tab-btn.center .fab:not(.lift79),
 html body .tabbar .tab-btn.center.active .fab:not(.lift79),
@@ -27869,8 +27863,8 @@ html body #tab-calls#tab-calls#tab-calls #call-list .call-card.v2 .cc-main .cc-l
 html body #tab-calls#tab-calls#tab-calls #call-list .call-card.v2 .cc-main .cc-net74 .num { font-size: 23px !important; font-weight: 900 !important; line-height: 26px !important; letter-spacing: -0.03em !important; }
 html body #tab-calls#tab-calls#tab-calls #call-list .call-card.v2 .cc-main .cc-net74 .won { font-size: 17px !important; font-weight: 900 !important; line-height: 26px !important; }
 
-/* ⑤ 번개픽만 예외 포인트 #FF5A1F (네이비 글씨 대비 4.84:1 >= 4.5) · +1,000원 네이비 알약 */
-html body #v180-flash-toggle.on[role="switch"] { background: #FF5A1F !important; border-color: #FF5A1F !important; color: #032456 !important; }
+/* ⑤ 번개픽만 예외 포인트 #FF3A1F (네이비 글씨 대비 4.84:1 >= 4.5) · +1,000원 네이비 알약 */
+html body #v180-flash-toggle.on[role="switch"] { background: #FF3A1F !important; border-color: #FF3A1F !important; color: #032456 !important; }
 html body #v180-flash-toggle.on[role="switch"] .v180-fl-tx b { color: #032456 !important; font-weight: 900 !important; }
 html body #v180-flash-toggle.on[role="switch"] .v180-fl-tx span { color: #032456 !important; font-weight: 700 !important; }
 html body #v180-flash-toggle.on[role="switch"] .v180-fl-tx b svg path { fill: #032456 !important; stroke: #032456 !important; }
@@ -27882,34 +27876,32 @@ html body #v180-flash-toggle.on[role="switch"] .v180-fl-r em { box-shadow: inset
 html body #as-flash-row #as-flash { background: #032456 !important; color: #FFFFFF !important; font-weight: 900 !important; padding: 2px 8px !important; border-radius: 999px !important; }
 html body #w79-step1 #v193-fee .v193-frow.v199-fee-flash .v193-k { color: #032456 !important; font-weight: 800 !important; }
 html body #w79-step1 #v193-fee .v193-frow.v199-fee-flash .v193-v { background: #032456 !important; color: #FFFFFF !important; font-weight: 900 !important; padding: 2px 8px !important; border-radius: 999px !important; }
-html body #call-list .call-card.v2 .cc-tagtxt.urgent { background: #FF5A1F !important; color: #032456 !important; font-weight: 900 !important; padding: 1px 7px !important; border-radius: 7px !important; }
-html body .badge.flash { background: #FF5A1F !important; color: #032456 !important; box-shadow: none !important; font-weight: 900 !important; }
-html body #call-list .call-card.v2 .cc-whenchip.v195f-b-flash { background: #FF5A1F !important; color: #032456 !important; font-weight: 900 !important; }
+html body #call-list .call-card.v2 .cc-tagtxt.urgent { background: #FF3A1F !important; color: #032456 !important; font-weight: 900 !important; padding: 1px 7px !important; border-radius: 7px !important; }
+html body .badge.flash { background: #FF3A1F !important; color: #032456 !important; box-shadow: none !important; font-weight: 900 !important; }
+html body #call-list .call-card.v2 .cc-whenchip.v195f-b-flash { background: #FF3A1F !important; color: #032456 !important; font-weight: 900 !important; }
 
 /* ⑥ 1단계 — 탁탁 읽히는 위계(출발·도착) + 시그니처 캡처 카드 1개 주인공 · 연노랑 0 */
 html body #w79-step1 #v195-s1 .v195-block { margin-bottom: 8px !important; }
-html body #w79-step1 #v195-s1 .v195-h { font-size: 21px !important; font-weight: 900 !important; line-height: 1.25 !important; letter-spacing: -0.025em !important; color: #181A1F !important; margin: 0 0 8px !important; }
+html body #w79-step1 #v195-s1 .v195-h { font-size: 22px !important; font-weight: 800 !important; line-height: 1.3 !important; letter-spacing: -0.02em !important; color: #191F28 !important; margin: 0 0 10px !important; }
 html body #w79-step1 #v195-s1 .v195-headrow .v195-h { margin: 0 !important; }
 html body #w79-step1 #v195-s1 .v195-row { height: 58px !important; min-height: 58px !important; border: 1.5px solid #032456 !important; border-radius: 14px !important; background: #FFFFFF !important; padding: 0 6px 0 14px !important; }
 html body #w79-step1 #v195-s1 .v195-row input { height: 56px !important; min-height: 56px !important; font-size: 19px !important; font-weight: 800 !important; color: #181A1F !important; }
-html body #w79-step1 #v195-s1 .v195-row input::placeholder { color: #7E8DA6 !important; font-weight: 700 !important; }
+html body #w79-step1 #v195-s1 .v195-row input::placeholder { color: #B0B8C1 !important; font-weight: 600 !important; }
 html body #w79-step1 #v195-s1 .v195-dot { width: 12px !important; height: 12px !important; flex: 0 0 12px !important; }
 html body #w79-step1 #v195-s1 .v195-dot.to { background: #181A1F !important; border: 2px solid #181A1F !important; }
 html body #w79-step1 #v195-s1 .v195-swap { color: #181A1F !important; font-weight: 800 !important; }
 html body #w79-step1 #v195-s1 .v195-aim { background: #F4F6F9 !important; color: #181A1F !important; }
 
-/* v4.5.209 시그니처: 카톡·문자 캡처로 자동 채우기 — 연회색 1px 테두리 + 시그니처 노랑 아이콘 박스 + 차콜 아이콘·제목 */
-html body #tab-request #v180-cap-top { border: 1px solid #E5E8EB !important; background: #FFFFFF !important; box-shadow: none !important; padding: 12px !important; min-height: 74px !important; }
-html body #tab-request #v180-cap-top .v180-cap-ic { background: #FEBC0B !important; color: #181A1F !important; border-radius: 12px !important; }
-html body #tab-request #v180-cap-top .v180-cap-ic svg { color: #181A1F !important; stroke: #181A1F !important; }
-html body #tab-request #v180-cap-top .v180-cap-tx b { font-size: 16px !important; font-weight: 800 !important; color: #181A1F !important; letter-spacing: -0.02em !important; }
-html body #tab-request #v180-cap-top .v180-cap-tx span { font-size: 12.5px !important; font-weight: 600 !important; color: #4E5968 !important; }
+html body #tab-request #v180-cap-top { border: 1px solid #E5E8EB !important; background: #FFFFFF !important; box-shadow: none !important; padding: 0 14px !important; min-height: 44px !important; }
+html body #tab-request #v180-cap-top .v180-cap-ic { background: #F2F4F6 !important; color: #032456 !important; }
+html body #tab-request #v180-cap-top .v180-cap-ic svg { color: #032456 !important; stroke: #032456 !important; }
+html body #tab-request #v180-cap-top .v180-cap-tx b { font-size: 14px !important; font-weight: 700 !important; color: #191F28 !important; letter-spacing: -0.02em !important; }
+html body #tab-request #v180-cap-top .v180-cap-tx span { display: none !important; }
 html body #tab-request #v180-cap-top .v180-cap-go { color: #8B95A1 !important; font-weight: 800 !important; }
 /* 글 붙여넣기 보조 줄 — 높이 압축 */
 html body #tab-request #w79-page .v188-paste-row { margin: -4px 16px 0 !important; }
 html body #tab-request .v188-paste-btn { height: 28px !important; }
 
-/* v4.5.209 자주 맡기는 일 4칸 — 아이콘 박스 채움 0(투명) + 차콜 선화 + SVG 안쪽 작은 색 포인트 · 선택 시 네이비 테두리 */
 html body #w79-step1 .v198-use-box .v198-use { background: #FFFFFF !important; border: 1.5px solid #E5E8EB !important; }
 html body #w79-step1 .v198-use-box .v198-use .v198-use-ic { background: transparent !important; color: #181A1F !important; }
 html body #w79-step1 .v198-use-box .v198-use .v198-use-ic svg { color: #181A1F !important; stroke: #181A1F !important; }
@@ -27937,7 +27929,7 @@ html body #w79-step2 #v87-quickitems .v87-qi.on { border: 1.5px solid #032456 !i
 html body #w79-step2 .upload.ai-upload .upload-pill { background: #FFFFFF !important; border: 1.5px solid #032456 !important; color: #032456 !important; font-weight: 800 !important; }
 
 /* ⑧ 3단계 — 입력 금액 24px·900 + 빠른 칩(+1,000 / +2,000 / 추천가) */
-html body #w79-step3 #req-price.amount-input { font-size: 24px !important; font-weight: 900 !important; letter-spacing: -0.03em !important; color: #032456 !important; }
+html body #w79-step3 #req-price.amount-input { font-size: 28px !important; font-weight: 800 !important; letter-spacing: -0.03em !important; color: #191F28 !important; }
 html body #w79-step3 #price-presets .quick-amt.v203-add,
 html body #w79-step3 #price-presets .quick-amt.v203-reco { height: 44px !important; min-height: 44px !important; padding: 0 12px !important; border-radius: 999px !important; background: #F4F6F9 !important; border: 1.5px solid #DCE2EA !important; color: #032456 !important; font-size: 14.5px !important; font-weight: 800 !important; letter-spacing: -0.01em !important; opacity: 1 !important; }
 html body #w79-step3 #price-presets .quick-amt.v203-add.on,
@@ -27974,28 +27966,29 @@ html body #tab-calls#tab-calls #pr-voice-btn { font-size: 17px !important; font-
 html body #tab-calls#tab-calls #pr-voice-btn .v192-cta-arrow { display: none !important; }
 html body #tab-calls#tab-calls #pr-voice-btn span { font-size: 17px !important; font-weight: 800 !important; }
 html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy > b#v179-hero-t {
-  max-width: 200px !important;
+  max-width: 300px !important;
   word-break: keep-all !important;
   overflow-wrap: normal !important;
-  white-space: normal !important;
-  line-height: 1.3 !important;
-  letter-spacing: -0.03em !important;
-  font-size: 23px !important;
+  white-space: nowrap !important;
+  line-height: 40px !important;
+  letter-spacing: -0.02em !important;
+  font-size: 34px !important;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 360px) {
-  html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy > b#v179-hero-t { font-size: 22px !important; max-width: 188px !important; }
+  html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy > b#v179-hero-t { font-size: 32px !important; max-width: 280px !important; }
 }
 @media (max-width: 330px) {
-  html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy > b#v179-hero-t { font-size: 21px !important; max-width: 178px !important; }
+  html body #tab-calls#tab-calls .pr-hero.v179-hero .v179-hero-copy > b#v179-hero-t { font-size: 30px !important; max-width: 260px !important; }
 }
 
-/* ② 번개픽 카드 — 흰 바탕 + 1.5px #FF5A1F 테두리 + 36px 원형 번개 배지 + +1,000원 알약 + 토글만 주황 */
+/* ② 번개픽 카드 — 흰 바탕 + 1.5px #FF3A1F 테두리 + 36px 원형 번개 배지 + +1,000원 알약 + 토글만 주황 */
 html body #v180-flash-toggle,
 html body #v180-flash-toggle.on[role="switch"],
 html body #v180-flash-toggle:active {
   display: grid !important;
   grid-template-columns: 36px minmax(0, 1fr) auto !important;
-  grid-template-areas: "badge title pill" "badge sub switch" !important;
+  grid-template-areas: "badge title pill" "badge sub switch" "strip strip strip" !important;
   align-items: center !important;
   column-gap: 9px !important;
   row-gap: 4px !important;
@@ -28009,7 +28002,7 @@ html body #v180-flash-toggle:active {
   text-align: left !important;
 }
 html body #v180-flash-toggle.on[role="switch"] {
-  border: 1.5px solid #FF5A1F !important;
+  border: 1.5px solid #FF3A1F !important;
   box-shadow: 0 4px 14px rgba(255, 90, 31, 0.16) !important;
 }
 html body #v180-flash-toggle .v180-fl-badge {
@@ -28017,7 +28010,7 @@ html body #v180-flash-toggle .v180-fl-badge {
   width: 36px !important;
   height: 36px !important;
   border-radius: 50% !important;
-  background: #FF5A1F !important;
+  background: #FF3A1F !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -28055,7 +28048,7 @@ html body #v180-flash-toggle .v180-fl-r em,
 html body #v180-flash-toggle.on[role="switch"] .v180-fl-r em {
   grid-area: pill !important;
   justify-self: end !important;
-  background: #FF5A1F !important;
+  background: #FF3A1F !important;
   color: #FFFFFF !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -28074,7 +28067,7 @@ html body #v180-flash-toggle .v180-sw {
   background: #E5E8EB !important;
   box-shadow: inset 0 0 0 1.5px #D1D6DB !important;
 }
-html body #v180-flash-toggle.on[role="switch"] .v180-sw { background: #FF5A1F !important; box-shadow: none !important; }
+html body #v180-flash-toggle.on[role="switch"] .v180-sw { background: #FF3A1F !important; box-shadow: none !important; }
 html body #v180-flash-toggle .v180-sw i { background: #FFFFFF !important; }
 html body #v180-flash-toggle.on[role="switch"] .v180-sw i { transform: translateX(18px) !important; }
 @media (max-width: 385px) {
@@ -28082,7 +28075,7 @@ html body #v180-flash-toggle.on[role="switch"] .v180-sw i { transform: translate
   html body #v180-flash-toggle,
   html body #v180-flash-toggle.on[role="switch"],
   html body #v180-flash-toggle:active {
-    grid-template-areas: "badge title title" "badge sub pill" "badge sub switch" !important;
+    grid-template-areas: "badge title title" "badge sub pill" "badge sub switch" "strip strip strip" !important;
     row-gap: 3px !important;
     column-gap: 8px !important;
   }
@@ -28097,20 +28090,6 @@ html body #v180-flash-toggle.on[role="switch"] .v180-sw i { transform: translate
 /* ③ '추천 심부름비' 앞 세로 네이비 타원 찌꺼기 제거 */
 html body #reco-fee .reco-badge,
 html body #w79-step3 #reco-fee .reco-badge { display: none !important; }
-
-/* ④ 번개픽 토스트가 하단 '연락 허락'·'결제연동 안내'를 덮지 않게 상단 표시 */
-body.req-on.v204-flash-toast-top #toast.toast,
-body.v204-flash-toast-top #toast.toast {
-  top: var(--v211-step3-toast-top, calc(env(safe-area-inset-top, 0px) + 64px)) !important;
-  bottom: auto !important;
-  z-index: 1200 !important;
-  background: #FFFFFF !important;
-  color: #032456 !important;
-  border: 1px solid rgba(3, 36, 54, 0.12) !important;
-  box-shadow: 0 12px 30px rgba(3, 36, 54, 0.22) !important;
-}
-body.v204-flash-toast-top #toast.toast .toast-msg,
-body.v204-flash-toast-top #toast.toast .toast-msg b { color: #032456 !important; font-weight: 700 !important; }
 
 /* ⑤ 픽존 세그먼트 슬라이딩 알약 (iOS Segmented Control · 0.26s) */
 html body #tab-map.map46 .m46-seg,
@@ -28193,8 +28172,8 @@ html body #call-list .v204-sig-art svg { width: 100%; height: auto; display: blo
 .v204-sig-ring { opacity: 0.16; }
 html body #call-list .v204-sig-kicker { margin: 6px 0 0 !important; font-size: 12px !important; font-weight: 700 !important; color: #6B7684 !important; }
 html body #call-list .v204-sig-kicker b { color: #032456 !important; font-weight: 800 !important; }
-html body #call-list .v204-sig-title { display: block !important; margin: 4px 0 0 !important; font-size: 16px !important; line-height: 1.4 !important; font-weight: 800 !important; color: #032456 !important; word-break: keep-all !important; }
-html body #call-list .v204-sig-price { margin: 6px 0 0 !important; font-size: 24px !important; line-height: 1.2 !important; font-weight: 800 !important; color: #032456 !important; letter-spacing: -0.02em !important; }
+html body #call-list .v204-sig-title { display: block !important; margin: 4px 0 0 !important; font-size: 17px !important; line-height: 1.4 !important; font-weight: 800 !important; color: #191F28 !important; word-break: keep-all !important; }
+html body #call-list .v204-sig-price { margin: 4px 0 0 !important; font-size: 34px !important; line-height: 1.15 !important; font-weight: 800 !important; color: #191F28 !important; letter-spacing: -0.02em !important; font-variant-numeric: tabular-nums; }
 html body #call-list .v204-sig-safe { display: inline-flex !important; align-items: center !important; gap: 5px !important; margin: 8px 0 0 !important; font-size: 12.5px !important; font-weight: 600 !important; color: #4E5968 !important; }
 html body #call-list .v204-sig-safe svg { width: 15px !important; height: 15px !important; flex: 0 0 15px !important; }
 html body #call-list .v204-sig-fallback { margin: 6px 0 0 !important; font-size: 12px !important; line-height: 1.5 !important; color: #6B7684 !important; word-break: keep-all !important; }
@@ -28220,3 +28199,26 @@ html body #notice-modal .notice-body {
 html body #v87-minwhy b { margin: 0 2px !important; }
 html body #v87-minwhy { word-break: keep-all !important; }
 /* v204-block-end */
+
+/* ═══ v4.5.212 — 계기판 3단 · AI 상담 가독성 · 번개픽 인카드 스트립 ═══ */
+#w79-step3 > .total-sticky{position:sticky;top:56px;z-index:20;display:flex;justify-content:space-between;align-items:center;height:52px;margin:0 -16px 12px;padding:0 16px;background:#FFFFFF;border-bottom:1px solid #E5E8EB}
+.total-sticky .ts-l{display:flex;flex-direction:column;justify-content:center;line-height:1.15}
+.total-sticky .ts-k{font-size:12px;font-weight:600;color:#6B7684}
+.total-sticky .ts-v{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#191F28;font-variant-numeric:tabular-nums}
+.total-sticky .ts-fl{display:none;height:26px;padding:0 10px;align-items:center;border-radius:999px;background:#FEBC0B;color:#191F28;font-size:12px;font-weight:800}
+.total-sticky.on .ts-fl{display:inline-flex}
+#w79-step3 > #v85-total-box{margin:0 0 12px}
+html body #tab-calls #call-list .empty-sign.v204-sig{margin-left:16px;margin-right:16px}
+html body #v180-flash-toggle .v212-flash-strip{display:none;grid-area:strip;height:32px;border-radius:10px;background:#FFF1E8;color:#B23A0C;font-size:12.5px;font-weight:800;align-items:center;justify-content:center;letter-spacing:-.01em;white-space:nowrap}
+html body #v180-flash-toggle.on .v212-flash-strip{display:flex}
+#cs-bot{overflow:visible}
+#cs-bot .bot-log{max-height:420px;gap:10px}
+#cs-bot .bot-msg.bot{max-width:320px;padding:12px 14px;border-radius:12px 12px 12px 4px;border:1px solid #E5E8EB;background:#FFFFFF;font-size:15px;font-weight:500;line-height:23px;color:#191F28}
+#cs-bot .bot-msg.bot b,#cs-bot .bot-msg.bot strong{font-weight:800;color:#191F28}
+#cs-bot .bot-msg.me{font-size:13px;line-height:19px}
+#cs-bot .bot-chips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:10px 12px 0;background:#F5F6F8;scrollbar-width:none}
+#cs-bot .bot-chips::-webkit-scrollbar{display:none}
+#cs-bot .bot-chip{flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E5E8EB;border-radius:999px;background:#FFFFFF;color:#191F28;font-size:13px;font-weight:700}
+#cs-bot .bot-input-row{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:25;padding:10px 12px;background:#FFFFFF;border-top:1px solid #E5E8EB}
+#cs-bot .bot-input-row input{height:48px;padding:0 12px;border:1px solid #E5E8EB;border-radius:12px;background:#FFFFFF}
+#cs-bot .bot-input-row button{height:48px;border-radius:12px;background:#191F28;font-size:14px;font-weight:700}

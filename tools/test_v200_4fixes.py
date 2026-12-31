@@ -93,15 +93,15 @@ def main():
         # HTTP 정적 검증 — 버전 · 폰트 무쿼리 · 영구 캐시 · 오프닝 CSS 원복
         # ══════════════════════════════════════════════════════════════════
         hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-        ok("HTTP ① /healthz = version 4.5.204", hz.get("ok") is True and hz.get("version") == "4.5.211", hz)
+        ok("HTTP ① /healthz = version 4.5.204", hz.get("ok") is True and hz.get("version") == "4.5.212", hz)
         sw = urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace")
         ok("HTTP ② sw.js CACHE_NAME = pickrun-shell-v204", 'const CACHE_NAME = "pickrun-shell-v204";' in sw, sw[:120])
         html = urllib.request.urlopen(BASE + "/?v=45204&b=1", timeout=15).read().decode("utf-8", "replace")
         ok("HTTP ③ index.html = app.v45204.css/js · 폰트 preload 버전 쿼리 0",
-           '/static/app.v45204.css?v=45211&b=1' in html and '/static/app.v45204.js?v=45211&b=1' in html
+           '/static/app.v45204.css?v=45212&b=1' in html and '/static/app.v45204.js?v=45212&b=1' in html
            and 'href="/static/fonts/PretendardVariable.woff2" crossorigin' in html
            and 'PretendardVariable.woff2?v=' not in html,
-           {"css": '/static/app.v45204.css?v=45211&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
+           {"css": '/static/app.v45204.css?v=45212&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
         css = urllib.request.urlopen(BASE + "/static/app.v45204.css", timeout=20).read().decode("utf-8", "replace")
         ok("HTTP ④ @font-face = PretendardVariable.woff2 버전 쿼리 0 (두 @font-face 모두)",
            css.count('url("/static/fonts/PretendardVariable.woff2") format("woff2")') == 2
@@ -111,7 +111,7 @@ def main():
            and "animation-duration: 0.75s !important" not in css
            and "animation: v129SplashLock 0.75s both !important" not in css)
         ok("HTTP ⑥ v200 CSS — 번개픽 카드 복원 · 기프트픽 .off/.ready 규칙 존재",
-           '#v180-flash-toggle.on[role="switch"] { background: #FF5A1F !important;' in css
+           '#v180-flash-toggle.on[role="switch"] { background: #FF3A1F !important;' in css
            and "#giftpick-modal #gp68-go.off" in css and "#giftpick-modal #gp68-go.ready" in css)
         fr = urllib.request.urlopen(BASE + "/static/fonts/PretendardVariable.woff2", timeout=30)
         fcc = fr.headers.get("Cache-Control") or ""
@@ -258,9 +258,9 @@ def main():
             minr = min([x["ratio"] for x in _oth]) if _oth else 0
             ok("②-a 3단계 번개픽 카드 ON — v4.5.204 확정: 흰 바탕 + 1.5px #FF5A1F 테두리 + 제목 #032456 + +1,000원 알약(#FF5A1F·흰 글씨) · 본문 대비 4.5:1 이상",
                ct is not None and "on" in ct["cls"] and ct["rootBg"] == "rgb(255, 255, 255)"
-               and ct.get("rootBorder") == "rgb(255, 90, 31)" and len(ct["items"]) >= 3
+               and ct.get("rootBorder") == "rgb(255, 58, 31)" and len(ct["items"]) >= 3
                and _tit is not None and _tit["fg"] == "rgb(3, 36, 86)"
-               and _pill is not None and _pill["fg"] == "rgb(255, 255, 255)" and _pill["bg"].replace(" ", "") == "rgb(255,90,31)"
+               and _pill is not None and _pill["fg"] == "rgb(255, 255, 255)" and _pill["bg"].replace(" ", "") == "rgb(255,58,31)"
                and minr >= 4.5,
                {"rootBg": ct and ct["rootBg"], "border": ct and ct.get("rootBorder"), "minr": minr, "items": ct and ct["items"]})
             pg.evaluate("()=>{var t=document.getElementById('v180-flash-toggle'); if(t) t.scrollIntoView({block:'center'});}"); pg.wait_for_timeout(200)

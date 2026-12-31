@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.211"
+APP_VERSION = "4.5.212"
 
 # ══════════════════════════════════════════════════════════════════════════
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
@@ -291,7 +291,6 @@ def _is_https180():
         return False
 
 
-# ── 상태 머신 잠금: 등록 → 매칭 대기(open) → 매칭 완료(reserved/active) → 픽업 → 이동 중 → 전달 완료(done) → 정산 가능 ──
 CALL_STATUS_FLOW180 = {
     "open": ("reserved", "active", "canceled"),
     "reserved": ("active", "open", "canceled"),
@@ -826,7 +825,6 @@ PAY_COLLECT_MESSAGE = (
 # AI 레이더(2단계) 전에, 누구나 같은 기준으로 막히는 1차 가드입니다.
 # 전화번호·카톡/SNS 아이디·계좌번호·알바/광고·금지 품목을 등록 전에 걸러 냅니다.
 # ── v4.5.204 AI 가능픽 520건 P0 — 금지 품목 44단어 보강(단일 상수) ────────────
-# 참이슬·카스·전담·릴·게보린·탁센·칼·폭죽·강아지·고양이 등 44단어. 클라이언트 GUARD_WORDS와 같은 목록·같은 순서(맞춤).
 PURPOSE_GUARD_BANNED_EXTRA = (
     "참이슬", "처음처럼", "카스", "테라", "하이트", "클라우드", "전통주", "담뱃갑",
     "전담", "릴 하이브리드", "릴", "아이코스", "연초", "게보린", "탁센", "대마초",
@@ -853,7 +851,7 @@ PURPOSE_GUARD_GROUPS = {
         "담배", "전자담배", "액상", "주류", "맥주", "소주", "와인", "위스키",
         "막걸리", "양주", "성인용품", "도박", "복권", "마약", "흉기", "환전",
         # v4.5.95 의약품 차단 · v4.5.97 A10 — 클라이언트 GUARD_WORDS와 완벽히 동기화
-        "의약품", "처방약", "처방전", "전문의약품", "일반의약품", "감기약", "진통제",
+        "의약품", "처방약", "전문의약품", "일반의약품", "감기약", "진통제",
         "수면제", "항생제", "혈압약", "당뇨약",
         # v4.5.97 A10 — 의약품 키워드 보강 (타이레놀·약국 약 등)
         "타이레놀", "약국 약", "해열제", "두통약", "기침약", "소화제",
@@ -871,6 +869,7 @@ PURPOSE_GUARD_ACCOUNT_BANK_RE = re.compile(
 )
 # v4.5.204 P1 — '술' 1글자(낱말) 단독 입력도 소주 한 병과 같은 금지 품목(예술·기술 등 낱말 안의 술은 오탐 0)
 PURPOSE_GUARD_SOOL_RE = re.compile(r"(^|[^가-힣A-Za-z0-9])술($|[^가-힣A-Za-z0-9])")
+PURPOSE_GUARD_PRESCRIPTION_RE = re.compile(r"처방전\s*(으로\s*)?(약|받|대리|조제)|처방전\s*들고\s*약국")
 # v4.5.205 P0 — 금지 품목 단일 SSOT 보강(기존 음성·OCR 전용 + 1글자 '약'): 등록 1차 가드·AI 3곳·음성·OCR 공용
 AI_BANNED_ONLY_WORDS = (
     "약", "청주", "하이볼", "칵테일", "알약", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드",
@@ -955,6 +954,8 @@ def ai_banned_item_hits(*texts):
         hits.append("술")
     if "약" not in hits and re.search(r"(^|[^가-힣A-Za-z0-9])약(?:을|를|이|은|는|좀|만|살|사다|사줘|사주|사겠|구해|가져|먹|드셔|필요|챙|부탁|대신|받|값)", b_blob):
         hits.append("약")
+    if "처방전" not in hits and PURPOSE_GUARD_PRESCRIPTION_RE.search(" ".join(str(t or "") for t in texts)):
+        hits.append("처방전")
     return hits
 
 
@@ -3457,6 +3458,10 @@ def get_db():
             runner_lat REAL DEFAULT 0,
             runner_lng REAL DEFAULT 0,
             runner_loc_updated_at INTEGER DEFAULT 0,
+            from_lat REAL DEFAULT 0,
+            from_lng REAL DEFAULT 0,
+            to_lat REAL DEFAULT 0,
+            to_lng REAL DEFAULT 0,
             planned_done_at INTEGER DEFAULT 0,
             delay_min INTEGER DEFAULT 0,
             delay_amount INTEGER DEFAULT 0,
@@ -3904,6 +3909,10 @@ def get_db():
         ("runner_lat", "REAL DEFAULT 0"),
         ("runner_lng", "REAL DEFAULT 0"),
         ("runner_loc_updated_at", "INTEGER DEFAULT 0"),
+        ("from_lat", "REAL DEFAULT 0"),
+        ("from_lng", "REAL DEFAULT 0"),
+        ("to_lat", "REAL DEFAULT 0"),
+        ("to_lng", "REAL DEFAULT 0"),
         # v4.5.60 P0-4 지연 보상 차감 — 수락 때 확정한 완료 예정 시각과 차감 내역
         ("planned_done_at", "INTEGER DEFAULT 0"),
         ("delay_min", "INTEGER DEFAULT 0"),
@@ -4443,6 +4452,7 @@ def serialize_calls(conn, uid=None):
         seed_geo = SEED_GEO.get(d.get("id"))
         if seed_geo:
             d["lat"], d["lng"] = seed_geo["from"]
+            d["from_lat"], d["from_lng"] = seed_geo["from"]
             d["to_lat"], d["to_lng"] = seed_geo["to"]
             d["near_m"] = int(haversine_m(PR_ANCHOR_LAT, PR_ANCHOR_LNG,
                                            seed_geo["from"][0], seed_geo["from"][1]))
@@ -4536,7 +4546,6 @@ RECEIPT_AUTO_CONFIRM_SEC = 24 * 60 * 60  # v4.5.204 P0-5 — 2컷(픽업 1컷 + 
 def auto_confirm_receipts(conn):
     """2컷(픽업 1컷 + 문 앞(호수 포함) 1컷) 완료(done) 후 24시간이 지나도록 응답이 없으면 수령 확인으로 자동 확정합니다."""
     now = int(time.time())
-    # v4.5.95 — 미수령 신고가 접수된 픽(정산 보류)은 자동 확정을 즉시 중단하고 소명 절차로 넘깁니다(v4.5.204: 자동 확정 24시간).
     conn.execute(
         "UPDATE calls SET receipt_confirmed = 1, receipt_at = done_at + ? "
         "WHERE status = 'done' AND receipt_confirmed = 0 AND done_at > 0 AND done_at + ? <= ? "
@@ -5153,7 +5162,6 @@ def api_place_search():
             source = "kakao"
         except Exception:
             items, source = [], ""
-    # v4.5.204 P2 — 지하철역 본체·공공기관·랜드마크 우선, '강남역 카지노'·'세븐럭카지노 강남코엑스점' 같은 카지노·유흥은 뒤로
     try:
         _qs = q.replace(" ", "")
         if len(items) > 1 and _qs:
@@ -6124,6 +6132,11 @@ def create_call():
     if distance_m < 0:
         distance_m = 0.0
     distance_m = min(30000.0, distance_m)
+    try:
+        from_lat = float(data.get("from_lat") or 0); from_lng = float(data.get("from_lng") or 0)
+        to_lat = float(data.get("to_lat") or 0); to_lng = float(data.get("to_lng") or 0)
+    except (TypeError, ValueError):
+        from_lat = from_lng = to_lat = to_lng = 0.0
     # v4.5.9 필요 인원 · 500m 이내 · 오늘 안에 · 한 번에 채우기
     try:
         people_needed = int(data.get("people_needed") or 1)
@@ -6439,15 +6452,17 @@ def create_call():
                 price, client_fee, eta, nearby, walk, prepaid_ok,
                 regular, shop, urgent, boost_fee,
                 weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
+                from_lat, from_lng, to_lat, to_lng,
                 people_needed, near_m, close_pick, speed, deadline, living_type,
                 level_carry, flash, contact_mode, waterproof, pay_method, reserve_flex,
                 status, step, picker_id, picker_nick, created_at, fast_run, fast_target_min
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 0, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 0, NULL, NULL, ?, ?, ?)
             """,
             (cid, uid, nick, from_loc, to_loc, item, category, photo, pack, weight, mode, price,
              fee_client, eta,
              1 if speed == "urgent" else 0, 1000 if speed == "urgent" else 0,
              weight_kg, large_item, two_person, detail_from, detail_to, note, distance_band, distance_m,
+             from_lat, from_lng, to_lat, to_lng,
              people_needed, near_m, close_pick, speed, deadline, living_type, level_carry,
              flash, contact_mode, waterproof, pay_method, reserve_flex,
              int(time.time()), fast_run_req, fast_target_min),
@@ -6589,7 +6604,6 @@ def accept_call(cid):
             return jsonify(ok=False, error="본인이 올린 픽은 직접 잡을 수 없어요. 픽러너에게 맡겨 주세요."), 403
         if row["status"] != "open":
             return jsonify(ok=False, error="이미 다른 픽러너가 수락한 픽이에요."), 409
-        # v4.5.204 2단계 픽러너 수단별 안전 확인 — 미완료 수단은 수락 원천 차단(도보·대중교통·자전거는 A, 오토바이·자가용 승용차는 B)
         _rb192 = _runner_block(conn, uid, transit or "walk")
         if _rb192:
             return jsonify(ok=False, blocked=_rb192["blocked"], need=_rb192["need"], error=_rb192["error"],
@@ -8365,7 +8379,6 @@ def raise_match_amount(cid):
         if new_price > MAX_ERRAND_PRICE:
             return jsonify(ok=False, max_price=MAX_ERRAND_PRICE,
                            error=f"심부름비는 최대 {MAX_ERRAND_PRICE:,}원까지예요."), 400
-        # v4.5.204 — 동시 10연타 경합: BEGIN IMMEDIATE 로 직렬화 후 조건부 UPDATE + rowcount 검증으로 상한(2회)·금액 덮어쓰기를 원자적으로 막습니다.
         try:
             if not conn.in_transaction:
                 conn.execute("BEGIN IMMEDIATE")
@@ -8710,11 +8723,13 @@ def get_call(cid):
         if not row:
             return jsonify(ok=False, error="픽을 찾을 수 없어요."), 404
         # v4.5.204 P0 보안 — 공개(open) 픽이라도 상세 응답은 당사자(맡기는 분·배정 픽러너)만 봅니다.
-        #   타인·비로그인 조회는 403 (상세주소·요청 메모·출입 힌트 노출 0). 목록(/api/load)은 마스킹된 공개 정보만 내려갑니다.
         if uid not in (row["owner_id"], row["picker_id"]):
             return jsonify(ok=False, error="이 픽의 당사자만 볼 수 있어요."), 403
         d = dict(row)
         d.pop("contact", None)
+        _sg = SEED_GEO.get(d.get("id"))
+        if _sg:
+            d["from_lat"], d["from_lng"] = _sg["from"]; d["to_lat"], d["to_lng"] = _sg["to"]
         d["net"] = _net(d.get("price") or 0)
         # v4.5.181 서버 최종 재계산(수수료 11% · 안심이용료 · 번개픽/패스트런) — 기존 필드는 그대로 유지
         _pf_f180, _pf_u180, _cp180 = _call_pricing_flags(row)
@@ -8905,6 +8920,8 @@ def _safe_link_payload(conn, token):
         "runner_lat": runner["lat"],
         "runner_lng": runner["lng"],
         "runner_loc_updated_at": runner["updated_at"],
+        "from_lat": float(d.get("from_lat") or 0), "from_lng": float(d.get("from_lng") or 0),
+        "to_lat": float(d.get("to_lat") or 0), "to_lng": float(d.get("to_lng") or 0),
         "expires_at": expires_at,
         "expires_text": (time.strftime("%m월 %d일 %H:%M", time.localtime(expires_at)) if expires_at else ""),
         "no_personal_info": True,
@@ -9867,7 +9884,6 @@ def _voice_clean_place(value, limit=40):
     # v4.5.89 — 감탄사·웃음·울음 찌꺼기를 지명에서 뗍니다. ("야 풍무동", "마전역 ㅋㅋ")
     s = re.sub(r"^(?:야|아|어|음|저기|저기요|여보세요|안녕하세요|안녕)\s*[,.!~]?\s*", "", s).strip()
     s = re.sub(r"[ㅋㅎㅠㅜㅡ]{2,}", " ", s)
-    # v4.5.128 ② — 지명 칸에 섞인 금액 표현·부탁 동사구를 걷어냅니다. ("케이크 오천원에 풍무역", "풍무중학교로부탁해요")
     s = _voice_strip_amount(s)
     s = re.sub(r"(?:부탁드립니다|부탁합니다|부탁드려요|부탁해요|부탁해|부탁|해주세요|주세요|고마워요|감사합니다)$", "", s).strip()
     s = re.sub(r"\s*(에서|부터|까지|으로|로|에)\s*$", "", s).strip()
@@ -12549,7 +12565,6 @@ def pay_link():
     uid = current_uid()
     data = request.get_json(silent=True) or {}
     method = str(data.get("method") or "").strip()
-    # v4.5.204 — 정산 계좌(계좌이체) 연결도 받습니다(앱 [정산 계좌 등록] 화면 method). 카드 결제 수단 목록 PAY_METHODS 는 카드 1종 그대로.
     if method not in PAY_LINKED_METHODS and method != "계좌이체":
         return jsonify(ok=False, error="픽런페이·카드·계좌만 연결할 수 있어요."), 400
     last4 = re.sub(r"\D", "", str(data.get("last4") or ""))[:4]
@@ -13205,7 +13220,6 @@ def _scan_addr_label_blocks(text):
         if not hits:
             if cur["kind"]:
                 bare = re.sub(r"\s+", "", line)
-                # v4.5.204 — 라벨 블록 뒤에 온 짧은 답장("네","ㅇㅇ","감사"·2~4자 이름)은 주소에 흡수하지 않고 블록을 닫습니다.
                 if re.fullmatch(r"(?:네|넵|예|응|ㅇㅇ|ㄱㄱ|넹|오케이|ok|네네|감사합니다?|고마워요?|부탁해요?|알겠습니다?|잠시만요?|확인해볼게요?)", bare, re.I):
                     flush()
                     continue
@@ -13371,7 +13385,6 @@ def _scan_from_window(window):
             if len(aft.strip()) >= 2 and (any(h in aft for h in SCAN_PLACE_HINTS) or any(aft.endswith(x) for x in ("집", "가게", "점", "역", "소", "국"))):
                 s = aft.strip(" ,.·!?~")
             else:
-                # 물건 낱말 토큰이나 금액이 앞에 붙은 경우에는 그것만 떼어 냄 (“케이크 오천원에 풍무역” → “풍무역”)
                 tok_kept = [t for t in _voice_strip_amount(s).split() if t not in VOICE_ITEM_WORDS]
                 if tok_kept:
                     s = " ".join(tok_kept)
@@ -13403,7 +13416,6 @@ def _scan_trim_to(s):
         s = _pick
     s = re.sub(r"^.*(?:에서|부터|받아서|찾아서|사서|와서|가서|들고|챙겨서|픽업해서|픽업하고|픽업해와서|픽업해|가져와서|가져가서|받고|사고|찾고)", "", s)
     s = _scan_drop_lead(s)
-    # v4.5.128 ② — 도착지 칸에 붙은 금액 표현·부탁 동사구를 떼어 냅니다. (“풍무중학교로 5천원에 부탁해요” → “풍무중학교”)
     s = _voice_strip_amount(s)
     s = re.sub(r"(?:부탁드립니다|부탁합니다|부탁드려요|부탁해요|부탁해|부탁|해주세요|와주세요|주세요|줘)$", "", s.strip())
     # v4.5.86 도착지 뒤에 붙은 시간·금액·물건을 잘라냅니다("마전역까지케이크5,000원오늘오후6시" → "마전역")
@@ -14028,7 +14040,6 @@ def parse_scan_text(text):
                 out["item"] = _seg_item
                 if "물건" not in out["matched"]:
                     out["matched"].append("물건")
-
     # v4.5.204 — 물건 앞 문맥(…까지·…번출구·아파트…) 잘라내기 + 시간·조사 조각 거부
     if out["item"]:
         _it = out["item"]
@@ -14045,7 +14056,6 @@ def parse_scan_text(text):
                 out["matched"].remove("물건")
         else:
             out["item"] = _it[:20]
-
     # 6) 차량 수평 · 도어픽
     if any(w in (flat + " " + out["item"]) for w in SCAN_VEHICLE_WORDS) or out["item"] in ("케이크", "꽃", "꽃다발"):
         out["vehicle"] = True
@@ -14053,7 +14063,6 @@ def parse_scan_text(text):
     if any(w in flat for w in SCAN_DOOR_WORDS):
         out["doorpick"] = True
         out["matched"].append("도어픽")
-
     # 7) 금액 — "4,500원" 우선, "5천원"도 읽고, 없으면 기준 추천(confirmed=False)
     price_found = False
     # v4.5.204 P1 — 음수(-1000원)·0원 금액은 읽지 않고 거부합니다
@@ -14117,7 +14126,6 @@ def parse_scan_text(text):
             base = 8000
         out["price"] = base
     out["price_from_text"] = price_found
-
     # 8) 희망시간·요청메모 matched 표시
     if want_time:
         out["matched"].append("희망시간")
@@ -14133,7 +14141,6 @@ def parse_scan_text(text):
                 out["matched"].append("무게")
         except ValueError:
             pass
-
     # 9) 자신 없는 칸 — 비었거나 지명 단서가 없는 칸은 노랑 표시용으로 표시합니다.
     unsure = []
     if not out["from_loc"] or len(out["from_loc"]) < 2:
@@ -14148,11 +14155,9 @@ def parse_scan_text(text):
         unsure.append("memo")
     out["unsure"] = unsure
     return out
-
 @app.post("/api/reviews")
 def post_review():
     """v4.5.24 고마움(후기) — 완료한 픽의 상대에게 별점·칭찬을 남기고 신뢰 점수에 반영합니다.
-
     - 이 픽의 당사자(맡기는 분·픽러너)만 남길 수 있고, 전달을 마친(done) 픽만 대상입니다.
     - 남긴 사람의 픽당 1건(다시 남기면 수정). 받은 사람의 신뢰 점수는
       최고예요 +0.5 · 좋아요 +0.3 · 보통 +0.2 · 아쉬웠어요 -0.5~-2.0 만큼만 움직입니다.
@@ -14266,7 +14271,6 @@ SCAN_IMAGE_SYSTEM = (
     "너는 한국 동네 심부름 앱의 입력 도우미입니다. 캡처 이미지에서 심부름 요청 정보만 뽑습니다. "
     "값이 확실하지 않으면 비워 두고, 지어내지 않습니다."
 )
-
 SCAN_IMAGE_PROMPT = (
     "이미지는 카카오톡 같은 메신저 대화, 중고거래 채팅, 또는 배달·심부름 요청 캡처입니다.\n"
     "말풍선 상대 이름·프로필·시각·읽음 표시는 무시하고, 화면 글자에서 심부름에 필요한 값만 뽑아 아래 JSON 형식으로만 답하세요.\n"
@@ -14285,7 +14289,6 @@ SCAN_IMAGE_PROMPT = (
 
 def scan_image_fields(data_uri):
     """v4.5.48 캡처 이미지 → Gemini 비전으로 출발·도착·물건·금액을 뽑습니다.
-
     실패(키 없음·용량 초과·모델 오류·형식 불일치)하면 None을 돌려주고,
     호출부는 "사진 속 글자를 못 읽었어요" 안내로 이어 갑니다.
     """
@@ -14318,10 +14321,8 @@ def scan_image_fields(data_uri):
             return None
     if not isinstance(d, dict):
         return None
-
     def clean(v, n=24):
         return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
-
     try:
         price = int(re.sub(r"[^0-9]", "", str(d.get("price") or "")) or 0)
     except ValueError:
@@ -14355,7 +14356,6 @@ def scan_image_fields(data_uri):
 @app.post("/api/scanpick")
 def scan_pick():
     """채팅·거래 캡처 — 붙여넣은 대화·거래 글 또는 캡처 이미지에서 픽 초안을 만듭니다.
-
     v4.5.48: 이미지(data URI)를 붙여넣으면 Gemini 비전이 출발·도착·물건·금액을 읽습니다.
     """
     data = request.get_json(silent=True) or {}

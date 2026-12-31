@@ -91,8 +91,8 @@ def check_static():
 
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
-       'APP_VERSION = "4.5.211"' in app_src and 'pickrun-shell-v204' in app_src
-       and "app.v45204.js?v=45211&b=1&k=211" in html and "app.v45204.css?v=45211&b=1&k=211" in html
+       'APP_VERSION = "4.5.212"' in app_src and 'pickrun-shell-v204' in app_src
+       and "app.v45204.js?v=45212&b=1&k=212" in html and "app.v45204.css?v=45212&b=1&k=212" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",
@@ -110,8 +110,8 @@ def check_static():
        'class="v180-fl-badge"' in fblock and "<b>번개픽으로 빨리 보내기</b>" in fblock
        and "<em>+1,000원</em>" in fblock and 'class="v180-sw"' in fblock)
     ok("05 번개픽 확정 CSS — 흰 바탕 · 1.5px #FF5A1F 테두리 · 배지/알약/토글만 #FF5A1F · 제목 15px 700 #032456 한 줄",
-       "background: #FFFFFF !important" in v204css and "border: 1.5px solid #FF5A1F !important" in v204css
-       and "width: 36px !important" in v204css and "background: #FF5A1F !important" in v204css
+       "background: #FFFFFF !important" in v204css and "border: 1.5px solid #FF3A1F !important" in v204css
+       and "width: 36px !important" in v204css and "background: #FF3A1F !important" in v204css
        and "font-size: 15px !important" in v204css and "font-weight: 700 !important" in v204css
        and "white-space: nowrap !important" in v204css
        and 'grid-template-areas: "badge title pill" "badge sub switch"' in v204css
@@ -130,10 +130,11 @@ def check_static():
        and "const net = v565Net(selectedPrice) + (flashPick ? 800 : 0);" in js)
 
     # 12) 토스트 위치 · 타원 찌꺼기
-    ok("09 번개픽 토스트 — 하단 대신 상단(top) 표시(v204-flash-toast-top · bottom:auto · v211 총액 카드 아래 bottom+8px 변수)",
-       "v204-flash-toast-top" in js and "v204-flash-toast-top #toast.toast" in v204css
-       and "top: var(--v211-step3-toast-top, calc(env(safe-area-inset-top, 0px) + 64px)) !important" in v204css
-       and 'document.body.classList.add("v204-flash-toast-top")' in js)
+    ok("09 v4.5.212 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(.v212-flash-strip)",
+       "v212-flash-strip" in html and "v211-step3-toast-top" not in css
+       and ".v212-flash-strip{display:none;grid-area:strip;height:32px;" in v204css
+       and "#v180-flash-toggle.on .v212-flash-strip{display:flex}" in v204css
+       and 'document.body.classList.add("v204-flash-toast-top")' not in js)
     ok("10 추천 심부름비 앞 세로 네이비 타원 찌꺼기 — .reco-badge display:none",
        "html body #w79-step3 #reco-fee .reco-badge { display: none !important; }" in v204css)
 
@@ -167,9 +168,10 @@ def check_static():
        and "v204-sig-bubble, .v204-sig-pin { opacity: 1; }" in css)
 
     # 15) 골드 CTA 1개 · 17) 슬로건
-    ok("16 슬로건 고아 줄 CSS — word-break: keep-all · max-width 200px (390/360/320 2줄) · 23px/1.3",
-       "word-break: keep-all !important" in v204css and "max-width: 200px !important" in v204css
-       and "font-size: 23px !important" in v204css and "line-height: 1.3 !important" in v204css
+    ok("16 v4.5.212 히어로 계기판 — 34px/40px · max-width 300px · nowrap · 360/330 축소 폭",
+       "word-break: keep-all !important" in v204css and "max-width: 300px !important" in v204css
+       and "font-size: 34px !important" in v204css and "line-height: 40px !important" in v204css
+       and "white-space: nowrap !important" in v204css
        and "@media (max-width: 360px)" in v204css and "@media (max-width: 330px)" in v204css)
     ok("17 강조 앞뒤 띄어쓰기 CSS — #v87-minwhy b margin · 경기 김포시 띄어쓰기(OCR pretty)",
        "html body #v87-minwhy b { margin: 0 2px !important; }" in v204css
@@ -501,8 +503,8 @@ def check_browser():
            hero["v204"] and len(hero["gold"]) == 1 and hero["gold"][0] == "pr-voice-btn"
            and hero["btn"] == "픽 올리기" and hero["btnFs"] == "17px" and hero["btnFw"] == "800"
            and hero["fabBg"] == "rgb(255, 255, 255)" and hero["fabCol"] == "rgb(3, 36, 86)", hero)
-        ok("50 실화면 슬로건 2줄 — '어차피 가는 길에 쓱,' / '돈이 된다.' (고아 줄 0)",
-           hero["lines"] == ["어차피 가는 길에 쓱,", "돈이 된다."], hero["lines"])
+        ok("50 실화면 히어로 — '3,900원부터' 1줄(계기판 3단)",
+           hero["lines"] == ["3,900원부터"], hero["lines"])
         ok("51 실화면 홈 0건 시그니처 카드 — 제목·3,900원부터·가림 안내·직접 입력 폴백 · '3초' 0 · 보조 골드 버튼 0",
            hero["sig"] and hero["sigTitle"] == "카톡 캡처 1장, 가는 길 이웃이 문 앞까지" and hero["sigPrice"] == "3,900원부터"
            and "캡처 속 주소·전화는 자동으로 가려요" in hero["sigTxt"] and "직접 입력" in hero["sigTxt"]
@@ -551,17 +553,22 @@ def check_browser():
             badgeBg:getComputedStyle(badge).backgroundColor, badgeW:Math.round(badge.getBoundingClientRect().width), badgeSvg:!!badge.querySelector('svg'),
             pillBg:getComputedStyle(pill).backgroundColor, pillCol:getComputedStyle(pill).color, swBg:getComputedStyle(sw).backgroundColor,
             reco:getComputedStyle(document.querySelector('#reco-fee .reco-badge')).display,
+            stripDisp:(function(){var s=t.querySelector('.v212-flash-strip');return s?getComputedStyle(s).display:'';})(),
+            stripH:(function(){var s=t.querySelector('.v212-flash-strip');return s?Math.round(s.getBoundingClientRect().height):0;})(),
+            stripTxt:(function(){var s=t.querySelector('.v212-flash-strip');return s?s.innerText.trim():'';})(),
+            toastTxt:(document.getElementById('toast')||{innerText:''}).innerText.trim(),
             toastTop:Math.round((document.getElementById('toast')||{getBoundingClientRect:function(){return {top:0,bottom:0};}}).getBoundingClientRect().top)};}""")
         on = pay_snap()
-        ok("53 실화면 번개픽 ON — 흰 바탕 · #FF5A1F 테두리 · 제목 15px/700/#032456 1줄 · 배지 36px 원형 #FF5A1F · 알약·토글만 #FF5A1F",
-           fl["on"] and fl["bg"] == "rgb(255, 255, 255)" and fl["bc"] == "rgb(255, 90, 31)"
+        ok("53 실화면 번개픽 ON — 흰 바탕 · #FF3A1F 테두리 · 제목 15px/700/#032456 1줄 · 배지 36px 원형 #FF3A1F · 알약·토글만 #FF3A1F",
+           fl["on"] and fl["bg"] == "rgb(255, 255, 255)" and fl["bc"] == "rgb(255, 58, 31)"
            and fl["title"] == "번개픽으로 빨리 보내기" and fl["titleFs"] == "15px" and fl["titleFw"] == "700"
            and fl["titleCol"] == "rgb(3, 36, 86)" and fl["titleH"] <= 22
-           and fl["badgeBg"] == "rgb(255, 90, 31)" and fl["badgeW"] == 36 and fl["badgeSvg"]
-           and fl["pillBg"] == "rgb(255, 90, 31)" and fl["pillCol"] == "rgb(255, 255, 255)"
-           and fl["swBg"] == "rgb(255, 90, 31)" and fl["reco"] == "none", fl)
-        ok("54 실화면 토스트 — 번개픽 ON 토스트가 상단(top<400) 표시 · 하단 연락 허락·결제연동 안내 안 덮음",
-           fl["toastTop"] > 0 and fl["toastTop"] < 400, fl["toastTop"])
+           and fl["badgeBg"] == "rgb(255, 58, 31)" and fl["badgeW"] == 36 and fl["badgeSvg"]
+           and fl["pillBg"] == "rgb(255, 58, 31)" and fl["pillCol"] == "rgb(255, 255, 255)"
+           and fl["swBg"] == "rgb(255, 58, 31)" and fl["reco"] == "none", fl)
+        ok("54 실화면 번개픽 스트립 — 카드 안 32px · 토스트 미표시(가림 0)",
+           fl["stripDisp"] == "flex" and fl["stripH"] == 32 and "번개픽" in fl["stripTxt"]
+           and "번개픽" not in fl["toastTxt"], fl)
         ok("55 실화면 금액식·실수령 — 자세히 보기 '총액 = 심부름비 + 번개픽(선택 시 1,000원) + 안심이용료 500원' · 실수령 표시 · ON−OFF = 정확히 +800원",
            "총액 = 심부름비 + 번개픽(선택 시 1,000원) + 안심이용료 500원" in (on["detail"] or "")
            and on["netVis"] and off["netVis"]
