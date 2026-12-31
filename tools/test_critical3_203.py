@@ -268,7 +268,7 @@ def check_static():
     css = open(os.path.join(ROOT, "static", APP_CSS), encoding="utf-8").read()
     html = open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8").read()
     ok("정적 — v4.5.204 · __v203 · 새 슬로건 · 옛 슬로건 활성 0(이력 1건만)",
-       pickrun.APP_VERSION == "4.5.212" and "window.__v203 = true" in js
+       pickrun.APP_VERSION == "4.5.213" and "window.__v203 = true" in js
        and "3,900원부터" in html and "3,900원부터" in js
        and "택배는 내일, 픽런은 오늘" in js and js.count("택배는 내일") == 1,
        {"ver": pickrun.APP_VERSION, "taekbae": js.count("택배는 내일")})
@@ -280,7 +280,7 @@ def check_static():
     ok("정적 — 4:0 위계 CSS(제목 18px·900 / 금액 23px·900) · 번개픽 #FF5A1F · #FEBC0B 골드 주 CTA 1개",
        ".cc-l1 .cc-title { font-size: 18px !important; font-weight: 900 !important;" in css
        and ".cc-net74 .num { font-size: 23px !important; font-weight: 900 !important;" in css
-       and "#v180-flash-toggle.on[role=\"switch\"] { background: #FF3A1F !important;" in css
+       and 'html body #v180-flash-toggle.on[role="switch"] { background: #FF5A1F !important; border-color: #FF5A1F !important; color: #032456 !important; }' in css
        and "body.v203-fab-gold" in css and "v203-fab-gold" in js)
     ok("정적 — 1단계 '자주 맡기는 일' · 부제 '누르면 물건 예시가 채워져요' · '이런 때 써요!' 활성 0",
        'id="v198-use-h">자주 맡기는 일</h2><span>누르면 물건 예시가 채워져요</span>' in html)
@@ -327,7 +327,7 @@ def check_ui(base):
     from playwright.sync_api import sync_playwright
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204", hz.get("version") == "4.5.212" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204", hz.get("version") == "4.5.213" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -524,10 +524,10 @@ def check_ui(base):
             return round((hi + 0.05) / (lo + 0.05), 2)
 
         r_title = _ratio(fl["title"], fl["bg"]); r_sub = _ratio(fl["sub"], fl["bg"]); r_em = _ratio(fl["emCol"], fl["emBg"])
-        ok("④ 번개픽 ON v4.5.212 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF3A1F 알약(흰 글씨) · 토글 #FF3A1F · 총액 9,500원",
+        ok("④ 번개픽 ON v4.5.213 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF5A1F 바탕/#032456 글씨(4.84:1) · 토글 #FF5A1F · 총액 9,500원",
            fl["on"] and fl["bg"] == "rgb(255, 255, 255)" and fl["title"] == "rgb(3, 36, 86)"
-           and fl["emBg"] == "rgb(255, 58, 31)" and fl["emCol"] == "rgb(255, 255, 255)" and fl["swBg"] == "rgb(255, 58, 31)"
-           and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 3.0 and fl["goTxt"] == "총 9,500원 · 픽 올리기",
+           and fl["emBg"] == "rgb(255, 90, 31)" and fl["emCol"] == "rgb(3, 36, 86)" and fl["swBg"] == "rgb(255, 90, 31)"
+           and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 4.5 and fl["goTxt"] == "총 9,500원 · 픽 올리기",
            {"fl": fl, "ratios": [r_title, r_sub, r_em]})
         if SHOT_DIR:
             try: pg.screenshot(path=os.path.join(SHOT_DIR, "v203_step3_flash_390.png"))

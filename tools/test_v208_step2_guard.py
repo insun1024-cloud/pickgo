@@ -16,7 +16,7 @@
    4) 미체크 상태 [확인] 클릭 → 2단계 미진입 + 1단계 유지 + 이유 안내 문구 표시 → 이어서 체크 후 [확인] 1회로 진입
    5) 체크가 change 이벤트 없이 들어온 경우(속성만 체크)에도 [확인] 1회 클릭으로 2단계 진입 (5회 막힘 재발 0)
    6) 2단계 → 3단계 진입 가능
-   7) 캐시 우회 쿼리 ?v=45212&b=1 (index.html · smoke_test) · pageerror/console error 0
+   7) 캐시 우회 쿼리 ?v=45213&b=1 (index.html · smoke_test) · pageerror/console error 0
 
 실행: python3 tools/test_v208_step2_guard.py
 """
@@ -45,7 +45,7 @@ SHOT_DIR = os.environ.get("V208_SHOT_DIR", "")
 INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
               "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
-              "localStorage.removeItem('pickrun_req_draft_v128');localStorage.removeItem('pickrun_draft_v180');}catch(e){}"
+              "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)});localStorage.removeItem('pickrun_draft_v180');}catch(e){}"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){}}")
 
 # 카카오 행(지하철역 본체) 모사 — 실서버 좌표(v4.5.207 교정)와 같은 실측 좌표
@@ -114,15 +114,15 @@ def static_checks():
        and 'var er=$194("v194-ph-err");if(er)er.classList.add("hidden");' in js)
     ok("04 JS — tick194 가 시트 열림 동안 체크 상태를 주기 동기(change 이벤트 없이 체크돼도 [확인] 활성)",
        'if(pm&&!pm.classList.contains("hidden"))prohibSync194();' in js)
-    ok("05 캐시 우회 쿼리 ?v=45212&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45207&b=1 0",
-       html.count("/static/app.v45204.css?v=45212&b=1&k=212") == 1
-       and html.count("/static/app.v45204.js?v=45212&b=1&k=212") == 2
+    ok("05 캐시 우회 쿼리 ?v=45213&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45207&b=1 0",
+       html.count("/static/app.v45204.css?v=45213&b=1&k=213") == 1
+       and html.count("/static/app.v45204.js?v=45213&b=1&k=213") == 2
        and "?v=45207&b=1" not in html
-       and "?v=45212&b=1&k=212" in smoke and "?v=45207&b=1" not in smoke)
+       and "?v=45213&b=1&k=213" in smoke and "?v=45207&b=1" not in smoke)
 
 
 def boot(pg, base):
-    pg.goto(base + "/?v=45212&b=1&k=212", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45213&b=1&k=213", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)

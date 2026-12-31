@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.212 (3회 연속 루프 마무리) 최종 영구 가드.
+"""v4.5.213 (3회 연속 루프 마무리) 최종 영구 가드.
 
   ① 같은 역 3쌍(사우 본체↔2번 출구 · 풍무 본체↔1번 출구 · 구래 1↔2번 출구) 0~0.3km
      + 풍무 1번 출구↔사우 2번 출구 1.4~1.8km(3.6km대 아님) · 최소 4,000원 · 총 4,500원
@@ -46,7 +46,7 @@ pickrun.app.config.update(TESTING=True)
 INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
               "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
-              "localStorage.removeItem('pickrun_req_draft_v128');localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
+              "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)});localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
 
 # 실측 좌표(카카오 keyword/역지오코딩, 2026-12-31) — 카카오 장소명 그대로
@@ -186,13 +186,13 @@ def static_checks():
        (r_ok.status_code, (r_ok.get_json() or {}).get("blocked")))
 
     # 버전·쿼리
-    ok("18 index.html ?v=45212&b=1&k=212 (CSS 1 · JS 2 · 엣지 캐시 우회 키) · 쿼리 45209 0",
-       html.count("/static/app.v45204.css?v=45212&b=1&k=212") == 1
-       and html.count("/static/app.v45204.js?v=45212&b=1&k=212") == 2 and "45209" not in html
-       and "?v=45212&b=1&k=212" in smoke)
-    ok("19 smoke_test ?v=45212&b=1 · APP_VERSION 4.5.212 (app.py · JS fallback)",
-       "?v=45212&b=1&k=212" in smoke and 'APP_VERSION = "4.5.212"' in appsrc and 'window.APP_VERSION || "4.5.212"' in js
-       and (c.get("/healthz").get_json() or {}).get("version") == "4.5.212")
+    ok("18 index.html ?v=45213&b=1&k=213 (CSS 1 · JS 2 · 엣지 캐시 우회 키) · 쿼리 45209 0",
+       html.count("/static/app.v45204.css?v=45213&b=1&k=213") == 1
+       and html.count("/static/app.v45204.js?v=45213&b=1&k=213") == 2 and "45209" not in html
+       and "?v=45213&b=1&k=213" in smoke)
+    ok("19 smoke_test ?v=45213&b=1 · APP_VERSION 4.5.213 (app.py · JS fallback)",
+       "?v=45213&b=1&k=213" in smoke and 'APP_VERSION = "4.5.213"' in appsrc and 'window.APP_VERSION || "4.5.213"' in js
+       and (c.get("/healthz").get_json() or {}).get("version") == "4.5.213")
 
 
 def start_server():
@@ -227,7 +227,7 @@ def route_places(route):
 
 def boot(pg, base, w=390, h=844):
     pg.set_viewport_size({"width": w, "height": h})
-    pg.goto(base + "/?v=45212&b=1&k=212", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45213&b=1&k=213", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -419,7 +419,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.212 최종 가드 검증 (출구좌표·약 차단·1회 진입·편의점 칩)")
+    print("v4.5.213 최종 가드 검증 (출구좌표·약 차단·1회 진입·편의점 칩)")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         static_checks()
@@ -437,7 +437,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.212 최종 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.213 최종 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1

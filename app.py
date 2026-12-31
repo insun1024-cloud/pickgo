@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.212"
+APP_VERSION = "4.5.213"
 
 # ══════════════════════════════════════════════════════════════════════════
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
@@ -4527,6 +4527,10 @@ def serialize_calls(conn, uid=None):
         d["picker_review_count"] = _pr[1]
         d["owner_rating"] = round(_orr[0], 1) if _orr[1] else 0
         d["owner_review_count"] = _orr[1]
+        # v4.5.213 P1-4 보안 — 당사자(맡기는 분·배정 픽러너)가 아닌 open 픽은 원좌표를 내려보내지 않습니다.
+        if (d.get("status") == "open" and not is_demo_call_id(d.get("id"))
+                and uid != d.get("owner_id") and uid != d.get("picker_id")):
+            d["from_lat"] = d["from_lng"] = d["to_lat"] = d["to_lng"] = 0
         out.append(d)
     # v4.5.204 우선 정렬 — 공개(open) 픽 자리는 번개픽·금액 올리기 픽이 맨 위, 그다음 최신순으로 재배치합니다.
     # (본인 진행·완료 픽의 위치는 건드리지 않고 open 자리만 같은 빈도로 다시 채웁니다.)

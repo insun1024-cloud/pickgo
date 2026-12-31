@@ -526,7 +526,7 @@ def run_checks(p, base):
     pg.wait_for_timeout(2400)
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
     pg.wait_for_timeout(1300)
-    pg.evaluate("() => { try { localStorage.removeItem('pickrun_req_draft_v128'); } catch (e) {} }")
+    pg.evaluate("() => { try { Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)}); } catch (e) {} }")
     pg.evaluate("() => { try { v589StartManual(); } catch (e) {} }")
     pg.wait_for_timeout(800)
     pg.evaluate("() => { try { openAddrFull('from'); } catch (e) {} }")
@@ -540,7 +540,7 @@ def run_checks(p, base):
     pg.wait_for_timeout(800)
     pg.fill("#req-item", "두부 한 모")
     pg.wait_for_timeout(1500)  # 자동 저장(200ms 디바운스 + 900ms 인터벌)
-    draft_auto = pg.evaluate("() => { const d = localStorage.getItem('pickrun_req_draft_v128'); return d ? JSON.parse(d) : null; }")
+    draft_auto = pg.evaluate("() => { const d = localStorage.getItem('pickrun_req_draft_v128_guest'); return d ? JSON.parse(d) : null; }")
     pg.reload(wait_until="domcontentloaded")
     pg.wait_for_timeout(2400)
     pg.evaluate("() => { try { skipSplash(); } catch (e) {} }")
@@ -559,11 +559,11 @@ def run_checks(p, base):
     # 수동 [임시저장] 후 새로고침 복원
     pg.fill("#req-item", "우유 두 팩")
     pg.wait_for_timeout(300)
-    pg.evaluate("() => { try { localStorage.removeItem('pickrun_req_draft_v128'); } catch (e) {} }")
+    pg.evaluate("() => { try { Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)}); } catch (e) {} }")
     pg.wait_for_timeout(100)
     pg.click("#v180-draft-btn")
     pg.wait_for_timeout(500)
-    draft_manual = pg.evaluate("() => { const d = localStorage.getItem('pickrun_req_draft_v128'); return d ? JSON.parse(d) : null; }")
+    draft_manual = pg.evaluate("() => { const d = localStorage.getItem('pickrun_req_draft_v128_guest'); return d ? JSON.parse(d) : null; }")
     note_txt = pg.evaluate("() => (document.getElementById('v180-draft-note') || {}).textContent || ''")
     pg.reload(wait_until="domcontentloaded")
     pg.wait_for_timeout(2400)
@@ -774,7 +774,7 @@ def run_checks(p, base):
                mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
                paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
     }""")
-    ok("[13-e] v4.5.212 ⑤⑥ 1단계 — 캡처 카드(연회색 #E5E8EB 1px 테두리 · v209 차콜 개편) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+    ok("[13-e] v4.5.213 ⑤⑥ 1단계 — 캡처 카드(연회색 #E5E8EB 1px 테두리 · v209 차콜 개편) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
        st188["bg"] == "rgb(255, 255, 255)" and st188["bc"] == "rgb(229, 232, 235)" and st188["bw"] == "1px" and not st188["slogan"]
        and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
     got_fc2 = False

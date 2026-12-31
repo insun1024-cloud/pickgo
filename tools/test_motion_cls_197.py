@@ -73,7 +73,7 @@ INIT_JS = r"""
     localStorage.setItem('pickrun_loc_preperm_v152_done', '1');
     localStorage.setItem('pickrun_splash', '1');
     sessionStorage.setItem('pickrun_splash', '1');
-    localStorage.setItem('pickrun_req_draft_v128', JSON.stringify({
+    localStorage.setItem('pickrun_req_draft_v128_guest', JSON.stringify({
       v: 1, at: Date.now(), step: 1,
       'req-from': '경기 김포시 마전동 1033', 'req-to': '', 'req-item': '식빵 2개',
       state: { selectedPrice: 3400, selectedWeightKg: 1 }

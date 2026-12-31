@@ -24,6 +24,7 @@ tools/test_ci_budget.py
 # — 자동 잠금장치 (범위 가드 · 버그 차단 검사 3종 유지 + v4.5.196 리디자인 검증 신설)
 tools/preflight.sh
 tools/test_v212_guards.py
+tools/test_v213_guards.py
 tools/test_v205_ai_guard.py
 tools/test_v206_home_top.py
 tools/test_v207_distance_guard.py

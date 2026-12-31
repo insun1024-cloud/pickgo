@@ -201,7 +201,7 @@ def check_browser(b):
     # ── HTTP/버전 ──
     hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
     ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204",
-       hz.get("ok") is True and hz.get("version") == "4.5.212"
+       hz.get("ok") is True and hz.get("version") == "4.5.213"
        and 'CACHE_NAME = "pickrun-shell-v204"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
 
     # ── ③ 사업자 정보 1줄 통합 ──

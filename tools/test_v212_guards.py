@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.212 (루프 2회차) 영구 가드.
+"""v4.5.213 (루프 2회차) 영구 가드.
 
   ① 1단계 전달 방법 .pm-chip(36px 알약) · 상세주소 placeholder 분리(h44 #E5E8EB)
   ② 3단계 .total-sticky(52px·top 56px) + 총액 카드 최상단 408(390=358) · 총액 34/800 · 심부름비 28/800
@@ -8,11 +8,11 @@
   ④ 홈 히어로 3,900원부터(34/800) + 보조 1줄 + CTA 56px · empty-sign 16px 인셋 · 토스트 버전 동적
   ⑤ 1단계 위계 H1 17/700 · H2 22/800 · placeholder #B0B8C1 · 캡처 카드 44px 한 줄
   ⑥ AI 상담 답변 15/500 lh23 · 질문 칩 h36 · 입력줄 sticky bottom 96px · placeholder
-  ⑦ 금지품목 인지 체크박스 흐름 키 초기화(닫기·뒤로·탭 진입) — v4.5.212 90ms 수리 유지
+  ⑦ 금지품목 인지 체크박스 흐름 키 초기화(닫기·뒤로·탭 진입) — v4.5.213 90ms 수리 유지
   ⑧ 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립
   ⑨ AI '요청 올리기' 일반 FAQ 노출·금지 답변 미노출 · 처방전 오탐 차단(프론트·서버) · 홈→1단계 주소 승계
   ⑩ 실시간 트래킹 5초 폴링(네이티브 setInterval) · step2 완료 cur 오류 수정 · API from/to 좌표
-  ⑪ APP_VERSION 4.5.212 · ?v=45212&b=1&k=212 · preflight 등록
+  ⑪ APP_VERSION 4.5.213 · ?v=45213&b=1&k=213 · preflight 등록
 
 실행: python3 tools/test_v212_guards.py
 """
@@ -49,9 +49,9 @@ pickrun.app.config.update(TESTING=True)
 INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
               "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
-              "localStorage.removeItem('pickrun_req_draft_v128');localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
+              "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)});localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
-URLQ = "/?v=45212&b=1&k=212"
+URLQ = "/?v=45213&b=1&k=213"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -72,33 +72,34 @@ def static_checks():
     appsrc = src("app.py")
     pf = src("tools/preflight.sh")
 
-    ok("01 버전 — APP_VERSION 4.5.212 · HTML ?v=45212&b=1&k=212 ×3 · JS fallback 2곳",
-       'APP_VERSION = "4.5.212"' in appsrc
-       and html.count("/static/app.v45204.css?v=45212&b=1&k=212") == 1
-       and html.count("/static/app.v45204.js?v=45212&b=1&k=212") == 2
-       and '|| "4.5.212");' in js and 'window.APP_VERSION || "4.5.212"' in js
-       and "45211&b=1&k=211" not in html)
-    ok("02 1단계 — .pm-chip h36/r999/#D1D6DB/13.5·700 · 활성 #191F28 · 상세 placeholder 분리",
-       "#w79-step1 .pm-chip{height:36px" in css and "border-radius:999px" in css
+    ok("01 버전 — APP_VERSION 4.5.213 · HTML ?v=45213&b=1&k=213 ×3 · JS fallback 2곳",
+       'APP_VERSION = "4.5.213"' in appsrc
+       and html.count("/static/app.v45204.css?v=45213&b=1&k=213") == 1
+       and html.count("/static/app.v45204.js?v=45213&b=1&k=213") == 2
+       and '|| "4.5.213");' in js and 'window.APP_VERSION || "4.5.213"' in js
+       and "45212&b=1&k=212" not in html)
+    ok("02 1단계 — .pm-chip h44/r999/#D1D6DB/13.5·700 · 활성 #191F28 · 상세 placeholder 분리",
+       "#w79-step1 .pm-chip{height:44px;min-height:44px;padding:0 14px" in css and "border-radius:999px" in css
        and "border:1px solid #D1D6DB" in css and "font-size:13.5px;font-weight:700" in css
        and "#w79-step1 .pm-chip.on{border-color:#191F28;background:#191F28;color:#FFFFFF}" in css
        and "출발지 상세 (동·호수)" in js and "도착지 상세 (동·호수)" in js
        and "v195-chip pm-chip" in js
        and "#w79-step1 .addr-detail input { width: 100% !important; height: 44px !important; min-height: 44px !important;" in css
        and "border: 1px solid #E5E8EB !important; border-radius: 12px !important" in css)
-    ok("03 3단계 — .total-sticky sticky/top56/h52/#FFF/#E5E8EB/z20 · 총액 34/800 · 심부름비 28/800 #191F28",
-       "#w79-step3 > .total-sticky{position:sticky;top:56px;z-index:20;" in css
-       and "height:52px;margin:0 -16px 12px;padding:0 16px;background:#FFFFFF;border-bottom:1px solid #E5E8EB" in css
+    ok("03 3단계 — .total-sticky sticky/top0/h48/show · 총액 34/800 · 심부름비 28/800 #191F28",
+       "#w79-step3 > .total-sticky{position:sticky;top:0;z-index:20;display:none;" in css
+       and "height:48px;margin:0 -16px -48px;padding:0 16px;background:#FFFFFF;border-bottom:1px solid #E5E8EB}" in css
+       and "#w79-step3 > .total-sticky.show{display:flex}" in css
        and "#w79-step3 .v85-total-box .v85-tb-top b, #w79-step3 #v85-total-pay { font-size: 34px !important; line-height: 1.05 !important; font-weight: 800 !important;" in css
        and "html body #w79-step3 #req-price.amount-input { font-size: 28px !important; font-weight: 800 !important;" in css
        and "color: #191F28 !important; }" in css.split("html body #w79-step3 #req-price.amount-input")[1][:170]
        and "#w79-step3 > #v85-total-box{margin:0 0 12px}" in css
        and ".v85-total-box .v85-tb-top b" not in css.split(":is(.ps-step.current .ps-dot")[1][:6000].split("}")[0])
-    ok("04 2단계 — (선택) static · 활성 흰 바탕 · 녹색 0 · 번개픽 #FF3A1F 단일(#FF5A1F 0)",
+    ok("04 2단계 — (선택) static · 활성 흰 바탕 · 녹색 0 · 번개픽 #FF5A1F 단일(#FF3A1F 0)",
        "#v589-reserve .v589-rv-k .v589-rv-opt { position: static;" in css
        and "#tab-request #speed-seg.v175-speed .speed-opt.active{border-width:1.5px !important;border-color:#191F28 !important;background:#FFFFFF !important;box-shadow:none !important}" in css
        and "#2E6A56" not in css and "#E7F2EC" not in css
-       and "#FF5A1F" not in css and "#FF3A1F" in css)
+       and "#FF5A1F" in css and "#FF3A1F" not in css)
     ok("05 홈 — 3,900원부터(34/800/40/nowrap) · 보조 15/600 · CTA 56 · empty 16px 인셋 · 토스트 APP_VERSION",
        '<b id="v179-hero-t">3,900원부터</b>' in html
        and '<span id="v179-hero-s">가는 길 심부름 · 0원 추가</span>' in html
@@ -115,10 +116,11 @@ def static_checks():
        and "padding: 0 14px !important; min-height: 44px !important; }" in css
        and "html body #tab-request #v180-cap-top .v180-cap-ic { background: #F2F4F6 !important; color: #032456 !important; }" in css
        and "v180-cap-top .v180-cap-tx span { display: none !important; }" in css)
-    ok("07 AI 상담 — 답변 15/500 lh23 · 칩 h36 · 입력줄 sticky bottom 96px · placeholder",
+    ok("07 AI 상담 — 답변 15/500 lh23 · 칩 h44 · 입력줄 static(본문 분리) · placeholder",
        "#cs-bot .bot-msg.bot{max-width:320px;padding:12px 14px;border-radius:12px 12px 12px 4px;border:1px solid #E5E8EB;background:#FFFFFF;font-size:15px;font-weight:500;line-height:23px;color:#191F28}" in css
-       and "#cs-bot .bot-chip{flex:0 0 auto;height:36px;" in css
-       and "position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px))" in css
+       and "#cs-bot .bot-chip{flex:0 0 auto;height:44px;min-height:44px;" in css
+       and "#cs-bot .bot-input-row{padding:10px 12px 12px;background:#FFFFFF;border-top:1px solid #E5E8EB}" in css
+       and "bottom:calc(96px + env(safe-area-inset-bottom,0px))" not in css
        and 'id="bot-input" type="text" maxlength="120" placeholder="궁금한 점을 물어보세요"' in html)
     ok("08 금지품목 흐름 키 — __v194PhNonce · 열기 key 비교 초기화 · 닫기/뒤로/탭 bump · v211 90ms 유지",
        "window.__v194PhNonce=n" in js and "if(k!==lk){lk=k;window.__v194ProhibAck=false;rck()}" in js
@@ -134,7 +136,7 @@ def static_checks():
        and 'showToast("번개픽 켰어요 · +1,000원 · 맨 위 우선 노출", "fast");' not in js
        and 'document.body.classList.add("v204-flash-toast-top")' not in js)
     ok("10 AI 요청 올리기 — 일반 FAQ 노출 · 금지 답변 미노출 · 처방전 정규식(프론트·서버)",
-       'if (_bt.indexOf("안내할 수 없어요") >= 0 || _bt.indexOf("잠깐만요") >= 0 || _bt.indexOf("픽런 AI 안내입니다") >= 0) continue;' in js
+       'if (_bt.indexOf("안내할 수 없어요") >= 0 || _bt.indexOf("잠깐만요") >= 0 || _bt.indexOf("픽런 AI 안내입니다") >= 0 || _bt.indexOf("ㅎㅎ") >= 0) continue;' in js
        and "GUARD_PRESCRIPTION_RE = /처방전\\s*(으로\\s*)?(약|받|대리|조제)|처방전\\s*들고\\s*약국/;" in js
        and '"의약품", "처방약", "전문의약품"' in js and '"처방전",' not in js
        and 'PURPOSE_GUARD_PRESCRIPTION_RE = re.compile(r"처방전\\s*(으로\\s*)?(약|받|대리|조제)|처방전\\s*들고\\s*약국")' in appsrc
@@ -239,8 +241,8 @@ def browser_checks(p, base):
         det:{f:g('#req-from-detail'), t:g('#req-to-detail'), phF:phF?phF.placeholder:'', phT:phT?phT.placeholder:'', phFc:phF?phc(phF):'', phTc:phT?phc(phT):''}, phMain:phMain, capLines:cap?Math.round(cap.h):0};}""")
     pg.evaluate("()=>{document.querySelector('#w79-step1 .pm-chip').click();}"); pg.wait_for_timeout(250)
     chipOn = pg.evaluate(r"""()=>{const e=document.querySelector('#w79-step1 .pm-chip.on'); if(!e) return null; const c=getComputedStyle(e); return {txt:e.innerText.trim(), bg:c.backgroundColor, br:c.borderRadius, col:c.color, h:Math.round(e.getBoundingClientRect().height)};}""")
-    ok("16 [390] 1단계 네이티브 버튼 0 — .pm-chip h36/r999/#D1D6DB/13.5·700 · 활성 #191F28 흰 글자",
-       st1["chip"] and st1["chip"]["h"] == 36 and st1["chip"]["br"] == "999px"
+    ok("16 [390] 1단계 네이티브 버튼 0 — .pm-chip h44/r999/#D1D6DB/13.5·700 · 활성 #191F28 흰 글자",
+       st1["chip"] and st1["chip"]["h"] == 44 and st1["chip"]["br"] == "999px"
        and st1["chip"]["bd"] == "1px rgb(209, 214, 219)" and st1["chip"]["fs"] == "13.5px" and st1["chip"]["fw"] == "700"
        and chipOn and chipOn["bg"] == "rgb(25, 31, 40)" and chipOn["col"] == "rgb(255, 255, 255)" and chipOn["br"] == "999px",
        {"chip": st1["chip"], "on": chipOn})
@@ -306,15 +308,15 @@ def browser_checks(p, base):
        and "tabular-nums" in (st3["tpay"]["fvn"] or "")
        and st3["fee"]["fs"] == "28px" and st3["fee"]["fw"] == "800" and st3["fee"]["col"] == "rgb(25, 31, 40)"
        and st3["recoBg"] == "rgb(247, 248, 250)", st3)
-    ok("22 [390] .total-sticky — sticky top56 h52 #FFF #E5E8EB z20 · 총액 동기 · 스크롤 후 top 56 고정",
-       st3["sticky"] and st3["sticky"]["pos"] == "sticky" and st3["sticky"]["top"] == "56px" and st3["sticky"]["h"] == 52
+    ok("22 [390] .total-sticky — sticky top0 · 스크롤 0 숨김(금액 중복 0) · 총액 동기",
+       st3["sticky"] and st3["sticky"]["pos"] == "sticky" and st3["sticky"]["top"] == "0px" and st3["sticky"]["disp"] == "none"
        and st3["sticky"]["bg"] == "rgb(255, 255, 255)" and st3["sticky"]["bdb"] == "1px rgb(229, 232, 235)" and st3["sticky"]["z"] == "20"
        and st3["tsv"] and st3["tsv"]["txt"] == st3["tpay"]["txt"]
        and (st3["tsp"]["disp"] == "none"), st3["sticky"])
     pg.evaluate("()=>{const m=document.getElementById('app-main'); if(m) m.scrollTop=320;}"); pg.wait_for_timeout(350)
     stkSc = pg.evaluate("()=>{const e=document.querySelector('.total-sticky'); const r=e.getBoundingClientRect(); return {top:Math.round(r.top), h:Math.round(r.height)};}")
-    ok("23 [390] .total-sticky 스크롤 320 뒤 top 56 고정",
-       stkSc["top"] == 56 and stkSc["h"] == 52, stkSc)
+    ok("23 [390] .total-sticky 스크롤 320 뒤 top 0 고정 h48",
+       stkSc["top"] == 0 and stkSc["h"] == 48, stkSc)
     pg.evaluate("()=>{const m=document.getElementById('app-main'); if(m) m.scrollTop=0;}"); pg.wait_for_timeout(250)
     # 번개픽 ON → 인라인 스트립 32px + 스티키 알약 + 총액 즉시 반영
     before_pay = pg.evaluate("()=>document.getElementById('v85-total-pay').innerText.trim()")
@@ -324,12 +326,13 @@ def browser_checks(p, base):
       return {on:fl.classList.contains('on'), bc:c.borderTopColor, strip:strip?{disp:sc.display,h:Math.round(sr.height),txt:strip.innerText.trim(),bg:sc.backgroundColor,inside:sr.top>=fr.top-1&&sr.bottom<=fr.bottom+1,top:Math.round(sr.top),bot:Math.round(sr.bottom)}:null, cardBottom:Math.round(fr.bottom),
         stickyOn:st.classList.contains('on'), pill:{disp:getComputedStyle(tsp).display,h:Math.round(tsp.getBoundingClientRect().height),txt:tsp.innerText.trim(),bg:getComputedStyle(tsp).backgroundColor}, tsv:tsv.innerText.trim(),
         pay:document.getElementById('v85-total-pay').innerText.trim(), toastTxt:(toast.innerText||'').trim(), bodyCls:document.body.className, swBg:getComputedStyle(fl.querySelector('.v180-sw')).backgroundColor};}""")
-    ok("24 [390] 번개픽 ON — 인라인 32px 스트립(카드 안) · 토스트 0px · 스티키 '번개픽 +1,000원'·총액 즉시 반영 · #FF3A1F",
-       fl["on"] and fl["bc"] == "rgb(255, 58, 31)" and fl["swBg"] == "rgb(255, 58, 31)"
+    ok("24 [390] 번개픽 ON — 인라인 32px 스트립(카드 안) · 토스트 0px · 스티키 '번개픽 +1,000원'·총액 즉시 반영 · #FF5A1F",
+       fl["on"] and fl["bc"] == "rgb(255, 90, 31)" and fl["swBg"] == "rgb(255, 90, 31)"
        and fl["strip"] and fl["strip"]["disp"] == "flex" and fl["strip"]["h"] == 32 and fl["strip"]["inside"]
        and "번개픽" in fl["strip"]["txt"] and "+1,000원" in fl["strip"]["txt"]
        and "번개픽" not in fl["toastTxt"] and "v204-flash-toast-top" not in fl["bodyCls"]
-       and fl["stickyOn"] and fl["pill"]["disp"] != "none" and fl["pill"]["h"] == 26 and "번개픽 +1,000원" in fl["pill"]["txt"]
+       and fl["stickyOn"] and fl["pill"]["disp"] != "none" and fl["pill"]["h"] == 24 and "번개픽 +1,000원" in fl["pill"]["txt"]
+       and fl["pill"]["bg"] == "rgb(255, 241, 232)" and "번개픽 켰어요" in fl["strip"]["txt"]
        and fl["tsv"] == fl["pay"] and fl["pay"] != before_pay, {"before": before_pay, "fl": fl})
     # 금액 변경 → 스티키 총액 동기
     pg.evaluate("()=>{const i=document.getElementById('req-price'); i.value='5000'; i.dispatchEvent(new Event('input',{bubbles:true}));}"); pg.wait_for_timeout(400)
@@ -349,11 +352,11 @@ def browser_checks(p, base):
       const inp=document.getElementById('bot-input'); const ir=document.querySelector('.bot-input-row'); const tb=document.querySelector('.tabbar');
       const sub=document.getElementById('sub-cs'); let subHidden=sub?sub.classList.contains('hidden'):null;
       return {msg:g('#bot-log .bot-msg.bot'), chip:g('.bot-chip'), inputRow:g('.bot-input-row'), input:g('#bot-input'), tb:tb?{top:Math.round(tb.getBoundingClientRect().top),h:Math.round(tb.getBoundingClientRect().height),disp:getComputedStyle(tb).display}:null, subHidden:subHidden, vh:innerHeight, scroll:Math.round((document.getElementById('app-main')||{}).scrollTop||0)};}""")
-    ok("27 [390] AI 상담 — 답변 15/500 lh23 #191F28 · 질문 칩 h36 · placeholder · 입력줄 sticky bottom 96px",
+    ok("27 [390] AI 상담 — 답변 15/500 lh23 #191F28 · 질문 칩 h44 · placeholder · 입력줄 static(본문 분리)",
        ai0["msg"] and ai0["msg"]["fs"] == "15px" and ai0["msg"]["fw"] == "500" and ai0["msg"]["lh"] == "23px" and ai0["msg"]["col"] == "rgb(25, 31, 40)"
-       and ai0["chip"] and ai0["chip"]["h"] == 36
+       and ai0["chip"] and ai0["chip"]["h"] == 44
        and ai0["input"]["ph"] == "궁금한 점을 물어보세요"
-       and ai0["inputRow"]["pos"] == "sticky" and ai0["inputRow"]["h"] >= 60
+       and ai0["inputRow"]["pos"] == "static" and ai0["inputRow"]["h"] >= 60
        and (ai0["tb"] is None or ai0["tb"]["h"] == 0 or ai0["inputRow"]["bot"] <= ai0["tb"]["top"] + 1), ai0)
     # 처방전 오탐(프론트) — purposeGuardHits
     pgv = pg.evaluate(r"""()=>{try{return {a:purposeGuardHits('처방전 봉투 찾기'), b:purposeGuardHits('처방전 봉투 전달'), c:purposeGuardHits('처방전 약 사다줘'), d:purposeGuardHits('처방전 들고 약국 가줘')};}catch(e){return {err:String(e)}}}""")
@@ -365,12 +368,12 @@ def browser_checks(p, base):
       const rows=bots.map((e,i)=>{const bs=e.querySelectorAll('.v86-ai-go'); const b=bs[0]; const br=b?b.getBoundingClientRect():null; return {i:i, txt:(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,32), has:!!b, count:bs.length, h:br?Math.round(br.height):0, shown:br?Math.round(Math.max(0,Math.min(br.bottom,lr.bottom)-Math.max(br.top,lr.top))):0};});
       return {n:bots.length, rows:rows, scrollTop:Math.round(log.scrollTop), scrollH:Math.round(log.scrollHeight), clientH:Math.round(log.clientHeight), logBot:Math.round(lr.bottom), logTop:Math.round(lr.top)};}""")
     last = aib["rows"][-1] if aib["rows"] else None
-    ok("29 [390] AI '요청 올리기' — 일반 FAQ 2문답에 답변당 1개(인사말 0) · 마지막 버튼 40px 전체 노출",
+    ok("29 [390] AI '요청 올리기' — 일반 FAQ 2문답에 답변당 1개(인사말 0) · 마지막 버튼 44px 전체 노출",
        aib["n"] >= 3 and len(aib["rows"]) >= 3 and aib["rows"][0]["has"] is False
        and all(r["has"] for r in aib["rows"][1:]) and all(r["count"] <= 1 for r in aib["rows"]), aib)
     # 위 all 이 True 여도 마지막 버튼 visible 검증 추가
-    ok("30 [390] AI '요청 올리기' — 마지막 버튼 40/40px · 로그 하단 자동 스크롤",
-       last is not None and last["has"] and last["h"] == 40 and last["shown"] == 40
+    ok("30 [390] AI '요청 올리기' — 마지막 버튼 44/44px · 로그 하단 자동 스크롤",
+       last is not None and last["has"] and last["h"] == 44 and last["shown"] == 44
        and abs(aib["scrollTop"] - (aib["scrollH"] - aib["clientH"])) <= 2,
        {"last": last, "aib": aib})
     pg.evaluate("async()=>{try{await askBot('타이레놀 사다줘');}catch(e){}}"); pg.wait_for_timeout(900)
@@ -419,7 +422,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.212 가드 검증 (계기판 3단 · 트래킹 P1 · 흐름 키 · AI)")
+    print("v4.5.213 가드 검증 (계기판 3단 · 트래킹 P1 · 흐름 키 · AI)")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         static_checks()
@@ -437,7 +440,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.212 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.213 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1
