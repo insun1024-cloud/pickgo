@@ -18303,7 +18303,7 @@ body.req-on .device .tabbar { display: none !important; }
   z-index: 150 !important;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
 }
-body.req-on #toast.toast, body.req-on .toast { bottom: calc(108px + env(safe-area-inset-bottom)) !important; }
+body.req-on #toast.toast, body.req-on .toast { bottom: var(--v577-toast-bottom, 120px) !important; }
 body.v85-sheet-open #toast.toast, body.v85-sheet-open .toast,
 body.v85-modal-open #toast.toast, body.v85-modal-open .toast {
   top: calc(12px + env(safe-area-inset-top)) !important; bottom: auto !important;
@@ -26697,6 +26697,7 @@ body.req-on .app-header { display: none !important; }
 #v194-prohibited .v194-ph-cancel:active { background: #E5E8EB; }
 #v194-prohibited .v194-ph-ok { background: #FEBC0B; color: #191F28; }
 #v194-prohibited .v194-ph-ok:disabled { background: #E5E8EB; color: #8B95A1; cursor: default; }
+#v194-prohibited .v194-ph-ok[aria-disabled="true"] { background: #E5E8EB; color: #8B95A1; cursor: default; }
 #v194-prohibited .v194-ph-ok:not(:disabled):active { background: #E6B400; }
 
 /* ④ 내 정보 — 로그아웃: 로그인 hero 행 + 쿠폰·포인트 스트립 + 한 줄 메뉴 */
@@ -27918,7 +27919,7 @@ html body #w79-step1 .v198-use-box .v198-use.on .v198-use-ic svg { color: #FFFFF
 
 /* 카테고리 선택 칩(#v196-cat) — 연회색 1줄 칩 + 네이비 테두리 · 하단 CTA 바로 위 고정(제목 겹침 0) */
 html body #v196-cat.v203-cat { display: flex !important; align-items: center !important; gap: 8px !important; height: 26px !important; min-height: 26px !important; margin: 0 !important; padding: 0 4px 0 12px !important; box-sizing: border-box !important; border: 1.5px solid #032456 !important; border-radius: 999px !important; background: #F4F6F9 !important; box-shadow: 0 4px 12px rgba(3, 36, 86, 0.12) !important; z-index: 60 !important; }
-html body #v196-cat.v203-cat.v203-cat-fixed { position: fixed !important; left: 16px !important; right: 16px !important; top: auto !important; bottom: var(--v203-cat-b, 100px) !important; }
+html body #v196-cat.v203-cat.v203-cat-fixed { position: fixed !important; left: 50% !important; right: auto !important; top: auto !important; bottom: var(--v203-cat-b, 100px) !important; width: 408px; max-width: calc(100vw - 32px); transform: translateX(-50%); }
 html body #v196-cat.v203-cat .v196-cat-tx { gap: 5px !important; }
 html body #v196-cat.v203-cat .v196-cat-k { display: none !important; }
 html body #v196-cat.v203-cat b { font-size: 13px !important; font-weight: 800 !important; color: #032456 !important; letter-spacing: -0.02em !important; }

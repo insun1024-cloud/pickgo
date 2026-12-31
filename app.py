@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.209"
+APP_VERSION = "4.5.210"
 
 # ══════════════════════════════════════════════════════════════════════════
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
@@ -953,6 +953,8 @@ def ai_banned_item_hits(*texts):
             hits.append(w)
     if PURPOSE_GUARD_SOOL_RE.search(b_blob) and "술" not in hits:
         hits.append("술")
+    if "약" not in hits and re.search(r"(^|[^가-힣A-Za-z0-9])약(?:을|를|이|은|는|좀|만|살|사다|사줘|사주|사겠|구해|가져|먹|드셔|필요|챙|부탁|대신|받|값)", b_blob):
+        hits.append("약")
     return hits
 
 
@@ -4416,7 +4418,6 @@ def serialize_calls(conn, uid=None):
                     "high_value_ok", "safe_token", "voice_input", "raise_count",
                     "gift_masked", "gift_expiry", "gift_memo"):
             d[key] = ex.get(key, "" if key in ("pickup_photo", "safe_token", "gift_masked", "gift_expiry", "gift_memo") else 0)
-        # v4.5.172 기프트픽 — 게시글·목록·픽러너에게는 끝 4자리 마스킹만. 원본 바코드·사진은 내려보내지 않습니다.
         d["gift_private"] = 1 if d.get("gift_masked") else 0
         # v4.5.65 다건 1건 집중 · 5분 미매칭 판단에 쓰는 서버 사실
         d["course_current"] = 1 if d.get("id") == current_id else 0
@@ -6222,6 +6223,10 @@ def create_call():
 
     if not from_loc or not to_loc or not item:
         return jsonify(ok=False, error="출발지, 도착지, 물건 내용을 모두 입력해주세요."), 400
+    # v4.5.210 P0 — 금지 품목 단일 SSOT(ai_banned_item_hits) 최앞단 이중 차단(HTTP 400 · 고가품 키워드는 뒤 high_value가 처리)
+    _eb210 = (item, note, pack, weight, mode, detail_from, detail_to, str(data.get("entry_hint") or ""), str(data.get("handoff_spot") or ""))
+    if ai_banned_item_hits(*_eb210) and not any(k in " ".join(_eb210) for k in HIGH_VALUE_KEYWORDS):
+        return jsonify(ok=False, blocked="purpose_guard", keywords=["담배·주류·의약품 등 금지 품목"], error=PURPOSE_GUARD_MESSAGE), 400
     # v4.5.106 고가품 차단 — 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 접수하지 않습니다.
     hv_text = " ".join(str(x or "") for x in (item, note, pack, weight))
     hv_hits = [k for k in HIGH_VALUE_KEYWORDS if k in hv_text and not (k == "현금" and "현금영수증" in hv_text)]
@@ -6925,7 +6930,6 @@ def step_call(cid):
                     ),
                     400,
                 )
-            # v4.5.181 원자적 단계 잠금 — 기대한 step·status 와 다르면 다른 요청이 먼저 처리한 것(중복 완료·중복 정산 차단)
             _cur_step180 = conn.execute(
                 "UPDATE calls SET step = ?, status = ? WHERE id = ? AND step = ? AND status = 'active'",
                 (next_step, new_status, cid, _step_now180),
@@ -10170,7 +10174,6 @@ def parse_voice_pick(text):
                         out["mode"] = out["mode"] or "경비실·관리실 맡김"
                 rest = ""
             else:
-                # v4.5.93 ⑧ ‘C에 맡겨줘 / C로 갖다줘 / C에 와주세요’ — ‘사서’ 뒤에서 물건을 끊고 부탁 표현은 메모·도어픽으로 분리
                 m_end = re.search(
                     r"(?:맡겨\s*줘|맡겨\s*주세요|맡겨|갖다\s*줘|갖다\s*주세요|갖다드려\s*줘|갖다드려|갖다|"
                     r"와\s*주세요|와\s*주라|와\s*줘|가\s*주세요|가\s*줘|놓아\s*줘|놓아\s*주세요|놔\s*줘|"
@@ -13062,7 +13065,6 @@ def _scan_pretty(s):
 
 # ══════════════════ v4.5.181 — OCR 캡처 라벨 단위 주소 파싱 (출발지/도착지 · 변경 → 우선) ══════════════════
 #  · Tesseract 한글 OCR은 "출 발 지 : 인 천 서 구"처럼 글자 사이에 공백을 넣으므로 줄마다 붙여 씁니다.
-#  · "출발지:"/"도착지:" 라벨(콜론이 ; · | 로 잘못 읽힌 경우 포함)부터 다음 라벨·시각 줄까지를 한 주소로 봅니다.
 #  · "원래 A였는데 → B로 변경" 구문은 변경 후 주소(B)만 도착지로 채택합니다.
 #  · OCR 오타(층→증 · 불도동→불로동 · 번김→번길 · GS25→9525)를 후처리로 바로잡습니다.
 _SCAN_ADDR_LBL_FROM = ("출발지", "출발", "보내는곳", "보내실곳", "픽업지", "가져갈곳", "찾을곳")

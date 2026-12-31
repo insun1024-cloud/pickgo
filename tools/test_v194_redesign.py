@@ -212,7 +212,7 @@ def check_d_prohibited(pg):
     pg.click("#req-bar-go")
     pg.wait_for_timeout(600)
     d1 = pg.evaluate("""() => { const m = document.getElementById('v194-prohibited'); const s = m.querySelector('.v194-ph-sheet');
-      return { open: !m.classList.contains('hidden'), step: window.__w79Step, okDis: document.getElementById('v194-ph-ok').disabled,
+      return { open: !m.classList.contains('hidden'), step: window.__w79Step, okDis: (document.getElementById('v194-ph-ok').disabled || document.getElementById('v194-ph-ok').getAttribute('aria-disabled') === 'true'),
                items: [...m.querySelectorAll('.v194-ph-list li')].length, bg: getComputedStyle(document.getElementById('v194-ph-cancel')).backgroundColor,
                okBg: getComputedStyle(document.getElementById('v194-ph-ok')).backgroundColor, radius: getComputedStyle(document.getElementById('v194-ph-ok')).borderTopLeftRadius,
                bottom: Math.round(window.innerHeight - s.getBoundingClientRect().bottom) }; }""")
@@ -227,7 +227,7 @@ def check_d_prohibited(pg):
     pg.wait_for_timeout(450)
     pg.click("label.v194-ph-check")
     pg.wait_for_timeout(300)
-    d3 = pg.evaluate("() => ({ ck: document.getElementById('v194-ph-checkin').checked, okDis: document.getElementById('v194-ph-ok').disabled, okBg: getComputedStyle(document.getElementById('v194-ph-ok')).backgroundColor })")
+    d3 = pg.evaluate("() => ({ ck: document.getElementById('v194-ph-checkin').checked, okDis: (document.getElementById('v194-ph-ok').disabled || document.getElementById('v194-ph-ok').getAttribute('aria-disabled') === 'true'), okBg: getComputedStyle(document.getElementById('v194-ph-ok')).backgroundColor })")
     pg.click("#v194-ph-ok")
     pg.wait_for_timeout(800)
     d4 = pg.evaluate("() => ({ step: window.__w79Step, open: !document.getElementById('v194-prohibited').classList.contains('hidden'), ack: !!window.__v194ProhibAck })")
@@ -273,7 +273,7 @@ def check_e_my(pg):
        and d["rows"] == ["쿠폰·포인트", "공지사항", "이용안내", "자주 묻는 질문", "고객지원", "이용 가이드 다시 보기"]
        and d["oldGridHidden"] and d["oldGuideHidden"], d)
     ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.204) · 390px 가로 넘침 0",
-       d.get("verGap", -99) >= 6 and "v4.5.209" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
+       d.get("verGap", -99) >= 6 and "v4.5.210" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
 
 
 def check_f_talk(pg):

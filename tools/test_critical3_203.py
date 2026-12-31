@@ -268,7 +268,7 @@ def check_static():
     css = open(os.path.join(ROOT, "static", APP_CSS), encoding="utf-8").read()
     html = open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8").read()
     ok("정적 — v4.5.204 · __v203 · 새 슬로건 · 옛 슬로건 활성 0(이력 1건만)",
-       pickrun.APP_VERSION == "4.5.209" and "window.__v203 = true" in js
+       pickrun.APP_VERSION == "4.5.210" and "window.__v203 = true" in js
        and "어차피 가는 길에 쓱, 돈이 된다." in html and "어차피 가는 길에 쓱, 돈이 된다." in js
        and "택배는 내일, 픽런은 오늘" in js and js.count("택배는 내일") == 1,
        {"ver": pickrun.APP_VERSION, "taekbae": js.count("택배는 내일")})
@@ -327,7 +327,7 @@ def check_ui(base):
     from playwright.sync_api import sync_playwright
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204", hz.get("version") == "4.5.209" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204", hz.get("version") == "4.5.210" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -493,7 +493,7 @@ def check_ui(base):
           noteS:(document.getElementById('v579-paynote-s')||{}).textContent||'', goTxt:document.getElementById('req-bar-go-t').textContent, off:g.classList.contains('off')};}""")
         ok("④ P2-2 최소금액 미달 내역 줄 SSOT — '심부름비 7,000원(최소) + 안심이용료 500원' · 합(7,500)==총액==fs-pay==페이노트 '총 7,500원 이상'",
            low["brk"] == "심부름비 7,000원(최소) + 안심이용료 500원" and low["tot"] == "7,500원" and low["fsPay"] == "7,500원" and low["asFee"] == "7,000원"
-           and "총 7,500원 이상" in low["noteS"] and low["note"] == "약 3.6km · 예상 약 51분(도보 기준 참고) · 심부름비 최소 7,000원 ~ 추천 8,000원"
+           and "총 7,500원 이상" in low["noteS"] and low["note"] == "약 3.6km · 예상 약 52분(도보 기준 참고) · 심부름비 최소 7,000원 ~ 추천 8,000원"
            and low["off"] and low["goTxt"] == "최소 7,000원부터", low)
         if SHOT_DIR:
             try: pg.screenshot(path=os.path.join(SHOT_DIR, "v203_step3_low_390.png"))

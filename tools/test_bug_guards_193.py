@@ -265,7 +265,7 @@ def check_b(pg, base):
     pg.wait_for_timeout(1300)
     mv = pg.evaluate("""() => { const fv = document.querySelector('.app-footer .footer-ver'); const tb = document.querySelector('.tabbar'); if (!fv || !tb) return null; const r = fv.getBoundingClientRect(), t = tb.getBoundingClientRect(); return { ver: [Math.round(r.top), Math.round(r.bottom)], tab: [Math.round(t.top), Math.round(t.bottom)], gap: Math.round(t.top - r.bottom), txt: (fv.innerText || '').trim() }; }""")
     ok("[B-9] 내 정보 버전 표기 — 하단 탭바 위에 6px 이상 여유 두고 또렷하게 보임 (탭바 가림 0)",
-       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.209" in mv["txt"], mv)
+       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.210" in mv["txt"], mv)
     # 스크롤 끝에서도 확인
     pg.evaluate("() => { const am = document.querySelector('.app-main'); if (am) am.scrollTop = am.scrollHeight; }")
     pg.wait_for_timeout(500)
