@@ -5,6 +5,7 @@
 #        KEEP_GOING=1 bash tools/preflight.sh  (실패해도 끝까지 돌려 전체 결과를 볼 때)
 #
 # 순서
+#   0-0) tools/test_ci_budget.py       [다이어트 래칫] .ci-budget.json 예산 초과(증가) 1개라도 있으면 FAIL (v4.5.204 도구 보강)
 #   0) tools/test_dead_overlap_audit.py  [0중] 중복 setInterval·CSS·사라진 DOM 참조 감사 + 안전 죽은 CSS 청소 + 번들 상한
 #   1) tools/test_invariants.py        돈·보안 불변식 + 987/988 실브라우저
 #   2) tools/test_copy_lint.py         오타·금지어 린트
@@ -76,6 +77,7 @@ summary() {
 }
 
 # ── 0~6: 서버 없이 도는 검사들 (0중 감사가 먼저 안전 청소를 끝냅니다) ────────
+run_step "test_ci_budget"       "$PY" tools/test_ci_budget.py
 run_step "test_dead_overlap_audit" "$PY" tools/test_dead_overlap_audit.py
 run_step "test_invariants"      "$PY" tools/test_invariants.py
 run_step "test_copy_lint"       "$PY" tools/test_copy_lint.py

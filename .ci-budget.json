@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "locked_version": "4.5.204",
+  "locked_commit": "2fcc3cda40e32bd63d8de945154ee8099b19ad77",
+  "locked_tag": "v4.5.204-stable",
+  "rule": "다이어트 래칫 — 숫자는 줄이는 것만 OK. 1개라도 늘면 tools/test_ci_budget.py 가 FAIL(exit 1). 예산 갱신은 승인받은 판에서만, 실제 수치가 줄었을 때만 내린다.",
+  "source": "templates/index.html 이 실제로 부르는 활성 static/app.v*.js · static/app.v*.css 를 자동 감지(심볼릭 링크 중복은 realpath 로 1개만 셈) + app.py",
+  "metrics": {
+    "css_important": 15031,
+    "js_setinterval_calls": 98,
+    "app_py_lines": 14832,
+    "js_bytes": 2372584,
+    "css_bytes": 1651744,
+    "app_py_bytes": 773269
+  },
+  "floors": {
+    "js_min_bytes": 102400,
+    "css_min_bytes": 102400
+  },
+  "defs": {
+    "css_important": "활성 CSS 전체의 !important 등장 횟수 (re: !important\\b)",
+    "js_setinterval_calls": "활성 JS 전체의 setInterval( 호출 횟수 (re: \\bsetInterval\\s*\\()",
+    "app_py_lines": "app.py 줄 수 (splitlines)",
+    "js_bytes": "활성 JS 파일의 UTF-8 바이트 크기",
+    "css_bytes": "활성 CSS 파일의 UTF-8 바이트 크기",
+    "app_py_bytes": "app.py 의 UTF-8 바이트 크기"
+  }
+}

@@ -16,6 +16,11 @@ static/app.v45197.css
 static/app.v45193.js
 static/app.v45193.css
 
+# — 버그 차단 3종 (v4.5.204 도구 보강 · 앱 런타임 변경 0줄): 1지시=1수정 --allow · .ci-budget.json 래칫 · PR 체크리스트
+.ci-budget.json
+.github/pull_request_template.md
+tools/test_ci_budget.py
+
 # — 자동 잠금장치 (범위 가드 · 버그 차단 검사 3종 유지 + v4.5.196 리디자인 검증 신설)
 tools/preflight.sh
 tools/scope_guard.py
