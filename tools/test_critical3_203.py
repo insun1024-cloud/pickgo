@@ -358,8 +358,8 @@ def check_ui(base):
            hero["t"] == "어차피 가는 길에 쓱, 돈이 된다." and hero["s"] == "우리 동네 500m · 3,900원부터" and not hero["brk"]
            and "택배는 내일" not in hero["txt"] and "심부름비 3,400 + 안심이용료 500" not in hero["txt"],
            {"t": hero["t"], "s": hero["s"], "brk": hero["brk"]})
-        ok("④ 히어로 '+ 픽 올리기' 확대 — 19px · 800 (텍스트 span 포함) · 고대비 #032456",
-           hero["ctaFs"] == "19px" and hero["ctaFw"] == "800" and hero["spanFs"] == "19px", [hero["ctaFs"], hero["ctaFw"], hero["spanFs"]])
+        ok("④ 히어로 '픽 올리기' 황금 비율 — 17px · 800 (텍스트 span 포함) · 고대비 #032456",
+           hero["ctaFs"] == "17px" and hero["ctaFw"] == "800" and hero["spanFs"] == "17px", [hero["ctaFs"], hero["ctaFw"], hero["spanFs"]])
         page_html = pg.content()
         ok("④ 푸터 간판 — '우리 동네 심부름 · 0~500m 3,900원부터'", "우리 동네 심부름 · 0~500m 3,900원부터" in page_html)
         if SHOT_DIR:

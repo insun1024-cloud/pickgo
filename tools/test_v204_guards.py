@@ -92,7 +92,7 @@ def check_static():
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
        'APP_VERSION = "4.5.204"' in app_src and 'pickrun-shell-v204' in app_src
-       and "app.v45204.js?v=45204&b=1" in html and "app.v45204.css?v=45204&b=1" in html
+       and "app.v45204.js?v=45206&b=1" in html and "app.v45204.css?v=45206&b=1" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",
@@ -161,12 +161,14 @@ def check_static():
     ok("15 홈 0건 시그니처 카드 — '카톡 캡처 1장, 가는 길 이웃이 문 앞까지' · '3,900원부터' · '3초 만에' 0",
        "카톡 캡처 1장, 가는 길 이웃이 문 앞까지" in js and "3,900원부터" in js
        and "캡처 속 주소·전화는 자동으로 가려요" in js and "v204-sig-manual" in js
-       and "3초 만에" not in js and "v204-sig-route" in css
-       and "animation: v204Route 1s" in css and "animation: v204Pin 0.55s" in css)
+       and "3초 만에" not in js and "v204-sig-route" not in js and "v204-sig-route" not in css
+       and "v204-sig-bolt" in js and 'transform="translate(209 71) scale(.8) translate(-12 -12)"' in js
+       and "animation: v204Bubble 0.55s" in css and "animation: v204Pin 0.55s" in css)
 
     # 15) 골드 CTA 1개 · 17) 슬로건
-    ok("16 슬로건 고아 줄 CSS — word-break: keep-all · max-width 238px (390/360/320 2줄)",
-       "word-break: keep-all !important" in v204css and "max-width: 238px !important" in v204css
+    ok("16 슬로건 고아 줄 CSS — word-break: keep-all · max-width 200px (390/360/320 2줄) · 23px/1.3",
+       "word-break: keep-all !important" in v204css and "max-width: 200px !important" in v204css
+       and "font-size: 23px !important" in v204css and "line-height: 1.3 !important" in v204css
        and "@media (max-width: 360px)" in v204css and "@media (max-width: 330px)" in v204css)
     ok("17 강조 앞뒤 띄어쓰기 CSS — #v87-minwhy b margin · 경기 김포시 띄어쓰기(OCR pretty)",
        "html body #v87-minwhy b { margin: 0 2px !important; }" in v204css
@@ -494,9 +496,9 @@ def check_browser():
             sig:!!document.querySelector('.v204-sig'), sigTitle:(document.querySelector('.v204-sig-title')||{}).innerText||'',
             sigPrice:(document.querySelector('.v204-sig-price')||{}).innerText||'', sigTxt:(document.querySelector('.v204-sig')||{innerText:''}).innerText.replace(/\s+/g,' '),
             bodyTxt:document.body.innerText};}""")
-        ok("49 실화면 홈 스크롤 0 — 골드 CTA 정확히 1개(#pr-voice-btn) · 하단 + 는 흰 바탕+네이비 · '픽 올리기' 4글자(19px/800)",
+        ok("49 실화면 홈 스크롤 0 — 골드 CTA 정확히 1개(#pr-voice-btn) · 하단 + 는 흰 바탕+네이비 · '픽 올리기' 4글자(17px/800)",
            hero["v204"] and len(hero["gold"]) == 1 and hero["gold"][0] == "pr-voice-btn"
-           and hero["btn"] == "픽 올리기" and hero["btnFs"] == "19px" and hero["btnFw"] == "800"
+           and hero["btn"] == "픽 올리기" and hero["btnFs"] == "17px" and hero["btnFw"] == "800"
            and hero["fabBg"] == "rgb(255, 255, 255)" and hero["fabCol"] == "rgb(3, 36, 86)", hero)
         ok("50 실화면 슬로건 2줄 — '어차피 가는 길에 쓱,' / '돈이 된다.' (고아 줄 0)",
            hero["lines"] == ["어차피 가는 길에 쓱,", "돈이 된다."], hero["lines"])
