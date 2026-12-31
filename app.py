@@ -871,6 +871,13 @@ PURPOSE_GUARD_ACCOUNT_BANK_RE = re.compile(
 )
 # v4.5.204 P1 — '술' 1글자(낱말) 단독 입력도 소주 한 병과 같은 금지 품목(예술·기술 등 낱말 안의 술은 오탐 0)
 PURPOSE_GUARD_SOOL_RE = re.compile(r"(^|[^가-힣A-Za-z0-9])술($|[^가-힣A-Za-z0-9])")
+# v4.5.205 P0 — 금지 품목 단일 SSOT 보강(기존 음성·OCR 전용 + 1글자 '약'): 등록 1차 가드·AI 3곳·음성·OCR 공용
+AI_BANNED_ONLY_WORDS = (
+    "약", "청주", "하이볼", "칵테일", "알약", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드",
+    "다이아", "신분증", "체크카드", "통장", "OTP", "otp", "보안카드", "던지기",
+)
+# v4.5.205 — 정상 낱말(현금영수증·약국·약속·예술·술래·박카스·릴레이 등)은 금지어 검사에서 먼저 지웁니다.
+_VOICE_BANNED_EXCEPT_RE = re.compile(r"현금영수증|박카스|비타500|약국|약속|약과|약간|예술|미술|기술|술래|술자리|칼국수|칼로리|칼슘|칼라|릴레이")
 # v4.5.204 — 1글자 금지어(릴·칼)는 낱말 경계로만, 카스·테라의 정상 낱말 오탐은 예외 처리합니다.
 PURPOSE_GUARD_WORD_EXCEPT = {
     "카스": re.compile(r"카스(?!테라)"),
@@ -909,29 +916,25 @@ def _looks_like_account(blob):
 
 
 def _banned_blob(texts):
-    """금지 품목 검사용 본문 — '현금영수증'은 정상 서류이므로 금지어 '현금' 검사에서 제외합니다."""
-    blob = " ".join(str(t or "") for t in texts)
-    if "현금영수증" in blob:
-        blob = blob.replace("현금영수증", "")
-    return blob
+    """금지 품목 검사용 본문 — 정상 낱말 예외(_VOICE_BANNED_EXCEPT_RE)를 지운 사본."""
+    return _VOICE_BANNED_EXCEPT_RE.sub(" ", " ".join(str(t or "") for t in texts))
 
 
 def purpose_guard_hits(*texts):
     """목적 외·직거래 유도 표현과 금지 품목을 찾습니다. (맞은 항목 이름 목록)"""
     blob = " ".join(str(t or "") for t in texts)
     low = blob.lower().replace(" ", "") if blob else ""
-    b_blob = _banned_blob(texts)
-    b_low = b_blob.lower().replace(" ", "")
     hits = []
     for _kind, (label, words) in PURPOSE_GUARD_GROUPS.items():
-        use_blob, use_low = (b_blob, b_low) if _kind == "banned" else (blob, low)
+        if _kind == "banned":
+            if ai_banned_item_hits(*texts):
+                hits.append(label)
+            continue
         for w in words:
-            if _purpose_word_hit(w, use_blob, use_low):
+            if _purpose_word_hit(w, blob, low):
                 if label not in hits:
                     hits.append(label)
                 break
-    if "담배·주류·의약품 등 금지 품목" not in hits and PURPOSE_GUARD_SOOL_RE.search(blob):
-        hits.append("담배·주류·의약품 등 금지 품목")
     if PHONE_RE.search(blob) and "전화번호·연락처" not in hits:
         hits.append("전화번호·연락처")
     if _looks_like_account(blob) and "계좌번호" not in hits:
@@ -940,15 +943,15 @@ def purpose_guard_hits(*texts):
 
 
 def ai_banned_item_hits(*texts):
-    """v4.5.204 — AI 가능픽 앞단 금지 품목 가드. PURPOSE_GUARD_GROUPS['banned'] 단일 상수만 읽습니다."""
+    """v4.5.205 P0 — 금지 품목 단일 SSOT. 등록 1차 가드·AI 상담 3곳·음성·OCR 파서가 모두 이 함수만 씁니다."""
     b_blob = _banned_blob(texts)
     b_low = b_blob.lower().replace(" ", "")
     label, words = PURPOSE_GUARD_GROUPS["banned"]
     hits = []
-    for w in words:
+    for w in words + AI_BANNED_ONLY_WORDS:
         if _purpose_word_hit(w, b_blob, b_low):
             hits.append(w)
-    if re.search(r"(^|[^가-힣A-Za-z0-9])술($|[^가-힣A-Za-z0-9])", b_blob) and "술" not in hits:
+    if PURPOSE_GUARD_SOOL_RE.search(b_blob) and "술" not in hits:
         hits.append("술")
     return hits
 
@@ -2329,7 +2332,7 @@ AI_RULE_TOPICS = (
      "연락은 '픽런 톡'(채팅)이 먼저예요. 부재처럼 꼭 필요할 때만 050 안심통화가 연결되고 완료 즉시 만료돼요.\n"
      "· [채팅만]을 고르면 통화 버튼이 비활성화되고 부재 시 대체 장소로 전환돼요\n"
      "· 상대에게 실제 번호는 보이지 않아요."),
-    ("금지품목", ("금지", "고가품", "현금", "귀금속", "노트북", "tv", "위험물", "주류", "담배", "약"),
+    ("금지품목", ("금지", "고가품", "현금", "귀금속", "노트북", "tv", "위험물", "주류", "담배"),
      "30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 운반(접수)할 수 없어요.\n"
      "· 현금·수표·유가증권, 금·귀금속, 신분증, 의약품(처방약 포함), 주류·담배, 위험물, 마약·불법물품, 살아있는 동물은 접수 불가\n"
      "· TV·노트북 등 일반 고가품도 30만 원 이하만 접수되고, 운송 중 파손·분실 배상은 픽러너 본인 책임·하드캡 1건당 30만 원이에요\n"
@@ -7223,6 +7226,7 @@ def ai_check(cid):
                 question=question,
                 keywords=banned_hits,
                 message=AI_BANNED_MESSAGE,
+                actions=[],
                 notice=AI_SCOPE_NOTICE,
             )
         hits = ai_question_hits(question)
@@ -7305,6 +7309,12 @@ def ai_help():
         return jsonify(ok=False, error="궁금한 점을 한 줄로 적어 주세요."), 400
     conn = get_db()
     try:
+        # v4.5.205 P0 — 금지 품목(술·담배·의약품·무기·동물 등)은 AI 상담 최앞단에서 즉시 차단합니다.
+        banned_hits = ai_banned_item_hits(question)
+        if banned_hits:
+            return jsonify(ok=True, engine="guard", fallback=False, blocked=True, blocked_reason="banned_item",
+                          keywords=banned_hits, message=AI_BANNED_MESSAGE, answer=AI_BANNED_MESSAGE,
+                          actions=[], quota=ai_quota_info(conn, uid))
         actions = ai_help_actions(question)
         # v4.5.35 책임 경계 — 물건의 가격·가치·품질·추천은 AI가 답하지 않습니다.
         # v4.5.148 — "아이폰 얼마야?" 같은 물건 가격 질문도 요금 규칙보다 먼저 차단합니다.
@@ -7360,6 +7370,12 @@ def ai_voice():
     audio = re.sub(r"^data:audio/[a-z0-9.+-]+;base64,", "", str(data.get("audio") or "").strip())
     mime = "audio/wav"
     heard_in = str(data.get("text") or "").strip()[:300]
+    # v4.5.205 P0 — AI 음성 상담도 금지 품목은 받아쓰기·응답 전 최앞단에서 즉시 차단합니다.
+    banned_hits = ai_banned_item_hits(heard_in)
+    if banned_hits:
+        return jsonify(ok=True, engine="guard", blocked=True, blocked_reason="banned_item", text=heard_in,
+                      keywords=banned_hits, message=AI_BANNED_MESSAGE, answer=AI_BANNED_MESSAGE, actions=[],
+                      quota={"used": 0, "limit": 0, "left": 0, "unlimited": True})
     if not audio and heard_in:
         # v4.5.85 Web Speech API로 브라우저가 받아 적은 글 — 0원·무제한 규칙 엔진이 바로 답합니다.
         ans = ai_chit_chat_reply(heard_in) if ai_is_chit_chat(heard_in) else ai_help_local_answer(heard_in)
@@ -7397,6 +7413,11 @@ def ai_voice():
         if not answer:
             return jsonify(ok=False, engine="local", reason="api_error",
                           error="말은 들었는데 답을 정리하지 못했어요 · 한 번만 다시 말해 주세요.",
+                          quota={"used": used, "limit": limit, "left": max(0, limit - used)})
+        banned_hits = ai_banned_item_hits(heard)
+        if banned_hits:
+            return jsonify(ok=True, engine="guard", blocked=True, blocked_reason="banned_item", text=heard,
+                          keywords=banned_hits, message=AI_BANNED_MESSAGE, answer=AI_BANNED_MESSAGE, actions=[],
                           quota={"used": used, "limit": limit, "left": max(0, limit - used)})
         return jsonify(ok=True, engine="gemini", text=heard, answer=answer,
                       actions=ai_help_actions(heard or answer),
@@ -10326,37 +10347,10 @@ VOICE_AI_SYSTEM = (
     "금액은 심부름비(3,400~100,000원)이며 물건값(예: 현금 50만원)이 아니다."
 )
 
-# v4.5.204 P0-1 — 한 문장에 '물건값(50만원)'과 '심부름비(3900원)'가 같이 나올 때
-#   금액은 항상 심부름비만 잡습니다. 금지품목(현금·귀금속·신분증 등)이 보이면 접수 전에 차단합니다.
-VOICE_BANNED_ITEMS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표",
-                      "신분증", "담배", "주류", "의약품", "처방약", "마약", "흉기",
-                      "체크카드", "통장", "OTP", "otp", "보안카드", "던지기",
-                      # v4.5.204 OCR 246건 — 술·약 및 은어 보강 (예술·미술·기술·술래·약국·약속·박카스·비타500·현금영수증은 예외)
-                      "술", "소주", "맥주", "와인", "막걸리", "청주", "위스키", "하이볼", "칵테일",
-                      "약", "타이레놀", "두통약", "감기약", "해열제", "진통제", "소화제", "알약",
-                      "참이슬", "처음처럼", "카스", "테라", "하이트", "클라우드", "전통주", "담뱃갑",
-                      "전담", "릴 하이브리드", "릴", "아이코스", "연초", "게보린", "탁센", "대마초",
-                      "필로폰", "히로뽕", "엑스터시", "이부프로펜", "권총")
-_VOICE_BANNED_EXCEPT_RE = re.compile(r"현금영수증|박카스|비타500|약국|약속|약과|약간|예술|미술|기술|술래|술자리|칼국수|칼로리|칼슘|칼라|릴레이")
-_VOICE_BANNED_BOUNDARY = ("릴", "칼")
-
-
+# v4.5.205 P0 — 음성·OCR 금지품목도 ai_banned_item_hits() 단일 SSOT만 사용합니다(별도 목록·정규식 제거).
 def _voice_banned_hit(text):
-    t = re.sub(r"\s+", "", str(text or ""))
-    t_ex = _VOICE_BANNED_EXCEPT_RE.sub(" ", t)
-    for w in VOICE_BANNED_ITEMS:
-        if w in ("약", "술") or w in _VOICE_BANNED_BOUNDARY:
-            # 1글자 약·술은 낱말 경계로만(예외: 약국·약속·약과·약간 / 예술·미술·기술·술래·술자리 제거 후)
-            if re.search(r"(^|[^가-힣A-Za-z0-9])" + re.escape(w) + r"($|[^가-힣A-Za-z0-9])", t_ex):
-                return w
-            continue
-        if w in ("카스", "테라"):
-            if re.search(("카스(?!테라)" if w == "카스" else "(?<!카스)테라(?!스|피|바이트)"), t_ex):
-                return w
-            continue
-        if w in t_ex or w.replace(" ", "") in t_ex:
-            return w
-    return ""
+    _hits = ai_banned_item_hits(text)
+    return _hits[0] if _hits else ""
 
 
 def _loc_clean182(value):
