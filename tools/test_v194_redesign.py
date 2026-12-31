@@ -273,7 +273,7 @@ def check_e_my(pg):
        and d["rows"] == ["쿠폰·포인트", "공지사항", "이용안내", "자주 묻는 질문", "고객지원", "이용 가이드 다시 보기"]
        and d["oldGridHidden"] and d["oldGuideHidden"], d)
     ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.204) · 390px 가로 넘침 0",
-       d.get("verGap", -99) >= 6 and "v4.5.210" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
+       d.get("verGap", -99) >= 6 and "v4.5.211" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
 
 
 def check_f_talk(pg):

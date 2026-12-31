@@ -91,8 +91,8 @@ def check_static():
 
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
-       'APP_VERSION = "4.5.210"' in app_src and 'pickrun-shell-v204' in app_src
-       and "app.v45204.js?v=45210&b=1&k=210" in html and "app.v45204.css?v=45210&b=1&k=210" in html
+       'APP_VERSION = "4.5.211"' in app_src and 'pickrun-shell-v204' in app_src
+       and "app.v45204.js?v=45211&b=1&k=211" in html and "app.v45204.css?v=45211&b=1&k=211" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",
@@ -130,9 +130,9 @@ def check_static():
        and "const net = v565Net(selectedPrice) + (flashPick ? 800 : 0);" in js)
 
     # 12) 토스트 위치 · 타원 찌꺼기
-    ok("09 번개픽 토스트 — 하단 대신 상단(top) 표시(v204-flash-toast-top · bottom:auto)",
+    ok("09 번개픽 토스트 — 하단 대신 상단(top) 표시(v204-flash-toast-top · bottom:auto · v211 총액 카드 아래 bottom+8px 변수)",
        "v204-flash-toast-top" in js and "v204-flash-toast-top #toast.toast" in v204css
-       and "top: calc(env(safe-area-inset-top, 0px) + 64px) !important" in v204css
+       and "top: var(--v211-step3-toast-top, calc(env(safe-area-inset-top, 0px) + 64px)) !important" in v204css
        and 'document.body.classList.add("v204-flash-toast-top")' in js)
     ok("10 추천 심부름비 앞 세로 네이비 타원 찌꺼기 — .reco-badge display:none",
        "html body #w79-step3 #reco-fee .reco-badge { display: none !important; }" in v204css)
@@ -163,7 +163,8 @@ def check_static():
        and "캡처 속 주소·전화는 자동으로 가려요" in js and "v204-sig-manual" in js
        and "3초 만에" not in js and "v204-sig-route" not in js and "v204-sig-route" not in css
        and "v204-sig-bolt" in js and 'transform="translate(209 71) scale(.8) translate(-12 -12)"' in js
-       and "animation: v204Bubble 0.55s" in css and "animation: v204Pin 0.55s" in css)
+       and "animation: v204Bubble" not in css and "animation: v204Pin" not in css and "animation: v204Ring" not in css
+       and "v204-sig-bubble, .v204-sig-pin { opacity: 1; }" in css)
 
     # 15) 골드 CTA 1개 · 17) 슬로건
     ok("16 슬로건 고아 줄 CSS — word-break: keep-all · max-width 200px (390/360/320 2줄) · 23px/1.3",

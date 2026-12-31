@@ -93,15 +93,15 @@ def main():
         # HTTP 정적 검증 — 버전 · 폰트 무쿼리 · 영구 캐시 · 오프닝 CSS 원복
         # ══════════════════════════════════════════════════════════════════
         hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-        ok("HTTP ① /healthz = version 4.5.204", hz.get("ok") is True and hz.get("version") == "4.5.210", hz)
+        ok("HTTP ① /healthz = version 4.5.204", hz.get("ok") is True and hz.get("version") == "4.5.211", hz)
         sw = urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace")
         ok("HTTP ② sw.js CACHE_NAME = pickrun-shell-v204", 'const CACHE_NAME = "pickrun-shell-v204";' in sw, sw[:120])
         html = urllib.request.urlopen(BASE + "/?v=45204&b=1", timeout=15).read().decode("utf-8", "replace")
         ok("HTTP ③ index.html = app.v45204.css/js · 폰트 preload 버전 쿼리 0",
-           '/static/app.v45204.css?v=45210&b=1' in html and '/static/app.v45204.js?v=45210&b=1' in html
+           '/static/app.v45204.css?v=45211&b=1' in html and '/static/app.v45204.js?v=45211&b=1' in html
            and 'href="/static/fonts/PretendardVariable.woff2" crossorigin' in html
            and 'PretendardVariable.woff2?v=' not in html,
-           {"css": '/static/app.v45204.css?v=45210&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
+           {"css": '/static/app.v45204.css?v=45211&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
         css = urllib.request.urlopen(BASE + "/static/app.v45204.css", timeout=20).read().decode("utf-8", "replace")
         ok("HTTP ④ @font-face = PretendardVariable.woff2 버전 쿼리 0 (두 @font-face 모두)",
            css.count('url("/static/fonts/PretendardVariable.woff2") format("woff2")') == 2
