@@ -186,10 +186,12 @@ def static_checks():
        (r_ok.status_code, (r_ok.get_json() or {}).get("blocked")))
 
     # 버전·쿼리
-    ok("18 index.html ?v=45210&b=1 (CSS 1 · JS 2) · 쿼리 45209 0", html.count("/static/app.v45204.css?v=45210&b=1") == 1
-       and html.count("/static/app.v45204.js?v=45210&b=1") == 2 and "45209" not in html)
+    ok("18 index.html ?v=45210&b=1&k=210 (CSS 1 · JS 2 · 엣지 캐시 우회 키) · 쿼리 45209 0",
+       html.count("/static/app.v45204.css?v=45210&b=1&k=210") == 1
+       and html.count("/static/app.v45204.js?v=45210&b=1&k=210") == 2 and "45209" not in html
+       and "?v=45210&b=1&k=210" in smoke)
     ok("19 smoke_test ?v=45210&b=1 · APP_VERSION 4.5.210 (app.py · JS fallback)",
-       "?v=45210&b=1" in smoke and 'APP_VERSION = "4.5.210"' in appsrc and 'window.APP_VERSION || "4.5.210"' in js
+       "?v=45210&b=1&k=210" in smoke and 'APP_VERSION = "4.5.210"' in appsrc and 'window.APP_VERSION || "4.5.210"' in js
        and (c.get("/healthz").get_json() or {}).get("version") == "4.5.210")
 
 
@@ -225,7 +227,7 @@ def route_places(route):
 
 def boot(pg, base, w=390, h=844):
     pg.set_viewport_size({"width": w, "height": h})
-    pg.goto(base + "/?v=45210&b=1", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45210&b=1&k=210", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)

@@ -139,14 +139,14 @@ def static_checks(base):
 
     # 09) 캐시 우회 쿼리
     ok("09 캐시 우회 쿼리 ?v=45210&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45208&b=1 0",
-       html.count("/static/app.v45204.css?v=45210&b=1") == 1
-       and html.count("/static/app.v45204.js?v=45210&b=1") == 2
+       html.count("/static/app.v45204.css?v=45210&b=1&k=210") == 1
+       and html.count("/static/app.v45204.js?v=45210&b=1&k=210") == 2
        and "?v=45208&b=1" not in html and "?v=45208&b=1" not in smoke
-       and "?v=45210&b=1" in smoke)
+       and "?v=45210&b=1&k=210" in smoke)
 
 
 def boot(pg, base):
-    pg.goto(base + "/?v=45210&b=1", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45210&b=1&k=210", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
