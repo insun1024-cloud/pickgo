@@ -419,9 +419,9 @@ def check_browser(b, base):
     s_gangnam = snap_price(pg)
     pick_addr(pg, "to", "풍무동", timeout=6000); pg.wait_for_timeout(450)
     s_pungmu = snap_price(pg)
-    ok("①-2 왕복 가격 — 구래역→역삼역 33,500 ↔ 장기동 4,500 ↔ 강남역 33,500 ↔ 풍무동 13,500 (요약·CTA 일치)",
-       s_yeoksam["tot"] == "33,500원" and s_janggi["tot"] == "4,500원" and s_gangnam["tot"] == "33,500원" and s_pungmu["tot"] == "13,500원"
-       and s_yeoksam["price"] == "33,000" and s_janggi["price"] == "4,000" and s_gangnam["price"] == "33,000" and s_pungmu["price"] == "13,000"
+    ok("①-2 왕복 가격 — 구래역→역삼역 33,500 ↔ 장기동 7,500 ↔ 강남역 33,500 ↔ 풍무동 13,500 (요약·CTA 일치)",
+       s_yeoksam["tot"] == "33,500원" and s_janggi["tot"] == "7,500원" and s_gangnam["tot"] == "33,500원" and s_pungmu["tot"] == "13,500원"
+       and s_yeoksam["price"] == "33,000" and s_janggi["price"] == "7,000" and s_gangnam["price"] == "33,000" and s_pungmu["price"] == "13,000"
        and s_pungmu["goTxt"] == "총 13,500원 · 다음" and "ready" in s_pungmu["goCls"] and s_pungmu["goAria"] == "false",
        {"역삼역": s_yeoksam["tot"], "장기동": s_janggi["tot"], "강남역": s_gangnam["tot"], "풍무동": s_pungmu["tot"], "from": r_from["from"]})
     ok("①-2 aria-label — 표시값과 같은 렌더 패스에서 #req-from/#req-to 갱신",
@@ -584,7 +584,7 @@ def check_browser(b, base):
        gp and (not gp["hidden"]) and "off" in gp["cls"] and gp["aria"] == "true", gp)
     pg.evaluate("()=>{try{closeModal('giftpick-modal');}catch(e){}}"); pg.wait_for_timeout(350)
 
-    # ── 배포 전 게이트 (c) 4,500원 경로 + 1,000원 입력 → 표시 총액 == '총 4,500원 이상' ──
+    # ── 배포 전 게이트 (c) 7,500원 경로 + 1,000원 입력 → 표시 총액 == '총 7,500원 이상' ──
     boot(pg, base)
     open_request(pg)
     pick_addr(pg, "from", "구래역", timeout=6000)
@@ -599,9 +599,9 @@ def check_browser(b, base):
       guard:(document.getElementById('fee-guard-text')||{}).innerText, feeTot:(document.getElementById('v193-fee-total')||{}).innerText,
       feeAmt:(document.getElementById('v193-fee-amt')||{}).innerText, fsPay:(document.getElementById('fs-pay')||{}).innerText,
       asFee:(document.getElementById('as-fee')||{}).innerText, goTxt:document.getElementById('req-bar-go-t').innerText, goCls:g.className, goAria:g.getAttribute('aria-disabled')};}""")
-    ok("배포 전 게이트(c) 4,500원 경로 1,000원 입력 — 상단 최소 4,000원/총 4,500원 이상 ↔ 요약 총액 4,500원·4,500원부터 ↔ CTA '최소 4,000원부터' .off",
-       "4,000" in low45["guard"] and "4,500" in low45["feeTot"] and "4,500" in low45["fsPay"] and low45["asFee"] == "4,000원"
-       and low45["goTxt"] == "최소 4,000원부터" and "off" in low45["goCls"] and low45["goAria"] == "true", low45)
+    ok("배포 전 게이트(c) 7,500원 경로 1,000원 입력 — 상단 최소 7,000원/총 7,500원 이상 ↔ 요약 총액 7,500원·7,500원부터 ↔ CTA '최소 7,000원부터' .off",
+       "7,000" in low45["guard"] and "7,500" in low45["feeTot"] and "7,500" in low45["fsPay"] and low45["asFee"] == "7,000원"
+       and low45["goTxt"] == "최소 7,000원부터" and "off" in low45["goCls"] and low45["goAria"] == "true", low45)
     boot(pg, base)
 
     # ── ①-3 동적 DOM 멱등성: 설정 시트 20회 열기/닫기 → .v195f-set-inv === 1 ──

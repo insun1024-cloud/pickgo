@@ -6,7 +6,7 @@
      번개 벡터가 원(209,71) 정중앙에 오차 0 · 원 밖으로 뚫고 나감 0 · 연노랑 채움 0 · 이모지 0
   2) 홈 상단 히어로 문구·버튼 크기: 슬로건 23px/1.3 · max-width 200px(390 2줄 고아 줄 0) ·
      주 버튼 높이 53px · 글씨 17px/800 · 라벨 '픽 올리기' 4글자(기호 0)
-  3) 캐시 우회 쿼리스트링 ?v=45206&b=1 (index.html ↔ smoke_test)
+  3) 캐시 우회 쿼리스트링 ?v=45207&b=1 (index.html ↔ smoke_test)
 
 실행: python3 tools/test_v206_home_top.py
 """
@@ -149,9 +149,9 @@ def main():
        ".pr-hero.compact.v179-hero { background: #032456 !important; padding: 22px 16px 20px !important" in css)
 
     # ── 3) 캐시 우회 쿼리스트링 ─────────────────────────────────────────────
-    ok("14 index.html 활성 자산 ?v=45206&b=1 (CSS 1 · JS 2) · 구 쿼리 0",
-       html.count("/static/app.v45204.css?v=45206&b=1") == 1
-       and html.count("/static/app.v45204.js?v=45206&b=1") == 2
+    ok("14 index.html 활성 자산 ?v=45207&b=1 (CSS 1 · JS 2) · 구 쿼리 0",
+       html.count("/static/app.v45204.css?v=45207&b=1") == 1
+       and html.count("/static/app.v45204.js?v=45207&b=1") == 2
        and "?v=45204&b=1" not in html)
 
     bad = [n for n, good in RESULTS if not good]

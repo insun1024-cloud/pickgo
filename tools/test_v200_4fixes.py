@@ -98,10 +98,10 @@ def main():
         ok("HTTP ② sw.js CACHE_NAME = pickrun-shell-v204", 'const CACHE_NAME = "pickrun-shell-v204";' in sw, sw[:120])
         html = urllib.request.urlopen(BASE + "/?v=45204&b=1", timeout=15).read().decode("utf-8", "replace")
         ok("HTTP ③ index.html = app.v45204.css/js · 폰트 preload 버전 쿼리 0",
-           '/static/app.v45204.css?v=45206&b=1' in html and '/static/app.v45204.js?v=45206&b=1' in html
+           '/static/app.v45204.css?v=45207&b=1' in html and '/static/app.v45204.js?v=45207&b=1' in html
            and 'href="/static/fonts/PretendardVariable.woff2" crossorigin' in html
            and 'PretendardVariable.woff2?v=' not in html,
-           {"css": '/static/app.v45204.css?v=45206&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
+           {"css": '/static/app.v45204.css?v=45207&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
         css = urllib.request.urlopen(BASE + "/static/app.v45204.css", timeout=20).read().decode("utf-8", "replace")
         ok("HTTP ④ @font-face = PretendardVariable.woff2 버전 쿼리 0 (두 @font-face 모두)",
            css.count('url("/static/fonts/PretendardVariable.woff2") format("woff2")') == 2

@@ -491,21 +491,21 @@ def check_ui(base):
         low = pg.evaluate(r"""()=>{var g=document.getElementById('req-bar-go'); return {brk:document.getElementById('v85-total-break').textContent, tot:document.getElementById('v85-total-pay').textContent,
           fsPay:document.getElementById('fs-pay').textContent, asFee:document.getElementById('as-fee').textContent, note:document.getElementById('v579-paynote-t').textContent,
           noteS:(document.getElementById('v579-paynote-s')||{}).textContent||'', goTxt:document.getElementById('req-bar-go-t').textContent, off:g.classList.contains('off')};}""")
-        ok("④ P2-2 최소금액 미달 내역 줄 SSOT — '심부름비 4,000원(최소) + 안심이용료 500원' · 합(4,500)==총액==fs-pay==페이노트 '총 4,500원 이상'",
-           low["brk"] == "심부름비 4,000원(최소) + 안심이용료 500원" and low["tot"] == "4,500원" and low["fsPay"] == "4,500원" and low["asFee"] == "4,000원"
-           and "총 4,500원 이상" in low["noteS"] and low["note"] == "약 1.4km · 예상 약 21분(도보 기준 참고) · 심부름비 최소 4,000원 ~ 추천 4,000원"
-           and low["off"] and low["goTxt"] == "최소 4,000원부터", low)
+        ok("④ P2-2 최소금액 미달 내역 줄 SSOT — '심부름비 7,000원(최소) + 안심이용료 500원' · 합(7,500)==총액==fs-pay==페이노트 '총 7,500원 이상'",
+           low["brk"] == "심부름비 7,000원(최소) + 안심이용료 500원" and low["tot"] == "7,500원" and low["fsPay"] == "7,500원" and low["asFee"] == "7,000원"
+           and "총 7,500원 이상" in low["noteS"] and low["note"] == "약 3.6km · 예상 약 51분(도보 기준 참고) · 심부름비 최소 7,000원 ~ 추천 8,000원"
+           and low["off"] and low["goTxt"] == "최소 7,000원부터", low)
         if SHOT_DIR:
             try: pg.screenshot(path=os.path.join(SHOT_DIR, "v203_step3_low_390.png"))
             except Exception: pass
         pg.evaluate("()=>{document.getElementById('w79-step3').scrollIntoView();}"); pg.wait_for_timeout(250)
         pg.click("#price-presets .v203-add"); pg.wait_for_timeout(450)
         add = pg.evaluate("()=>({v:document.getElementById('req-price').value, brk:document.getElementById('v85-total-break').textContent, tot:document.getElementById('v85-total-pay').textContent})")
-        ok("④ 3단계 +1,000 칩 — 최소(4,000)+1,000=5,000원 · 내역/총액 일치(5,500원)",
-           add["v"] == "5,000" and add["brk"] == "심부름비 5,000원 + 안심이용료 500원" and add["tot"] == "5,500원", add)
+        ok("④ 3단계 +1,000 칩 — 최소(7,000)+1,000=8,000원 · 내역/총액 일치(8,500원)",
+           add["v"] == "8,000" and add["brk"] == "심부름비 8,000원 + 안심이용료 500원" and add["tot"] == "8,500원", add)
         pg.click("#price-presets .quick-amt.v203-reco"); pg.wait_for_timeout(500)
         rec3 = pg.evaluate("()=>({v:document.getElementById('req-price').value, tot:document.getElementById('v85-total-pay').textContent})")
-        ok("④ 3단계 추천가 칩 — 추천가(4,000원) 적용 · 총액 4,500원", rec3["v"] == "4,000" and rec3["tot"] == "4,500원", rec3)
+        ok("④ 3단계 추천가 칩 — 추천가(8,000원) 적용 · 총액 8,500원", rec3["v"] == "8,000" and rec3["tot"] == "8,500원", rec3)
         pg.click("#v180-flash-toggle"); pg.wait_for_timeout(600)
         fl = pg.evaluate(r"""()=>{var t=document.getElementById('v180-flash-toggle'); var cs=getComputedStyle(t); function c(e){return e?getComputedStyle(e):null;}
           var em=t.querySelector('.v180-fl-r em'); var title=t.querySelector('.v180-fl-tx b'); var sub=t.querySelector('.v180-fl-tx span'); var sw=t.querySelector('.v180-sw');
@@ -524,10 +524,10 @@ def check_ui(base):
             return round((hi + 0.05) / (lo + 0.05), 2)
 
         r_title = _ratio(fl["title"], fl["bg"]); r_sub = _ratio(fl["sub"], fl["bg"]); r_em = _ratio(fl["emCol"], fl["emBg"])
-        ok("④ 번개픽 ON v4.5.204 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF5A1F 알약(흰 글씨) · 토글 #FF5A1F · 총액 5,500원",
+        ok("④ 번개픽 ON v4.5.204 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF5A1F 알약(흰 글씨) · 토글 #FF5A1F · 총액 9,500원",
            fl["on"] and fl["bg"] == "rgb(255, 255, 255)" and fl["title"] == "rgb(3, 36, 86)"
            and fl["emBg"] == "rgb(255, 90, 31)" and fl["emCol"] == "rgb(255, 255, 255)" and fl["swBg"] == "rgb(255, 90, 31)"
-           and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 3.0 and fl["goTxt"] == "총 5,500원 · 픽 올리기",
+           and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 3.0 and fl["goTxt"] == "총 9,500원 · 픽 올리기",
            {"fl": fl, "ratios": [r_title, r_sub, r_em]})
         if SHOT_DIR:
             try: pg.screenshot(path=os.path.join(SHOT_DIR, "v203_step3_flash_390.png"))

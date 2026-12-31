@@ -92,7 +92,7 @@ def check_static():
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
        'APP_VERSION = "4.5.204"' in app_src and 'pickrun-shell-v204' in app_src
-       and "app.v45204.js?v=45206&b=1" in html and "app.v45204.css?v=45206&b=1" in html
+       and "app.v45204.js?v=45207&b=1" in html and "app.v45204.css?v=45207&b=1" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",
@@ -575,9 +575,9 @@ def check_browser():
         z = pay_snap()
         zf = int(re.sub(r"[^\d]", "", z["fee"])); zp = int(re.sub(r"[^\d]", "", z["pay"]))
         brk_nums = [int(x.replace(",", "")) for x in re.findall(r"([\d,]+)원", z["brk"])]
-        ok("56 실화면 0원 입력 — 내역 합계(심부름비(최소)+번개픽+안심이용료) == 총액 · CTA '최소 4,000원부터' · 비활성 유지",
+        ok("56 실화면 0원 입력 — 내역 합계(심부름비(최소)+번개픽+안심이용료) == 총액 · CTA '최소 7,000원부터' · 비활성 유지",
            "(최소)" in z["brk"] and zf + 1000 + 500 == zp and sum(brk_nums) == zp
-           and z["go"] == "최소 4,000원부터" and "off" in (z["goOff"] or "").split() and z["aria"] == "true",
+           and z["go"] == "최소 7,000원부터" and "off" in (z["goOff"] or "").split() and z["aria"] == "true",
            {"brk": z["brk"], "fee": zf, "pay": zp, "go": z["go"], "cls": z["goOff"]})
 
         # 픽존 지도
