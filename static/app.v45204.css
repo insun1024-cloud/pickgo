@@ -27095,8 +27095,8 @@ body.req-on .req-bar { background: #FFFFFF !important; border-top: 1px solid #E5
 body.req-on #tab-request { padding-bottom: calc(118px + env(safe-area-inset-bottom)) !important; }
 body.req-on #w79-page { padding-bottom: 36px !important; }
 body.req-on #w79-step1 { padding-bottom: 24px !important; }
-body.req-on #req-bar-go .ln-ic { color: #032456 !important; }
-body.req-on #req-bar .rb-go.ready { background: #FEBC0B !important; color: #032456 !important; }
+body.req-on #req-bar-go .ln-ic { color: #181A1F !important; }
+body.req-on #req-bar .rb-go.ready { background: #FEBC0B !important; color: #181A1F !important; }
 body.req-on #req-bar .rb-go[aria-disabled="true"], body.req-on #req-bar .rb-go.off { background: #E5E9F0 !important; color: #8B95A1 !important; }
 #v195-s1 .v195-row { border-color: #E5E9F0 !important; }
 #v195-s1 .v195-row:focus-within { border-color: #032456 !important; }
@@ -27887,31 +27887,31 @@ html body #call-list .call-card.v2 .cc-whenchip.v195f-b-flash { background: #FF5
 
 /* ⑥ 1단계 — 탁탁 읽히는 위계(출발·도착) + 시그니처 캡처 카드 1개 주인공 · 연노랑 0 */
 html body #w79-step1 #v195-s1 .v195-block { margin-bottom: 8px !important; }
-html body #w79-step1 #v195-s1 .v195-h { font-size: 21px !important; font-weight: 900 !important; line-height: 1.25 !important; letter-spacing: -0.025em !important; color: #032456 !important; margin: 0 0 8px !important; }
+html body #w79-step1 #v195-s1 .v195-h { font-size: 21px !important; font-weight: 900 !important; line-height: 1.25 !important; letter-spacing: -0.025em !important; color: #181A1F !important; margin: 0 0 8px !important; }
 html body #w79-step1 #v195-s1 .v195-headrow .v195-h { margin: 0 !important; }
 html body #w79-step1 #v195-s1 .v195-row { height: 58px !important; min-height: 58px !important; border: 1.5px solid #032456 !important; border-radius: 14px !important; background: #FFFFFF !important; padding: 0 6px 0 14px !important; }
-html body #w79-step1 #v195-s1 .v195-row input { height: 56px !important; min-height: 56px !important; font-size: 19px !important; font-weight: 800 !important; color: #032456 !important; }
+html body #w79-step1 #v195-s1 .v195-row input { height: 56px !important; min-height: 56px !important; font-size: 19px !important; font-weight: 800 !important; color: #181A1F !important; }
 html body #w79-step1 #v195-s1 .v195-row input::placeholder { color: #7E8DA6 !important; font-weight: 700 !important; }
 html body #w79-step1 #v195-s1 .v195-dot { width: 12px !important; height: 12px !important; flex: 0 0 12px !important; }
-html body #w79-step1 #v195-s1 .v195-dot.to { background: #032456 !important; border: 2px solid #032456 !important; }
-html body #w79-step1 #v195-s1 .v195-swap { color: #032456 !important; font-weight: 800 !important; }
-html body #w79-step1 #v195-s1 .v195-aim { background: #F4F6F9 !important; color: #032456 !important; }
+html body #w79-step1 #v195-s1 .v195-dot.to { background: #181A1F !important; border: 2px solid #181A1F !important; }
+html body #w79-step1 #v195-s1 .v195-swap { color: #181A1F !important; font-weight: 800 !important; }
+html body #w79-step1 #v195-s1 .v195-aim { background: #F4F6F9 !important; color: #181A1F !important; }
 
-/* 시그니처: 카톡·문자 캡처로 자동 채우기 — 네이비 1.5px 단단한 테두리 + 네이비/화이트 아이콘 박스 */
-html body #tab-request #v180-cap-top { border: 1.5px solid #032456 !important; background: #FFFFFF !important; box-shadow: 0 3px 10px rgba(3, 36, 86, 0.08) !important; padding: 12px !important; min-height: 74px !important; }
-html body #tab-request #v180-cap-top .v180-cap-ic { background: #032456 !important; color: #FFFFFF !important; border-radius: 12px !important; }
-html body #tab-request #v180-cap-top .v180-cap-ic svg { color: #FFFFFF !important; stroke: #FFFFFF !important; }
-html body #tab-request #v180-cap-top .v180-cap-tx b { font-size: 16px !important; font-weight: 800 !important; color: #032456 !important; letter-spacing: -0.02em !important; }
+/* v4.5.209 시그니처: 카톡·문자 캡처로 자동 채우기 — 연회색 1px 테두리 + 시그니처 노랑 아이콘 박스 + 차콜 아이콘·제목 */
+html body #tab-request #v180-cap-top { border: 1px solid #E5E8EB !important; background: #FFFFFF !important; box-shadow: none !important; padding: 12px !important; min-height: 74px !important; }
+html body #tab-request #v180-cap-top .v180-cap-ic { background: #FEBC0B !important; color: #181A1F !important; border-radius: 12px !important; }
+html body #tab-request #v180-cap-top .v180-cap-ic svg { color: #181A1F !important; stroke: #181A1F !important; }
+html body #tab-request #v180-cap-top .v180-cap-tx b { font-size: 16px !important; font-weight: 800 !important; color: #181A1F !important; letter-spacing: -0.02em !important; }
 html body #tab-request #v180-cap-top .v180-cap-tx span { font-size: 12.5px !important; font-weight: 600 !important; color: #4E5968 !important; }
-html body #tab-request #v180-cap-top .v180-cap-go { color: #032456 !important; font-weight: 800 !important; }
+html body #tab-request #v180-cap-top .v180-cap-go { color: #8B95A1 !important; font-weight: 800 !important; }
 /* 글 붙여넣기 보조 줄 — 높이 압축 */
 html body #tab-request #w79-page .v188-paste-row { margin: -4px 16px 0 !important; }
 html body #tab-request .v188-paste-btn { height: 28px !important; }
 
-/* 자주 맡기는 일 4칸 — 의미 없는 연노랑 채움 제거: 흰/연회색 + 선택 시 네이비 테두리 */
+/* v4.5.209 자주 맡기는 일 4칸 — 아이콘 박스 채움 0(투명) + 차콜 선화 + SVG 안쪽 작은 색 포인트 · 선택 시 네이비 테두리 */
 html body #w79-step1 .v198-use-box .v198-use { background: #FFFFFF !important; border: 1.5px solid #E5E8EB !important; }
-html body #w79-step1 .v198-use-box .v198-use .v198-use-ic { background: #F4F6F9 !important; color: #032456 !important; }
-html body #w79-step1 .v198-use-box .v198-use .v198-use-ic svg { color: #032456 !important; stroke: #032456 !important; }
+html body #w79-step1 .v198-use-box .v198-use .v198-use-ic { background: transparent !important; color: #181A1F !important; }
+html body #w79-step1 .v198-use-box .v198-use .v198-use-ic svg { color: #181A1F !important; stroke: #181A1F !important; }
 html body #w79-step1 .v198-use-box .v198-use.on { background: #FFFFFF !important; border-color: #032456 !important; box-shadow: inset 0 0 0 1px #032456 !important; }
 html body #w79-step1 .v198-use-box .v198-use.on .v198-use-ic { background: #032456 !important; color: #FFFFFF !important; }
 html body #w79-step1 .v198-use-box .v198-use.on .v198-use-ic svg { color: #FFFFFF !important; stroke: #FFFFFF !important; }

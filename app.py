@@ -30,7 +30,7 @@ from flask import Flask, Response, jsonify, make_response, redirect, render_temp
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
 
-APP_VERSION = "4.5.204"
+APP_VERSION = "4.5.209"
 
 # ══════════════════════════════════════════════════════════════════════════
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
@@ -11140,7 +11140,7 @@ def shop_qr_page():
 <div class="qr">{svg}</div>
 <div class="note">가게 앞 픽업·단골 배달을<br>동네 픽러너에게 총 3,900원부터<br><span style="font-weight:600;font-size:11.5px">(심부름비 3,400원 + 안심이용료 500원)</span></div>
 <div class="brand">픽런 PickRun · 배달은 픽러너가, 픽업은 QR로</div>
-<button class="copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://pickgo-3pb1.onrender.com/?ref=shop');this.textContent='링크를 복사했어요'">가게 링크 복사</button>
+<button class="copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://pickrun.kr/?ref=shop');this.textContent='링크를 복사했어요'">가게 링크 복사</button>
 </div></body></html>"""
     return Response(html, mimetype="text/html; charset=utf-8")
 

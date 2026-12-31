@@ -132,7 +132,7 @@ saved = Math.max(0, Math.min(safe, safe - (Number(c.client_fee) || 0) + (Number(
 return Math.max(0, price + safe - saved + extra);
 }
 window.prFinalClient = prFinalClient;
-window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.204");
+window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.209");
 window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
 /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -8152,7 +8152,6 @@ to: { x: qx, y: qy }
 function renderMapRoute(open) {
 const layer = document.getElementById("map-route-layer");
 if (!layer) return;
-/* v4.5.204 P1 — 첫 진입 노란 선 번쩍임 제거: 실제 픽 데이터가 확인된 뒤, route 탭이 '명시적으로' 활성일 때만 경로 선을 그립니다(초기 프레임 0프레임) */
 const tab202 = (window.__mapSheetTab === "route") ? "route" : "near";
 const list202 = Array.isArray(open) ? open : [];
 const parts = [];
@@ -21919,7 +21918,7 @@ return r;
 function boot70() {
 try {
 var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.204") + " · 캐시 pickrun-shell-v204";
+if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.209") + " · 캐시 pickrun-shell-v204";
     } catch (e) {}
 ensureRoute();
 try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -22260,7 +22259,6 @@ var local = [];
 try { local = (typeof addrMatches === "function") ? addrMatches(q).slice(0, 3) : []; } catch (e) {}
 try {
 var drows = (typeof prAddrFind === "function") ? prAddrFind(q) : [];
-/* v4.5.204 — '강남' 2글자에서 '경상남도 진주시 강남동'이 단독/첫 결과로 새던 원인: 원본 동네 인덱스 그대로 노출 → 수도권/권역 우선 필터 */
 try { if (typeof window.v201AddrRows === "function") drows = window.v201AddrRows(drows, q); } catch (eV201r) {}
 (drows || []).slice(0, 3).forEach(function (r) {
 var rw = (r && r.it && r.it.row) ? r.it.row : (r && r.row ? r.row : null);
@@ -23008,8 +23006,9 @@ if (typeof reqBarSync === "function") reqBarSync();
 if (typeof updatePriceGuide === "function") updatePriceGuide();
 if (typeof paintFields75 === "function") paintFields75();
     } catch (e) {}
-var shortName = (typeof window.v200ShortPlaceName === "function" ? window.v200ShortPlaceName(name || road) : "") || name || (function (t) { var a = String(t || "").split(" "); return a.slice(-2).join(" ") || t; })(road);
-try { toast75(shortName + (typeof josaRo === "function" ? josaRo(shortName) : "로") + " " + ((AF.target === "rfrom" || AF.target === "from") ? "출발지" : (AF.target === "gto" ? "받는 분 주소" : "도착지")) + "를 정했어요", "arrive"); } catch (eT179) { toast75(shortName + " 주소를 넣었어요", "arrive"); }
+var tgtLabel = (AF.target === "rfrom" || AF.target === "from") ? "출발지" : (AF.target === "gto" ? "받는 분 주소" : "도착지");
+var shortName = (typeof window.v209PlaceToastName === "function" ? window.v209PlaceToastName(name, road) : "") || name || road;
+try { toast75(tgtLabel + "를 " + shortName + (typeof josaRo === "function" ? josaRo(shortName) : "로") + " 정했어요", "arrive"); } catch (eT179) { toast75(shortName + " 주소를 넣었어요", "arrive"); }
 try { window.__af75Last = payload; } catch (e) {}
 if (kind === "집" || kind === "회사") {
 try {
@@ -42216,8 +42215,6 @@ window.setTransit.__v179t = 1;
 try { window.__v179Boot = 1; } catch (e) {}
 })();
 
-/* v4.5.204 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
-/* v4.5.204 — 3D 히어로 · 올리기 정리 · 캡처 통합/6칩/번개픽 스위치 · 시그니처 핀 · 알약 진행바/풀스크린 트래킹 · 친구 초대 포스터 · 약관 보호 */
 (function () {
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -46354,6 +46351,16 @@ window.__v195f = true;
   }
   window.v200CleanAddrText = v200CleanAddrText;
   window.v200ShortPlaceName = v200ShortPlaceName;
+  /* v4.5.209 — 주소 확정 토스트에 시/동까지: '사우동'만 뽑던 잘림 제거 */
+  function v209PlaceToastName(name, road) {
+    var n = String(v200CleanAddrText(name) || "").trim(), r = String(v200CleanAddrText(road) || "").trim();
+    var m = r.match(/([가-힣]+(?:시|군|구))\s+([가-힣0-9]+(?:동|읍|면|리))(?![가-힣A-Za-z0-9])/);
+    var full = m ? m[1] + " " + m[2] : "";
+    if (!n) return full || v200ShortPlaceName(r) || r;
+    if (/^[가-힣0-9]+(?:동|읍|면|리)$/.test(n)) return full || v200ShortPlaceName(n) || n;
+    return n;
+  }
+  window.v209PlaceToastName = v209PlaceToastName;
   try { window.cleanAddr162 = function (s) { return v200CleanAddrText(s); }; } catch (e) {}
 
   window.__v200 = true;

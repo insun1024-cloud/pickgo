@@ -125,7 +125,7 @@ def check_static(base):
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
     ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v204",
-       hz.get("ok") is True and hz.get("version") == "4.5.204" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
+       hz.get("ok") is True and hz.get("version") == "4.5.209" and 'CACHE_NAME = "pickrun-shell-v204"' in sw, hz)
     html = urllib.request.urlopen(base + "/?v=45204&b=1", timeout=20).read().decode("utf-8", "replace")
     js = urllib.request.urlopen(base + "/static/" + APP_JS, timeout=30).read().decode("utf-8", "replace")
     css = urllib.request.urlopen(base + "/static/" + APP_CSS, timeout=30).read().decode("utf-8", "replace")
