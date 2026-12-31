@@ -42,6 +42,8 @@ jobs:
         run: python -m py_compile app.py smoke_test.py
       - name: JS 문법 검사
         run: node --check static/app.v45199.js
+      - name: 0) CI 다이어트 래칫
+        run: python3 tools/test_ci_budget.py
       - name: 1) 정적 가드
         run: python3 tools/test_static_guards.py
       - name: 2) 카피 린트
