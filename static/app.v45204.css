@@ -28219,6 +28219,6 @@ html body #v180-flash-toggle.on .v212-flash-strip{display:flex}
 #cs-bot .bot-chips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:10px 12px 0;background:#F5F6F8;scrollbar-width:none}
 #cs-bot .bot-chips::-webkit-scrollbar{display:none}
 #cs-bot .bot-chip{flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E5E8EB;border-radius:999px;background:#FFFFFF;color:#191F28;font-size:13px;font-weight:700}
-#cs-bot .bot-input-row{position:sticky;bottom:calc(-100px + env(safe-area-inset-bottom,0px));z-index:25;padding:10px 12px;background:#FFFFFF;border-top:1px solid #E5E8EB}
+#cs-bot .bot-input-row{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:25;padding:10px 12px;background:#FFFFFF;border-top:1px solid #E5E8EB}
 #cs-bot .bot-input-row input{height:48px;padding:0 12px;border:1px solid #E5E8EB;border-radius:12px;background:#FFFFFF}
 #cs-bot .bot-input-row button{height:48px;border-radius:12px;background:#191F28;font-size:14px;font-weight:700}
