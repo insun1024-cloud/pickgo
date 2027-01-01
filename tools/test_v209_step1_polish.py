@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.220 — 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드.
+"""v4.5.221 — 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드.
 
 스쿨님 직접 지적(work/v45205_spec_notes.md 16·17·18·19번):
  1) 1단계 제목·입력·본문·금액 글씨가 전부 진한 남색(#032456)이라 파래 보임
@@ -9,7 +9,7 @@
     → 시그니처 노랑(#FEBC0B) 네모 + 차콜(#181A1F) 아이콘, 바깥 카드 테두리는 연회색(#E5E8EB).
  3) '자주 맡기는 일' 순서 → 1. 직거래 대신 픽업 · 2. 편의점·마트 · 3. 포장·카페 · 4. 세탁물·수선,
     아이콘 박스는 채움 0(투명) + 각 SVG 안쪽 작은 면/포인트에만 절제된 색.
- 4) app.py 가게 링크 복사 옛 도메인(pickgo-3pb1.onrender.com) 0건 → pickrun.kr · APP_VERSION 4.5.220.
+ 4) app.py 가게 링크 복사 옛 도메인(pickgo-3pb1.onrender.com) 0건 → pickrun.kr · APP_VERSION 4.5.221.
  5) 주소 확정 토스트 잘림('도착지 시 사우동' = '김포' 누락) → '도착지를 김포시 사우동으로 정했어요'.
 
 실행: python3 tools/test_v209_step1_polish.py
@@ -123,13 +123,13 @@ def static_checks(base):
        "html body #w79-step1 .v198-use-box .v198-use .v198-use-ic { background: transparent !important; color: #181A1F !important; }" in css
        and "html body #w79-step1 .v198-use-box .v198-use .v198-use-ic svg { color: #181A1F !important; stroke: #181A1F !important; }" in css)
 
-    # 06) app.py — 옛 도메인 0건 · pickrun.kr · APP_VERSION 4.5.220
+    # 06) app.py — 옛 도메인 0건 · pickrun.kr · APP_VERSION 4.5.221
     ok("06 app.py — 옛 도메인 onrender.com 0건 · 가게 링크 'https://pickrun.kr/?ref=shop' 1건",
        "onrender.com" not in app and app.count("https://pickrun.kr/?ref=shop") == 1
        and "pickgo-3pb1" not in app)
-    ok("07 app.py — APP_VERSION = \"4.5.220\" · 라이브 /healthz 버전 일치",
-       'APP_VERSION = "4.5.220"' in app
-       and (json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode()).get("version") == "4.5.220"),
+    ok("07 app.py — APP_VERSION = \"4.5.221\" · 라이브 /healthz 버전 일치",
+       'APP_VERSION = "4.5.221"' in app
+       and (json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode()).get("version") == "4.5.221"),
        urllib.request.urlopen(base + "/healthz", timeout=10).read().decode()[:160])
 
     # 08) JS 토스트 — 시/동 살린 이름 + 새 문장 순서
@@ -139,15 +139,15 @@ def static_checks(base):
        and "window.v200ShortPlaceName(name || road)" not in js)
 
     # 09) 캐시 우회 쿼리
-    ok("09 캐시 우회 쿼리 ?v=45220&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45208&b=1 0",
-       html.count("/static/app.v45204.css?v=45220&b=1&k=220&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45220&b=1&k=220&r=2") == 2
+    ok("09 캐시 우회 쿼리 ?v=45221&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45208&b=1 0",
+       html.count("/static/app.v45204.css?v=45221&b=1&k=221&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45221&b=1&k=221&r=2") == 2
        and "?v=45208&b=1" not in html and "?v=45208&b=1" not in smoke
-       and "?v=45220&b=1&k=220&r=2" in smoke)
+       and "?v=45221&b=1&k=221&r=2" in smoke)
 
 
 def boot(pg, base):
-    pg.goto(base + "/?v=45220&b=1&k=220&r=2", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45221&b=1&k=221&r=2", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -284,7 +284,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.220 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드 검증")
+    print("v4.5.221 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드 검증")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         if not base:
@@ -301,7 +301,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.220 1단계 정리 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.221 1단계 정리 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1

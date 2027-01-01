@@ -42,6 +42,9 @@ static/v219c.data  # v4.5.219 — 히어로/캡처 카드 강화·1단계 잘림
 tools/test_v220_guards.py
 static/v220.data   # v4.5.220 — 히어로 그라데이션·슬로건 통일·0건 카드 컴팩트·홈 제목·줄바꿈 동적 자산
 static/v220c.data  # v4.5.220 — 슬로건 26px 통일·빈 카드 컴팩트·약 4,500원·1:1 문의 nowrap CSS
+tools/test_v221_guards.py
+static/v221.data   # v4.5.221 — 픽존 지도 100m 튐 안정화(반경 fit 단일 관문·경로 없음 원 숨김) 동적 자산
+static/v221c.data  # v4.5.221 — 가는 길 픽 + 경로 없음 라벨·원 숨김 CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py

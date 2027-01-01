@@ -1,0 +1,258 @@
+/* v4.5.215 */
+.v204-sig-next{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.4;color:#191F28;letter-spacing:0}
+.v204-sig-acts{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.v204-sig-act{min-height:40px;padding:0 14px;border:1px solid #DCE2EA;border-radius:999px;background:#fff;color:#191F28;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:0}
+.v204-sig-act.ghost{background:#F2F4F6;border-color:#E5E8EB}
+.ra-badge{margin-left:auto;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#FFF3CC;color:#6B5200;font-size:11.5px;font-weight:800;letter-spacing:0;white-space:nowrap}
+.req-acc-toggle .ra-badge+.ra-chev{margin-left:4px}
+body.req-on #toast.toast,body.req-on .toast{top:calc(env(safe-area-inset-top,0px) + 62px) !important;bottom:auto !important}
+.total-sticky .ts-k{line-height:1.25;letter-spacing:0}
+#tab-map #m46-filter-row .bp-presets::-webkit-scrollbar{display:none}
+#m46-mode-pop.v594-mode-pop{z-index:3300;max-height:min(64vh,330px);overflow-y:auto}
+.v215-back-acts{display:flex;gap:8px;margin-top:14px}
+.v215-back-acts .btn{flex:1 1 0;min-height:48px;font-size:14.5px;font-weight:800}
+#m46-mode-pop.v594-mode-pop.v162-dropup-pop:not(.hidden){animation:v162DropInUp var(--pr-dur-sheet) var(--pr-ease-apple) both !important}
+#cs-bot .bot-input-row{padding:8px 12px 10px}
+/* ═══ v4.5.216 ═══ */
+/* ① 3단계 스티키 — 상태바·노치(safe-area-inset-top) 아래로 내려 겹침 0 (safe-area 0이면 기존 h48/top0 유지) */
+html body #tab-request #w79-step3 > .total-sticky{height:calc(48px + env(safe-area-inset-top, 0px)) !important;padding-top:env(safe-area-inset-top, 0px) !important;margin-bottom:calc(-48px - env(safe-area-inset-top, 0px)) !important;box-sizing:border-box !important}
+/* ② 3단계 다이어트 — 행동 카드 3개(금액/추천 · 번개픽 · 결제)만 카드 테두리, 안내는 박스 없는 얇은 회색 줄 */
+html body #tab-request #w79-step3 .req-basic-card{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important}
+html body #tab-request #w79-step3 .req-basic-card > .field{margin:0 !important;padding:0 !important}
+html body #tab-request #w79-step3 .req-basic-card > .field + .field{margin-top:22px !important}
+html body #tab-request #w79-step3 .v579-paynote{margin:4px 0 14px !important;padding:0 2px !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;gap:1px !important}
+html body #tab-request #w79-step3 .v579-paynote b{font-size:12.5px !important;font-weight:700 !important;color:#4E5968 !important;letter-spacing:-.01em !important;line-height:1.45 !important}
+html body #tab-request #w79-step3 .v579-paynote span{font-size:12px !important;font-weight:600 !important;color:#6B7684 !important;line-height:1.45 !important}
+html body #tab-request #w79-step3 .price-field > .amount-card{border-radius:16px 16px 0 0 !important;border-bottom:0 !important;padding-bottom:12px !important}
+html body #tab-request #w79-step3 #v87-minwhy{margin:10px 2px 0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;font-size:12px !important;font-weight:600 !important;line-height:1.45 !important;color:#6B7684 !important}
+html body #tab-request #w79-step3 #v87-minwhy b{color:#4E5968 !important}
+html body #tab-request #w79-step3 #reco-fee{margin:0 !important;padding:10px 14px !important;border:1px solid #E5E8EB !important;border-top:1px solid #EEF0F3 !important;border-radius:0 0 16px 16px !important;background:#F7F8FA !important}
+html body #tab-request #w79-step3 .fee-guard{margin:10px 2px 0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;font-size:12px !important;font-weight:600 !important;line-height:1.45 !important;color:#6B7684 !important;gap:5px !important}
+html body #tab-request #w79-step3 .fee-guard .ic{display:none !important}
+html body #tab-request #w79-step3 .fee-guard.ok{display:none !important}
+html body #tab-request #w79-step3 .fee-guard:not(.ok){color:#B42318 !important;font-weight:700 !important}
+html body #tab-request #w79-step3 #v181-paynote{margin:8px 2px 0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;font-size:12px !important;font-weight:600 !important;line-height:1.45 !important;color:#6B7684 !important}
+html body #tab-request #w79-step3 #v181-paynote b{color:#4E5968 !important;font-weight:800 !important}
+html body #tab-request #w79-step3 .cp72{margin-bottom:12px !important}
+html body #tab-request #w79-step3{padding-bottom:126px !important}
+/* ③ 지도 도보 드롭다운 — 3열 그리드로 낮춰 버튼·상단 탭·하단 탭바 모두 비겹침 */
+#m46-mode-pop.v594-mode-pop,#m46-mode-pop.v594-mode-pop:not(.hidden){display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;width:200px !important;min-width:200px !important;max-width:200px !important;padding:5px !important;gap:2px !important;box-sizing:border-box !important}
+#m46-mode-pop.v594-mode-pop button{height:40px !important;min-height:40px !important;padding:0 2px !important;font-size:13px !important;width:100% !important}
+#m46-mode-pop.v594-mode-pop button.on::after{display:none !important}
+/* ③ 지도 반경 칩 — 열림 상태에서도 500m 칩 유지 + 프리셋은 필터 줄 바로 아래 오버레이(버튼·탭·탭바 비겹침) */
+#tab-map #boundary-panel.radius-open #m46-filter-row{position:relative !important}
+#tab-map #boundary-panel.radius-open #m46-filter-row .bp-presets,
+#tab-map.map46 #boundary-panel.radius-open #m46-filter-row .bp-presets{position:absolute !important;left:0 !important;right:0 !important;top:calc(100% + 6px) !important;width:100% !important;max-width:none !important;margin:0 !important;z-index:60 !important;background:#F2F4F6 !important;box-shadow:0 8px 22px rgba(15,26,42,.14) !important}
+html body #tab-request #w79-step3 .price-field{gap:0 !important}
+html body #tab-request #w79-step3 #v180-flash-toggle,html body #tab-request #w79-step3 .pp-card{border-radius:16px !important}
+
+/* ═══ v4.5.217 ═══ */
+/* ⑦ 토스트 — 요청 화면에서도 하단 바 위(진행바·금액 버튼·스티키 비침범). --v217-toast-bottom 은 JS가 겹침 0으로 계산 */
+html body.req-on #toast.toast,html body.req-on .toast{top:auto !important;bottom:var(--v217-toast-bottom, var(--v577-toast-bottom, 82px)) !important}
+html body #toast.toast{top:auto !important;bottom:var(--v217-toast-bottom, var(--v577-toast-bottom, 82px)) !important}
+/* ④ 3단계 스티키 — 진행바(z22) 위로 올리고 라벨을 8px 아래로 내려 실제 스크롤 상태에서 윗부분 잘림 0 · 라벨·숫자 완전 노출 */
+html body #tab-request #w79-step3 > .total-sticky{height:calc(48px + env(safe-area-inset-top, 0px)) !important;padding-top:calc(8px + env(safe-area-inset-top, 0px)) !important;margin-bottom:calc(-48px - env(safe-area-inset-top, 0px)) !important;box-sizing:border-box !important}
+html body.v217-sticky-on #w79-progress{opacity:0 !important;pointer-events:none !important}
+/* ② 동일 주소 — 내역 줄 숨김 + 총액 0원 + 안내, 하단 버튼에 가리지 않게 여백 */
+html body #w79-step3.v217-same #amount-summary .as-row:not(.is-total){display:none !important}
+html body #w79-step3.v217-same .v579-paynote{display:none !important}
+html body #w79-step3.v217-same{padding-bottom:150px !important}
+.v217-same-note{display:none;margin:0 0 6px;padding:0;font-size:13px;font-weight:700;color:#B42318;letter-spacing:-.01em;line-height:1.4}
+html body #w79-step3.v217-same .v217-same-note{display:block}
+html body #w79-step3.v217-same #amount-summary .as-row.is-total b{color:#6B7684 !important}
+/* ③⑥ 주소 신뢰 배지 — '고정됨' · '동 중심 기준' 작은 배지 */
+.v217-dong-badge,.v217-lock-badge{display:inline-flex;align-items:center;margin-left:6px;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:0;line-height:18px;white-space:nowrap;vertical-align:middle;font-style:normal}
+.v217-dong-badge{background:#FFF4CC;color:#6B5200}
+.v217-lock-badge{background:#F2F4F6;color:#333D4B}
+.v217-dong-badge[hidden],.v217-lock-badge[hidden]{display:none !important}
+#v85-total-box .v85-tb-top .v217-dong-badge{margin-left:8px}
+/* ⑤ 지도 원 라벨(실지도 카카오·리프렛 포함) — 선택 반경과 같은 라벨 */
+#v217-rlab{position:absolute;transform:translate(-50%,-100%);z-index:5;pointer-events:none;height:18px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid #E5E8EB;color:#6B5200;font-size:10.5px;font-weight:800;line-height:16px;letter-spacing:0;white-space:nowrap}
+/* ⑦ 설정 시트·금지 안내 다이얼로그 — 버튼이 뷰포트 안(내부 스크롤 + 안전 하단 여백) */
+html body #my-settings-modal .modal-sheet{max-height:calc(100dvh - 10px) !important;overflow-y:auto !important;padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px)) !important;overscroll-behavior:contain}
+html body #v194-prohibited .v194-ph-sheet{max-height:calc(100dvh - 10px) !important;overflow-y:auto !important;padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px)) !important;overscroll-behavior:contain}
+html body #my-settings-modal .modal-sheet > .btn-outline:last-child,html body #v194-prohibited .v194-ph-btns{margin-bottom:calc(2px + env(safe-area-inset-bottom, 0px))}
+/* ⑥ 동 단위 — 거리·총액 앞 '약'(시각 표기, 페인터와 충돌 없음) */
+body.v217-dong-on #v85-total-pay::before,body.v217-dong-on .total-sticky .ts-v::before,body.v217-dong-on #fs-pay::before,body.v217-dong-on #as-fee::before{content:"약 ";font-weight:inherit}
+
+/* ═══ v4.5.218 ═══ */
+/* ① 전 시트·모달·다이얼로그 — GPU 합성 전용(transform: translate3d + opacity) · 애플 커브(0.32,0.72,0,1) 0.28s 통일 (height/max-height/bottom 애니메이션 0) */
+@keyframes v139SheetUp{from{transform:translate3d(0,100%,0);opacity:.6}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes v139SheetDown{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(0,100%,0);opacity:.6}}
+@keyframes v139DialogIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes v139DialogOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.96)}}
+@keyframes v139DimIn{from{opacity:0}to{opacity:1}}
+@keyframes v139DimOut{from{opacity:1}to{opacity:0}}
+@keyframes v218PageIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes v218Ring{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes v218Pulse{0%,100%{opacity:1}50%{opacity:.4}}
+html body .modal-backdrop:not(.hidden){animation:v139DimIn 0.28s cubic-bezier(0.32,0.72,0,1) both !important}
+html body #notif-modal:not(.hidden),html body #scan-modal:not(.hidden),html body .v135-more.on{animation:v139DimIn 0.28s cubic-bezier(0.32,0.72,0,1) both !important}
+html body .modal-backdrop:not(.hidden)>.modal-sheet:not(.v139-anim-done),
+html body .modal-backdrop:not(.hidden)>.v591-nd-sheet:not(.v139-anim-done),
+html body #notif-modal:not(.hidden) .modal-sheet:not(.v139-anim-done),
+html body .v135-more .v135-more-sheet:not(.v139-anim-done){animation:v139SheetUp 0.28s cubic-bezier(0.32,0.72,0,1) both !important;will-change:transform,opacity !important}
+html body :is(#auth-modal,#confirm-modal,#block-confirm-modal,#wr-confirm-modal,#sos-dial-confirm,#delete-modal,#v580-cancel-modal,#v128-draft-modal,#v86-confirm,#v594-report,#v594-cancel,#v594-perm,#v595-site,#v595-unrecv,#v595-disclaimer):not(.hidden):not(.kb-lock)>.modal-sheet:not(.v139-anim-done){animation:v139DialogIn 0.28s cubic-bezier(0.32,0.72,0,1) both !important;transform-origin:center 82%;will-change:transform,opacity !important}
+html body #scan-modal:not(.hidden)>.modal-sheet:not(.v142-scan-done):not(.v139-anim-done){animation:v142ScanUp 0.28s cubic-bezier(0.32,0.72,0,1) both !important;will-change:transform,opacity !important}
+html body .modal-backdrop.hidden.closing,
+html body #notif-modal.hidden.closing,
+html body #scan-modal.hidden.closing,
+html body .v135-more.closing{animation:v139DimOut 0.24s cubic-bezier(0.32,0.72,0,1) both !important}
+html body .modal-backdrop.hidden.closing>.modal-sheet,
+html body .modal-backdrop.hidden.closing>.modal-sheet.v139-anim-done,
+html body .modal-backdrop.hidden.closing>.v591-nd-sheet,
+html body .modal-backdrop.hidden.closing>.v591-nd-sheet.v139-anim-done,
+html body #notif-modal.hidden.closing .modal-sheet,
+html body #notif-modal.hidden.closing .modal-sheet.v139-anim-done,
+html body .v135-more.closing .v135-more-sheet{animation:v139SheetDown 0.28s cubic-bezier(0.32,0.72,0,1) both !important}
+html body :is(#auth-modal,#confirm-modal,#block-confirm-modal,#wr-confirm-modal,#sos-dial-confirm,#delete-modal,#v580-cancel-modal,#v128-draft-modal,#v86-confirm,#v594-report,#v594-cancel,#v594-perm,#v595-site,#v595-unrecv,#v595-disclaimer).hidden.closing>.modal-sheet,
+html body :is(#auth-modal,#confirm-modal,#block-confirm-modal,#wr-confirm-modal,#sos-dial-confirm,#delete-modal,#v580-cancel-modal,#v128-draft-modal,#v86-confirm,#v594-report,#v594-cancel,#v594-perm,#v595-site,#v595-unrecv,#v595-disclaimer).hidden.closing>.modal-sheet.v139-anim-done{animation:v139DialogOut 0.24s cubic-bezier(0.32,0.72,0,1) both !important}
+html body #scan-modal.hidden.closing>.modal-sheet,
+html body #scan-modal.hidden.closing>.modal-sheet.v139-anim-done,
+html body #scan-modal.hidden.closing>.modal-sheet.v142-scan-done{animation:v142ScanDown 0.28s cubic-bezier(0.32,0.72,0,1) both !important}
+/* ① 탭 전환 — 0.28s 애플 커브 · translate3d + opacity */
+html body .app-main>section.page-in,html body .app-main>section.v129-tab-r,html body .app-main>section.v129-tab-l{animation:v218PageIn 0.28s cubic-bezier(0.32,0.72,0,1) both !important;animation-fill-mode:backwards !important}
+/* ① 드롭다운 — 0.28s 애플 커브 통일 */
+html body #kr-pop:not(.hidden),html body #sort-pop:not(.hidden),html body .v594-mode-pop:not(.hidden){animation:v139DropIn 0.28s cubic-bezier(0.32,0.72,0,1) both !important}
+html body #kr-pop.v162-dropup-pop:not(.hidden),html body #sort-pop.v162-dropup-pop:not(.hidden),html body .v594-mode-pop.v162-dropup-pop:not(.hidden){animation:v162DropInUp 0.28s cubic-bezier(0.32,0.72,0,1) both !important}
+/* ① 지도 바텀시트 — height 애니메이션 제거(드래그·스냅 상태는 그대로) */
+html body #tab-map.map46 .m46-sheet:not(.dragging):not(.v157-dragging):not(.v157-snapoff):not(.v157-snapping):not(.v146-enter){transition:transform 0.28s cubic-bezier(0.32,0.72,0,1),opacity 0.28s cubic-bezier(0.32,0.72,0,1) !important}
+/* ① 무거운 backdrop-filter blur 제거 — 토스트·요청 하단바·채팅 헤더(애니메이션 중 재합성 비용 0) */
+html body #toast.toast,html body .toast{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:#191F28 !important}
+html body.req-on .req-bar{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html body #chat-modal .chat-h1,html body #chat-modal .chat-h2,html body #chat-modal .chat-bottom{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+
+/* ② GPS — 조준경(⌖) → 정제된 단선 화살표(종이비행기) · '팅' 회전 제거 · 묵직한 scale(0.92) 0.16s 탭 피드백 */
+html body #tab-calls .kr-one .kro-aim66,html body #tab-request .rt66-aim,html body #tab-map .map-locate{transition:transform 0.16s cubic-bezier(0.32,0.72,0,1) !important;-webkit-tap-highlight-color:transparent}
+html body #tab-calls .kr-one .kro-aim66:active,html body #tab-calls .kr-one .kro-aim66.v112-aim-pressing,html body #tab-request .rt66-aim:active,html body #tab-request .rt66-aim.v112-aim-pressing,html body #tab-map .map-locate:active{transform:scale(0.92) !important;transition:transform 0.16s cubic-bezier(0.32,0.72,0,1) !important}
+html body #tab-calls .kr-one .kro-aim66.v112-aim-spin .ico74,
+html body #tab-request .rt66-aim.v112-aim-spin .ico74,
+html body #tab-calls .kr-one .kro-aim66.v112-aim-spin svg,
+html body #tab-request .rt66-aim.v112-aim-spin svg,
+html body #tab-calls .kr-one .kro-aim66.v149-aim-busy .ico74,
+html body #tab-request .rt66-aim.v149-aim-busy .ico74,
+html body #tab-calls .kr-one .kro-aim66.v149-aim-busy svg,
+html body #tab-request .rt66-aim.v149-aim-busy svg,
+html body #tab-calls .kr-one .kro-aim66 .ico74.v159-aim-spring,
+html body #tab-request .rt66-aim .ico74.v159-aim-spring,
+html body #tab-calls .kr-one .kro-aim66 svg.v159-aim-spring,
+html body #tab-request .rt66-aim svg.v159-aim-spring{animation:none !important;transform:none !important;will-change:auto !important}
+html body #tab-request .rt66-aim.v149-aim-busy,html body #tab-calls .kr-one .kro-aim66.v149-aim-busy{position:relative !important}
+html body #tab-request .rt66-aim.v149-aim-busy::after,html body #tab-calls .kr-one .kro-aim66.v149-aim-busy::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.75px solid rgba(15,30,60,.16);border-top-color:#0F1E3C;box-sizing:border-box;animation:v218Ring 0.9s linear infinite;pointer-events:none}
+html body #tab-map .map-locate.v218-locating .duo,html body #tab-map .map-locate.v218-locating .duo svg{animation:v218Pulse 0.9s ease-in-out infinite !important}
+html body #tab-request #v195-s1 .v195-aim svg,html body #tab-map.map46 .map-locate .duo{width:21px !important;height:21px !important}
+
+/* ③ 1단계 시그니처 — 카톡·문자 캡처로 자동 채우기 (노랑 아이콘 박스 + 골드 테두리 + 연노랑 틴트 + '추천' 배지 1개) */
+html body #tab-request #v180-cap-top.v218-sig{min-height:66px !important;padding:11px 14px !important;border:1.5px solid #FEBC0B !important;border-radius:16px !important;background:#FFF9E6 !important;box-shadow:0 4px 14px rgba(254,188,11,0.16) !important;gap:12px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-ic{flex:0 0 40px !important;width:40px !important;height:40px !important;border-radius:12px !important;background:#FEBC0B !important;color:#0F1E3C !important;box-shadow:inset 0 -1px 0 rgba(160,105,0,.18) !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-ic svg{width:22px !important;height:22px !important;color:#0F1E3C !important;stroke:#0F1E3C !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx b{display:flex !important;align-items:center !important;gap:6px !important;flex-wrap:wrap !important;font-size:15.5px !important;line-height:1.3 !important;font-weight:800 !important;letter-spacing:-0.02em !important;color:#191F28 !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx span{display:block !important;font-size:12px !important;line-height:1.35 !important;font-weight:600 !important;color:#6B5200 !important;letter-spacing:-0.01em !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx b .v218-reco{display:inline-flex !important;align-items:center !important;height:19px !important;padding:0 7px !important;border-radius:999px !important;background:#0F1E3C !important;color:#FEBC0B !important;font-size:11px !important;font-weight:800 !important;letter-spacing:0 !important;line-height:19px !important;white-space:nowrap !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-go{color:#0F1E3C !important;font-size:24px !important}
+html body #tab-request #v180-cap-top.v218-sig:active{background:#FFF3CC !important}
+/* ③ 출발지/도착지 입력창 강약 분리 — 빈 칸만 선명한 네이비 테두리, 채워진 칸은 차분한 연회색 */
+html body #w79-step1 #v195-s1 .v195-row.v218-filled,
+html body #w79-step1 #v195-s1 .v195-row.v218-filled:focus-within{border-color:#E5E8EB !important;box-shadow:none !important}
+
+/* ④ 홈 히어로 — '3,900원부터' 철수 → 슬로건 주인공 + 상단 숨통 24px + 둥근 카드(20px) */
+html body #tab-calls#tab-calls #pr-hero.pr-hero.compact.v179-hero{margin:24px 14px 12px !important;padding:24px 20px 20px !important;height:auto !important;min-height:0 !important;border-radius:20px !important;box-shadow:0 10px 26px rgba(3,36,86,.18) !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy{gap:8px !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy .v202-hero-subrow{display:block !important;max-width:100% !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy .v202-hero-subrow #v179-hero-s{display:block !important;font-size:13px !important;font-weight:600 !important;line-height:1.42 !important;color:#C9D3E3 !important;letter-spacing:-0.01em !important;white-space:normal !important;word-break:keep-all !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy>#v179-hero-t{max-width:100% !important;font-size:26px !important;line-height:1.28 !important;font-weight:800 !important;letter-spacing:-0.03em !important;white-space:normal !important;word-break:keep-all !important;overflow-wrap:normal !important;font-variant-numeric:normal !important;color:#FFFFFF !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy>.v179-hero-cta#pr-voice-btn{margin-top:10px !important;border-radius:14px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(160,105,0,.28),0 6px 14px rgba(0,0,0,.2) !important}
+
+/* ⑤ 1단계 동일 주소 — 요금 요약(3,400/500/3,900) 숨김 + '출발지와 도착지를 다르게 골라 주세요' 안내 (3단계와 일치) */
+html body #w79-step1 #v193-fee.v218-same .v193-frow{display:none !important}
+.v218-same-note1{display:none;margin:0;padding:13px 2px;font-size:13.5px;font-weight:700;line-height:1.4;letter-spacing:-0.01em;color:#B42318}
+html body #w79-step1 #v193-fee.v218-same .v218-same-note1{display:block !important}
+html body #w79-step1 #v193-fee.v218-same{border-top:1px solid #E5E8EB !important;border-bottom:1px solid #E5E8EB !important;background:#FFFFFF !important}
+
+@media (prefers-reduced-motion:reduce){
+html body .modal-backdrop:not(.hidden)>.modal-sheet:not(.v139-anim-done),html body .modal-backdrop:not(.hidden)>.v591-nd-sheet:not(.v139-anim-done),html body #notif-modal:not(.hidden) .modal-sheet:not(.v139-anim-done),html body .v135-more .v135-more-sheet:not(.v139-anim-done),html body .app-main>section.page-in,html body .app-main>section.v129-tab-r,html body .app-main>section.v129-tab-l,html body #kr-pop:not(.hidden),html body #sort-pop:not(.hidden),html body .v594-mode-pop:not(.hidden){animation-duration:0.01s !important}
+html body #tab-request .rt66-aim.v149-aim-busy::after,html body #tab-calls .kr-one .kro-aim66.v149-aim-busy::after,html body #tab-map .map-locate.v218-locating .duo{animation:none !important}
+}
+/* ═══ v4.5.219 ═══ */
+/* ① 홈 히어로 — '쓱'·'돈' 노랑 포인트 · 보조줄 대비 강화 · 노란 길 SVG · CTA 아래 가격 한 줄 */
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero{position:relative !important;overflow:hidden !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v219-route-svg{position:absolute !important;right:-2px !important;top:0 !important;width:86px !important;height:210px !important;pointer-events:none !important;z-index:0 !important;opacity:0.62 !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v219-route-svg svg{display:block !important;width:100% !important;height:100% !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .ph-copy{position:relative !important;z-index:1 !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero #v179-hero-t .v219-hl{color:#FEBC0B !important;font-weight:inherit !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy .v202-hero-subrow #v179-hero-s{font-size:13.5px !important;font-weight:600 !important;line-height:1.42 !important;color:rgba(255,255,255,0.88) !important;letter-spacing:-0.018em !important;white-space:nowrap !important;word-break:keep-all !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy .v219-hero-price{display:block !important;margin:7px 0 0 !important;text-align:center !important;font-size:12.5px !important;font-weight:700 !important;line-height:1.35 !important;letter-spacing:-0.01em !important;color:#E4EBF5 !important;white-space:nowrap !important}
+
+/* ② 1단계 캡처 카드 강화(제목 17px·아이콘 44px·70px) + 하단 '총 결제금액' 잘림 제거(압축 + padding-bottom) */
+html body #tab-request #v180-cap-top.v218-sig{min-height:70px !important;padding:12px 14px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-ic{flex:0 0 44px !important;width:44px !important;height:44px !important;border-radius:13px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-ic svg{width:24px !important;height:24px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx b{font-size:17px !important;line-height:1.26 !important;font-weight:800 !important;letter-spacing:-0.035em !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx span{font-size:12.5px !important;line-height:1.32 !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx b .v218-reco{height:20px !important;line-height:20px !important;font-size:11.5px !important;padding:0 7px !important}
+html body.req-on #w79-step1{padding-bottom:calc(168px + env(safe-area-inset-bottom, 0px)) !important}
+html body #w79-step1 #v195-s1 .v195-block{margin-bottom:2px !important}
+html body #w79-step1 .v188-paste-row{margin-top:-2px !important}
+html body #w79-step1 #v198-s1-more{margin-top:2px !important}
+html body #w79-step1 #v198-use-box{margin-top:4px !important}
+html body #w79-step1 .v195-fee-note{margin:0 2px 0 !important;line-height:1.3 !important}
+html body #w79-step1 #v193-fee .v193-frow{min-height:26px !important}
+html body #w79-step1 #v193-fee .v193-frow.v193-total{min-height:30px !important}
+
+/* ③ 동 단위 주소 — 1단계 요금에도 '약' 표기 (3단계는 v217 규칙 유지) */
+body.v217-dong-on #v193-fee-amt::before,body.v217-dong-on #v193-fee-total::before{content:"약 ";font-weight:inherit}
+
+/* ④ 출구 번호 없는 경우 안내 — 결과 목록 최상단 노란 안내 */
+.v219-exit-note{display:flex !important;align-items:center !important;margin:0 0 6px !important;padding:9px 12px !important;border-radius:10px !important;background:#FFF4CC !important;color:#6B5200 !important;font-size:12.5px !important;font-weight:800 !important;line-height:1.4 !important;letter-spacing:-0.01em !important;word-break:keep-all !important}
+
+/* ⑤ 비로그인 설정 — 로그아웃·회원 탈퇴 숨김 · 약관 시트 하단 탭 비침 제거 */
+html body.is-guest #my46-logout,html body.is-guest #my46-logout2{display:none !important}
+html body.is-guest #account-modal #acc-logout-btn,
+html body.is-guest #account-modal #acc-delete-btn,
+html body.is-guest #account-modal .acc-del-note,
+html body #account-modal.guest84 #acc-logout-btn,
+html body #account-modal.guest84 #acc-delete-btn,
+html body #account-modal.guest84 .acc-del-note{display:none !important}
+html body #terms-modal{z-index:1500 !important;background:rgba(17,20,24,0.5) !important}
+html body #terms-modal>.modal-sheet,html body #terms-modal .modal-sheet{background:#FFFFFF !important;opacity:1 !important}
+html body.v219-terms-open .tabbar{opacity:0 !important;visibility:hidden !important;pointer-events:none !important}
+
+@media (max-width:374px){
+html body #tab-request #v180-cap-top.v218-sig{min-height:66px !important;padding:11px 12px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-ic{flex:0 0 40px !important;width:40px !important;height:40px !important;border-radius:12px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-ic svg{width:22px !important;height:22px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx b{font-size:15.5px !important;letter-spacing:-0.03em !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx span{font-size:12px !important}
+html body #tab-request #v180-cap-top.v218-sig .v180-cap-tx b .v218-reco{height:19px !important;line-height:19px !important;font-size:11px !important}
+}
+/* ═══ v4.5.220 ═══ */
+/* ① 홈 히어로 — 슬로건 모든 글자 26px/800/1.28 통일('쓱'·'돈'은 색만 #FEBC0B) · 회색 호·점선 길 SVG 제거 · 깊은 네이비 그라데이션 + 미세 내부 1px 하이라이트 */
+html body #tab-calls#tab-calls #pr-hero.pr-hero.compact.v179-hero{background:linear-gradient(155deg,#072F6B 0%,#032456 58%,#021B40 100%) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.08),0 10px 26px rgba(3,36,86,.18) !important;padding:24px 20px 22px !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy>#v179-hero-t{font-size:26px !important;font-weight:800 !important;line-height:1.28 !important;letter-spacing:-0.025em !important;color:#FFFFFF !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero #v179-hero-t .v219-hl,html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero #v179-hero-t .v219-hl *{font-size:26px !important;font-weight:800 !important;line-height:1.28 !important;letter-spacing:-0.025em !important;font-family:inherit !important;color:#FEBC0B !important;display:inline !important;vertical-align:baseline !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v219-route-svg{display:none !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-cta#pr-voice-btn{margin-top:12px !important}
+html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy .v219-hero-price{margin-top:8px !important}
+/* ② 홈 0건 카드 컴팩트 — 얇은 심플 아이콘 30px · 안내 2줄 · 버튼 2개(390×720 카톡 인앱 가용 높이에서도 탭 바 위 온전 노출) */
+html body #tab-calls #call-list .empty-sign.v204-sig.v220-empty{padding:8px 14px 10px !important;gap:0 !important;border-radius:18px !important;margin:10px 16px 4px !important}
+html body #call-list .v220-empty-art{display:flex !important;align-items:center !important;justify-content:center !important;width:30px !important;max-width:30px !important;height:30px !important;margin:0 auto 2px !important;flex:0 0 30px !important}
+html body #call-list .v220-empty-art svg{width:30px !important;height:30px !important;display:block !important;overflow:visible !important}
+html body #call-list .v204-sig-kicker.v220-empty-kicker{margin:0 !important;font-size:14px !important;font-weight:700 !important;line-height:1.3 !important;color:#4E5968 !important;letter-spacing:-0.01em !important;text-align:center !important}
+html body #call-list .v204-sig-kicker.v220-empty-kicker b{color:#032456 !important;font-weight:800 !important}
+html body #call-list .v220-empty-next{margin:1px 0 0 !important;font-size:12px !important;font-weight:600 !important;line-height:1.35 !important;color:#6B7684 !important;letter-spacing:-0.01em !important;text-align:center !important}
+html body #call-list .v220-empty .v204-sig-acts{margin-top:6px !important;gap:8px !important}
+html body #call-list .v220-empty .v204-sig-act{min-height:40px !important;height:40px !important;padding:0 16px !important;font-size:13px !important;line-height:1 !important}
+/* ③ 3단계 총액 계기판 — '약 4,500원' 1줄 고정(동 주소 배지·라벨 포함 한 줄 정렬, 넘침 0) */
+html body #w79-step3 #v85-total-pay{white-space:nowrap !important;flex:0 1 auto !important;min-width:0 !important}
+html body.v217-dong-on #w79-step3 .v85-total-box .v85-tb-top{flex-wrap:nowrap !important;align-items:center !important;gap:6px !important}
+html body.v217-dong-on #w79-step3 .v85-total-box .v85-tb-top>span:first-child{white-space:nowrap !important;flex:0 0 auto !important;font-size:12px !important;letter-spacing:-0.02em !important}
+html body.v217-dong-on #w79-step3 .v85-total-box .v85-tb-top .v217-dong-badge{white-space:nowrap !important;flex:0 0 auto !important;font-size:10.5px !important;padding:0 6px !important;height:18px !important;line-height:18px !important;margin-left:0 !important;letter-spacing:0 !important}
+/* ④ 설정 시트 '1:1 문의' 라벨·우측 ARS 번호 1줄 정렬 */
+html body #my-settings-modal .setting-row{gap:6px !important;padding:0 8px !important}
+html body #my-settings-modal .setting-row>b{white-space:nowrap !important;flex:0 0 auto !important}
+html body #my-settings-modal .setting-row>span{white-space:nowrap !important;flex:0 0 auto !important;margin-left:auto !important;font-size:11px !important;letter-spacing:-0.03em !important}
+html body #my-settings-modal .setting-row>em{flex:0 0 auto !important;margin-left:0 !important}
+
+/* ═══ v4.5.221 — 픽존 지도 100m 튐: 가는 길 픽 + 경로 없음일 때 '내 반경 Nm' 라벨·미니맵 원 숨김 ═══ */
+html body.p221-route-noroute #v217-rlab{display:none !important}
+html body.p221-route-noroute #tab-map #map-boundary-layer{display:none !important}
