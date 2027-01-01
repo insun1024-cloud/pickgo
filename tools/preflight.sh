@@ -32,6 +32,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 1
 export SENTRY_DSN=""
 unset CLARITY_PROJECT_ID
+# v4.5.214 로컬 가드 전용 — PG 미연동 체험 접수(beta_trial) 허용(운영 Render env 와 무관)
+export PICKRUN_BETA_TRIAL_OK=1
 
 if [ -z "${PREFLIGHT_LOG_DIR:-}" ]; then
   PREFLIGHT_LOG_DIR="/tmp/pickrun_preflight_$(date +%Y%m%d_%H%M%S)"
@@ -40,6 +42,8 @@ mkdir -p "$PREFLIGHT_LOG_DIR"
 LOGDIR="$PREFLIGHT_LOG_DIR"
 KEEP_GOING="${KEEP_GOING:-0}"
 PY="${PYTHON:-python3}"
+# v4.5.214 서명 세션 비밀키 — 임시 실행 1회용(서버·가드 테스트가 같은 값을 상속, 외부 노출 0)
+export PICKGO_SESSION_SECRET="${PICKGO_SESSION_SECRET:-$(python3 -c 'import secrets;print(secrets.token_hex(32))')}"
 
 PASS=0
 FAIL=0
@@ -161,6 +165,7 @@ else
   run_step "test_v211_guards"       "$PY" tools/test_v211_guards.py
   run_step "test_v212_guards"       "$PY" tools/test_v212_guards.py
   run_step "test_v213_guards"       "$PY" tools/test_v213_guards.py
+  run_step "test_v214_guards"       "$PY" tools/test_v214_guards.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi

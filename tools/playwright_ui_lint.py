@@ -711,7 +711,7 @@ def run_v188_rules(p, w, h, tag):
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.213 ⑤ 캡처 줄 — 1단계 주인공 카드(연회색 #E5E8EB 1px 테두리 · 시그니처 노랑 아이콘 박스 · v209 차콜 개편) · 슬로건 0" % tag,
+    ok("[%s] v4.5.214 ⑤ 캡처 줄 — 1단계 주인공 카드(연회색 #E5E8EB 1px 테두리 · 시그니처 노랑 아이콘 박스 · v209 차콜 개편) · 슬로건 0" % tag,
        s1.get("capBg") == "rgb(255, 255, 255)" and s1.get("capBc") == "rgb(229, 232, 235)" and s1.get("capBw") == "1px"
        and s1.get("icBg") == "rgb(254, 188, 11)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,

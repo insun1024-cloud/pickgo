@@ -21,8 +21,12 @@ os.environ["DATA_DIR"] = DATA_DIR
 os.environ["SENTRY_DSN"] = ""
 os.environ.pop("CLARITY_PROJECT_ID", None)
 os.environ.pop("PICKRUN_RATE_LIMIT", None)
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v214-guard-local-secret")
+os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")   # v4.5.214 로컬 체험 접수 허용(이 스크립트는 임시 DATA_DIR 전용)
 
 import app as pickrun  # noqa: E402
+import _auth214  # noqa: E402,v4.5.214 X-User→서명 쿠키
+pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 TINY_PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 RESULTS = []
@@ -90,12 +94,12 @@ def main():
        "default-src 'self'" in csp and "frame-ancestors 'none'" in csp and "object-src 'none'" in csp, csp[:120])
     ok("헤더 HTTP(로컬)에서는 HSTS 미강제", hd.get("Strict-Transport-Security") is None)
     c_https = client()
-    r2 = c_https.get("/", headers=hdr("sec-user-https", XFF, {"X-Forwarded-Proto": "https"}))
+    r2 = c_https.get("/", headers={"X-Forwarded-Proto": "https"})
     ok("헤더⑤ HTTPS(X-Forwarded-Proto) 에서 HSTS + Secure 쿠키",
        (r2.headers.get("Strict-Transport-Security") or "").startswith("max-age=31536000")
        and "Secure" in (r2.headers.get("Set-Cookie") or ""),
        (r2.headers.get("Strict-Transport-Security"), (r2.headers.get("Set-Cookie") or "")[:120]))
-    sc = hd.get("Set-Cookie") or ""
+    sc = client().get("/").headers.get("Set-Cookie") or ""
     ok("쿠키 HttpOnly + SameSite=Lax", "HttpOnly" in sc and "SameSite=Lax" in sc, sc[:90])
     r3 = c.post("/api/logout", headers=hdr("sec-user", XFF))
     ok("로그아웃 쿠키 삭제(HttpOnly·SameSite·Secure 플래그 유지)",

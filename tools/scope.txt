@@ -25,6 +25,9 @@ tools/test_ci_budget.py
 tools/preflight.sh
 tools/test_v212_guards.py
 tools/test_v213_guards.py
+tools/test_v214_guards.py
+tools/_auth214.py
+tools/test_security_atomic180.py   # v4.5.214 서명 세션 쿠키 동기화(X-User→서명 쿠키 헬퍼)
 tools/test_v205_ai_guard.py
 tools/test_v206_home_top.py
 tools/test_v207_distance_guard.py

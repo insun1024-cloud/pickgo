@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.213 (3회 연속 루프 마무리) 최종 영구 가드.
+"""v4.5.214 (3회 연속 루프 마무리) 최종 영구 가드.
 
   ① 같은 역 3쌍(사우 본체↔2번 출구 · 풍무 본체↔1번 출구 · 구래 1↔2번 출구) 0~0.3km
      + 풍무 1번 출구↔사우 2번 출구 1.4~1.8km(3.6km대 아님) · 최소 4,000원 · 총 4,500원
@@ -40,6 +40,8 @@ os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
+import _auth214  # noqa: E402,v4.5.214 X-User→서명 쿠키
+pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 pickrun.app.config.update(TESTING=True)
 
@@ -186,13 +188,13 @@ def static_checks():
        (r_ok.status_code, (r_ok.get_json() or {}).get("blocked")))
 
     # 버전·쿼리
-    ok("18 index.html ?v=45213&b=1&k=213 (CSS 1 · JS 2 · 엣지 캐시 우회 키) · 쿼리 45209 0",
-       html.count("/static/app.v45204.css?v=45213&b=1&k=213") == 1
-       and html.count("/static/app.v45204.js?v=45213&b=1&k=213") == 2 and "45209" not in html
-       and "?v=45213&b=1&k=213" in smoke)
-    ok("19 smoke_test ?v=45213&b=1 · APP_VERSION 4.5.213 (app.py · JS fallback)",
-       "?v=45213&b=1&k=213" in smoke and 'APP_VERSION = "4.5.213"' in appsrc and 'window.APP_VERSION || "4.5.213"' in js
-       and (c.get("/healthz").get_json() or {}).get("version") == "4.5.213")
+    ok("18 index.html ?v=45214&b=1&k=214 (CSS 1 · JS 2 · 엣지 캐시 우회 키) · 쿼리 45209 0",
+       html.count("/static/app.v45204.css?v=45214&b=1&k=214") == 1
+       and html.count("/static/app.v45204.js?v=45214&b=1&k=214") == 2 and "45209" not in html
+       and "?v=45214&b=1&k=214" in smoke)
+    ok("19 smoke_test ?v=45214&b=1 · APP_VERSION 4.5.214 (app.py · JS fallback)",
+       "?v=45214&b=1&k=214" in smoke and 'APP_VERSION = "4.5.214"' in appsrc and 'window.APP_VERSION || "4.5.214"' in js
+       and (c.get("/healthz").get_json() or {}).get("version") == "4.5.214")
 
 
 def start_server():
@@ -227,7 +229,7 @@ def route_places(route):
 
 def boot(pg, base, w=390, h=844):
     pg.set_viewport_size({"width": w, "height": h})
-    pg.goto(base + "/?v=45213&b=1&k=213", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45214&b=1&k=214", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -419,7 +421,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.213 최종 가드 검증 (출구좌표·약 차단·1회 진입·편의점 칩)")
+    print("v4.5.214 최종 가드 검증 (출구좌표·약 차단·1회 진입·편의점 칩)")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         static_checks()
@@ -437,7 +439,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.213 최종 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.214 최종 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1

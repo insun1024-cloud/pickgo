@@ -8,10 +8,10 @@
 
 브라우저마다 pickgo_uid 쿠키로 임시 사용자 구분을 합니다(실제 본인인증 아님, 테스트용).
 """
-
 import base64
 import datetime
 import hashlib
+import hmac
 import html as html_lib
 import json
 import math
@@ -25,44 +25,34 @@ import urllib.parse
 import urllib.request
 import uuid
 import zlib
-from flask import Flask, Response, jsonify, make_response, redirect, render_template, request, send_file
-
+from flask import Flask, Response, g, jsonify, make_response, redirect, render_template, request, send_file
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
-
-APP_VERSION = "4.5.213"
-
-# ══════════════════════════════════════════════════════════════════════════
+APP_VERSION = "4.5.214"
+#
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
 #   서버 상수 · /api/policy · 템플릿 주입(window.PR_POLICY) · 약관(/terms)이 모두 이 파일을 본다.
 #   숫자·문구를 코드에 다시 적지 말고 POLICY[...] 로만 참조하세요(충돌 원천 차단).
-# ══════════════════════════════════════════════════════════════════════════
+#
 POLICY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "policy.json")
 with open(POLICY_PATH, encoding="utf-8") as _policy_fp:
     POLICY = json.load(_policy_fp)
-
 TERMS_VERSION = str(POLICY["terms_version"])
 TERMS_EFFECTIVE_DATE = str(POLICY["terms_effective_date"])
 TERMS_EFFECTIVE_LABEL = str(POLICY["terms_effective_date_label"])
 MAX_ERRAND_PRICE = int(POLICY["max_errand_price"])
-
 # v4.5.204 — 방통위 위치기반서비스사업(LBS) 신고 처리 완료(2026-12-24 13:06 · 전파로 전자민원센터) · config/policy.json 단일 원본
 LBS_REPORT_TEXT = str(POLICY.get("lbs_report_text") or "2026-12-24 신고 완료 (민원 2026-1721000-0464561)")
-
-
 def policy_js_json():
     """템플릿에 주입할 정책 JSON — 스크립트 닫힘(<) 이스케이프."""
     return json.dumps(POLICY, ensure_ascii=False).replace("<", "\\u003c")
-
-
 ANOMALY_EVENTS = []
-
-# ═══════════════════════════════════════════════════════════════════════════
+#
 # v4.5.204 P0 보안 — Sentry 전송 전 마스킹(before_send / before_breadcrumb)
 #   send_default_pii=False 만으로는 예외 메시지·요청 본문·breadcrumb 안에 섞여
 #   들어간 전화번호/상세주소/공동현관 비번/계좌/바코드/토큰을 막지 못합니다.
 #   모든 이벤트가 통과하는 단일 스크러버에서 문자열과 민감 키를 함께 지웁니다.
-# ═══════════════════════════════════════════════════════════════════════════
+#
 SENTRY_REDACTED = "[REDACTED]"
 _SENTRY_SENSITIVE_KEY_RE = re.compile(
     r"(?:phone|tel|mobile|contact|email|account|acct|bank|routing|gate|door|entrance|access|"
@@ -113,8 +103,6 @@ _SENTRY_JSON_KV_RE = re.compile(
     r'(?i)("[^"]*(?:phone|tel|account|acct|gate|door|entrance|access|detail|addr|address|barcode|'
     r'gift|token|secret|password|passwd|pw|cookie|auth|상세|주소|공동현관|비밀번호|비번|계좌|전화|휴대폰|바코드|토큰)[^"]*"\s*:\s*)(?:"[^"]*"|[^,}\]]+)'
 )
-
-
 def _sentry_is_sensitive_key(key):
     try:
         k = str(key or "")
@@ -125,8 +113,6 @@ def _sentry_is_sensitive_key(key):
         return bool(_SENTRY_SENSITIVE_KEY_RE.search(k))
     except Exception:
         return False
-
-
 def _scrub_sentry_string(value):
     """문자열 하나에서 전화번호·계좌·공동현관 비번·동/호수·바코드·토큰을 [REDACTED] 로 지웁니다."""
     try:
@@ -150,8 +136,6 @@ def _scrub_sentry_string(value):
         return s
     except Exception:
         return SENTRY_REDACTED
-
-
 def _scrub_sentry_value(value, key=None, depth=0):
     """Sentry 이벤트/브레드크럼 전체를 재귀 순회하며 민감 키와 민감 문자열을 모두 마스킹."""
     try:
@@ -180,18 +164,12 @@ def _scrub_sentry_value(value, key=None, depth=0):
         return value
     except Exception:
         return SENTRY_REDACTED
-
-
 def _sentry_before_send(event, hint=None):
     """v4.5.204 P0 — Sentry 전송 직전 이벤트(예외 프레임·요청 JSON·extra·breadcrumbs) 전수 마스킹."""
     return _scrub_sentry_value(event)
-
-
 def _sentry_before_breadcrumb(breadcrumb, hint=None):
     """v4.5.204 P0 — breadcrumb 의 message/data/URL 까지 같은 스크러버로 마스킹."""
     return _scrub_sentry_value(breadcrumb)
-
-
 def sentry_anomaly(kind, **detail):
     """v4.5.204 [ARCH-0] 이상치 경보 — price > 상한 · platform_net <= 0 · 자전거래 의심.
 
@@ -216,7 +194,6 @@ def sentry_anomaly(kind, **detail):
         except Exception:
             pass
     return ev
-
 # v4.5.166 무료 오류 감지 — Sentry SDK (Developer 무료 $0)
 #   DSN은 Render 환경변수 SENTRY_DSN으로만 주입합니다. 코드·깃에 값을 하드코딩하지 않습니다.
 #   SENTRY_DSN이 비어 있으면 아무 것도 초기화하지 않아 앱은 이전과 100% 동일하게 동작합니다.
@@ -233,13 +210,10 @@ if SENTRY_DSN:
         SENTRY_ON = True
     except Exception:
         SENTRY_ON = False
-
-
 # v4.5.174 평생 무료 사용자 행동 분석 — Microsoft Clarity ($0)
 #   Project ID는 Render 환경변수 CLARITY_PROJECT_ID로만 주입합니다. 코드·깃에 하드코딩하지 않습니다.
 #   비어 있으면 스크립트를 아예 넣지 않아 앱은 이전과 100% 동일하게 동작합니다.
 CLARITY_PROJECT_ID = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("CLARITY_PROJECT_ID", "").strip())
-
 # v4.5.181 기능 깃발 킬스위치 — 장애 시 Render 환경변수 1개만 켜면 재배포 없이 즉시 안전 차단(기본 전부 켜짐)
 #   PICKRUN_DISABLE_OCR / PICKRUN_DISABLE_GIFTPICK / PICKRUN_DISABLE_MAP_ROUTE = 1·true·on 이면 꺼짐
 PICKRUN_KILL_FLAGS = {
@@ -247,8 +221,6 @@ PICKRUN_KILL_FLAGS = {
     "giftpick": "PICKRUN_DISABLE_GIFTPICK",
     "map_route": "PICKRUN_DISABLE_MAP_ROUTE",
 }
-
-
 def feature_flags():
     """v4.5.181 기능 깃발 — 기본 전부 켜짐. 환경변수가 켜져 있으면 해당 기능만 끔(나머지는 무중단)."""
     out = {}
@@ -256,30 +228,24 @@ def feature_flags():
         off = str(os.environ.get(env_name) or "").strip().lower() in ("1", "true", "yes", "on")
         out[key] = not off
     return out
-
 app = Flask(__name__)
-
 # v4.5.23 세션·요청 잠금 — 쿠키는 스크립트에서 읽지 못하게(HttpOnly), 다른 사이트 전송은 Lax만.
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     MAX_CONTENT_LENGTH=8 * 1024 * 1024,  # 사진 base64 본문 상한(2MB 원본의 4/3 + 여유)
 )
-
-
-# ════════════════════════════════════════════════════════════════════════
+#
 # v4.5.181 — 원자적 안정화 & $0 7중 보안 (서버)
 #   ① 요청 폭주 제한(Rate Limit) ② IDOR 권한 검증 ③ 보안 헤더 5종
 #   ④ 쿠키 HttpOnly·Secure·SameSite ⑤ 파라미터 바인딩·업로드 검증
 #   ⑥ 비밀값·스택 비노출 ⑦ 멱등성 키·원자적 조건 UPDATE·상태 머신 잠금
-# ════════════════════════════════════════════════════════════════════════
+#
 try:
     from werkzeug.middleware.proxy_fix import ProxyFix as _ProxyFix180
     app.wsgi_app = _ProxyFix180(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 except Exception:
     pass
-
-
 def _is_https180():
     """HTTPS 여부 — Render·Cloudflare 프록시(X-Forwarded-Proto)까지 인정합니다."""
     try:
@@ -289,8 +255,6 @@ def _is_https180():
         return xfp == "https"
     except Exception:
         return False
-
-
 CALL_STATUS_FLOW180 = {
     "open": ("reserved", "active", "canceled"),
     "reserved": ("active", "open", "canceled"),
@@ -299,12 +263,8 @@ CALL_STATUS_FLOW180 = {
     "canceled": (),
 }
 CALL_STEP_LABEL180 = {0: "매칭", 1: "픽업", 2: "이동", 3: "완료"}
-
-
 def call_transition_allowed(frm, to):
     return to in CALL_STATUS_FLOW180.get(str(frm or ""), ())
-
-
 def compute_call_totals(price, flash=0, urgent=0, coupon_saved=0):
     """v4.5.204 단일 계산 — 요청자 총액 == 픽러너 실수령 + 플랫폼 몫 (1원 오차 0).
 
@@ -346,12 +306,9 @@ def compute_call_totals(price, flash=0, urgent=0, coupon_saved=0):
         "flash_platform": (FLASH_PLATFORM_SHARE if flash else 0),
         "closed": (total == net + platform_gross),
     }
-
-
-# ── Rate Limit (메모리 슬라이딩 윈도우 · 외부 서비스 $0) ───────────────────
+#  Rate Limit (메모리 슬라이딩 윈도우 · 외부 서비스 $0)
 import threading as _threading180
 from collections import deque as _deque180
-
 _RL_LOCK180 = _threading180.Lock()
 _RL_HITS180 = {}
 _RL_RULES180 = (
@@ -365,16 +322,12 @@ _RL_RULES180 = (
 )
 _RL_GENERAL180 = ("/api/", 1500, 60)
 _RL_OFF180 = (os.environ.get("PICKRUN_RATE_LIMIT", "on").strip().lower() in ("0", "off", "false", "no"))
-
-
 def _rl_client_ip180():
     try:
         xff = str(request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
         return xff or (request.remote_addr or "0.0.0.0")
     except Exception:
         return "0.0.0.0"
-
-
 def _rl_hit180(bucket, limit, window):
     now = time.time()
     key = (bucket, _rl_client_ip180())
@@ -393,8 +346,6 @@ def _rl_hit180(bucket, limit, window):
             for k in list(_RL_HITS180.keys())[:1000]:
                 _RL_HITS180.pop(k, None)
         return True, 0
-
-
 @app.before_request
 def _rate_limit180():
     if _RL_OFF180:
@@ -421,8 +372,6 @@ def _rate_limit180():
     except Exception:
         return None
     return None
-
-
 @app.errorhandler(500)
 def _err500_180(e):
     """에러 스택·비밀값·개인정보 노출 0건 — /api 는 JSON 하나로만 답합니다."""
@@ -432,8 +381,6 @@ def _err500_180(e):
         return r
     return Response("<h1>잠시 오류가 났어요</h1><p>잠시 뒤 다시 시도해 주세요.</p>",
                     status=500, mimetype="text/html; charset=utf-8")
-
-
 @app.errorhandler(Exception)
 def _err_any_180(e):
     """처리되지 않은 예외도 스택 트레이스 없이 안전한 문구로만 응답합니다."""
@@ -458,8 +405,6 @@ def _err_any_180(e):
         return r
     return Response("<h1>잠시 오류가 났어요</h1><p>잠시 뒤 다시 시도해 주세요.</p>",
                     status=500, mimetype="text/html; charset=utf-8")
-
-
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", BASE_DIR)
 try:
@@ -469,16 +414,13 @@ except OSError:
 DB_PATH = os.path.join(DATA_DIR, "pickgo.db")
 PHOTO_DIR = os.path.join(BASE_DIR, "static", "uploads")
 TERMS_PATH = os.environ.get("TERMS_PATH", os.path.join(BASE_DIR, "terms.md"))
-
-# ── v4.5.204 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM) ──────────
+#  v4.5.204 법무 4종 — 공동현관 비밀번호 DB 암호화 저장(AES-256-GCM)
 #   · 키: Render 환경변수 PICKRUN_GATE_KEY(권장 · DB와 다른 곳에 보관)가 있으면 sha256(키),
 #         없으면 DATA_DIR/.gate_key 파일(0600)에 무작위 32바이트를 만들어 씁니다.
 #   · 저장 형식: "enc:v1:<urlsafe-b64(nonce12 + ciphertext)>" · 빈 값은 그대로 빈 문자열.
 #   · 도어픽 완료 즉시 access_info 행 전체 삭제(기존 v4.5.14 동작 유지).
 _GATE_KEY_CACHE = None
 _GATE_ENC_PREFIX = "enc:v1:"
-
-
 def _gate_key183():
     global _GATE_KEY_CACHE
     if _GATE_KEY_CACHE:
@@ -501,8 +443,6 @@ def _gate_key183():
     except OSError:
         _GATE_KEY_CACHE = hashlib.sha256(("pickrun-gate-" + str(DATA_DIR)).encode("utf-8")).digest()
     return _GATE_KEY_CACHE
-
-
 def gate_enc183(code):
     """공동현관 비밀번호 → enc:v1:... (실패 시에도 평문을 남기지 않도록 빈 값 처리)."""
     v = str(code or "")
@@ -515,8 +455,6 @@ def gate_enc183(code):
         return _GATE_ENC_PREFIX + base64.urlsafe_b64encode(nonce + ct).decode("ascii")
     except Exception:
         return ""
-
-
 def gate_dec183(stored):
     """저장된 공동현관 비밀번호 복호화 — 옛 평문 행은 그대로 돌려줍니다."""
     s = str(stored or "")
@@ -530,7 +468,6 @@ def gate_dec183(stored):
         return AESGCM(_gate_key183()).decrypt(raw[:12], raw[12:], None).decode("utf-8")
     except Exception:
         return ""
-
 # v4.5.82 0원 무제한 한글 OCR(Tesseract.js) 자산 — 확장자 .js 금지 규칙 때문에 .dat로 두고 라우트로 JS 타입 서빙
 OCR_ASSET_DIR = os.path.join(BASE_DIR, "ocr_assets")
 # v4.5.94 스토어 심사용 테스트 계정 — 닉네임 + 생년월일(8자리) 로그인 (요청자 1 · 픽러너 1)
@@ -540,7 +477,6 @@ REVIEW_ACCOUNTS = {
     "runner": ("u_review_runner", "픽런심사러너", "19900102"),
 }
 REVIEW_UIDS = {v[0] for v in REVIEW_ACCOUNTS.values()}
-
 # v4.5.94 사용자 신고 사유 — 픽 상세·채팅 공용
 REPORT_REASONS = (
     "욕설·비하",
@@ -551,15 +487,13 @@ REPORT_REASONS = (
     "허위 정보",
     "기타",
 )
-
-# ── v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY) ──
+#  v4.5.35 실제 카카오맵(JS SDK) — Render 환경변수 KAKAO_MAP_KEY(=KAKAO_JS_KEY)
 # 카카오 디벨로퍼스에서 발급한 JavaScript 키를 쓰고, 도메인(https://pickrun.kr)을
 # 플랫폼에 등록해야 지도가 뜹니다. 키가 없으면 브라우저가 OSM(Leaflet) 지도로,
 # 그것도 안 되면 앱 내장 벡터 지도로 안전하게 내려갑니다(앱은 그대로 동작).
 KAKAO_MAP_KEY = (os.environ.get("KAKAO_MAP_KEY") or os.environ.get("KAKAO_JS_KEY") or "").strip()
 KAKAO_MAP_SDK = "https://dapi.kakao.com/v2/maps/sdk.js"
-
-# ── v4.5.34 Gemini 2.5 Flash 실연동 (AI 도우미 · AI 크기·무게 확인) ─────────
+#  v4.5.34 Gemini 2.5 Flash 실연동 (AI 도우미 · AI 크기·무게 확인)
 # Render에 등록된 GEMINI_API_KEY 환경변수를 그대로 씁니다. 추가 pip 패키지 없이
 # 표준 라이브러리(urllib.request)로 REST를 호출해 의존성 충돌을 만들지 않습니다.
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -625,7 +559,7 @@ AI_SIZE_SYSTEM = (
     "각 값은 45자 이내, 물건값·가격·품질·추천은 절대 말하지 않는다. 확실하지 않으면"
     " '사진만으로는 어려워요 · 요청자에게 한 번 더 확인'처럼 솔직하게 쓴다."
 )
-# ── v4.5.34 포트원(PortOne) V2 결제 — 키가 없으면 기존 안전 모의 결제 ────────
+#  v4.5.34 포트원(PortOne) V2 결제 — 키가 없으면 기존 안전 모의 결제
 # PORTONE_STORE_ID·PORTONE_CHANNEL_KEY(브라우저 공개값)와 PORTONE_API_SECRET(서버 전용)이
 # 모두 있으면 실제 결제창을 부르고 서버에서 결제 내역을 다시 확인합니다.
 PORTONE_STORE_ID = os.environ.get("PORTONE_STORE_ID", "").strip()
@@ -634,8 +568,7 @@ PORTONE_API_SECRET = os.environ.get("PORTONE_API_SECRET", "").strip()
 PORTONE_API_BASE = "https://api.portone.io"
 PORTONE_TIMEOUT_SEC = 10
 PORTONE_MAX_AMOUNT = 1000000
-
-# ── v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료 ─────────────────
+#  v4.5.27 실시간 GPS 서버 공유 · 안심 링크 자동 만료
 # 픽러너 위치는 진행 중(active)인 픽에만, 배정된 픽러너만 올릴 수 있습니다.
 RUNNER_LOC_MIN_SEC = 5           # 같은 픽러너 위치 최소 전송 간격(초)
 RUNNER_LOC_MIN_M = 25            # 최소 이동 거리(m) — 이보다 덜 움직이면 다시 보내지 않음
@@ -646,8 +579,7 @@ TRACK_LINK_DONE_GRACE_SEC = 30 * 60  # 완료 후 30분이면 자동 만료
 SAFE_LINK_DONE_GRACE_SEC = 3600  # 픽 완료 후 1시간 유예 뒤 자동 만료
 RUNNER_LOC_MAX_LAT = 90.0
 RUNNER_LOC_MAX_LNG = 180.0
-
-# ── v4.5.18 단골 픽러너 3분 우선 알림 · 내가 가는 길 공개(오늘만) ──────────
+#  v4.5.18 단골 픽러너 3분 우선 알림 · 내가 가는 길 공개(오늘만)
 # 찜한 단골 픽러너가 있으면 새 픽을 올린 직후 3분 동안 단골에게 먼저 알립니다.
 FAV_FIRST_SEC = 180
 # 픽러너가 오늘만 동네 단위로 공개하는 역제안 코스 — 상세 주소는 절대 담지 않습니다.
@@ -664,12 +596,10 @@ AREA_BY_PLACE = (
     ("당하", "당하동"), ("원당", "원당동"), ("불로", "불로동"), ("검단", "검단동"),
     ("완정", "완정동"), ("김포", "김포"), ("서해", "서해구"),
 )
-
-# ── v4.5.17 비·눈 오는 날 선택 팁 ─────────────────────────────
+#  v4.5.17 비·눈 오는 날 선택 팁
 # 정식 기상청 API 연동 전: `비·눈 젖음 방지` 체크·우천 모드에서만 1줄 추천 바를 띄우고,
 # +500원·+1,000원은 강제 할증이 아니라 맡기는 분이 1탭으로 고르는 자율 팁입니다(11% 동일).
-
-# ── v4.5.16 픽런페이(PickPay) · 번개픽 · 현장 UX ─────────────────────
+#  v4.5.16 픽런페이(PickPay) · 번개픽 · 현장 UX
 # 결제 브랜드: 픽런(P + →) 2색 SVG 배지 + 절제된 네이비·블랙 + 앰버골드.
 # 충전 강제 없음 · 1회 계좌/카드 연결 후 바로 결제 · 연결 없이도 간편결제 6종.
 PAY_BRAND = "픽런페이"
@@ -702,7 +632,6 @@ CONTACT_MODE_HINTS = {
     CONTACT_QUIET_DOOR: "벨·전화·채팅 요청 없이 문 앞에 두고 사진 1장만 남겨요",
     CONTACT_050_ON_FALLBACK: "픽 진행 중에만 한시적으로 안심번호 연결 · 완료 즉시 자동 만료",
 }
-
 # v4.5.23 업로드 잠금 — 허용 확장자·용량·파일 시그니처(매직바이트)까지 서버가 확인합니다.
 ALLOWED_IMAGE_EXT = ("png", "jpg", "jpeg", "webp", "gif")
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
@@ -714,8 +643,7 @@ IMAGE_SIGNATURES = (
 )
 # 배송·전달 면책 1줄 — 결제 동의란과 안심 링크에만 조용히 둡니다(첫 화면 노출 금지).
 HANDOFF_DISCLAIMER = "픽러너는 겉면 상태만 확인해 전달하며, 개봉·내부 물품 확인은 하지 않습니다."
-
-# ── v4.5.14 요금·수수료 최종 확정 ─────────────────────────────
+#  v4.5.14 요금·수수료 최종 확정
 # 픽러너 중개수수료 11%(실수령 89%) · 요청자 안심이용료 500원 고정
 # 가벼운 일반 픽 최소 심부름비 3,400원 단일 기준 (거리로 강제 인상하지 않음)
 # v4.5.204 [ARCH-0] 요금 상수는 전부 config/policy.json 단일 원본에서 읽습니다.
@@ -772,8 +700,7 @@ HIGH_VALUE_LIMIT = int(POLICY["max_item_value"])
 OPEN_EXPIRE_SEC = 15 * 60
 # v4.5.106 — 단일 기준: 30만 원 초과 고가품·현금·귀금속·신분증·의약품·주류·담배 등은 운반 불가
 HIGH_VALUE_KEYWORDS = ("현금", "귀금속", "금괴", "골드바", "명품시계", "다이아몬드", "다이아", "수표", "신분증", "체크카드", "통장", "OTP", "otp", "보안카드", "던지기")
-
-# ── v4.5.14 사업자등록증 실제 정보 (2026-12-08 스쿨님 전달) ──────────────
+#  v4.5.14 사업자등록증 실제 정보 (2026-12-08 스쿨님 전달)
 BUSINESS_INFO = {
     "shop": "픽런",
     "brand": "픽런(PickRun)",
@@ -789,14 +716,11 @@ BUSINESS_INFO = {
     "email": "pickrun.kr@gmail.com",
     "ecommerce_no": "신고 예정 (2027년 1월 접수 예정)",
 }
-
 # 대면 전달에서 상대가 응답하지 않을 때 [도착 호출] 후 기다리는 시간(초).
 ARRIVAL_WAIT_SEC = 5 * 60
-
 # 진행 중인 픽·코스가 있으면 새 픽을 잡거나 코스에 담을 수 없습니다. (정시 도착 보호)
 COURSE_LOCK_MESSAGE = "진행 중인 코스를 마친 뒤 새로 담을 수 있어요 — 정시 도착 보호"
 COURSE_MAX = 3
-
 # v4.5.57 C1 — 픽러너가 고른 이동수단 코드(앱 원본)와 한국어 라벨. 서버는 원본을 저장만 합니다.
 TRANSIT_CODES = ("walk", "bike", "kick", "transit", "car", "moto")
 TRANSIT_LABELS = {"walk": "도보", "bike": "자전거", "kick": "킥보드", "transit": "대중교통", "car": "차량", "moto": "오토바이"}
@@ -807,8 +731,7 @@ TRUCK_BLOCK_MSG = ("자가용 화물차(트럭·밴)의 유상 운송은 화물�
                    "승용차만 차량 픽러너로 이용할 수 있어요.")
 TRUCK_KINDS = ("truck", "van", "화물차", "트럭", "밴")
 RUNNER_ACCEPT_WARN = ("물건을 전달하지 않거나 임의로 처분하면 형법상 횡령·사기 혐의로 수사기관에 실명·위치·사진 기록이 제공될 수 있어요.")
-
-# ── v4.5.8 물건값 수금·대납 원천 차단 ──────────────────────────
+#  v4.5.8 물건값 수금·대납 원천 차단
 # 픽런은 운송 심부름만 중개합니다. 물건값을 받아 오거나 대신 결제하는 요청은
 # 등록 단계에서 막고, 어떤 경우에도 현장 수금을 허용하지 않습니다.
 PAY_COLLECT_KEYWORDS = (
@@ -820,11 +743,10 @@ PAY_COLLECT_MESSAGE = (
     "물건값 수금·대납은 요청할 수 없어요. 픽런은 운송 심부름만 중개합니다 — "
     "물건값은 미리 정산한 뒤, 현장 수금·입금 대기 없이 등록해 주세요."
 )
-
-# ── v4.5.21 목적 외·직거래 유도 1차 자동 차단 (비용 0원 규칙 필터) ────────
+#  v4.5.21 목적 외·직거래 유도 1차 자동 차단 (비용 0원 규칙 필터)
 # AI 레이더(2단계) 전에, 누구나 같은 기준으로 막히는 1차 가드입니다.
 # 전화번호·카톡/SNS 아이디·계좌번호·알바/광고·금지 품목을 등록 전에 걸러 냅니다.
-# ── v4.5.204 AI 가능픽 520건 P0 — 금지 품목 44단어 보강(단일 상수) ────────────
+#  v4.5.204 AI 가능픽 520건 P0 — 금지 품목 44단어 보강(단일 상수)
 PURPOSE_GUARD_BANNED_EXTRA = (
     "참이슬", "처음처럼", "카스", "테라", "하이트", "클라우드", "전통주", "담뱃갑",
     "전담", "릴 하이브리드", "릴", "아이코스", "연초", "게보린", "탁센", "대마초",
@@ -887,8 +809,6 @@ PURPOSE_GUARD_MESSAGE = (
     "전화번호·카톡/SNS 아이디·계좌번호·알바/광고·담배/주류/의약품처럼 픽런 밖에서 거래하려는 내용은 "
     "등록할 수 없어요. 픽런은 앱 안에서만 진행하는 운송 심부름만 중개합니다."
 )
-
-
 def _purpose_word_hit(w, blob, low):
     """단어 하나가 본문에 걸리는지(1글자 금지어는 낱말 경계 · 카스·테라 예외 낱말 보호)."""
     if w in PURPOSE_GUARD_WORD_EXCEPT:
@@ -896,8 +816,6 @@ def _purpose_word_hit(w, blob, low):
     if len(w) == 1:
         return bool(re.search(r"(^|[^가-힣A-Za-z0-9])" + re.escape(w) + r"($|[^가-힣A-Za-z0-9])", blob))
     return (w in blob) or (w.replace(" ", "") in low)
-
-
 def _looks_like_account(blob):
     """계좌번호처럼 보이는 10자리 이상 숫자 덩어리인지 (날짜·코드번호는 제외)."""
     if PURPOSE_GUARD_ACCOUNT_BANK_RE.search(blob):
@@ -912,13 +830,9 @@ def _looks_like_account(blob):
             continue
         return True
     return False
-
-
 def _banned_blob(texts):
     """금지 품목 검사용 본문 — 정상 낱말 예외(_VOICE_BANNED_EXCEPT_RE)를 지운 사본."""
     return _VOICE_BANNED_EXCEPT_RE.sub(" ", " ".join(str(t or "") for t in texts))
-
-
 def purpose_guard_hits(*texts):
     """목적 외·직거래 유도 표현과 금지 품목을 찾습니다. (맞은 항목 이름 목록)"""
     blob = " ".join(str(t or "") for t in texts)
@@ -939,8 +853,6 @@ def purpose_guard_hits(*texts):
     if _looks_like_account(blob) and "계좌번호" not in hits:
         hits.append("계좌번호")
     return hits
-
-
 def ai_banned_item_hits(*texts):
     """v4.5.205 P0 — 금지 품목 단일 SSOT. 등록 1차 가드·AI 상담 3곳·음성·OCR 파서가 모두 이 함수만 씁니다."""
     b_blob = _banned_blob(texts)
@@ -957,9 +869,7 @@ def ai_banned_item_hits(*texts):
     if "처방전" not in hits and PURPOSE_GUARD_PRESCRIPTION_RE.search(" ".join(str(t or "") for t in texts)):
         hits.append("처방전")
     return hits
-
-
-# ── v4.5.11 오후 7시(19:00) 이후 비대면 도어픽 기본 · 차량 수평 운반 ──
+#  v4.5.11 오후 7시(19:00) 이후 비대면 도어픽 기본 · 차량 수평 운반
 # 어두운 시간엔 문 앞 비대면(도어픽)을 기본으로 권장합니다. 사용자는 언제든 바꿀 수 있어요.
 DOORPICK_DEFAULT_HOUR = 19
 DOORPICK_DEFAULT_NOTE = "오후 7시 이후엔 안전한 비대면 도어픽을 기본으로 권장해요"
@@ -986,8 +896,6 @@ FAST_WALK_OVER_MESSAGE = "500m 초과 번개픽은 자전거·오토바이·차�
 FAST_TARGET_DEFAULT_MIN = 15
 FAST_TARGET_CHOICES = (10, 15, 20, 30)
 FAST_TRANSIT_FACTOR = {"walk": 1.0, "transit": 0.78, "car": 0.34, "moto": 0.40, "bike": 0.52, "kick": 0.44}
-
-
 def fast_pick_target(row):
     """번개픽 여부와 목표 도착 시간(분). 목표 미입력 번개픽은 기본 15분."""
     try:
@@ -1003,8 +911,6 @@ def fast_pick_target(row):
     if target <= 0:
         target = FAST_TARGET_DEFAULT_MIN
     return True, target
-
-
 def fast_pick_block(row, transit, pickup_m=0.0, mode_eta_min=0, eta_min=0):
     """번개픽 500m·목표 시간 가드 — 막히면 (blocked_code, 안내문)을 돌려줍니다.
 
@@ -1133,7 +1039,7 @@ def pay_collect_hits(*texts):
     return [k for k in PAY_COLLECT_KEYWORDS if k in blob or k.replace(" ", "") in compact]
 
 
-# ── v4.5.78 신뢰 점수 (엄격 점수제 · 4단계 색상) ──────────────────────────
+#  v4.5.78 신뢰 점수 (엄격 점수제 · 4단계 색상)
 # v4.5.82 신규 가입자는 50.0점에서 시작 — 채워 가는 재미와 저신뢰 필터링을 강화합니다.
 #   0~2회 정상 #10B981 · 3~4회 주의 #F97316 · 5회 경고 #EC4899 · 5회 초과 위험 #EF4444 · 95점 이상 우수 픽러너
 BATTERY_BASE = 50.0
@@ -1201,7 +1107,7 @@ def review_points(stars):
     return PENALTY_POINTS.get(s, -0.5)
 
 
-# ── v4.5.8 최소 심부름비 가드 · 추천 심부름비 ────────────────────
+#  v4.5.8 최소 심부름비 가드 · 추천 심부름비
 # 무게(직접 입력 kg)·대형/2인 운반·이동 거리에 따라 최소 금액이 올라갑니다.
 def distance_fee_for(distance_m):
     """v4.5.59 거리 구간 기본요금(기본+거리할증, 안심이용료 제외).
@@ -1345,7 +1251,7 @@ def min_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0, people
     return fee
 
 
-# ── v4.5.11 AI 크기·무게 확인 — 물건·무게·포장·수평 운반·필요 인원·거리만 분석 ──────
+#  v4.5.11 AI 크기·무게 확인 — 물건·무게·포장·수평 운반·필요 인원·거리만 분석
 # 가격·가치·상품 품질·추천 여부는 어떤 경우에도 답하지 않습니다(질문 즉시 차단).
 AI_SCOPE_NOTICE = "AI 안내는 참고용이며, 최종 수락 전 사진과 크기를 꼭 확인하세요"
 AI_REFUSE_MESSAGE = (
@@ -1932,7 +1838,7 @@ def recommended_fee_for(weight_kg=0, large_item=0, two_person=0, distance_band=0
     base = int((base + 99) // 100 * 100)
     return max(min_fee, base)
 
-# ── 정식 출시용 외부 연동 준비 틀 ─────────────────────────────
+#  정식 출시용 외부 연동 준비 틀
 # 지금은 키가 없으면 자동으로 체험(데모) 모드로 동작합니다. 실제 결제·인증·지도·050이
 # 일어나는 것처럼 보이게 하지 않습니다. 키를 넣으면 해당 기능의 실제 연결 지점만 켜집니다.
 # 자세한 발급·연결 순서는 README.md의 "정식 출시 연동 준비"를 보세요.
@@ -1961,11 +1867,11 @@ def integration_status():
     return out
 
 
-# ══════════════════════════════════════════════════════════════════════
+#
 # v4.5.34 Gemini 2.5 Flash 실연동 — AI 도우미(정책 안내) · AI 크기·무게 확인
 #   · 표준 라이브러리(urllib)만 사용해 Render의 기존 패키지와 충돌하지 않습니다.
 #   · 키가 없거나 API 오류·일일 한도 초과면 기존 규칙 기반 답변으로 안전하게 fallback.
-# ══════════════════════════════════════════════════════════════════════
+#
 
 
 def _kst_day(now=None):
@@ -2200,7 +2106,7 @@ def ai_help_answer(question):
     return text.strip()[:700] if text else None
 
 
-# ── v4.5.41 AI 일상 대화 — 상담원 멘트 대신 사람처럼 1~2줄 ──────────────
+#  v4.5.41 AI 일상 대화 — 상담원 멘트 대신 사람처럼 1~2줄
 #  "밥 먹었나" 같은 가벼운 말에 딱딱한 안내문을 보내면 앱이 로봇처럼 느껴집니다.
 #  심부름과 무관한 짧은 인사·안부는 Gemini를 부르지 않고도 친근하게 받아 주고,
 #  실행 버튼([픽 올리기])도 띄우지 않습니다.
@@ -2248,7 +2154,7 @@ def ai_chit_chat_reply(question):
             "보낼 물건이나 가실 길 있으시면 말만 해 주세요 — 픽러너가 바로 잡아 드려요.")
 
 
-# ── v4.5.40 AI 답변 아래 바로 실행 버튼 ───────────────────────────────
+#  v4.5.40 AI 답변 아래 바로 실행 버튼
 #  답변은 글에서 끝나지 않고, 그 자리에서 [케이크 픽 올리기 ›] · [내 가는 길 픽 보기 ›]로 이어집니다.
 AI_SEND_RE = re.compile(r"(보내|전달|심부름|맡기|올리|배달|가져다|수거|띄워)")
 AI_ROUTE_RE = re.compile(r"(가는 ?길|내 ?길|동선|경로|출근|퇴근|지나가는|거쳐)")
@@ -2276,7 +2182,7 @@ def ai_help_actions(question):
     return [new_pick, my_route]
 
 
-# ── v4.5.85 0원·무제한 픽런 자체 규칙 엔진 ─────────────────────────────
+#  v4.5.85 0원·무제한 픽런 자체 규칙 엔진
 #  Gemini 402/429·키 없음·한도 초과와 무관하게 수만 명이 동시에 써도 끊기지 않는 로컬 FAQ.
 #  각 항목: (주제, 키워드 튜플, 답변). 질문에 더 많은·더 긴 키워드가 걸린 항목이 이깁니다.
 AI_RULE_TOPICS = (
@@ -3115,7 +3021,7 @@ for _fp, _fm, _fa in zip(FIXED_TEST_PICKS, (210, 270, 850, 1800, 3400), (35, 205
 # v4.5.59 예시 픽 좌표 — 목록·지도 핀이 같은 배열 하나를 쓰도록 서버가 좌표를 함께 내려 줍니다.
 SEED_GEO = {s["id"]: s["geo"] for s in SEED_CALLS if s.get("geo")}
 SEED_GEO.update({p["id"]: p["geo"] for p in FIXED_TEST_PICKS if p.get("geo")})
-# ── 첫 화면 소셜 프루프: 방금 완료된 동네 픽 1줄 (시드 예시) ──
+#  첫 화면 소셜 프루프: 방금 완료된 동네 픽 1줄 (시드 예시)
 RECENT_DONE = [
     {"from_loc": "풍무동 동네 빵집", "to_loc": "풍무푸르지오 102동",
      "item": "생크림 케이크 포장", "price": 5500, "minutes_ago": 3},
@@ -3126,7 +3032,7 @@ RECENT_DONE = [
 ]
 
 
-# ── 내 활동 데모 데이터 (무료 테스트 버전 · 실제 정산·출금과 연결되지 않음) ──
+#  내 활동 데모 데이터 (무료 테스트 버전 · 실제 정산·출금과 연결되지 않음)
 # 내 픽러너 활동 = 완료된 픽업 기록. (날짜, 픽업, 도착, 물건, 심부름비)
 DEMO_PICKS = [
     ("12.06", "구래동 세탁소", "구래동 한강센트럴블루힐", "겨울 이불 픽업", 9000),
@@ -3510,7 +3416,7 @@ def get_db():
         )
         """
     )
-    # ── v4.5.14 현장 정보·단골·바운더리·안심링크·초대·카드 ──────────
+    #  v4.5.14 현장 정보·단골·바운더리·안심링크·초대·카드
     # 공동현관 비번·방문차량 번호판은 calls에 두지 않고 이 표에만 두었다가
     # 도어픽 완료(step 3) 즉시 DELETE 합니다. (개인정보처리방침 명문)
     conn.execute(
@@ -3753,7 +3659,7 @@ def get_db():
         )
         """
     )
-    # ── v4.5.53 거래 코어 ──────────────────────────────────────────────
+    #  v4.5.53 거래 코어
     # 상태 이벤트 로그: 배정·출발·도착·전달·취소를 서버 시각으로 남깁니다.
     # 채팅 탭을 없앤 만큼 '무슨 일이 있었는지'를 이용 확인증 하나로 설명합니다.
     conn.execute(
@@ -4259,10 +4165,79 @@ def mask_contacts(text):
     return text, masked
 
 
+#  v4.5.214 P0 보안 — HMAC-SHA256 서명 세션 토큰 · X-User 헤더/기본 owner 제거
+_SESSION_KEY_CACHE = None
+
+
+def _session_secret214():
+    global _SESSION_KEY_CACHE
+    if _SESSION_KEY_CACHE:
+        return _SESSION_KEY_CACHE
+    envk = (os.environ.get("PICKGO_SESSION_SECRET") or os.environ.get("SECRET_KEY") or "").strip()
+    if envk:
+        _SESSION_KEY_CACHE = envk.encode("utf-8")
+        return _SESSION_KEY_CACHE
+    kp = os.path.join(DATA_DIR, ".session_key")
+    try:
+        if not os.path.exists(kp):
+            with open(kp, "w", encoding="utf-8") as f:
+                f.write(uuid.uuid4().hex + uuid.uuid4().hex)
+            try:
+                os.chmod(kp, 0o600)
+            except OSError:
+                pass
+        _SESSION_KEY_CACHE = open(kp, encoding="utf-8").read().strip().encode("utf-8")
+    except OSError:
+        pass
+    if not _SESSION_KEY_CACHE:
+        _SESSION_KEY_CACHE = os.urandom(32)  # 파일 쓰기 실패 시에도 예측 불가(프로세스 1회용 키)
+    return _SESSION_KEY_CACHE
+
+
+def _sign_uid214(uid):
+    uid = str(uid or "").strip()[:40]
+    return uid + "." + hmac.new(_session_secret214(), uid.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _verify_uid214(token):
+    tok = str(token or "").strip()
+    if "." not in tok:
+        return ""
+    uid, sig = tok.rsplit(".", 1)
+    if not uid or len(uid) > 40 or len(sig) != 64:
+        return ""
+    if not hmac.compare_digest(sig, hmac.new(_session_secret214(), uid.encode("utf-8"), hashlib.sha256).hexdigest()):
+        return ""
+    return uid
+
+
+def _set_session_cookie214(resp, uid):
+    resp.set_cookie("pickgo_uid", _sign_uid214(uid), max_age=60 * 60 * 24 * 365,
+                    httponly=True, samesite="Lax", secure=_is_https180(), path="/")
+    return resp
+
+
+@app.before_request
+def _session_guest214():
+    """v4.5.214 — 서명 쿠키가 없거나 위조면 새 익명 게스트(서명 쿠키)로 처리. 공용 ""·owner 신원 금지."""
+    g._pr_uid214 = ""
+    g._pr_new214 = ""
+    p = request.path or ""
+    if p.startswith("/static/") or p in ("/healthz", "/sw.js", "/favicon.ico", "/robots.txt", "/manifest.json"):
+        return None
+    uid = _verify_uid214(request.cookies.get("pickgo_uid"))
+    if uid:
+        g._pr_uid214 = uid
+    else:
+        g._pr_uid214 = g._pr_new214 = "u_" + uuid.uuid4().hex[:12]
+    return None
+
+
 def current_uid():
-    """테스트용 임시 사용자 ID. 실제 로그인·본인인증을 대신하지 않습니다."""
-    uid = (request.headers.get("X-User") or request.cookies.get("pickgo_uid") or "owner").strip()
-    return uid[:40] or "owner"
+    """v4.5.214 — 서버 서명 세션 토큰만 신원으로 인정(X-User 헤더·비서명 쿠키·기본 owner 제거)."""
+    if getattr(g, "_pr_uid214", None) is None:
+        g._pr_uid214 = _verify_uid214(request.cookies.get("pickgo_uid"))
+    return g._pr_uid214
 
 
 def is_face_mode(mode):
@@ -4270,7 +4245,7 @@ def is_face_mode(mode):
     return "직접 대면" in str(mode or "")
 
 
-# ── v4.5.18 조용한 반응 카운터 (조회수 · 채팅수 · 같은 길) ──────────────
+#  v4.5.18 조용한 반응 카운터 (조회수 · 채팅수 · 같은 길)
 def _seed_views(call_id):
     """새로 깔린 예시 픽이 0으로 보이지 않도록 id 기반 고정 조회수만 더합니다."""
     try:
@@ -4795,15 +4770,6 @@ def index():
     resp = make_response(_html)
     resp.headers["ETag"] = _etag
     resp.headers["Cache-Control"] = "no-cache, must-revalidate"
-    if not request.cookies.get("pickgo_uid"):
-        resp.set_cookie(
-            "pickgo_uid",
-            "u_" + uuid.uuid4().hex[:12],
-            max_age=60 * 60 * 24 * 365,
-            httponly=True,          # v4.5.23 스크립트에서 읽지 못하게
-            samesite="Lax",         # 다른 사이트 발 요청에는 쿠키를 보내지 않음
-            secure=_is_https180(),  # v4.5.181 — HTTPS(프록시 X-Forwarded-Proto 포함)에서만 전송
-        )
     return resp
 
 
@@ -4832,6 +4798,14 @@ def _lock_response(resp):
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     resp.headers.setdefault("Content-Security-Policy", _CSP180)
+    # v4.5.214 H5·H10 — 하드닝 헤더 3종 + 개인화 API 캐시 금지 + 서명 게스트 세션 발급
+    resp.headers.setdefault("Permissions-Policy", "geolocation=(self), camera=(), microphone=(), payment=(self)")
+    resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    resp.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    if request.path == "/api/mypickgo":
+        resp.headers["Cache-Control"] = "no-store"
+    if getattr(g, "_pr_new214", "") and not getattr(g, "_pr_skip214", False):
+        _set_session_cookie214(resp, g._pr_new214)
     if _is_https180():
         resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     # v4.5.39 폰트는 주소에 버전(?v=4539)이 붙으므로 1년 캐시 — 두 번째 화면부터 0ms로 뜹니다.
@@ -4894,7 +4868,7 @@ def api_flags():
     return resp
 
 
-# ── v4.5.92 역지오코딩 — GPS 좌표 → 실제 동·지번/도로명 주소 (서버) ──────────
+#  v4.5.92 역지오코딩 — GPS 좌표 → 실제 동·지번/도로명 주소 (서버)
 _REV_GEO_CACHE = {}
 _REV_GEO_TTL = 300
 
@@ -5106,7 +5080,7 @@ def api_reverse_geocode():
 
 
 
-# ── v4.5.142 장소·상호명 키워드 검색 — 기존 카카오 REST 키(KAKAO_REST_API_KEY)만 사용, 추가 비용 0 ──
+#  v4.5.142 장소·상호명 키워드 검색 — 기존 카카오 REST 키(KAKAO_REST_API_KEY)만 사용, 추가 비용 0
 _PLACE_SEARCH_CACHE = {}
 _PLACE_SEARCH_TTL = 120
 
@@ -5372,11 +5346,11 @@ def _save_gift_private_photo(data_uri, token):
     return name
 
 
-# ══════════════════════════════════════════════════════════════════════
+#
 # v4.5.204 — 기프트픽 공개 사진 서버 검사 (바코드·QR + 비공개 쿠폰 원본 복제 차단)
 #   클라이언트 BarcodeDetector 는 1차 안내일 뿐, 최종 차단은 서버(POST /api/calls)가 합니다.
 #   zxing-cpp · Pillow 미설치 환경에서는 검사 불가(None)로 안전 폴백합니다.
-# ══════════════════════════════════════════════════════════════════════
+#
 _BARCODE_LIBS = None
 
 
@@ -5513,7 +5487,7 @@ def service_worker_short():
     return _sw_response()
 
 
-# ── v4.5.68 (10) 쿠폰함 — 실제 사용·할인 차감·적립 피드백 (서버·상태 기반) ─────────
+#  v4.5.68 (10) 쿠폰함 — 실제 사용·할인 차감·적립 피드백 (서버·상태 기반)
 @app.get("/api/coupons")
 def api_coupons():
     uid = current_uid()
@@ -5994,10 +5968,9 @@ def auth_login():
         uid_old = row["user_id"]
         resp = make_response(jsonify(ok=True, user=dict(row), relogin=True,
                                      message="다시 오신 걸 환영해요 · 로그인됐어요"))
-        resp.set_cookie(
-            "pickgo_uid", uid_old, max_age=60 * 60 * 24 * 365,
-            httponly=True, samesite="Lax", secure=_is_https180(),
-        )
+        _set_session_cookie214(resp, uid_old)
+        g._pr_new214 = ""
+        g._pr_uid214 = uid_old
         return resp
     finally:
         conn.close()
@@ -6009,6 +5982,8 @@ def logout():
     resp = make_response(jsonify(ok=True, logged_out=True, message="로그아웃했어요"))
     resp.set_cookie("pickgo_uid", "", max_age=0, expires=0, path="/",
                     httponly=True, samesite="Lax", secure=_is_https180())
+    g._pr_skip214 = True
+    g._pr_uid214 = ""
     return resp
 
 
@@ -6020,7 +5995,7 @@ def _active_call_for(conn, uid):
     ).fetchone()
 
 
-# ── v4.5.89 출퇴근·장거리 예약 픽 3단 흐름 ────────────────────────────────
+#  v4.5.89 출퇴근·장거리 예약 픽 3단 흐름
 # 요청자: 내일 아무 때나 / 출근길·퇴근길 아무 때나 + 특가 최소 금액
 # 픽러너: 미리 예약 픽으로 잡아두기 → 예정 시각까지 [출발] 미클릭 시 자동 재오픈
 # 출발: [출발] 누르고 도착 예정 시간을 입력/선택 → 요청자에게 바로 알림
@@ -6327,7 +6302,7 @@ def create_call():
     if not prepaid_ok:
         return jsonify(ok=False, error="물건값 입금 완료(현장 결제 없음) 확인이 필요해요."), 400
 
-    # ═══ v4.5.204 P0-13 — 결제 Fail-Open 0건 ═══════════════════════════════
+    #  v4.5.204 P0-13 — 결제 Fail-Open 0건
     #   · PG 키 설정 환경: 서버가 검증한 payment_id(PAID · 금액 일치 · 본인 것 · 미사용)가 없으면 400 차단.
     #   · 미연동 베타 환경: '결제 없음'을 숨기지 않고 beta_trial=true 를 명시한 요청만 체험 접수로 받습니다.
     #     (실결제가 된 것처럼 통과시키지 않습니다 — 응답에도 payment_status="beta_trial" 로 정직하게 알립니다.)
@@ -7370,7 +7345,7 @@ def ai_help():
         conn.close()
 
 
-# ── v4.5.40 [말로 묻기] 폴백 — SpeechRecognition이 없는 아이폰 카톡 인앱에서도 침묵하지 않습니다.
+#  v4.5.40 [말로 묻기] 폴백 — SpeechRecognition이 없는 아이폰 카톡 인앱에서도 침묵하지 않습니다.
 #  브라우저가 MediaRecorder로 녹음한 소리를 서버가 Gemini로 받아 적고, 그대로 답합니다.
 VOICE_HELP_SYSTEM = (
     "너는 픽런(PickRun)의 AI 도우미다. 첨부한 한국어 음성을 그대로 받아 적고, 픽런 규칙으로 2~3줄 답한다.\n"
@@ -7677,7 +7652,7 @@ def post_call_view(cid):
         conn.close()
 
 
-# ══ v4.5.14 신규 API — 요청자 편의 · 현장 고충 · 바이럴 루프 ══════════
+#  v4.5.14 신규 API — 요청자 편의 · 현장 고충 · 바이럴 루프
 QUICK_CHAT_PRESETS = {
     "depart": "지금 출발해요",
     "soon": "5분 뒤 도착해요",
@@ -7705,10 +7680,10 @@ def _call_or_404(conn, cid):
     return conn.execute("SELECT * FROM calls WHERE id = ?", (cid,)).fetchone()
 
 
-# ══════════════════════════════════════════════════════════════════════
+#
 # v4.5.53 만 19세 이상 — 생년월일 검증 (약관·개인정보처리방침 원문은 그대로)
 #   · 가입(/api/auth)과 픽러너 활동(수락·코스 시작)에서 같은 기준으로 막습니다.
-# ══════════════════════════════════════════════════════════════════════
+#
 ADULT_AGE = 19
 MINOR_MSG = ("만 19세 이상만 픽런에 가입하고 픽러너로 활동할 수 있어요. "
              "생년월일을 확인해 주세요. (만 19세 미만은 가입·러너 활동이 제한됩니다)")
@@ -7758,9 +7733,9 @@ def _adult_guard(conn, uid):
                            needs_birthdate=True), 403)
 
 
-# ══════════════════════════════════════════════════════════════════════
+#
 # v4.5.53 거래 코어 — 상태 타임라인 · 5초 취소 · 정산 계산 · 예외 신고
-# ══════════════════════════════════════════════════════════════════════
+#
 CANCEL_WINDOW_SEC = 5          # 픽 올리기 직후 팝업 없이 [취소하기]가 보이는 시간
 ISSUE_KINDS = ("주소를 찾을 수 없어요", "혼자 옮기기 어려워요", "받는 분이 없어요",
                "물건이 다르거나 파손됐어요", "요청과 다른 전달", "지연·사고")
@@ -9139,7 +9114,7 @@ h1{{font-size:17px;margin:9px 0 3px}}.sub{{font-size:12.5px;color:#8B95A1;font-w
     return Response(html, mimetype="text/html; charset=utf-8")
 
 
-# ══ v4.5.50 받는 분께 위치 공유 — 읽기전용 /track/<token> ══════════════════
+#  v4.5.50 받는 분께 위치 공유 — 읽기전용 /track/<token>
 # v4.5.91 법무·개인정보 안전 가드:
 #   ① 픽러너가 직접 동의한 픽에서만 활성(철회 시 링크 즉시 닫힘)
 #   ② 픽업 후(step 1)~도착 전(active)까지만 열람, 완료·취소 즉시 만료(410)
@@ -10633,13 +10608,13 @@ def toggle_autopay():
 
 
 
-# ══════════════════════════════════════════════════════════════════════
+#
 # v4.5.22 스탬프 보상 · 친구추천 보상 — 회사 비용 0원 구조
 #   스탬프 5회  → 2시간 집중 우선 매칭권 + 황금 픽러너 배지
 #   친구추천 첫 픽 완료 → 양쪽 동시 [안심이용료 500원 무료 쿠폰 3매(총 1,500원)] — 1인 1회 · 30일
 #   (v4.5.163: 초대 보상에서 2시간 우선 매칭권 신규 발급 중단 · 스탬프 보상은 그대로)
 #   (기존 `안심이용료 500원 면제 쿠폰` 적자 문구는 스탬프에서 완전히 뺐습니다)
-# ══════════════════════════════════════════════════════════════════════
+#
 PRIORITY_PASS_SEC = 2 * 60 * 60
 STAMP_GOAL = 5
 STAMP_DEMO_BASE = 0  # v4.5.204 — 완료 0건이면 도장 0/5 (가짜 3/5 표시 제거 · 실제 완료 1건마다 +1)
@@ -10704,7 +10679,7 @@ def _grant_coupon(conn, uid, note, now=None):
     return conn.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]
 
 
-# ── v4.5.68 (10) 쿠폰 실제 사용·할인 차감 — 서버가 유일한 판정자 ─────────────
+#  v4.5.68 (10) 쿠폰 실제 사용·할인 차감 — 서버가 유일한 판정자
 COUPON_TTL_DAYS = 30          # 발급일로부터 30일
 COUPON_MIN_PRICE = 7000       # 심부름비 7,000원 이상 결제에만 (기존 쿠폰 카드와 같은 조건)
 
@@ -11168,9 +11143,9 @@ def shop_qr_page():
     return Response(html, mimetype="text/html; charset=utf-8")
 
 
-# ══════════════════════════════════════════════════════════════
+#
 # v4.5.53 거래 코어 — 5초 취소 · 이용 확인증 · 예외 신고
-# ══════════════════════════════════════════════════════════════
+#
 WALLET_PAY_NAME = "픽머니 (픽런 수익금)"
 
 
@@ -11475,10 +11450,10 @@ def call_issue(cid):
         conn.close()
 
 
-# ══════════════════════════════════════════════════════════════
+#
 # v4.5.53 웹 푸시 — 구독 저장 · (키가 있으면) 실제 발송 · 서비스워커 연동
 #   알림 3종: 문제(예외) · 도착 3분 전 · 전달 완료
-# ══════════════════════════════════════════════════════════════
+#
 VAPID_PUBLIC_KEY = (os.environ.get("VAPID_PUBLIC_KEY") or "").strip()
 VAPID_PRIVATE_KEY = (os.environ.get("VAPID_PRIVATE_KEY") or "").strip()
 VAPID_SUBJECT = (os.environ.get("VAPID_SUBJECT") or "mailto:help@pickrun.kr").strip()
@@ -11769,9 +11744,9 @@ def call_evidence(cid):
 def business_info_api():
     return jsonify(ok=True, business=BUSINESS_INFO)
 
-# ══════════════════════════════════════════════════════════════
+#
 # v4.5.16 자주 묻는 질문(FAQ) · 1:1 문의하기
-# ══════════════════════════════════════════════════════════════
+#
 FAQ_ITEMS = (
     {
         "q": "물건값을 대신 결제하거나 받아 오면 왜 안 되나요?",
@@ -12087,6 +12062,7 @@ def me_delete():
     resp = make_response(jsonify(ok=True, deleted=True, purged=stats,
                                  message="계정을 삭제했어요 · 픽 주소·사진·채팅은 즉시 파기했어요"))
     resp.set_cookie("pickgo_uid", "", max_age=0, expires=0)
+    g._pr_skip214 = True
     return resp
 
 
@@ -12206,9 +12182,9 @@ def policy_index():
                    values=POLICY, terms_version=TERMS_VERSION, terms_effective_date=TERMS_EFFECTIVE_DATE)
 
 
-# ══════════════════════════════════════════════════════════════
+#
 # v4.5.16 알림함 — 종 아이콘 숫자 배지 · 읽음 처리
-# ══════════════════════════════════════════════════════════════
+#
 NOTIF_READ_KEY = "notif_read:{uid}"
 NOTIF_ICONS = {"chat": "chat", "match": "hand", "arrive": "arrive", "settle": "wallet",
                "battery": "battery", "flash": "bolt", "pay": "wallet"}
@@ -12504,9 +12480,9 @@ def notifications_read_all():
         conn.close()
 
 
-# ══════════════════════════════════════════════════════════════
+#
 # v4.5.16 픽런페이(PickPay) · 번개픽 · 현장 UX 킬러 기능
-# ══════════════════════════════════════════════════════════════
+#
 PAY_LINK_KEY = "pay_link:{uid}"
 
 
@@ -12930,7 +12906,7 @@ def my_payout():
         conn.close()
 
 
-# ── v4.5.30 ⑨ 고급 AI 음성(TTS) 연동 준비 ───────────────────────────────
+#  v4.5.30 ⑨ 고급 AI 음성(TTS) 연동 준비
 # 브라우저 기본 기계음(speechSynthesis)은 기본 OFF. 아래 키만 넣으면
 # POST /api/tts 가 자연스러운 음성을 바로 돌려줍니다.
 #   PICKRUN_TTS_PROVIDER = "openai" | "clova"
@@ -13082,7 +13058,7 @@ def _scan_pretty(s):
     return s
 
 
-# ══════════════════ v4.5.181 — OCR 캡처 라벨 단위 주소 파싱 (출발지/도착지 · 변경 → 우선) ══════════════════
+#  v4.5.181 — OCR 캡처 라벨 단위 주소 파싱 (출발지/도착지 · 변경 → 우선)
 #  · Tesseract 한글 OCR은 "출 발 지 : 인 천 서 구"처럼 글자 사이에 공백을 넣으므로 줄마다 붙여 씁니다.
 #  · "원래 A였는데 → B로 변경" 구문은 변경 후 주소(B)만 도착지로 채택합니다.
 #  · OCR 오타(층→증 · 불도동→불로동 · 번김→번길 · GS25→9525)를 후처리로 바로잡습니다.
@@ -13508,7 +13484,7 @@ def _scan_split_pivot(flat):
     return left, right
 
 
-# ── v4.5.86 캡처 자동 입력 최신화 ─────────────────────────────────────────
+#  v4.5.86 캡처 자동 입력 최신화
 #  · 말풍선 상대 이름·프로필·시각·읽음 표시는 무시
 #  · 전화번호·계좌번호는 마스킹해서만 보관(원문 저장 안 함)
 #  · 공동현관 비밀번호는 뽑지 않고 버립니다(직접 입력 칸으로만)
@@ -14485,9 +14461,9 @@ SAMPLE_SCAN_TEXTS = {
 }
 
 
-# ══════════════════════════════════════════════════════════════
+#
 # v4.5.204 법무·온보딩·알림·탈퇴 파기
-# ══════════════════════════════════════════════════════════════
+#
 CHAT_RETENTION_DAYS = 180
 # v4.5.204 — 통신판매업 신고(2027-01-02 예정) 전까지 유료 결제 스위치 OFF(미신고 통신판매 3,000만 원 이하 벌금).
 PAID_PAYMENTS_ENABLED = False
@@ -14697,7 +14673,7 @@ def _hash_ref(uid):
     return "del_" + hashlib.sha256(("pickrun:" + str(uid)).encode("utf-8")).hexdigest()[:16]
 
 
-# ── v4.5.204 거래 알림과 광고성 알림 코드 분리(정보통신망법 제50조) ──
+#  v4.5.204 거래 알림과 광고성 알림 코드 분리(정보통신망법 제50조)
 PUSH_KIND_TX = ("chat", "match", "depart", "arrive", "settle", "hold", "flash", "watch", "cond", "favfirst")
 PUSH_KIND_AD = ("marketing", "event", "promo")
 
