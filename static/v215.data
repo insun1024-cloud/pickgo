@@ -106,6 +106,16 @@ wf215.__v215 = 1; window.fetch = wf215;
 }
 } catch (e) {}
 
+
+/* 2b) 주소 검색 역 출구 결과 — 타 역 행 DOM 제거(렌더러 무관 보강) */
+try {
+var _afb = $("af75-list");
+if (_afb) {
+var _afApply = function () { try { var qv = fld("af75-q").replace(/\s+/g, ""); var mm = qv.match(/^(.+역)(\d+)?번?(출구)?$/); if (!mm || !mm[1]) return; var rows = Array.prototype.slice.call(_afb.querySelectorAll(".af75-row")); var kept = []; rows.forEach(function (r) { var t = String(r.innerText || "").replace(/\s+/g, ""); if (t.indexOf(mm[1]) >= 0) kept.push(r); else if (r.parentNode) r.parentNode.removeChild(r); }); kept.forEach(function (r, i) { var oc = "af75PickRow(" + i + ")"; if (r.getAttribute("onclick") !== oc) r.setAttribute("onclick", oc); }); } catch (e0) {} };
+var _afMo = new MutationObserver(function () { if (_afb.__p215) return; _afb.__p215 = 1; setTimeout(function () { _afb.__p215 = 0; _afApply(); }, 25); });
+_afMo.observe(_afb, { childList: true, subtree: true });
+}
+} catch (e) {}
 function avoidZero215(pop, btn) {
 try {
 var z = $("v204-sig-count"); if (!z || !pop || !btn) return;
