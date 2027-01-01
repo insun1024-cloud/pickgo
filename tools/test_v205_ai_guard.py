@@ -22,7 +22,7 @@ os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-import _auth214  # noqa: E402,v4.5.219 X-User→서명 쿠키
+import _auth214  # noqa: E402,v4.5.220 X-User→서명 쿠키
 pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 pickrun.app.config.update(TESTING=True)

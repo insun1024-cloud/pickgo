@@ -635,7 +635,7 @@ def run_checks(p, base):
       return { pe: !!document.getElementById('pe186-card'), peCls: document.querySelectorAll('[class*="pe186"]').length, kids: [...l.children].map(c => c.className),
         n: acts.length, acts, txt: (l.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
         hasPreviewWord: (l.innerText || '').includes('미리보기') || (l.innerText || '').includes('예시 픽 보기') }; }""")
-    ok("[11-a] v4.5.219 홈 0건 시그니처 카드 — 미리보기 0 · '카톡 캡처 1장, 가는 길 이웃이 문 앞까지' · 큰 3,900원부터 중복 0 · 다음 행동 · 주소·전화 가림 안내 · 직접 입력 폴백 · 보조 버튼 0(히어로 골드 CTA 1개)",
+    ok("[11-a] v4.5.220 홈 0건 시그니처 카드 — 미리보기 0 · '카톡 캡처 1장, 가는 길 이웃이 문 앞까지' · 큰 3,900원부터 중복 0 · 다음 행동 · 주소·전화 가림 안내 · 직접 입력 폴백 · 보조 버튼 0(히어로 골드 CTA 1개)",
        (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 0
        and "카톡 캡처 1장, 가는 길 이웃이 문 앞까지" in em["txt"] and "3,900원보다" not in em["txt"]
        and "3,900원부터" not in em["txt"] and "새 픽이 올라오면 바로 알려드릴게요" in em["txt"]
@@ -776,7 +776,7 @@ def run_checks(p, base):
                mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
                paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
     }""")
-    ok("[13-e] v4.5.219 ⑤⑥ 1단계 — 캡처 카드(연회색 #E5E8EB 1px 테두리 · v209 차콜 개편) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+    ok("[13-e] v4.5.220 ⑤⑥ 1단계 — 캡처 카드(연회색 #E5E8EB 1px 테두리 · v209 차콜 개편) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
        st188["bg"] == "rgb(255, 255, 255)" and st188["bc"] == "rgb(229, 232, 235)" and st188["bw"] == "1px" and not st188["slogan"]
        and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
     got_fc2 = False

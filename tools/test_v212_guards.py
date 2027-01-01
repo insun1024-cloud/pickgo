@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.219 (루프 2회차) 영구 가드.
+"""v4.5.220 (루프 2회차) 영구 가드.
 
   ① 1단계 전달 방법 .pm-chip(36px 알약) · 상세주소 placeholder 분리(h44 #E5E8EB)
   ② 3단계 .total-sticky(52px·top 56px) + 총액 카드 최상단 408(390=358) · 총액 34/800 · 심부름비 28/800
@@ -8,11 +8,11 @@
   ④ 홈 히어로 3,900원부터(34/800) + 보조 1줄 + CTA 56px · empty-sign 16px 인셋 · 토스트 버전 동적
   ⑤ 1단계 위계 H1 17/700 · H2 22/800 · placeholder #B0B8C1 · 캡처 카드 44px 한 줄
   ⑥ AI 상담 답변 15/500 lh23 · 질문 칩 h36 · 입력줄 sticky bottom 96px · placeholder
-  ⑦ 금지품목 인지 체크박스 흐름 키 초기화(닫기·뒤로·탭 진입) — v4.5.219 90ms 수리 유지
+  ⑦ 금지품목 인지 체크박스 흐름 키 초기화(닫기·뒤로·탭 진입) — v4.5.220 90ms 수리 유지
   ⑧ 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립
   ⑨ AI '요청 올리기' 일반 FAQ 노출·금지 답변 미노출 · 처방전 오탐 차단(프론트·서버) · 홈→1단계 주소 승계
   ⑩ 실시간 트래킹 5초 폴링(네이티브 setInterval) · step2 완료 cur 오류 수정 · API from/to 좌표
-  ⑪ APP_VERSION 4.5.219 · ?v=45219&b=1&k=219&r=2 · preflight 등록
+  ⑪ APP_VERSION 4.5.220 · ?v=45220&b=1&k=220&r=2 · preflight 등록
 
 실행: python3 tools/test_v212_guards.py
 """
@@ -52,7 +52,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
               "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)});localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
-URLQ = "/?v=45219&b=1&k=219&r=2"
+URLQ = "/?v=45220&b=1&k=220&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -73,11 +73,11 @@ def static_checks():
     appsrc = src("app.py")
     pf = src("tools/preflight.sh")
 
-    ok("01 버전 — APP_VERSION 4.5.219 · HTML ?v=45219&b=1&k=219&r=2 ×3 · JS fallback 2곳",
-       'APP_VERSION = "4.5.219"' in appsrc
-       and html.count("/static/app.v45204.css?v=45219&b=1&k=219&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45219&b=1&k=219&r=2") == 2
-       and '|| "4.5.219");' in js and 'window.APP_VERSION || "4.5.219"' in js
+    ok("01 버전 — APP_VERSION 4.5.220 · HTML ?v=45220&b=1&k=220&r=2 ×3 · JS fallback 2곳",
+       'APP_VERSION = "4.5.220"' in appsrc
+       and html.count("/static/app.v45204.css?v=45220&b=1&k=220&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45220&b=1&k=220&r=2") == 2
+       and '|| "4.5.220");' in js and 'window.APP_VERSION || "4.5.220"' in js
        and "45212&b=1&k=212" not in html)
     ok("02 1단계 — .pm-chip h44/r999/#D1D6DB/13.5·700 · 활성 #191F28 · 상세 placeholder 분리",
        "#w79-step1 .pm-chip{height:44px;min-height:44px;padding:0 14px" in css and "border-radius:999px" in css
@@ -206,13 +206,13 @@ def browser_checks(p, base):
     ctx, pg, errs = new_page(browser)
     boot(pg, base)
     home = pg.evaluate(r"""()=>{const q=(s)=>document.querySelector(s); const info=(s)=>{const e=q(s); if(!e) return null; const c=getComputedStyle(e), r=e.getBoundingClientRect(); return {txt:(e.innerText||'').replace(/\s+/g,' ').trim(), fs:c.fontSize, fw:c.fontWeight, lh:c.lineHeight, col:c.color, bg:c.backgroundColor, br:c.borderRadius, x:Math.round(r.x), w:Math.round(r.width), h:Math.round(r.height), fvn:c.fontVariantNumeric};};
-      const es=info('.empty-sign'); const heroBg=info('#pr-hero').bg;
-      return {ht:info('#v179-hero-t'), hs:info('#v179-hero-s'), cta:info('#pr-voice-btn'), empty:es, heroBg};}""")
-    ok("13 [390] 홈 히어로 (v4.5.219) — 슬로건 '어차피 가는 길에 쓱, 돈이 된다' 26/800 #FFF · 보조 13.5/600 · CTA 56px",
+      const es=info('.empty-sign'); const heroBg=info('#pr-hero').bg; const heroBgi=getComputedStyle(document.getElementById('pr-hero')).backgroundImage;
+      return {ht:info('#v179-hero-t'), hs:info('#v179-hero-s'), cta:info('#pr-voice-btn'), empty:es, heroBg, heroBgi};}""")
+    ok("13 [390] 홈 히어로 (v4.5.220) — 슬로건 '어차피 가는 길에 쓱, 돈이 된다' 26/800 #FFF · 보조 13.5/600 · CTA 56px",
        home["ht"] and home["ht"]["txt"] == "어차피 가는 길에 쓱, 돈이 된다" and home["ht"]["fs"] == "26px" and home["ht"]["fw"] == "800"
        and home["ht"]["col"] == "rgb(255, 255, 255)"
        and home["hs"]["txt"] == "카톡 캡처 1장으로 맡기고, 가는 길에 바로 벌기" and home["hs"]["fs"] == "13.5px" and home["hs"]["fw"] == "600"
-       and home["cta"]["h"] == 56 and home["heroBg"] == "rgb(3, 36, 86)", home)
+       and home["cta"]["h"] == 56 and home["heroBgi"] == "linear-gradient(155deg, rgb(7, 47, 107) 0%, rgb(3, 36, 86) 58%, rgb(2, 27, 64) 100%)", home)
     ok("14 [390] 홈 빈 카드 — 좌우 16px 인셋(x16/w358) · radius 18 유지(풀블리드 0)",
        home["empty"] and home["empty"]["x"] == 16 and home["empty"]["w"] == 358 and home["empty"]["br"] == "18px", home["empty"])
     # 홈 선택 출발지 → 배너·지도 중심 기준 + 1단계 승계
@@ -252,7 +252,7 @@ def browser_checks(p, base):
        and st1["det"]["f"]["h"] == 44 and st1["det"]["t"]["h"] == 44
        and "rgb(229, 232, 235)" in st1["det"]["f"]["bd"] and st1["det"]["f"]["br"] == "12px"
        and st1["det"]["phFc"] == "rgb(176, 184, 193) 600" and st1["det"]["phTc"] == "rgb(176, 184, 193) 600", st1["det"])
-    ok("18 [390] 1단계 위계 — H1 17/700 · H2 22/800 · placeholder #B0B8C1 600 · 캡처 v4.5.219 시그니처 강화(70px·노랑 아이콘 44px·'추천'·17/800·부제 노출)",
+    ok("18 [390] 1단계 위계 — H1 17/700 · H2 22/800 · placeholder #B0B8C1 600 · 캡처 v4.5.220 시그니처 강화(70px·노랑 아이콘 44px·'추천'·17/800·부제 노출)",
        st1["h1"]["fs"] == "17px" and st1["h1"]["fw"] == "700"
        and st1["h2"]["fs"] == "22px" and st1["h2"]["fw"] == "800"
        and st1["phMain"] == "rgb(176, 184, 193) 600"
@@ -319,7 +319,7 @@ def browser_checks(p, base):
     ok("23 [390] .total-sticky 스크롤 320 뒤 top 0 고정 h48",
        stkSc["top"] == 0 and stkSc["h"] == 48, stkSc)
     pg.evaluate("()=>{const m=document.getElementById('app-main'); if(m) m.scrollTop=0;}"); pg.wait_for_timeout(250)
-    # v4.5.219 — 다이어트로 번개픽 카드가 첫 화면 안에 들어와 Playwright 자동 스크롤이 사라짐 → 스티키 알약 실측을 위해 스크롤 320 고정
+    # v4.5.220 — 다이어트로 번개픽 카드가 첫 화면 안에 들어와 Playwright 자동 스크롤이 사라짐 → 스티키 알약 실측을 위해 스크롤 320 고정
     pg.evaluate("()=>{const m=document.getElementById('app-main'); if(m) m.scrollTop=320;}"); pg.wait_for_timeout(300)
     # 번개픽 ON → 인라인 스트립 32px + 스티키 알약 + 총액 즉시 반영
     before_pay = pg.evaluate("()=>document.getElementById('v85-total-pay').innerText.trim()")
@@ -426,7 +426,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.219 가드 검증 (계기판 3단 · 트래킹 P1 · 흐름 키 · AI)")
+    print("v4.5.220 가드 검증 (계기판 3단 · 트래킹 P1 · 흐름 키 · AI)")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         static_checks()
@@ -444,7 +444,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.219 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.220 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1

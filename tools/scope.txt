@@ -39,6 +39,9 @@ static/v218c.data  # v4.5.218 — GPU 시트/탭/드롭다운 커브·GPS 모션
 tools/test_v219_guards.py
 static/v219.data   # v4.5.219 — 홈 히어로 색 포인트·노란 길 SVG·가격 한 줄·동 거리 정본·출구 정렬·비로그인 숨김·토스트·반경·FAQ 동적 자산
 static/v219c.data  # v4.5.219 — 히어로/캡처 카드 강화·1단계 잘림·동 '약'·출구 안내·비로그인/약관·캡처 CSS
+tools/test_v220_guards.py
+static/v220.data   # v4.5.220 — 히어로 그라데이션·슬로건 통일·0건 카드 컴팩트·홈 제목·줄바꿈 동적 자산
+static/v220c.data  # v4.5.220 — 슬로건 26px 통일·빈 카드 컴팩트·약 4,500원·1:1 문의 nowrap CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py
