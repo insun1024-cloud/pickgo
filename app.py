@@ -4875,7 +4875,7 @@ def v215_asset():
     except Exception:
         body = ""
     resp = Response(body, mimetype=mt)
-    resp.headers["Cache-Control"] = "public, max-age=3600"
+    resp.headers["Cache-Control"] = "no-store"
     return resp
 
 

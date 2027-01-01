@@ -47007,4 +47007,4 @@ function syn(){try{var s=$("w79-step3");if(!s)return;var st=s.querySelector(":sc
 function vis(){try{var st=document.querySelector("#w79-step3 > .total-sticky"),tp=document.querySelector("#v85-total-box .v85-tb-top");if(!st||!tp)return;var b=tp.getBoundingClientRect().bottom,s=st.classList.contains("show");if((s?b<24:b<0)!==s)st.classList.toggle("show")}catch(_){}}
 window.v212SyncTotal=syn;try{$("app-main").addEventListener("scroll",vis,{passive:true});window.addEventListener("resize",vis)}catch(_){}
 if(window.MutationObserver){try{new MutationObserver(syn).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]})}catch(_){}}setTimeout(syn,300)})();
-(function(){var s=document.createElement("script");s.src="/v215.js?v=45215";document.head.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="/v215.js?v=45215&b=1&k=215";document.head.appendChild(s);})();
