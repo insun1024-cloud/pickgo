@@ -585,15 +585,27 @@ function lockFromCurrent217() {
     paintLock217();
   } catch (e) {}
 }
+function badge217(id, cls, txt) {
+  var el = $(id);
+  if (!el) { el = document.createElement("span"); el.id = id; el.className = cls; el.textContent = txt; }
+  return el;
+}
+function placeFromBadge217(el) {
+  var sels = ["#v195-h-from", ".rt-stop.from .rt-k"];
+  for (var i = 0; i < sels.length; i++) { var h = document.querySelector(sels[i]); if (h) { if (el.parentNode !== h) h.appendChild(el); return true; } }
+  return false;
+}
+function placeToBadge217(el) {
+  var sels = ["#v195-h-to", ".rt-stop.to .rt-k"];
+  for (var i = 0; i < sels.length; i++) { var h = document.querySelector(sels[i]); if (h) { if (el.parentNode !== h) h.appendChild(el); return true; } }
+  return false;
+}
 function paintLock217() {
   try {
     var lk = getLock217();
-    var el = $("v217-from-lock");
-    if (!el) {
-      var k = document.querySelector(".rt-stop.from .rt-k"); if (!k) return;
-      el = document.createElement("span"); el.id = "v217-from-lock"; el.className = "v217-lock-badge"; el.textContent = "고정됨"; el.setAttribute("aria-label", "내가 고른 출발지 · 자동으로 바뀌지 않아요");
-      k.appendChild(el);
-    }
+    var el = badge217("v217-from-lock", "v217-lock-badge", "고정됨");
+    el.setAttribute("aria-label", "내가 고른 출발지 · 자동으로 바뀌지 않아요");
+    if (!placeFromBadge217(el)) return;
     if (lk) { el.hidden = false; el.style.display = ""; } else { el.hidden = true; el.style.display = "none"; }
   } catch (e) {}
 }
@@ -801,12 +813,13 @@ setInterval(syncRadius217, 300);
 function isDong217(s) { var t = String(s || "").replace(/\s+/g, ""); if (!t) return false; if (/역|출구|로|길|\d|[A-Za-z]|번지/.test(t)) return false; return /(동|읍|면)$/.test(t); }
 function ensureDongBadges217() {
   try {
-    var f = document.querySelector(".rt-stop.from .rt-k");
-    if (f && !$("v217-dong-from")) { var b1 = document.createElement("span"); b1.id = "v217-dong-from"; b1.className = "v217-dong-badge"; b1.textContent = "동 중심 기준"; b1.hidden = true; f.appendChild(b1); }
-    var t = document.querySelector(".rt-stop.to .rt-k");
-    if (t && !$("v217-dong-to")) { var b2 = document.createElement("span"); b2.id = "v217-dong-to"; b2.className = "v217-dong-badge"; b2.textContent = "동 중심 기준"; b2.hidden = true; t.appendChild(b2); }
+    var b1 = badge217("v217-dong-from", "v217-dong-badge", "동 중심 기준");
+    placeFromBadge217(b1);
+    var b2 = badge217("v217-dong-to", "v217-dong-badge", "동 중심 기준");
+    placeToBadge217(b2);
+    var b3 = badge217("v217-dong-total", "v217-dong-badge", "동 중심 기준");
     var top = document.querySelector("#v85-total-box .v85-tb-top");
-    if (top && !$("v217-dong-total")) { var b3 = document.createElement("span"); b3.id = "v217-dong-total"; b3.className = "v217-dong-badge"; b3.textContent = "동 중심 기준"; b3.hidden = true; top.appendChild(b3); }
+    if (top && b3.parentNode !== top) top.appendChild(b3);
   } catch (e) {}
 }
 function stripApprox217() {

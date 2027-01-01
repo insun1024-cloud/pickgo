@@ -56,7 +56,8 @@ def static_checks():
        and "html body #w79-step3.v217-same{padding-bottom:150px !important}" in vc
        and "html body #w79-step3.v217-same .v579-paynote{display:none !important}" in vc)
     ok("04 ③ 출발지 고정 — 로컬 잠금(pickrun_from_lock217) · '고정됨' 배지 · addrApply 차단 · myRoute 감시",
-       'var LKEY217 = "pickrun_from_lock217";' in vj and 'el.textContent = "고정됨"' in vj
+       'var LKEY217 = "pickrun_from_lock217";' in vj and 'badge217("v217-from-lock", "v217-lock-badge", "고정됨")' in vj
+       and "function placeFromBadge217(el)" in vj and '"#v195-h-from"' in vj
        and "window.__v217FromBlocked" in vj and "myRoute.from = lk.label" in vj
        and "window.v217RestoreLock = function ()" in vj and ".v217-lock-badge{" in vc)
     ok("05 ④ 스티키 — 실제 스크롤 라벨 잘림 0 CSS(패딩 8px+safe · z 20 유지) · 진행바 숨김(body.v217-sticky-on)",
@@ -69,7 +70,8 @@ def static_checks():
        and 'var wtxt = "내 반경 " + lab;' in vj and "function syncRadius217()" in vj
        and "#v217-rlab{position:absolute" in vc and "window.widenBoundary = _wwb217" in vj)
     ok("07 ⑥ 동 단위 — '동 중심 기준' 배지 · 거리/총액 '약' 접두 · 같은 주소일 때는 제외",
-       "function isDong217(s)" in vj and 'b1.textContent = "동 중심 기준"' in vj
+       "function isDong217(s)" in vj and 'badge217("v217-dong-from", "v217-dong-badge", "동 중심 기준")' in vj
+       and 'badge217("v217-dong-total", "v217-dong-badge", "동 중심 기준")' in vj and '"#v195-h-to"' in vj
        and "function stripApprox217()" in vj
        and ".v217-dong-badge{background:#FFF4CC;color:#6B5200}" in vc
        and "body.v217-dong-on #v85-total-pay::before,body.v217-dong-on .total-sticky .ts-v::before,body.v217-dong-on #fs-pay::before,body.v217-dong-on #as-fee::before{content:\"약 \";font-weight:inherit}" in vc
@@ -250,11 +252,11 @@ def browser_checks(base):
         boot_clean(pg2, base); open_step1(pg2)
         pick_addr(pg2, "from", "풍무역"); pg2.wait_for_timeout(1900)
         a1 = pg2.evaluate("""()=>{var e=document.getElementById('v217-from-lock'); var c=e?getComputedStyle(e):null;
-          return {from:document.getElementById('req-from').value, badge:e?{hidden:e.hidden,disp:c.display,txt:e.textContent}:null,
+          return {from:document.getElementById('req-from').value, badge:e?{hidden:e.hidden,disp:c.display,txt:e.textContent,parent:e.parentNode?e.parentNode.id:null}:null,
             lock:JSON.parse(localStorage.getItem('pickrun_from_lock217')||'null')};}""")
         ok("16 [390] ③ 사용자가 고른 출발지 — '고정됨' 배지 표시 · 잠금 저장 · 값 유지",
-           a1["from"] == "김포 풍무역 1번 출구" and a1["badge"] and (not a1["badge"]["hidden"]) and a1["badge"]["disp"] == "flex"
-           and a1["badge"]["txt"] == "고정됨" and a1["lock"] and a1["lock"]["label"] == "김포 풍무역 1번 출구", a1)
+           a1["from"] == "김포 풍무역 1번 출구" and a1["badge"] and (not a1["badge"]["hidden"]) and a1["badge"]["disp"] in ("flex", "inline-flex")
+           and a1["badge"]["txt"] == "고정됨" and a1["badge"]["parent"] == "v195-h-from" and a1["lock"] and a1["lock"]["label"] == "김포 풍무역 1번 출구", a1)
         pg2.evaluate("()=>{try{window.addrApply('from',{name:'현재 위치',val:'현재 위치'});}catch(e){}}"); pg2.wait_for_timeout(500)
         pg2.evaluate("()=>{try{ if(typeof window.aimPut70==='function') window.aimPut70('from','현재 위치',true); }catch(e){}}"); pg2.wait_for_timeout(400)
         pg2.evaluate("()=>{try{ myRoute.from='김포 사우역'; }catch(e){}}"); pg2.wait_for_timeout(800)
@@ -343,9 +345,10 @@ def browser_checks(base):
         pg4.evaluate("()=>{try{window.addrApply('from',{name:'김포 풍무역 1번 출구',val:'김포 풍무역 1번 출구'}); window.addrApply('to',{name:'김포시 사우동',val:'김포시 사우동'});}catch(e){}}")
         pg4.wait_for_timeout(900)
         d1 = pg4.evaluate("""()=>{function B(id){var e=document.getElementById(id); return e?{hidden:e.hidden,disp:getComputedStyle(e).display,txt:e.textContent}:null;}
-          return {bTo:B('v217-dong-to'), bFrom:B('v217-dong-from'), guide:String((document.getElementById('price-guide-text')||{}).textContent||'')};}""")
+          var bt=document.getElementById('v217-dong-to');
+          return {bTo:B('v217-dong-to'), bFrom:B('v217-dong-from'), bParent:bt&&bt.parentNode?bt.parentNode.id:null, guide:String((document.getElementById('price-guide-text')||{}).textContent||'')};}""")
         ok("25 [390] ⑥ 동 단위 도착지 — '동 중심 기준' 배지 표시(출발 역에는 없음) · 거리 안내 '약' 유지",
-           d1["bTo"] and (not d1["bTo"]["hidden"]) and d1["bTo"]["disp"] == "flex" and d1["bTo"]["txt"] == "동 중심 기준"
+           d1["bTo"] and (not d1["bTo"]["hidden"]) and d1["bTo"]["disp"] in ("flex", "inline-flex") and d1["bTo"]["txt"] == "동 중심 기준" and d1["bParent"] == "v195-h-to"
            and d1["bFrom"] and d1["bFrom"]["hidden"] and "약" in d1["guide"], d1)
         pg4.evaluate("()=>{try{window.w79GoStep(2);}catch(e){}}"); pg4.wait_for_timeout(400)
         pg4.fill("#req-item", "우유 2팩"); pg4.wait_for_timeout(250)
