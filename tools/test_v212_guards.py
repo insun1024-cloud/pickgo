@@ -12,7 +12,7 @@
   ⑧ 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립
   ⑨ AI '요청 올리기' 일반 FAQ 노출·금지 답변 미노출 · 처방전 오탐 차단(프론트·서버) · 홈→1단계 주소 승계
   ⑩ 실시간 트래킹 5초 폴링(네이티브 setInterval) · step2 완료 cur 오류 수정 · API from/to 좌표
-  ⑪ APP_VERSION 4.5.215 · ?v=45215&b=1&k=215 · preflight 등록
+  ⑪ APP_VERSION 4.5.215 · ?v=45215&b=1&k=215&r=2 · preflight 등록
 
 실행: python3 tools/test_v212_guards.py
 """
@@ -52,7 +52,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
               "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)});localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
-URLQ = "/?v=45215&b=1&k=215"
+URLQ = "/?v=45215&b=1&k=215&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -73,10 +73,10 @@ def static_checks():
     appsrc = src("app.py")
     pf = src("tools/preflight.sh")
 
-    ok("01 버전 — APP_VERSION 4.5.215 · HTML ?v=45215&b=1&k=215 ×3 · JS fallback 2곳",
+    ok("01 버전 — APP_VERSION 4.5.215 · HTML ?v=45215&b=1&k=215&r=2 ×3 · JS fallback 2곳",
        'APP_VERSION = "4.5.215"' in appsrc
-       and html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2
+       and html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2
        and '|| "4.5.215");' in js and 'window.APP_VERSION || "4.5.215"' in js
        and "45212&b=1&k=212" not in html)
     ok("02 1단계 — .pm-chip h44/r999/#D1D6DB/13.5·700 · 활성 #191F28 · 상세 placeholder 분리",

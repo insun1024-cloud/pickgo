@@ -15,7 +15,7 @@
   ⑤ [P1] 홈 상단 입력 카드 ↔ 아래 제목 단일 값 참조 통일(석사동 621 → 마전동 1033)
   ⑥ [P1] AI 상담 '요청 올리기' 버튼 append 직후 #bot-log 자동 스크롤(40/40px 전체 표시)
   ⑦ [P2] 캡처 카드 부제 '자동 입력' · 1단계 '상세주소 · 전달 방법' 라벨 #181A1F · APP_VERSION 4.5.215
-         · 활성 자산 ?v=45215&b=1&k=215 · CI workflow app.v45204.js · preflight test_v205~v211
+         · 활성 자산 ?v=45215&b=1&k=215&r=2 · CI workflow app.v45204.js · preflight test_v205~v211
 
 실행: python3 tools/test_v211_guards.py
 """
@@ -54,7 +54,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)});localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
 
-URLQ = "/?v=45215&b=1&k=215"
+URLQ = "/?v=45215&b=1&k=215&r=2"
 
 # 홈 제목 통일 재현용 — 실기기 사진 1244 와 같은 지번/이름 조합
 SEARCH = {
@@ -140,9 +140,9 @@ def static_checks():
        "#w79-step1 #v196-subhead b { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: #181A1F; }" in css
        and "font-size: 13px; font-weight: 700; color: #181A1F; cursor: pointer;" in css
        and "color: #032456; }" not in css.split("#w79-step1 #v196-subhead b {")[1][:120] if "#w79-step1 #v196-subhead b {" in css else False)
-    ok("16 index.html ?v=45215&b=1&k=215 (CSS 1 · JS 2) · 구 쿼리 0",
-       html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2
+    ok("16 index.html ?v=45215&b=1&k=215&r=2 (CSS 1 · JS 2) · 구 쿼리 0",
+       html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2
        and "45210&b=1&k=210" not in html and "45215&b=1&k=215" in smoke)
     ok("17 APP_VERSION 4.5.215 (app.py · JS fallback 2곳) · /healthz 4.5.215",
        'APP_VERSION = "4.5.215"' in appsrc

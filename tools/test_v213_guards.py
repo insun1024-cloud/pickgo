@@ -13,7 +13,7 @@
   P2-3 AI .bot-input-row static(본문 스크롤과 분리) · 답변 본문 안 가림 · 탭바 비겹침
   P2-6/P2-7 3단계 동의 4개 통일(h52/r12/#F7F8FA/#E5E8EB) · 번개픽 OFF 토스트가 연락 방법 3버튼 위 12px
   P2-8 주소 검색 숫자 토큰(1번·2번)은 역명 일치 항목에만
-  버전 4.5.215 · ?v=45215&b=1&k=215 · preflight/scope 등록
+  버전 4.5.215 · ?v=45215&b=1&k=215&r=2 · preflight/scope 등록
 
 실행: python3 tools/test_v213_guards.py
 """
@@ -48,7 +48,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k);});"
               "localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
-URLQ = "/?v=45215&b=1&k=215"
+URLQ = "/?v=45215&b=1&k=215&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -69,10 +69,10 @@ def static_checks():
     appsrc = src("app.py")
     pf = src("tools/preflight.sh")
 
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.215 · ?v=45215&b=1&k=215 ×3 · 45212 잔존 0 · preflight/scope 등록",
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.215 · ?v=45215&b=1&k=215&r=2 ×3 · 45212 잔존 0 · preflight/scope 등록",
        pickrun.APP_VERSION == "4.5.215" and 'APP_VERSION = "4.5.215"' in appsrc
-       and html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2
+       and html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2
        and "k=212" not in html
        and '|| "4.5.215");' in js and 'window.APP_VERSION || "4.5.215"' in js
        and "test_v213_guards" in pf and "tools/test_v213_guards.py" in src("tools/scope.txt"))

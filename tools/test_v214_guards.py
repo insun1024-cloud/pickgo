@@ -10,7 +10,7 @@
   H5  Permissions-Policy · Cross-Origin-Opener-Policy: same-origin · Cross-Origin-Resource-Policy: same-origin
   H10 GET /api/mypickgo Cache-Control: no-store
   모션 :root --pr-ease-apple / --pr-dur-sheet:0.28s / --pr-dur-press:0.16s · 실브라우저(390×844) computed 실측
-  버전 4.5.215 · ?v=45215&b=1&k=215 · preflight/scope 등록
+  버전 4.5.215 · ?v=45215&b=1&k=215&r=2 · preflight/scope 등록
 
 실행: python3 tools/test_v214_guards.py
 """
@@ -47,7 +47,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k);});"
               "localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
-URLQ = "/?v=45215&b=1&k=215"
+URLQ = "/?v=45215&b=1&k=215&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -69,10 +69,10 @@ def static_checks():
     pf = src("tools/preflight.sh")
     sc = src("tools/scope.txt")
 
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.215 · ?v=45215&b=1&k=215 ×3 · 45213 잔존 0 · preflight/scope 등록",
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.215 · ?v=45215&b=1&k=215&r=2 ×3 · 45213 잔존 0 · preflight/scope 등록",
        pickrun.APP_VERSION == "4.5.215" and 'APP_VERSION = "4.5.215"' in appsrc
-       and html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2
+       and html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2
        and "k=213" not in html and "45213" not in html
        and '|| "4.5.215");' in js and 'window.APP_VERSION || "4.5.215"' in js
        and "test_v214_guards" in pf and "tools/test_v214_guards.py" in sc and "tools/_auth214.py" in sc)

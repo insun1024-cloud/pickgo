@@ -14,7 +14,7 @@ os.environ.setdefault("PICKGO_SESSION_SECRET", "v215-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45215&b=1&k=215"
+URLQ = "/?v=45215&b=1&k=215&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 INIT = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
         "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
@@ -36,10 +36,10 @@ def static_checks():
     jsx = js + "\n" + html + "\n" + src("static/v215.data")
     cssx = css + "\n" + src("static/v215c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — 4.5.215 · ?v=45215&b=1&k=215 ×3 · 45214 잔존 0 · preflight/scope 등록",
+    ok("01 버전·캐시 범프 — 4.5.215 · ?v=45215&b=1&k=215&r=2 ×3 · 45214 잔존 0 · preflight/scope 등록",
        pickrun.APP_VERSION == "4.5.215" and 'APP_VERSION = "4.5.215"' in appsrc
-       and html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2 and "k=214" not in html
+       and html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2 and "k=214" not in html
        and 'window.APP_VERSION || "4.5.215"' in js and "test_v215_guards" in pf and "tools/test_v215_guards.py" in sc)
     ok("02 홈 0건 빈 카드 — 큰 3,900원부터 제거 · 빈 상태 안내+다음 행동(반경 넓히기·알림 켜기) · 히어로 1곳 유지",
        "v204-sig-price\">3,900원부터" not in js and "새 픽이 올라오면 바로 알려드릴게요" in js

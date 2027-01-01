@@ -151,8 +151,8 @@ def main():
 
     # ── 3) 캐시 우회 쿼리스트링 ─────────────────────────────────────────────
     ok("14 index.html 활성 자산 ?v=45215&b=1 (CSS 1 · JS 2) · 구 쿼리 0",
-       html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2
+       html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2
        and "?v=45204&b=1" not in html)
 
     bad = [n for n, good in RESULTS if not good]

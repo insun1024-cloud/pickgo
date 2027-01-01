@@ -184,11 +184,11 @@ def main():
 
     # ── 7) 캐시 우회 쿼리 ?v=45215&b=1 ─────────────────────────────────────
     ok("11 index.html 활성 자산 ?v=45215&b=1 (CSS 1 · JS 2) · 구 쿼리 ?v=45206&b=1 0",
-       html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2
+       html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2
        and "?v=45206&b=1" not in html)
     ok("12 smoke_test.py 도 ?v=45215&b=1 사용 (?v=45206&b=1 0)",
-       "?v=45215&b=1&k=215" in smoke and "?v=45206&b=1" not in smoke)
+       "?v=45215&b=1&k=215&r=2" in smoke and "?v=45206&b=1" not in smoke)
 
     bad = [n for n, good in RESULTS if not good]
     print("=" * 60)
