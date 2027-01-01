@@ -22,10 +22,10 @@ os.environ["SENTRY_DSN"] = ""
 os.environ.pop("CLARITY_PROJECT_ID", None)
 os.environ.pop("PICKRUN_RATE_LIMIT", None)
 os.environ.setdefault("PICKGO_SESSION_SECRET", "v214-guard-local-secret")
-os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")   # v4.5.221 로컬 체험 접수 허용(이 스크립트는 임시 DATA_DIR 전용)
+os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")   # v4.5.222 로컬 체험 접수 허용(이 스크립트는 임시 DATA_DIR 전용)
 
 import app as pickrun  # noqa: E402
-import _auth214  # noqa: E402,v4.5.221 X-User→서명 쿠키
+import _auth214  # noqa: E402,v4.5.222 X-User→서명 쿠키
 pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 TINY_PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")

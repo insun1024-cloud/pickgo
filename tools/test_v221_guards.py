@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.221 영구 가드 — 픽존 지도 100m 튐 완전 안정화 (1지시=1수정 · 지도 100m 진동 제거)
+"""v4.5.222 영구 가드 — 픽존 지도 100m 튐 완전 안정화 (1지시=1수정 · 지도 100m 진동 제거)
 
 원인 ① v204 300ms syncRadius204 의 낡은 Math.max(200, 반경) 클램프 → 100m 선택 시
         반경 칩(● 100m ↔ 200m) · bp-label · 원 라벨이 5Hz 왕복
@@ -23,13 +23,13 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v221-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v222-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45221&b=1&k=221&r=2"
+URLQ = "/?v=45222&b=1&k=222&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-OUT = "/workspace/work/v45221_local"
+OUT = "/workspace/work/v45222_local"
 MEASURE = {}
 
 
@@ -44,19 +44,19 @@ def src(rel): return open(os.path.join(ROOT, rel), encoding="utf-8").read()
 
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
-    vj, vc = src("static/v221.data"), src("static/v221c.data")
+    vj, vc = src("static/v222.data"), src("static/v222c.data")
     v220j, v220c = src("static/v220.data"), src("static/v220c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.221 · ?v=45221&b=1&k=221&r=2 ×3 · /v221.js 로더 · sw v221 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.221" and 'APP_VERSION = "4.5.221"' in appsrc
-       and html.count("/static/app.v45204.css?v=45221&b=1&k=221&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45221&b=1&k=221&r=2") == 2 and "k=220" not in html
-       and 'window.APP_VERSION || "4.5.221"' in js and 's.src="/v221.js?v=45221&b=1&k=221&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v221"' in appsrc and '@app.get("/v221.js")' in appsrc and '@app.get("/v221.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.222 · ?v=45222&b=1&k=222&r=2 ×3 · /v222.js 로더 · sw v221 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.222" and 'APP_VERSION = "4.5.222"' in appsrc
+       and html.count("/static/app.v45204.css?v=45222&b=1&k=222&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45222&b=1&k=222&r=2") == 2 and "k=220" not in html
+       and 'window.APP_VERSION || "4.5.222"' in js and 's.src="/v222.js?v=45222&b=1&k=222&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v222"' in appsrc and '@app.get("/v222.js")' in appsrc and '@app.get("/v222.css")' in appsrc
        and '/v220.js' not in appsrc and '@app.get("/v220.js")' not in appsrc
-       and "/v221.css?v=45221&b=1&k=221&r=2" in vj and "window.__v221 = true" in vj
+       and "/v222.css?v=45222&b=1&k=222&r=2" in vj and "window.__v222 = true" in vj
        and "test_v221_guards" in pf and "tools/test_v221_guards.py" in sc
-       and "static/v221.data" in sc and "static/v221c.data" in sc, "버전/등록")
+       and "static/v222.data" in sc and "static/v222c.data" in sc, "버전/등록")
     ok("02 원인① 근본 수정 — syncRadius204 의 낡은 200m 클램프 제거(100m) · 300ms 라벨 쓰기와 100m 정본 충돌 0",
        'try { r = Math.max(100, Number(typeof boundaryRadius !== "undefined" ? boundaryRadius : 500) || 500); } catch (eR) { r = 500; }' in js
        and "Math.max(200," not in js and "function syncRadius204()" in js and 'setT("m46-radius-t", lab);' in js
@@ -76,12 +76,12 @@ def static_checks():
        and "prKCircle.setMap(null)" in vj and "prMapLayers.boundary.clearLayers()" in vj
        and "window.__v221PaintSkip" in vj and "prBoundaryCircle = paintKakaoBoundary();" in vj
        and "window.__v221State = function ()" in vj)
-    # 다른 화면(홈·1/2/3단계·설정·약관) 동결 — v220.data·v220c.data 는 v221.data·v221c.data 안에 한 글자도 안 바뀌고 그대로 들어 있다
-    # (v221.data 는 v220.data 의 6번째 줄 CSS 링크만 v221.css 로 바뀌고 나머지 원문 그대로 + v221 절 추가)
-    vj_norm = vj.replace('/v221.css?v=45221&b=1&k=221&r=2', '/v220.css?v=45220&b=1&k=220&r=2')
+    # 다른 화면(홈·1/2/3단계·설정·약관) 동결 — v220.data·v220c.data 는 v222.data·v222c.data 안에 한 글자도 안 바뀌고 그대로 들어 있다
+    # (v222.data 는 v220.data 의 6번째 줄 CSS 링크만 v221.css 로 바뀌고 나머지 원문 그대로 + v221 절 추가)
+    vj_norm = vj.replace('/v222.css?v=45222&b=1&k=222&r=2', '/v220.css?v=45220&b=1&k=220&r=2')
     pref_j = vj_norm.startswith(v220j)
     pref_c = vc.startswith(v220c)
-    ok("05 다른 화면 동결 — v220.data/v220c.data(홈·1/2/3단계·설정·약관) 원문이 v221.data/v221c.data 앞부분과 100% 동일(추가만)",
+    ok("05 다른 화면 동결 — v220.data/v220c.data(홈·1/2/3단계·설정·약관) 원문이 v222.data/v222c.data 앞부분과 100% 동일(추가만)",
        pref_j and pref_c and len(vj) > len(v220j) + 4000 and len(vc) > len(v220c), {"pref_j": pref_j, "pref_c": pref_c})
 
 
@@ -103,20 +103,20 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("06 /healthz — version 4.5.221 · Cache-Control no-store", r.json().get("version") == "4.5.221" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("06 /healthz — version 4.5.222 · Cache-Control no-store", r.json().get("version") == "4.5.222" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v221.js?v=45221&b=1&k=221&r=2", timeout=10)
-    rc = requests.get(base + "/v221.css?v=45221&b=1&k=221&r=2", timeout=10)
+    rj = requests.get(base + "/v222.js?v=45222&b=1&k=222&r=2", timeout=10)
+    rc = requests.get(base + "/v222.css?v=45222&b=1&k=222&r=2", timeout=10)
     r_old = requests.get(base + "/v220.js", timeout=10)
-    ok("07 /sw.js pickrun-shell-v221 · /v221.js 200(__v221·__v220·반경 fit 관문) · /v221.css 200(p221-route-noroute) · 구 /v220.js 404 · no-store",
-       "pickrun-shell-v221" in sw and "pickrun-shell-v220" not in sw
-       and rj.status_code == 200 and "window.__v221 = true" in rj.text and "window.__v220 = true" in rj.text
+    ok("07 /sw.js pickrun-shell-v222 · /v222.js 200(__v221·__v220·반경 fit 관문) · /v222.css 200(p221-route-noroute) · 구 /v220.js 404 · no-store",
+       "pickrun-shell-v222" in sw and "pickrun-shell-v220" not in sw
+       and rj.status_code == 200 and "window.__v222 = true" in rj.text and "window.__v220 = true" in rj.text
        and "function allowRadiusFit221(src)" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and "p221-route-noroute #v217-rlab" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
-    ok("08 홈 HTML — 버스터 ?v=45221&b=1&k=221&r=2 ×3 · /v221.js 로더",
-       idx.count("?v=45221&b=1&k=221&r=2") >= 3 and "v=45220" not in idx)
+    ok("08 홈 HTML — 버스터 ?v=45222&b=1&k=222&r=2 ×3 · /v222.js 로더",
+       idx.count("?v=45222&b=1&k=222&r=2") >= 3 and "v=45220" not in idx)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
@@ -359,7 +359,7 @@ def main():
             pass
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.221 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.222 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)

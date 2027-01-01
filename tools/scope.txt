@@ -45,6 +45,9 @@ static/v220c.data  # v4.5.220 — 슬로건 26px 통일·빈 카드 컴팩트·�
 tools/test_v221_guards.py
 static/v221.data   # v4.5.221 — 픽존 지도 100m 튐 안정화(반경 fit 단일 관문·경로 없음 원 숨김) 동적 자산
 static/v221c.data  # v4.5.221 — 가는 길 픽 + 경로 없음 라벨·원 숨김 CSS
+tools/test_v222_guards.py
+static/v222.data   # v4.5.222 — 당근 SEED 모션·피드백·컴포넌트 규격 100% 통일 JS
+static/v222c.data  # v4.5.222 — 당근 SEED 토큰·모션·규격 CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py

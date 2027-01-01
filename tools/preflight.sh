@@ -173,6 +173,7 @@ else
   run_step "test_v219_guards"       "$PY" tools/test_v219_guards.py
   run_step "test_v220_guards"       "$PY" tools/test_v220_guards.py
   run_step "test_v221_guards"       "$PY" tools/test_v221_guards.py
+  run_step "test_v222_guards"       "$PY" tools/test_v222_guards.py
   if [ -f tests/snapshots/home.png ] && [ "${PICKRUN_SKIP_SNAPSHOT:-0}" != "1" ]; then
     run_step "snapshot_diff" "$PY" tools/snapshot_diff.py
   fi

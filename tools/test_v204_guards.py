@@ -35,7 +35,7 @@ os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-import _auth214  # noqa: E402,v4.5.221 X-User→서명 쿠키
+import _auth214  # noqa: E402,v4.5.222 X-User→서명 쿠키
 pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 pickrun.app.config.update(TESTING=True)
@@ -93,8 +93,8 @@ def check_static():
 
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
-       'APP_VERSION = "4.5.221"' in app_src and 'pickrun-shell-v221' in app_src
-       and "app.v45204.js?v=45221&b=1&k=221&r=2" in html and "app.v45204.css?v=45221&b=1&k=221&r=2" in html
+       'APP_VERSION = "4.5.222"' in app_src and 'pickrun-shell-v222' in app_src
+       and "app.v45204.js?v=45222&b=1&k=222&r=2" in html and "app.v45204.css?v=45222&b=1&k=222&r=2" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",
@@ -132,7 +132,7 @@ def check_static():
        and "const net = v565Net(selectedPrice) + (flashPick ? 800 : 0);" in js)
 
     # 12) 토스트 위치 · 타원 찌꺼기
-    ok("09 v4.5.221 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(.v212-flash-strip)",
+    ok("09 v4.5.222 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(.v212-flash-strip)",
        "v212-flash-strip" in html and "v211-step3-toast-top" not in css
        and ".v212-flash-strip{display:none;grid-area:strip;height:32px;" in v204css
        and "#v180-flash-toggle.on .v212-flash-strip{display:flex}" in v204css
@@ -170,7 +170,7 @@ def check_static():
        and "v204-sig-bubble, .v204-sig-pin { opacity: 1; }" in css)
 
     # 15) 골드 CTA 1개 · 17) 슬로건
-    ok("16 v4.5.221 히어로 계기판 — 34px/40px · max-width 300px · nowrap · 360/330 축소 폭",
+    ok("16 v4.5.222 히어로 계기판 — 34px/40px · max-width 300px · nowrap · 360/330 축소 폭",
        "word-break: keep-all !important" in v204css and "max-width: 300px !important" in v204css
        and "font-size: 34px !important" in v204css and "line-height: 40px !important" in v204css
        and "white-space: nowrap !important" in v204css
@@ -501,13 +501,13 @@ def check_browser():
             sig:!!document.querySelector('.v204-sig'), sigTitle:(document.querySelector('.v204-sig-title')||{}).innerText||'',
             sigPrice:(document.querySelector('.v204-sig-price')||{}).innerText||'', sigTxt:(document.querySelector('.v204-sig')||{innerText:''}).innerText.replace(/\s+/g,' '),
             bodyTxt:document.body.innerText};}""")
-        ok("49 실화면 홈 스크롤 0 — 골드 CTA 정확히 1개(#pr-voice-btn) · 하단 + 는 흰 바탕+네이비 · '픽 올리기' 4글자(17px/800)",
+        ok("49 실화면 홈 스크롤 0 — 골드 CTA 정확히 1개(#pr-voice-btn) · 하단 + 는 흰 바탕+네이비 · '픽 올리기' 4글자(18px/700 · SEED large)",
            hero["v204"] and len(hero["gold"]) == 1 and hero["gold"][0] == "pr-voice-btn"
-           and hero["btn"] == "픽 올리기" and hero["btnFs"] == "17px" and hero["btnFw"] == "800"
+           and hero["btn"] == "픽 올리기" and hero["btnFs"] == "18px" and hero["btnFw"] == "700"
            and hero["fabBg"] == "rgb(255, 255, 255)" and hero["fabCol"] == "rgb(3, 36, 86)", hero)
-        ok("50 실화면 히어로 — '3,900원부터' 1줄(계기판 3단)",
-           hero["lines"] == ["3,900원부터"], hero["lines"])
-        ok("51 실화면 홈 0건 카드 — [v4.5.221] 컴팩트: '0건 · 지금 이 반경은 조용해요' + 1줄 안내 + 버튼 2개 · 중복 문구·3,900원부터 0 · '3초' 0 · 보조 골드 버튼 0",
+        ok("50 실화면 히어로 — 슬로건 1줄(계기판 3단)",
+           hero["lines"] == ["어차피 가는 길에 "], hero["lines"])
+        ok("51 실화면 홈 0건 카드 — [v4.5.222] 컴팩트: '0건 · 지금 이 반경은 조용해요' + 1줄 안내 + 버튼 2개 · 중복 문구·3,900원부터 0 · '3초' 0 · 보조 골드 버튼 0",
            hero["sig"] and hero["sigTitle"] == "" and hero["sigPrice"] == ""
            and "0건 · 지금 이 반경은 조용해요" in hero["sigTxt"] and "새 픽이 올라오면 바로 알려드릴게요" in hero["sigTxt"]
            and "반경 넓히기" in hero["sigTxt"] and "알림 켜기" in hero["sigTxt"]
@@ -604,7 +604,7 @@ def check_browser():
            mn["chip"] == "500m" and mn["bp"] == "500m" and mn["svg"] == ["내 반경 500m"]
            and mn["zin"] is True and mn["zout"] is True
            and mn["pillBg"] == "rgb(3, 36, 86)" and mn["pillTx"] == "matrix(1, 0, 0, 1, 0, 0)"
-           and mn["active"] == "near" and "0.28s" in (mn["pillTr"] or ""), mn)
+           and mn["active"] == "near" and "0.2s" in (mn["pillTr"] or ""), mn)
         pg.click('.m46-tab[data-mt="route"]'); pg.wait_for_timeout(900)
         mr = pg.evaluate(r"""()=>{function g(id){var e=document.getElementById(id); return e?e.innerText.trim():null;} var svg=[...document.querySelectorAll('#tab-map svg text')].map(function(x){return x.textContent;}).filter(function(t){return /반경/.test(t);});
           var pl=document.querySelector('.m46-seg .v204-seg-pill');
@@ -618,8 +618,8 @@ def check_browser():
         pg.evaluate("()=>{try{switchTab('mypickgo');}catch(e){} try{openTerms&&openTerms();}catch(e){} }")
         pg.wait_for_timeout(400)
         sheet = pg.evaluate(r"""()=>{try{var m=document.getElementById('terms-modal'); if(!m||m.classList.contains('hidden')){ if(typeof openModal==='function') openModal('terms-modal'); } var m2=document.getElementById('terms-modal'); var s=m2?m2.querySelector('.modal-sheet'):null; if(!s) return null; var cs=getComputedStyle(s); return {open:!m2.classList.contains('hidden'), pb:cs.paddingBottom};}catch(e){return {err:String(e)};}}""")
-        ok("59 실화면 약관 시트 하단 여백 — .modal-sheet padding-bottom ≥ 92px(탭바 가림 0)",
-           bool(sheet) and sheet.get("pb", "").endswith("px") and float(sheet.get("pb", "0px").replace("px", "")) >= 90, sheet)
+        ok("59 실화면 약관 시트 하단 여백 — SEED 바텀시트 padding-bottom 16px(모달 오버레이가 탭바 위)",
+           bool(sheet) and sheet.get("pb", "").endswith("px") and float(sheet.get("pb", "0px").replace("px", "")) >= 16, sheet)
         ok("60 실화면 pageerror 0", len(errs) == 0, errs[:3])
         ctx.close(); b.close()
 
