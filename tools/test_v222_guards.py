@@ -29,9 +29,9 @@ os.environ.setdefault("PICKGO_SESSION_SECRET", "v222-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45222&b=1&k=222&r=2"
+URLQ = "/?v=45223&b=1&k=223&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-OUT = "/workspace/work/v45222_local"
+OUT = "/workspace/work/v45223_local"
 SEED_TFS = [
     "cubic-bezier(0,0,1,1)",
     "cubic-bezier(0.35,0,0.35,1)",
@@ -62,18 +62,19 @@ def all_seed_tfs(tf):
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
     vj, vc = src("static/v222.data"), src("static/v222c.data")
+    v223j = src("static/v223.data")
     v221j, v221c = src("static/v221.data"), src("static/v221c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
     block_c = vc.split("/* ═══ v4.5.222")[-1]
     block_j = vj.split("/* ═══ v4.5.222")[-1]
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.222 · ?v=45222&b=1&k=222&r=2 ×3 · /v222.js 로더 · sw v222 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.222" and 'APP_VERSION = "4.5.222"' in appsrc
-       and html.count("/static/app.v45204.css?v=45222&b=1&k=222&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45222&b=1&k=222&r=2") == 2 and "k=221" not in html
-       and 'window.APP_VERSION || "4.5.222"' in js and 's.src="/v222.js?v=45222&b=1&k=222&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v222"' in appsrc and '@app.get("/v222.js")' in appsrc and '@app.get("/v222.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.223 · ?v=45223&b=1&k=223&r=2 ×3 · /v223.js 로더 · sw v223 · preflight/scope 등록 (v222 블록은 동결 파일로 계속 검증)",
+       pickrun.APP_VERSION == "4.5.223" and 'APP_VERSION = "4.5.223"' in appsrc
+       and html.count("/static/app.v45204.css?v=45223&b=1&k=223&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45223&b=1&k=223&r=2") == 2 and "k=221" not in html
+       and 'window.APP_VERSION || "4.5.223"' in js and 's.src="/v223.js?v=45223&b=1&k=223&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v223"' in appsrc and '@app.get("/v223.js")' in appsrc and '@app.get("/v223.css")' in appsrc
        and '@app.get("/v221.js")' not in appsrc
-       and "/v222.css?v=45222&b=1&k=222&r=2" in vj and "window.__v222 = true" in vj
+       and "/v223.css?v=45223&b=1&k=223&r=2" in v223j and "window.__v223 = true" in v223j and "window.__v222 = true" in v223j
        and "test_v222_guards" in pf and "tools/test_v222_guards.py" in sc
        and "static/v222.data" in sc and "static/v222c.data" in sc, "버전/등록")
     ok("02 SEED 토큰 정본 — duration d1~d6(50/100/150/200/250/300ms) + timing-function 7종 + radius r2/r3/r5/r6/full + spacing",
@@ -131,22 +132,22 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("05 /healthz — version 4.5.222 · Cache-Control no-store",
-       r.json().get("version") == "4.5.222" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("05 /healthz — version 4.5.223 · Cache-Control no-store",
+       r.json().get("version") == "4.5.223" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v222.js?v=45222&b=1&k=222&r=2", timeout=10)
-    rc = requests.get(base + "/v222.css?v=45222&b=1&k=222&r=2", timeout=10)
-    r_old = requests.get(base + "/v221.js", timeout=10)
-    ok("06 /sw.js pickrun-shell-v222 · /v222.js 200(__v222·__v221) · /v222.css 200(SEED 토큰) · 구 /v221.js 404 · no-store",
-       "pickrun-shell-v222" in sw and "pickrun-shell-v221" not in sw
+    rj = requests.get(base + "/v223.js?v=45223&b=1&k=223&r=2", timeout=10)
+    rc = requests.get(base + "/v223.css?v=45223&b=1&k=223&r=2", timeout=10)
+    r_old = requests.get(base + "/v222.js", timeout=10)
+    ok("06 /sw.js pickrun-shell-v223 · /v223.js 200(__v222·__v221) · /v223.css 200(SEED 토큰) · 구 /v222.js 404 · no-store",
+       "pickrun-shell-v223" in sw and "pickrun-shell-v222" not in sw
        and rj.status_code == 200 and "window.__v222 = true" in rj.text and "window.__v221 = true" in rj.text
        and "new ResizeObserver" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and "--seed-duration-d1:50ms" in rc.text and "seed-drawer-slide-from-bottom" in rc.text
        and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
-    ok("07 홈 HTML — 버스터 ?v=45222&b=1&k=222&r=2 ×3 · /v222.js 로더 · 구버전 0",
-       idx.count("?v=45222&b=1&k=222&r=2") >= 3 and "v=45221" not in idx and "k=221" not in idx)
+    ok("07 홈 HTML — 버스터 ?v=45223&b=1&k=223&r=2 ×3 · /v223.js 로더 · 구버전 0",
+       idx.count("?v=45223&b=1&k=223&r=2") >= 3 and "v=45221" not in idx and "k=221" not in idx)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"

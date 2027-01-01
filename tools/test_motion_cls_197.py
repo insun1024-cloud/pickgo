@@ -196,12 +196,13 @@ def main():
 
             # ── 3) 조준 아이콘 동일 + 가짜 경로 곡선 0 + 실제 1줄 요약 ──
             icons = pg.evaluate("""() => {
-              var h = Array.prototype.map.call(document.querySelectorAll('.rt66-aim use'), function (u) { return u.getAttribute('href') || u.getAttribute('xlink:href') || ''; });
+              var el = Array.prototype.slice.call(document.querySelectorAll('#v195-s1 .rt66-aim'));
+              var h = el.map(function (a) { var u = a.querySelector('use'); if (u) return u.getAttribute('href') || ''; var s = a.querySelector('svg.v223-compass'); return s ? ('compass:' + (s.getAttribute('viewBox') || '')) : ''; });
               var b = document.getElementById('v85-rt-map');
               return { hrefs: h, mapEmptyHidden: b ? b.classList.contains('hidden') : null, mapSvg: b ? !!b.querySelector('svg') : null };
             }""")
-            ok("[4] 출발지·도착지 조준 아이콘 동일(#du-gps) · 빈 상태에서 가짜 경로 SVG·요약 숨김",
-               len(icons.get("hrefs") or []) >= 2 and len(set(icons["hrefs"])) == 1 and icons["hrefs"][0] == "#du-gps"
+            ok("[4] 출발지·도착지 내 위치 아이콘 동일 [v4.5.223 원형 나침반 SVG] · 빈 상태에서 가짜 경로 SVG·요약 숨김",
+               len(icons.get("hrefs") or []) >= 2 and len(set(icons["hrefs"])) == 1 and icons["hrefs"][0] == "compass:0 0 24 24"
                and icons.get("mapEmptyHidden") is True and icons.get("mapSvg") is False, icons)
 
             pg.evaluate("""() => {

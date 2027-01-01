@@ -200,9 +200,9 @@ def check_browser(b):
 
     # ── HTTP/버전 ──
     hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v222",
-       hz.get("ok") is True and hz.get("version") == "4.5.222"
-       and 'CACHE_NAME = "pickrun-shell-v222"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v223",
+       hz.get("ok") is True and hz.get("version") == "4.5.223"
+       and 'CACHE_NAME = "pickrun-shell-v223"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
 
     # ── ③ 사업자 정보 1줄 통합 ──
     pg.evaluate("()=>{ try{ switchTab('mypickgo'); }catch(e){} }")
@@ -349,7 +349,7 @@ def check_browser(b):
 
     # ── ⑦ 하단 5탭 단일 커브(1215) ──
     tb = pg.evaluate(r"""()=>{var pill=document.getElementById('tab-pill'); var btn=document.querySelector('.tabbar .tab-btn:not(.center)'); var pf=getComputedStyle(pill), bf=getComputedStyle(btn); return {pill: pf.transition, btn: bf.transition};}""")
-    ok("⑦-1215 하단 5탭 — 알약(indicator)·탭 버튼 transition 모두 v4.5.222 토큰 0.28s cubic-bezier(0.32, 0.72, 0, 1) 단일 커브",
+    ok("⑦-1215 하단 5탭 — 알약(indicator)·탭 버튼 transition 모두 v4.5.223 토큰 0.28s cubic-bezier(0.32, 0.72, 0, 1) 단일 커브",
        tb and tb["pill"].count("cubic-bezier(0.32, 0.72, 0, 1)") >= 2 and "0.28s" in tb["pill"]
        and "cubic-bezier(0.32, 0.72, 0, 1)" in tb["btn"] and "0.28s" in tb["btn"], tb)
     js_txt = urllib.request.urlopen(BASE + "/static/app.v45204.js", timeout=20).read().decode("utf-8", "replace")

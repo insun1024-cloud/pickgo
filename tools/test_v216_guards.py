@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.222 영구 가드 — 3단계 스티키 safe-area · 3단계 다이어트(카드 3개) · 지도 도보/500m 연타 잠금·비겹침 · 가는 길 픽 1회 핸드오프·좌표 유지.
+"""v4.5.223 영구 가드 — 3단계 스티키 safe-area · 3단계 다이어트(카드 3개) · 지도 도보/500m 연타 잠금·비겹침 · 가는 길 픽 1회 핸드오프·좌표 유지.
 실행: python3 tools/test_v216_guards.py
 """
 import json, os, re, socket, subprocess, sys, tempfile, time, urllib.request
@@ -10,11 +10,11 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v222-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v223-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45222&b=1&k=222&r=2"
+URLQ = "/?v=45223&b=1&k=223&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -29,16 +29,16 @@ def src(rel): return open(os.path.join(ROOT, rel), encoding="utf-8").read()
 
 def static_checks():
     js, css, html, appsrc = src("static/app.v45204.js"), src("static/app.v45204.css"), src("templates/index.html"), src("app.py")
-    v216j, v216c = src("static/v222.data"), src("static/v222c.data")
+    v216j, v216c = src("static/v223.data"), src("static/v223c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.222 · ?v=45222&b=1&k=222&r=2 ×3 · 45215 잔존 0 · /v222.js 로더 · sw v216 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.222" and 'APP_VERSION = "4.5.222"' in appsrc
-       and html.count("/static/app.v45204.css?v=45222&b=1&k=222&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45222&b=1&k=222&r=2") == 2 and "k=215" not in html
-       and 'window.APP_VERSION || "4.5.222"' in js and 's.src="/v222.js?v=45222&b=1&k=222&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v222"' in appsrc and '@app.get("/v222.js")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.223 · ?v=45223&b=1&k=223&r=2 ×3 · 45215 잔존 0 · /v223.js 로더 · sw v216 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.223" and 'APP_VERSION = "4.5.223"' in appsrc
+       and html.count("/static/app.v45204.css?v=45223&b=1&k=223&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45223&b=1&k=223&r=2") == 2 and "k=215" not in html
+       and 'window.APP_VERSION || "4.5.223"' in js and 's.src="/v223.js?v=45223&b=1&k=223&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v223"' in appsrc and '@app.get("/v223.js")' in appsrc
        and "test_v216_guards" in pf and "tools/test_v216_guards.py" in sc
-       and "static/v222.data" in sc and "static/v222c.data" in sc)
+       and "static/v223.data" in sc and "static/v223c.data" in sc)
     ok("02 ① 스티키 safe-area CSS — env(safe-area-inset-top) 높이/패딩/음수 마진 보정 · 기존 h48·top0 규칙 유지",
        "html body #tab-request #w79-step3 > .total-sticky{height:calc(48px + env(safe-area-inset-top, 0px)) !important;padding-top:env(safe-area-inset-top, 0px) !important;margin-bottom:calc(-48px - env(safe-area-inset-top, 0px)) !important;box-sizing:border-box !important}" in v216c
        and "#w79-step3 > .total-sticky{position:sticky;top:0;z-index:20;display:none;" in css)
@@ -88,13 +88,13 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("07 /healthz — version 4.5.222 · Cache-Control no-store", r.json().get("version") == "4.5.222" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("07 /healthz — version 4.5.223 · Cache-Control no-store", r.json().get("version") == "4.5.223" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v222.js?v=45222&b=1&k=222&r=2", timeout=10)
-    rc = requests.get(base + "/v222.css?v=45222&b=1&k=222&r=2", timeout=10)
+    rj = requests.get(base + "/v223.js?v=45223&b=1&k=223&r=2", timeout=10)
+    rc = requests.get(base + "/v223.css?v=45223&b=1&k=223&r=2", timeout=10)
     r_old = requests.get(base + "/v215.js", timeout=10)
-    ok("08 /sw.js 캐시 pickrun-shell-v222 · /v222.js 200(핸드오프 코드) · /v222.css 200(safe-area) · 구 /v215.js 404 · no-store",
-       "pickrun-shell-v222" in sw and "pickrun-shell-v215" not in sw
+    ok("08 /sw.js 캐시 pickrun-shell-v223 · /v223.js 200(핸드오프 코드) · /v223.css 200(safe-area) · 구 /v215.js 404 · no-store",
+       "pickrun-shell-v223" in sw and "pickrun-shell-v215" not in sw
        and rj.status_code == 200 and "__v216MapState" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and "safe-area-inset-top" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
@@ -426,7 +426,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.222 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.223 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)

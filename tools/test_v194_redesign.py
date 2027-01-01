@@ -191,8 +191,8 @@ def check_c_step1(pg):
        d["big"] == "어디로 보내실까요?" and 24 <= d["toFs"] <= 28, d)
     ok("[C-3] 빈 도착지 행 1.5px 시그니처(#032456) 집중 테두리 — 도착지가 비었을 때만",
        d["focusCls"] and "rgb(3, 36, 86)" in (d["ring"] or "") and "1.5px" in (d["ring"] or ""), d["ring"])
-    ok("[C-4] ↑↓ 전환 버튼이 1px 구분선 정중앙(±2px) · 구분선은 버튼 앞에서 끊김 · 알약 0~2개 · 가로 넘침 0",
-       abs(d["swapCenter"] - d["dividerY"]) <= 2 and d["toBorderTop"] == "0px" and d["pills"] <= 2 and d["sw"] <= d["cw"] + 1,
+    ok("[C-4] ↑↓ 전환 버튼이 1px 구분선 정중앙(±2px) · 구분선은 버튼 앞에서 끊김 · 알약 0~3개(v4.5.223 ↕ 바꾸기 알약 1개 포함) · 가로 넘침 0",
+       abs(d["swapCenter"] - d["dividerY"]) <= 2 and d["toBorderTop"] == "0px" and d["pills"] <= 3 and d["sw"] <= d["cw"] + 1,
        {"swap": d["swapCenter"], "div": d["dividerY"], "bt": d["toBorderTop"], "pills": d["pills"]})
     # 도착지를 채우면 집중 테두리 해제
     pg.evaluate("""() => { const b = document.getElementById('req-to'); if (b) b.value = '김포 구래동'; try { window.__v197RunDecor(); } catch (eD) {} try { updatePriceGuide(); } catch (e0) {} try { reqBarSync(); } catch (e) {} try { paintWizard79(); } catch (e2) {} }""")
@@ -238,7 +238,7 @@ def check_d_prohibited(pg):
     pg.click("#req-bar-go")
     pg.wait_for_timeout(700)
     d6 = pg.evaluate("() => ({ step: window.__w79Step, open: !document.getElementById('v194-prohibited').classList.contains('hidden') })")
-    ok("[D-4] 헤더 ← 뒤로 → 1단계 · v4.5.222: 뒤로 간 새 흐름은 금지 인지 시트를 다시 연다(미체크 초기화)",
+    ok("[D-4] 헤더 ← 뒤로 → 1단계 · v4.5.223: 뒤로 간 새 흐름은 금지 인지 시트를 다시 연다(미체크 초기화)",
        d5 == 1 and d6["step"] == 1 and d6["open"], {"back": d5, "d6": d6})
     pg.evaluate("() => { try { switchTab('calls'); } catch (e) {} }")
     pg.wait_for_timeout(600)
@@ -273,7 +273,7 @@ def check_e_my(pg):
        and d["rows"] == ["쿠폰·포인트", "공지사항", "이용안내", "자주 묻는 질문", "고객지원", "이용 가이드 다시 보기"]
        and d["oldGridHidden"] and d["oldGuideHidden"], d)
     ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.204) · 390px 가로 넘침 0",
-       d.get("verGap", -99) >= 6 and "v4.5.222" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
+       d.get("verGap", -99) >= 6 and "v4.5.223" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
 
 
 def check_f_talk(pg):
