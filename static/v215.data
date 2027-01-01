@@ -114,6 +114,7 @@ var _afT = null;
 var _afTick = function () { if (_afT) return; _afT = setTimeout(function () { _afT = null; _afApply(); }, 30); };
 document.addEventListener("input", function (e) { if (e.target && e.target.id === "af75-q") { setTimeout(_afApply, 60); setTimeout(_afApply, 380); setTimeout(_afApply, 1100); } }, true);
 try { new MutationObserver(function () { _afTick(); }).observe(document.body, { childList: true, subtree: true }); } catch (e1) {}
+setInterval(_afApply, 250);
 } catch (e) {}
 function avoidZero215(pop, btn) {
 try {
