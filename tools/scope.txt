@@ -30,6 +30,9 @@ tools/test_v215_guards.py
 tools/test_v216_guards.py
 static/v216.data   # v4.5.216 — 3단계·지도 수리 동적 자산
 static/v216c.data  # v4.5.216 — 3단계 safe-area·다이어트·지도 CSS
+tools/test_v217_guards.py
+static/v217.data   # v4.5.217 — 어순 무관 주소검색·동일주소 0원·출발지 고정·동 기준 약 거리 동적 자산
+static/v217c.data  # v4.5.217 — 스티키 라벨·토스트 슬롯·배지·시트 버튼 CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py

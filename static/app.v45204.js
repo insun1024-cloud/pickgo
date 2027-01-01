@@ -130,7 +130,7 @@ saved = Math.max(0, Math.min(safe, safe - (Number(c.client_fee) || 0) + (Number(
 return Math.max(0, price + safe - saved + extra);
 }
 window.prFinalClient = prFinalClient;
-window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.216");
+window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.217");
 window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
 /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -21927,7 +21927,7 @@ return r;
 function boot70() {
 try {
 var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.216") + " · 캐시 pickrun-shell-v216";
+if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.217") + " · 캐시 pickrun-shell-v217";
     } catch (e) {}
 ensureRoute();
 try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -47007,4 +47007,4 @@ function syn(){try{var s=$("w79-step3");if(!s)return;var st=s.querySelector(":sc
 function vis(){try{var st=document.querySelector("#w79-step3 > .total-sticky"),tp=document.querySelector("#v85-total-box .v85-tb-top");if(!st||!tp)return;var b=tp.getBoundingClientRect().bottom,s=st.classList.contains("show");if((s?b<24:b<0)!==s)st.classList.toggle("show")}catch(_){}}
 window.v212SyncTotal=syn;try{$("app-main").addEventListener("scroll",vis,{passive:true});window.addEventListener("resize",vis)}catch(_){}
 if(window.MutationObserver){try{new MutationObserver(syn).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]})}catch(_){}}setTimeout(syn,300)})();
-(function(){var s=document.createElement("script");s.src="/v216.js?v=45216&b=1&k=216&r=2";document.head.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="/v217.js?v=45217&b=1&k=217&r=2";document.head.appendChild(s);})();
