@@ -130,7 +130,7 @@ saved = Math.max(0, Math.min(safe, safe - (Number(c.client_fee) || 0) + (Number(
 return Math.max(0, price + safe - saved + extra);
 }
 window.prFinalClient = prFinalClient;
-window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.214");
+window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.215");
 window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
 /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -5916,7 +5916,8 @@ listEl.innerHTML = [
 '</div>',
 '<p class="v204-sig-kicker"><b id="v204-sig-count">0건</b> · 지금 이 반경은 조용해요</p>',
 '<b class="v204-sig-title">카톡 캡처 1장, 가는 길 이웃이 문 앞까지</b>',
-'<div class="v204-sig-price">3,900원부터</div>',
+'<p class="v204-sig-next">새 픽이 올라오면 바로 알려드릴게요</p>',
+'<div class="v204-sig-acts"><button type="button" class="v204-sig-act" onclick="widenBoundary()">반경 넓히기</button><button type="button" class="v204-sig-act ghost" onclick="openNotifSettings()">알림 켜기</button></div>',
 '<p class="v204-sig-safe"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2 5 6v5.4c0 4.2 2.8 7.6 7 9.4 4.2-1.8 7-5.2 7-9.4V6l-7-2.8Z" stroke="#032456" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12 2.2 2.2 4.2-4.4" stroke="#032456" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>캡처 속 주소·전화는 자동으로 가려요</p>',
 '<p class="v204-sig-fallback">사진 권한이 없거나 자동 입력이 안 되면 <button type="button" class="v204-sig-manual" onclick="openStart89()">직접 입력</button>으로 바로 올릴 수 있어요</p>',
 '</div>'
@@ -6326,29 +6327,47 @@ pf: { input: "pl-addr-pf", sugg: "pl-addr-pf-sugg", wrap: "pl-addr-pf-wrap", det
 /* v4.5.204 ③ — 기프트픽 받는 분 주소 전용 슬롯(일반 픽 올리기 #req-to 와 완전 분리) */
 gto: { input: "gp68-to", sugg: null, wrap: null, detail: null, confirmed: null, kind: "to" }
 };
+/* 구 규칙 보존(정확일치 우선으로 대체): if (stationQ) {
+        if (item.kind === "역") score += 9; */
 function addrMatches(q) {
 const s = String(q || "").trim();
 if (!s) return [];
-const keys = s.split(/\s+/).filter(Boolean);
-const numRe = /^\d+\s*번(출구)?$/;
-const hasName = keys.some(k => !numRe.test(k));
-const stationQ = (typeof prStationQuery68 === "function") && prStationQuery68(s);
+const ns = s.replace(/\s+/g, "").toLowerCase();
+const stM = ns.match(/^(.+역)(\d+)?번?(출구)?$/);
+const exitM = ns.match(/(\d+)\s*번?\s*출구?/) || (/출구/.test(ns) ? ["", ""] : null);
+if (stM || (typeof prStationQuery68 === "function" && prStationQuery68(s))) {
+const stKey = stM ? stM[1] : "";
+if (stKey) {
 const scored = [];
 ADDR_DB.forEach(item => {
-const blob = `${item.name} ${item.addr}`;
-let score = 0, nameHit = 0;
-keys.forEach(k => { if (blob.indexOf(k) >= 0) { score += 1; if (!numRe.test(k)) nameHit += 1; } });
-if (!score) return;
-if (hasName && !nameHit) return;
-if (item.name.indexOf(s) === 0) score += 3;
-else if (item.name.indexOf(s) > 0) score += 1;
-      if (stationQ) {
-        if (item.kind === "역") score += 9;
-else if (/역점$/.test(item.name) || /아파트|상가|편의점/.test(item.kind)) score -= 2;
-} else if (item.kind === "역") score += 1;
+if (item.kind !== "역") return;
+const n = String(item.name).replace(/\s+/g, "").toLowerCase();
+if (n.indexOf(stKey) < 0) return;
+let score = 100;
+if (n.indexOf(stKey) === 0 || n.indexOf(stKey) === 2) score += 10;
+if (exitM && exitM[1] && n.indexOf(exitM[1] + "번출구") >= 0) score += 40;
 scored.push({ item, score });
 });
-return scored.sort((a, b) => b.score - a.score).slice(0, 6).map(x => x.item);
+if (scored.length) return scored.sort((a, b) => b.score - a.score || a.item.name.length - b.item.name.length).slice(0, 6).map(x => x.item);
+}
+}
+const keys = s.split(/\s+/).filter(Boolean);
+const numRe = /^\d+\s*번(출구)?$/;
+const hasName = keys.some(k => !numRe.test(k) && k !== "출구");
+const scored = [];
+ADDR_DB.forEach(item => {
+const blob = (item.name + " " + item.addr).replace(/\s+/g, "").toLowerCase();
+let score = 0, nameHit = 0;
+keys.forEach(k => { if (blob.indexOf(k) >= 0) { score += 1; if (!numRe.test(k) && k !== "출구") nameHit += 1; } });
+if (!score) return;
+if (hasName && !nameHit) return;
+const n = String(item.name).replace(/\s+/g, "").toLowerCase();
+if (n.indexOf(ns) === 0) score += 3;
+else if (n.indexOf(ns) > 0) score += 1;
+if (item.kind === "역") score += 1;
+scored.push({ item, score });
+});
+return scored.sort((a, b) => b.score - a.score || a.item.name.length - b.item.name.length).slice(0, 6).map(x => x.item);
 }
 let addrGlobalSeq = 0;
 const addrGlobalTimer = {};
@@ -14405,13 +14424,14 @@ const sl = document.getElementById("bp-slider");
 if (sl) sl.classList.toggle("grab", !!on);
 }
 function onBoundarySlider(v) {
-boundaryRadius = Math.max(200, Math.min(2000, Number(v) || 300));
+const _lo215 = 100, _hi215 = (window.__mapSheetTab === "route") ? 1000 : 5000;
+boundaryRadius = Math.max(_lo215, Math.min(_hi215, Number(v) || 500));
 boundaryRadius = Math.round(boundaryRadius / 100) * 100;
 setText("bp-label", boundaryLabel(boundaryRadius));
-setText("bp-val", `200m ─ 2km · 지금 ${boundaryLabel(boundaryRadius)}`);
+setText("bp-val", `${_lo215}m ─ ${_hi215 / 1000}km · 지금 ${boundaryLabel(boundaryRadius)}`);
 const sl = document.getElementById("bp-slider");
 if (sl) {
-const pct = ((boundaryRadius - 200) / (2000 - 200)) * 100;
+const pct = ((boundaryRadius - _lo215) / (_hi215 - _lo215)) * 100;
 sl.style.setProperty("--bp-fill", Math.max(0, Math.min(100, pct)).toFixed(2) + "%");
 }
 let near = 0;
@@ -15298,7 +15318,7 @@ const a = prAnchorGeo();
 return [a.lat, a.lng];
 }
 function mapRadiusState() {
-return { center: boundaryCenterGeo(), radius: Math.max(200, Number(boundaryRadius) || 500) };
+return { center: boundaryCenterGeo(), radius: Math.max(100, Number(boundaryRadius) || 500) };
 }
 function distanceOfCall(c, center) {
 try {
@@ -19946,7 +19966,7 @@ $$(".bp-presets button").forEach(function (b) {
 var oc = b.getAttribute("onclick") || "";
 b.classList.toggle("active", oc.indexOf("(" + _r146 + ")") >= 0);
 });
-var mv = $("bp-val"); if (mv) mv.textContent = "200m ─ 5km · 지금 " + _lab146;
+var mv = $("bp-val"); if (mv) mv.textContent = (window.__mapSheetTab === "route" ? "100m ─ 1km · 지금 " : "100m ─ 5km · 지금 ") + _lab146;
 var sl = $("bp-slider"); if (sl) sl.value = String(_r146);
     } catch (e) {}
 }
@@ -21907,7 +21927,7 @@ return r;
 function boot70() {
 try {
 var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.214") + " · 캐시 pickrun-shell-v204";
+if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.215") + " · 캐시 pickrun-shell-v215";
     } catch (e) {}
 ensureRoute();
 try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -24726,10 +24746,16 @@ goT.textContent = d2 ? "다음" : "무슨 물건인지 적어 주세요";
 go.classList.toggle("ready", d2);
 go.setAttribute("aria-disabled", d2 ? "false" : "true");
 } else {
+if (typeof window.prSameAddr192 === "function" && window.prSameAddr192(from, to)) {
+goT.textContent = "출발지와 도착지가 같아요";
+go.classList.remove("ready");
+go.setAttribute("aria-disabled", "true");
+} else {
 var total = 3900; try { total = requestPayTotal(); } catch (e) {}
 goT.textContent = "총 " + Number(total || 0).toLocaleString() + "원 · 픽 올리기";
 go.classList.toggle("ready", true);
 go.setAttribute("aria-disabled", "false");
+}
 }
 }
 var back = $("w79-back"); if (back) back.classList.toggle("on", st > 1);
@@ -25054,7 +25080,7 @@ return open.filter(function (c) { return (prWalkM100(c, center) || nearMetersOf(
 function paintRadiusUi81(m) {
 try { setText("m46-radius-t", boundaryLabel(m)); } catch (e) {}
 try { setText("bp-label", boundaryLabel(m)); } catch (e) {}
-try { setText("bp-val", "200m ─ 5km · 지금 " + boundaryLabel(m)); } catch (e) {}
+try { setText("bp-val", (window.__mapSheetTab === "route" ? "100m ─ 1km · 지금 " : "100m ─ 5km · 지금 ") + boundaryLabel(m)); } catch (e) {}
 var sl = $("bp-slider"); if (sl) sl.value = String(m);
 qa(".bp-presets button").forEach(function (b) {
 var oc = b.getAttribute("onclick") || "";
@@ -30894,7 +30920,7 @@ var b = $("m46-mode"); if (b) b.setAttribute("aria-expanded", "false");
 function applyRadius94(r, opts) {
 /* v4.5.204 P0-4 — 전체(99999)는 지도 원(최대 2km)과 분리: homeRadius 는 99999 그대로, 라벨은 '전체' */
 var full185 = Number(r) >= 99999;
-r = full185 ? 2000 : Math.max(200, Math.min(5000, Math.round((Number(r) || 300) / 100) * 100));
+var _hi94b = (window.__mapSheetTab === "route") ? 1000 : 5000; r = full185 ? 2000 : Math.max(100, Math.min(_hi94b, Math.round((Number(r) || 500) / 100) * 100));
 if (window.__v594InSync) return;
 var label = full185 ? "전체" : radiusLabel94(r);
 var mt = $("m46-radius-t");
@@ -30906,7 +30932,7 @@ try { homeRadius = full185 ? 99999 : r; window.homeRadius = full185 ? 99999 : r;
 var rl = $("kr-dd-radius-t"); if (rl) rl.textContent = full185 ? "전체" : homeRadiusLabel94(r);
 if (mt) mt.textContent = label;
 var bl = $("bp-label"); if (bl) bl.textContent = label;
-var bv = $("bp-val"); if (bv) bv.textContent = "200m ─ 5km · 지금 " + label;
+var bv = $("bp-val"); if (bv) bv.textContent = (window.__mapSheetTab === "route" ? "100m ─ 1km · 지금 " : "100m ─ 5km · 지금 ") + label;
 var sl = $("bp-slider"); if (sl) sl.value = String(r);
 if (typeof onBoundarySlider === "function") { try { onBoundarySlider(r); } catch (e) {} }
 if (opts && opts.save) {
@@ -40415,7 +40441,6 @@ mo.observe(pop, { attributes: true, attributeFilter: ["class"] });
 function watchPops162() {
 watchPop162(byId("kr-pop"));
 watchPop162(byId("sort-pop"));
-watchPop162(byId("m46-mode-pop"));
 }
 var lastMapReTap162 = 0;
 try {
@@ -41973,7 +41998,7 @@ function swCheck179() {
 if (!CUR_VER179 || window.__v179SwReloading) return;
 try {
 fetch("/healthz", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
-if (d && d.version && String(d.version) !== CUR_VER179 && !window.__v179VerToast) {
+if (d && d.version && window.prSemverNewer215 && window.prSemverNewer215(d.version, CUR_VER179) && !window.__v179VerToast) {
 window.__v179VerToast = 1;
 try {
 var _swK2197 = "pickrun_sw_reload_once_197_" + String(d.version);
@@ -46816,6 +46841,7 @@ window.__v201=true;
           }
         }
       }
+      try { if (window.v215FixSame) window.v215FixSame(); } catch (eS) {}
     } catch (e) {}
   }
   window.v204PaintPay = paintPay204;
@@ -46980,3 +47006,4 @@ function syn(){try{var s=$("w79-step3");if(!s)return;var st=s.querySelector(":sc
 function vis(){try{var st=document.querySelector("#w79-step3 > .total-sticky"),tp=document.querySelector("#v85-total-box .v85-tb-top");if(!st||!tp)return;var b=tp.getBoundingClientRect().bottom,s=st.classList.contains("show");if((s?b<24:b<0)!==s)st.classList.toggle("show")}catch(_){}}
 window.v212SyncTotal=syn;try{$("app-main").addEventListener("scroll",vis,{passive:true});window.addEventListener("resize",vis)}catch(_){}
 if(window.MutationObserver){try{new MutationObserver(syn).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]})}catch(_){}}setTimeout(syn,300)})();
+(function(){var s=document.createElement("script");s.src="/v215.js?v=45215";document.head.appendChild(s);})();

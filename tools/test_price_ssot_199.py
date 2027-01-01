@@ -485,24 +485,24 @@ def main():
                m0["mapPct"] >= 55.0 and m0["sheetPct"] <= 30.0 and not m0["expanded"], {"mapPct": m0["mapPct"], "sheetPct": m0["sheetPct"], "sheetCls": m0["sheetCls"]})
             ok("⑬-b 빈 상태에서도 +/−·내 위치 버튼 3개 모두 시트에 가리지 않고 최상단 노출",
                zoom_clear0 and m0["zoomTop"] and m0["locateTop"], {"zoomIn": m0["zoomIn"], "zoomOut": m0["zoomOut"], "locate": m0["locate"], "sheet": m0["sheet"], "zoomTop": m0["zoomTop"], "locateTop": m0["locateTop"]})
-            ok("⑫-a 접힘 상태 — 반경 칩 1개('500m')만 표시 · 프리셋 3개 숨김 · 500m 중복 0",
-               m0["radiusVis"] and m0["radiusTxt"] == "500m" and m0["presetsVis"] == [False, False, False]
+            ok("⑫-a 접힘 상태 — 반경 칩 1개('500m')만 표시 · 프리셋 7개 숨김 · 500m 중복 0",
+               m0["radiusVis"] and m0["radiusTxt"] == "500m" and m0["presetsVis"] == [False] * 7
                and m0["filterRadiusTexts"] == ["500m"], {"filterTexts": m0["filterRadiusTexts"], "presets": m0["presetsVis"], "radiusTxt": m0["radiusTxt"]})
             pg3.tap("#m46-radius")
             pg3.wait_for_timeout(420)
             m1 = pg3.evaluate(MEAS3)
-            ok("⑫-b 반경 칩 탭 → 펼침 — 300m·500m·1km 프리셋 3개만 표시 · 반경 칩 숨김 · '500m' 정확히 1개 · 시트 expanded 0",
-               m1["radiusOpen"] and (not m1["radiusVis"]) and m1["presetsVis"] == [True, True, True]
-               and m1["filterRadiusTexts"] == ["300m", "500m", "1km"] and m1["filterRadiusTexts"].count("500m") == 1
+            ok("⑫-b 반경 칩 탭 → 펼침 — 100m·300m·500m·1km·2km·3km·5km 프리셋 7개 표시 · 반경 칩 숨김 · '500m' 정확히 1개 · 시트 expanded 0",
+               m1["radiusOpen"] and (not m1["radiusVis"]) and m1["presetsVis"] == [True] * 7
+               and m1["filterRadiusTexts"] == ["100m", "300m", "500m", "1km", "2km", "3km", "5km"] and m1["filterRadiusTexts"].count("500m") == 1
                and not m1["expanded"] and m1["sheetPct"] <= 30.0 and m1["mapPct"] >= 55.0,
                {"filterTexts": m1["filterRadiusTexts"], "presets": m1["presetsVis"], "radiusVis": m1["radiusVis"], "expanded": m1["expanded"], "mapPct": m1["mapPct"], "sheetPct": m1["sheetPct"]})
-            pg3.tap("#boundary-panel .bp-presets button:nth-child(3)")
+            pg3.tap("#boundary-panel .bp-presets button:nth-child(4)")
             pg3.wait_for_timeout(700)
             m2 = pg3.evaluate(MEAS3)
             zoom_clear2 = bool(m2["zoomIn"]) and m2["zoomIn"]["b"] <= m2["sheet"]["t"] and m2["zoomOut"]["b"] <= m2["sheet"]["t"] and m2["locate"]["b"] <= m2["sheet"]["t"]
             ok("⑫-c 1km 프리셋 선택 → 접힘 — '● 1km' 칩 1개만 · 지도 ≥55% · +/−·내 위치 완전 노출",
                (not m2["radiusOpen"]) and m2["radiusVis"] and m2["radiusTxt"] == "1km"
-               and m2["presetsVis"] == [False, False, False] and m2["filterRadiusTexts"] == ["1km"]
+               and m2["presetsVis"] == [False] * 7 and m2["filterRadiusTexts"] == ["1km"]
                and m2["mapPct"] >= 55.0 and m2["sheetPct"] <= 30.0 and zoom_clear2 and m2["zoomTop"] and m2["locateTop"] and not m2["expanded"],
                {"filterTexts": m2["filterRadiusTexts"], "radiusTxt": m2["radiusTxt"], "mapPct": m2["mapPct"], "sheetPct": m2["sheetPct"], "zoomIn": m2["zoomIn"], "locate": m2["locate"], "sheet": m2["sheet"], "zoomTop": m2["zoomTop"], "locateTop": m2["locateTop"]})
             # ⑭ 가는 길 픽 탭 — 실제 모바일 터치 탭

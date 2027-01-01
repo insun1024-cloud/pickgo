@@ -612,8 +612,9 @@ def run_checks(p, base):
     pg2.evaluate("() => { try { allCalls.length = 0; callsLoaded = true; renderCalls(); } catch (e) { window.__ee = String(e); } }")
     pg2.wait_for_timeout(500)
     empty = pg2.evaluate("() => ({ txt: document.getElementById('call-list').innerText.replace(/\\s+/g, ' ').slice(0, 400), ee: window.__ee || '' })")
-    ok("[6-d] v4.5.204 전체(99999) + 실제 0건 → 시그니처 카드(카톡 캡처 1장) · [반경 넓혀 보기]·[주소 다시 고르기] 보조 버튼 0",
-       "카톡 캡처 1장" in empty["txt"] and "3,900원부터" in empty["txt"]
+    ok("[6-d] v4.5.212 전체(99999) + 실제 0건 → 시그니처 카드(카톡 캡처 1장) · 빈 카드 큰 3,900원부터 중복 0 · 다음 행동(반경 넓히기·알림 켜기)",
+       "카톡 캡처 1장" in empty["txt"] and "3,900원부터" not in empty["txt"]
+       and "새 픽이 올라오면 바로 알려드릴게요" in empty["txt"] and "반경 넓히기" in empty["txt"] and "알림 켜기" in empty["txt"]
        and "반경 넓혀 보기" not in empty["txt"] and "주소 다시 고르기" not in empty["txt"], empty)
     ok("[6-e] 반경 동선 pageerror 0건", len(errs2) == 0, errs2[:4])
     br2.close()
@@ -634,10 +635,11 @@ def run_checks(p, base):
       return { pe: !!document.getElementById('pe186-card'), peCls: document.querySelectorAll('[class*="pe186"]').length, kids: [...l.children].map(c => c.className),
         n: acts.length, acts, txt: (l.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
         hasPreviewWord: (l.innerText || '').includes('미리보기') || (l.innerText || '').includes('예시 픽 보기') }; }""")
-    ok("[11-a] v4.5.204 홈 0건 시그니처 카드 — 미리보기 0 · '카톡 캡처 1장, 가는 길 이웃이 문 앞까지' · '3,900원부터' · 주소·전화 가림 안내 · 직접 입력 폴백 · 보조 버튼 0(히어로 골드 CTA 1개)",
+    ok("[11-a] v4.5.215 홈 0건 시그니처 카드 — 미리보기 0 · '카톡 캡처 1장, 가는 길 이웃이 문 앞까지' · 큰 3,900원부터 중복 0 · 다음 행동 · 주소·전화 가림 안내 · 직접 입력 폴백 · 보조 버튼 0(히어로 골드 CTA 1개)",
        (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 0
        and "카톡 캡처 1장, 가는 길 이웃이 문 앞까지" in em["txt"] and "3,900원보다" not in em["txt"]
-       and "3,900원부터" in em["txt"] and "캡처 속 주소·전화는 자동으로 가려요" in em["txt"]
+       and "3,900원부터" not in em["txt"] and "새 픽이 올라오면 바로 알려드릴게요" in em["txt"]
+       and "캡처 속 주소·전화는 자동으로 가려요" in em["txt"]
        and "직접 입력" in em["txt"] and "3초" not in em["txt"], em)
     pg3.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
     pg3.wait_for_timeout(2600)
@@ -774,7 +776,7 @@ def run_checks(p, base):
                mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
                paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
     }""")
-    ok("[13-e] v4.5.214 ⑤⑥ 1단계 — 캡처 카드(연회색 #E5E8EB 1px 테두리 · v209 차콜 개편) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+    ok("[13-e] v4.5.215 ⑤⑥ 1단계 — 캡처 카드(연회색 #E5E8EB 1px 테두리 · v209 차콜 개편) · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
        st188["bg"] == "rgb(255, 255, 255)" and st188["bc"] == "rgb(229, 232, 235)" and st188["bw"] == "1px" and not st188["slogan"]
        and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
     got_fc2 = False

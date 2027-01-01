@@ -1,0 +1,206 @@
+/* v4.5.215 클라이언트 수리 — 동적 로드(app.v45204.js) */
+/* ═══ v4.5.215 — 전체 수리 (빈카드·자간·토스트슬롯·AI메모·총액·뒤로가기·드롭다운·반경·세션안내) ═══ */
+(function () {
+"use strict";
+window.__v215 = true;
+try { var _l215 = document.createElement("link"); _l215.rel = "stylesheet"; _l215.href = "/v215.css?v=45215"; document.head.appendChild(_l215); } catch (e) {}
+function $(id) { return document.getElementById(id); }
+function q(sel) { try { return document.querySelector(sel); } catch (e) { return null; } }
+function qa(sel) { try { return Array.prototype.slice.call(document.querySelectorAll(sel)); } catch (e) { return []; } }
+function fld(id) { var e = $(id); return e ? String(e.value || "").trim() : ""; }
+function toast215(m, k, t) { try { if (typeof window.showToast === "function") window.showToast(m, k || "honey", t || 2400); } catch (e) {} }
+
+function semver215(v) { var a = String(v || "").replace(/^v/i, "").split(".").map(function (x) { return parseInt(x, 10) || 0; }); while (a.length < 3) a.push(0); return a; }
+window.prSemverNewer215 = function (a, b) { var x = semver215(a), y = semver215(b); for (var i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
+
+function same215() { try { return typeof window.prSameAddr192 === "function" && window.prSameAddr192(fld("req-from"), fld("req-to")); } catch (e) { return false; } }
+function fixSame215() {
+try {
+var box = $("v85-total-box"); if (!box) return;
+if (!same215()) { box.classList.remove("v215-same"); return; }
+box.classList.add("v215-same");
+["as-fee", "as-safe", "fs-pay", "fs-net", "sum-fee", "total-pay-label", "v85-total-pay", "v85-total-net"].forEach(function (id) { var e = $(id); if (e) e.textContent = "0원"; });
+var ts = q(".total-sticky .ts-v"); if (ts) ts.textContent = "0원";
+var br = $("v85-total-break"); if (br) br.textContent = "출발지와 도착지가 같아 총액이 없어요";
+var gt = $("req-bar-go-t"); if (gt) gt.textContent = "출발지와 도착지가 같아요";
+var gb = $("req-bar-go"); if (gb) { gb.classList.remove("ready"); gb.setAttribute("aria-disabled", "true"); }
+} catch (e) {}
+}
+window.v215FixSame = fixSame215;
+var _rpt215 = window.requestPayTotal; if (typeof _rpt215 === "function") { window.requestPayTotal = function () { try { if (same215()) return 0; } catch (e0) {} return _rpt215.apply(this, arguments); }; }
+setInterval(function () { try { if (same215()) { var g = $("req-bar-go-t"); if (g && g.textContent !== "출발지와 도착지가 같아요") g.textContent = "출발지와 도착지가 같아요"; var gb = $("req-bar-go"); if (gb && gb.classList.contains("ready")) { gb.classList.remove("ready"); gb.setAttribute("aria-disabled", "true"); } } } catch (e) {} }, 200);
+var _st215 = window.v212SyncTotal;
+if (typeof _st215 === "function" && !_st215.__v215) { var wst = function () { var r = _st215.apply(this, arguments); try { if (same215()) { var ts = q(".total-sticky .ts-v"); if (ts) ts.textContent = "0원"; } } catch (e) {} return r; }; wst.__v215 = 1; window.v212SyncTotal = wst; }
+
+function memo215() { return fld("req-note"); }
+function badge215() {
+try {
+var btn = $("req-acc-btn"); if (!btn) return;
+var has = memo215().length > 0;
+var bg = $("req-acc-badge");
+if (has && !bg) { bg = document.createElement("span"); bg.id = "req-acc-badge"; bg.className = "ra-badge"; bg.textContent = "AI 상담 메모 있음"; var ch = btn.querySelector(".ra-chev"); if (ch) btn.insertBefore(bg, ch); else btn.appendChild(bg); }
+if (bg) bg.style.display = has ? "" : "none";
+btn.classList.toggle("has-memo", has);
+} catch (e) {}
+}
+function openAcc215() {
+try {
+var box = $("req-acc"), btn = $("req-acc-btn"); if (!box || !memo215()) return;
+box.classList.add("open");
+if (btn) { btn.setAttribute("aria-expanded", "true"); btn.classList.add("on"); }
+} catch (e) {}
+}
+
+var backModal215 = function () {
+try {
+var m = $("v215-back-modal");
+if (!m) {
+m = document.createElement("div"); m.id = "v215-back-modal"; m.className = "modal-backdrop hidden";
+m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+m.innerHTML = '<div class="modal-sheet v215-back-sheet"><div class="sheet-grip"></div><div class="sheet-title">작성 중인 내용이 있어요</div><div class="sheet-sub">물건·메모는 초안으로 그대로 남아 있어요. 나가면 1단계로 돌아가요.</div><div class="v215-back-acts"><button type="button" class="btn btn-outline" id="v215-back-stay">계속 작성</button><button type="button" class="btn btn-primary" id="v215-back-leave">초안 유지하고 나가기</button></div></div>';
+document.body.appendChild(m);
+}
+m.classList.remove("hidden");
+} catch (e) {}
+};
+function isDirty215() { return (Number(window.__w79Step) || 1) === 2 && !window.__v215BackOk && fld("req-item").length > 0; }
+var _go215 = window.w79GoStep;
+if (typeof _go215 === "function" && !_go215.__v215) {
+var wgo = function (n) {
+var p = Number(window.__w79Step) || 1, t = Number(n) || 1;
+if (p === 2 && t === 1 && isDirty215()) { backModal215(); return; }
+var r = _go215.apply(this, arguments);
+try { if (t === 3) { setTimeout(function () { openAcc215(); badge215(); }, 0); } else badge215(); } catch (e) {}
+return r;
+};
+wgo.__v215 = 1; window.w79GoStep = wgo;
+}
+var _prev215 = window.w79Prev;
+if (typeof _prev215 === "function" && !_prev215.__v215) {
+var wpv = function () { if (isDirty215()) { backModal215(); return; } return _prev215.apply(this, arguments); };
+wpv.__v215 = 1; window.w79Prev = wpv;
+}
+document.addEventListener("click", function (ev) {
+try {
+var t = ev.target; if (!t || !t.closest) return;
+if (t.closest("#w79-back") && isDirty215()) { ev.preventDefault(); ev.stopImmediatePropagation(); backModal215(); return; }
+if (t.closest("#v215-back-stay")) { var m = $("v215-back-modal"); if (m) m.classList.add("hidden"); return; }
+if (t.closest("#v215-back-leave")) { var m2 = $("v215-back-modal"); if (m2) m2.classList.add("hidden"); window.__v215BackOk = 1; try { _prev215 && _prev215(); } catch (e1) {} window.__v215BackOk = 0; return; }
+} catch (e) {}
+}, true);
+document.addEventListener("input", function (ev) { try { if (ev.target && ev.target.id === "req-note") badge215(); } catch (e) {} }, true);
+try {
+var _s3obs = new MutationObserver(function () { try { var s3 = $("w79-step3"); if (s3 && !s3.classList.contains("w79-off")) { openAcc215(); badge215(); } } catch (e0) {} });
+var _s3el = $("w79-step3"); if (_s3el) _s3obs.observe(_s3el, { attributes: true, attributeFilter: ["class"] });
+} catch (e) {}
+
+try {
+var _f215 = window.fetch;
+if (typeof _f215 === "function" && !_f215.__v215) {
+var wf215 = function () {
+var p = _f215.apply(this, arguments);
+try { p.then(function (res) { try { if (res && res.status === 403 && res.headers && res.headers.get("X-Session-Reauth215") === "1") { var k = "pr215_reauth_once"; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); toast215("보안을 위해 다시 한 번 로그인해 주세요", "alert", 3200); } } } catch (e0) {} }); } catch (e1) {}
+return p;
+};
+wf215.__v215 = 1; window.fetch = wf215;
+}
+} catch (e) {}
+
+function avoidZero215(pop, btn) {
+try {
+var z = $("v204-sig-count"); if (!z || !pop || !btn) return;
+var zr = z.getBoundingClientRect(); if (!zr.height || !zr.width) return;
+var pr = pop.getBoundingClientRect(); var br = btn.getBoundingClientRect();
+if (!(pr.left < zr.right && pr.right > zr.left && pr.top < zr.bottom && pr.bottom > zr.top)) return;
+var hdr = q(".app-header"); var hb = hdr ? hdr.getBoundingClientRect().bottom : 56;
+var op = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : { top: 0, left: 0 };
+var top = Math.round(br.top - op.top - 6 - pr.height);
+var minTop = Math.round(hb - op.top + 4);
+if (top < minTop) top = Math.round(zr.bottom - op.top + 6);
+pop.style.top = top + "px";
+} catch (e) {}
+}
+var _tk215 = window.toggleKrDD;
+if (typeof _tk215 === "function" && !_tk215.__v215) {
+var wtk = function (kind, ev) { var r = _tk215.apply(this, arguments); try { var pop = $("kr-pop"); if (pop && !pop.classList.contains("hidden")) { var btn = $(kind === "mode" ? "kr-dd-mode" : "kr-dd-radius"); setTimeout(function () { avoidZero215(pop, btn); }, 0); } } catch (e) {} return r; };
+wtk.__v215 = 1; window.toggleKrDD = wtk;
+}
+var _ts215 = window.toggleSortPop;
+if (typeof _ts215 === "function" && !_ts215.__v215) {
+var wts = function () { var r = _ts215.apply(this, arguments); try { var pop = q("#sort-pop"); if (pop && !pop.classList.contains("hidden")) { var btn = $("lt-sort"); setTimeout(function () { avoidZero215(pop, btn); }, 0); } } catch (e) {} return r; };
+wts.__v215 = 1; window.toggleSortPop = wts;
+}
+
+window.toggleMapModePop94 = function () {
+var pop = $("m46-mode-pop"), btn = $("m46-mode"); if (!pop || !btn) return;
+var open = btn.getAttribute("aria-expanded") === "true" && !pop.classList.contains("hidden") && !pop.classList.contains("v162-pop-out");
+if (open) { pop.classList.add("hidden"); btn.setAttribute("aria-expanded", "false"); btn.classList.remove("v162-dropup"); return; }
+pop.classList.remove("hidden", "v162-pop-out");
+var r = btn.getBoundingClientRect();
+var pw = pop.offsetWidth || 148, ph = pop.offsetHeight || 222;
+var vw = window.innerWidth || 390, vh = window.innerHeight || 800;
+var tabs = q("#tab-map .m46-tabs"); var tabsB = tabs ? tabs.getBoundingClientRect().bottom : 0;
+var tabbar = q(".tabbar"); var botLimit = Math.min(vh, tabbar ? tabbar.getBoundingClientRect().top : vh) - 12;
+var left = Math.max(12, Math.round(Math.min(r.left, vw - pw - 12)));
+var below = Math.round(r.bottom + 6), top;
+if (below + ph <= botLimit) top = below;
+else { top = Math.round(r.top - 6 - ph); var minTop = Math.round(tabsB + 6); if (top < minTop) top = minTop; if (top + ph > botLimit) top = Math.max(minTop, botLimit - ph); }
+var up = top < r.top;
+pop.style.left = left + "px"; pop.style.top = top + "px";
+pop.classList.toggle("v162-dropup-pop", up);
+btn.classList.toggle("v162-dropup", up);
+btn.setAttribute("aria-expanded", "true");
+try { if (typeof buzz94 === "function") buzz94(6); } catch (e) {}
+};
+var _pick215 = window.v594PickMapMode;
+if (typeof _pick215 === "function" && !_pick215.__v215) {
+var wpk = function (m) { var r = _pick215.apply(this, arguments); try { var btn = $("m46-mode"); if (btn) { btn.setAttribute("aria-expanded", "false"); btn.classList.remove("v162-dropup"); } var pop = $("m46-mode-pop"); if (pop) pop.classList.add("hidden"); paintRadius215(); } catch (e) {} return r; };
+wpk.__v215 = 1; window.v594PickMapMode = wpk;
+}
+
+var NEAR_R215 = [100, 300, 500, 1000, 2000, 3000, 5000], ROUTE_R215 = [100, 300, 500, 1000];
+function isRoute215() { return (window.__mapSheetTab || (typeof mapSheetTab !== "undefined" ? mapSheetTab : "near")) === "route"; }
+function bounds215() { return isRoute215() ? [100, 1000] : [100, 5000]; }
+function lab215(m) { return m >= 1000 ? ((m % 1000 ? (m / 1000).toFixed(1) : (m / 1000)) + "km") : (m + "m"); }
+function paintRadius215() {
+try {
+var b = bounds215(), cur = Number(typeof boundaryRadius !== "undefined" ? boundaryRadius : 500) || 500;
+var sl = $("bp-slider"); if (sl) { sl.min = String(b[0]); sl.max = String(b[1]); sl.setAttribute("aria-label", "픽 알림 반경 " + b[0] + "m~" + lab215(b[1])); sl.value = String(cur); }
+var presets = q("#m46-filter-row .bp-presets");
+if (presets) { var arr = b[1] <= 1000 ? ROUTE_R215 : NEAR_R215; var sig = arr.join(",") + "|" + cur; if (presets.getAttribute("data-v215") !== sig) { presets.setAttribute("data-v215", sig); presets.innerHTML = arr.map(function (m) { return '<button type="button" class="' + (m === cur ? "active" : "") + '" onclick="setBoundaryPreset(this,' + m + ')">' + lab215(m) + "</button>"; }).join(""); } }
+var ticks = $("bp-ticks"); if (ticks) { var ta = isRoute215() ? [100, 300, 500, 1000] : [100, 500, 1000, 2000, 3000, 5000]; ticks.innerHTML = ta.map(function (m) { var pct = Math.round((m - b[0]) / (b[1] - b[0]) * 100); return '<span data-m="' + m + '" style="left:' + pct + '%">' + lab215(m) + "</span>"; }).join(""); }
+var pv = $("bp-val"); if (pv) pv.textContent = b[0] + "m ─ " + lab215(b[1]) + " · 지금 " + lab215(cur);
+var rt = $("m46-radius-t"); if (rt && Number(window.homeRadius) < 99999) rt.textContent = lab215(cur);
+var bl = $("bp-label"); if (bl) bl.textContent = lab215(cur);
+} catch (e) {}
+}
+function clampRadius215() {
+try {
+var b = bounds215(), cur = Number(typeof boundaryRadius !== "undefined" ? boundaryRadius : 500) || 500;
+var n = Math.max(b[0], Math.min(b[1], Math.round(cur / 100) * 100));
+if (n !== cur) { boundaryRadius = n; try { homeRadius = n; window.homeRadius = n; } catch (e0) {} try { if (typeof onBoundarySlider === "function") onBoundarySlider(n); } catch (e1) {} }
+paintRadius215();
+} catch (e) {}
+}
+var _sst215 = window.setMapSheetTab;
+if (typeof _sst215 === "function" && !_sst215.__v215) {
+var wsst = function () { var r = _sst215.apply(this, arguments); try { clampRadius215(); } catch (e) {} return r; };
+wsst.__v215 = 1; window.setMapSheetTab = wsst;
+}
+var _swt215 = window.switchTab;
+if (typeof _swt215 === "function" && !_swt215.__v215) {
+var wswt = function (nm) { var r = _swt215.apply(this, arguments); try { if (nm === "map") { setTimeout(function () { clampRadius215(); try { if (window.paintMapMode94) paintMapMode94(); } catch (e0) {} }, 60); } } catch (e1) {} return r; };
+wswt.__v215 = 1; window.switchTab = wswt;
+}
+var _sbp215 = window.setBoundaryPreset;
+if (typeof _sbp215 === "function" && !_sbp215.__v215) {
+var wsbp = function (el, m) { var b = bounds215(); var mm = Math.max(b[0], Math.min(b[1], Number(m) || 500)); var r = _sbp215.call(this, el, mm); try { paintRadius215(); } catch (e) {} return r; };
+wsbp.__v215 = 1; window.setBoundaryPreset = wsbp;
+}
+window.v215PaintRadius = paintRadius215;
+function bindModeBtn215() { try { var mb = $("m46-mode"); if (mb) mb.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); window.toggleMapModePop94(); }; } catch (e) {} }
+bindModeBtn215(); setTimeout(bindModeBtn215, 300); setTimeout(bindModeBtn215, 1500);
+setTimeout(function () { try { paintRadius215(); } catch (e) {} try { badge215(); } catch (e2) {} try { fixSame215(); } catch (e3) {} }, 500);
+setTimeout(function () { try { paintRadius215(); } catch (e) {} }, 1800);
+try { document.addEventListener("visibilitychange", function () { if (!document.hidden) { try { paintRadius215(); } catch (e) {} } }); } catch (e) {}
+})();

@@ -35,7 +35,7 @@ os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-import _auth214  # noqa: E402,v4.5.214 X-User→서명 쿠키
+import _auth214  # noqa: E402,v4.5.215 X-User→서명 쿠키
 pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 pickrun.app.config.update(TESTING=True)
@@ -93,8 +93,8 @@ def check_static():
 
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
-       'APP_VERSION = "4.5.214"' in app_src and 'pickrun-shell-v204' in app_src
-       and "app.v45204.js?v=45214&b=1&k=214" in html and "app.v45204.css?v=45214&b=1&k=214" in html
+       'APP_VERSION = "4.5.215"' in app_src and 'pickrun-shell-v215' in app_src
+       and "app.v45204.js?v=45215&b=1&k=215" in html and "app.v45204.css?v=45215&b=1&k=215" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",
@@ -132,7 +132,7 @@ def check_static():
        and "const net = v565Net(selectedPrice) + (flashPick ? 800 : 0);" in js)
 
     # 12) 토스트 위치 · 타원 찌꺼기
-    ok("09 v4.5.214 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(.v212-flash-strip)",
+    ok("09 v4.5.215 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(.v212-flash-strip)",
        "v212-flash-strip" in html and "v211-step3-toast-top" not in css
        and ".v212-flash-strip{display:none;grid-area:strip;height:32px;" in v204css
        and "#v180-flash-toggle.on .v212-flash-strip{display:flex}" in v204css
@@ -170,7 +170,7 @@ def check_static():
        and "v204-sig-bubble, .v204-sig-pin { opacity: 1; }" in css)
 
     # 15) 골드 CTA 1개 · 17) 슬로건
-    ok("16 v4.5.214 히어로 계기판 — 34px/40px · max-width 300px · nowrap · 360/330 축소 폭",
+    ok("16 v4.5.215 히어로 계기판 — 34px/40px · max-width 300px · nowrap · 360/330 축소 폭",
        "word-break: keep-all !important" in v204css and "max-width: 300px !important" in v204css
        and "font-size: 34px !important" in v204css and "line-height: 40px !important" in v204css
        and "white-space: nowrap !important" in v204css
@@ -507,8 +507,10 @@ def check_browser():
            and hero["fabBg"] == "rgb(255, 255, 255)" and hero["fabCol"] == "rgb(3, 36, 86)", hero)
         ok("50 실화면 히어로 — '3,900원부터' 1줄(계기판 3단)",
            hero["lines"] == ["3,900원부터"], hero["lines"])
-        ok("51 실화면 홈 0건 시그니처 카드 — 제목·3,900원부터·가림 안내·직접 입력 폴백 · '3초' 0 · 보조 골드 버튼 0",
-           hero["sig"] and hero["sigTitle"] == "카톡 캡처 1장, 가는 길 이웃이 문 앞까지" and hero["sigPrice"] == "3,900원부터"
+        ok("51 실화면 홈 0건 시그니처 카드 — 제목·빈 상태 다음 행동·3,900원부터 중복 0(히어로 1곳)·가림 안내·직접 입력 폴백 · '3초' 0 · 보조 골드 버튼 0",
+           hero["sig"] and hero["sigTitle"] == "카톡 캡처 1장, 가는 길 이웃이 문 앞까지" and hero["sigPrice"] == ""
+           and "새 픽이 올라오면 바로 알려드릴게요" in hero["sigTxt"] and "반경 넓히기" in hero["sigTxt"] and "알림 켜기" in hero["sigTxt"]
+           and "3,900원부터" not in hero["sigTxt"]
            and "캡처 속 주소·전화는 자동으로 가려요" in hero["sigTxt"] and "직접 입력" in hero["sigTxt"]
            and "3초" not in hero["sigTxt"] and hero["bodyTxt"].count("3,900원부터") >= 1
            and "신인선" not in hero["bodyTxt"] and "010-2715-3499" not in hero["bodyTxt"], hero["sigTxt"][:160])

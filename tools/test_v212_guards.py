@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.214 (루프 2회차) 영구 가드.
+"""v4.5.215 (루프 2회차) 영구 가드.
 
   ① 1단계 전달 방법 .pm-chip(36px 알약) · 상세주소 placeholder 분리(h44 #E5E8EB)
   ② 3단계 .total-sticky(52px·top 56px) + 총액 카드 최상단 408(390=358) · 총액 34/800 · 심부름비 28/800
@@ -8,11 +8,11 @@
   ④ 홈 히어로 3,900원부터(34/800) + 보조 1줄 + CTA 56px · empty-sign 16px 인셋 · 토스트 버전 동적
   ⑤ 1단계 위계 H1 17/700 · H2 22/800 · placeholder #B0B8C1 · 캡처 카드 44px 한 줄
   ⑥ AI 상담 답변 15/500 lh23 · 질문 칩 h36 · 입력줄 sticky bottom 96px · placeholder
-  ⑦ 금지품목 인지 체크박스 흐름 키 초기화(닫기·뒤로·탭 진입) — v4.5.214 90ms 수리 유지
+  ⑦ 금지품목 인지 체크박스 흐름 키 초기화(닫기·뒤로·탭 진입) — v4.5.215 90ms 수리 유지
   ⑧ 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립
   ⑨ AI '요청 올리기' 일반 FAQ 노출·금지 답변 미노출 · 처방전 오탐 차단(프론트·서버) · 홈→1단계 주소 승계
   ⑩ 실시간 트래킹 5초 폴링(네이티브 setInterval) · step2 완료 cur 오류 수정 · API from/to 좌표
-  ⑪ APP_VERSION 4.5.214 · ?v=45214&b=1&k=214 · preflight 등록
+  ⑪ APP_VERSION 4.5.215 · ?v=45215&b=1&k=215 · preflight 등록
 
 실행: python3 tools/test_v212_guards.py
 """
@@ -52,7 +52,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
               "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k)});localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
-URLQ = "/?v=45214&b=1&k=214"
+URLQ = "/?v=45215&b=1&k=215"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -73,11 +73,11 @@ def static_checks():
     appsrc = src("app.py")
     pf = src("tools/preflight.sh")
 
-    ok("01 버전 — APP_VERSION 4.5.214 · HTML ?v=45214&b=1&k=214 ×3 · JS fallback 2곳",
-       'APP_VERSION = "4.5.214"' in appsrc
-       and html.count("/static/app.v45204.css?v=45214&b=1&k=214") == 1
-       and html.count("/static/app.v45204.js?v=45214&b=1&k=214") == 2
-       and '|| "4.5.214");' in js and 'window.APP_VERSION || "4.5.214"' in js
+    ok("01 버전 — APP_VERSION 4.5.215 · HTML ?v=45215&b=1&k=215 ×3 · JS fallback 2곳",
+       'APP_VERSION = "4.5.215"' in appsrc
+       and html.count("/static/app.v45204.css?v=45215&b=1&k=215") == 1
+       and html.count("/static/app.v45204.js?v=45215&b=1&k=215") == 2
+       and '|| "4.5.215");' in js and 'window.APP_VERSION || "4.5.215"' in js
        and "45212&b=1&k=212" not in html)
     ok("02 1단계 — .pm-chip h44/r999/#D1D6DB/13.5·700 · 활성 #191F28 · 상세 placeholder 분리",
        "#w79-step1 .pm-chip{height:44px;min-height:44px;padding:0 14px" in css and "border-radius:999px" in css
@@ -424,7 +424,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.214 가드 검증 (계기판 3단 · 트래킹 P1 · 흐름 키 · AI)")
+    print("v4.5.215 가드 검증 (계기판 3단 · 트래킹 P1 · 흐름 키 · AI)")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         static_checks()
@@ -442,7 +442,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.214 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.215 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1
