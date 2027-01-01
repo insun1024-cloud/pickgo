@@ -22396,6 +22396,7 @@ window.af75Retry = function () { try { af75Input(AF.q || (($75("af75-q") || {}).
 function af75PaintResults(q, state) {
 var box = $75("af75-list");
 if (!box) return;
+try{var _sq=String(q||"").replace(/\s+/g,""),_sm=_sq.match(/^(.+역)(\d+)?번?(출구)?$/);if(_sm&&_sm[1]&&AF.rows)AF.rows=AF.rows.filter(function(r){return (String(r.name||"")+String(r.addr||"")).replace(/\s+/g,"").indexOf(_sm[1])>=0;});}catch(e){}
 if (!AF.rows.length) {
 if (state === "error") {
 box.innerHTML = '<div class="af75-empty-wrap" data-state="error"><b>검색 오류</b>지금 주소 검색이 잠깐 안 돼요.<br>잠시 뒤 다시 시도하거나 아래 우편번호로 찾아보세요.</div>' +
