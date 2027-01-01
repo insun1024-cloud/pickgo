@@ -107,14 +107,13 @@ wf215.__v215 = 1; window.fetch = wf215;
 } catch (e) {}
 
 
-/* 2b) 주소 검색 역 출구 결과 — 타 역 행 DOM 제거(렌더러 무관 보강) */
+/* 2b) 주소 검색 역 출구 결과 — 타 역 행 DOM 제거(렌더러 무관 · 컨테이너 재생성 대응) */
 try {
-var _afb = $("af75-list");
-if (_afb) {
-var _afApply = function () { try { var qv = fld("af75-q").replace(/\s+/g, ""); var mm = qv.match(/^(.+역)(\d+)?번?(출구)?$/); if (!mm || !mm[1]) return; var rows = Array.prototype.slice.call(_afb.querySelectorAll(".af75-row")); var kept = []; rows.forEach(function (r) { var t = String(r.innerText || "").replace(/\s+/g, ""); if (t.indexOf(mm[1]) >= 0) kept.push(r); else if (r.parentNode) r.parentNode.removeChild(r); }); kept.forEach(function (r, i) { var oc = "af75PickRow(" + i + ")"; if (r.getAttribute("onclick") !== oc) r.setAttribute("onclick", oc); }); } catch (e0) {} };
-var _afMo = new MutationObserver(function () { if (_afb.__p215) return; _afb.__p215 = 1; setTimeout(function () { _afb.__p215 = 0; _afApply(); }, 25); });
-_afMo.observe(_afb, { childList: true, subtree: true });
-}
+var _afApply = function () { try { var box = $("af75-list"); if (!box) return; var inp = $("af75-q"); var qv = String((inp && inp.value) || "").replace(/\s+/g, ""); var mm = qv.match(/^(.+역)(\d+)?번?(출구)?$/); if (!mm || !mm[1]) return; var rows = Array.prototype.slice.call(box.querySelectorAll(".af75-row")); var kept = []; rows.forEach(function (r) { var t = String(r.innerText || "").replace(/\s+/g, ""); if (t.indexOf(mm[1]) >= 0) kept.push(r); else if (r.parentNode) r.parentNode.removeChild(r); }); kept.forEach(function (r, i) { var oc = "af75PickRow(" + i + ")"; if (r.getAttribute("onclick") !== oc) r.setAttribute("onclick", oc); }); } catch (e0) {} };
+var _afT = null;
+var _afTick = function () { if (_afT) return; _afT = setTimeout(function () { _afT = null; _afApply(); }, 30); };
+document.addEventListener("input", function (e) { if (e.target && e.target.id === "af75-q") { setTimeout(_afApply, 60); setTimeout(_afApply, 380); setTimeout(_afApply, 1100); } }, true);
+try { new MutationObserver(function () { _afTick(); }).observe(document.body, { childList: true, subtree: true }); } catch (e1) {}
 } catch (e) {}
 function avoidZero215(pop, btn) {
 try {
