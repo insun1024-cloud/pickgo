@@ -570,6 +570,18 @@ setInterval(applySame217, 220);
 /* ─────────── ③ 사용자가 고른 출발지 고정 + '고정됨' 배지 ─────────── */
 var LKEY217 = "pickrun_from_lock217";
 var A217 = { pick: 0, aim: 0, aimVal: "", aimStable: 0, aimBase: "" };
+function hasDraft217() {
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k || k.indexOf("pickrun_req_draft_v128") !== 0) continue;
+      var raw = localStorage.getItem(k); if (!raw) continue;
+      var d = null; try { d = JSON.parse(raw); } catch (e0) { d = null; }
+      if (d && (String(d["req-to"] || "").trim() || String(d["req-item"] || "").trim())) return true;
+    }
+  } catch (e) {}
+  return false;
+}
 function getLock217() { try { var d = JSON.parse(localStorage.getItem(LKEY217) || "null"); if (d && d.label) return d; } catch (e) {} return null; }
 function setLock217(label) { label = String(label || "").trim(); if (!label) return; try { localStorage.setItem(LKEY217, JSON.stringify({ label: label, at: Date.now() })); } catch (e) {} }
 function dropLock217() { try { localStorage.removeItem(LKEY217); } catch (e) {} }
@@ -672,6 +684,8 @@ try {
 function guardLock217() {
   try {
     paintLock217();
+    /* 저장된 초안이 아직 화면에 안 올라온 상태에서는 출발지를 채우지 않는다 — 초안 덮어쓰기 방지 */
+    if (hasDraft217()) { var gf = $("req-from"); if (!gf || !String(gf.value || "").trim()) return; }
     if (pickActive217()) { lockFromCurrent217(); return; }
     if (aimActive217()) {
       /* 내 위치 버튼을 누른 직후 — 새 위치 라벨이 2틱 연속 같으면 그 값으로 고정 */
@@ -705,6 +719,8 @@ function guardLock217() {
 }
 window.v217RestoreLock = function () {
   try {
+    paintLock217();
+    if (hasDraft217()) { var g0 = $("req-from"); if (!g0 || !String(g0.value || "").trim()) return false; }
     var lk = getLock217(); if (!lk) return false;
     var f = $("req-from"); if (f && String(f.value || "").trim() !== lk.label) f.value = lk.label;
     try { if (typeof myRoute !== "undefined" && myRoute && String(myRoute.from || "").trim() !== lk.label) { myRoute.from = lk.label; try { persistRoute(); } catch (e0) {} try { renderRouteBar(); } catch (e1) {} try { krSyncHead(); } catch (e2) {} } } catch (e3) {}
