@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.218 영구 가드 — 전체 수리 9항 + 픽존 지도 도보 드롭다운·반경 정본(100m~5km / 100m~1km).
+"""v4.5.219 영구 가드 — 전체 수리 9항 + 픽존 지도 도보 드롭다운·반경 정본(100m~5km / 100m~1km).
 실행: python3 tools/test_v215_guards.py
 """
 import json, os, re, socket, subprocess, sys, tempfile, time, urllib.request
@@ -14,7 +14,7 @@ os.environ.setdefault("PICKGO_SESSION_SECRET", "v215-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45218&b=1&k=218&r=2"
+URLQ = "/?v=45219&b=1&k=219&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 INIT = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
         "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
@@ -36,11 +36,11 @@ def static_checks():
     jsx = js + "\n" + html + "\n" + src("static/v215.data")
     cssx = css + "\n" + src("static/v215c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — 4.5.218 · ?v=45218&b=1&k=218&r=2 ×3 · 45214 잔존 0 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.218" and 'APP_VERSION = "4.5.218"' in appsrc
-       and html.count("/static/app.v45204.css?v=45218&b=1&k=218&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45218&b=1&k=218&r=2") == 2 and "k=214" not in html
-       and 'window.APP_VERSION || "4.5.218"' in js and "test_v215_guards" in pf and "tools/test_v215_guards.py" in sc)
+    ok("01 버전·캐시 범프 — 4.5.219 · ?v=45219&b=1&k=219&r=2 ×3 · 45214 잔존 0 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.219" and 'APP_VERSION = "4.5.219"' in appsrc
+       and html.count("/static/app.v45204.css?v=45219&b=1&k=219&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45219&b=1&k=219&r=2") == 2 and "k=214" not in html
+       and 'window.APP_VERSION || "4.5.219"' in js and "test_v215_guards" in pf and "tools/test_v215_guards.py" in sc)
     ok("02 홈 0건 빈 카드 — 큰 3,900원부터 제거 · 빈 상태 안내+다음 행동(반경 넓히기·알림 켜기) · 히어로 1곳 유지",
        "v204-sig-price\">3,900원부터" not in js and "새 픽이 올라오면 바로 알려드릴게요" in js
        and "widenBoundary()" in js and "openNotifSettings()" in js and '<b id="v179-hero-t">3,900원부터</b>' in html)
@@ -53,7 +53,7 @@ def static_checks():
        and ".addr-item b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: 0; }" in css
        and ".m46-tab {" in css and "letter-spacing: 0" in css.split(".m46-tab {")[1][:400])
     ok("05 SW — 캐시 v215 · /healthz 제외 · 숫자 semver 비교 · healthz no-store",
-       'const CACHE_NAME = "pickrun-shell-v218";' in appsrc and 'url.pathname === "/sw.js" || url.pathname === "/healthz"' in appsrc
+       'const CACHE_NAME = "pickrun-shell-v219";' in appsrc and 'url.pathname === "/sw.js" || url.pathname === "/healthz"' in appsrc
        and "window.prSemverNewer215 = function" in jsx and "prSemverNewer215(d.version, CUR_VER179)" in js
        and 'resp.headers["Cache-Control"] = "no-store"' in appsrc)
     ok("06 AI 메모 승계·동일주소·재로그인·뒤로가기·토스트슬롯 정적 마커",
@@ -85,10 +85,10 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("08 /healthz — version 4.5.218 · Cache-Control no-store", r.json().get("version") == "4.5.218" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("08 /healthz — version 4.5.219 · Cache-Control no-store", r.json().get("version") == "4.5.219" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    ok("09 /sw.js — pickrun-shell-v218 · /healthz 캐시 제외 · 구버전 v204 문자열 0",
-       "pickrun-shell-v218" in sw and "/healthz" in sw and "pickrun-shell-v204" not in sw and "4.5.204" not in sw)
+    ok("09 /sw.js — pickrun-shell-v219 · /healthz 캐시 제외 · 구버전 v204 문자열 0",
+       "pickrun-shell-v219" in sw and "/healthz" in sw and "pickrun-shell-v204" not in sw and "4.5.204" not in sw)
     fg = requests.Session(); fg.cookies.set("pickgo_uid", "seed_u1")
     r = fg.get(base + "/api/calls/call_seed_1", timeout=10)
     ok("10 구 비서명 쿠키 403 → X-Session-Reauth215: 1 헤더(재로그인 안내 1회 트리거)",
@@ -114,7 +114,7 @@ def browser_checks(base):
           var k=document.querySelector('.v204-sig-kicker'), ss=document.querySelector('.v204-sig-safe'); var ck=k?getComputedStyle(k):null;
           return {sig:!!s, price:!!document.querySelector('.v204-sig-price'), txt:s?s.innerText.replace(/\\s+/g,' '):'', big:big.length,
             hero:(document.getElementById('v179-hero-t')||{}).innerText||'', kfs:ck?ck.fontSize:'', kls:ck?ck.letterSpacing:''};}""")
-        ok("12 [390] 홈 0건 — 빈 카드 큰 3,900원부터 0 · 히어로는 슬로건(v4.5.218 가격표 철수, 큰 금액 0) · 다음 행동 버튼 2개 · 보조문구 13px/자간 normal",
+        ok("12 [390] 홈 0건 — 빈 카드 큰 3,900원부터 0 · 히어로는 슬로건(v4.5.219 가격표 철수, 큰 금액 0) · 다음 행동 버튼 2개 · 보조문구 13px/자간 normal",
            home["sig"] and not home["price"] and home["big"] == 0 and home["hero"] == "어차피 가는 길에 쓱, 돈이 된다"
            and "새 픽이 올라오면 바로 알려드릴게요" in home["txt"] and "반경 넓히기" in home["txt"] and "알림 켜기" in home["txt"]
            and "3,900원부터" not in home["txt"] and home["kfs"] == "13px" and home["kls"] in ("normal", "0px"), home)
@@ -173,15 +173,15 @@ def browser_checks(base):
         pg.evaluate("()=>{try{window.addrApply('from',{name:'김포 사우역 2번 출구',val:'김포 사우역 2번 출구'});}catch(e){} try{window.addrApply('to',{name:'김포 풍무역 1번 출구',val:'김포 풍무역 1번 출구'});}catch(e){}}"); pg.wait_for_timeout(600)
         pg.evaluate("()=>{try{window.w79GoStep(2);}catch(e){}}"); pg.wait_for_timeout(450)
         pg.fill("#req-item", "우유 2팩"); pg.wait_for_timeout(250)
-        pg.click("#w79-back"); pg.wait_for_timeout(450)
-        bm = pg.evaluate("()=>({step:window.__w79Step,modal:!!(document.getElementById('v215-back-modal')&&!document.getElementById('v215-back-modal').classList.contains('hidden'))})")
-        pg.click("#v215-back-stay"); pg.wait_for_timeout(350)
-        stay = pg.evaluate("()=>({step:window.__w79Step,item:document.getElementById('req-item').value,hidden:document.getElementById('v215-back-modal').classList.contains('hidden')})")
-        pg.click("#w79-back"); pg.wait_for_timeout(350); pg.click("#v215-back-leave"); pg.wait_for_timeout(500)
-        lv = pg.evaluate("()=>({step:window.__w79Step,item:document.getElementById('req-item').value,note:document.getElementById('req-note').value})")
-        ok("21 [390] 2단계 뒤로 가기 초안 보호 — 확인창 → 계속 작성 유지 · 초안 유지하고 나가기 → 1단계 + 값 보존",
-           bm["step"] == 2 and bm["modal"] and stay["step"] == 2 and stay["item"] == "우유 2팩" and stay["hidden"]
-           and lv["step"] == 1 and lv["item"] == "우유 2팩" and lv["note"] == "AI 상담: 요금은 어떻게 정해져요?", (bm, stay, lv))
+        pg.click("#w79-back"); pg.wait_for_timeout(500)
+        bk = pg.evaluate("()=>({step:window.__w79Step,modal:!!(document.getElementById('v215-back-modal')&&!document.getElementById('v215-back-modal').classList.contains('hidden')),open:[].slice.call(document.querySelectorAll('.modal-backdrop:not(.hidden)')).map(function(m){return m.id;}),item:document.getElementById('req-item').value,note:document.getElementById('req-note').value})")
+        ok("21 [390] 2단계 뒤로 가기 = 초안 보호 모달 없이 바로 1단계 + 입력·메모 보존 (v4.5.219 · 보호 모달은 닫기/나가기 전용)",
+           bk["step"] == 1 and (not bk["modal"]) and (not bk["open"]) and bk["item"] == "우유 2팩" and bk["note"] == "AI 상담: 요금은 어떻게 정해져요?", bk)
+        pg.click("#v194-req-back"); pg.wait_for_timeout(600)
+        lv = pg.evaluate("()=>({step:window.__w79Step,modals:[].slice.call(document.querySelectorAll('.modal-backdrop:not(.hidden)')).map(function(m){return m.id;})})")
+        ok("21b [390] 1단계에서 나가기(뒤로 화살표) = 초안 보호 모달 표시",
+           lv["step"] == 1 and "v128-draft-modal" in lv["modals"], lv)
+        pg.evaluate("()=>{try{window.prDraftKeep128();}catch(e){}}"); pg.wait_for_timeout(350)
         pg.evaluate("()=>{try{window.w79GoStep(2);}catch(e){}}"); pg.wait_for_timeout(350)
         pg.evaluate("()=>{try{window.w79GoStep(3);}catch(e){}}"); pg.wait_for_timeout(900)
         acc = pg.evaluate("""()=>{var b=document.getElementById('req-acc'),btn=document.getElementById('req-acc-btn'),bg=document.getElementById('req-acc-badge');return {note:document.getElementById('req-note').value,open:b.classList.contains('open'),bh:Math.round(b.getBoundingClientRect().height),badge:bg?bg.innerText:null,aria:btn.getAttribute('aria-expanded')};}""")
@@ -233,7 +233,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.218 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.219 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)

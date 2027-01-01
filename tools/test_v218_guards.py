@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.218 영구 가드 — ①전 시트·모달·드롭다운·탭 GPU 합성 전환 통일(transform translate3d+opacity · 애플 커브 0.28s)
+"""v4.5.219 영구 가드 — ①전 시트·모달·드롭다운·탭 GPU 합성 전환 통일(transform translate3d+opacity · 애플 커브 0.28s)
 ②1단계·지도 '내 위치' GPS 화살표(종이비행기) SVG + '팅' 회전 제거 + scale(0.92) 탭 피드백
 ③1단계 캡처 카드 시그니처 승격(노랑 아이콘·골드 테두리·'추천' 배지) + 입력창 강약 분리
 ④홈 히어로 '3,900원부터' 철수 → 정체성 슬로건 주인공 + 상단 숨통 24px + 둥근 카드 20px
@@ -14,11 +14,11 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v218-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v219-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45218&b=1&k=218&r=2"
+URLQ = "/?v=45219&b=1&k=219&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-N975F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 SLOGAN = "어차피 가는 길에 쓱, 돈이 된다"
 SUB = "카톡 캡처 1장으로 맡기고, 가는 길에 바로 벌기"
@@ -36,17 +36,17 @@ def src(rel): return open(os.path.join(ROOT, rel), encoding="utf-8").read()
 
 def static_checks():
     js, css, html, appsrc = src("static/app.v45204.js"), src("static/app.v45204.css"), src("templates/index.html"), src("app.py")
-    vj, vc = src("static/v218.data"), src("static/v218c.data")
+    vj, vc = src("static/v219.data"), src("static/v219c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.218 · ?v=45218&b=1&k=218&r=2 ×3 · /v218.js 로더 · sw v218 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.218" and 'APP_VERSION = "4.5.218"' in appsrc
-       and html.count("/static/app.v45204.css?v=45218&b=1&k=218&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45218&b=1&k=218&r=2") == 2 and "k=217" not in html
-       and 'window.APP_VERSION || "4.5.218"' in js and 's.src="/v218.js?v=45218&b=1&k=218&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v218"' in appsrc and '@app.get("/v218.js")' in appsrc and '@app.get("/v218.css")' in appsrc
-       and "/v218.css?v=45218&b=1&k=218&r=2" in vj
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.219 · ?v=45219&b=1&k=219&r=2 ×3 · /v219.js 로더 · sw v219 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.219" and 'APP_VERSION = "4.5.219"' in appsrc
+       and html.count("/static/app.v45204.css?v=45219&b=1&k=219&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45219&b=1&k=219&r=2") == 2 and "k=217" not in html
+       and 'window.APP_VERSION || "4.5.219"' in js and 's.src="/v219.js?v=45219&b=1&k=219&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v219"' in appsrc and '@app.get("/v219.js")' in appsrc and '@app.get("/v219.css")' in appsrc
+       and "/v219.css?v=45219&b=1&k=219&r=2" in vj
        and "test_v218_guards" in pf and "tools/test_v218_guards.py" in sc
-       and "static/v218.data" in sc and "static/v218c.data" in sc, "버전/등록")
+       and "static/v219.data" in sc and "static/v219c.data" in sc, "버전/등록")
     ok("02 ① 시트 GPU 전환 — keyframes translate3d+opacity · 0.28s 애플 커브 · 닫힘 · 다이얼로그 · 스캔 · 탭 · 드롭다운 · 지도시트 height 제거",
        "@keyframes v139SheetUp{from{transform:translate3d(0,100%,0);opacity:.6}to{transform:translate3d(0,0,0);opacity:1}}" in vc
        and "@keyframes v139DialogIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}" in vc
@@ -61,7 +61,7 @@ def static_checks():
        and "html body #toast.toast,html body .toast{-webkit-backdrop-filter:none !important;backdrop-filter:none !important" in vc
        and "html body.req-on .req-bar{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}" in vc)
     # v218 블록 자체에는 height/max-height/bottom/top 을 움직이는 애니메이션이 없어야 한다
-    blk = vc.split("/* ═══ v4.5.218 ═══ */")[-1]
+    blk = vc.split("/* ═══ v4.5.218 ═══ */")[-1].split("/* ═══ v4.5.219 ═══ */")[0]
     bad_anim = []
     for m0 in re.finditer(r"@keyframes\s+([A-Za-z0-9_]+)\s*\{", blk):
         i0 = m0.end(); depth = 1; j0 = i0
@@ -131,19 +131,19 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("07 /healthz — version 4.5.218 · Cache-Control no-store", r.json().get("version") == "4.5.218" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("07 /healthz — version 4.5.219 · Cache-Control no-store", r.json().get("version") == "4.5.219" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v218.js?v=45218&b=1&k=218&r=2", timeout=10)
-    rc = requests.get(base + "/v218.css?v=45218&b=1&k=218&r=2", timeout=10)
+    rj = requests.get(base + "/v219.js?v=45219&b=1&k=219&r=2", timeout=10)
+    rc = requests.get(base + "/v219.css?v=45219&b=1&k=219&r=2", timeout=10)
     r_old = requests.get(base + "/v217.js", timeout=10)
-    ok("08 /sw.js 캐시 pickrun-shell-v218 · /v218.js 200(__v218) · /v218.css 200(.v218-sig) · 구 /v217.js 404 · no-store",
-       "pickrun-shell-v218" in sw and "pickrun-shell-v217" not in sw
+    ok("08 /sw.js 캐시 pickrun-shell-v219 · /v219.js 200(__v218) · /v219.css 200(.v218-sig) · 구 /v217.js 404 · no-store",
+       "pickrun-shell-v219" in sw and "pickrun-shell-v217" not in sw
        and rj.status_code == 200 and "window.__v218 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and ".v218-sig" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
-    idx = requests.get(base + "/?v=45218&b=1&k=218&r=2", timeout=10).text
-    ok("09 홈 HTML — 버스터 ?v=45218&b=1&k=218&r=2 ×3 · v218.js 로더",
-       idx.count("?v=45218&b=1&k=218&r=2") >= 3 and "window.__v218 = true" in rj.text)
+    idx = requests.get(base + "/?v=45219&b=1&k=219&r=2", timeout=10).text
+    ok("09 홈 HTML — 버스터 ?v=45219&b=1&k=219&r=2 ×3 · v218.js 로더",
+       idx.count("?v=45219&b=1&k=219&r=2") >= 3 and "window.__v218 = true" in rj.text)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
@@ -185,17 +185,17 @@ def browser_checks(base):
           return {hero:R(hero), ht:{txt:t.textContent, ...R(t)}, hs:{txt:s.textContent, ...R(s)}, cta:R(cta),
             hcss:CS(hero,['margin','borderRadius','backgroundColor','padding']), tcss:CS(t,['fontSize','fontWeight','lineHeight','color']), scss:CS(s,['fontSize','fontWeight','color']),
             heroTxt:String(hero.innerText||'').replace(/\\s+/g,' ').trim()};}""")
-        ok("10 [390] ④ 홈 히어로 — 슬로건 주인공(26/800) · 보조 '카톡 캡처 1장으로…' 13/600 · '3,900원부터' 0 · CTA 56",
+        ok("10 [390] ④ 홈 히어로 — 슬로건 주인공(26/800) · 보조 '카톡 캡처 1장으로…' 13.5/600(v4.5.219 대비 강화) · CTA 56 · CTA 아래 '총 3,900원부터 · 안심이용료 포함'(v4.5.219 복원)",
            hero["ht"]["txt"] == SLOGAN and hero["tcss"]["fontSize"] == "26px" and hero["tcss"]["fontWeight"] == "800" and hero["tcss"]["color"] == "rgb(255, 255, 255)"
-           and hero["hs"]["txt"] == SUB and hero["scss"]["fontSize"] == "13px" and hero["scss"]["fontWeight"] == "600"
-           and hero["cta"]["h"] == 56 and "3,900" not in hero["heroTxt"] and "0원 추가" not in hero["heroTxt"], hero)
+           and hero["hs"]["txt"] == SUB and hero["scss"]["fontSize"] == "13.5px" and hero["scss"]["fontWeight"] == "600"
+           and hero["cta"]["h"] == 56 and "총 3,900원부터 · 안심이용료 포함" in hero["heroTxt"] and "0원 추가" not in hero["heroTxt"], hero)
         ok("10b [390] ④ 상단 숨통 24px — 헤더(56) 아래 히어로 top 80 · 좌우 14px · 라운드 20px · 남색 #032456 유지",
            78 <= hero["hero"]["t"] <= 86 and hero["hero"]["l"] == 14 and hero["hero"]["h"] >= 150
            and hero["hcss"]["borderRadius"] == "20px" and hero["hcss"]["backgroundColor"] == "rgb(3, 36, 86)", hero["hero"])
         pg.wait_for_timeout(900)  # 500ms 슬로건 강제 타이머가 되돌리지 못하는지
         steady = pg.evaluate("()=>String((document.getElementById('v179-hero-t')||{}).textContent||'') + '|' + String((document.getElementById('v179-hero-s')||{}).textContent||'')")
         ok("10c [390] ④ 슬로건 고정 — 500ms 되돌림 타이머에도 0.9초 뒤 그대로", steady == SLOGAN + "|" + SUB, steady)
-        pg.screenshot(path="/workspace/work/v45218_local/v218_home_hero_390.png")
+        pg.screenshot(path="/workspace/work/v45219_local/v218_home_hero_390.png")
         ok("10d [390] pageerror 0 (홈)", len(errs) == 0, errs[:3])
         ctx.close()
 
@@ -213,13 +213,13 @@ def browser_checks(base):
             icBg:getComputedStyle(ic).backgroundColor, badge:badge?badge.textContent:null, badgeBg:badge?getComputedStyle(badge).backgroundColor:null,
             sub:tx.querySelector(':scope > span'), subTxt:(tx.querySelector(':scope > span')||{}).textContent||'', subDisp:tx.querySelector(':scope > span')?getComputedStyle(tx.querySelector(':scope > span')).display:null,
             titleFs:getComputedStyle(tx.querySelector('b')).fontSize, rows:rows, aims:aims, sym: sym?sym.innerHTML:''};}""")
-        ok("11 [390] ③ 캡처 카드 시그니처 — v218-sig · 골드 테두리(#FEBC0B) · #FFF9E6 틴트 · 노랑 아이콘 박스 40px · '추천' 배지 1개 · 66px",
+        ok("11 [390] ③ 캡처 카드 시그니처 — v218-sig · 골드 테두리(#FEBC0B) · #FFF9E6 틴트 · 노랑 아이콘 박스 · '추천' 배지 1개 · v4.5.219 강화(70px · 제목 17px)",
            s1["sig"] and s1["bc"] == "rgb(254, 188, 11)" and s1["bg"] == "rgb(255, 249, 230)" and s1["icBg"] == "rgb(254, 188, 11)"
            and s1["badge"] == "추천" and s1["badgeBg"] == "rgb(15, 30, 60)" and s1["subDisp"] != "none" and "사진 1장으로" in s1["subTxt"]
-           and s1["titleFs"] == "15.5px" and s1["h"] == 66 and s1["br"] == "16px", s1)
+           and s1["titleFs"] == "17px" and s1["h"] == 70 and s1["br"] == "16px", s1)
         ok("11b [390] ③ 빈 입력창 2개 = 선명한 네이비(#032456) 테두리",
            len(s1["rows"]) == 2 and all(r["bc"] == "rgb(3, 36, 86)" and "v218-filled" not in r["cls"] for r in s1["rows"]), s1["rows"])
-        pg.screenshot(path="/workspace/work/v45218_local/v218_step1_empty_390.png")
+        pg.screenshot(path="/workspace/work/v45219_local/v218_step1_empty_390.png")
         # from만 채움 → 강약 분리
         pg.evaluate("()=>{try{window.addrApply('from',{name:'김포 풍무역 1번 출구',val:'김포 풍무역 1번 출구'});}catch(e){}}")
         pg.wait_for_timeout(800)
@@ -227,7 +227,7 @@ def browser_checks(base):
         ok("12 [390] ③ 입력창 강약 분리 — 채워진 출발지 = 연회색(#E5E8EB) · 빈 도착지 = 네이비(#032456)",
            "v218-filled" in rows2[0]["cls"] and rows2[0]["bc"] == "rgb(229, 232, 235)"
            and "v218-filled" not in rows2[1]["cls"] and rows2[1]["bc"] == "rgb(3, 36, 86)", rows2)
-        pg.screenshot(path="/workspace/work/v45218_local/v218_step1_filled_390.png")
+        pg.screenshot(path="/workspace/work/v45219_local/v218_step1_filled_390.png")
         # GPS 아이콘 + '팅' 회전 제거
         ok("13 [390] ② 1단계 내 위치 버튼 2개 아이콘 = 새 단선 화살표(#du-gps) · 원/크로스헤어 0 · stroke-width 1.75",
            len(s1["aims"]) == 2 and all(a == "#du-gps" for a in s1["aims"])
@@ -247,7 +247,7 @@ def browser_checks(base):
         ok("14 [390] ⑤ 1단계 동일 주소 — 요금 3줄 숨김 · 3,900/3,400/500 잔존 0 · 안내 '출발지와 도착지를 다르게 골라 주세요'",
            "v218-same" in (same["cls"] or "") and not same["s1Has3900"] and same["note"] and same["note"]["txt"] == "출발지와 도착지를 다르게 골라 주세요"
            and same["note"]["disp"] != "none" and all(d == "none" for d in same["rows"]) and same["feeTxt"] == "출발지와 도착지를 다르게 골라 주세요", same)
-        pg.screenshot(path="/workspace/work/v45218_local/v218_step1_same_390.png")
+        pg.screenshot(path="/workspace/work/v45219_local/v218_step1_same_390.png")
         # 다른 주소 → 복원 + 안내 숨김
         pg.evaluate("()=>{try{window.addrApply('to',{name:'김포 사우역 2번 출구',val:'김포 사우역 2번 출구'});}catch(e){}}"); pg.wait_for_timeout(900)
         back = pg.evaluate("""()=>{var fee=document.getElementById('v193-fee'); var s1=document.getElementById('w79-step1'); var note=document.getElementById('v218-same-note1');
@@ -297,7 +297,7 @@ def browser_checks(base):
             yStart: Math.round(ys[0]||0), yEnd: Math.round(ys[ys.length-1]||0), moveFrames: mv.length, maxStep: mv.length?Math.round(Math.max.apply(null,mv)):0};}""")
         ok("17 [390] ① 알림 설정 시트 열림 rAF 실측 — translateY 743→0 · 이동 프레임 ≤ 22(0.28s) · 25ms 초과 프레임 ≤ 8 · longtask ≤ 4",
            jk["yStart"] >= 100 and jk["yEnd"] == 0 and 4 <= jk["moveFrames"] <= 22 and jk["over25"] <= 8 and len(jk["long"]) <= 4, jk)
-        pg.screenshot(path="/workspace/work/v45218_local/v218_alarm_sheet_390.png")
+        pg.screenshot(path="/workspace/work/v45219_local/v218_alarm_sheet_390.png")
         ok("17b [390] pageerror 0 (시트)", len(errs) == 0, errs[:3])
         ctx.close()
         b.close()
@@ -316,7 +316,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.218 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.219 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)
