@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.215 영구 가드 — 전체 수리 9항 + 픽존 지도 도보 드롭다운·반경 정본(100m~5km / 100m~1km).
+"""v4.5.216 영구 가드 — 전체 수리 9항 + 픽존 지도 도보 드롭다운·반경 정본(100m~5km / 100m~1km).
 실행: python3 tools/test_v215_guards.py
 """
 import json, os, re, socket, subprocess, sys, tempfile, time, urllib.request
@@ -14,7 +14,7 @@ os.environ.setdefault("PICKGO_SESSION_SECRET", "v215-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45215&b=1&k=215&r=2"
+URLQ = "/?v=45216&b=1&k=216&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 INIT = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
         "localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');"
@@ -36,11 +36,11 @@ def static_checks():
     jsx = js + "\n" + html + "\n" + src("static/v215.data")
     cssx = css + "\n" + src("static/v215c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — 4.5.215 · ?v=45215&b=1&k=215&r=2 ×3 · 45214 잔존 0 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.215" and 'APP_VERSION = "4.5.215"' in appsrc
-       and html.count("/static/app.v45204.css?v=45215&b=1&k=215&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45215&b=1&k=215&r=2") == 2 and "k=214" not in html
-       and 'window.APP_VERSION || "4.5.215"' in js and "test_v215_guards" in pf and "tools/test_v215_guards.py" in sc)
+    ok("01 버전·캐시 범프 — 4.5.216 · ?v=45216&b=1&k=216&r=2 ×3 · 45214 잔존 0 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.216" and 'APP_VERSION = "4.5.216"' in appsrc
+       and html.count("/static/app.v45204.css?v=45216&b=1&k=216&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45216&b=1&k=216&r=2") == 2 and "k=214" not in html
+       and 'window.APP_VERSION || "4.5.216"' in js and "test_v215_guards" in pf and "tools/test_v215_guards.py" in sc)
     ok("02 홈 0건 빈 카드 — 큰 3,900원부터 제거 · 빈 상태 안내+다음 행동(반경 넓히기·알림 켜기) · 히어로 1곳 유지",
        "v204-sig-price\">3,900원부터" not in js and "새 픽이 올라오면 바로 알려드릴게요" in js
        and "widenBoundary()" in js and "openNotifSettings()" in js and '<b id="v179-hero-t">3,900원부터</b>' in html)
@@ -53,7 +53,7 @@ def static_checks():
        and ".addr-item b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: 0; }" in css
        and ".m46-tab {" in css and "letter-spacing: 0" in css.split(".m46-tab {")[1][:400])
     ok("05 SW — 캐시 v215 · /healthz 제외 · 숫자 semver 비교 · healthz no-store",
-       'const CACHE_NAME = "pickrun-shell-v215";' in appsrc and 'url.pathname === "/sw.js" || url.pathname === "/healthz"' in appsrc
+       'const CACHE_NAME = "pickrun-shell-v216";' in appsrc and 'url.pathname === "/sw.js" || url.pathname === "/healthz"' in appsrc
        and "window.prSemverNewer215 = function" in jsx and "prSemverNewer215(d.version, CUR_VER179)" in js
        and 'resp.headers["Cache-Control"] = "no-store"' in appsrc)
     ok("06 AI 메모 승계·동일주소·재로그인·뒤로가기·토스트슬롯 정적 마커",
@@ -85,10 +85,10 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("08 /healthz — version 4.5.215 · Cache-Control no-store", r.json().get("version") == "4.5.215" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("08 /healthz — version 4.5.216 · Cache-Control no-store", r.json().get("version") == "4.5.216" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    ok("09 /sw.js — pickrun-shell-v215 · /healthz 캐시 제외 · 구버전 v204 문자열 0",
-       "pickrun-shell-v215" in sw and "/healthz" in sw and "pickrun-shell-v204" not in sw and "4.5.204" not in sw)
+    ok("09 /sw.js — pickrun-shell-v216 · /healthz 캐시 제외 · 구버전 v204 문자열 0",
+       "pickrun-shell-v216" in sw and "/healthz" in sw and "pickrun-shell-v204" not in sw and "4.5.204" not in sw)
     fg = requests.Session(); fg.cookies.set("pickgo_uid", "seed_u1")
     r = fg.get(base + "/api/calls/call_seed_1", timeout=10)
     ok("10 구 비서명 쿠키 403 → X-Session-Reauth215: 1 헤더(재로그인 안내 1회 트리거)",
@@ -233,7 +233,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.215 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.216 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)

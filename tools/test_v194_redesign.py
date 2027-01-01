@@ -238,7 +238,7 @@ def check_d_prohibited(pg):
     pg.click("#req-bar-go")
     pg.wait_for_timeout(700)
     d6 = pg.evaluate("() => ({ step: window.__w79Step, open: !document.getElementById('v194-prohibited').classList.contains('hidden') })")
-    ok("[D-4] 헤더 ← 뒤로 → 1단계 · v4.5.215: 뒤로 간 새 흐름은 금지 인지 시트를 다시 연다(미체크 초기화)",
+    ok("[D-4] 헤더 ← 뒤로 → 1단계 · v4.5.216: 뒤로 간 새 흐름은 금지 인지 시트를 다시 연다(미체크 초기화)",
        d5 == 1 and d6["step"] == 1 and d6["open"], {"back": d5, "d6": d6})
     pg.evaluate("() => { try { switchTab('calls'); } catch (e) {} }")
     pg.wait_for_timeout(600)
@@ -273,7 +273,7 @@ def check_e_my(pg):
        and d["rows"] == ["쿠폰·포인트", "공지사항", "이용안내", "자주 묻는 질문", "고객지원", "이용 가이드 다시 보기"]
        and d["oldGridHidden"] and d["oldGuideHidden"], d)
     ok("[E-2] 스크롤 없이 버전 표기가 탭바 위 6px 이상 여유로 보임(v4.5.204) · 390px 가로 넘침 0",
-       d.get("verGap", -99) >= 6 and "v4.5.215" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
+       d.get("verGap", -99) >= 6 and "v4.5.216" in d.get("verTxt", "") and d.get("sw", 999) <= d.get("cw", 0) + 1, d)
 
 
 def check_f_talk(pg):
