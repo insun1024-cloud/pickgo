@@ -6,7 +6,7 @@
      번개 벡터가 원(209,71) 정중앙에 오차 0 · 원 밖으로 뚫고 나감 0 · 연노랑 채움 0 · 이모지 0
   2) 홈 상단 히어로 문구·버튼 크기: 슬로건 23px/1.3 · max-width 200px(390 2줄 고아 줄 0) ·
      주 버튼 높이 53px · 글씨 17px/800 · 라벨 '픽 올리기' 4글자(기호 0)
-  3) 캐시 우회 쿼리스트링 ?v=45217&b=1 (index.html ↔ smoke_test)
+  3) 캐시 우회 쿼리스트링 ?v=45218&b=1 (index.html ↔ smoke_test)
 
 실행: python3 tools/test_v206_home_top.py
 """
@@ -124,7 +124,7 @@ def main():
 
     # ── 2) 히어로 문구·버튼 크기 황금 비율 ──────────────────────────────────
     title_rules = re.findall(r"[^{}]*b#v179-hero-t[^{}]*\{[^}]*\}", css)
-    ok("09 슬로건 #v179-hero-t — 34px · line-height 40px · max-width 300px · nowrap (v4.5.217 계기판 3단)",
+    ok("09 슬로건 #v179-hero-t — 34px · line-height 40px · max-width 300px · nowrap (v4.5.218 계기판 3단)",
        any("max-width: 300px !important" in r and "font-size: 34px !important" in r
            and "line-height: 40px !important" in r and "word-break: keep-all !important" in r
            and "white-space: nowrap !important" in r for r in title_rules)
@@ -150,9 +150,9 @@ def main():
        ".pr-hero.compact.v179-hero { background: #032456 !important; padding: 22px 16px 20px !important" in css)
 
     # ── 3) 캐시 우회 쿼리스트링 ─────────────────────────────────────────────
-    ok("14 index.html 활성 자산 ?v=45217&b=1 (CSS 1 · JS 2) · 구 쿼리 0",
-       html.count("/static/app.v45204.css?v=45217&b=1&k=217&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45217&b=1&k=217&r=2") == 2
+    ok("14 index.html 활성 자산 ?v=45218&b=1 (CSS 1 · JS 2) · 구 쿼리 0",
+       html.count("/static/app.v45204.css?v=45218&b=1&k=218&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45218&b=1&k=218&r=2") == 2
        and "?v=45204&b=1" not in html)
 
     bad = [n for n, good in RESULTS if not good]

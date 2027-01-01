@@ -33,6 +33,9 @@ static/v216c.data  # v4.5.216 — 3단계 safe-area·다이어트·지도 CSS
 tools/test_v217_guards.py
 static/v217.data   # v4.5.217 — 어순 무관 주소검색·동일주소 0원·출발지 고정·동 기준 약 거리 동적 자산
 static/v217c.data  # v4.5.217 — 스티키 라벨·토스트 슬롯·배지·시트 버튼 CSS
+tools/test_v218_guards.py
+static/v218.data   # v4.5.218 — 시트 GPU 전환·GPS 화살표·캡처 카드 시그니처·히어로 슬로건·1단계 동일주소 동적 자산
+static/v218c.data  # v4.5.218 — GPU 시트/탭/드롭다운 커브·GPS 모션·시그니처 카드·히어로 CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py
