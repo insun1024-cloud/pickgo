@@ -1385,6 +1385,10 @@ html body #tab-calls #call-list .empty-sign.v204-sig.v220-empty.v220-empty{paddi
 html body #tab-calls #call-list .empty-sign.v204-sig.v220-empty .v204-sig-acts{margin-top:6px !important}
 }
 
+/* [P3-1] #reco-fee-why 글자 앞 ' · ' 제거 — 구분점은 CSS ::before 로만 그린다(금액과 붙어 '14,000원9.8km' 방지) */
+html body #w79-step3 #reco-fee-why::before{content:" · ";font-weight:inherit;color:inherit;white-space:pre}
+html body #reco-fee-why::before{content:" · ";font-weight:inherit;color:inherit;white-space:pre}
+
 /* ── [P2-3] 홈 히어로 가격 — '3,900원' 굵은 흰색 메인 숫자 · 보조 줄 '부터 · 안심이용료 포함' ── */
 html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy .v219-hero-price.v225-hp{margin-top:2px !important;line-height:1.05 !important;white-space:normal !important}
 html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy .v219-hero-price .v225-hp-l1{display:inline-flex !important;align-items:baseline !important;gap:3px !important;white-space:nowrap !important}

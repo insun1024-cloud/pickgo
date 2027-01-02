@@ -102,7 +102,7 @@ def static_checks():
        and "@media (max-height:620px)" in block_c and "html body #tab-calls .list-tools{display:none !important}" in block_c
        and ".v219-hero-price .v225-hp-num{font-size:30px !important;font-weight:800 !important;line-height:1.02 !important;letter-spacing:-0.035em !important;color:#FFFFFF !important;font-variant-numeric:tabular-nums !important" in block_c
        and ".v219-hero-price .v225-hp-sub{display:block !important;margin-top:1px !important;font-size:12.5px !important;font-weight:600 !important" in block_c
-       and "v225-toast-on" in block_j and "v225-hp-num" in block_j and "v225-hp-sub" in block_j and 'replace(/^\\s*·\\s*/, "")' in block_j, "steering static")
+       and "#reco-fee-why::before{content:\" · \";font-weight:inherit;color:inherit;white-space:pre}" in block_c and "v225-toast-on" in block_j and "v225-hp-num" in block_j and "v225-hp-sub" in block_j and 'replace(/^\\s*·\\s*/, "")' in block_j, "steering static")
 
 
 def start_server():
@@ -416,8 +416,9 @@ def browser_checks(base):
         same = pg3.evaluate("()=>{return {dongOn:document.body.classList.contains('v217-dong-on'), cls:document.getElementById('v85-total-box').className, pay:String((document.getElementById('v85-total-pay')||{}).textContent||''), sub:String((document.getElementById('v85-total-break')||{}).textContent||'')};}")
         ok("26 [390] 동일 주소 회귀 — v217-dong-on 해제 · v215-same · 총액 0원 유지", (not same["dongOn"]) and "v215-same" in same["cls"] and same["pay"] == "0원", same)
         why3 = (s3["st225"] or {}).get("recoWhy") or ""
-        ok("27 [390] [P3-1] #reco-fee-why 앞 공백·구분점 제거 — '%s' (앞 ' · ' 0)" % why3,
-           why3 != "" and why3 == why3.strip() and not why3.startswith("·") and not why3.startswith(" "), {"why": why3})
+        whyPre = pg3.evaluate("()=>getComputedStyle(document.getElementById('reco-fee-why'),'::before').content")
+        ok("27 [390] [P3-1] #reco-fee-why 앞 공백·구분점 제거 — '%s'(앞 ' · ' 0) · 구분점은 CSS ::before '%s' 로만" % (why3, whyPre),
+           why3 != "" and why3 == why3.strip() and not why3.startswith("·") and not why3.startswith(" ") and "·" in whyPre and "·" not in why3[:2], {"why": why3, "pre": whyPre})
         ok("27b [390] 3단계 가로 넘침 0 · pageerror 0", s3["sw"] <= s3["cw"] + 1 and len(errs3) == 0, {"sw": s3["sw"], "cw": s3["cw"], "errs": errs3[:3]})
         pg3.screenshot(path=os.path.join(OUT, "v225_step3_dong_390.png"))
         ctx3.close()
