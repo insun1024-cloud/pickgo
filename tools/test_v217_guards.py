@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.225 영구 가드 — ①주소 어순 무관 역 검색 ②동일 주소 총액 0원/안내 ③출발지 고정('고정됨')
+"""v4.5.226 영구 가드 — ①주소 어순 무관 역 검색 ②동일 주소 총액 0원/안내 ③출발지 고정('고정됨')
 ④3단계 스티키 실제 스크롤 라벨 잘림 0 ⑤반경 정본(100m~5km)·원 라벨·칩·0건 일치
 ⑥동 단위 '동 중심 기준' 배지 + '약' 표기 ⑦토스트 슬롯·최소금액 클램프·시트/다이얼로그 버튼·AI 상담 술 차단
 실행: python3 tools/test_v217_guards.py
@@ -12,11 +12,11 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v225-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v226-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45225&b=1&k=225&r=2"
+URLQ = "/?v=45226&b=1&k=226&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 CANON = ["100m", "300m", "500m", "1km", "2km", "3km", "5km"]
 
@@ -32,17 +32,17 @@ def src(rel): return open(os.path.join(ROOT, rel), encoding="utf-8").read()
 
 def static_checks():
     js, css, html, appsrc = src("static/app.v45204.js"), src("static/app.v45204.css"), src("templates/index.html"), src("app.py")
-    vj, vc = src("static/v225.data"), src("static/v225c.data")
+    vj, vc = src("static/v226.data"), src("static/v226c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 ×3 · /v225.js 로더 · sw v217 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.225" and 'APP_VERSION = "4.5.225"' in appsrc
-       and html.count("/static/app.v45204.css?v=45225&b=1&k=225&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45225&b=1&k=225&r=2") == 2 and "k=216" not in html
-       and 'window.APP_VERSION || "4.5.225"' in js and 's.src="/v225.js?v=45225&b=1&k=225&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v225"' in appsrc and '@app.get("/v225.js")' in appsrc and '@app.get("/v225.css")' in appsrc
-       and "/v225.css?v=45225&b=1&k=225&r=2" in vj
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.226 · ?v=45226&b=1&k=226&r=2 ×3 · /v226.js 로더 · sw v217 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.226" and 'APP_VERSION = "4.5.226"' in appsrc
+       and html.count("/static/app.v45204.css?v=45226&b=1&k=226&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45226&b=1&k=226&r=2") == 2 and "k=216" not in html
+       and 'window.APP_VERSION || "4.5.226"' in js and 's.src="/v226.js?v=45226&b=1&k=226&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v226"' in appsrc and '@app.get("/v226.js")' in appsrc and '@app.get("/v226.css")' in appsrc
+       and "/v226.css?v=45226&b=1&k=226&r=2" in vj
        and "test_v217_guards" in pf and "tools/test_v217_guards.py" in sc
-       and "static/v225.data" in sc and "static/v225c.data" in sc)
+       and "static/v226.data" in sc and "static/v226c.data" in sc)
     ok("02 ① 어순 무관 역 검색 소스 — 토큰 파서(prStationParse217) · af75Input 정규화 · addrMatches/원격검색 래퍼 · 역 필터 정규화 키",
        "window.prStationParse217 = function (q)" in vj and "window.prStationKey217 = function (q)" in vj
        and "window.prCanonAddr217 = function (q)" in vj and "_wam217" in vj and "_wafIn217" in vj
@@ -101,13 +101,13 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("09 /healthz — version 4.5.225 · Cache-Control no-store", r.json().get("version") == "4.5.225" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("09 /healthz — version 4.5.226 · Cache-Control no-store", r.json().get("version") == "4.5.226" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v225.js?v=45225&b=1&k=225&r=2", timeout=10)
-    rc = requests.get(base + "/v225.css?v=45225&b=1&k=225&r=2", timeout=10)
+    rj = requests.get(base + "/v226.js?v=45226&b=1&k=226&r=2", timeout=10)
+    rc = requests.get(base + "/v226.css?v=45226&b=1&k=226&r=2", timeout=10)
     r_old = requests.get(base + "/v216.js", timeout=10)
-    ok("10 /sw.js 캐시 pickrun-shell-v225 · /v225.js 200(__v217) · /v225.css 200(.v217-same) · 구 /v216.js 404 · no-store",
-       "pickrun-shell-v225" in sw and "pickrun-shell-v216" not in sw
+    ok("10 /sw.js 캐시 pickrun-shell-v226 · /v226.js 200(__v217) · /v226.css 200(.v217-same) · 구 /v216.js 404 · no-store",
+       "pickrun-shell-v226" in sw and "pickrun-shell-v216" not in sw
        and rj.status_code == 200 and "window.__v217 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and ".v217-same" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
@@ -200,7 +200,7 @@ def browser_checks(base):
         r_s1 = pg.evaluate("()=>[...document.querySelectorAll('#af75-list .af75-row')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
         pg.fill("#af75-q", "사우역 2번 출구"); pg.wait_for_timeout(1500)
         r_s2 = pg.evaluate("()=>[...document.querySelectorAll('#af75-list .af75-row')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
-        ok("11b [390] ① 다른 역 어순 무관 — '1번 출구 사우역' 1번 출구 최상단 · '사우역 2번 출구' 2번 출구 최상단 (v4.5.225 출구 2곳 추가로 각각 정확 일치)",
+        ok("11b [390] ① 다른 역 어순 무관 — '1번 출구 사우역' 1번 출구 최상단 · '사우역 2번 출구' 2번 출구 최상단 (v4.5.226 출구 2곳 추가로 각각 정확 일치)",
            len(r_s1) >= 2 and len(r_s2) >= 2 and "김포 사우역 1번 출구" in r_s1[0] and "김포 사우역 2번 출구" in r_s2[0]
            and any("김포 사우역 2번 출구" in x for x in r_s1) and any("김포 사우역 1번 출구" in x for x in r_s2), (r_s1[:2], r_s2[:2]))
         pg.evaluate("()=>{try{window.af75Close();}catch(e){} try{var m=document.getElementById('af75'); if(m) m.classList.add('hidden');}catch(e){}}"); pg.wait_for_timeout(400)
@@ -231,7 +231,7 @@ def browser_checks(base):
           return {box:bx, note:nt, reqbar:rb, vh:window.innerHeight};}""")
         ok("13b [390] ② 동일 주소 — 총액 카드·안내가 하단 버튼(req-bar)에 가리지 않음(겹침 0) · 화면 안",
            geo["box"]["t"] >= 0 and geo["box"]["b"] <= geo["reqbar"]["t"] and geo["note"]["t"] >= 0 and geo["note"]["b"] <= geo["reqbar"]["t"], geo)
-        pg.screenshot(path="/workspace/work/v45225_local/v217_same_step3_390.png")
+        pg.screenshot(path="/workspace/work/v45226_local/v217_same_step3_390.png")
         # 다른 주소로 바꾸면 즉시 복원 — 1단계로 돌아가 to 변경 후 3단계
         pg.evaluate("()=>{try{window.w79GoStep(1);}catch(e){}}"); pg.wait_for_timeout(500)
         pg.evaluate("()=>{try{window.addrApply('to',{name:'김포 사우역 2번 출구',val:'김포 사우역 2번 출구'});}catch(e){}}"); pg.wait_for_timeout(700)
@@ -369,7 +369,7 @@ def browser_checks(base):
            and d3["fs"] == "4,500원" and d3["dongOn"] and d3["prePay"] == '"약 "' and d3["preTs"] == '"약 "' and d3["preFee"] == '"약 "' and d3["preFs"] == '"약 "'
            and d3["badge"] and (not d3["badge"]["hidden"]) and d3["badge"]["txt"] == "동 중심 기준"
            and "동 중심 기준" in d3["box"], d3)
-        pg4.screenshot(path="/workspace/work/v45225_local/v217_dong_step3_390.png")
+        pg4.screenshot(path="/workspace/work/v45226_local/v217_dong_step3_390.png")
         # ⑦ 최소금액 클램프 — 1,000 입력 후 blur → 입력값 == 최소 심부름비 == 내역 심부름비, 총액 = 최소+500
         pg4.click("#req-price"); pg4.wait_for_timeout(150); pg4.keyboard.press("Control+a"); pg4.keyboard.type("1000"); pg4.wait_for_timeout(300)
         pg4.keyboard.press("Tab"); pg4.wait_for_timeout(1000)
@@ -469,7 +469,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.225 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.226 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)

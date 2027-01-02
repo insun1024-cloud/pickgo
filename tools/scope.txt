@@ -57,6 +57,9 @@ static/v224c.data  # v4.5.224 — 카드 압축·배지 대비·닫힘 모션·R
 tools/test_v225_guards.py
 static/v225.data   # v4.5.225 — 대기업 마감 문구 다이어트(즉시 파기·거리 1줄) JS
 static/v225c.data  # v4.5.225 — 무테두리 면 분리·동 배지 윗줄·요금/안내 정돈 CSS
+tools/test_v226_guards.py
+static/v226.data   # v4.5.226 — 남색 3번 소프트 미드나잇·상세주소 입력 유지·안내바 스크롤 버튼 JS
+static/v226c.data  # v4.5.226 — 소프트 미드나잇·SEED 4곳·토스트/총액 위계 CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py

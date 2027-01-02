@@ -665,7 +665,7 @@ def run_v188_rules(p, w, h, tag):
            bt)
     else:
         pass
-    ok("[%s] v4.5.225 ① GPS 화살표 SVG — #du-gps · viewBox 24 · stroke-width 1.75 round · vector-effect non-scaling-stroke · 화살표 path 2개(원 0)" % tag,
+    ok("[%s] v4.5.226 ① GPS 화살표 SVG — #du-gps · viewBox 24 · stroke-width 1.75 round · vector-effect non-scaling-stroke · 화살표 path 2개(원 0)" % tag,
        bt.get("useGps") and bt.get("symVb") == "0 0 24 24" and bt.get("sym", "").count("non-scaling-stroke") >= 3
        and bt.get("sym", "").count("<circle") == 0 and bt.get("sym", "").count("<path") == 2
        and 'stroke-width="1.75"' in bt.get("sym", ""),
@@ -712,7 +712,7 @@ def run_v188_rules(p, w, h, tag):
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.225 ⑤ 캡처 줄 — [v4.5.225 톤다운] 무테두리 #F2F3F6 면 · #FFF3CC 아이콘 박스(38px) · 슬로건 0" % tag,
+    ok("[%s] v4.5.226 ⑤ 캡처 줄 — [v4.5.226 톤다운] 무테두리 #F2F3F6 면 · #FFF3CC 아이콘 박스(38px) · 슬로건 0" % tag,
        s1.get("capBg") == "rgb(242, 243, 246)" and s1.get("capBw") == "0px" and s1.get("capBb") == "0px"
        and s1.get("icBg") == "rgb(255, 224, 138)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,

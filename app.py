@@ -28,7 +28,7 @@ import zlib
 from flask import Flask, Response, g, jsonify, make_response, redirect, render_template, request, send_file
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
-APP_VERSION = "4.5.225"
+APP_VERSION = "4.5.226"
 #
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
 #   서버 상수 · /api/policy · 템플릿 주입(window.PR_POLICY) · 약관(/terms)이 모두 이 파일을 본다.
@@ -2299,6 +2299,8 @@ AI_RULE_TOPICS = (
 )
 
 
+AI_GOODS_QUICK_KEYS = ("우유", "과일", "간식", "생필품", "편의점")
+AI_GOODS_QUICK_ANSWER = "우유 1팩은 총 3,900원부터예요(심부름비 3,400원 + 안심이용료 500원 · 500m 기준). 픽 올리기에서 바로 맡겨 보세요."
 AI_UNKNOWN_ANSWER = "잘 모르겠어요, 심부름으로 올려볼까요?"
 
 
@@ -2441,7 +2443,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v225";
+const CACHE_NAME = "pickrun-shell-v226";
 const SHELL = [
   "/",
   "/terms",
@@ -4716,14 +4718,14 @@ def md_to_html(md):
                 list_kind = "ul"
             out.append(f"<li>{_inline(m.group(1))}</li>")
             continue
-        m = re.match(r"^\d+[.)]\s+(.*)$", stripped)
+        m = re.match(r"^(\d+)[.)]\s+(.*)$", stripped)
         if m:
             close_quote()
             if list_kind != "ol":
                 close_list()
                 out.append("<ol>")
                 list_kind = "ol"
-            out.append(f"<li>{_inline(m.group(1))}</li>")
+            out.append(f'<li value="{m.group(1)}">{_inline(m.group(2))}</li>')
             continue
         close_list()
         close_quote()
@@ -4866,10 +4868,10 @@ def healthz():
     return resp
 
 
-@app.get("/v225.js")
-@app.get("/v225.css")
-def v225_asset():
-    fn, mt = ("v225c.data", "text/css") if request.path.endswith(".css") else ("v225.data", "application/javascript")
+@app.get("/v226.js")
+@app.get("/v226.css")
+def v226_asset():
+    fn, mt = ("v226c.data", "text/css") if request.path.endswith(".css") else ("v226.data", "application/javascript")
     try:
         body = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", fn), encoding="utf-8").read()
     except Exception:
@@ -7348,6 +7350,8 @@ def ai_help():
         # v4.5.86 0원·무제한 AI 도우미 — 24개 주제 규칙 엔진이 먼저 답하고,
         # 24개 주제 밖 질문엔 엉뚱한 답 대신 '잘 모르겠어요, 심부름으로 올려볼까요?' + [요청 올리기]로 잇습니다.
         unlimited_quota = {"used": 0, "limit": 0, "left": 0, "unlimited": True}
+        if any(k in question for k in AI_GOODS_QUICK_KEYS):
+            return jsonify(ok=True, engine="local", fallback=False, unlimited=True, reason="goods", answer=AI_GOODS_QUICK_ANSWER, actions=[{"kind": "new_pick", "item": "", "label": "요청 올리기"}], quota=unlimited_quota)
         if ai_help_rule_hit(question):
             return jsonify(ok=True, engine="local", fallback=False, unlimited=True, reason="rules",
                           answer=ai_help_rule_answer(question), actions=actions, quota=unlimited_quota)

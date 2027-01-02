@@ -24,13 +24,13 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None; MEASURE = {}
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v225-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v226-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45225&b=1&k=225&r=2"
+URLQ = "/?v=45226&b=1&k=226&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-OUT = "/workspace/work/v45225_local"
+OUT = "/workspace/work/v45226_local"
 
 
 def ok(name, cond, detail=None):
@@ -54,21 +54,21 @@ def css_rules(css_text, needle):
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
     vj, vc = src("static/v223.data"), src("static/v223c.data")
-    v225j, v225c = src("static/v225.data"), src("static/v225c.data")
+    v225j, v225c = src("static/v226.data"), src("static/v226c.data")
     v222j, v222c = src("static/v222.data"), src("static/v222c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
     block_c = vc.split("/* ═══ v4.5.223")[-1]
     block_j = vj.split("/* ═══ v4.5.223")[-1]
 
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 ×3 · /v225.js 로더 · sw v224 · preflight/scope 등록 (v223 블록은 동결 파일로 계속 검증)",
-       pickrun.APP_VERSION == "4.5.225" and 'APP_VERSION = "4.5.225"' in appsrc
-       and html.count("/static/app.v45204.css?v=45225&b=1&k=225&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45225&b=1&k=225&r=2") == 2 and "k=223" not in html
-       and 'window.APP_VERSION || "4.5.225"' in js and 's.src="/v225.js?v=45225&b=1&k=225&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v225"' in appsrc and '@app.get("/v225.js")' in appsrc and '@app.get("/v225.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.226 · ?v=45226&b=1&k=226&r=2 ×3 · /v226.js 로더 · sw v224 · preflight/scope 등록 (v223 블록은 동결 파일로 계속 검증)",
+       pickrun.APP_VERSION == "4.5.226" and 'APP_VERSION = "4.5.226"' in appsrc
+       and html.count("/static/app.v45204.css?v=45226&b=1&k=226&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45226&b=1&k=226&r=2") == 2 and "k=223" not in html
+       and 'window.APP_VERSION || "4.5.226"' in js and 's.src="/v226.js?v=45226&b=1&k=226&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v226"' in appsrc and '@app.get("/v226.js")' in appsrc and '@app.get("/v226.css")' in appsrc
        and '@app.get("/v223.js")' not in appsrc
        and "/v223.css?v=45223&b=1&k=223&r=2" in vj and "window.__v223 = true" in block_j
-       and "/v225.css?v=45225&b=1&k=225&r=2" in v225j and "window.__v225 = true" in v225j
+       and "/v226.css?v=45226&b=1&k=226&r=2" in v225j and "window.__v225 = true" in v225j
        and "test_v223_guards" in pf and "tools/test_v223_guards.py" in sc
        and "static/v223.data" in sc and "static/v223c.data" in sc, "버전/등록")
 
@@ -141,22 +141,22 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("09 /healthz — version 4.5.225 · Cache-Control no-store",
-       r.json().get("version") == "4.5.225" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("09 /healthz — version 4.5.226 · Cache-Control no-store",
+       r.json().get("version") == "4.5.226" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v225.js?v=45225&b=1&k=225&r=2", timeout=10)
-    rc = requests.get(base + "/v225.css?v=45225&b=1&k=225&r=2", timeout=10)
+    rj = requests.get(base + "/v226.js?v=45226&b=1&k=226&r=2", timeout=10)
+    rc = requests.get(base + "/v226.css?v=45226&b=1&k=226&r=2", timeout=10)
     r_old = requests.get(base + "/v223.js", timeout=10)
-    ok("10 /sw.js pickrun-shell-v225 · /v225.js 200(__v225·__v223·__v222) · /v225.css 200(.v223-route) · 구 /v223.js 404 · no-store",
-       "pickrun-shell-v225" in sw and "pickrun-shell-v223" not in sw
+    ok("10 /sw.js pickrun-shell-v226 · /v226.js 200(__v225·__v223·__v222) · /v226.css 200(.v223-route) · 구 /v223.js 404 · no-store",
+       "pickrun-shell-v226" in sw and "pickrun-shell-v223" not in sw
        and rj.status_code == 200 and "window.__v225 = true" in rj.text and "window.__v223 = true" in rj.text and "window.__v222 = true" in rj.text
        and "COMPASS223" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and ".v223-route" in rc.text and "#F2F3F6 !important" in rc.text
        and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
-    ok("11 홈 HTML — 버스터 ?v=45225&b=1&k=225&r=2 ×3 · 구버전 0",
-       idx.count("?v=45225&b=1&k=225&r=2") >= 3 and "v=45222" not in idx and "k=222" not in idx)
+    ok("11 홈 HTML — 버스터 ?v=45226&b=1&k=226&r=2 ×3 · 구버전 0",
+       idx.count("?v=45226&b=1&k=226&r=2") >= 3 and "v=45222" not in idx and "k=222" not in idx)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
@@ -244,7 +244,7 @@ def browser_checks(base):
         ok("12 [390] 통합 경로 카드 1개 — 흰 바탕 · 1px #E5E8EB · r16 · 0 2px 12px rgba(3,36,86,0.05) · v223-route",
            st1["v223"] and st1["st"] and st1["st"]["route"]
            and c["bg"] == "rgb(255, 255, 255)" and c["bd"] == "1px solid rgba(15, 23, 42, 0.06)"
-           and c["br"] == "20px" and "rgba(15, 23, 42, 0.04) 0px 2px 10px" in c["sh"], st1["card"])  # v4.5.225 — 대기업 마감(무테두리 면 분리 r20)
+           and c["br"] == "20px" and "rgba(15, 23, 42, 0.04) 0px 2px 10px" in c["sh"], st1["card"])  # v4.5.226 — 대기업 마감(무테두리 면 분리 r20)
         ok("13 [390] 붕 뜬 입력 상자 0 — 행 2개 모두 테두리 0 · 투명 배경 · 라운드 0",
            st1["fromRow"]["s"]["bd"].startswith("0px") and st1["toRow"]["s"]["bd"].startswith("0px")
            and st1["fromRow"]["s"]["bg"] == "rgba(0, 0, 0, 0)" and st1["toRow"]["s"]["bg"] == "rgba(0, 0, 0, 0)"
@@ -306,7 +306,7 @@ def browser_checks(base):
 
         # 캡처 배너 톤다운
         cap = st1["cap"]; ci = st1["capIc"]; cb = st1["capB"]; csub = st1["capSub"]; reco = st1["reco"]
-        ok("19 [390] 캡처 배너 v4.5.225 — 추천 배지 0 · #F2F3F6 무테두리 r14 h58 · 아이콘 38×38 #FFE08A/#032456 · 제목 16/800 #181A1F · 부제 12.5/500 #52606D",
+        ok("19 [390] 캡처 배너 v4.5.226 — 추천 배지 0 · #F2F3F6 무테두리 r14 h58 · 아이콘 38×38 #FFE08A/#032456 · 제목 16/800 #181A1F · 부제 12.5/500 #52606D",
            reco["txt"] == "" and reco["r"] is None
            and cap["s"]["bg"] == "rgb(242, 243, 246)" and cap["s"]["bd"].startswith("0px")
            and cap["s"]["br"] == "14px" and cap["r"]["h"] == 58 and cap["s"]["sh"] == "none"
@@ -323,7 +323,7 @@ def browser_checks(base):
         pg.screenshot(path=os.path.join(OUT, "v223_step1_empty_390.png"))
 
         # ── 주소 채운 정상 상태 (다른 주소 2개) ──
-        # v4.5.225 — 합성 호출 대신 실제 클릭 경로: 입력창 탭 → 검색어 입력 → 첫 결과 탭 → '이 주소로 하기'
+        # v4.5.226 — 합성 호출 대신 실제 클릭 경로: 입력창 탭 → 검색어 입력 → 첫 결과 탭 → '이 주소로 하기'
         pg.click("#req-from"); pg.wait_for_timeout(800)
         pg.click("#af75-q"); pg.wait_for_timeout(150); pg.keyboard.type("풍무역 1번 출구", delay=15); pg.wait_for_timeout(1100)
         pg.click("#af75-list .af75-row"); pg.wait_for_timeout(450)

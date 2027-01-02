@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.225 영구 가드 — ①홈 히어로 '쓱'·'돈' 노랑 포인트·노란 길 SVG·보조줄 대비·가격 한 줄
+"""v4.5.226 영구 가드 — ①홈 히어로 '쓱'·'돈' 노랑 포인트·노란 길 SVG·보조줄 대비·가격 한 줄
 ②1단계 캡처 카드 강화(17px·44px·70px) & 하단 '총 결제금액' 잘림 제거(padding-bottom)
 ③동 단위 주소 풍무역→사우동 1.4km 정상화(오염 캐시 무시) & '약' 표기
 ④출구 번호 정확 일치 정렬 + 없는 출구 안내('1번 출구는 없어요 · 가까운 2번 출구로 보여드려요')
@@ -15,17 +15,17 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v225-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v226-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45225&b=1&k=225&r=2"
+URLQ = "/?v=45226&b=1&k=226&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-N975F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 SLOGAN = "어차피 가는 길에 쓱, 돈이 된다"
 SUB = "카톡 캡처 1장으로 맡기고, 가는 길에 바로 벌기"
 PRICE_TXT = "총 3,900원부터 · 안심이용료 포함"
 EXIT_MSG = "1번 출구는 없어요 · 가까운 2번 출구로 보여드려요"
-OUT = "/workspace/work/v45225_local"
+OUT = "/workspace/work/v45226_local"
 
 
 def ok(name, cond, detail=None):
@@ -39,20 +39,20 @@ def src(rel): return open(os.path.join(ROOT, rel), encoding="utf-8").read()
 
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
-    vj, vc = src("static/v225.data"), src("static/v225c.data")
+    vj, vc = src("static/v226.data"), src("static/v226c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 ×3 · /v225.js 로더 · sw v220 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.225" and 'APP_VERSION = "4.5.225"' in appsrc
-       and html.count("/static/app.v45204.css?v=45225&b=1&k=225&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45225&b=1&k=225&r=2") == 2 and "k=218" not in html
-       and 'window.APP_VERSION || "4.5.225"' in js and 's.src="/v225.js?v=45225&b=1&k=225&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v225"' in appsrc and '@app.get("/v225.js")' in appsrc and '@app.get("/v225.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.226 · ?v=45226&b=1&k=226&r=2 ×3 · /v226.js 로더 · sw v220 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.226" and 'APP_VERSION = "4.5.226"' in appsrc
+       and html.count("/static/app.v45204.css?v=45226&b=1&k=226&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45226&b=1&k=226&r=2") == 2 and "k=218" not in html
+       and 'window.APP_VERSION || "4.5.226"' in js and 's.src="/v226.js?v=45226&b=1&k=226&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v226"' in appsrc and '@app.get("/v226.js")' in appsrc and '@app.get("/v226.css")' in appsrc
        and '/v218.js' not in appsrc
-       and "/v225.css?v=45225&b=1&k=225&r=2" in vj
+       and "/v226.css?v=45226&b=1&k=226&r=2" in vj
        and "test_v219_guards" in pf and "tools/test_v219_guards.py" in sc
-       and "static/v225.data" in sc and "static/v225c.data" in sc
+       and "static/v226.data" in sc and "static/v226c.data" in sc
        and '<span class="count-pill" id="faq-count">9</span>' in html, "버전/등록")
-    ok("02 ① 히어로 소스 — '쓱'·'돈' 노랑 스팬 · v4.5.225 점선 길 SVG 철수(ROUTE_SVG219 0) · 단일 요금 소스(base_min_fee+safe_fee) · 보조줄 rgba 0.88/13.5px · 그라데이션",
+    ok("02 ① 히어로 소스 — '쓱'·'돈' 노랑 스팬 · v4.5.226 점선 길 SVG 철수(ROUTE_SVG219 0) · 단일 요금 소스(base_min_fee+safe_fee) · 보조줄 rgba 0.88/13.5px · 그라데이션",
        'var HERO_HL_HTML = \'어차피 가는 길에 <span class="v219-hl">쓱</span>, <span class="v219-hl">돈</span>이 된다\';' in vj
        and "ROUTE_SVG219" not in vj and ".v219-route-svg{display:none !important}" in vc
        and "linear-gradient(155deg,#072F6B 0%,#032456 58%,#021B40 100%)" in vc
@@ -109,19 +109,19 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("08 /healthz — version 4.5.225 · Cache-Control no-store", r.json().get("version") == "4.5.225" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("08 /healthz — version 4.5.226 · Cache-Control no-store", r.json().get("version") == "4.5.226" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v225.js?v=45225&b=1&k=225&r=2", timeout=10)
-    rc = requests.get(base + "/v225.css?v=45225&b=1&k=225&r=2", timeout=10)
+    rj = requests.get(base + "/v226.js?v=45226&b=1&k=226&r=2", timeout=10)
+    rc = requests.get(base + "/v226.css?v=45226&b=1&k=226&r=2", timeout=10)
     r_old = requests.get(base + "/v218.js", timeout=10)
-    ok("09 /sw.js pickrun-shell-v225 · /v225.js 200(__v221·__v218) · /v225.css 200(.v219-hl) · 구 /v218.js 404 · no-store",
-       "pickrun-shell-v225" in sw and "pickrun-shell-v218" not in sw
+    ok("09 /sw.js pickrun-shell-v226 · /v226.js 200(__v221·__v218) · /v226.css 200(.v219-hl) · 구 /v218.js 404 · no-store",
+       "pickrun-shell-v226" in sw and "pickrun-shell-v218" not in sw
        and rj.status_code == 200 and "window.__v225 = true" in rj.text and "window.__v218 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and ".v219-hl" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
-    ok("10 홈 HTML — 버스터 ?v=45225&b=1&k=225&r=2 ×3 · FAQ 배지 기본 9",
-       idx.count("?v=45225&b=1&k=225&r=2") >= 3 and 'id="faq-count">9<' in idx)
+    ok("10 홈 HTML — 버스터 ?v=45226&b=1&k=226&r=2 ×3 · FAQ 배지 기본 9",
+       idx.count("?v=45226&b=1&k=226&r=2") >= 3 and 'id="faq-count">9<' in idx)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
@@ -179,15 +179,15 @@ def browser_checks(base):
         ok("12 [390] ① 보조줄 대비 강화 — 13.5px · rgba(255,255,255,0.88) · 600 · 한 줄 유지",
            hero["sTxt"] == SUB and hero["sCS"]["fontSize"] == "13.5px" and hero["sCS"]["color"] == "rgba(255, 255, 255, 0.88)"
            and hero["sCS"]["fontWeight"] == "600" and hero["sR"]["h"] <= 24, hero["sCS"])
-        ok("13 [390] ① [v4.5.225] 회색 호·점선 길 SVG 전면 제거 — .v219-route-svg 0 · 슬로건 글자·쓱·돈 26px/800/33.28px 동일",
+        ok("13 [390] ① [v4.5.226] 회색 호·점선 길 SVG 전면 제거 — .v219-route-svg 0 · 슬로건 글자·쓱·돈 26px/800/33.28px 동일",
            (not hero["sv"]) and hero["tFs"] == "26px" and hero["tFw"] == "800" and hero["tLh"] == "33.28px"
            and all(h["fs"] == "26px" and h["fw"] == "800" and h["lh"] == hero["tLh"] and h["c"] == "rgb(254, 188, 11)" for h in hero["hl"]), hero)
         ok("14 [390] ① CTA 아래 가격 한 줄 — '총 3,900원부터 · 안심이용료 포함'(3,400+500) · 12.5px · CTA 아래",
            hero["prTxt"] == PRICE_TXT and hero["prCS"]["fontSize"] == "12.5px" and hero["prCS"]["fontWeight"] == "700"
            and hero["prR"]["t"] >= hero["ctaR"]["b"], hero["prTxt"])
-        ok("15 [390] ① 히어로 — top 82 · 둥근 카드 20px · [v4.5.225] 깊은 네이비 그라데이션 + 내부 1px 하이라이트 · CTA 52px",
+        ok("15 [390] ① 히어로 — top 82 · 둥근 카드 20px · [v4.5.226] 깊은 네이비 그라데이션 + 내부 1px 하이라이트 · CTA 52px",
            hero["heroR"]["t"] == 82 and hero["heroBr"] == "20px" and hero["ctaR"]["h"] == 52
-           and hero["heroBgi"] == "linear-gradient(155deg, rgb(7, 47, 107) 0%, rgb(3, 36, 86) 58%, rgb(2, 27, 64) 100%)"
+           and hero["heroBgi"] == "linear-gradient(155deg, rgb(34, 68, 118) 0%, rgb(27, 57, 99) 52%, rgb(22, 46, 82) 100%)"
            and "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px inset" in (hero["heroShadow"] or ""), hero["heroR"])
         pg.wait_for_timeout(1000)
         steady = pg.evaluate("()=>({txt:document.getElementById('v179-hero-t').textContent, n:document.querySelectorAll('#v179-hero-t .v219-hl').length})")
@@ -205,7 +205,7 @@ def browser_checks(base):
           return {cap:R(cap), capBg:getComputedStyle(cap).backgroundColor, capBc:getComputedStyle(cap).borderTopColor, capBw:getComputedStyle(cap).borderTopWidth, capBr:getComputedStyle(cap).borderRadius, titleFs:getComputedStyle(b).fontSize, titleFw:getComputedStyle(b).fontWeight,
             reco:(cap.querySelector('.v218-reco')||{}).textContent||null, ic:R(ic), icBg:getComputedStyle(ic).backgroundColor,
             fee:R(fee), bar:R(bar), feeTxt:String(fee.innerText||'').replace(/\\s+/g,' '), pad:getComputedStyle(document.getElementById('w79-step1')).paddingBottom};}""")
-        ok("16 [390] ② [v4.5.225] 캡처 카드 — 높이 58 · 제목 16px/800 · 아이콘 38px #FFE08A · '추천' 0 · 무테두리 #F2F3F6 r14",
+        ok("16 [390] ② [v4.5.226] 캡처 카드 — 높이 58 · 제목 16px/800 · 아이콘 38px #FFE08A · '추천' 0 · 무테두리 #F2F3F6 r14",
            st1["cap"]["h"] == 58 and st1["titleFs"] == "16px" and st1["titleFw"] == "800"
            and st1["ic"]["w"] == 38 and st1["ic"]["h"] == 38 and st1["icBg"] == "rgb(255, 224, 138)"
            and st1["reco"] is None and st1["capBw"] == "0px" and st1["capBr"] == "14px" and st1["capBg"] == "rgb(242, 243, 246)", st1)
@@ -229,7 +229,7 @@ def browser_checks(base):
         boot_clean(pg, base); open_step1(pg)
         s360 = pg.evaluate("""()=>{var cap=document.getElementById('v180-cap-top'), b=cap.querySelector('.v180-cap-tx b'), fee=document.getElementById('v193-fee'), bar=document.getElementById('req-bar');
           return {capH:Math.round(cap.getBoundingClientRect().height), titleFs:getComputedStyle(b).fontSize, gap:Math.round(bar.getBoundingClientRect().top-fee.getBoundingClientRect().bottom)};}""")
-        ok("18c [360] ② [v4.5.225] 캡처 카드 한 줄(58px·16px) · 빈 상태 총 결제금액 줄 온전(gap ≥ 10)",
+        ok("18c [360] ② [v4.5.226] 캡처 카드 한 줄(58px·16px) · 빈 상태 총 결제금액 줄 온전(gap ≥ 10)",
            s360["capH"] == 58 and s360["titleFs"] == "16px" and s360["gap"] >= 10, s360)
         ok("18d [360] pageerror 0", len(errs) == 0, errs[:3])
         ctx.close()
@@ -278,7 +278,7 @@ def browser_checks(base):
         ex = pg.evaluate("""()=>{var l=document.getElementById('af75-list'); var n=document.getElementById('v219-exit-note'); var rows=[].slice.call(document.querySelectorAll('#af75-list .af75-row'));
           return {rows:rows.map(function(r){return r.innerText.replace(/\\s+/g,' ').trim();}), note:n?{txt:n.textContent,disp:getComputedStyle(n).display,top:Math.round(n.getBoundingClientRect().top),first:l.firstElementChild===n}:null,
             firstRowTop:rows.length?Math.round(rows[0].getBoundingClientRect().top):null};}""")
-        ok("22 [390] ④ '사우역 1번 출구' — v4.5.225 출구 추가 후 정확 일치 1번 출구 최상단 · 없는 출구 안내 숨김",
+        ok("22 [390] ④ '사우역 1번 출구' — v4.5.226 출구 추가 후 정확 일치 1번 출구 최상단 · 없는 출구 안내 숨김",
            ex["rows"] and "김포 사우역 1번 출구" in ex["rows"][0]
            and (not ex["note"] or ex["note"]["disp"] == "none"), ex)
         pg.screenshot(path=os.path.join(OUT, "v219_exit_missing_390.png"))
@@ -289,7 +289,7 @@ def browser_checks(base):
            and (not ex2["note"] or ex2["note"]["disp"] == "none"), ex2)
         pg.fill("#af75-q", "풍무역 2번 출구"); pg.wait_for_timeout(2600)
         ex3 = pg.evaluate("""()=>({rows:[].slice.call(document.querySelectorAll('#af75-list .af75-row')).map(function(r){return r.innerText.replace(/\\s+/g,' ').trim();}), note:(function(){var n=document.getElementById('v219-exit-note'); return n?{txt:n.textContent,disp:getComputedStyle(n).display}:null;})()})""")
-        ok("24 [390] ④ '풍무역 2번 출구' — v4.5.225 출구 추가 후 정확 일치 2번 출구 최상단 · 안내 숨김",
+        ok("24 [390] ④ '풍무역 2번 출구' — v4.5.226 출구 추가 후 정확 일치 2번 출구 최상단 · 안내 숨김",
            ex3["rows"] and "김포 풍무역 2번 출구" in ex3["rows"][0]
            and (not ex3["note"] or ex3["note"]["disp"] == "none"), ex3)
         ok("24b [390] pageerror 0 (동·출구)", len(errs) == 0, errs[:3])
@@ -334,7 +334,7 @@ def browser_checks(base):
           var n=document.getElementById('v218-same-note1'), t=document.getElementById('toast');
           function ov(a,x){if(!a||!x)return 0;return Math.round(Math.max(0,Math.min(a.r,x.r)-Math.max(a.l,x.l))*Math.max(0,Math.min(a.b,x.b)-Math.max(a.t,x.t)));}
           return {note:R(n), nTxt:n?n.textContent:null, toast:R(t), show:t?t.classList.contains('show'):null, ov:ov(R(n),R(t)), noteDisp:n?getComputedStyle(n).display:null};}""")
-        ok("28 [390] ⑥ 동일 주소 빨간 안내 ↔ 토스트 겹침 0 — 안내 온전히 보이고 토스트와 서로 안 가림(v4.5.225 카드 컴팩트로 토스트가 아래 슬롯)",
+        ok("28 [390] ⑥ 동일 주소 빨간 안내 ↔ 토스트 겹침 0 — 안내 온전히 보이고 토스트와 서로 안 가림(v4.5.226 카드 컴팩트로 토스트가 아래 슬롯)",
            ts["show"] and ts["noteDisp"] != "none" and ts["nTxt"] == "출발지와 도착지를 다르게 골라 주세요"
            and ts["toast"] and (ts["toast"]["b"] <= ts["note"]["t"] or ts["note"]["b"] <= ts["toast"]["t"]) and ts["ov"] == 0, ts)
         pg.screenshot(path=os.path.join(OUT, "v219_same_toast_390.png"))
@@ -406,7 +406,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.225 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.226 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)

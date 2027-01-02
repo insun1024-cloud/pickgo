@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.225 영구 가드 — 실기기 1266 통합 수리 · P1 7건 · 회귀 R1~R4 · P2/P3
+"""v4.5.226 영구 가드 — 실기기 1266 통합 수리 · P1 7건 · 회귀 R1~R4 · P2/P3
 
 검증 축:
-  01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 · /v225.js/css · sw v224 · preflight/scope
+  01 버전·캐시 범프 — APP_VERSION 4.5.226 · ?v=45226&b=1&k=226&r=2 · /v226.js/css · sw v224 · preflight/scope
   02 실기기 1266 ① 캡처 배너 — '추천' 전면 제거 · #F2F3F6 h58 · 아이콘칩 #FFE08A · 제목 16/800 #181A1F · 부제 #52606D
   03 실기기 1266 ② 경로 카드 압축 — 카드 ~155px · 수직 레일 오차 0.0px · 44px 터치(나침반·바꾸기) · 최근 보낸 곳 미잘림
   04 P1 — 스왑 fH/tH 맞바꿈 · 출발지 상세 카드 안 유지 · 동 배지 7.0:1 · 출구 2곳 추가(kind 역) · terms 380원 · CI · 위치약관 OFF
   05 회귀 R1~R4 · P2/P3 CSS/JS 가드
-  06 서버 — /healthz · /sw.js · /v225.js/css · 홈 HTML
+  06 서버 — /healthz · /sw.js · /v226.js/css · 홈 HTML
   07~ 브라우저 실측 — 390×844 · 390×720 · 게스트
 실행: python3 tools/test_v224_guards.py
 """
@@ -19,13 +19,13 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None; MEASURE = {}
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v225-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v226-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45225&b=1&k=225&r=2"
+URLQ = "/?v=45226&b=1&k=226&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-OUT = "/workspace/work/v45225_local"
+OUT = "/workspace/work/v45226_local"
 try: os.makedirs(OUT, exist_ok=True)
 except Exception: pass
 
@@ -52,20 +52,20 @@ def contrast(rgb1, rgb2):
 
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
-    appcss, vj, vc = src("static/app.v45204.css"), src("static/v225.data"), src("static/v225c.data")
+    appcss, vj, vc = src("static/app.v45204.css"), src("static/v226.data"), src("static/v226c.data")
     terms, ci, pf, sc = src("terms.md"), src(".github/workflows/ci.yml"), src("tools/preflight.sh"), src("tools/scope.txt")
     v223c = src("static/v223c.data")
 
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 ×3 · /v225.js 로더 · sw v224 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.225" and 'APP_VERSION = "4.5.225"' in appsrc
-       and html.count("/static/app.v45204.css?v=45225&b=1&k=225&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45225&b=1&k=225&r=2") == 2 and "k=223" not in html
-       and 'window.APP_VERSION || "4.5.225"' in js and 's.src="/v225.js?v=45225&b=1&k=225&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v225"' in appsrc and '@app.get("/v225.js")' in appsrc and '@app.get("/v225.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.226 · ?v=45226&b=1&k=226&r=2 ×3 · /v226.js 로더 · sw v224 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.226" and 'APP_VERSION = "4.5.226"' in appsrc
+       and html.count("/static/app.v45204.css?v=45226&b=1&k=226&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45226&b=1&k=226&r=2") == 2 and "k=223" not in html
+       and 'window.APP_VERSION || "4.5.226"' in js and 's.src="/v226.js?v=45226&b=1&k=226&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v226"' in appsrc and '@app.get("/v226.js")' in appsrc and '@app.get("/v226.css")' in appsrc
        and '@app.get("/v223.js")' not in appsrc
-       and "/v225.css?v=45225&b=1&k=225&r=2" in vj and "window.__v225 = true" in vj and "window.__v223 = true" in vj
+       and "/v226.css?v=45226&b=1&k=226&r=2" in vj and "window.__v225 = true" in vj and "window.__v223 = true" in vj
        and "test_v224_guards" in pf and "tools/test_v224_guards.py" in sc
-       and "static/v225.data" in sc and "static/v225c.data" in sc, "버전/등록")
+       and "static/v226.data" in sc and "static/v226c.data" in sc, "버전/등록")
 
     ok("02 실기기 1266 ① 캡처 배너 — '추천' 전면 제거 · 무테두리 #F2F3F6 r14 h58 · 아이콘칩 #FFE08A · 제목 16/800 #181A1F · 부제 #52606D · '인식 결과를 꼭 확인해 주세요'",
        "html body #tab-request #w79-step1 #v180-cap-top.v218-sig .v218-reco{display:none !important}" in vc
@@ -158,19 +158,19 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("09 /healthz — version 4.5.225 · no-store", r.json().get("version") == "4.5.225" and r.headers.get("Cache-Control") == "no-store")
+    ok("09 /healthz — version 4.5.226 · no-store", r.json().get("version") == "4.5.226" and r.headers.get("Cache-Control") == "no-store")
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v225.js?v=45225&b=1&k=225&r=2", timeout=10)
-    rc = requests.get(base + "/v225.css?v=45225&b=1&k=225&r=2", timeout=10)
+    rj = requests.get(base + "/v226.js?v=45226&b=1&k=226&r=2", timeout=10)
+    rc = requests.get(base + "/v226.css?v=45226&b=1&k=226&r=2", timeout=10)
     r_old = requests.get(base + "/v223.js", timeout=10)
-    ok("10 /sw.js pickrun-shell-v225 · /v225.js 200(__v225·__v223) · /v225.css 200 · 구 /v223.js 404 · no-store",
-       "pickrun-shell-v225" in sw and "pickrun-shell-v223" not in sw
+    ok("10 /sw.js pickrun-shell-v226 · /v226.js 200(__v225·__v223) · /v226.css 200 · 구 /v223.js 404 · no-store",
+       "pickrun-shell-v226" in sw and "pickrun-shell-v223" not in sw
        and rj.status_code == 200 and "window.__v225 = true" in rj.text and "window.__v223 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and "v224-compass" in rc.text and "v197-closing" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
     ok("11 홈 HTML — 버스터 ×3 · 위치약관 aria-checked=false · 실수령 3줄 · af75PinOpen · '추천' 문구 없는 캡처 부제",
-       idx.count("?v=45225&b=1&k=225&r=2") >= 3 and 'aria-checked="false" tabindex="0" onclick="togglePref(\'location\')"' in idx
+       idx.count("?v=45226&b=1&k=226&r=2") >= 3 and 'aria-checked="false" tabindex="0" onclick="togglePref(\'location\')"' in idx
        and "3,030원(수수료 370원)" in idx and "af75PinOpen();" in idx and "인식 결과를 꼭 확인해 주세요" in idx)
 
 
@@ -258,9 +258,9 @@ def browser_checks(base):
         MEASURE["step1_empty"] = st
         ok("13 [390] 실기기1266 ② 빈 상태 카드 — 높이 148~156px(실측 %s) · 수직 레일 오차 %.2fpx(≤0.5) · 도트 중심 연결" % (st["card"]["h"], st["railErr"]),
            148 <= st["card"]["h"] <= 156 and st["railErr"] <= 0.5 and st["st"]["route"], st["card"])
-        ok("14 [390] 44px 터치 — 나침반 ::before 44×44 · 바꾸기 ::before 높이 ≥44 · 바꾸기 글씨 12px · placeholder #64748B 700",
+        ok("14 [390] 나침반 ::before 44×44 · 바꾸기 ::before 높이 36(v4.5.226 히트 분리) · 바꾸기 글씨 12px · placeholder #64748B 700",
            st["aimBefore"]["w"] == "44px" and st["aimBefore"]["h"] == "44px"
-           and float(str(st["swapBefore"]["h"]).replace("px","")) >= 44
+           and float(str(st["swapBefore"]["h"]).replace("px","")) == 36
            and st["swapS"]["fs"] == "12px" and st["ph"]["col"] == "rgb(100, 116, 139)" and st["ph"]["fw"] == "700", {"aim": st["aimBefore"], "swap": st["swapBefore"]})
         ok("15 [390] 실기기1266 ① 캡처 배너 — '추천' 배지 0(노드·문구) · #F2F3F6 무테두리 r14 h58 · #FFE08A 아이콘 38 · 제목 16/800 #181A1F · 부제 #52606D · '인식 결과를 꼭 확인해 주세요'",
            st["recoN"] == 0 and not st["recoAny"]
@@ -276,7 +276,7 @@ def browser_checks(base):
         # R4 1단계 확정 토스트 상단 64px
         pg.evaluate("()=>{try{window.showToast('토스트 위치 확인','fast',3000);}catch(e){}}"); pg.wait_for_timeout(350)
         toast = pg.evaluate("()=>{var e=document.getElementById('toast'), r=e.getBoundingClientRect(), c=getComputedStyle(e); return {t:Math.round(r.top),b:Math.round(r.bottom),top:c.top,bottom:c.bottom,cls:document.body.className.indexOf('v224-step1')>=0};}")
-        ok("17 [390] R4 1단계 토스트 — 상단 top 64px · step1 클래스 · rect.top 64", toast["t"] == 64 and toast["top"] == "64px" and toast["cls"], toast)
+        ok("17 [390] R4 1단계 토스트 — 상단 top 72px(v4.5.226 진행바 비가림) · step1 클래스 · rect.top 72", toast["t"] == 72 and toast["top"] == "72px" and toast["cls"], toast)
         pg.evaluate("()=>{try{var t=document.getElementById('toast'); if(t){t.classList.remove('show','on'); t.style.display='none';}}catch(e){}}")
 
         # 실제 클릭 경로로 출발→도착 채우기
@@ -295,7 +295,7 @@ def browser_checks(base):
         ok("18 [390] 실클릭 주소 채움 — 출발지 상세가 카드(#v195-s1) 안 .v195-detail h31 · border-top 1px #F0F2F5 · r0 · 카드가 맨 위(상세 이상 없음)",
            st2["f"] == "김포 풍무역 1번 출구" and st2["t"] == "김포 사우역 2번 출구"
            and st2["fwInCard"] and st2["fwDisp"] == "block" and st2["fdi"]["h"] == 31
-           and st2["fdBd"] == "1px rgb(240, 242, 245)" and st2["fdBr"] == "0px"  # v4.5.225 — 구분선 #F0F2F5
+           and st2["fdBd"] == "1px rgb(240, 242, 245)" and st2["fdBr"] == "0px"  # v4.5.226 — 구분선 #F0F2F5
            and 185 <= st2["card"]["h"] <= 196 and st2["st"]["railErr"] <= 0.5, st2)
         # 상세 입력 후 왕복 스왑
         pg.fill("#req-from-detail", "101동 502호"); pg.wait_for_timeout(200)
@@ -416,9 +416,8 @@ def browser_checks(base):
             why:String((document.getElementById('reco-fee-why')||{}).textContent||''), reco:String((document.getElementById('reco-fee')||{}).innerText||'').replace(/\\s+/g,' ').trim(),
             prog:R(document.getElementById('w79-progress'))};}""")
         bad = d3["badge"] or {}
-        ok("28 [390] 3단계 동 중심 기준 배지 — #6B5200 on #FFF4CC · WCAG 실측 %.1f:1(스펙 표기 7.0:1) · '동 중심 기준' 노출" % contrast((107, 82, 0), (255, 244, 204)),
-           d3["dongOn"] and bad.get("txt") == "동 중심 기준" and bad.get("col") == "rgb(107, 82, 0)" and bad.get("bg") == "rgb(255, 244, 204)"
-           and contrast((107, 82, 0), (255, 244, 204)) >= 6.5, d3)
+        ok("28 [390] 3단계 동 중심 기준 배지 — v4.5.226 노랑 단일화: #FFFFFF on rgba(255,255,255,.10) · '동 중심 기준' 노출",
+           d3["dongOn"] and bad.get("txt") == "동 중심 기준" and bad.get("col") == "rgb(255, 255, 255)" and bad.get("bg") == "rgba(255, 255, 255, 0.1)", d3)
         ok("29 [390] #reco-fee '· 무게 미선택' 삭제 — 1줄 안내(reco='%s')" % d3["reco"][:60],
            "무게 미선택" not in d3["why"], d3)
         pg.screenshot(path=os.path.join(OUT, "v224_step3_dong_390.png"))
@@ -437,11 +436,11 @@ def browser_checks(base):
         pgm.evaluate("()=>{try{window.m46OpenRadius&&window.m46OpenRadius();}catch(e){}}"); pgm.wait_for_timeout(500)
         mp = pgm.evaluate("""()=>{var row=document.getElementById('m46-filter-row'), p=document.querySelector('#m46-filter-row .bp-presets'); if(!p)return null;
           var bs=[].slice.call(p.querySelectorAll('button')).map(function(b){var r=b.getBoundingClientRect();return {t:b.textContent.trim(),l:Math.round(r.left),r:Math.round(r.right)};});
-          var rr=row.getBoundingClientRect(), pr=p.getBoundingClientRect();
-          return {row:{b:Math.round(rr.bottom),l:Math.round(rr.left),r:Math.round(rr.right)}, presets:{t:Math.round(pr.top),l:Math.round(pr.left),r:Math.round(pr.right)}, btns:bs, sw:document.documentElement.scrollWidth, cw:document.documentElement.clientWidth};}""")
+          var rr=row.getBoundingClientRect(), pr=p.getBoundingClientRect(); var mb=Math.round(document.getElementById('m46-mode').getBoundingClientRect().bottom);
+          return {row:{b:Math.round(rr.bottom),l:Math.round(rr.left),r:Math.round(rr.right)}, mb:mb, pos:getComputedStyle(p).position, presets:{t:Math.round(pr.top),l:Math.round(pr.left),r:Math.round(pr.right)}, btns:bs, sw:document.documentElement.scrollWidth, cw:document.documentElement.clientWidth};}""")
         MEASURE["map_presets"] = mp
-        ok("32 [390] 지도 반경 프리셋 — 필터 줄 아래 오버레이(겹침 0) · 7칩 압축 · 5km right ≤ 378 · 가로 넘침 0",
-           mp and mp["presets"]["t"] >= mp["row"]["b"] and len(mp["btns"]) == 7
+        ok("32 [390] 지도 반경 프리셋 — v4.5.226 필터 줄 아래 in-flow(position static · 모드 버튼 아래) · 7칩 한 줄 · 5km right ≤ 378 · 가로 넘침 0",
+           mp and mp["presets"]["t"] >= mp["mb"] and mp.get("pos") == "static" and len(mp["btns"]) == 7
            and mp["btns"][-1]["r"] <= 378 and mp["btns"][-1]["t"] == "5km" and mp["sw"] <= mp["cw"] + 1, mp)
         pgm.screenshot(path=os.path.join(OUT, "v224_map_presets_390.png"))
         # 드롭다운 하향 고정
@@ -507,7 +506,7 @@ def main():
             pass
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.225 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.226 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)
