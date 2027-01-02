@@ -201,7 +201,7 @@ def main():
               var b = document.getElementById('v85-rt-map');
               return { hrefs: h, mapEmptyHidden: b ? b.classList.contains('hidden') : null, mapSvg: b ? !!b.querySelector('svg') : null };
             }""")
-            ok("[4] 출발지·도착지 내 위치 아이콘 동일 [v4.5.224 원형 나침반 SVG] · 빈 상태에서 가짜 경로 SVG·요약 숨김",
+            ok("[4] 출발지·도착지 내 위치 아이콘 동일 [v4.5.225 원형 나침반 SVG] · 빈 상태에서 가짜 경로 SVG·요약 숨김",
                len(icons.get("hrefs") or []) >= 2 and len(set(icons["hrefs"])) == 1 and icons["hrefs"][0] == "compass:0 0 24 24"
                and icons.get("mapEmptyHidden") is True and icons.get("mapSvg") is False, icons)
 

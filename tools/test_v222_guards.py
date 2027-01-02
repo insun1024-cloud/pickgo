@@ -29,9 +29,9 @@ os.environ.setdefault("PICKGO_SESSION_SECRET", "v222-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45224&b=1&k=224&r=2"
+URLQ = "/?v=45225&b=1&k=225&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-OUT = "/workspace/work/v45224_local"
+OUT = "/workspace/work/v45225_local"
 SEED_TFS = [
     "cubic-bezier(0,0,1,1)",
     "cubic-bezier(0.35,0,0.35,1)",
@@ -62,19 +62,19 @@ def all_seed_tfs(tf):
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
     vj, vc = src("static/v222.data"), src("static/v222c.data")
-    v224j = src("static/v224.data")
+    v225j = src("static/v225.data")
     v221j, v221c = src("static/v221.data"), src("static/v221c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
     block_c = vc.split("/* ═══ v4.5.222")[-1]
     block_j = vj.split("/* ═══ v4.5.222")[-1]
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.224 · ?v=45224&b=1&k=224&r=2 ×3 · /v224.js 로더 · sw v224 · preflight/scope 등록 (v222 블록은 동결 파일로 계속 검증)",
-       pickrun.APP_VERSION == "4.5.224" and 'APP_VERSION = "4.5.224"' in appsrc
-       and html.count("/static/app.v45204.css?v=45224&b=1&k=224&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45224&b=1&k=224&r=2") == 2 and "k=221" not in html
-       and 'window.APP_VERSION || "4.5.224"' in js and 's.src="/v224.js?v=45224&b=1&k=224&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v224"' in appsrc and '@app.get("/v224.js")' in appsrc and '@app.get("/v224.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 ×3 · /v225.js 로더 · sw v224 · preflight/scope 등록 (v222 블록은 동결 파일로 계속 검증)",
+       pickrun.APP_VERSION == "4.5.225" and 'APP_VERSION = "4.5.225"' in appsrc
+       and html.count("/static/app.v45204.css?v=45225&b=1&k=225&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45225&b=1&k=225&r=2") == 2 and "k=221" not in html
+       and 'window.APP_VERSION || "4.5.225"' in js and 's.src="/v225.js?v=45225&b=1&k=225&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v225"' in appsrc and '@app.get("/v225.js")' in appsrc and '@app.get("/v225.css")' in appsrc
        and '@app.get("/v221.js")' not in appsrc
-       and "/v224.css?v=45224&b=1&k=224&r=2" in v224j and "window.__v224 = true" in v224j and "window.__v222 = true" in v224j
+       and "/v225.css?v=45225&b=1&k=225&r=2" in v225j and "window.__v225 = true" in v225j and "window.__v222 = true" in v225j
        and "test_v222_guards" in pf and "tools/test_v222_guards.py" in sc
        and "static/v222.data" in sc and "static/v222c.data" in sc, "버전/등록")
     ok("02 SEED 토큰 정본 — duration d1~d6(50/100/150/200/250/300ms) + timing-function 7종 + radius r2/r3/r5/r6/full + spacing",
@@ -132,22 +132,22 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("05 /healthz — version 4.5.224 · Cache-Control no-store",
-       r.json().get("version") == "4.5.224" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("05 /healthz — version 4.5.225 · Cache-Control no-store",
+       r.json().get("version") == "4.5.225" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v224.js?v=45224&b=1&k=224&r=2", timeout=10)
-    rc = requests.get(base + "/v224.css?v=45224&b=1&k=224&r=2", timeout=10)
+    rj = requests.get(base + "/v225.js?v=45225&b=1&k=225&r=2", timeout=10)
+    rc = requests.get(base + "/v225.css?v=45225&b=1&k=225&r=2", timeout=10)
     r_old = requests.get(base + "/v222.js", timeout=10)
-    ok("06 /sw.js pickrun-shell-v224 · /v224.js 200(__v222·__v221) · /v224.css 200(SEED 토큰) · 구 /v222.js 404 · no-store",
-       "pickrun-shell-v224" in sw and "pickrun-shell-v222" not in sw
+    ok("06 /sw.js pickrun-shell-v225 · /v225.js 200(__v222·__v221) · /v225.css 200(SEED 토큰) · 구 /v222.js 404 · no-store",
+       "pickrun-shell-v225" in sw and "pickrun-shell-v222" not in sw
        and rj.status_code == 200 and "window.__v222 = true" in rj.text and "window.__v221 = true" in rj.text
        and "new ResizeObserver" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and "--seed-duration-d1:50ms" in rc.text and "seed-drawer-slide-from-bottom" in rc.text
        and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
-    ok("07 홈 HTML — 버스터 ?v=45224&b=1&k=224&r=2 ×3 · /v224.js 로더 · 구버전 0",
-       idx.count("?v=45224&b=1&k=224&r=2") >= 3 and "v=45221" not in idx and "k=221" not in idx)
+    ok("07 홈 HTML — 버스터 ?v=45225&b=1&k=225&r=2 ×3 · /v225.js 로더 · 구버전 0",
+       idx.count("?v=45225&b=1&k=225&r=2") >= 3 and "v=45221" not in idx and "k=221" not in idx)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
@@ -274,7 +274,7 @@ def browser_checks(base):
                   bName:cb.animationName,bDur:cb.animationDuration,bTf:cb.animationTimingFunction};}""")
         pg.wait_for_timeout(380)
         pg.screenshot(path=os.path.join(OUT, "v222_sheet_390.png"))
-        ok("14 [390] 바텀시트 열림 — seed-drawer-slide-from-bottom 300ms enter-expressive · r6 24px 24px 0 0 · max-w 480 · 그립 36×4 #dcdee3 · X 28×28 full · v4.5.224 백드롭 비침 제거(animation none)",
+        ok("14 [390] 바텀시트 열림 — seed-drawer-slide-from-bottom 300ms enter-expressive · r6 24px 24px 0 0 · max-w 480 · 그립 36×4 #dcdee3 · X 28×28 full · v4.5.225 백드롭 비침 제거(animation none)",
            sh.get("name") == "seed-drawer-slide-from-bottom" and sh.get("dur") == "0.3s" and sh.get("tf") == "cubic-bezier(0.03, 0.4, 0.1, 1)"
            and sh.get("radius") == "24px 24px 0px 0px" and sh.get("maxW") == "480px"
            and sh.get("gW") == 36 and sh.get("gH") == 4 and sh.get("gBg") == "rgb(220, 222, 227)"

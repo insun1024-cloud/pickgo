@@ -28,7 +28,7 @@ import zlib
 from flask import Flask, Response, g, jsonify, make_response, redirect, render_template, request, send_file
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
-APP_VERSION = "4.5.224"
+APP_VERSION = "4.5.225"
 #
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
 #   서버 상수 · /api/policy · 템플릿 주입(window.PR_POLICY) · 약관(/terms)이 모두 이 파일을 본다.
@@ -2441,7 +2441,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v224";
+const CACHE_NAME = "pickrun-shell-v225";
 const SHELL = [
   "/",
   "/terms",
@@ -4866,10 +4866,10 @@ def healthz():
     return resp
 
 
-@app.get("/v224.js")
-@app.get("/v224.css")
-def v224_asset():
-    fn, mt = ("v224c.data", "text/css") if request.path.endswith(".css") else ("v224.data", "application/javascript")
+@app.get("/v225.js")
+@app.get("/v225.css")
+def v225_asset():
+    fn, mt = ("v225c.data", "text/css") if request.path.endswith(".css") else ("v225.data", "application/javascript")
     try:
         body = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", fn), encoding="utf-8").read()
     except Exception:

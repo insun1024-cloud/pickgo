@@ -93,15 +93,15 @@ def main():
         # HTTP 정적 검증 — 버전 · 폰트 무쿼리 · 영구 캐시 · 오프닝 CSS 원복
         # ══════════════════════════════════════════════════════════════════
         hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-        ok("HTTP ① /healthz = version 4.5.204", hz.get("ok") is True and hz.get("version") == "4.5.224", hz)
+        ok("HTTP ① /healthz = version 4.5.204", hz.get("ok") is True and hz.get("version") == "4.5.225", hz)
         sw = urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-        ok("HTTP ② sw.js CACHE_NAME = pickrun-shell-v224", 'const CACHE_NAME = "pickrun-shell-v224";' in sw, sw[:120])
+        ok("HTTP ② sw.js CACHE_NAME = pickrun-shell-v225", 'const CACHE_NAME = "pickrun-shell-v225";' in sw, sw[:120])
         html = urllib.request.urlopen(BASE + "/?v=45204&b=1", timeout=15).read().decode("utf-8", "replace")
         ok("HTTP ③ index.html = app.v45204.css/js · 폰트 preload 버전 쿼리 0",
-           '/static/app.v45204.css?v=45224&b=1' in html and '/static/app.v45204.js?v=45224&b=1' in html
+           '/static/app.v45204.css?v=45225&b=1' in html and '/static/app.v45204.js?v=45225&b=1' in html
            and 'href="/static/fonts/PretendardVariable.woff2" crossorigin' in html
            and 'PretendardVariable.woff2?v=' not in html,
-           {"css": '/static/app.v45204.css?v=45224&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
+           {"css": '/static/app.v45204.css?v=45225&b=1' in html, "fontq": 'PretendardVariable.woff2?v=' in html})
         css = urllib.request.urlopen(BASE + "/static/app.v45204.css", timeout=20).read().decode("utf-8", "replace")
         ok("HTTP ④ @font-face = PretendardVariable.woff2 버전 쿼리 0 (두 @font-face 모두)",
            css.count('url("/static/fonts/PretendardVariable.woff2") format("woff2")') == 2
@@ -256,7 +256,7 @@ def main():
             _pill = next((x for x in (ct or {}).get("items", []) if "+1,000원" in x["text"]), None)
             _oth = [x for x in (ct or {}).get("items", []) if x is not _pill]
             minr = min([x["ratio"] for x in _oth]) if _oth else 0
-            ok("②-a 3단계 번개픽 카드 ON — v4.5.224 확정: 흰 바탕 + 1.5px #FF5A1F 테두리 + 제목 #032456 + +1,000원 알약(#FF5A1F 바탕·#032456 글씨 4.84:1) · 본문 대비 4.5:1 이상",
+            ok("②-a 3단계 번개픽 카드 ON — v4.5.225 확정: 흰 바탕 + 1.5px #FF5A1F 테두리 + 제목 #032456 + +1,000원 알약(#FF5A1F 바탕·#032456 글씨 4.84:1) · 본문 대비 4.5:1 이상",
                ct is not None and "on" in ct["cls"] and ct["rootBg"] == "rgb(255, 255, 255)"
                and ct.get("rootBorder") == "rgb(255, 90, 31)" and len(ct["items"]) >= 3
                and _tit is not None and _tit["fg"] == "rgb(3, 36, 86)"

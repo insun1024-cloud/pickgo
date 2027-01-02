@@ -200,9 +200,9 @@ def check_browser(b):
 
     # ── HTTP/버전 ──
     hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v224",
-       hz.get("ok") is True and hz.get("version") == "4.5.224"
-       and 'CACHE_NAME = "pickrun-shell-v224"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v225",
+       hz.get("ok") is True and hz.get("version") == "4.5.225"
+       and 'CACHE_NAME = "pickrun-shell-v225"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
 
     # ── ③ 사업자 정보 1줄 통합 ──
     pg.evaluate("()=>{ try{ switchTab('mypickgo'); }catch(e){} }")

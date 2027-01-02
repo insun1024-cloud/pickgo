@@ -54,6 +54,9 @@ static/v223c.data  # v4.5.223 — 통합 경로 카드·나침반·캡처 배너
 tools/test_v224_guards.py
 static/v224.data   # v4.5.224 — 실기기 1266 통합 수리·P1·회귀 JS
 static/v224c.data  # v4.5.224 — 카드 압축·배지 대비·닫힘 모션·R1~R4 CSS
+tools/test_v225_guards.py
+static/v225.data   # v4.5.225 — 대기업 마감 문구 다이어트(즉시 파기·거리 1줄) JS
+static/v225c.data  # v4.5.225 — 무테두리 면 분리·동 배지 윗줄·요금/안내 정돈 CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py

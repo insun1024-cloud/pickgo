@@ -249,7 +249,7 @@ def check_b(pg, base):
     ok("[B-4] 픽 올리기 1단계 — 2단 정렬 요금표(심부름비 3,400원부터 · 안심이용료 500원 · 총 결제금액 3,900원부터) 노출",
        bool(fee) and fee["rows"] == 3 and "3,400원부터" in fee["txt"] and "500원" in fee["txt"] and "3,900원부터" in fee["txt"] and "총 결제금액" in fee["txt"], fee)
     pills = pg.evaluate(PILL_JS)
-    ok("[B-5] 픽 올리기 1단계 알약(캡슐) 버튼 0~3개 (v4.5.192 13개 → 묵직하게 정리 · v4.5.224 ↕ 바꾸기 알약 1개 포함)", pills["n"] <= 3, pills)
+    ok("[B-5] 픽 올리기 1단계 알약(캡슐) 버튼 0~3개 (v4.5.192 13개 → 묵직하게 정리 · v4.5.225 ↕ 바꾸기 알약 1개 포함)", pills["n"] <= 3, pills)
     clip1 = pg.evaluate(CLIP_JS, ["#route-hero .rt66-card", "#v193-fee", "#v192-s1-places", "#v184-req-head"])
     ok("[B-6] 픽 올리기 1단계 390px — 경로 카드 · 요금표 · 최근/자주 목록 밖으로 글자 잘림 0", not clip1, clip1)
     # 긴 강남구 주소 두 개를 넣어도 카드/요금표 밖으로 넘치지 않는다
@@ -265,7 +265,7 @@ def check_b(pg, base):
     pg.wait_for_timeout(1300)
     mv = pg.evaluate("""() => { const fv = document.querySelector('.app-footer .footer-ver'); const tb = document.querySelector('.tabbar'); if (!fv || !tb) return null; const r = fv.getBoundingClientRect(), t = tb.getBoundingClientRect(); return { ver: [Math.round(r.top), Math.round(r.bottom)], tab: [Math.round(t.top), Math.round(t.bottom)], gap: Math.round(t.top - r.bottom), txt: (fv.innerText || '').trim() }; }""")
     ok("[B-9] 내 정보 버전 표기 — 하단 탭바 위에 6px 이상 여유 두고 또렷하게 보임 (탭바 가림 0)",
-       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.224" in mv["txt"], mv)
+       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.225" in mv["txt"], mv)
     # 스크롤 끝에서도 확인
     pg.evaluate("() => { const am = document.querySelector('.app-main'); if (am) am.scrollTop = am.scrollHeight; }")
     pg.wait_for_timeout(500)

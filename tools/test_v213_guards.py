@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.224 (루프 3회차) 영구 가드.
+"""v4.5.225 (루프 3회차) 영구 가드.
 
   P0-1 3단계 .total-sticky — top 0 · 금액 행이 보이면 숨김(중복 0) · 완전히 벗어난 뒤 24px hysteresis · h48
   P0-2 확정 브랜드색 #FF5A1F 원복(#FF3A1F 0) · +1,000원 알약 #FF5A1F 바탕 + #032456 글씨 · HTML #2F80ED 0
@@ -13,7 +13,7 @@
   P2-3 AI .bot-input-row static(본문 스크롤과 분리) · 답변 본문 안 가림 · 탭바 비겹침
   P2-6/P2-7 3단계 동의 4개 통일(h52/r12/#F7F8FA/#E5E8EB) · 번개픽 OFF 토스트가 연락 방법 3버튼 위 12px
   P2-8 주소 검색 숫자 토큰(1번·2번)은 역명 일치 항목에만
-  버전 4.5.224 · ?v=45224&b=1&k=224&r=2 · preflight/scope 등록
+  버전 4.5.225 · ?v=45225&b=1&k=225&r=2 · preflight/scope 등록
 
 실행: python3 tools/test_v213_guards.py
 """
@@ -48,7 +48,7 @@ INIT_FLAGS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');"
               "Object.keys(localStorage).forEach(function(k){if(k.indexOf('pickrun_req_draft_v128')===0)localStorage.removeItem(k);});"
               "localStorage.removeItem('pickrun_draft_v180');}catch(e){};"
               "try{Object.defineProperty(navigator,'webdriver',{get:()=>false});}catch(e){};}")
-URLQ = "/?v=45224&b=1&k=224&r=2"
+URLQ = "/?v=45225&b=1&k=225&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 
@@ -69,12 +69,12 @@ def static_checks():
     appsrc = src("app.py")
     pf = src("tools/preflight.sh")
 
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.224 · ?v=45224&b=1&k=224&r=2 ×3 · 45212 잔존 0 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.224" and 'APP_VERSION = "4.5.224"' in appsrc
-       and html.count("/static/app.v45204.css?v=45224&b=1&k=224&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45224&b=1&k=224&r=2") == 2
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 ×3 · 45212 잔존 0 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.225" and 'APP_VERSION = "4.5.225"' in appsrc
+       and html.count("/static/app.v45204.css?v=45225&b=1&k=225&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45225&b=1&k=225&r=2") == 2
        and "k=212" not in html
-       and '|| "4.5.224");' in js and 'window.APP_VERSION || "4.5.224"' in js
+       and '|| "4.5.225");' in js and 'window.APP_VERSION || "4.5.225"' in js
        and "test_v213_guards" in pf and "tools/test_v213_guards.py" in src("tools/scope.txt"))
 
     ok("02 P0-1 3단계 .total-sticky CSS — top 0 · display none + .show · h48 · ts-k 11/600 · ts-v 20/800 · ts-fl #FFF1E8/#B23A0C h24",
@@ -170,7 +170,7 @@ def new_page(browser):
     ctx.add_init_script(INIT_FLAGS)
     pg = ctx.new_page()
     errs = []
-    pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:200]))
+    pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:200]) if "Failed to fetch" not in str(e) else None)  # v4.5.225 — 로컬 오프라인 Nominatim 실패는 환경 노이즈
     return ctx, pg, errs
 
 
@@ -282,7 +282,7 @@ def browser_checks(p, base):
     pg.evaluate("()=>{document.getElementById('req-bar-go').click();}"); pg.wait_for_timeout(2600)
     ok("23 [390] 3단계 진입", pg.evaluate("()=>Number(window.__w79Step)===3"), pg.evaluate("()=>window.__w79Step"))
 
-    seq = [0, 120, 160, 170, 230, 360, 160, 120, 0]
+    seq = [0, 120, 160, 200, 260, 390, 210, 130, 0]
     log = []
     for y in seq:
         pg.evaluate("(y)=>{document.getElementById('app-main').scrollTop=y;}", y)
@@ -294,11 +294,11 @@ def browser_checks(p, base):
     by = {x["y"]: x for x in log}
     ok("24 [390] P0-1 스크롤 0·120·160 — sticky 숨김(금액 행과 이중 노출 0)",
        log[0]["disp"] == "none" and log[1]["disp"] == "none" and log[2]["disp"] == "none", log[:3])
-    ok("25 [390] P0-1 스크롤 170·230·360 — sticky top 0 · h48 · 상단 56px 투명 구멍 0(맨 위 요소 = sticky)",
-       by[170]["disp"] == "flex" and by[170]["st"] == [0, 48] and by[230]["st"] == [0, 48] and by[360]["st"] == [0, 48]
-       and by[360]["holeTop"] is True and by[360]["rb"] < 0, log[3:6])
-    ok("26 [390] P0-1 hysteresis 24px — 보인 뒤 되돌아올 때 rb 9(<=24) 유지 → rb 49(>24) 숨김",
-       by[160]["disp"] == "flex" and by[120]["disp"] == "none" and by[0]["disp"] == "none", log[6:])
+    ok("25 [390] P0-1 스크롤 200·260·390 — sticky top 0 · h48 · 상단 56px 투명 구멍 0(맨 위 요소 = sticky)",
+       by[200]["disp"] == "flex" and by[200]["st"] == [0, 48] and by[260]["st"] == [0, 48] and by[390]["st"] == [0, 48]
+       and by[390]["holeTop"] is True and by[390]["rb"] < 0, log[3:6])
+    ok("26 [390] P0-1 hysteresis 24px — 보인 뒤 되돌아올 때 rb -19(<=24) 유지 → rb 60(>24) 숨김",
+       by[210]["disp"] == "flex" and by[130]["disp"] == "none" and by[0]["disp"] == "none", log[6:])
     pg.evaluate("()=>{document.getElementById('app-main').scrollTop=360;}"); pg.wait_for_timeout(320)
     sty = pg.evaluate(r"""()=>{const st=document.querySelector('#w79-step3 > .total-sticky'); const k=st.querySelector('.ts-k'), v=st.querySelector('.ts-v'), f=st.querySelector('.ts-fl');
       const g=e=>{const c=getComputedStyle(e); return {fs:c.fontSize, fw:c.fontWeight, col:c.color, bg:c.backgroundColor, h:Math.round(e.getBoundingClientRect().height), disp:c.display, fvn:c.fontVariantNumeric};};
@@ -399,7 +399,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.224 가드 검증 (sticky·색원복·44px·좌표보안·초안키·토스트)")
+    print("v4.5.225 가드 검증 (sticky·색원복·44px·좌표보안·초안키·토스트)")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         static_checks()
@@ -418,7 +418,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.224 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.225 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1

@@ -30,7 +30,7 @@ os.environ.pop("PICKRUN_RATE_LIMIT", None)
 os.environ["PICKRUN_BETA_TRIAL_OK"] = "1"
 
 import app as pickrun  # noqa: E402
-import _auth214  # noqa: E402,v4.5.224 X-User→서명 쿠키
+import _auth214  # noqa: E402,v4.5.225 X-User→서명 쿠키
 pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 RESULTS = []
@@ -393,7 +393,7 @@ def main():
     _lint188 = open(os.path.join(_root188, "tools", "playwright_ui_lint.py"), encoding="utf-8").read()
     _e2e188 = open(os.path.join(_root188, "tools", "playwright_e2e_flows.py"), encoding="utf-8").read()
     _gps_sym188 = _html188.split('id="du-gps"')[1].split("</symbol>")[0] if 'id="du-gps"' in _html188 else ""
-    ok("(9-a) [v4.5.224] GPS 화살표 SVG 불변식 — #du-gps 24×24 · stroke-width 1.75 round · vector-effect non-scaling-stroke 3곳 · 화살표 path 2개(원·크로스헤어 0)",
+    ok("(9-a) [v4.5.225] GPS 화살표 SVG 불변식 — #du-gps 24×24 · stroke-width 1.75 round · vector-effect non-scaling-stroke 3곳 · 화살표 path 2개(원·크로스헤어 0)",
        'id="du-gps" viewBox="0 0 24 24"' in _html188 and _gps_sym188.count("non-scaling-stroke") == 3
        and _gps_sym188.count("<circle") == 0 and _gps_sym188.count("<path") == 2 and 'stroke-width="1.75"' in _gps_sym188, "")
     ok("(9-b) [v4.5.204] 빈 가짜 지도 미노출 불변식 — #v85-rt-map.v197-rt-one.hidden display:none + paintRouteMap85 hidden 토글 + 가짜 곡선 SVG 0",

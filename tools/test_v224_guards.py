@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.224 영구 가드 — 실기기 1266 통합 수리 · P1 7건 · 회귀 R1~R4 · P2/P3
+"""v4.5.225 영구 가드 — 실기기 1266 통합 수리 · P1 7건 · 회귀 R1~R4 · P2/P3
 
 검증 축:
-  01 버전·캐시 범프 — APP_VERSION 4.5.224 · ?v=45224&b=1&k=224&r=2 · /v224.js/css · sw v224 · preflight/scope
+  01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 · /v225.js/css · sw v224 · preflight/scope
   02 실기기 1266 ① 캡처 배너 — '추천' 전면 제거 · #F2F3F6 h58 · 아이콘칩 #FFE08A · 제목 16/800 #181A1F · 부제 #52606D
   03 실기기 1266 ② 경로 카드 압축 — 카드 ~155px · 수직 레일 오차 0.0px · 44px 터치(나침반·바꾸기) · 최근 보낸 곳 미잘림
   04 P1 — 스왑 fH/tH 맞바꿈 · 출발지 상세 카드 안 유지 · 동 배지 7.0:1 · 출구 2곳 추가(kind 역) · terms 380원 · CI · 위치약관 OFF
   05 회귀 R1~R4 · P2/P3 CSS/JS 가드
-  06 서버 — /healthz · /sw.js · /v224.js/css · 홈 HTML
+  06 서버 — /healthz · /sw.js · /v225.js/css · 홈 HTML
   07~ 브라우저 실측 — 390×844 · 390×720 · 게스트
 실행: python3 tools/test_v224_guards.py
 """
@@ -19,13 +19,13 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None; MEASURE = {}
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v224-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v225-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45224&b=1&k=224&r=2"
+URLQ = "/?v=45225&b=1&k=225&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-OUT = "/workspace/work/v45224_local"
+OUT = "/workspace/work/v45225_local"
 try: os.makedirs(OUT, exist_ok=True)
 except Exception: pass
 
@@ -52,20 +52,20 @@ def contrast(rgb1, rgb2):
 
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
-    appcss, vj, vc = src("static/app.v45204.css"), src("static/v224.data"), src("static/v224c.data")
+    appcss, vj, vc = src("static/app.v45204.css"), src("static/v225.data"), src("static/v225c.data")
     terms, ci, pf, sc = src("terms.md"), src(".github/workflows/ci.yml"), src("tools/preflight.sh"), src("tools/scope.txt")
     v223c = src("static/v223c.data")
 
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.224 · ?v=45224&b=1&k=224&r=2 ×3 · /v224.js 로더 · sw v224 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.224" and 'APP_VERSION = "4.5.224"' in appsrc
-       and html.count("/static/app.v45204.css?v=45224&b=1&k=224&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45224&b=1&k=224&r=2") == 2 and "k=223" not in html
-       and 'window.APP_VERSION || "4.5.224"' in js and 's.src="/v224.js?v=45224&b=1&k=224&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v224"' in appsrc and '@app.get("/v224.js")' in appsrc and '@app.get("/v224.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.225 · ?v=45225&b=1&k=225&r=2 ×3 · /v225.js 로더 · sw v224 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.225" and 'APP_VERSION = "4.5.225"' in appsrc
+       and html.count("/static/app.v45204.css?v=45225&b=1&k=225&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45225&b=1&k=225&r=2") == 2 and "k=223" not in html
+       and 'window.APP_VERSION || "4.5.225"' in js and 's.src="/v225.js?v=45225&b=1&k=225&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v225"' in appsrc and '@app.get("/v225.js")' in appsrc and '@app.get("/v225.css")' in appsrc
        and '@app.get("/v223.js")' not in appsrc
-       and "/v224.css?v=45224&b=1&k=224&r=2" in vj and "window.__v224 = true" in vj and "window.__v223 = true" in vj
+       and "/v225.css?v=45225&b=1&k=225&r=2" in vj and "window.__v225 = true" in vj and "window.__v223 = true" in vj
        and "test_v224_guards" in pf and "tools/test_v224_guards.py" in sc
-       and "static/v224.data" in sc and "static/v224c.data" in sc, "버전/등록")
+       and "static/v225.data" in sc and "static/v225c.data" in sc, "버전/등록")
 
     ok("02 실기기 1266 ① 캡처 배너 — '추천' 전면 제거 · 무테두리 #F2F3F6 r14 h58 · 아이콘칩 #FFE08A · 제목 16/800 #181A1F · 부제 #52606D · '인식 결과를 꼭 확인해 주세요'",
        "html body #tab-request #w79-step1 #v180-cap-top.v218-sig .v218-reco{display:none !important}" in vc
@@ -133,7 +133,7 @@ def static_checks():
        and "html body .v188-af-here svg.v224-compass{width:19px !important;height:19px !important}" in vc
        and "html body #map-locate svg.v224-compass, html body .aim70 svg.v224-compass{width:18px !important;height:18px !important;flex:0 0 18px !important}" in vc, "regression css")
 
-    ok("08 #sub-guide 실수령·보장 3줄 · 지도에서 보기 af75PinOpen · 캡처 부제 정직 문구 · v224c는 v223c 접두사 보존(누적)",
+    ok("08 #sub-guide 실수령·보장 3줄 · 지도에서 보기 af75PinOpen · 캡처 부제 정직 문구 · v225c는 v223c 접두사 보존(누적)",
        "3,030원(수수료 370원)" in html and "3,120원(수수료 380원)" in html and "안심이용료 500원" in html
        and 'onclick="try{af75PinOpen();}catch(e){}" aria-label="지도에서 보기"' in html
        and "v188-af-mapbtn" in html
@@ -158,19 +158,19 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("09 /healthz — version 4.5.224 · no-store", r.json().get("version") == "4.5.224" and r.headers.get("Cache-Control") == "no-store")
+    ok("09 /healthz — version 4.5.225 · no-store", r.json().get("version") == "4.5.225" and r.headers.get("Cache-Control") == "no-store")
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v224.js?v=45224&b=1&k=224&r=2", timeout=10)
-    rc = requests.get(base + "/v224.css?v=45224&b=1&k=224&r=2", timeout=10)
+    rj = requests.get(base + "/v225.js?v=45225&b=1&k=225&r=2", timeout=10)
+    rc = requests.get(base + "/v225.css?v=45225&b=1&k=225&r=2", timeout=10)
     r_old = requests.get(base + "/v223.js", timeout=10)
-    ok("10 /sw.js pickrun-shell-v224 · /v224.js 200(__v224·__v223) · /v224.css 200 · 구 /v223.js 404 · no-store",
-       "pickrun-shell-v224" in sw and "pickrun-shell-v223" not in sw
-       and rj.status_code == 200 and "window.__v224 = true" in rj.text and "window.__v223 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
+    ok("10 /sw.js pickrun-shell-v225 · /v225.js 200(__v225·__v223) · /v225.css 200 · 구 /v223.js 404 · no-store",
+       "pickrun-shell-v225" in sw and "pickrun-shell-v223" not in sw
+       and rj.status_code == 200 and "window.__v225 = true" in rj.text and "window.__v223 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and "v224-compass" in rc.text and "v197-closing" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
     ok("11 홈 HTML — 버스터 ×3 · 위치약관 aria-checked=false · 실수령 3줄 · af75PinOpen · '추천' 문구 없는 캡처 부제",
-       idx.count("?v=45224&b=1&k=224&r=2") >= 3 and 'aria-checked="false" tabindex="0" onclick="togglePref(\'location\')"' in idx
+       idx.count("?v=45225&b=1&k=225&r=2") >= 3 and 'aria-checked="false" tabindex="0" onclick="togglePref(\'location\')"' in idx
        and "3,030원(수수료 370원)" in idx and "af75PinOpen();" in idx and "인식 결과를 꼭 확인해 주세요" in idx)
 
 
@@ -292,10 +292,10 @@ def browser_checks(base):
             fwParent:fw.parentNode?fw.parentNode.className:null, twParent:tw.parentNode?tw.parentNode.className:null,
             st:window.__v224State?window.__v224State():null};}""")
         MEASURE["step1_filled"] = st2
-        ok("18 [390] 실클릭 주소 채움 — 출발지 상세가 카드(#v195-s1) 안 .v195-detail h31 · border-top 1px #F1F5F9 · r0 · 카드가 맨 위(상세 이상 없음)",
+        ok("18 [390] 실클릭 주소 채움 — 출발지 상세가 카드(#v195-s1) 안 .v195-detail h31 · border-top 1px #F0F2F5 · r0 · 카드가 맨 위(상세 이상 없음)",
            st2["f"] == "김포 풍무역 1번 출구" and st2["t"] == "김포 사우역 2번 출구"
            and st2["fwInCard"] and st2["fwDisp"] == "block" and st2["fdi"]["h"] == 31
-           and st2["fdBd"] == "1px rgb(241, 245, 249)" and st2["fdBr"] == "0px"
+           and st2["fdBd"] == "1px rgb(240, 242, 245)" and st2["fdBr"] == "0px"  # v4.5.225 — 구분선 #F0F2F5
            and 185 <= st2["card"]["h"] <= 196 and st2["st"]["railErr"] <= 0.5, st2)
         # 상세 입력 후 왕복 스왑
         pg.fill("#req-from-detail", "101동 502호"); pg.wait_for_timeout(200)
@@ -507,7 +507,7 @@ def main():
             pass
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.224 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.225 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)
