@@ -51,6 +51,9 @@ static/v222c.data  # v4.5.222 — 당근 SEED 토큰·모션·규격 CSS
 tools/test_v223_guards.py
 static/v223.data   # v4.5.223 — 1단계 통합 경로 카드·원형 나침반 SVG JS
 static/v223c.data  # v4.5.223 — 통합 경로 카드·나침반·캡처 배너 톤다운 CSS
+tools/test_v224_guards.py
+static/v224.data   # v4.5.224 — 실기기 1266 통합 수리·P1·회귀 JS
+static/v224c.data  # v4.5.224 — 카드 압축·배지 대비·닫힘 모션·R1~R4 CSS
 static/v215.data
 static/v215c.data
 tools/_auth214.py
@@ -97,3 +100,7 @@ tests/snapshots/
 # — 규칙 6 (기준선 갱신은 스쿨님 명시 승인 시에만 · 배포 보고에 '지시한 항목 외 변경 0줄')
 AGENTS.md
 CLAUDE.md
+
+# v4.5.224 — 약관 5원 정합 · CI 게이트(active JS 문법 + 가드 v221~224)
+terms.md
+.github/workflows/ci.yml

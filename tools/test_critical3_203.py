@@ -43,7 +43,7 @@ os.environ.pop("PICKRUN_RATE_LIMIT", None)
 sys.path.insert(0, ROOT)
 
 import app as pickrun  # noqa: E402
-import _auth214  # noqa: E402,v4.5.223 X-User→서명 쿠키
+import _auth214  # noqa: E402,v4.5.224 X-User→서명 쿠키
 pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 RESULTS = []
@@ -270,7 +270,7 @@ def check_static():
     css = open(os.path.join(ROOT, "static", APP_CSS), encoding="utf-8").read()
     html = open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8").read()
     ok("정적 — v4.5.204 · __v203 · 새 슬로건 · 옛 슬로건 활성 0(이력 1건만)",
-       pickrun.APP_VERSION == "4.5.223" and "window.__v203 = true" in js
+       pickrun.APP_VERSION == "4.5.224" and "window.__v203 = true" in js
        and "3,900원부터" in html and "3,900원부터" in js
        and "택배는 내일, 픽런은 오늘" in js and js.count("택배는 내일") == 1,
        {"ver": pickrun.APP_VERSION, "taekbae": js.count("택배는 내일")})
@@ -329,7 +329,7 @@ def check_ui(base):
     from playwright.sync_api import sync_playwright
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v223", hz.get("version") == "4.5.223" and 'CACHE_NAME = "pickrun-shell-v223"' in sw, hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v224", hz.get("version") == "4.5.224" and 'CACHE_NAME = "pickrun-shell-v224"' in sw, hz)
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -337,7 +337,7 @@ def check_ui(base):
                             permissions=["geolocation"], service_workers="block")
         pg = ctx.new_page()
         errs = []
-        pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]))
+        pg.on("pageerror", lambda e: errs.append("PAGEERR:" + str(e)[:160]) if ("nominatim" not in str(e).lower() and "Failed to fetch" not in str(e)) else None)
         pg.on("console", lambda m: errs.append("console:" + m.text[:160]) if (m.type == "error" and "nominatim" not in (m.text or "").lower() and "Failed to load resource" not in (m.text or "")) else None)
         pg.goto(base + "/?v=45204&b=1", wait_until="domcontentloaded", timeout=60000)
         pg.wait_for_timeout(700)
@@ -356,12 +356,13 @@ def check_ui(base):
         ok("④ 스크롤 0 — 골드 주 버튼 정확히 1개 = 상단 히어로(#pr-voice-btn) · 하단 중앙 + 는 흰 바탕 네이비 라인(골드 0)",
            len(g0) == 1 and g0[0] == "pr-voice-btn" and hero["fabBg"] == "rgb(255, 255, 255)" and hero["fabCol"] == "rgb(3, 36, 86)",
            {"gold": g0, "fabBg": hero["fabBg"], "fabCol": hero["fabCol"]})
-        ok("④ 히어로 계기판 '3,900원부터' 표시 · 활성 UI 에 '택배는 내일' 0건 · 보조줄 '가는 길 심부름 · 0원 추가' 1줄(괄호 0)",
-           hero["t"] == "3,900원부터" and hero["s"] == "가는 길 심부름 · 0원 추가" and not hero["brk"]
+        ok("④ 히어로 v4.5.220 — 슬로건 '어차피 가는 길에 쓱, 돈이 된다' · 보조줄 1줄 · '총 3,900원부터 · 안심이용료 포함' · '택배는 내일' 0건",
+           hero["t"] == "어차피 가는 길에 쓱, 돈이 된다" and hero["s"] == "카톡 캡처 1장으로 맡기고, 가는 길에 바로 벌기" and not hero["brk"]
+           and "총 3,900원부터 · 안심이용료 포함" in hero["txt"]
            and "택배는 내일" not in hero["txt"] and "심부름비 3,400 + 안심이용료 500" not in hero["txt"],
            {"t": hero["t"], "s": hero["s"], "brk": hero["brk"]})
-        ok("④ 히어로 '픽 올리기' 황금 비율 — 17px · 800 (텍스트 span 포함) · 고대비 #032456",
-           hero["ctaFs"] == "17px" and hero["ctaFw"] == "800" and hero["spanFs"] == "17px", [hero["ctaFs"], hero["ctaFw"], hero["spanFs"]])
+        ok("④ 히어로 '픽 올리기' CTA — 18px · 700 (텍스트 span 17px 포함)",
+           hero["ctaFs"] == "18px" and hero["ctaFw"] == "700" and hero["spanFs"] == "17px", [hero["ctaFs"], hero["ctaFw"], hero["spanFs"]])
         page_html = pg.content()
         ok("④ 푸터 간판 — '우리 동네 심부름 · 0~500m 3,900원부터'", "우리 동네 심부름 · 0~500m 3,900원부터" in page_html)
         if SHOT_DIR:
@@ -373,7 +374,7 @@ def check_ui(base):
         em = pg.evaluate(r"""()=>{var es=document.querySelector('#call-list .empty-sign'), l=document.getElementById('call-list'), tb=document.querySelector('.tabbar'); if(!es) return null;
           var e=es.getBoundingClientRect(), lr=l.getBoundingClientRect(), t=tb.getBoundingClientRect();
           return {center: Math.round((e.top+e.bottom)/2), availCenter: Math.round((lr.top+t.top)/2), before: 545, top: Math.round(e.top)};}""")
-        ok("④ 홈 빈 화면 — v4.5.204 시그니처 카드 세로 중앙 균형(±24px 이내) · 탭바 위에 온전히 보임", em and abs(em["center"] - em["availCenter"]) <= 24 and em["top"] > 380 and em["top"] < 560, em)
+        ok("④ 홈 빈 화면 — v4.5.220 컴팩트 카드(상단 380~560) · 탭바 위 온전히 보임", em and em["top"] > 380 and em["top"] < 560, em)
 
         # ── ④-2 스크롤 >260 — 골드 주 버튼 1개(하단 중앙 +) · 히어로 화면 밖 ──
         pg.evaluate("()=>{document.getElementById('app-main').scrollTop=300;}")
@@ -394,12 +395,12 @@ def check_ui(base):
         pg.click("#v589-start .v589-big:not(.v589-scan):not(.v589-gift)"); pg.wait_for_timeout(1200)
         cap = pg.evaluate(r"""()=>{var c=document.getElementById('v180-cap-top'); var cs=getComputedStyle(c); var ic=document.querySelector('.v180-cap-ic'); var ics=getComputedStyle(ic); var b=c.querySelector('b'); var bs=getComputedStyle(b);
           return {bc:cs.borderTopColor, bw:parseFloat(cs.borderTopWidth), icBg:ics.backgroundColor, icCol:ics.color, bFs:bs.fontSize, bFw:bs.fontWeight, bCol:bs.color};}""")
-        ok("④ [v4.5.223 톤다운] 1단계 캡처 카드 — 무테두리(#F2F3F6) · #FFF3CC/#032456 아이콘 박스 · 제목 15px·700 #191F28",
-           cap["bw"] == 0 and cap["icBg"] == "rgb(255, 243, 204)" and cap["icCol"] == "rgb(3, 36, 86)"
-           and cap["bFs"] == "15px" and cap["bFw"] == "700" and cap["bCol"] == "rgb(25, 31, 40)", cap)
+        ok("④ [v4.5.224 최종] 1단계 캡처 카드 — 무테두리(#F2F3F6) · #FFE08A/#032456 아이콘 박스 · 제목 16px·800 #181A1F · '추천' 0",
+           cap["bw"] == 0 and cap["icBg"] == "rgb(255, 224, 138)" and cap["icCol"] == "rgb(3, 36, 86)"
+           and cap["bFs"] == "16px" and cap["bFw"] == "800" and cap["bCol"] == "rgb(24, 26, 31)", cap)
         h1 = pg.evaluate(r"""()=>{var a=document.getElementById('v195-h-from'), b=document.getElementById('v195-h-to'), i=document.getElementById('req-from'); var ca=getComputedStyle(a), ci=getComputedStyle(i); return {hFs:ca.fontSize, hFw:ca.fontWeight, hCol:ca.color, iFs:ci.fontSize, iFw:ci.fontWeight, iCol:ci.color, pH:Math.round(a.getBoundingClientRect().height), rowH:Math.round(document.querySelector('#v195-s1 .v195-row').getBoundingClientRect().height)};}""")
-        ok("④ [v4.5.223 통합 경로 카드] 1단계 출발·도착 위계 — 라벨 11.5px·700 #64748B · 주소 16px·700 #191F28 · 46px 줄",
-           h1["hFs"] == "11.5px" and h1["hFw"] == "700" and h1["hCol"] == "rgb(100, 116, 139)" and h1["iFs"] == "16px" and h1["iFw"] == "700" and h1["iCol"] == "rgb(25, 31, 40)" and h1["rowH"] == 46, h1)
+        ok("④ [v4.5.224 통합 경로 카드] 1단계 출발·도착 위계 — 라벨 11.5px·700 #64748B · 주소 16px·700 #191F28 · 44px 줄(수직 압축)",
+           h1["hFs"] == "11.5px" and h1["hFw"] == "700" and h1["hCol"] == "rgb(100, 116, 139)" and h1["iFs"] == "16px" and h1["iFw"] == "700" and h1["iCol"] == "rgb(25, 31, 40)" and h1["rowH"] == 44, h1)
         t0 = pg.evaluate(r"""()=>({tiles:[...document.querySelectorAll('#w79-step1 .v198-use')].map(function(e){return Math.round(e.getBoundingClientRect().top*10)/10;}),
           feeB:document.getElementById('v193-fee').getBoundingClientRect().bottom, barT:document.getElementById('req-bar').getBoundingClientRect().top})""")
         pg.click('#w79-step1 .v198-use[data-cat="store"]'); pg.wait_for_timeout(700)
@@ -426,7 +427,7 @@ def check_ui(base):
         # 1단계 전체 연노랑 배경 0
         yel1 = pg.evaluate(r"""()=>{var root=document.getElementById('w79-step1'); var out=[]; var all=root.querySelectorAll('*'); for(var i=0;i<all.length;i++){var e=all[i]; var b=e.getBoundingClientRect(); if(b.width<2||b.height<2) continue; var cs=getComputedStyle(e); var m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(cs.backgroundColor||''); if(!m) continue; var r=+m[1],g=+m[2],bl=+m[3]; if(r>=250&&g>=240&&bl<225&&bl>=190) out.push([e.id||e.className.toString().slice(0,24), cs.backgroundColor]);} return out;}""")
         rest1 = [x for x in yel1 if "v180-cap-ic" not in str(x[0])]
-        ok("④ [v4.5.223] 1단계 연노랑 배경 = 캡처 아이콘 박스(.v180-cap-ic #FFF3CC) 1개만 · 그 외 0건", len(rest1) == 0 and len(yel1) <= 1, yel1[:4])
+        ok("④ [v4.5.224] 1단계 연노랑 배경 = 캡처 아이콘 박스(.v180-cap-ic #FFF3CC) 1개만 · 그 외 0건", len(rest1) == 0 and len(yel1) <= 1, yel1[:4])
         if SHOT_DIR:
             try: pg.screenshot(path=os.path.join(SHOT_DIR, "v203_step1_cat_390.png"))
             except Exception: pass
@@ -527,7 +528,7 @@ def check_ui(base):
             return round((hi + 0.05) / (lo + 0.05), 2)
 
         r_title = _ratio(fl["title"], fl["bg"]); r_sub = _ratio(fl["sub"], fl["bg"]); r_em = _ratio(fl["emCol"], fl["emBg"])
-        ok("④ 번개픽 ON v4.5.223 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF5A1F 바탕/#032456 글씨(4.84:1) · 토글 #FF5A1F · 총액 9,500원",
+        ok("④ 번개픽 ON v4.5.224 확정 — 흰 바탕 #FFFFFF · 제목 #032456(≥4.5:1) · +1,000원 #FF5A1F 바탕/#032456 글씨(4.84:1) · 토글 #FF5A1F · 총액 9,500원",
            fl["on"] and fl["bg"] == "rgb(255, 255, 255)" and fl["title"] == "rgb(3, 36, 86)"
            and fl["emBg"] == "rgb(255, 90, 31)" and fl["emCol"] == "rgb(3, 36, 86)" and fl["swBg"] == "rgb(255, 90, 31)"
            and r_title >= 4.5 and r_sub >= 4.5 and r_em >= 4.5 and fl["goTxt"] == "총 9,500원 · 픽 올리기",

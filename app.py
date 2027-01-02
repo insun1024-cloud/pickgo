@@ -28,7 +28,7 @@ import zlib
 from flask import Flask, Response, g, jsonify, make_response, redirect, render_template, request, send_file
 # v4.5.39 폰트(woff2)를 올바른 MIME으로 — 아이폰 사파리·카톡 인앱에서도 그대로 로드됩니다.
 mimetypes.add_type("font/woff2", ".woff2")
-APP_VERSION = "4.5.223"
+APP_VERSION = "4.5.224"
 #
 # v4.5.204 [ARCH-0] 단일 원본 — 요금·약관·사업자 정보는 config/policy.json 한 곳에서만 읽습니다.
 #   서버 상수 · /api/policy · 템플릿 주입(window.PR_POLICY) · 약관(/terms)이 모두 이 파일을 본다.
@@ -2441,7 +2441,7 @@ SW_JS = '''/* 픽런(PickRun) 서비스워커 · 앱 껍데기만 캐시해서 �
    - /api/ 요청은 캐시하지 않음 (콜·채팅은 항상 최신이어야 함)
    - 이미지·매니페스트는 캐시 우선
 */
-const CACHE_NAME = "pickrun-shell-v223";
+const CACHE_NAME = "pickrun-shell-v224";
 const SHELL = [
   "/",
   "/terms",
@@ -4866,10 +4866,10 @@ def healthz():
     return resp
 
 
-@app.get("/v223.js")
-@app.get("/v223.css")
-def v223_asset():
-    fn, mt = ("v223c.data", "text/css") if request.path.endswith(".css") else ("v223.data", "application/javascript")
+@app.get("/v224.js")
+@app.get("/v224.css")
+def v224_asset():
+    fn, mt = ("v224c.data", "text/css") if request.path.endswith(".css") else ("v224.data", "application/javascript")
     try:
         body = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", fn), encoding="utf-8").read()
     except Exception:
@@ -11974,7 +11974,7 @@ ME_PREF_KEY = "prefs:{uid}"
 
 def _me_prefs(conn, uid):
     row = conn.execute("SELECT value FROM meta WHERE key = ?", (ME_PREF_KEY.format(uid=uid),)).fetchone()
-    base = {"marketing": False, "location": True,
+    base = {"marketing": False, "location": False,
             # v4.5.204 정보통신망법 제50조 — 마케팅 수신은 별도 토글(기본 OFF) + 야간(21:00~08:00) 광고성 정보는 또 별도 동의
             "marketing_night": False, "marketing_log": [], "marketing_unsub_at": 0, "marketing_unsub_due": 0,
             # v4.5.181 분석·통계 쿠키 동의 — 동의 전에는 clarity.ms를 실행하지 않습니다(기본 OFF)

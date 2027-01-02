@@ -16,7 +16,7 @@
    4) 미체크 상태 [확인] 클릭 → 2단계 미진입 + 1단계 유지 + 이유 안내 문구 표시 → 이어서 체크 후 [확인] 1회로 진입
    5) 체크가 change 이벤트 없이 들어온 경우(속성만 체크)에도 [확인] 1회 클릭으로 2단계 진입 (5회 막힘 재발 0)
    6) 2단계 → 3단계 진입 가능
-   7) 캐시 우회 쿼리 ?v=45223&b=1 (index.html · smoke_test) · pageerror/console error 0
+   7) 캐시 우회 쿼리 ?v=45224&b=1 (index.html · smoke_test) · pageerror/console error 0
 
 실행: python3 tools/test_v208_step2_guard.py
 """
@@ -114,15 +114,15 @@ def static_checks():
        and 'var er=$194("v194-ph-err");if(er)er.classList.add("hidden");' in js)
     ok("04 JS — tick194 가 시트 열림 동안 체크 상태를 주기 동기(change 이벤트 없이 체크돼도 [확인] 활성)",
        'if(pm&&!pm.classList.contains("hidden"))prohibSync194();' in js)
-    ok("05 캐시 우회 쿼리 ?v=45223&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45207&b=1 0",
-       html.count("/static/app.v45204.css?v=45223&b=1&k=223&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45223&b=1&k=223&r=2") == 2
+    ok("05 캐시 우회 쿼리 ?v=45224&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45207&b=1 0",
+       html.count("/static/app.v45204.css?v=45224&b=1&k=224&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45224&b=1&k=224&r=2") == 2
        and "?v=45207&b=1" not in html
-       and "?v=45223&b=1&k=223&r=2" in smoke and "?v=45207&b=1" not in smoke)
+       and "?v=45224&b=1&k=224&r=2" in smoke and "?v=45207&b=1" not in smoke)
 
 
 def boot(pg, base):
-    pg.goto(base + "/?v=45223&b=1&k=223&r=2", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45224&b=1&k=224&r=2", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)

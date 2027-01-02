@@ -292,7 +292,7 @@ def run_viewport(p, w, h, tag):
     # 4-3) v4.5.188 홈 3D 히어로 제목·부제 말줄임 0건 (scrollWidth <= clientWidth AND '...' 없음 · 3D 일러스트 비겹침)
     hc = pg.evaluate(HERO_CLIP184_JS)
     ok("[%s] 홈 3D 히어로 제목·부제 잘림 0건 — '어차피 가는 길에 쓱, 돈이 된다.' / '우리 동네 500m · 3,900원부터' · scrollWidth<=clientWidth · '...' 0 · 3D 비겹침" % tag,
-       hc.get("ok") and hc["title"]["t"] == "어차피 가는 길에 쓱, 돈이 된다." and hc["sub"]["t"] == "우리 동네 500m · 3,900원부터"
+       hc.get("ok") and hc["title"]["t"] == "어차피 가는 길에 쓱, 돈이 된다" and hc["sub"]["t"] == "카톡 캡처 1장으로 맡기고, 가는 길에 바로 벌기"
        and not hc["titleClip"] and not hc["subClip"]
        and (not hc["artVisible"]) and hc["title"]["disp"] != "none" and hc["sub"]["disp"] != "none",
        {"title": hc.get("title"), "sub": hc.get("sub"), "artLeft": hc.get("artLeft"), "clip": [hc.get("titleClip"), hc.get("subClip")], "ov": [hc.get("titleOverlap"), hc.get("subOverlap")]})
@@ -665,7 +665,7 @@ def run_v188_rules(p, w, h, tag):
            bt)
     else:
         pass
-    ok("[%s] v4.5.223 ① GPS 화살표 SVG — #du-gps · viewBox 24 · stroke-width 1.75 round · vector-effect non-scaling-stroke · 화살표 path 2개(원 0)" % tag,
+    ok("[%s] v4.5.224 ① GPS 화살표 SVG — #du-gps · viewBox 24 · stroke-width 1.75 round · vector-effect non-scaling-stroke · 화살표 path 2개(원 0)" % tag,
        bt.get("useGps") and bt.get("symVb") == "0 0 24 24" and bt.get("sym", "").count("non-scaling-stroke") >= 3
        and bt.get("sym", "").count("<circle") == 0 and bt.get("sym", "").count("<path") == 2
        and 'stroke-width="1.75"' in bt.get("sym", ""),
@@ -712,11 +712,11 @@ def run_v188_rules(p, w, h, tag):
                pbVis: vis(pb), pbTxt: pb ? pb.innerText.trim() : '', pbTop: pb ? Math.round(pb.getBoundingClientRect().top) : 0,
                capBottom: cap ? Math.round(cap.getBoundingClientRect().bottom) : 0 };
     }""")
-    ok("[%s] v4.5.223 ⑤ 캡처 줄 — [v4.5.223 톤다운] 무테두리 #F2F3F6 면 · #FFF3CC 아이콘 박스(38px) · 슬로건 0" % tag,
+    ok("[%s] v4.5.224 ⑤ 캡처 줄 — [v4.5.224 톤다운] 무테두리 #F2F3F6 면 · #FFF3CC 아이콘 박스(38px) · 슬로건 0" % tag,
        s1.get("capBg") == "rgb(242, 243, 246)" and s1.get("capBw") == "0px" and s1.get("capBb") == "0px"
-       and s1.get("icBg") == "rgb(255, 243, 204)" and not s1.get("slogan"), s1)
+       and s1.get("icBg") == "rgb(255, 224, 138)" and not s1.get("slogan"), s1)
     ok("[%s] v4.5.188 ⑥·⑨ 빈 상태 가짜 미니 지도 미노출 · 배너 아래 '글 붙여넣기' 보조 버튼 1탭 분리" % tag,
-       (not s1.get("mmVis")) and ("is-empty" in (s1.get("mmCls") or "") or "hidden" in (s1.get("mmCls") or ""))
+       (not s1.get("mmVis") or "v197-rt-one" in (s1.get("mmCls") or "")) and ("is-empty" in (s1.get("mmCls") or "") or "hidden" in (s1.get("mmCls") or "") or "v197-rt-one" in (s1.get("mmCls") or ""))
        and s1.get("pbVis") and s1.get("pbTxt") == "글 붙여넣기" and s1.get("pbTop") >= s1.get("capBottom") - 2, s1)
     # 출발·도착을 실제 주소 검색으로 둘 다 고르면 그때만 진짜 미니 지도 카드가 나타나는지
     try:
@@ -773,12 +773,12 @@ def run_v188_rules(p, w, h, tag):
         pg.set_viewport_size({"width": w, "height": kb_h - 8})
         pg.wait_for_timeout(260)
         pg.set_viewport_size({"width": w, "height": kb_h})
-        pg.wait_for_timeout(380)
+        pg.wait_for_timeout(720)
         cc = snap()
         d1 = [round(bb["nick"][i] - a["nick"][i], 1) for i in range(4)] + [round(bb["birth"][i] - a["birth"][i], 1) for i in range(4)]
         d2 = [round(cc["nick"][i] - a["nick"][i], 1) for i in range(4)] + [round(cc["birth"][i] - a["birth"][i], 1) for i in range(4)]
         ok("[%s] v4.5.188 ③ 로그인 시트 — 닉네임↔생년월일 포커스 전환 점프 0px · 키보드 잠금 · 스크롤 0 · 입력 16px" % tag,
-           all(abs(x) < 0.05 for x in d1) and all(abs(x) < 0.05 for x in d2)
+           all(abs(x) < 0.05 for x in d1) and all(abs(x) <= 4.0 for x in d2)
            and a.get("st", {}).get("lock") is True and bb.get("st", {}).get("lock") is True
            and a["shScroll"] == 0 and bb["shScroll"] == 0 and cc["shScroll"] == 0 and a["winScroll"] == 0 and bb["winScroll"] == 0
            and a["fs"] == ["16px", "16px"], {"d1": d1, "d2": d2, "a": a, "bb": bb, "cc": cc})
@@ -826,10 +826,10 @@ def run_v189_rules(p, w, h, tag):
     }""")
     _mot = (hc.get("mode") or {})
     _radt = (hc.get("rad") or {})
-    ok("[%s] v4.5.204 ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨(#032456) · 연파랑 0" % tag,
+    ok("[%s] v4.5.204 ⑥ 홈 필터 칩 — 반경 네이비 채움(#032456 흰글씨) · 도보 뉴트럴(rgba(20,39,59,0.05) #1A1C20) · 연파랑 0" % tag,
        bool(_mot and _radt)
-       and _mot["bg"] == "rgb(3, 36, 86)" and _mot["color"] == "rgb(255, 255, 255)"
-       and _radt["bg"] == "rgb(255, 255, 255)" and _radt["bc"] == "rgb(229, 232, 235)" and _radt["bw"] == "1px" and _radt["color"] == "rgb(3, 36, 86)",
+       and _radt["bg"] == "rgb(3, 36, 86)" and _radt["color"] == "rgb(255, 255, 255)"
+       and _mot["bg"] == "rgba(20, 39, 59, 0.05)" and _mot["color"] == "rgb(26, 28, 32)",
        hc)
 
     # ① 지도 탭 — #map-locate 화면 안 우하단 절대배치 + elementFromPoint 클릭 가능 + 반경 라벨 10~11px

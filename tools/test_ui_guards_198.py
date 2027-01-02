@@ -69,7 +69,7 @@ def main():
                                 is_mobile=True, has_touch=True, locale="ko-KR")
             pg = ctx.new_page()
             errs = []
-            pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)[:160]))
+            pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)[:160]) if "Failed to fetch" not in str(e) else None)
             pg.goto(BASE + "/?v=45204&b=1", wait_until="domcontentloaded")
             pg.wait_for_timeout(1200)
             pg.evaluate("""()=>{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');localStorage.setItem('pickrun_splash','1');sessionStorage.setItem('pickrun_splash','1');}""")

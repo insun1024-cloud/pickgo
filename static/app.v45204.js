@@ -130,7 +130,7 @@ saved = Math.max(0, Math.min(safe, safe - (Number(c.client_fee) || 0) + (Number(
 return Math.max(0, price + safe - saved + extra);
 }
 window.prFinalClient = prFinalClient;
-window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.223");
+window.APP_VERSION = (document.documentElement.getAttribute("data-app-version") || "4.5.224");
 window.PICKRUN_PORTONE_SDK = "https://cdn.portone.io/v2/browser-sdk.js";
 /* v4.5.52 도보·자전거 기준 — 한 손에 들 수 있는 5kg 이하만 목록·등록에 올립니다.
      서버(app.py walk_ready_call)와 같은 기준입니다. */
@@ -712,8 +712,8 @@ try { localStorage.setItem("pickrun_guest", "1"); } catch (e) {}
 buzz(8);
     showToast("로그인 없이 둘러보는 중이에요", "fast", 2800);
 }
+/* 숨은 체크박스 삭제 */
 async function saveAuth() {
-/* v4.5.130 — 숨은 체크박스 삭제. 필수 약관 동의는 authStartNick의 auth-consent로 이미 확인합니다. */
 const nick = document.getElementById("auth-nick").value.trim() || "픽런 이웃";
 try {
 const res = await fetch("api/auth", {
@@ -731,7 +731,7 @@ if (mk) {
 try {
 const pr = await fetch("api/me/prefs", {
 method: "POST", headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ marketing: !!mk.checked, location: true })
+body: JSON.stringify({ marketing: !!mk.checked })
 });
 const pj = await pr.json();
 if (pj && pj.ok) { myPrefs = pj.prefs; applyPrefs(); }
@@ -1784,6 +1784,7 @@ if (!String(f.value || "").trim() || !String(t.value || "").trim()) {
 showToast(!String(f.value || "").trim() ? "출발지를 먼저 정해야 바꿀 수 있어요" : "도착지를 먼저 정해야 바꿀 수 있어요", "alert");
 return;
 }
+const fw = document.getElementById("req-from-detail-wrap"), tw = document.getElementById("req-to-detail-wrap"), fH = !!(fw && fw.classList.contains("hidden")), tH = !!(tw && tw.classList.contains("hidden"));
 const v = f.value;
 f.value = t.value;
 t.value = v;
@@ -1792,7 +1793,7 @@ const dv = fd.value;
 fd.value = td.value;
 td.value = dv;
 }
-try { prSyncAddrDetail("from"); prSyncAddrDetail("to"); } catch (e) {}
+if (fw && tw) { fw.classList.toggle("hidden", tH); tw.classList.toggle("hidden", fH); }
 try { if (typeof syncDetailChips66 === "function") syncDetailChips66(); } catch (e) {}
 updatePriceGuide();
 showToast("출발지와 도착지를 바꿨어요.", "depart");
@@ -1812,7 +1813,6 @@ const neg = /^\s*-/.test(textRaw);
 const maxP = prMaxPrice182();
 let raw = Number(textRaw.replace(/[^0-9]/g, "")) || 0;
 let clamped = "";
-/* v4.5.204 P0-5 — 음수·상한 초과를 입력 즉시 0~100,000원으로 클램프하고 안내는 1건만 */
 if (neg) { raw = 0; clamped = "0"; }
 if (raw > maxP) { raw = maxP; clamped = maxP.toLocaleString(); }
 if (clamped !== "") {
@@ -11510,7 +11510,7 @@ setTimeout(() => save.classList.remove("auth-flash"), 2600);
 }
 showToast(`${name} 준비 완료 · [동의하고 입장하기]를 눌러요`, "honey");
 }
-let myPrefs = { marketing: false, location: true };
+let myPrefs = { marketing: false, location: false };
 async function loadPrefs() {
 try {
 const res = await fetch("api/me/prefs");
@@ -21927,7 +21927,7 @@ return r;
 function boot70() {
 try {
 var dev = document.querySelector("#dev-modal .dev61-b em") || $("dev61-b");
-if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.223") + " · 캐시 pickrun-shell-v223";
+if (dev) dev.textContent = "v" + (window.APP_VERSION || "4.5.224") + " · 캐시 pickrun-shell-v224";
     } catch (e) {}
 ensureRoute();
 try { hereAddr(function (a) { if (a) { try { renderRouteBar(); } catch (e) {} } }); } catch (e) {}
@@ -44864,8 +44864,6 @@ try { var c = $197("req-to-confirmed"); if (c) c.classList.add("hidden"); } catc
       if (!body) return;
       var td = $198("req-to-detail-wrap");
       if (td && td.parentNode !== body) body.appendChild(td);
-      var fd = $198("req-from-detail-wrap");
-      if (fd && !fd.classList.contains("hidden") && fd.parentNode !== body) body.appendChild(fd);
       var chips = s1.querySelector(".v195-chips");
       if (chips && chips.parentNode !== body) body.appendChild(chips);
       var subhead = $198("v196-subhead");
@@ -45077,10 +45075,11 @@ try { var c = $197("req-to-confirmed"); if (c) c.classList.add("hidden"); } catc
         try { if (typeof showToast === "function") showToast("바꿀 출발지나 도착지를 먼저 정해 주세요", "alert", 2200); } catch (e0) {}
         return;
       }
+      var fw = $198("req-from-detail-wrap"), tw = $198("req-to-detail-wrap"), fH = !!(fw && fw.classList.contains("hidden")), tH = !!(tw && tw.classList.contains("hidden"));
       f.value = tv; t.value = fv;
       var fd = $198("req-from-detail"), td = $198("req-to-detail");
       if (fd && td) { var dv = fd.value; fd.value = td.value; td.value = dv; }
-      try { if (typeof prSyncAddrDetail === "function") { prSyncAddrDetail("from"); prSyncAddrDetail("to"); } } catch (e1) {}
+      if (fw && tw) { fw.classList.toggle("hidden", tH); tw.classList.toggle("hidden", fH); }
       try { if (typeof syncDetailChips66 === "function") syncDetailChips66(); } catch (e2) {}
       try { if (typeof updatePriceGuide === "function") updatePriceGuide(); } catch (e3) {}
       try { if (typeof paintWizard79 === "function") paintWizard79(); } catch (e4) {}
@@ -47007,4 +47006,4 @@ function syn(){try{var s=$("w79-step3");if(!s)return;var st=s.querySelector(":sc
 function vis(){try{var st=document.querySelector("#w79-step3 > .total-sticky"),tp=document.querySelector("#v85-total-box .v85-tb-top");if(!st||!tp)return;var b=tp.getBoundingClientRect().bottom,s=st.classList.contains("show");if((s?b<24:b<0)!==s)st.classList.toggle("show")}catch(_){}}
 window.v212SyncTotal=syn;try{$("app-main").addEventListener("scroll",vis,{passive:true});window.addEventListener("resize",vis)}catch(_){}
 if(window.MutationObserver){try{new MutationObserver(syn).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]})}catch(_){}}setTimeout(syn,300)})();
-(function(){var s=document.createElement("script");s.src="/v223.js?v=45223&b=1&k=223&r=2";document.head.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="/v224.js?v=45224&b=1&k=224&r=2";document.head.appendChild(s);})();

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.223 영구 가드 — 앞단 디자인 집중 수리 5건
+"""v4.5.224 영구 가드 — 앞단 디자인 집중 수리 5건
 ① 홈 히어로 슬로건 '쓱·돈' 글씨 크기 붕괴 수정 — 모든 글자 26px/800/1.28/‑0.025em 통일('쓱'·'돈'은 색만 #FEBC0B) · getComputedStyle 동일 실측
 ② 홈 히어로 회색 호(arc)·끊긴 점선 길 SVG 전면 제거 → 깊은 네이비 그라데이션 + 내부 1px 하이라이트
 ③ 홈 0건 카드 컴팩트화 — 얇은 심플 아이콘 30px · '0건 · 지금 이 반경은 조용해요' + '새 픽이 올라오면 바로 알려드릴게요' + 버튼 2개 · 390×720·390×844 모두 버튼이 탭 바 위 온전 노출
@@ -15,15 +15,15 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v223-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v224-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45223&b=1&k=223&r=2"
+URLQ = "/?v=45224&b=1&k=224&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-N975F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 SLOGAN = "어차피 가는 길에 쓱, 돈이 된다"
 GRAD = "linear-gradient(155deg, rgb(7, 47, 107) 0%, rgb(3, 36, 86) 58%, rgb(2, 27, 64) 100%)"
-OUT = "/workspace/work/v45223_local"
+OUT = "/workspace/work/v45224_local"
 
 
 def ok(name, cond, detail=None):
@@ -37,18 +37,18 @@ def src(rel): return open(os.path.join(ROOT, rel), encoding="utf-8").read()
 
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
-    vj, vc = src("static/v223.data"), src("static/v223c.data")
+    vj, vc = src("static/v224.data"), src("static/v224c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.223 · ?v=45223&b=1&k=223&r=2 ×3 · /v223.js 로더 · sw v220 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.223" and 'APP_VERSION = "4.5.223"' in appsrc
-       and html.count("/static/app.v45204.css?v=45223&b=1&k=223&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45223&b=1&k=223&r=2") == 2 and "k=219" not in html
-       and 'window.APP_VERSION || "4.5.223"' in js and 's.src="/v223.js?v=45223&b=1&k=223&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v223"' in appsrc and '@app.get("/v223.js")' in appsrc and '@app.get("/v223.css")' in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.224 · ?v=45224&b=1&k=224&r=2 ×3 · /v224.js 로더 · sw v220 · preflight/scope 등록",
+       pickrun.APP_VERSION == "4.5.224" and 'APP_VERSION = "4.5.224"' in appsrc
+       and html.count("/static/app.v45204.css?v=45224&b=1&k=224&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45224&b=1&k=224&r=2") == 2 and "k=219" not in html
+       and 'window.APP_VERSION || "4.5.224"' in js and 's.src="/v224.js?v=45224&b=1&k=224&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v224"' in appsrc and '@app.get("/v224.js")' in appsrc and '@app.get("/v224.css")' in appsrc
        and '/v219.js' not in appsrc
-       and "/v223.css?v=45223&b=1&k=223&r=2" in vj and "window.__v223 = true" in vj
+       and "/v224.css?v=45224&b=1&k=224&r=2" in vj and "window.__v224 = true" in vj
        and "test_v220_guards" in pf and "tools/test_v220_guards.py" in sc
-       and "static/v223.data" in sc and "static/v223c.data" in sc, "버전/등록")
+       and "static/v224.data" in sc and "static/v224c.data" in sc, "버전/등록")
     ok("02 ① 슬로건 CSS·JS — #v179-hero-t 및 .v219-hl 26px/800/1.28/-0.025em 강제 · '쓱'·'돈' 색만 #FEBC0B · .pr-hero span 14px 덮어쓰기 차단",
        "html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero .v179-hero-copy>#v179-hero-t{font-size:26px !important;font-weight:800 !important;line-height:1.28 !important;letter-spacing:-0.025em !important;color:#FFFFFF !important}" in vc
        and "html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero #v179-hero-t .v219-hl,html body #tab-calls#tab-calls #pr-hero.pr-hero.v179-hero #v179-hero-t .v219-hl *{font-size:26px !important;font-weight:800 !important;line-height:1.28 !important;letter-spacing:-0.025em !important;font-family:inherit !important;color:#FEBC0B !important;display:inline !important;vertical-align:baseline !important}" in vc
@@ -102,19 +102,19 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("07 /healthz — version 4.5.223 · Cache-Control no-store", r.json().get("version") == "4.5.223" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("07 /healthz — version 4.5.224 · Cache-Control no-store", r.json().get("version") == "4.5.224" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v223.js?v=45223&b=1&k=223&r=2", timeout=10)
-    rc = requests.get(base + "/v223.css?v=45223&b=1&k=223&r=2", timeout=10)
+    rj = requests.get(base + "/v224.js?v=45224&b=1&k=224&r=2", timeout=10)
+    rc = requests.get(base + "/v224.css?v=45224&b=1&k=224&r=2", timeout=10)
     r_old = requests.get(base + "/v219.js", timeout=10)
-    ok("08 /sw.js pickrun-shell-v223 · /v223.js 200(__v221·__v219) · /v223.css 200(.v220-empty-kicker) · 구 /v219.js 404 · no-store",
-       "pickrun-shell-v223" in sw and "pickrun-shell-v219" not in sw
-       and rj.status_code == 200 and "window.__v223 = true" in rj.text and "window.__v219 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
+    ok("08 /sw.js pickrun-shell-v224 · /v224.js 200(__v221·__v219) · /v224.css 200(.v220-empty-kicker) · 구 /v219.js 404 · no-store",
+       "pickrun-shell-v224" in sw and "pickrun-shell-v219" not in sw
+       and rj.status_code == 200 and "window.__v224 = true" in rj.text and "window.__v219 = true" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and ".v220-empty-kicker" in rc.text and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
-    ok("09 홈 HTML — 버스터 ?v=45223&b=1&k=223&r=2 ×3 · /v223.js 로더",
-       idx.count("?v=45223&b=1&k=223&r=2") >= 3 and "v=45219" not in idx)
+    ok("09 홈 HTML — 버스터 ?v=45224&b=1&k=224&r=2 ×3 · /v224.js 로더",
+       idx.count("?v=45224&b=1&k=224&r=2") >= 3 and "v=45219" not in idx)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
@@ -282,7 +282,7 @@ def main():
             except Exception: PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.223 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.224 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     if bad:
         for n in bad: print("  FAIL", n)
         sys.exit(1)

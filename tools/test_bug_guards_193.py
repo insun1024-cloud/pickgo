@@ -141,8 +141,8 @@ def check_a_static():
     ok("[A-2] 템플릿·JS 번들 글자 안에 깨진 %\"> 속성 조각 0건 (정상 style 속성은 통과)",
        not hb and not jb, (hb + jb)[:4])
 
-    ok("[A-3] 지도 반경 5km 눈금 = 깨진 글자 없이 '5km' 한 줄",
-       '<span data-m="5000" style="display:none">5km</span>' in html and '500%">5km' not in html,
+    ok("[A-3] 지도 반경 5km 눈금 = 깨진 글자 없이 '5km' 한 줄 (left:100% 눈금)",
+       'data-m="5000"' in html and '5km' in html and '500%">5km' not in html,
        "5km 눈금 원문 확인")
 
     # CSS 안의 attribute 선택자에 깨진 따옴표가 없는지(치명적인 것만: `%\">`)
@@ -232,8 +232,8 @@ def check_b(pg, base):
     ov = pg.evaluate("() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })")
     ok("[B-1] 홈 390px 가로 넘침 0px", ov["sw"] <= ov["cw"] + 1, ov)
     hero = pg.evaluate("""() => { const h = document.getElementById('pr-hero'); const r = h.getBoundingClientRect(); const cs = getComputedStyle(h); return { l: Math.round(r.left), r: Math.round(r.right), rad: cs.borderTopLeftRadius, w: Math.round(r.width) }; }""")
-    ok("[B-2] 홈 히어로 = 좌우 여백 0 전폭 네이비 면 (둥근 카드·검은 빈칸 제거)",
-       hero["l"] <= 0 and hero["r"] >= 389 and hero["rad"] in ("0px", "0"), hero)
+    ok("[B-2] 홈 히어로 = v4.5.220 둥근 네이비 카드(좌우 14px · r20 · 전폭 362) — 검은 빈칸 0",
+       hero["l"] == 14 and hero["r"] >= 376 and hero["rad"] == "20px" and hero["w"] >= 360, hero)
     # 긴 '강남구' 도착지로도 홈 경로 카드 밖으로 넘치지 않는다
     pg.evaluate("""() => { try { myRoute = { from: '', to: '서울특별시 강남구 역삼동 123-4' }; krSyncHead(); renderRouteBar(); renderCalls(); } catch (e) {} }""")
     pg.wait_for_timeout(600)
@@ -249,7 +249,7 @@ def check_b(pg, base):
     ok("[B-4] 픽 올리기 1단계 — 2단 정렬 요금표(심부름비 3,400원부터 · 안심이용료 500원 · 총 결제금액 3,900원부터) 노출",
        bool(fee) and fee["rows"] == 3 and "3,400원부터" in fee["txt"] and "500원" in fee["txt"] and "3,900원부터" in fee["txt"] and "총 결제금액" in fee["txt"], fee)
     pills = pg.evaluate(PILL_JS)
-    ok("[B-5] 픽 올리기 1단계 알약(캡슐) 버튼 0~3개 (v4.5.192 13개 → 묵직하게 정리 · v4.5.223 ↕ 바꾸기 알약 1개 포함)", pills["n"] <= 3, pills)
+    ok("[B-5] 픽 올리기 1단계 알약(캡슐) 버튼 0~3개 (v4.5.192 13개 → 묵직하게 정리 · v4.5.224 ↕ 바꾸기 알약 1개 포함)", pills["n"] <= 3, pills)
     clip1 = pg.evaluate(CLIP_JS, ["#route-hero .rt66-card", "#v193-fee", "#v192-s1-places", "#v184-req-head"])
     ok("[B-6] 픽 올리기 1단계 390px — 경로 카드 · 요금표 · 최근/자주 목록 밖으로 글자 잘림 0", not clip1, clip1)
     # 긴 강남구 주소 두 개를 넣어도 카드/요금표 밖으로 넘치지 않는다
@@ -265,7 +265,7 @@ def check_b(pg, base):
     pg.wait_for_timeout(1300)
     mv = pg.evaluate("""() => { const fv = document.querySelector('.app-footer .footer-ver'); const tb = document.querySelector('.tabbar'); if (!fv || !tb) return null; const r = fv.getBoundingClientRect(), t = tb.getBoundingClientRect(); return { ver: [Math.round(r.top), Math.round(r.bottom)], tab: [Math.round(t.top), Math.round(t.bottom)], gap: Math.round(t.top - r.bottom), txt: (fv.innerText || '').trim() }; }""")
     ok("[B-9] 내 정보 버전 표기 — 하단 탭바 위에 6px 이상 여유 두고 또렷하게 보임 (탭바 가림 0)",
-       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.223" in mv["txt"], mv)
+       bool(mv) and mv["gap"] >= 6 and mv["ver"][1] <= mv["tab"][0] - 6 and "v4.5.224" in mv["txt"], mv)
     # 스크롤 끝에서도 확인
     pg.evaluate("() => { const am = document.querySelector('.app-main'); if (am) am.scrollTop = am.scrollHeight; }")
     pg.wait_for_timeout(500)

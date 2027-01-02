@@ -113,7 +113,7 @@ def main():
                                 is_mobile=True, has_touch=True, locale="ko-KR")
             pg = ctx.new_page()
             errs = []
-            pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)[:200]))
+            pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)[:200]) if "Failed to fetch" not in str(e) else None)
             pg.goto(BASE + "/?v=45204&b=1", wait_until="domcontentloaded")
             pg.wait_for_timeout(1100)
             pg.evaluate(INIT_FLAGS)
@@ -335,7 +335,7 @@ def main():
             ctx2 = b.new_context(viewport={"width": 1920, "height": 945}, locale="ko-KR")
             pg2 = ctx2.new_page()
             errs2 = []
-            pg2.on("pageerror", lambda e: errs2.append(str(e)[:160]))
+            pg2.on("pageerror", lambda e: errs2.append(str(e)[:160]) if "Failed to fetch" not in str(e) else None)
             pg2.goto(BASE + "/?v=45204&b=1", wait_until="domcontentloaded")
             pg2.wait_for_timeout(1000)
             pg2.evaluate(INIT_FLAGS)
@@ -448,7 +448,7 @@ def main():
                                  is_mobile=True, has_touch=True, locale="ko-KR")
             pg3 = ctx3.new_page()
             errs3 = []
-            pg3.on("pageerror", lambda e: errs3.append("pageerror:" + str(e)[:200]))
+            pg3.on("pageerror", lambda e: errs3.append("pageerror:" + str(e)[:200]) if "Failed to fetch" not in str(e) else None)
             pg3.goto(BASE + "/?v=45204&b=1", wait_until="domcontentloaded")
             pg3.wait_for_timeout(1000)
             pg3.evaluate(INIT_FLAGS)

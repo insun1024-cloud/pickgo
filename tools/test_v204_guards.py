@@ -35,7 +35,7 @@ os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-import _auth214  # noqa: E402,v4.5.223 X-User→서명 쿠키
+import _auth214  # noqa: E402,v4.5.224 X-User→서명 쿠키
 pickrun.app.test_client = _auth214.wrap_factory(pickrun, pickrun.app.test_client)
 
 pickrun.app.config.update(TESTING=True)
@@ -93,8 +93,8 @@ def check_static():
 
     # 버전 토큰
     ok("01 버전 토큰 — APP_VERSION 4.5.204 · CACHE_NAME v204 · ?v=45204 · window.__v204",
-       'APP_VERSION = "4.5.223"' in app_src and 'pickrun-shell-v223' in app_src
-       and "app.v45204.js?v=45223&b=1&k=223&r=2" in html and "app.v45204.css?v=45223&b=1&k=223&r=2" in html
+       'APP_VERSION = "4.5.224"' in app_src and 'pickrun-shell-v224' in app_src
+       and "app.v45204.js?v=45224&b=1&k=224&r=2" in html and "app.v45204.css?v=45224&b=1&k=224&r=2" in html
        and "window.__v204 = true" in v204js and "pickrun-shell-v203" not in app_src)
     link = os.path.join(ROOT, "static", "app.v45199.js")
     ok("02 static/app.v45199.js → app.v45204.js 심볼릭 링크 유지 (ci.yml 무수정)",
@@ -132,7 +132,7 @@ def check_static():
        and "const net = v565Net(selectedPrice) + (flashPick ? 800 : 0);" in js)
 
     # 12) 토스트 위치 · 타원 찌꺼기
-    ok("09 v4.5.223 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(.v212-flash-strip)",
+    ok("09 v4.5.224 번개픽 토스트 제거 → 카드 안 32px 인라인 스트립(.v212-flash-strip)",
        "v212-flash-strip" in html and "v211-step3-toast-top" not in css
        and ".v212-flash-strip{display:none;grid-area:strip;height:32px;" in v204css
        and "#v180-flash-toggle.on .v212-flash-strip{display:flex}" in v204css
@@ -170,7 +170,7 @@ def check_static():
        and "v204-sig-bubble, .v204-sig-pin { opacity: 1; }" in css)
 
     # 15) 골드 CTA 1개 · 17) 슬로건
-    ok("16 v4.5.223 히어로 계기판 — 34px/40px · max-width 300px · nowrap · 360/330 축소 폭",
+    ok("16 v4.5.224 히어로 계기판 — 34px/40px · max-width 300px · nowrap · 360/330 축소 폭",
        "word-break: keep-all !important" in v204css and "max-width: 300px !important" in v204css
        and "font-size: 34px !important" in v204css and "line-height: 40px !important" in v204css
        and "white-space: nowrap !important" in v204css
@@ -507,7 +507,7 @@ def check_browser():
            and hero["fabBg"] == "rgb(255, 255, 255)" and hero["fabCol"] == "rgb(3, 36, 86)", hero)
         ok("50 실화면 히어로 — 슬로건 1줄(계기판 3단)",
            hero["lines"] == ["어차피 가는 길에 "], hero["lines"])
-        ok("51 실화면 홈 0건 카드 — [v4.5.223] 컴팩트: '0건 · 지금 이 반경은 조용해요' + 1줄 안내 + 버튼 2개 · 중복 문구·3,900원부터 0 · '3초' 0 · 보조 골드 버튼 0",
+        ok("51 실화면 홈 0건 카드 — [v4.5.224] 컴팩트: '0건 · 지금 이 반경은 조용해요' + 1줄 안내 + 버튼 2개 · 중복 문구·3,900원부터 0 · '3초' 0 · 보조 골드 버튼 0",
            hero["sig"] and hero["sigTitle"] == "" and hero["sigPrice"] == ""
            and "0건 · 지금 이 반경은 조용해요" in hero["sigTxt"] and "새 픽이 올라오면 바로 알려드릴게요" in hero["sigTxt"]
            and "반경 넓히기" in hero["sigTxt"] and "알림 켜기" in hero["sigTxt"]

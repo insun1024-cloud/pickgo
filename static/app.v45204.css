@@ -27325,21 +27325,7 @@ input, textarea, select { font-size: max(16px, 1em) !important; }
 .modal-backdrop.hidden.v197-closing {
   display: flex !important;
   pointer-events: none !important;
-  opacity: .0001 !important;
   visibility: visible !important;
-  animation: none !important;
-  transition: opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
-}
-.modal-backdrop.hidden.v197-closing > .modal-sheet,
-.modal-backdrop.hidden.v197-closing > .v591-nd-sheet {
-  animation: none !important;
-  transform: translate3d(0, 108%, 0) !important;
-  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
-  will-change: transform;
-}
-.modal-backdrop.hidden.v197-closing > .modal-sheet.sheet-out {
-  transform: translate3d(0, 108%, 0) !important;
-  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
 }
 
 /* ④ 카테고리 타일 → 픽 올리기 실크 푸시 전환 */

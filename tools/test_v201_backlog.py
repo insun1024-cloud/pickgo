@@ -200,9 +200,9 @@ def check_browser(b):
 
     # ── HTTP/버전 ──
     hz = json.loads(urllib.request.urlopen(BASE + "/healthz", timeout=10).read().decode())
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v223",
-       hz.get("ok") is True and hz.get("version") == "4.5.223"
-       and 'CACHE_NAME = "pickrun-shell-v223"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v224",
+       hz.get("ok") is True and hz.get("version") == "4.5.224"
+       and 'CACHE_NAME = "pickrun-shell-v224"' in urllib.request.urlopen(BASE + "/sw.js", timeout=10).read().decode("utf-8", "replace"), hz)
 
     # ── ③ 사업자 정보 1줄 통합 ──
     pg.evaluate("()=>{ try{ switchTab('mypickgo'); }catch(e){} }")
@@ -323,9 +323,9 @@ def check_browser(b):
     ok("⑥-1209 [내 주변 픽] ↔ [가는 길 픽] — 두 탭 빈 상태 시트 높이 동일 고정(위아래 이동 0px·지도 top 변동 0px·중간 높이 프레임 0)",
        sw1 and len(set(sw1["h"])) == 1 and len(set(sw1["mt"])) == 1 and set(sw1["h"]) == {mn["sheetH"]} and mr["sheetH"] == mn["sheetH"],
        {"near": mn["sheetH"], "route": mr["sheetH"], "hs": sorted(set(sw1["h"])) if sw1 else None, "mt": sorted(set(sw1["mt"])) if sw1 else None})
-    ok("⑥-1212~1214 [가는 길 픽] 선택 시 알약 translateX(100%) 슬라이드(0.28s) · 미드나잇 네이비 · 글씨 흰색 · [경로 넣기] 골드는 그대로",
+    ok("⑥-1212~1214 [가는 길 픽] 선택 시 알약 translateX(100%) 슬라이드(SEED 0.2s) · 미드나잇 네이비 · 글씨 흰색 · [경로 넣기] 골드는 그대로",
        mr and mr.get("pillBg") == "rgb(3, 36, 86)" and mr.get("pillTx", "").startswith("matrix(1, 0, 0, 1, ") and mr.get("pillTx") != "matrix(1, 0, 0, 1, 0, 0)"
-       and "0.28s" in (mr.get("pillTrans") or "") and mr["tabColor"] == "rgb(255, 255, 255)" and mr["goBg"] == "rgb(254, 188, 11)", mr)
+       and "0.2s" in (mr.get("pillTrans") or "") and mr["tabColor"] == "rgb(255, 255, 255)" and mr["goBg"] == "rgb(254, 188, 11)", mr)
     css_txt = urllib.request.urlopen(BASE + "/static/app.v45204.css", timeout=20).read().decode("utf-8", "replace")
     ok("⑥-1212~1214 CSS — [주변 전체 보기] 포함 .map-radius-empty 버튼 미드나잇 네이비(#032456) 통일 규칙 존재",
        'body #tab-map .map-radius-empty:not(.v199-route-noroute) button:not([onclick="widenBoundary()"]){background:#032456!important' in css_txt, None)
@@ -344,14 +344,14 @@ def check_browser(b):
     pg.evaluate("()=>{ try{ switchTab('calls'); }catch(e){} }"); pg.wait_for_timeout(500)
     pg.evaluate("()=>{ try{ showToast('확인했어요', 'fast'); }catch(e){} }"); pg.wait_for_timeout(300)
     to2 = pg.evaluate("()=>{var cs=getComputedStyle(document.getElementById('toast')); return cs.backgroundColor;}")
-    ok("⑥-1211 지도 밖 토스트는 기존 그대로(다른 화면 미접촉)", to2 == "rgb(25, 31, 40)", to2)
+    ok("⑥-1211 지도 밖 토스트는 브랜드 네이비 유지(다른 화면 미접촉)", to2 == "rgb(3, 36, 86)", to2)
     pg.evaluate("()=>{ var t=document.getElementById('toast'); if(t) t.classList.remove('show','in','out'); }")
 
     # ── ⑦ 하단 5탭 단일 커브(1215) ──
     tb = pg.evaluate(r"""()=>{var pill=document.getElementById('tab-pill'); var btn=document.querySelector('.tabbar .tab-btn:not(.center)'); var pf=getComputedStyle(pill), bf=getComputedStyle(btn); return {pill: pf.transition, btn: bf.transition};}""")
-    ok("⑦-1215 하단 5탭 — 알약(indicator)·탭 버튼 transition 모두 v4.5.223 토큰 0.28s cubic-bezier(0.32, 0.72, 0, 1) 단일 커브",
-       tb and tb["pill"].count("cubic-bezier(0.32, 0.72, 0, 1)") >= 2 and "0.28s" in tb["pill"]
-       and "cubic-bezier(0.32, 0.72, 0, 1)" in tb["btn"] and "0.28s" in tb["btn"], tb)
+    ok("⑦-1215 하단 5탭 — 알약(indicator)·탭 버튼 transition 모두 SEED 토큰 단일 커브(알약 0.2s · 버튼 0.15s cubic-bezier(0.35, 0, 0.35, 1))",
+       tb and tb["pill"].count("cubic-bezier(0.35, 0, 0.35, 1)") >= 2 and "0.2s" in tb["pill"]
+       and "cubic-bezier(0.35, 0, 0.35, 1)" in tb["btn"] and "0.15s" in tb["btn"], tb)
     js_txt = urllib.request.urlopen(BASE + "/static/app.v45204.js", timeout=20).read().decode("utf-8", "replace")
     ok("⑦-1215 JS SLIDE_MS = 260 · CSS prPageSlideUp 0.26s 단일 커브 · 하단 5탭 디자인/배치 규칙 무변경",
        "var SLIDE_MS = 260;" in js_txt and "animation:prPageSlideUp 0.26s cubic-bezier(0.34,1.28,0.64,1) both!important" in css_txt)

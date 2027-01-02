@@ -24,13 +24,13 @@ for _d in ("/workspace/.tmp/playlibs/usr/lib/x86_64-linux-gnu", "/workspace/buil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 RESULTS = []; PROC = None; MEASURE = {}
 os.environ.setdefault("SENTRY_DSN", ""); os.environ.setdefault("PICKRUN_BETA_TRIAL_OK", "1")
-os.environ.setdefault("PICKGO_SESSION_SECRET", "v223-guard-local-secret")
+os.environ.setdefault("PICKGO_SESSION_SECRET", "v224-guard-local-secret")
 os.environ.pop("PICKRUN_ALLOW_SIMULATE", None)
 sys.path.insert(0, ROOT)
 import app as pickrun  # noqa: E402
-URLQ = "/?v=45223&b=1&k=223&r=2"
+URLQ = "/?v=45224&b=1&k=224&r=2"
 UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-OUT = "/workspace/work/v45223_local"
+OUT = "/workspace/work/v45224_local"
 
 
 def ok(name, cond, detail=None):
@@ -54,19 +54,21 @@ def css_rules(css_text, needle):
 def static_checks():
     js, html, appsrc = src("static/app.v45204.js"), src("templates/index.html"), src("app.py")
     vj, vc = src("static/v223.data"), src("static/v223c.data")
+    v224j, v224c = src("static/v224.data"), src("static/v224c.data")
     v222j, v222c = src("static/v222.data"), src("static/v222c.data")
     pf, sc = src("tools/preflight.sh"), src("tools/scope.txt")
     block_c = vc.split("/* ═══ v4.5.223")[-1]
     block_j = vj.split("/* ═══ v4.5.223")[-1]
 
-    ok("01 버전·캐시 범프 — APP_VERSION 4.5.223 · ?v=45223&b=1&k=223&r=2 ×3 · /v223.js 로더 · sw v223 · preflight/scope 등록",
-       pickrun.APP_VERSION == "4.5.223" and 'APP_VERSION = "4.5.223"' in appsrc
-       and html.count("/static/app.v45204.css?v=45223&b=1&k=223&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45223&b=1&k=223&r=2") == 2 and "k=222" not in html
-       and 'window.APP_VERSION || "4.5.223"' in js and 's.src="/v223.js?v=45223&b=1&k=223&r=2"' in js
-       and 'CACHE_NAME = "pickrun-shell-v223"' in appsrc and '@app.get("/v223.js")' in appsrc and '@app.get("/v223.css")' in appsrc
-       and '@app.get("/v222.js")' not in appsrc
+    ok("01 버전·캐시 범프 — APP_VERSION 4.5.224 · ?v=45224&b=1&k=224&r=2 ×3 · /v224.js 로더 · sw v224 · preflight/scope 등록 (v223 블록은 동결 파일로 계속 검증)",
+       pickrun.APP_VERSION == "4.5.224" and 'APP_VERSION = "4.5.224"' in appsrc
+       and html.count("/static/app.v45204.css?v=45224&b=1&k=224&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45224&b=1&k=224&r=2") == 2 and "k=223" not in html
+       and 'window.APP_VERSION || "4.5.224"' in js and 's.src="/v224.js?v=45224&b=1&k=224&r=2"' in js
+       and 'CACHE_NAME = "pickrun-shell-v224"' in appsrc and '@app.get("/v224.js")' in appsrc and '@app.get("/v224.css")' in appsrc
+       and '@app.get("/v223.js")' not in appsrc
        and "/v223.css?v=45223&b=1&k=223&r=2" in vj and "window.__v223 = true" in block_j
+       and "/v224.css?v=45224&b=1&k=224&r=2" in v224j and "window.__v224 = true" in v224j
        and "test_v223_guards" in pf and "tools/test_v223_guards.py" in sc
        and "static/v223.data" in sc and "static/v223c.data" in sc, "버전/등록")
 
@@ -139,22 +141,22 @@ def start_server():
 def server_checks(base):
     import requests
     r = requests.get(base + "/healthz", timeout=10)
-    ok("09 /healthz — version 4.5.223 · Cache-Control no-store",
-       r.json().get("version") == "4.5.223" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
+    ok("09 /healthz — version 4.5.224 · Cache-Control no-store",
+       r.json().get("version") == "4.5.224" and r.headers.get("Cache-Control") == "no-store", r.headers.get("Cache-Control"))
     sw = requests.get(base + "/sw.js", timeout=10).text
-    rj = requests.get(base + "/v223.js?v=45223&b=1&k=223&r=2", timeout=10)
-    rc = requests.get(base + "/v223.css?v=45223&b=1&k=223&r=2", timeout=10)
-    r_old = requests.get(base + "/v222.js", timeout=10)
-    ok("10 /sw.js pickrun-shell-v223 · /v223.js 200(__v223·__v222) · /v223.css 200(.v223-route) · 구 /v222.js 404 · no-store",
-       "pickrun-shell-v223" in sw and "pickrun-shell-v222" not in sw
-       and rj.status_code == 200 and "window.__v223 = true" in rj.text and "window.__v222 = true" in rj.text
+    rj = requests.get(base + "/v224.js?v=45224&b=1&k=224&r=2", timeout=10)
+    rc = requests.get(base + "/v224.css?v=45224&b=1&k=224&r=2", timeout=10)
+    r_old = requests.get(base + "/v223.js", timeout=10)
+    ok("10 /sw.js pickrun-shell-v224 · /v224.js 200(__v224·__v223·__v222) · /v224.css 200(.v223-route) · 구 /v223.js 404 · no-store",
+       "pickrun-shell-v224" in sw and "pickrun-shell-v223" not in sw
+       and rj.status_code == 200 and "window.__v224 = true" in rj.text and "window.__v223 = true" in rj.text and "window.__v222 = true" in rj.text
        and "COMPASS223" in rj.text and rj.headers.get("Cache-Control") == "no-store"
        and rc.status_code == 200 and ".v223-route" in rc.text and "#F2F3F6 !important" in rc.text
        and rc.headers.get("Cache-Control") == "no-store"
        and r_old.status_code == 404, (rj.status_code, rc.status_code, r_old.status_code))
     idx = requests.get(base + URLQ, timeout=10).text
-    ok("11 홈 HTML — 버스터 ?v=45223&b=1&k=223&r=2 ×3 · 구버전 0",
-       idx.count("?v=45223&b=1&k=223&r=2") >= 3 and "v=45222" not in idx and "k=222" not in idx)
+    ok("11 홈 HTML — 버스터 ?v=45224&b=1&k=224&r=2 ×3 · 구버전 0",
+       idx.count("?v=45224&b=1&k=224&r=2") >= 3 and "v=45222" not in idx and "k=222" not in idx)
 
 
 FLAGS_JS = ("()=>{try{localStorage.setItem('pickrun_onboard_v152_done','1');localStorage.setItem('pickrun_loc_preperm_v152_done','1');"
@@ -201,7 +203,7 @@ STEP_JS = r"""()=>{
   out.capIc={r:R(capIc),s:S(capIc)};
   out.capB={r:R(capB),s:S(capB),txt:(capB||{}).textContent||''};
   out.capSub={r:R(capSub),s:S(capSub),txt:(capSub||{}).textContent||''};
-  out.reco={r:R(reco),s:S(reco),txt:(reco||{}).textContent||''};
+  out.reco=reco?{r:R(reco),s:S(reco),txt:reco.textContent||''}:{r:null,s:null,txt:''};
   out.go={r:R(go),s:S(go)};
   out.fromRow={r:R(f),s:S(f)}; out.toRow={r:R(t),s:S(t)};
   function T(h){if(!h)return '';for(var i=0;i<h.childNodes.length;i++){if(h.childNodes[i].nodeType===3)return String(h.childNodes[i].nodeValue||'');}return '';}
@@ -304,13 +306,13 @@ def browser_checks(base):
 
         # 캡처 배너 톤다운
         cap = st1["cap"]; ci = st1["capIc"]; cb = st1["capB"]; csub = st1["capSub"]; reco = st1["reco"]
-        ok("19 [390] 캡처 배너 톤다운 — #F2F3F6 무테두리 r14 h58 · 아이콘 38×38 #FFF3CC/#032456 · 제목 15/700 #191F28 · 부제 12.5/400 #64748B · 네이비 '추천' · 노란 배경/테두리 0",
-           cap["s"]["bg"] == "rgb(242, 243, 246)" and cap["s"]["bd"].startswith("0px")
+        ok("19 [390] 캡처 배너 v4.5.224 — 추천 배지 0 · #F2F3F6 무테두리 r14 h58 · 아이콘 38×38 #FFE08A/#032456 · 제목 16/800 #181A1F · 부제 12.5/500 #52606D",
+           reco["txt"] == "" and reco["r"] is None
+           and cap["s"]["bg"] == "rgb(242, 243, 246)" and cap["s"]["bd"].startswith("0px")
            and cap["s"]["br"] == "14px" and cap["r"]["h"] == 58 and cap["s"]["sh"] == "none"
-           and ci["r"]["w"] == 38 and ci["r"]["h"] == 38 and ci["s"]["bg"] == "rgb(255, 243, 204)" and ci["s"]["col"] == "rgb(3, 36, 86)"
-           and cb["s"]["fs"] == "15px" and cb["s"]["fw"] == "700" and cb["s"]["col"] == "rgb(25, 31, 40)"
-           and csub["s"]["disp"] != "none" and csub["s"]["fs"] == "12.5px" and csub["s"]["fw"] == "400" and csub["s"]["col"] == "rgb(100, 116, 139)"
-           and reco["txt"] == "추천" and reco["s"]["bg"] == "rgb(3, 36, 86)" and reco["s"]["col"] == "rgb(255, 255, 255)"
+           and ci["r"]["w"] == 38 and ci["r"]["h"] == 38 and ci["s"]["bg"] == "rgb(255, 224, 138)" and ci["s"]["col"] == "rgb(3, 36, 86)"
+           and cb["s"]["fs"] == "16px" and cb["s"]["fw"] == "800" and cb["s"]["col"] == "rgb(24, 26, 31)"
+           and csub["s"]["disp"] != "none" and csub["s"]["fs"] == "12.5px" and csub["s"]["fw"] == "500" and csub["s"]["col"] == "rgb(82, 96, 109)"
            and cap["s"]["bg"] != "rgb(255, 249, 230)" and "254, 188, 11" not in cap["s"]["bd"]
            and st1["capSameAsCard"], {"cap": cap, "ci": ci, "cb": cb, "sub": csub, "reco": reco})
 
@@ -321,8 +323,15 @@ def browser_checks(base):
         pg.screenshot(path=os.path.join(OUT, "v223_step1_empty_390.png"))
 
         # ── 주소 채운 정상 상태 (다른 주소 2개) ──
-        pg.evaluate("()=>{try{window.addrApply('from',{name:'김포 풍무역 1번 출구',val:'김포 풍무역 1번 출구'});}catch(e){}}"); pg.wait_for_timeout(500)
-        pg.evaluate("()=>{try{window.addrApply('to',{name:'김포 사우역 2번 출구',val:'김포 사우역 2번 출구'});}catch(e){}}"); pg.wait_for_timeout(900)
+        # v4.5.224 — 합성 호출 대신 실제 클릭 경로: 입력창 탭 → 검색어 입력 → 첫 결과 탭 → '이 주소로 하기'
+        pg.click("#req-from"); pg.wait_for_timeout(800)
+        pg.click("#af75-q"); pg.wait_for_timeout(150); pg.keyboard.type("풍무역 1번 출구", delay=15); pg.wait_for_timeout(1100)
+        pg.click("#af75-list .af75-row"); pg.wait_for_timeout(450)
+        pg.click("#v591-cb-go"); pg.wait_for_timeout(1400)
+        pg.click("#req-to"); pg.wait_for_timeout(800)
+        pg.fill("#af75-q", ""); pg.keyboard.type("사우역 2번 출구", delay=15); pg.wait_for_timeout(1100)
+        pg.click("#af75-list .af75-row"); pg.wait_for_timeout(450)
+        pg.click("#v591-cb-go"); pg.wait_for_timeout(1400)
         st2 = pg.evaluate(STEP_JS); MEASURE["filled"] = st2
         ok("20b [390] 출발지 상세 — 출발지 아래 얇은 보조 줄(r0 · border-top 1px #F1F5F9 · h31 · 500 · 흰 상자 0 · iOS 16px 잠금 유지)",
            st2["detailIn"]["r"]["h"] == 31 and st2["detailIn"]["s"]["fs"] == "16px"

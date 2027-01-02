@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v4.5.223 — 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드.
+"""v4.5.224 — 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드.
 
 스쿨님 직접 지적(work/v45205_spec_notes.md 16·17·18·19번):
  1) 1단계 제목·입력·본문·금액 글씨가 전부 진한 남색(#032456)이라 파래 보임
@@ -9,7 +9,7 @@
     → 시그니처 노랑(#FEBC0B) 네모 + 차콜(#181A1F) 아이콘, 바깥 카드 테두리는 연회색(#E5E8EB).
  3) '자주 맡기는 일' 순서 → 1. 직거래 대신 픽업 · 2. 편의점·마트 · 3. 포장·카페 · 4. 세탁물·수선,
     아이콘 박스는 채움 0(투명) + 각 SVG 안쪽 작은 면/포인트에만 절제된 색.
- 4) app.py 가게 링크 복사 옛 도메인(pickgo-3pb1.onrender.com) 0건 → pickrun.kr · APP_VERSION 4.5.223.
+ 4) app.py 가게 링크 복사 옛 도메인(pickgo-3pb1.onrender.com) 0건 → pickrun.kr · APP_VERSION 4.5.224.
  5) 주소 확정 토스트 잘림('도착지 시 사우동' = '김포' 누락) → '도착지를 김포시 사우동으로 정했어요'.
 
 실행: python3 tools/test_v209_step1_polish.py
@@ -123,13 +123,13 @@ def static_checks(base):
        "html body #w79-step1 .v198-use-box .v198-use .v198-use-ic { background: transparent !important; color: #181A1F !important; }" in css
        and "html body #w79-step1 .v198-use-box .v198-use .v198-use-ic svg { color: #181A1F !important; stroke: #181A1F !important; }" in css)
 
-    # 06) app.py — 옛 도메인 0건 · pickrun.kr · APP_VERSION 4.5.223
+    # 06) app.py — 옛 도메인 0건 · pickrun.kr · APP_VERSION 4.5.224
     ok("06 app.py — 옛 도메인 onrender.com 0건 · 가게 링크 'https://pickrun.kr/?ref=shop' 1건",
        "onrender.com" not in app and app.count("https://pickrun.kr/?ref=shop") == 1
        and "pickgo-3pb1" not in app)
-    ok("07 app.py — APP_VERSION = \"4.5.223\" · 라이브 /healthz 버전 일치",
-       'APP_VERSION = "4.5.223"' in app
-       and (json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode()).get("version") == "4.5.223"),
+    ok("07 app.py — APP_VERSION = \"4.5.224\" · 라이브 /healthz 버전 일치",
+       'APP_VERSION = "4.5.224"' in app
+       and (json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode()).get("version") == "4.5.224"),
        urllib.request.urlopen(base + "/healthz", timeout=10).read().decode()[:160])
 
     # 08) JS 토스트 — 시/동 살린 이름 + 새 문장 순서
@@ -139,15 +139,15 @@ def static_checks(base):
        and "window.v200ShortPlaceName(name || road)" not in js)
 
     # 09) 캐시 우회 쿼리
-    ok("09 캐시 우회 쿼리 ?v=45223&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45208&b=1 0",
-       html.count("/static/app.v45204.css?v=45223&b=1&k=223&r=2") == 1
-       and html.count("/static/app.v45204.js?v=45223&b=1&k=223&r=2") == 2
+    ok("09 캐시 우회 쿼리 ?v=45224&b=1 — index.html(CSS 1 · JS 2) · smoke_test · 구 쿼리 ?v=45208&b=1 0",
+       html.count("/static/app.v45204.css?v=45224&b=1&k=224&r=2") == 1
+       and html.count("/static/app.v45204.js?v=45224&b=1&k=224&r=2") == 2
        and "?v=45208&b=1" not in html and "?v=45208&b=1" not in smoke
-       and "?v=45223&b=1&k=223&r=2" in smoke)
+       and "?v=45224&b=1&k=224&r=2" in smoke)
 
 
 def boot(pg, base):
-    pg.goto(base + "/?v=45223&b=1&k=223&r=2", wait_until="domcontentloaded", timeout=60000)
+    pg.goto(base + "/?v=45224&b=1&k=224&r=2", wait_until="domcontentloaded", timeout=60000)
     pg.wait_for_timeout(1500)
     pg.evaluate(INIT_FLAGS)
     pg.reload(wait_until="domcontentloaded", timeout=60000)
@@ -205,7 +205,7 @@ def browser_checks(p, base):
       return {hFrom:s('#v195-h-from'), hTo:s('#v195-h-to'), inFrom:s('#req-from'), inTo:s('#req-to'), swap:s('.v195-swap'),
         capBox:s('#v180-cap-top'), capIc:s('#v180-cap-top .v180-cap-ic'), capIco:s('#v180-cap-top .v180-cap-ic svg'), capB:s('#v180-cap-top .v180-cap-tx b'), capGo:s('#v180-cap-top .v180-cap-go'),
         feeK:s('#v193-fee .v193-k'), feeV:s('#v193-fee .v193-v'), feeT:s('#v193-fee-total'), ctaT:s('#req-bar-go-t')};}""")
-    ok("10 [v4.5.223] 실화면 1단계 라벨(출발·도착)=#64748B 11.5/700 · 주소 입력 = #191F28 16/700 · 바꾸기 = 차콜 #4E5968 (남색 #032456 아님)",
+    ok("10 [v4.5.224] 실화면 1단계 라벨(출발·도착)=#64748B 11.5/700 · 주소 입력 = #191F28 16/700 · 바꾸기 = 차콜 #4E5968 (남색 #032456 아님)",
        c1["hFrom"]["col"] == "rgb(100, 116, 139)" and c1["hTo"]["col"] == "rgb(100, 116, 139)"
        and c1["hFrom"]["fs"] == "11.5px" and c1["hFrom"]["fw"] == "700"
        and c1["inFrom"]["col"] == "rgb(25, 31, 40)" and c1["inTo"]["col"] == "rgb(25, 31, 40)"
@@ -214,11 +214,11 @@ def browser_checks(p, base):
        and NAVY not in (c1["hFrom"]["col"], c1["hTo"]["col"], c1["inFrom"]["col"], c1["inTo"]["col"], c1["swap"]["col"]),
        c1)
 
-    # ── 11) 캡처 카드 [v4.5.223 톤다운] — 무테두리 연회색 면 + 작은 노란 아이콘 박스 + 차콜 제목 ──
-    ok("11 [v4.5.223] 실화면 캡처 카드 — 무테두리 #F2F3F6 · 아이콘 박스 #FFF3CC/#032456 · 제목 15/700 #191F28",
-       c1["capBox"]["bg"] == "rgb(242, 243, 246)" and c1["capIc"]["bg"] == "rgb(255, 243, 204)"
+    # ── 11) 캡처 카드 [v4.5.224 톤다운] — 무테두리 연회색 면 + 작은 노란 아이콘 박스 + 차콜 제목 ──
+    ok("11 [v4.5.224 최종] 실화면 캡처 카드 — 무테두리 #F2F3F6 · 아이콘 박스 #FFE08A/#032456 · 제목 16/800 #181A1F · '추천' 0",
+       c1["capBox"]["bg"] == "rgb(242, 243, 246)" and c1["capIc"]["bg"] == "rgb(255, 224, 138)"
        and c1["capIc"]["col"] == NAVY and c1["capIco"]["col"] == NAVY
-       and c1["capB"]["col"] == "rgb(25, 31, 40)" and c1["capB"]["fs"] == "15px" and c1["capB"]["fw"] == "700"
+       and c1["capB"]["col"] == "rgb(24, 26, 31)" and c1["capB"]["fs"] == "16px" and c1["capB"]["fw"] == "800"
        and c1["capGo"]["col"] != NAVY,
        c1)
 
@@ -285,7 +285,7 @@ def browser_checks(p, base):
 
 
 def main():
-    print("v4.5.223 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드 검증")
+    print("v4.5.224 올리기 1단계 색·순서·도메인·토스트 정리 영구 가드 검증")
     base = os.environ.get("PICKRUN_BASE", "").rstrip("/")
     try:
         if not base:
@@ -302,7 +302,7 @@ def main():
                 PROC.kill()
     bad = [n for n, c in RESULTS if not c]
     print("=" * 60)
-    print("v4.5.223 1단계 정리 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
+    print("v4.5.224 1단계 정리 가드: PASS %d · FAIL %d" % (len(RESULTS) - len(bad), len(bad)))
     for n in bad:
         print("  FAIL:", n)
     return 0 if not bad else 1

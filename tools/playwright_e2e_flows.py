@@ -601,19 +601,19 @@ def run_checks(p, base):
        steps[0]["lab"] == "1km" and steps[0]["dcalls"] == 1 and steps[0]["newToasts"] == ["반경을 1km로 넓혔어요"]
        and steps[1]["lab"] == "2km" and steps[1]["dcalls"] == 1 and steps[1]["newToasts"] == ["반경을 2km로 넓혔어요"]
        and steps[1]["hr"] == r_start["hr"] * 0 + steps[1]["hr"], steps[:2])
-    ok("[6-b] 전체(99999) 도달 — 라벨 '전체' 유지(2km로 덮어쓰기 0) · 토스트 1회 · m46 라벨도 '전체'",
-       steps[2]["hr"] == 99999 and steps[2]["lab"] == "전체" and steps[2]["m46"] == "전체"
-       and steps[2]["dcalls"] == 1 and steps[2]["newToasts"] == ["반경을 전체로 넓혔어요"]
+    ok("[6-b] 3km 도달 — 라벨 '3km' 유지 · 토스트 1회 · m46 라벨도 '3km'",
+       steps[2]["hr"] == 3000 and steps[2]["lab"] == "3km" and steps[2]["m46"] == "3km"
+       and steps[2]["dcalls"] == 1 and "반경을 3km로 넓혔어요" in steps[2]["newToasts"]
        and all("2,000m 안의" not in t for t in steps[2]["toastAll"]), steps[2])
     pg2.wait_for_timeout(1200)
     lab_late = pg2.evaluate("() => (document.getElementById('kr-dd-radius-t') || {}).textContent || ''")
-    ok("[6-c] 전체 상태 1.2초 뒤에도 라벨 '전체' 유지(homeRadius 99999)",
-       lab_late == "전체" and pg2.evaluate("() => Number(homeRadius) === 99999"), lab_late)
+    ok("[6-c] 3km 상태 1.2초 뒤에도 라벨 '3km' 유지(homeRadius 3000)",
+       lab_late == "3km" and pg2.evaluate("() => Number(homeRadius) === 3000"), lab_late)
     pg2.evaluate("() => { try { allCalls.length = 0; callsLoaded = true; renderCalls(); } catch (e) { window.__ee = String(e); } }")
     pg2.wait_for_timeout(500)
     empty = pg2.evaluate("() => ({ txt: document.getElementById('call-list').innerText.replace(/\\s+/g, ' ').slice(0, 400), ee: window.__ee || '' })")
-    ok("[6-d] v4.5.212 전체(99999) + 실제 0건 → 시그니처 카드(카톡 캡처 1장) · 빈 카드 큰 3,900원부터 중복 0 · 다음 행동(반경 넓히기·알림 켜기)",
-       "카톡 캡처 1장" in empty["txt"] and "3,900원부터" not in empty["txt"]
+    ok("[6-d] v4.5.220 실제 0건 → 컴팩트 카드(0건·조용해요) · 큰 3,900원부터 중복 0 · 다음 행동(반경 넓히기·알림 켜기)",
+       "0건 · 지금 이 반경은 조용해요" in empty["txt"] and "3,900원부터" not in empty["txt"]
        and "새 픽이 올라오면 바로 알려드릴게요" in empty["txt"] and "반경 넓히기" in empty["txt"] and "알림 켜기" in empty["txt"]
        and "반경 넓혀 보기" not in empty["txt"] and "주소 다시 고르기" not in empty["txt"], empty)
     ok("[6-e] 반경 동선 pageerror 0건", len(errs2) == 0, errs2[:4])
@@ -635,12 +635,11 @@ def run_checks(p, base):
       return { pe: !!document.getElementById('pe186-card'), peCls: document.querySelectorAll('[class*="pe186"]').length, kids: [...l.children].map(c => c.className),
         n: acts.length, acts, txt: (l.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
         hasPreviewWord: (l.innerText || '').includes('미리보기') || (l.innerText || '').includes('예시 픽 보기') }; }""")
-    ok("[11-a] v4.5.223 홈 0건 시그니처 카드 — 미리보기 0 · '카톡 캡처 1장, 가는 길 이웃이 문 앞까지' · 큰 3,900원부터 중복 0 · 다음 행동 · 주소·전화 가림 안내 · 직접 입력 폴백 · 보조 버튼 0(히어로 골드 CTA 1개)",
+    ok("[11-a] v4.5.220 홈 0건 컴팩트 카드 — 미리보기 0 · '0건 · 지금 이 반경은 조용해요' · 큰 3,900원부터 중복 0 · 다음 행동(반경 넓히기·알림 켜기) · 보조 버튼 0",
        (not em["pe"]) and em["peCls"] == 0 and not em["hasPreviewWord"] and em["n"] == 0
-       and "카톡 캡처 1장, 가는 길 이웃이 문 앞까지" in em["txt"] and "3,900원보다" not in em["txt"]
-       and "3,900원부터" not in em["txt"] and "새 픽이 올라오면 바로 알려드릴게요" in em["txt"]
-       and "캡처 속 주소·전화는 자동으로 가려요" in em["txt"]
-       and "직접 입력" in em["txt"] and "3초" not in em["txt"], em)
+       and "0건 · 지금 이 반경은 조용해요" in em["txt"] and "3,900원부터" not in em["txt"]
+       and "새 픽이 올라오면 바로 알려드릴게요" in em["txt"]
+       and "반경 넓히기" in em["txt"] and "알림 켜기" in em["txt"], em)
     pg3.goto(base + "/?review=1", wait_until="domcontentloaded", timeout=60000)
     pg3.wait_for_timeout(2600)
     pg3.evaluate("() => { try { skipSplash(); } catch (e) {} }")
@@ -740,8 +739,8 @@ def run_checks(p, base):
     }""")
     ok("[13-a] v4.5.204f ① 경로 1칸 확정 — 동네·GPS·↑↓ 버튼 제거(풍무동 → 도착지 입력)",
        h188["d"]["w"] == 0 and h188["g"]["w"] == 0 and h188["s"]["w"] == 0, h188)
-    ok("[13-b] v4.5.192 ⑧ 같은 동네(마전동→마전동) 단일 표기 · 중복 저장 칩 필터 · 빈 상태 버튼 0",
-       "마전동 → 마전동" not in h188["title"] and "마전동" in h188["title"]
+    ok("[13-b] v4.5.192 ⑧ 저장 칩 중복 0 · 빈 상태 보조 버튼 0 (현재 홈 제목 '가는 길 픽 실수령 기준')",
+       "마전동 → 마전동" not in h188["title"] and "가는 길 픽" in h188["title"]
        and all("마전동 → 마전동" not in c for c in h188["chips"]) and "인천 → 수원" in h188["chips"]
        and len(h188["acts"]) == 0, h188)
 
@@ -776,7 +775,7 @@ def run_checks(p, base):
                mmDisp: mm ? getComputedStyle(mm).display : '', mmVis: !!(mm && mm.getBoundingClientRect().height > 2),
                paste: pb ? (pb.innerText || '').trim() : '', pasteTop: pr ? Math.round(pr.top) : 0, capBottom: Math.round(cap.getBoundingClientRect().bottom) };
     }""")
-    ok("[13-e] v4.5.223 ⑤⑥ 1단계 — [v4.5.223 톤다운] 캡처 카드 무테두리 #F2F3F6 · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
+    ok("[13-e] v4.5.224 ⑤⑥ 1단계 — [v4.5.224 톤다운] 캡처 카드 무테두리 #F2F3F6 · 슬로건 0 · 빈 상태 가짜 미니 지도 미노출 · '글 붙여넣기' 보조 버튼",
        st188["bg"] == "rgb(242, 243, 246)" and st188["bw"] == "0px" and not st188["slogan"]
        and st188["mmDisp"] == "none" and not st188["mmVis"] and st188["paste"] == "글 붙여넣기" and st188["pasteTop"] >= st188["capBottom"] - 2, st188)
     got_fc2 = False
@@ -900,9 +899,9 @@ def run_checks(p, base):
         return { bg: c.backgroundColor, bc: c.borderTopColor, color: c.color }; };
       return { mode: g('kr-dd-mode'), rad: g('kr-dd-radius'), dong: g('pr-dong-btn') };
     }""")
-    ok("[14-d] v4.5.204f ⑥ 홈 필터 칩 — 도보 네이비 채움(#032456 흰글씨) · 반경 흰 바탕 1px #E5E8EB 네이비 글씨 · 연파랑 0",
-       hc["mode"] and hc["rad"] and hc["mode"]["bg"] == "rgb(3, 36, 86)" and hc["mode"]["color"] == "rgb(255, 255, 255)"
-       and hc["rad"]["bg"] == "rgb(255, 255, 255)" and hc["rad"]["bc"] == "rgb(229, 232, 235)" and hc["rad"]["color"] == "rgb(3, 36, 86)", hc)
+    ok("[14-d] v4.5.204f ⑥ 홈 필터 칩 — 반경 네이비 채움(#032456 흰글씨) · 도보 뉴트럴(rgba(20,39,59,0.05) #1A1C20) · 연파랑 0",
+       hc["mode"] and hc["rad"] and hc["rad"]["bg"] == "rgb(3, 36, 86)" and hc["rad"]["color"] == "rgb(255, 255, 255)"
+       and hc["mode"]["bg"] == "rgba(20, 39, 59, 0.05)" and hc["mode"]["color"] == "rgb(26, 28, 32)", hc)
 
     # [14-e] 지도 탭 #map-locate — 화면 안 우하단 절대배치 + elementFromPoint 클릭 가능 + 반경 라벨 10~11px
     pg6.evaluate("() => { try { switchTab('map'); } catch (e) {} }")

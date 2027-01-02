@@ -124,8 +124,8 @@ def route_places(route):
 def check_static(base):
     hz = json.loads(urllib.request.urlopen(base + "/healthz", timeout=10).read().decode())
     sw = urllib.request.urlopen(base + "/sw.js", timeout=10).read().decode("utf-8", "replace")
-    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v223",
-       hz.get("ok") is True and hz.get("version") == "4.5.223" and 'CACHE_NAME = "pickrun-shell-v223"' in sw, hz)
+    ok("HTTP — /healthz 4.5.204 · sw.js pickrun-shell-v224",
+       hz.get("ok") is True and hz.get("version") == "4.5.224" and 'CACHE_NAME = "pickrun-shell-v224"' in sw, hz)
     html = urllib.request.urlopen(base + "/?v=45204&b=1", timeout=20).read().decode("utf-8", "replace")
     js = urllib.request.urlopen(base + "/static/" + APP_JS, timeout=30).read().decode("utf-8", "replace")
     css = urllib.request.urlopen(base + "/static/" + APP_CSS, timeout=30).read().decode("utf-8", "replace")
@@ -151,9 +151,8 @@ def check_static(base):
     _bypass = ["__af" + "75Skip", "v591Confirm" + "Apply(", "w79Go" + "Step(3)", "__w79" + "Step ="]
     _hits = [b for b in _bypass if b in _me]
     ok("우회 플래그 0 — 게이트가 검색/단계 우회 플래그를 직접 세팅하지 않음(실제 click·type만)", len(_hits) == 0, _hits)
-    ok("정적 — 홈 히어로 보조줄 = '가는 길 심부름 · 0원 추가' 한 줄(괄호 내역 삭제 승인)",
-       'id="v179-hero-s">가는 길 심부름 · 0원 추가</span>' in html
-       and 'id="v202-hero-break"' not in html)
+    ok("정적 — 홈 히어로 보조줄 한 줄(v4.5.218 문구로 런타임 교체 · 내역 분해 0 · 원문 템플릿 유지)",
+       'id="v179-hero-s"' in html and 'id="v202-hero-break"' not in html)
 
 
 def check_server_unit():
@@ -286,8 +285,8 @@ def check_browser(b, base):
     hero = pg.evaluate(r"""()=>{var s=document.getElementById('v179-hero-s'), b=document.getElementById('v202-hero-break'), h=document.getElementById('pr-hero');
       if(!s) return null; var rh=h.getBoundingClientRect(), rs=s.getBoundingClientRect();
       return {s:s.innerText, b:b?b.innerText:null, bVis:!!(b&&b.getBoundingClientRect().width>1), sRight:Math.round(rs.right), hRight:Math.round(rh.right), hTxt:(h.innerText||'').replace(/\s+/g,' ')};}""")
-    ok("홈 — 히어로 보조줄 '가는 길 심부름 · 0원 추가' 1줄만(괄호 내역 0 · 히어로 밖 넘침 0)",
-       hero and hero["s"] == "가는 길 심부름 · 0원 추가" and not hero["bVis"]
+    ok("홈 — 히어로 보조줄 '카톡 캡처 1장으로 맡기고, 가는 길에 바로 벌기' 1줄만(내역 분해 0 · 히어로 밖 넘침 0)",
+       hero and hero["s"] == "카톡 캡처 1장으로 맡기고, 가는 길에 바로 벌기" and not hero["bVis"]
        and "심부름비 3,400 + 안심이용료 500" not in hero["hTxt"]
        and hero["sRight"] <= hero["hRight"], hero)
     if SHOT_DIR:
@@ -544,7 +543,7 @@ def check_browser(b, base):
             ratios[k] = round(_ratio(v, _bg), 2)
     ok("①-2 번개픽 ON — 총액 14,500원 · fs-pay·CTA 일치",
        fl_on and fl_on["on"] and fl_on["fsPay"] == "14,500원" and fl_on["goTxt"] == "총 14,500원 · 픽 올리기", fl_on)
-    ok("② Computed 명암비 — v4.5.223 확정: 제목·부제 ≥ 4.5:1(흰 바탕 #FFFFFF) · +1,000원 알약 = #FF5A1F 바탕 + #032456 글씨(4.84:1 ≥ 4.5)",
+    ok("② Computed 명암비 — v4.5.224 확정: 제목·부제 ≥ 4.5:1(흰 바탕 #FFFFFF) · +1,000원 알약 = #FF5A1F 바탕 + #032456 글씨(4.84:1 ≥ 4.5)",
        fl_on and len(ratios) == 3 and ratios["b"] >= 4.5 and ratios["s"] >= 4.5 and ratios["em"] >= 4.5
        and fl_on["bg"] == "rgb(255, 255, 255)"
        and (fl_on.get("emBg") or "").replace(" ", "") == "rgb(255,90,31)"
@@ -560,7 +559,7 @@ def check_browser(b, base):
     pg.click("#w79-back"); pg.wait_for_timeout(550)
     back1 = snap_price(pg)
     pg.evaluate("()=>{document.getElementById('req-bar-go').click();}"); pg.wait_for_timeout(550)
-    # v4.5.223 — 뒤로 간 새 흐름은 금지 인지 시트를 다시 연다(미체크 초기화) → 체크 후 확인
+    # v4.5.224 — 뒤로 간 새 흐름은 금지 인지 시트를 다시 연다(미체크 초기화) → 체크 후 확인
     pg.evaluate("()=>{const m=document.getElementById('v194-prohibited'); if(m&&!m.classList.contains('hidden')){document.querySelector('label.v194-ph-check').click(); setTimeout(function(){document.getElementById('v194-ph-ok').click();},80);}}")
     pg.wait_for_timeout(900)
     s2b = pg.evaluate("()=>window.__w79Step")
